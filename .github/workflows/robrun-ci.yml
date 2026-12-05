@@ -1,0 +1,90 @@
+# Intégration continue de ROB RUN (dossier `robrun/`). Ne s'exécute que si ce dossier (ou ce fichier) change.
+name: ROB RUN — vérifications
+
+on:
+  push:
+    paths: ['robrun/**', '.github/workflows/robrun-ci.yml']
+  pull_request:
+    paths: ['robrun/**', '.github/workflows/robrun-ci.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robrun-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: robrun
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: robrun
+          POSTGRES_PASSWORD: robrun_ci
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U robrun"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      PGHOST: localhost
+      PGUSER: robrun
+      PGPASSWORD: robrun_ci
+      # Base de test : son nom DOIT contenir « test » (les tests vident les tables).
+      TEST_DATABASE_URL: postgresql://robrun:robrun_ci@localhost:5432/robrun_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: robrun/package-lock.json
+
+      - name: Installer les dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Format (Prettier)
+        run: npm run format:check
+
+      - name: Lint (ESLint)
+        run: npm run lint
+
+      - name: Typage (TypeScript strict)
+        run: npm run typecheck
+
+      - name: Préparer les bases de test
+        run: |
+          createdb robrun_test
+          createdb robrun_approle_test
+          # Rôle d'exécution restreint, identique à celui de docker/postgres-init (utilisé par la 2e passe de tests).
+          psql -d postgres -c "CREATE ROLE robrun_app LOGIN PASSWORD 'robrun_app_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE"
+          for db in robrun_test robrun_approle_test; do
+            psql -d "$db" -c "GRANT CONNECT ON DATABASE $db TO robrun_app; GRANT USAGE ON SCHEMA public TO robrun_app; ALTER DEFAULT PRIVILEGES FOR ROLE robrun IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO robrun_app;"
+          done
+
+      - name: Tests (PostgreSQL réel + faux Discord en mémoire)
+        run: npm test
+
+      - name: Tests du site avec le rôle PostgreSQL restreint
+        env:
+          TEST_DATABASE_URL: postgresql://robrun:robrun_ci@localhost:5432/robrun_approle_test
+          TEST_APP_DATABASE_URL: postgresql://robrun_app:robrun_app_ci@localhost:5432/robrun_approle_test
+        run: npx vitest run apps/web
+
+      - name: Build de production
+        run: npm run build
+
+      - name: Audit des dépendances de production
+        run: npm audit --omit=dev --audit-level=high

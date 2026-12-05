@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DiscordClient, applyMemberState, handleRoleDeleted, invalidateAllMembers, invalidateMember, markMemberLeft, reconcileGuild, upsertRole } from '../src';
+import {
+  DiscordClient,
+  applyMemberState,
+  handleRoleDeleted,
+  invalidateAllMembers,
+  invalidateMember,
+  markMemberLeft,
+  reconcileGuild,
+  upsertRole,
+} from '../src';
 import { resetDb, testPrisma } from '../../../test-support/db';
 import { FakeDiscord, GUILD_ID } from '../../../test-support/fake-discord';
+import { noSleep } from '../../../test-support/noop';
 
 const prisma = testPrisma();
 const U1 = '500000000000000001';
@@ -10,7 +20,7 @@ const R_A = '600000000000000001';
 const R_B = '600000000000000002';
 
 function clientFor(fake: FakeDiscord) {
-  return new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: fake.fetch, sleep: async () => {} });
+  return new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: fake.fetch, sleep: noSleep });
 }
 const role = (id: string, name: string) => ({ id, name, color: 0, position: 1, managed: false });
 
@@ -42,7 +52,12 @@ describe('synchronisation des rôles (événements)', () => {
 
   it("la suppression d'un rôle retire ses permissions et le retire des membres (idempotent)", async () => {
     await upsertRole(prisma, role(R_A, 'A'));
-    await prisma.rolePermission.createMany({ data: [{ roleId: R_A, permission: 'dashboard.view' }, { roleId: R_A, permission: 'audit.view' }] });
+    await prisma.rolePermission.createMany({
+      data: [
+        { roleId: R_A, permission: 'dashboard.view' },
+        { roleId: R_A, permission: 'audit.view' },
+      ],
+    });
     await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A, R_B] }, { guildId: GUILD_ID });
     await handleRoleDeleted(prisma, R_A);
     await handleRoleDeleted(prisma, R_A);
@@ -61,10 +76,14 @@ describe('synchronisation des rôles (événements)', () => {
     expect(await prisma.session.count()).toBe(0);
   });
 
-  it("ne remplace pas une vérification plus récente par un instantané plus ancien", async () => {
+  it('ne remplace pas une vérification plus récente par un instantané plus ancien', async () => {
     const t0 = new Date(Date.now() - 60_000);
     await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_B] }, { guildId: GUILD_ID });
-    const skipped = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID, now: t0, ifOlderThan: t0 });
+    const skipped = await applyMemberState(
+      prisma,
+      { discordId: U1, username: 'a', roleIds: [R_A] },
+      { guildId: GUILD_ID, now: t0, ifOlderThan: t0 },
+    );
     expect(skipped).toBeNull();
     expect((await prisma.user.findUnique({ where: { discordId: U1 } }))?.roleIds).toEqual([R_B]);
   });
@@ -124,10 +143,12 @@ describe('réconciliation périodique', () => {
     const client = clientFor(fake);
     await reconcileGuild({ prisma, client, guildId: GUILD_ID });
     const u = await prisma.user.findUniqueOrThrow({ where: { discordId: U1 } });
-    await prisma.session.createMany({ data: [
-      { tokenHash: 'old', userId: u.id, expiresAt: new Date(Date.now() - 1000) },
-      { tokenHash: 'new', userId: u.id, expiresAt: new Date(Date.now() + 100000) },
-    ] });
+    await prisma.session.createMany({
+      data: [
+        { tokenHash: 'old', userId: u.id, expiresAt: new Date(Date.now() - 1000) },
+        { tokenHash: 'new', userId: u.id, expiresAt: new Date(Date.now() + 100000) },
+      ],
+    });
     const stats = await reconcileGuild({ prisma, client, guildId: GUILD_ID });
     expect(stats.sessionsPurged).toBe(1);
   });
@@ -137,16 +158,28 @@ describe('phase 1.1 — cohérence de la synchronisation', () => {
   it("applyMemberState(ifOlderThan) n'écrase jamais un état plus récent (comparaison atomique)", async () => {
     const t0 = new Date(Date.now() - 10_000);
     await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_B] }, { guildId: GUILD_ID, now: new Date() }); // événement récent
-    const skipped = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID, ifOlderThan: t0 });
+    const skipped = await applyMemberState(
+      prisma,
+      { discordId: U1, username: 'a', roleIds: [R_A] },
+      { guildId: GUILD_ID, ifOlderThan: t0 },
+    );
     expect(skipped).toBeNull();
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U1 } })).roleIds).toEqual([R_B]);
   });
 
   it("applyMemberState(ifOlderThan) écrit si l'état est plus ancien ou absent", async () => {
-    const created = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID, ifOlderThan: new Date() });
+    const created = await applyMemberState(
+      prisma,
+      { discordId: U1, username: 'a', roleIds: [R_A] },
+      { guildId: GUILD_ID, ifOlderThan: new Date() },
+    );
     expect(created?.roleIds).toEqual([R_A]);
     await new Promise((r) => setTimeout(r, 5));
-    const updated = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_B] }, { guildId: GUILD_ID, ifOlderThan: new Date() });
+    const updated = await applyMemberState(
+      prisma,
+      { discordId: U1, username: 'a', roleIds: [R_B] },
+      { guildId: GUILD_ID, ifOlderThan: new Date() },
+    );
     expect(updated?.roleIds).toEqual([R_B]);
   });
 
@@ -170,7 +203,7 @@ describe('phase 1.1 — cohérence de la synchronisation', () => {
     // U2 disparaît de la LISTE, mais Discord ne confirme pas son départ (la requête individuelle le renvoie encore).
     const realFetch = fake.fetch;
     const flaky: typeof fetch = async (input, init) => {
-      const url = String(typeof input === 'string' ? input : input instanceof URL ? input.toString() : (input as Request).url);
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
       if (url.includes(`/members/${U2}`)) return new Response(JSON.stringify({ message: 'Internal Server Error' }), { status: 500 });
       if (url.includes('/members?')) {
         const res = await realFetch(input, init);
@@ -179,7 +212,13 @@ describe('phase 1.1 — cohérence de la synchronisation', () => {
       }
       return realFetch(input, init);
     };
-    const client2 = new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: flaky, sleep: async () => {}, maxRetries: 0 });
+    const client2 = new DiscordClient({
+      apiBase: 'https://discord.test/api/v10',
+      botToken: 'bot',
+      fetch: flaky,
+      sleep: noSleep,
+      maxRetries: 0,
+    });
     await new Promise((r) => setTimeout(r, 5));
     const stats = await reconcileGuild({ prisma, client: client2, guildId: GUILD_ID });
     expect(stats.membersLeft).toBe(0);

@@ -2,7 +2,7 @@
 export const LOGIN_ERRORS: Record<string, string> = {
   annule: 'La connexion Discord a été annulée.',
   'state-invalide': 'La demande de connexion a expiré ou est invalide. Veuillez réessayer.',
-  'discord-indisponible': "Discord est momentanément injoignable. Veuillez réessayer dans quelques instants.",
+  'discord-indisponible': 'Discord est momentanément injoignable. Veuillez réessayer dans quelques instants.',
   'echec-connexion': 'La connexion a échoué. Veuillez réessayer.',
   'trop-de-requetes': 'Trop de tentatives. Patientez une minute avant de réessayer.',
   'session-expiree': 'Votre session a expiré. Reconnectez-vous.',

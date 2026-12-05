@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-ink: #09090b;
@@ -11,11 +11,13 @@
   --color-crimson-deep: #a51d2c;
   --color-gold: #e6b53f;
   --color-ok: #3fcf8e;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
-html { color-scheme: dark; }
+html {
+  color-scheme: dark;
+}
 
 body {
   min-height: 100vh;
@@ -49,16 +51,47 @@ body {
 }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  border-radius: 0.5rem; padding: 0.55rem 1rem; font-weight: 600; font-size: 0.875rem;
-  border: 1px solid var(--color-line); background: var(--color-panel-2); color: var(--color-fg);
-  transition: background-color .15s, border-color .15s, opacity .15s; cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  padding: 0.55rem 1rem;
+  font-weight: 600;
+  font-size: 0.875rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-panel-2);
+  color: var(--color-fg);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    opacity 0.15s;
+  cursor: pointer;
 }
-.btn:hover:not(:disabled) { border-color: #3a3a46; background: #1f1f27; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: var(--color-crimson); border-color: var(--color-crimson); color: white; }
-.btn-primary:hover:not(:disabled) { background: var(--color-crimson-deep); border-color: var(--color-crimson-deep); }
+.btn:hover:not(:disabled) {
+  border-color: #3a3a46;
+  background: #1f1f27;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary {
+  background: var(--color-crimson);
+  border-color: var(--color-crimson);
+  color: white;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-crimson-deep);
+  border-color: var(--color-crimson-deep);
+}
 
-:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; border-radius: 4px; }
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
 
-::selection { background: rgb(217 43 61 / 0.45); }
+::selection {
+  background: rgb(217 43 61 / 0.45);
+}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { noSleep } from '../../../test-support/noop';
 import { DiscordApiError, DiscordClient, DiscordUnavailableError, avatarUrl } from '../src';
 
 const GUILD = '111111111111111111';
@@ -11,13 +12,15 @@ function make(responses: (Response | Error)[], extra: Partial<ConstructorParamet
   const client = new DiscordClient({
     apiBase: 'https://discord.test/api/v10',
     botToken: 'bot-token',
-    fetch: (async (url: string, init?: RequestInit) => {
+    fetch: ((url: string, init?: RequestInit) => {
       calls.push({ url, init });
       const r = responses[Math.min(i++, responses.length - 1)]!;
-      if (r instanceof Error) throw r;
-      return r.clone();
+      return r instanceof Error ? Promise.reject(r) : Promise.resolve(r.clone());
     }) as unknown as typeof fetch,
-    sleep: async (ms) => { sleeps.push(ms); },
+    sleep: (ms) => {
+      sleeps.push(ms);
+      return Promise.resolve();
+    },
     ...extra,
   });
   return { client, sleeps, calls };
@@ -47,10 +50,10 @@ describe('client Discord', () => {
     await expect(client.getGuildMember(GUILD, USER)).rejects.toBeInstanceOf(DiscordUnavailableError);
   });
   it('respecte X-RateLimit-Remaining=0 avant la requête suivante du même seau', async () => {
-    const { client, sleeps } = make([
-      json(member(), 200, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset-after': '2' }),
-      json(member()),
-    ], { now: () => 1_000_000 });
+    const { client, sleeps } = make(
+      [json(member(), 200, { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset-after': '2' }), json(member())],
+      { now: () => 1_000_000 },
+    );
     await client.getGuildMember(GUILD, USER);
     await client.getGuildMember(GUILD, USER);
     expect(sleeps).toContain(2000);
@@ -61,12 +64,13 @@ describe('client Discord', () => {
     const client = new DiscordClient({
       apiBase: 'https://discord.test',
       botToken: 't',
-      fetch: (async () => {
-        active++; maxActive = Math.max(maxActive, active);
+      fetch: async () => {
+        active++;
+        maxActive = Math.max(maxActive, active);
         await new Promise((r) => setTimeout(r, 5));
         active--;
         return json(member());
-      }) as unknown as typeof fetch,
+      },
     });
     await Promise.all([1, 2, 3, 4].map(() => client.getGuildMember(GUILD, USER)));
     expect(maxActive).toBe(1);
@@ -100,7 +104,7 @@ describe('client Discord', () => {
     const t = await client.exchangeCode({ clientId: '1', clientSecret: 'sss', code: 'c', redirectUri: 'http://x/cb' });
     expect(t.access_token).toBe('tok');
     expect(calls[0]!.url).not.toContain('sss');
-    expect(String(calls[0]!.init!.body)).toContain('grant_type=authorization_code');
+    expect(String(calls[0]!.init!.body as URLSearchParams | string)).toContain('grant_type=authorization_code');
   });
   it('construit une URL d’avatar sûre', () => {
     expect(avatarUrl(USER, 'a'.repeat(32))).toContain(`/avatars/${USER}/${'a'.repeat(32)}.png`);
@@ -118,11 +122,11 @@ describe('client Discord — protections de la phase 1.1', () => {
       apiBase: 'https://discord.test/api/v10',
       botToken: 'bot-token',
       maxQueuePerBucket: 3,
-      fetch: (async () => {
+      fetch: async () => {
         await gate;
         return json(member());
-      }) as unknown as typeof fetch,
-      sleep: async () => {},
+      },
+      sleep: noSleep,
     });
     const pending = Array.from({ length: 3 }, () => client.getGuildMember(GUILD, USER));
     await expect(client.getGuildMember(GUILD, USER)).rejects.toBeInstanceOf(DiscordUnavailableError);

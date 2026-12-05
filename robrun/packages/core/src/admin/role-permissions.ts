@@ -38,7 +38,13 @@ export type SetRolePermissionsResult =
  */
 export async function setRolePermissions(
   prisma: PrismaClient,
-  p: { actor: RoleEditActor; roleId: string; requested: readonly PermissionKey[]; liveRoles: readonly DiscordRoleData[]; ip?: string | null },
+  p: {
+    actor: RoleEditActor;
+    roleId: string;
+    requested: readonly PermissionKey[];
+    liveRoles: readonly DiscordRoleData[];
+    ip?: string | null;
+  },
 ): Promise<SetRolePermissionsResult> {
   return prisma.$transaction(async (tx) => {
     await lockPermissionWrites(tx);
@@ -60,15 +66,18 @@ export async function setRolePermissions(
       targetId: role.id,
       ip: p.ip ?? null,
     };
-    const blocked = async (action: string, permissions: PermissionKey[] | null, extra: Record<string, unknown> = {}) => {
-      await writeAudit(tx, { ...base, action, details: { roleName: live.name, ...(permissions ? { permissions } : {}), ...extra } as never });
+    const blocked = async (action: string, permissions: PermissionKey[] | null, extra: Record<string, string | number | null> = {}) => {
+      await writeAudit(tx, { ...base, action, details: { roleName: live.name, ...(permissions ? { permissions } : {}), ...extra } });
     };
 
     // 2. Hiérarchie.
     const positions = new Map(p.liveRoles.map((r) => [r.id, r.position]));
     const actorTop = topRolePosition(p.actor.roleIds, positions);
     if (!canManageRole({ actorIsOwner: p.actor.isOwner, actorTopPosition: actorTop, targetPosition: live.position })) {
-      await blocked('permission.hierarchy_blocked', null, { rolePosition: live.position, actorTopPosition: Number.isFinite(actorTop) ? actorTop : null });
+      await blocked('permission.hierarchy_blocked', null, {
+        rolePosition: live.position,
+        actorTopPosition: Number.isFinite(actorTop) ? actorTop : null,
+      });
       return { ok: false, code: 'hierarchy', roleName: live.name } as const;
     }
 
@@ -79,7 +88,10 @@ export async function setRolePermissions(
     });
     const actorPerms = computeEffectivePermissions({ roleIds: p.actor.roleIds, grants, isOwner: p.actor.isOwner });
 
-    const change = diffPermissions(role.permissions.map((g) => g.permission), p.requested);
+    const change = diffPermissions(
+      role.permissions.map((g) => g.permission),
+      p.requested,
+    );
 
     // 3. Anti-élévation.
     const forbidden = forbiddenChanges(change, actorPerms);
@@ -90,8 +102,21 @@ export async function setRolePermissions(
 
     // 4. Auto-modification (inutile pour l'admin principal, qui détient tout le catalogue par configuration).
     if (!p.actor.isOwner) {
-      const afterPerms = [...new Set(role.permissions.map((g) => g.permission).filter(isPermissionKey).filter((k) => !change.remove.includes(k)).concat(change.add))];
-      const lost = permissionsLostByActor({ actorRoleIds: p.actor.roleIds, grantsBefore: grants, targetRoleId: role.id, targetPermissionsAfter: afterPerms });
+      const afterPerms = [
+        ...new Set(
+          role.permissions
+            .map((g) => g.permission)
+            .filter(isPermissionKey)
+            .filter((k) => !change.remove.includes(k))
+            .concat(change.add),
+        ),
+      ];
+      const lost = permissionsLostByActor({
+        actorRoleIds: p.actor.roleIds,
+        grantsBefore: grants,
+        targetRoleId: role.id,
+        targetPermissionsAfter: afterPerms,
+      });
       if (lost.length > 0) {
         await blocked('permission.self_modification_blocked', lost);
         return { ok: false, code: 'self_impact', roleName: live.name, permissions: lost } as const;
@@ -101,19 +126,31 @@ export async function setRolePermissions(
     // 5. Écriture + audit.
     if (change.remove.length) await tx.rolePermission.deleteMany({ where: { roleId: role.id, permission: { in: change.remove } } });
     if (change.add.length) {
-      await tx.rolePermission.createMany({ data: change.add.map((permission) => ({ roleId: role.id, permission, grantedById: p.actor.discordId })), skipDuplicates: true });
+      await tx.rolePermission.createMany({
+        data: change.add.map((permission) => ({ roleId: role.id, permission, grantedById: p.actor.discordId })),
+        skipDuplicates: true,
+      });
     }
-    for (const permission of change.add) await writeAudit(tx, { ...base, action: 'permission.granted', details: { permission, roleName: live.name } });
-    for (const permission of change.remove) await writeAudit(tx, { ...base, action: 'permission.revoked', details: { permission, roleName: live.name } });
+    for (const permission of change.add)
+      await writeAudit(tx, { ...base, action: 'permission.granted', details: { permission, roleName: live.name } });
+    for (const permission of change.remove)
+      await writeAudit(tx, { ...base, action: 'permission.revoked', details: { permission, roleName: live.name } });
     return { ok: true, role: { id: role.id, name: live.name }, change } as const;
   });
 }
 
 /** Tous les octrois en vigueur (utile aux tests et au diagnostic) : permissions détenues par un ensemble de rôles. */
-export async function effectivePermissionsForRoles(prisma: PrismaClient, roleIds: readonly string[], isOwner = false): Promise<Set<PermissionKey>> {
+export async function effectivePermissionsForRoles(
+  prisma: PrismaClient,
+  roleIds: readonly string[],
+  isOwner = false,
+): Promise<Set<PermissionKey>> {
   if (isOwner) return new Set(PERMISSION_KEYS);
   const grants = roleIds.length
-    ? await prisma.rolePermission.findMany({ where: { roleId: { in: [...roleIds] }, role: { deletedAt: null } }, select: { roleId: true, permission: true } })
+    ? await prisma.rolePermission.findMany({
+        where: { roleId: { in: [...roleIds] }, role: { deletedAt: null } },
+        select: { roleId: true, permission: true },
+      })
     : [];
   return computeEffectivePermissions({ roleIds, grants });
 }

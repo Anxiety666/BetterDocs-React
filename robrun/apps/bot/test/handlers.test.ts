@@ -13,7 +13,9 @@ const R2 = '600000000000000002';
 const OTHER_GUILD = '999999999999999999';
 
 const fresh = (roles: string[], guild = GUILD_ID): MemberLike => ({
-  id: U, guild: { id: guild }, user: { id: U, username: 'joueur', globalName: 'Joueur', avatar: null },
+  id: U,
+  guild: { id: guild },
+  user: { id: U, username: 'joueur', globalName: 'Joueur', avatar: null },
   roles: { cache: { keys: () => new Set(roles).values() } },
 });
 const role = (id: string, name: string, guild = GUILD_ID) => ({ id, name, guild: { id: guild }, color: 0, position: 1, managed: false });
@@ -55,8 +57,17 @@ describe('événements du bot', () => {
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).inGuild).toBe(true);
   });
 
-  it("une erreur de base ne fait pas planter le gestionnaire", async () => {
-    const broken = { ...ctx, prisma: { user: { findUnique: () => { throw new Error('db down'); } } } as never };
+  it('une erreur de base ne fait pas planter le gestionnaire', async () => {
+    const broken = {
+      ...ctx,
+      prisma: {
+        user: {
+          findUnique: () => {
+            throw new Error('db down');
+          },
+        },
+      } as never,
+    };
     await expect(onMemberUpsert(broken, fresh([R1]))).resolves.toBeUndefined();
   });
 
@@ -67,7 +78,7 @@ describe('événements du bot', () => {
     expect(await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).toMatchObject({ inGuild: false, roleIds: [] });
   });
 
-  it("départ : les sessions du membre sont révoquées immédiatement", async () => {
+  it('départ : les sessions du membre sont révoquées immédiatement', async () => {
     await onMemberUpsert(ctx, fresh([R1]));
     const user = await prisma.user.findUniqueOrThrow({ where: { discordId: U } });
     await prisma.session.create({ data: { tokenHash: 'h1', userId: user.id, expiresAt: new Date(Date.now() + 1e6) } });
@@ -79,16 +90,41 @@ describe('événements du bot', () => {
     await onMemberUpsert(ctx, fresh([R1]));
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).rolesVerifiedAt).not.toBeNull();
     // L'écriture de l'état échoue (rôle invalide pour la base), l'invalidation, elle, réussit.
-    const failing = { ...ctx, prisma: new Proxy(prisma, { get: (t, k) => (k === 'user' ? new Proxy(t.user, { get: (u, m) => (m === 'upsert' ? () => { throw new Error('écriture impossible'); } : (u as never)[m]) }) : (t as never)[k]) }) };
-    await onMemberUpsert(failing as Ctx, fresh([R2]));
+    const failing = {
+      ...ctx,
+      prisma: new Proxy(prisma, {
+        get: (t, k) =>
+          k === 'user'
+            ? new Proxy(t.user, {
+                get: (u, m) =>
+                  m === 'upsert'
+                    ? () => {
+                        throw new Error('écriture impossible');
+                      }
+                    : (u as never)[m],
+              })
+            : (t as never)[k],
+      }),
+    };
+    await onMemberUpsert(failing, fresh([R2]));
     const after = await prisma.user.findUniqueOrThrow({ where: { discordId: U } });
     expect(after.rolesVerifiedAt).toBeNull();
   });
 
-  it("suppression de rôle non traitable : TOUS les caches sont invalidés (le rôle supprimé ne doit plus accorder de droit)", async () => {
+  it('suppression de rôle non traitable : TOUS les caches sont invalidés (le rôle supprimé ne doit plus accorder de droit)', async () => {
     await onMemberUpsert(ctx, fresh([R1]));
-    const failing = { ...ctx, prisma: new Proxy(prisma, { get: (t, k) => (k === '$transaction' ? () => { throw new Error('transaction impossible'); } : (t as never)[k]) }) };
-    await onRoleDelete(failing as Ctx, { id: R1, guild: { id: GUILD_ID } });
+    const failing = {
+      ...ctx,
+      prisma: new Proxy(prisma, {
+        get: (t, k) =>
+          k === '$transaction'
+            ? () => {
+                throw new Error('transaction impossible');
+              }
+            : (t as never)[k],
+      }),
+    };
+    await onRoleDelete(failing, { id: R1, guild: { id: GUILD_ID } });
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).rolesVerifiedAt).toBeNull();
   });
 

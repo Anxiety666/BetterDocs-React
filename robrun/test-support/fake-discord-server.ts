@@ -16,7 +16,10 @@ const ROLES = {
   membre: ['710000000000000002', 'Équipier', 0x3fcf8e],
   auditeur: ['710000000000000003', 'Comptable', 0xe6b53f],
 } as const;
-for (const [id, name, color] of Object.values(ROLES)) { fake.addRole(id, name, 1); fake.roles.get(id)!.color = color; }
+for (const [id, name, color] of Object.values(ROLES)) {
+  fake.addRole(id, name, 1);
+  fake.roles.get(id)!.color = color;
+}
 const USERS: Record<string, { id: string; username: string; global_name: string; roles: string[] }> = {
   proprio: { id: OWNER_ID, username: 'le_patron', global_name: 'Le Patron', roles: [] },
   admin: { id: '820000000000000001', username: 'vipere', global_name: 'Vipère', roles: [ROLES.admin[0]] },
@@ -26,7 +29,7 @@ const USERS: Record<string, { id: string; username: string; global_name: string;
 };
 for (const [key, u] of Object.entries(USERS)) if (key !== 'exterieur') fake.addMember(u);
 
-const server = http.createServer(async (req, res) => {
+async function handle(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
   const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
   if (url.pathname === '/oauth2/authorize') {
     const redirect = url.searchParams.get('redirect_uri') ?? '';
@@ -36,27 +39,45 @@ const server = http.createServer(async (req, res) => {
       return `<li><a id="as-${key}" href="${redirect}?code=${code}&state=${encodeURIComponent(state)}">Continuer en tant que ${u.global_name}</a></li>`;
     });
     res.setHeader('content-type', 'text/html; charset=utf-8');
-    res.end(`<!doctype html><title>Faux Discord (test)</title><body style="font-family:sans-serif"><h1>Faux Discord — TEST UNIQUEMENT</h1><ul>${links.join('')}</ul>`);
+    res.end(
+      `<!doctype html><title>Faux Discord (test)</title><body style="font-family:sans-serif"><h1>Faux Discord — TEST UNIQUEMENT</h1><ul>${links.join('')}</ul>`,
+    );
     return;
   }
-  if (url.pathname === '/__state') { res.end(JSON.stringify({ calls: fake.calls.length })); return; }
+  if (url.pathname === '/__state') {
+    res.end(JSON.stringify({ calls: fake.calls.length }));
+    return;
+  }
   const chunks: Buffer[] = [];
   for await (const c of req) chunks.push(c as Buffer);
   const body = chunks.length ? Buffer.concat(chunks).toString() : undefined;
-  const response = await fake.fetch(`http://localhost:${PORT}${req.url}`, { method: req.method, headers: req.headers as Record<string, string>, body });
+  const response = await fake.fetch(`http://localhost:${PORT}${req.url}`, {
+    method: req.method,
+    headers: req.headers as Record<string, string>,
+    body,
+  });
   res.statusCode = response.status;
   response.headers.forEach((v, k) => res.setHeader(k, v));
   res.end(Buffer.from(await response.arrayBuffer()));
+}
+
+const server = http.createServer((req, res) => {
+  void handle(req, res);
 });
 
-server.listen(PORT, async () => {
+async function init(): Promise<void> {
   // Remplit la base comme le ferait le bot (réconciliation via HTTP réel), puis accorde des permissions de départ.
   const prisma = getPrisma();
   const client = new DiscordClient({ apiBase: `http://localhost:${PORT}/api/v10`, botToken: 'bot-test-token-0123456789-0123456789' });
   await reconcileGuild({ prisma, client, guildId: GUILD_ID });
-  const grant = (roleId: string, ...perms: string[]) => prisma.rolePermission.createMany({ data: perms.map((permission) => ({ roleId, permission })), skipDuplicates: true });
+  const grant = (roleId: string, ...perms: string[]) =>
+    prisma.rolePermission.createMany({ data: perms.map((permission) => ({ roleId, permission })), skipDuplicates: true });
   await grant(ROLES.admin[0], 'dashboard.view', 'profile.view', 'admin.access', 'permissions.manage', 'audit.view');
   await grant(ROLES.membre[0], 'dashboard.view', 'profile.view');
   await grant(ROLES.auditeur[0], 'audit.view');
-  console.log(`Faux Discord prêt sur http://localhost:${PORT}`);
+  process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
+}
+
+server.listen(PORT, () => {
+  void init();
 });

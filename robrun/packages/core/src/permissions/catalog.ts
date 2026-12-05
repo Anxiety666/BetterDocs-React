@@ -34,11 +34,35 @@ export interface PermissionDefinition {
 }
 
 export const PERMISSION_DEFINITIONS = [
-  { key: 'dashboard.view', kind: 'view', label: 'Voir le tableau de bord', description: "Accès au tableau de bord de l'espace privé.", sensitive: false },
+  {
+    key: 'dashboard.view',
+    kind: 'view',
+    label: 'Voir le tableau de bord',
+    description: "Accès au tableau de bord de l'espace privé.",
+    sensitive: false,
+  },
   { key: 'profile.view', kind: 'view', label: 'Voir son profil', description: 'Accès à sa propre page de profil.', sensitive: false },
-  { key: 'admin.access', kind: 'admin', label: "Accéder à l'administration", description: "Accès à l'espace d'administration (nécessaire en plus de la permission propre à chaque page d'administration).", sensitive: true },
-  { key: 'permissions.manage', kind: 'admin', label: 'Gérer les permissions', description: 'Associer des permissions du site aux rôles Discord et consulter les permissions effectives des membres.', sensitive: true },
-  { key: 'audit.view', kind: 'view', label: "Consulter le journal d'audit", description: "Consulter l'historique des modifications de permissions et des actions administratives.", sensitive: true },
+  {
+    key: 'admin.access',
+    kind: 'admin',
+    label: "Accéder à l'administration",
+    description: "Accès à l'espace d'administration (nécessaire en plus de la permission propre à chaque page d'administration).",
+    sensitive: true,
+  },
+  {
+    key: 'permissions.manage',
+    kind: 'admin',
+    label: 'Gérer les permissions',
+    description: 'Associer des permissions du site aux rôles Discord et consulter les permissions effectives des membres.',
+    sensitive: true,
+  },
+  {
+    key: 'audit.view',
+    kind: 'view',
+    label: "Consulter le journal d'audit",
+    description: "Consulter l'historique des modifications de permissions et des actions administratives.",
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

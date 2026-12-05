@@ -7,11 +7,9 @@ export type { User, Session, DiscordRole, RolePermission, AuditLog } from '@pris
 const globalForPrisma = globalThis as unknown as { __robrunPrisma?: PrismaClient };
 
 export function getPrisma(): PrismaClient {
-  if (!globalForPrisma.__robrunPrisma) {
-    globalForPrisma.__robrunPrisma = new PrismaClient({
-      log: process.env.NODE_ENV === 'production' ? ['error'] : ['error', 'warn'],
-    });
-  }
+  globalForPrisma.__robrunPrisma ??= new PrismaClient({
+    log: process.env.NODE_ENV === 'production' ? ['error'] : ['error', 'warn'],
+  });
   return globalForPrisma.__robrunPrisma;
 }
 

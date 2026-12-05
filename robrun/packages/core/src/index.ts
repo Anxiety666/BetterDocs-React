@@ -7,3 +7,4 @@ export * from './sync';
 export * from './access';
 export * from './admin';
 export * from './rate-limit';
+export * from './doctor';

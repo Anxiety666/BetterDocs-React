@@ -51,7 +51,11 @@ export async function handleRoleDeleted(prisma: PrismaClient, roleId: string): P
  * Synchronisation complète de la liste des rôles (réconciliation) : upsert de chaque rôle et suppression
  * logique de ceux qui n'existent plus côté Discord. `@everyone` (même ID que le serveur) est ignoré.
  */
-export async function syncAllRoles(prisma: PrismaClient, guildId: string, roles: DiscordRoleData[]): Promise<{ upserted: number; deleted: number }> {
+export async function syncAllRoles(
+  prisma: PrismaClient,
+  guildId: string,
+  roles: DiscordRoleData[],
+): Promise<{ upserted: number; deleted: number }> {
   const live = roles.filter((r) => r.id !== guildId);
   if (live.length === 0 && roles.length === 0) {
     // Une liste totalement vide est suspecte (erreur d'API) : on ne supprime rien.

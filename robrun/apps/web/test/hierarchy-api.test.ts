@@ -1,7 +1,21 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { handleRoleDeleted } from '@robrun/core';
 import { handleListRoles, handleSetRolePermissions } from '@/server/handlers/admin';
-import { ROLE_ADMIN, ROLE_AUDIT, ROLE_MANAGER, ROLE_MEMBER, OWNER_ID, U_ADMIN, U_MANAGER, login, request, seedMembers, setup, type Env, type LoginResult } from './helpers';
+import {
+  ROLE_ADMIN,
+  ROLE_AUDIT,
+  ROLE_MANAGER,
+  ROLE_MEMBER,
+  OWNER_ID,
+  U_ADMIN,
+  U_MANAGER,
+  login,
+  request,
+  seedMembers,
+  setup,
+  type Env,
+  type LoginResult,
+} from './helpers';
 
 /**
  * Hiérarchie des rôles, auto-modification, administrateur principal et concurrence.
@@ -14,8 +28,13 @@ beforeEach(async () => {
 });
 
 const put = (roleId: string, s: LoginResult, permissions: string[]) =>
-  handleSetRolePermissions(env.deps, request(`/api/admin/roles/${roleId}/permissions`, { method: 'PUT', cookie: s.cookie!, csrf: s.csrf!, body: { permissions } }), roleId);
-const perms = async (roleId: string) => (await env.deps.prisma.rolePermission.findMany({ where: { roleId } })).map((p) => p.permission).sort();
+  handleSetRolePermissions(
+    env.deps,
+    request(`/api/admin/roles/${roleId}/permissions`, { method: 'PUT', cookie: s.cookie!, csrf: s.csrf!, body: { permissions } }),
+    roleId,
+  );
+const perms = async (roleId: string) =>
+  (await env.deps.prisma.rolePermission.findMany({ where: { roleId } })).map((p) => p.permission).sort();
 const code = async (r: Response) => ((await r.json()) as { erreur?: string }).erreur;
 const auditActions = async () => (await env.deps.prisma.auditLog.findMany({ orderBy: { createdAt: 'asc' } })).map((a) => a.action);
 
@@ -47,7 +66,7 @@ describe('hiérarchie des rôles', () => {
     expect(await perms(ROLE_MEMBER)).toEqual(['admin.access', 'dashboard.view', 'profile.view']);
   });
 
-  it("deux rôles de même position : refus (égalité = pas de supériorité)", async () => {
+  it('deux rôles de même position : refus (égalité = pas de supériorité)', async () => {
     env.fake.roles.get(ROLE_MEMBER)!.position = 3; // même niveau que le gestionnaire sur Discord
     const s = await login(env, U_MANAGER);
     const res = await put(ROLE_MEMBER, s, ['dashboard.view']);
@@ -179,7 +198,10 @@ describe('concurrence des modifications', () => {
     expect(sets.map((x) => [...x].sort().join())).toContain(final.join());
 
     // Le journal doit se rejouer exactement : état initial + accordées − retirées = état final.
-    const entries = await env.deps.prisma.auditLog.findMany({ where: { targetId: ROLE_AUDIT, action: { in: ['permission.granted', 'permission.revoked'] } }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const entries = await env.deps.prisma.auditLog.findMany({
+      where: { targetId: ROLE_AUDIT, action: { in: ['permission.granted', 'permission.revoked'] } },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+    });
     const replay = new Set(start);
     for (const e of entries) {
       const p = (e.details as { permission: string }).permission;

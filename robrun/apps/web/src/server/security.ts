@@ -52,7 +52,13 @@ export function parseCookies(header: string | null | undefined): Record<string, 
 export function serializeCookie(name: string, value: string, o: { maxAgeSeconds: number; secure: boolean }): string {
   // HttpOnly : inaccessible au JavaScript. SameSite=Lax : envoyé lors de la redirection top-level de Discord,
   // jamais sur les requêtes inter-sites (POST/fetch). Secure en production.
-  const attrs = [`${name}=${encodeURIComponent(value)}`, 'Path=/', 'HttpOnly', 'SameSite=Lax', `Max-Age=${Math.max(0, Math.floor(o.maxAgeSeconds))}`];
+  const attrs = [
+    `${name}=${encodeURIComponent(value)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${Math.max(0, Math.floor(o.maxAgeSeconds))}`,
+  ];
   if (o.secure) attrs.push('Secure');
   return attrs.join('; ');
 }

@@ -43,7 +43,14 @@ export async function authenticate(
   if (!session) return { status: 'unauthenticated', hadCookie: true };
 
   const access = await resolveAccess(
-    { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, ownerDiscordId: deps.config.adminDiscordUserId, logger: deps.logger, now: deps.now },
+    {
+      prisma: deps.prisma,
+      discord: deps.discord,
+      guildId: deps.config.guildId,
+      ownerDiscordId: deps.config.adminDiscordUserId,
+      logger: deps.logger,
+      now: deps.now,
+    },
     session.userId,
     policyFor(
       required,
@@ -99,11 +106,16 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
   const ip = clientIp(req, deps.config);
   const ipRate = await rateLimit(deps, `api:ip:${ip}`, ipLimit(ip, 240), 60_000);
   if (!ipRate.allowed) {
-    return { ok: false, response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', { 'retry-after': String(ipRate.retryAfterSeconds) }) };
+    return {
+      ok: false,
+      response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', {
+        'retry-after': String(ipRate.retryAfterSeconds),
+      }),
+    };
   }
 
   if (opts.mutate && !isSameOrigin(req, deps.config.appOrigin)) {
-    return { ok: false, response: apiError(403, 'origine_invalide', "Requête refusée : origine non autorisée.") };
+    return { ok: false, response: apiError(403, 'origine_invalide', 'Requête refusée : origine non autorisée.') };
   }
 
   // Action modifiante portant sur du sensible : vérification Discord EN DIRECT juste avant d'agir (pas de cache).
@@ -113,9 +125,19 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
     case 'unauthenticated':
       return { ok: false, response: apiError(401, 'non_authentifie', 'Authentification requise.') };
     case 'unavailable':
-      return { ok: false, response: apiError(503, 'verification_impossible', 'Vos permissions ne peuvent pas être vérifiées pour le moment. Aucun privilège n’est accordé.', { 'retry-after': '30' }) };
+      return {
+        ok: false,
+        response: apiError(
+          503,
+          'verification_impossible',
+          'Vos permissions ne peuvent pas être vérifiées pour le moment. Aucun privilège n’est accordé.',
+          { 'retry-after': '30' },
+        ),
+      };
     case 'forbidden':
       return { ok: false, response: apiError(403, 'acces_refuse', "Vous n'avez pas la permission d'effectuer cette action.") };
+    case 'ok':
+      break;
   }
   const { ctx } = outcome;
 
@@ -129,7 +151,12 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
   if (opts.userLimit) {
     const r = await rateLimit(deps, `api:${opts.userLimit.name}:${ctx.user.id}`, opts.userLimit.limit, opts.userLimit.windowMs);
     if (!r.allowed) {
-      return { ok: false, response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', { 'retry-after': String(r.retryAfterSeconds) }) };
+      return {
+        ok: false,
+        response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', {
+          'retry-after': String(r.retryAfterSeconds),
+        }),
+      };
     }
   }
   return { ok: true, ctx, ip };

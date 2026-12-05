@@ -32,16 +32,39 @@ describe('hiérarchie des rôles (règles pures)', () => {
       { roleId: 'b', permission: 'profile.view' },
     ];
     it("rôle non détenu par l'acteur : aucune incidence", () => {
-      expect(permissionsLostByActor({ actorRoleIds: ['a'], grantsBefore: grants, targetRoleId: 'b', targetPermissionsAfter: [] })).toEqual([]);
+      expect(permissionsLostByActor({ actorRoleIds: ['a'], grantsBefore: grants, targetRoleId: 'b', targetPermissionsAfter: [] })).toEqual(
+        [],
+      );
     });
     it("retrait doublé par un autre rôle de l'acteur : aucune perte", () => {
-      expect(permissionsLostByActor({ actorRoleIds: ['a', 'b'], grantsBefore: grants, targetRoleId: 'b', targetPermissionsAfter: ['profile.view'] })).toEqual([]);
+      expect(
+        permissionsLostByActor({
+          actorRoleIds: ['a', 'b'],
+          grantsBefore: grants,
+          targetRoleId: 'b',
+          targetPermissionsAfter: ['profile.view'],
+        }),
+      ).toEqual([]);
     });
     it("retrait d'une permission détenue uniquement via le rôle modifié : perte détectée", () => {
-      expect(permissionsLostByActor({ actorRoleIds: ['a', 'b'], grantsBefore: grants, targetRoleId: 'b', targetPermissionsAfter: ['dashboard.view'] })).toEqual(['profile.view']);
+      expect(
+        permissionsLostByActor({
+          actorRoleIds: ['a', 'b'],
+          grantsBefore: grants,
+          targetRoleId: 'b',
+          targetPermissionsAfter: ['dashboard.view'],
+        }),
+      ).toEqual(['profile.view']);
     });
     it('un ajout ne fait jamais perdre de permission', () => {
-      expect(permissionsLostByActor({ actorRoleIds: ['b'], grantsBefore: grants, targetRoleId: 'b', targetPermissionsAfter: ['dashboard.view', 'profile.view', 'admin.access'] })).toEqual([]);
+      expect(
+        permissionsLostByActor({
+          actorRoleIds: ['b'],
+          grantsBefore: grants,
+          targetRoleId: 'b',
+          targetPermissionsAfter: ['dashboard.view', 'profile.view', 'admin.access'],
+        }),
+      ).toEqual([]);
     });
   });
 });

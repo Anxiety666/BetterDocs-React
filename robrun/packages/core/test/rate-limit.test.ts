@@ -2,12 +2,12 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { createPrisma } from '@robrun/db';
 import { purgeRateLimits, rateLimit, resetLocalRateLimits } from '../src';
 import { resetDb, testPrisma } from '../../../test-support/db';
+import { silentLogger } from '../../../test-support/noop';
 
 const prisma = testPrisma();
-const quiet = { debug() {}, info() {}, warn() {}, error() {} };
 let clock = 1_800_000_000_000; // ms, aligné sur une fenêtre de 60 s
 const now = () => new Date(clock);
-const deps = () => ({ prisma, now, logger: quiet });
+const deps = () => ({ prisma, now, logger: silentLogger });
 
 beforeEach(async () => {
   await resetDb();
@@ -34,8 +34,8 @@ describe('limitation de débit partagée (PostgreSQL)', () => {
   it('PLUSIEURS INSTANCES : le quota est partagé (deux processus simulés = deux clients et deux mémoires locales)', async () => {
     const other = createPrisma(process.env.TEST_DATABASE_URL!);
     try {
-      const a = { prisma, now, logger: quiet };
-      const b = { prisma: other, now, logger: quiet };
+      const a = { prisma, now, logger: silentLogger };
+      const b = { prisma: other, now, logger: silentLogger };
       const outcomes: boolean[] = [];
       for (let i = 0; i < 6; i++) {
         resetLocalRateLimits(); // chaque instance a sa propre mémoire : aucune information locale n'est partagée
@@ -64,7 +64,7 @@ describe('limitation de débit partagée (PostgreSQL)', () => {
   });
 
   it('magasin partagé indisponible : le contrôle LOCAL continue de s’appliquer (la limitation ne disparaît pas)', async () => {
-    const broken = { prisma: { $queryRaw: () => Promise.reject(new Error('db down')) } as never, now, logger: quiet };
+    const broken = { prisma: { $queryRaw: () => Promise.reject(new Error('db down')) } as never, now, logger: silentLogger };
     const r = [];
     for (let i = 0; i < 4; i++) r.push((await rateLimit(broken, 'x', 2, 60_000)).allowed);
     expect(r).toEqual([true, true, false, false]);

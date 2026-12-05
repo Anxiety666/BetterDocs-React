@@ -1,11 +1,15 @@
 import { DiscordClient, loadWebConfig, type WebConfig } from '@robrun/core';
+import { createPrisma } from '@robrun/db';
 import { resetDb, testPrisma } from '../../../test-support/db';
+import { noSleep, silentLogger } from '../../../test-support/noop';
 import { FakeDiscord, GUILD_ID, OWNER_ID } from '../../../test-support/fake-discord';
 import type { Deps } from '@/server/deps';
 import { handleCallback, handleLogin } from '@/server/handlers/auth';
 import { csrfTokenFor } from '@/server/security';
 import { resetRateLimits } from '@/server/rate-limit';
 import { SESSION_COOKIE, STATE_COOKIE } from '@/lib/constants';
+
+let appPrisma: ReturnType<typeof createPrisma> | undefined;
 
 export { GUILD_ID, OWNER_ID };
 export const APP = 'http://localhost:3000';
@@ -41,15 +45,24 @@ export interface Env {
 export async function setup(over: Record<string, string> = {}): Promise<Env> {
   await resetDb();
   resetRateLimits();
-  const prisma = testPrisma();
+  // Le site peut s'exécuter avec le rôle PostgreSQL RESTREINT (TEST_APP_DATABASE_URL, facultatif) : la préparation des
+  // données ci-dessous reste faite par le propriétaire, mais tout le code applicatif passe par le rôle restreint.
+  const owner = testPrisma();
+  const prisma = process.env.TEST_APP_DATABASE_URL ? (appPrisma ??= createPrisma(process.env.TEST_APP_DATABASE_URL)) : owner;
   const fake = new FakeDiscord();
   const config = loadWebConfig(webEnv(over));
   let offset = 0;
   const deps: Deps = {
     config,
     prisma,
-    discord: new DiscordClient({ apiBase: config.discordApiBase, botToken: config.botToken, fetch: fake.fetch, sleep: async () => {}, maxRetries: 0 }),
-    logger: { debug() {}, info() {}, warn() {}, error() {} },
+    discord: new DiscordClient({
+      apiBase: config.discordApiBase,
+      botToken: config.botToken,
+      fetch: fake.fetch,
+      sleep: noSleep,
+      maxRetries: 0,
+    }),
+    logger: silentLogger,
     now: () => new Date(Date.now() + offset),
   };
   // Hiérarchie : Admin (4) > Gestionnaire (3) > Auditeur (2) > Membre (1).
@@ -57,7 +70,7 @@ export async function setup(over: Record<string, string> = {}): Promise<Env> {
   fake.addRole(ROLE_MEMBER, 'Membre', 1);
   fake.addRole(ROLE_AUDIT, 'Auditeur', 2);
   fake.addRole(ROLE_MANAGER, 'Gestionnaire', 3);
-  await prisma.discordRole.createMany({
+  await owner.discordRole.createMany({
     data: [
       { id: ROLE_ADMIN, name: 'Admin', position: 4 },
       { id: ROLE_MEMBER, name: 'Membre', position: 1 },
@@ -65,7 +78,8 @@ export async function setup(over: Record<string, string> = {}): Promise<Env> {
       { id: ROLE_MANAGER, name: 'Gestionnaire', position: 3 },
     ],
   });
-  const grant = (roleId: string, ...perms: string[]) => prisma.rolePermission.createMany({ data: perms.map((permission) => ({ roleId, permission })) });
+  const grant = (roleId: string, ...perms: string[]) =>
+    owner.rolePermission.createMany({ data: perms.map((permission) => ({ roleId, permission })) });
   await grant(ROLE_ADMIN, 'dashboard.view', 'admin.access', 'permissions.manage', 'audit.view', 'profile.view');
   await grant(ROLE_MEMBER, 'dashboard.view', 'profile.view');
   await grant(ROLE_AUDIT, 'audit.view');
@@ -73,14 +87,21 @@ export async function setup(over: Record<string, string> = {}): Promise<Env> {
   return { deps, fake, config, advance: (ms) => void (offset += ms) };
 }
 
-export function request(path: string, init: { method?: string; cookie?: string; body?: unknown; csrf?: string; origin?: string | null; contentType?: string | null } = {}): Request {
+export function request(
+  path: string,
+  init: { method?: string; cookie?: string; body?: unknown; csrf?: string; origin?: string | null; contentType?: string | null } = {},
+): Request {
   const headers: Record<string, string> = {};
   if (init.cookie) headers.cookie = init.cookie;
   if (init.csrf) headers['x-csrf-token'] = init.csrf;
   if (init.origin !== null && (init.method ?? 'GET') !== 'GET') headers.origin = init.origin ?? APP;
   const hasBody = init.body !== undefined;
   if (hasBody && init.contentType !== null) headers['content-type'] = init.contentType ?? 'application/json';
-  return new Request(`${APP}${path}`, { method: init.method ?? 'GET', headers, body: hasBody ? (typeof init.body === 'string' ? init.body : JSON.stringify(init.body)) : undefined });
+  return new Request(`${APP}${path}`, {
+    method: init.method ?? 'GET',
+    headers,
+    body: hasBody ? (typeof init.body === 'string' ? init.body : JSON.stringify(init.body)) : undefined,
+  });
 }
 
 export function cookiesOf(res: Response): Record<string, string> {
@@ -93,10 +114,20 @@ export function cookiesOf(res: Response): Record<string, string> {
   return out;
 }
 
-export interface LoginResult { response: Response; location: string; cookie: string | null; sessionToken: string | null; csrf: string | null }
+export interface LoginResult {
+  response: Response;
+  location: string;
+  cookie: string | null;
+  sessionToken: string | null;
+  csrf: string | null;
+}
 
 /** Parcourt le flux complet : /login (state) -> /callback (code Discord factice). */
-export async function login(env: Env, discordId: string, opts: { state?: string | null; stateCookie?: string | null } = {}): Promise<LoginResult> {
+export async function login(
+  env: Env,
+  discordId: string,
+  opts: { state?: string | null; stateCookie?: string | null } = {},
+): Promise<LoginResult> {
   const start = await handleLogin(env.deps, request('/api/auth/login'));
   const authorize = new URL(start.headers.get('location')!);
   const state = authorize.searchParams.get('state')!;
@@ -105,15 +136,23 @@ export async function login(env: Env, discordId: string, opts: { state?: string 
   const qs = new URLSearchParams({ code });
   const sentState = opts.state === undefined ? state : opts.state;
   if (sentState !== null) qs.set('state', sentState);
-  const cookieHeader = (opts.stateCookie === undefined ? stateCookie : opts.stateCookie) ? `${STATE_COOKIE}=${opts.stateCookie ?? stateCookie}` : '';
+  const cookieHeader = (opts.stateCookie === undefined ? stateCookie : opts.stateCookie)
+    ? `${STATE_COOKIE}=${opts.stateCookie ?? stateCookie}`
+    : '';
   const response = await handleCallback(env.deps, request(`/api/auth/callback?${qs}`, { cookie: cookieHeader || undefined }));
-  const sessionToken = cookiesOf(response)[SESSION_COOKIE] || null;
+  const sessionToken = cookiesOf(response)[SESSION_COOKIE] ?? null;
   let csrf: string | null = null;
   if (sessionToken) {
     const s = await env.deps.prisma.session.findFirst({ orderBy: { createdAt: 'desc' } });
     csrf = s ? csrfTokenFor(env.config.sessionSecret, s.id) : null;
   }
-  return { response, location: response.headers.get('location') ?? '', cookie: sessionToken ? `${SESSION_COOKIE}=${sessionToken}` : null, sessionToken, csrf };
+  return {
+    response,
+    location: response.headers.get('location') ?? '',
+    cookie: sessionToken ? `${SESSION_COOKIE}=${sessionToken}` : null,
+    sessionToken,
+    csrf,
+  };
 }
 
 export const U_ADMIN = '800000000000000001';

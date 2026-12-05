@@ -6,7 +6,9 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
       <p className="eyebrow">Erreur</p>
       <h1 className="text-3xl font-black uppercase">Une erreur est survenue</h1>
       <p className="text-dim">Le problème a été enregistré. Aucune information sensible n&apos;est affichée.</p>
-      <button onClick={reset} className="btn btn-primary">Réessayer</button>
+      <button onClick={reset} className="btn btn-primary">
+        Réessayer
+      </button>
     </main>
   );
 }

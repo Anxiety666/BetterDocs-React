@@ -26,7 +26,10 @@ export interface RoleView {
   editable: boolean;
 }
 
-export async function listRolesWithGrants(prisma: PrismaClient, viewer?: { roleIds: readonly string[]; isOwner: boolean }): Promise<RoleView[]> {
+export async function listRolesWithGrants(
+  prisma: PrismaClient,
+  viewer?: { roleIds: readonly string[]; isOwner: boolean },
+): Promise<RoleView[]> {
   const roles = await prisma.discordRole.findMany({
     where: { deletedAt: null },
     include: { permissions: { select: { permission: true } } },
@@ -41,7 +44,10 @@ export async function listRolesWithGrants(prisma: PrismaClient, viewer?: { roleI
     color: r.color,
     position: r.position,
     managed: r.managed,
-    permissions: r.permissions.map((p) => p.permission).filter(isPermissionKey).sort(),
+    permissions: r.permissions
+      .map((p) => p.permission)
+      .filter(isPermissionKey)
+      .sort(),
   }));
 }
 
@@ -95,7 +101,10 @@ export async function describeUserPermissions(deps: Deps, discordId: string): Pr
     ? await deps.prisma.discordRole.findMany({ where: { id: { in: user.roleIds }, deletedAt: null }, orderBy: { position: 'desc' } })
     : [];
   const grants = user.roleIds.length
-    ? await deps.prisma.rolePermission.findMany({ where: { roleId: { in: user.roleIds }, role: { deletedAt: null } }, select: { roleId: true, permission: true } })
+    ? await deps.prisma.rolePermission.findMany({
+        where: { roleId: { in: user.roleIds }, role: { deletedAt: null } },
+        select: { roleId: true, permission: true },
+      })
     : [];
   const isOwner = user.discordId === deps.config.adminDiscordUserId && user.inGuild;
   const input = { roleIds: user.inGuild ? user.roleIds : [], grants: user.inGuild ? grants : [], isOwner };

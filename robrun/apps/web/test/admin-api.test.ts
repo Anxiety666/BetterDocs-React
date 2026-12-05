@@ -1,8 +1,28 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  handleListAudit, handleListRoles, handleSearchUsers, handleSetRolePermissions, handleSyncRoles, handleUserPermissions,
+  handleListAudit,
+  handleListRoles,
+  handleSearchUsers,
+  handleSetRolePermissions,
+  handleSyncRoles,
+  handleUserPermissions,
 } from '@/server/handlers/admin';
-import { APP, ROLE_ADMIN, ROLE_AUDIT, ROLE_MANAGER, ROLE_MEMBER, U_ADMIN, U_MANAGER, U_MEMBER, U_MULTI, login, request, seedMembers, setup, type Env, type LoginResult } from './helpers';
+import {
+  ROLE_ADMIN,
+  ROLE_AUDIT,
+  ROLE_MANAGER,
+  ROLE_MEMBER,
+  U_ADMIN,
+  U_MANAGER,
+  U_MEMBER,
+  U_MULTI,
+  login,
+  request,
+  seedMembers,
+  setup,
+  type Env,
+  type LoginResult,
+} from './helpers';
 
 let env: Env;
 beforeEach(async () => {
@@ -11,9 +31,41 @@ beforeEach(async () => {
 });
 
 const put = (roleId: string, s: LoginResult | null, body: unknown, extra: Parameters<typeof request>[1] = {}) =>
-  handleSetRolePermissions(env.deps, request(`/api/admin/roles/${roleId}/permissions`, { method: 'PUT', cookie: s?.cookie ?? undefined, csrf: s?.csrf ?? undefined, body, ...extra }), roleId);
-const perms = async (roleId: string) => (await env.deps.prisma.rolePermission.findMany({ where: { roleId } })).map((p) => p.permission).sort();
-const json = async (r: Response) => (await r.json()) as Record<string, any>;
+  handleSetRolePermissions(
+    env.deps,
+    request(`/api/admin/roles/${roleId}/permissions`, {
+      method: 'PUT',
+      cookie: s?.cookie ?? undefined,
+      csrf: s?.csrf ?? undefined,
+      body,
+      ...extra,
+    }),
+    roleId,
+  );
+const perms = async (roleId: string) =>
+  (await env.deps.prisma.rolePermission.findMany({ where: { roleId } })).map((p) => p.permission).sort();
+interface RoleJson {
+  id: string;
+  name: string;
+  permissions: string[];
+}
+interface UserPermJson {
+  key: string;
+  roleNames: string[];
+}
+interface AuditJson {
+  id: string;
+  category: string;
+}
+interface ApiJson {
+  erreur?: string;
+  roles: RoleJson[];
+  user: { permissions: UserPermJson[] };
+  entries: AuditJson[];
+  nextCursor: string | null;
+  [k: string]: unknown;
+}
+const json = async (r: Response) => (await r.json()) as ApiJson;
 
 describe('protection des routes API', () => {
   it('non connecté : 401 sur toutes les routes admin', async () => {
@@ -46,14 +98,14 @@ describe('protection des routes API', () => {
     expect((await handleListAudit(env.deps, request('/api/admin/audit', { cookie: adm.cookie! }))).status).toBe(200);
   });
 
-  it("une permission seule ne suffit pas : permissions.manage sans admin.access est refusé", async () => {
+  it('une permission seule ne suffit pas : permissions.manage sans admin.access est refusé', async () => {
     await env.deps.prisma.rolePermission.deleteMany({ where: { roleId: ROLE_MANAGER, permission: 'admin.access' } });
     const s = await login(env, U_MANAGER);
     expect((await handleListRoles(env.deps, request('/api/admin/roles', { cookie: s.cookie! }))).status).toBe(403);
   });
 });
 
-describe("modification des permissions (administrateur)", () => {
+describe('modification des permissions (administrateur)', () => {
   it('accorde et retire des permissions, journalise chaque changement avec l’auteur', async () => {
     const s = await login(env, U_ADMIN);
     const res = await put(ROLE_AUDIT, s, { permissions: ['audit.view', 'profile.view'] });
@@ -153,19 +205,24 @@ describe("tentatives d'élévation de privilèges", () => {
 
   it('injection : les entrées de recherche sont traitées comme des données', async () => {
     const s = await login(env, U_ADMIN);
-    const res = await handleSearchUsers(env.deps, request(`/api/admin/users?q=${encodeURIComponent("'; DROP TABLE \"User\"; --")}`, { cookie: s.cookie! }));
+    const res = await handleSearchUsers(
+      env.deps,
+      request(`/api/admin/users?q=${encodeURIComponent('\'; DROP TABLE "User"; --')}`, { cookie: s.cookie! }),
+    );
     expect(res.status).toBe(200);
     expect((await json(res)).users).toEqual([]);
     expect(await env.deps.prisma.user.count()).toBeGreaterThan(0);
     expect((await handleSearchUsers(env.deps, request('/api/admin/users?q=' + 'a'.repeat(200), { cookie: s.cookie! }))).status).toBe(400);
-    expect((await handleUserPermissions(env.deps, request('/api/admin/users/abc/permissions', { cookie: s.cookie! }), 'abc')).status).toBe(400);
+    expect((await handleUserPermissions(env.deps, request('/api/admin/users/abc/permissions', { cookie: s.cookie! }), 'abc')).status).toBe(
+      400,
+    );
     expect((await handleListAudit(env.deps, request('/api/admin/audit?curseur=x%27%20OR%201=1', { cookie: s.cookie! }))).status).toBe(400);
     expect((await handleListAudit(env.deps, request('/api/admin/audit?categorie=INCONNUE', { cookie: s.cookie! }))).status).toBe(400);
   });
 });
 
 describe('vérification suffisamment récente pour les actions sensibles', () => {
-  it("une écriture de permissions revérifie Discord si le cache a plus de 60 s, et refuse après retrait du rôle", async () => {
+  it('une écriture de permissions revérifie Discord si le cache a plus de 60 s, et refuse après retrait du rôle', async () => {
     const s = await login(env, U_ADMIN);
     env.fake.members.get(U_ADMIN)!.roles = []; // rôle retiré, aucun événement reçu
     env.advance(120_000);
@@ -187,20 +244,20 @@ describe('vérification suffisamment récente pour les actions sensibles', () =>
 });
 
 describe('consultation', () => {
-  it("liste les rôles avec leurs permissions et synchronise depuis Discord", async () => {
+  it('liste les rôles avec leurs permissions et synchronise depuis Discord', async () => {
     const s = await login(env, U_ADMIN);
     const list = await json(await handleListRoles(env.deps, request('/api/admin/roles', { cookie: s.cookie! })));
-    expect(list.roles.find((r: any) => r.id === ROLE_ADMIN).permissions).toContain('permissions.manage');
+    expect(list.roles.find((r) => r.id === ROLE_ADMIN)?.permissions).toContain('permissions.manage');
     env.fake.addRole('700000000000000009', 'Nouveau rôle');
     env.fake.roles.get(ROLE_MEMBER)!.name = 'Membre renommé';
     const sync = await handleSyncRoles(env.deps, request('/api/admin/roles/sync', { method: 'POST', cookie: s.cookie!, csrf: s.csrf! }));
     expect(sync.status).toBe(200);
     const after = await json(sync);
-    expect(after.roles.some((r: any) => r.name === 'Nouveau rôle')).toBe(true);
-    expect(after.roles.find((r: any) => r.id === ROLE_MEMBER).name).toBe('Membre renommé');
+    expect(after.roles.some((r) => r.name === 'Nouveau rôle')).toBe(true);
+    expect(after.roles.find((r) => r.id === ROLE_MEMBER)?.name).toBe('Membre renommé');
   });
 
-  it("la synchronisation manuelle est limitée en débit", async () => {
+  it('la synchronisation manuelle est limitée en débit', async () => {
     const s = await login(env, U_ADMIN);
     const call = () => handleSyncRoles(env.deps, request('/api/admin/roles/sync', { method: 'POST', cookie: s.cookie!, csrf: s.csrf! }));
     for (let i = 0; i < 3; i++) expect((await call()).status).toBe(200);
@@ -212,11 +269,17 @@ describe('consultation', () => {
   it("affiche les permissions effectives d'un membre à plusieurs rôles, avec l'origine de chaque permission", async () => {
     const s = await login(env, U_ADMIN);
     await login(env, U_MULTI);
-    const res = await json(await handleUserPermissions(env.deps, request(`/api/admin/users/${U_MULTI}/permissions`, { cookie: s.cookie! }), U_MULTI));
-    const keys = res.user.permissions.map((p: any) => p.key).sort();
+    const res = await json(
+      await handleUserPermissions(env.deps, request(`/api/admin/users/${U_MULTI}/permissions`, { cookie: s.cookie! }), U_MULTI),
+    );
+    const keys = res.user.permissions.map((p) => p.key).sort();
     expect(keys).toEqual(['audit.view', 'dashboard.view', 'profile.view']);
-    expect(res.user.permissions.find((p: any) => p.key === 'audit.view').roleNames).toEqual(['Auditeur']);
-    const none = await handleUserPermissions(env.deps, request('/api/admin/users/999999999999999999/permissions', { cookie: s.cookie! }), '999999999999999999');
+    expect(res.user.permissions.find((p) => p.key === 'audit.view')?.roleNames).toEqual(['Auditeur']);
+    const none = await handleUserPermissions(
+      env.deps,
+      request('/api/admin/users/999999999999999999/permissions', { cookie: s.cookie! }),
+      '999999999999999999',
+    );
     expect(none.status).toBe(404);
   });
 
@@ -225,17 +288,19 @@ describe('consultation', () => {
     for (const p of [['audit.view'], [], ['audit.view']]) await put(ROLE_AUDIT, s, { permissions: p });
     const all = await json(await handleListAudit(env.deps, request('/api/admin/audit?categorie=PERMISSIONS', { cookie: s.cookie! })));
     expect(all.entries.length).toBe(2);
-    expect(all.entries.every((e: any) => e.category === 'PERMISSIONS')).toBe(true);
+    expect(all.entries.every((e) => e.category === 'PERMISSIONS')).toBe(true);
     await env.deps.prisma.auditLog.createMany({ data: Array.from({ length: 35 }, () => ({ category: 'SYSTEM', action: 'test' })) });
     const p1 = await json(await handleListAudit(env.deps, request('/api/admin/audit', { cookie: s.cookie! })));
     expect(p1.entries.length).toBe(30);
     const p2 = await json(await handleListAudit(env.deps, request(`/api/admin/audit?curseur=${p1.nextCursor}`, { cookie: s.cookie! })));
     expect(p2.entries.length).toBeGreaterThan(0);
-    expect(new Set([...p1.entries, ...p2.entries].map((e: any) => e.id)).size).toBe(p1.entries.length + p2.entries.length);
+    expect(new Set([...p1.entries, ...p2.entries].map((e) => e.id)).size).toBe(p1.entries.length + p2.entries.length);
   });
 
   it('les réponses API ne sont jamais mises en cache', async () => {
     const s = await login(env, U_ADMIN);
-    expect((await handleListRoles(env.deps, request('/api/admin/roles', { cookie: s.cookie! }))).headers.get('cache-control')).toBe('no-store');
+    expect((await handleListRoles(env.deps, request('/api/admin/roles', { cookie: s.cookie! }))).headers.get('cache-control')).toBe(
+      'no-store',
+    );
   });
 });

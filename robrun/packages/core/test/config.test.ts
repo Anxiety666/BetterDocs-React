@@ -34,14 +34,34 @@ describe('configuration', () => {
   });
   it('exige HTTPS et des secrets non factices en production', () => {
     expect(() => loadWebConfig({ ...valid, NODE_ENV: 'production' })).toThrow(/HTTPS/);
-    expect(() => loadWebConfig({ ...valid, NODE_ENV: 'production', DISCORD_REDIRECT_URI: 'https://x.test/api/auth/callback', SESSION_SECRET: 'change-me-' + 'x'.repeat(30) })).toThrow(/factice/);
-    expect(loadWebConfig({ ...valid, NODE_ENV: 'production', DISCORD_REDIRECT_URI: 'https://x.test/api/auth/callback' }).isProduction).toBe(true);
+    expect(() =>
+      loadWebConfig({
+        ...valid,
+        NODE_ENV: 'production',
+        DISCORD_REDIRECT_URI: 'https://x.test/api/auth/callback',
+        SESSION_SECRET: 'change-me-' + 'x'.repeat(30),
+      }),
+    ).toThrow(/factice/);
+    expect(loadWebConfig({ ...valid, NODE_ENV: 'production', DISCORD_REDIRECT_URI: 'https://x.test/api/auth/callback' }).isProduction).toBe(
+      true,
+    );
   });
   it("interdit la surcharge de l'API Discord en production", () => {
-    expect(() => loadWebConfig({ ...valid, NODE_ENV: 'production', DISCORD_REDIRECT_URI: 'https://x.test/cb', DISCORD_API_BASE_URL: 'http://evil.test' })).toThrow(/interdite/);
+    expect(() =>
+      loadWebConfig({
+        ...valid,
+        NODE_ENV: 'production',
+        DISCORD_REDIRECT_URI: 'https://x.test/cb',
+        DISCORD_API_BASE_URL: 'http://evil.test',
+      }),
+    ).toThrow(/interdite/);
   });
   it('la config du bot ne requiert ni secret client ni secret de session', () => {
-    const c = loadBotConfig({ DATABASE_URL: valid.DATABASE_URL, DISCORD_BOT_TOKEN: valid.DISCORD_BOT_TOKEN, DISCORD_GUILD_ID: valid.DISCORD_GUILD_ID });
+    const c = loadBotConfig({
+      DATABASE_URL: valid.DATABASE_URL,
+      DISCORD_BOT_TOKEN: valid.DISCORD_BOT_TOKEN,
+      DISCORD_GUILD_ID: valid.DISCORD_GUILD_ID,
+    });
     expect(c.guildId).toBe(valid.DISCORD_GUILD_ID);
     expect(c).not.toHaveProperty('clientSecret');
     expect(c).not.toHaveProperty('sessionSecret');
@@ -64,7 +84,9 @@ describe('configuration', () => {
       expect(loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '60' }).permissionsMaxAgeSeconds).toBe(60);
     });
     it('le délai du sensible ne peut pas dépasser celui de l’ordinaire ; 0 = toujours en direct', () => {
-      expect(() => loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '20', SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '30' })).toThrow(/Ne peut pas dépasser/);
+      expect(() => loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '20', SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '30' })).toThrow(
+        /Ne peut pas dépasser/,
+      );
       expect(loadWebConfig({ ...valid, SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '0' }).sensitiveMaxAgeSeconds).toBe(0);
     });
     it("l'ancienne variable de tolérance est ignorée (aucun effet)", () => {

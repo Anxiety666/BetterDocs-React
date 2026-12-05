@@ -1,9 +1,25 @@
 import 'server-only';
-import { isPermissionKey, isSnowflake, setRolePermissions, syncAllRoles, writeAudit, DiscordApiError, DiscordUnavailableError, type PermissionKey } from '@robrun/core';
+import {
+  isPermissionKey,
+  isSnowflake,
+  setRolePermissions,
+  syncAllRoles,
+  writeAudit,
+  DiscordApiError,
+  DiscordUnavailableError,
+  type PermissionKey,
+} from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse } from '../guard';
-import { CURSOR_PATTERN, describeUserPermissions, listAuditEntries, listRolesWithGrants, parseAuditCategory, searchUsers } from '../services/admin';
+import {
+  CURSOR_PATTERN,
+  describeUserPermissions,
+  listAuditEntries,
+  listRolesWithGrants,
+  parseAuditCategory,
+  searchUsers,
+} from '../services/admin';
 
 const MAX_BODY_BYTES = 8 * 1024;
 
@@ -18,12 +34,23 @@ export async function handleListRoles(deps: Deps, req: Request): Promise<Respons
 
 /** POST /api/admin/roles/sync — actualisation immédiate des rôles depuis Discord (en plus du bot). */
 export async function handleSyncRoles(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ADMIN_AREA, mutate: true, userLimit: { name: 'roles-sync', limit: 3, windowMs: 60_000 } });
+  const g = await guardApi(deps, req, {
+    required: ADMIN_AREA,
+    mutate: true,
+    userLimit: { name: 'roles-sync', limit: 3, windowMs: 60_000 },
+  });
   if (!g.ok) return g.response;
   try {
     const roles = await deps.discord.getGuildRoles(deps.config.guildId);
     const stats = await syncAllRoles(deps.prisma, deps.config.guildId, roles);
-    await writeAudit(deps.prisma, { category: 'PERMISSIONS', action: 'roles.sync_requested', actorDiscordId: g.ctx.user.discordId, actorName: g.ctx.user.username, details: stats, ip: g.ip });
+    await writeAudit(deps.prisma, {
+      category: 'PERMISSIONS',
+      action: 'roles.sync_requested',
+      actorDiscordId: g.ctx.user.discordId,
+      actorName: g.ctx.user.username,
+      details: stats,
+      ip: g.ip,
+    });
     return jsonResponse({ roles: await listRolesWithGrants(deps.prisma, { roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner }), stats });
   } catch (err) {
     if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {
@@ -38,7 +65,11 @@ const bodySchema = z.object({ permissions: z.array(z.string().max(64)).max(200) 
 
 /** PUT /api/admin/roles/{roleId}/permissions — remplace l'ensemble des permissions d'un rôle. */
 export async function handleSetRolePermissions(deps: Deps, req: Request, roleId: string): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ADMIN_AREA, mutate: true, userLimit: { name: 'perm-write', limit: 30, windowMs: 60_000 } });
+  const g = await guardApi(deps, req, {
+    required: ADMIN_AREA,
+    mutate: true,
+    userLimit: { name: 'perm-write', limit: 30, windowMs: 60_000 },
+  });
   if (!g.ok) return g.response;
 
   if (!isSnowflake(roleId)) return apiError(400, 'requete_invalide', 'Identifiant de rôle invalide.');
@@ -65,7 +96,12 @@ export async function handleSetRolePermissions(deps: Deps, req: Request, roleId:
   } catch (err) {
     if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {
       deps.logger.warn('Hiérarchie des rôles non vérifiable', { error: err });
-      return apiError(503, 'verification_impossible', 'La hiérarchie des rôles ne peut pas être vérifiée pour le moment. Aucune modification n’a été faite.', { 'retry-after': '30' });
+      return apiError(
+        503,
+        'verification_impossible',
+        'La hiérarchie des rôles ne peut pas être vérifiée pour le moment. Aucune modification n’a été faite.',
+        { 'retry-after': '30' },
+      );
     }
     throw err;
   }
@@ -83,11 +119,19 @@ export async function handleSetRolePermissions(deps: Deps, req: Request, roleId:
       case 'role_not_found':
         return apiError(404, 'role_introuvable', 'Ce rôle n’existe pas (ou plus) sur le serveur Discord.');
       case 'hierarchy':
-        return apiError(403, 'hierarchie_interdite', 'Vous ne pouvez modifier que les rôles situés strictement sous votre rôle le plus élevé.');
+        return apiError(
+          403,
+          'hierarchie_interdite',
+          'Vous ne pouvez modifier que les rôles situés strictement sous votre rôle le plus élevé.',
+        );
       case 'elevation':
         return apiError(403, 'elevation_interdite', 'Vous ne pouvez accorder ou retirer que des permissions que vous détenez vous-même.');
       case 'self_impact':
-        return apiError(403, 'auto_modification_interdite', 'Cette modification retirerait des privilèges que vous détenez vous-même : elle est refusée.');
+        return apiError(
+          403,
+          'auto_modification_interdite',
+          'Cette modification retirerait des privilèges que vous détenez vous-même : elle est refusée.',
+        );
     }
   }
   const roles = await listRolesWithGrants(deps.prisma, { roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner });
@@ -111,13 +155,21 @@ export async function handleUserPermissions(deps: Deps, req: Request, discordId:
   if (!g.ok) return g.response;
   if (!isSnowflake(discordId)) return apiError(400, 'requete_invalide', 'Identifiant Discord invalide.');
   const view = await describeUserPermissions(deps, discordId);
-  if (!view) return apiError(404, 'utilisateur_introuvable', "Aucun membre connu avec cet identifiant (il ne s'est jamais connecté et n'a pas été vu par le bot).");
+  if (!view)
+    return apiError(
+      404,
+      'utilisateur_introuvable',
+      "Aucun membre connu avec cet identifiant (il ne s'est jamais connecté et n'a pas été vu par le bot).",
+    );
   return jsonResponse({ user: view });
 }
 
 /** GET /api/admin/audit?categorie=&curseur= */
 export async function handleListAudit(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ['admin.access', 'audit.view'], userLimit: { name: 'audit', limit: 60, windowMs: 60_000 } });
+  const g = await guardApi(deps, req, {
+    required: ['admin.access', 'audit.view'],
+    userLimit: { name: 'audit', limit: 60, windowMs: 60_000 },
+  });
   if (!g.ok) return g.response;
   const p = new URL(req.url).searchParams;
   const cursor = p.get('curseur');

@@ -5,9 +5,7 @@ export const snowflakeSchema = z.string().regex(/^\d{17,20}$/, 'Identifiant Disc
 
 const PLACEHOLDER = /(change[-_ ]?me|your[-_ ]|exemple|example|xxxx)/i;
 
-const booleanFromEnv = z
-  .enum(['true', 'false', '1', '0'])
-  .transform((v) => v === 'true' || v === '1');
+const booleanFromEnv = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
 const positiveInt = (def: number) => z.coerce.number().int().positive().default(def);
 
@@ -19,7 +17,10 @@ export const MAX_PERMISSIONS_CACHE_SECONDS = 60;
 
 const baseShape = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
-  DATABASE_URL: z.string().min(1, 'DATABASE_URL est requis').refine((v) => /^postgres(ql)?:\/\//.test(v), 'DATABASE_URL doit être une URL PostgreSQL'),
+  DATABASE_URL: z
+    .string()
+    .min(1, 'DATABASE_URL est requis')
+    .refine((v) => /^postgres(ql)?:\/\//.test(v), 'DATABASE_URL doit être une URL PostgreSQL'),
   DISCORD_BOT_TOKEN: z.string().min(30, 'DISCORD_BOT_TOKEN est requis'),
   DISCORD_GUILD_ID: snowflakeSchema,
   /**

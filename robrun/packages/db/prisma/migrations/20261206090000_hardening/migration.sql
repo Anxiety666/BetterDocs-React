@@ -31,6 +31,7 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'robrun_app') THEN
     REVOKE ALL ON TABLE "AuditLog" FROM robrun_app;
     GRANT SELECT, INSERT ON TABLE "AuditLog" TO robrun_app;
+    REVOKE ALL ON TABLE "_prisma_migrations" FROM robrun_app;
   END IF;
 END
 $$;

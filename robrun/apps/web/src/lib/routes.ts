@@ -15,11 +15,46 @@ export interface RouteDef {
 }
 
 export const ROUTES = [
-  { href: '/tableau-de-bord', label: 'Tableau de bord', description: "Vue d'ensemble de votre espace privé.", requires: ['dashboard.view'], section: 'general', icon: 'dashboard' },
-  { href: '/profil', label: 'Mon profil', description: 'Votre identité Discord, vos rôles et vos accès.', requires: ['profile.view'], section: 'general', icon: 'profile' },
-  { href: '/admin', label: 'Administration', description: "Espace réservé aux administrateurs.", requires: ['admin.access'], section: 'admin', icon: 'shield' },
-  { href: '/admin/permissions', label: 'Permissions', description: 'Associer des permissions aux rôles Discord.', requires: ['admin.access', 'permissions.manage'], section: 'admin', icon: 'keys' },
-  { href: '/admin/audit', label: "Journal d'audit", description: 'Historique des modifications de permissions.', requires: ['admin.access', 'audit.view'], section: 'admin', icon: 'scroll' },
+  {
+    href: '/tableau-de-bord',
+    label: 'Tableau de bord',
+    description: "Vue d'ensemble de votre espace privé.",
+    requires: ['dashboard.view'],
+    section: 'general',
+    icon: 'dashboard',
+  },
+  {
+    href: '/profil',
+    label: 'Mon profil',
+    description: 'Votre identité Discord, vos rôles et vos accès.',
+    requires: ['profile.view'],
+    section: 'general',
+    icon: 'profile',
+  },
+  {
+    href: '/admin',
+    label: 'Administration',
+    description: 'Espace réservé aux administrateurs.',
+    requires: ['admin.access'],
+    section: 'admin',
+    icon: 'shield',
+  },
+  {
+    href: '/admin/permissions',
+    label: 'Permissions',
+    description: 'Associer des permissions aux rôles Discord.',
+    requires: ['admin.access', 'permissions.manage'],
+    section: 'admin',
+    icon: 'keys',
+  },
+  {
+    href: '/admin/audit',
+    label: "Journal d'audit",
+    description: 'Historique des modifications de permissions.',
+    requires: ['admin.access', 'audit.view'],
+    section: 'admin',
+    icon: 'scroll',
+  },
 ] as const satisfies readonly RouteDef[];
 
 export type RoutePath = (typeof ROUTES)[number]['href'];

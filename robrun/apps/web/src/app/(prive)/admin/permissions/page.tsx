@@ -18,13 +18,13 @@ export default async function PermissionsPage() {
   }));
 
   return (
-    <AppShell ctx={ctx} current="/admin/permissions" title="Permissions" subtitle="Associez des permissions du site aux rôles Discord. Discord reste la source de vérité des rôles détenus par chaque membre.">
-      <PermissionsAdmin
-        initialRoles={roles}
-        groups={groups}
-        delegable={[...ctx.permissions]}
-        csrfToken={ctx.csrfToken}
-      />
+    <AppShell
+      ctx={ctx}
+      current="/admin/permissions"
+      title="Permissions"
+      subtitle="Associez des permissions du site aux rôles Discord. Discord reste la source de vérité des rôles détenus par chaque membre."
+    >
+      <PermissionsAdmin initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
     </AppShell>
   );
 }

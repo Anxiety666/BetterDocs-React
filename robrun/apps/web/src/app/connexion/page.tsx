@@ -26,8 +26,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Logo size="lg" />
           <h1 className="mt-10 text-2xl font-black uppercase tracking-wide">Accès réservé</h1>
           <p className="mt-3 text-dim">
-            Cet espace est réservé aux membres du serveur Discord ROB RUN. Connectez-vous avec votre compte Discord ;
-            vos rôles déterminent vos accès.
+            Cet espace est réservé aux membres du serveur Discord ROB RUN. Connectez-vous avec votre compte Discord ; vos rôles déterminent
+            vos accès.
           </p>
 
           {message && (

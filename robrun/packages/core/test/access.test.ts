@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DiscordClient, applyMemberState, invalidateMember, policyFor, resolveAccess, type ResolveDeps } from '../src';
 import { resetDb, testPrisma } from '../../../test-support/db';
 import { FakeDiscord, GUILD_ID, OWNER_ID } from '../../../test-support/fake-discord';
+import { noSleep } from '../../../test-support/noop';
 
 const prisma = testPrisma();
 const U1 = '500000000000000001';
@@ -14,7 +15,12 @@ let deps: ResolveDeps;
 let userId: string;
 
 async function seed(rolesVerifiedAgoSeconds: number, roleIds = [R_A]) {
-  await prisma.discordRole.createMany({ data: [{ id: R_A, name: 'A' }, { id: R_B, name: 'B' }] });
+  await prisma.discordRole.createMany({
+    data: [
+      { id: R_A, name: 'A' },
+      { id: R_B, name: 'B' },
+    ],
+  });
   await prisma.rolePermission.createMany({
     data: [
       { roleId: R_A, permission: 'dashboard.view' },
@@ -22,7 +28,11 @@ async function seed(rolesVerifiedAgoSeconds: number, roleIds = [R_A]) {
       { roleId: R_B, permission: 'profile.view' },
     ],
   });
-  const u = await applyMemberState(prisma, { discordId: U1, username: 'u1', roleIds }, { guildId: GUILD_ID, now: new Date(Date.now() - rolesVerifiedAgoSeconds * 1000) });
+  const u = await applyMemberState(
+    prisma,
+    { discordId: U1, username: 'u1', roleIds },
+    { guildId: GUILD_ID, now: new Date(Date.now() - rolesVerifiedAgoSeconds * 1000) },
+  );
   userId = u!.id;
 }
 
@@ -32,7 +42,13 @@ beforeEach(async () => {
   fake.addMember({ id: U1, username: 'u1', roles: [R_A] });
   deps = {
     prisma,
-    discord: new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: fake.fetch, sleep: async () => {}, maxRetries: 0 }),
+    discord: new DiscordClient({
+      apiBase: 'https://discord.test/api/v10',
+      botToken: 'bot',
+      fetch: fake.fetch,
+      sleep: noSleep,
+      maxRetries: 0,
+    }),
     guildId: GUILD_ID,
     ownerDiscordId: OWNER_ID,
   };
@@ -60,7 +76,7 @@ describe('résolution des droits', () => {
     expect(fake.calls.length).toBe(1);
   });
 
-  it("fraîcheur : ordinaire = cache valable 60 s ; sensible = 10 s ; au-delà, vérification Discord en direct", async () => {
+  it('fraîcheur : ordinaire = cache valable 60 s ; sensible = 10 s ; au-delà, vérification Discord en direct', async () => {
     await seed(45);
     await resolveAccess(deps, userId, policyFor(['dashboard.view'], settings));
     expect(fake.calls.length).toBe(0); // 45 s < 60 s : cache accepté
@@ -107,7 +123,7 @@ describe('résolution des droits', () => {
     expect(fake.calls.length).toBe(1); // seule la requête stricte a dû aller chercher l'état en direct
   });
 
-  it("invalidation par le bot : le cache invalidé force une vérification en direct, qui reflète le retrait de rôle", async () => {
+  it('invalidation par le bot : le cache invalidé force une vérification en direct, qui reflète le retrait de rôle', async () => {
     await seed(1);
     fake.members.get(U1)!.roles = [];
     await invalidateMember(prisma, U1);
@@ -124,7 +140,16 @@ describe('résolution des droits', () => {
       await applyMemberState(prisma, { discordId: U1, username: 'u1', roleIds: [] }, { guildId: GUILD_ID });
       return res;
     };
-    deps = { ...deps, discord: new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: slowFetch, sleep: async () => {}, maxRetries: 0 }) };
+    deps = {
+      ...deps,
+      discord: new DiscordClient({
+        apiBase: 'https://discord.test/api/v10',
+        botToken: 'bot',
+        fetch: slowFetch,
+        sleep: noSleep,
+        maxRetries: 0,
+      }),
+    };
     const r = await resolveAccess(deps, userId, policyFor(['dashboard.view'], settings));
     expect(r.status === 'ok' && r.roleIds).toEqual([]);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: userId } })).roleIds).toEqual([]);
@@ -135,7 +160,8 @@ describe('résolution des droits', () => {
     let offset = 0;
     deps = { ...deps, now: () => new Date(Date.now() + offset) };
     fake.down = true;
-    for (let i = 0; i < 3; i++) expect((await resolveAccess(deps, userId, policyFor(['dashboard.view'], settings))).status).toBe('unverifiable');
+    for (let i = 0; i < 3; i++)
+      expect((await resolveAccess(deps, userId, policyFor(['dashboard.view'], settings))).status).toBe('unverifiable');
     const callsAfterThree = fake.calls.length;
     expect(callsAfterThree).toBeGreaterThanOrEqual(3);
     expect((await resolveAccess(deps, userId, policyFor(['dashboard.view'], settings))).status).toBe('unverifiable');
@@ -151,7 +177,7 @@ describe('résolution des droits', () => {
     expect((await resolveAccess(deps, userId, policyFor(['permissions.manage'], settings))).status).toBe('unverifiable');
   });
 
-  it("départ du serveur pendant la session : accès refusé et état mis à jour", async () => {
+  it('départ du serveur pendant la session : accès refusé et état mis à jour', async () => {
     await seed(120);
     fake.members.delete(U1);
     expect((await resolveAccess(deps, userId, policyFor(['permissions.manage'], settings))).status).toBe('not_in_guild');

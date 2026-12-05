@@ -1,9 +1,27 @@
 import 'server-only';
-import { applyMemberState, computeEffectivePermissions, snapshotFromMember, writeAudit, DiscordApiError, DiscordUnavailableError } from '@robrun/core';
+import {
+  applyMemberState,
+  computeEffectivePermissions,
+  snapshotFromMember,
+  writeAudit,
+  DiscordApiError,
+  DiscordUnavailableError,
+} from '@robrun/core';
 import { STATE_COOKIE, SESSION_COOKIE } from '@/lib/constants';
 import type { Deps } from '../deps';
 import { rateLimit } from '../rate-limit';
-import { clearedCookie, clientIp, csrfTokenFor, csrfTokenFromRequest, ipLimit, isSameOrigin, parseCookies, randomToken, safeEqual, serializeCookie } from '../security';
+import {
+  clearedCookie,
+  clientIp,
+  csrfTokenFor,
+  csrfTokenFromRequest,
+  ipLimit,
+  isSameOrigin,
+  parseCookies,
+  randomToken,
+  safeEqual,
+  serializeCookie,
+} from '../security';
 import { createSession, destroySessionByToken, findValidSession } from '../session';
 
 const SCOPES = ['identify', 'guilds.members.read'] as const;
@@ -11,7 +29,11 @@ const STATE_TTL_SECONDS = 600;
 
 function redirect(deps: Deps, path: string, cookies: string[] = []): Response {
   // Referrer-Policy : le `code` et le `state` du retour OAuth2 ne doivent jamais fuiter via l'en-tête Referer.
-  const headers = new Headers({ Location: `${deps.config.appOrigin}${path}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  const headers = new Headers({
+    Location: `${deps.config.appOrigin}${path}`,
+    'Cache-Control': 'no-store',
+    'Referrer-Policy': 'no-referrer',
+  });
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(null, { status: 303, headers });
 }
@@ -30,7 +52,10 @@ export async function handleLogin(deps: Deps, req: Request): Promise<Response> {
   url.searchParams.set('state', state);
 
   const headers = new Headers({ Location: url.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
-  headers.append('Set-Cookie', serializeCookie(STATE_COOKIE, state, { maxAgeSeconds: STATE_TTL_SECONDS, secure: deps.config.isProduction }));
+  headers.append(
+    'Set-Cookie',
+    serializeCookie(STATE_COOKIE, state, { maxAgeSeconds: STATE_TTL_SECONDS, secure: deps.config.isProduction }),
+  );
   return new Response(null, { status: 303, headers });
 }
 
@@ -84,7 +109,14 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
     }
 
     if (!member) {
-      await writeAudit(deps.prisma, { category: 'AUTH', action: 'login.denied', actorDiscordId: user.id, actorName: user.username, details: { raison: 'hors-serveur' }, ip });
+      await writeAudit(deps.prisma, {
+        category: 'AUTH',
+        action: 'login.denied',
+        actorDiscordId: user.id,
+        actorName: user.username,
+        details: { raison: 'hors-serveur' },
+        ip,
+      });
       // Un ancien membre ne doit conserver ni droits ni sessions.
       await deps.prisma.user.updateMany({ where: { discordId: user.id }, data: { inGuild: false, roleIds: [] } });
       await deps.prisma.session.deleteMany({ where: { user: { discordId: user.id } } });
@@ -99,7 +131,10 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
 
     // 4. Calcul des permissions à partir des rôles ACTUELS.
     const grants = stored.roleIds.length
-      ? await deps.prisma.rolePermission.findMany({ where: { roleId: { in: stored.roleIds }, role: { deletedAt: null } }, select: { roleId: true, permission: true } })
+      ? await deps.prisma.rolePermission.findMany({
+          where: { roleId: { in: stored.roleIds }, role: { deletedAt: null } },
+          select: { roleId: true, permission: true },
+        })
       : [];
     const permissions = computeEffectivePermissions({
       roleIds: stored.roleIds,
@@ -109,7 +144,14 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
 
     // 5. Autoriser ou refuser selon les permissions.
     if (permissions.size === 0) {
-      await writeAudit(deps.prisma, { category: 'AUTH', action: 'login.denied', actorDiscordId: stored.discordId, actorName: stored.username, details: { raison: 'aucune-permission' }, ip });
+      await writeAudit(deps.prisma, {
+        category: 'AUTH',
+        action: 'login.denied',
+        actorDiscordId: stored.discordId,
+        actorName: stored.username,
+        details: { raison: 'aucune-permission' },
+        ip,
+      });
       return redirect(deps, '/acces-refuse?raison=aucune-permission', [clearState]);
     }
 
@@ -117,7 +159,14 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
     const previous = parseCookies(req.headers.get('cookie'))[SESSION_COOKIE];
     if (previous) await destroySessionByToken(deps, previous);
     const session = await createSession(deps, stored.id, req.headers.get('user-agent'));
-    await writeAudit(deps.prisma, { category: 'AUTH', action: 'login.success', actorDiscordId: stored.discordId, actorName: stored.username, details: { permissions: permissions.size }, ip });
+    await writeAudit(deps.prisma, {
+      category: 'AUTH',
+      action: 'login.success',
+      actorDiscordId: stored.discordId,
+      actorName: stored.username,
+      details: { permissions: permissions.size },
+      ip,
+    });
 
     return redirect(deps, '/', [
       clearState,
@@ -150,14 +199,21 @@ export async function handleLogout(deps: Deps, req: Request): Promise<Response> 
       let field: string | null = null;
       const ct = req.headers.get('content-type') ?? '';
       if (ct.includes('application/x-www-form-urlencoded') || ct.includes('multipart/form-data')) {
-        field = String((await req.formData().catch(() => null))?.get('csrf') ?? '') || null;
+        const value = (await req.formData().catch(() => null))?.get('csrf');
+        field = typeof value === 'string' && value ? value : null;
       }
       const sent = csrfTokenFromRequest(req, field);
       if (!sent || !safeEqual(sent, csrfTokenFor(deps.config.sessionSecret, session.id))) {
         return new Response('Jeton CSRF invalide', { status: 403, headers: { 'Cache-Control': 'no-store' } });
       }
       await deps.prisma.session.delete({ where: { id: session.id } }).catch(() => undefined);
-      await writeAudit(deps.prisma, { category: 'AUTH', action: 'logout', actorDiscordId: session.user.discordId, actorName: session.user.username, ip: clientIp(req, deps.config) });
+      await writeAudit(deps.prisma, {
+        category: 'AUTH',
+        action: 'logout',
+        actorDiscordId: session.user.discordId,
+        actorName: session.user.username,
+        ip: clientIp(req, deps.config),
+      });
     }
   }
   return redirect(deps, '/connexion', [cleared]);

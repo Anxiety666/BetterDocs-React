@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@robrun/core', '@robrun/db'],
   serverExternalPackages: ['@prisma/client'],
   eslint: { ignoreDuringBuilds: true },
-  async headers() {
+  headers() {
     // La CSP (avec nonce) est posée par src/middleware.ts ; ici, les en-têtes statiques.
-    return [
+    return Promise.resolve([
       {
         source: '/:path*',
         headers: [
@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
           ...(isProd ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
         ],
       },
-    ];
+    ]);
   },
 };
 

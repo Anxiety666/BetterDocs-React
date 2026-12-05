@@ -9,5 +9,5 @@ export const STATE_COOKIE = prod ? '__Host-rr_oauth_state' : 'rr_oauth_state';
 export const PUBLIC_PATHS = ['/connexion', '/acces-refuse'];
 
 export function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/api/auth/');
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/api/auth/') || pathname === '/api/health';
 }

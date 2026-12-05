@@ -18,7 +18,10 @@ export class DiscordApiError extends Error {
  * Les appelants doivent TRAITER CETTE ERREUR COMME « NON VÉRIFIÉ » et ne jamais accorder de privilège.
  */
 export class DiscordUnavailableError extends Error {
-  constructor(message: string, public override readonly cause?: unknown) {
+  constructor(
+    message: string,
+    public override readonly cause?: unknown,
+  ) {
     super(message);
     this.name = 'DiscordUnavailableError';
   }
@@ -40,7 +43,7 @@ export interface DiscordClientOptions {
   maxQueuePerBucket?: number;
 }
 
-type RequestSpec = {
+interface RequestSpec {
   method: 'GET' | 'POST';
   path: string;
   /** Clé de seau de débit (route normalisée + ressource principale). */
@@ -49,7 +52,7 @@ type RequestSpec = {
   form?: Record<string, string>;
   /** 404 attendu pour ces codes Discord => `null` plutôt qu'une erreur. */
   notFoundCodes?: number[];
-};
+}
 
 const UNKNOWN_MEMBER = 10007;
 const UNKNOWN_GUILD = 10004;
@@ -67,7 +70,9 @@ export class DiscordClient {
   private readonly fetchFn: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => number;
-  private readonly opts: Required<Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs' | 'maxQueuePerBucket'>> & { botToken?: string };
+  private readonly opts: Required<
+    Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs' | 'maxQueuePerBucket'>
+  > & { botToken?: string };
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly queueDepth = new Map<string, number>();
   private readonly bucketReadyAt = new Map<string, number>();
@@ -119,8 +124,14 @@ export class DiscordClient {
 
   /** Scope `identify`. */
   async getCurrentUser(accessToken: string): Promise<DiscordUser> {
-    const user = await this.request<DiscordUser>({ method: 'GET', path: '/users/@me', bucketKey: 'users:@me', auth: { type: 'Bearer', token: accessToken } });
-    if (!user || !isSnowflake(user.id) || typeof user.username !== 'string') throw new DiscordUnavailableError('Réponse /users/@me invalide');
+    const user = await this.request<DiscordUser>({
+      method: 'GET',
+      path: '/users/@me',
+      bucketKey: 'users:@me',
+      auth: { type: 'Bearer', token: accessToken },
+    });
+    if (!user || !isSnowflake(user.id) || typeof user.username !== 'string')
+      throw new DiscordUnavailableError('Réponse /users/@me invalide');
     return user;
   }
 
@@ -168,7 +179,7 @@ export class DiscordClient {
 
   async getGuildRoles(guildId: string): Promise<DiscordRoleData[]> {
     this.assertSnowflake(guildId);
-    const data = await this.request<DiscordRoleData[]>({
+    const data = await this.request<(Partial<DiscordRoleData> | null)[]>({
       method: 'GET',
       path: `/guilds/${guildId}/roles`,
       bucketKey: `guilds:${guildId}:roles`,
@@ -176,7 +187,7 @@ export class DiscordClient {
     });
     if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de rôles invalide');
     return data.map((r) => {
-      if (!isSnowflake(r?.id) || typeof r.name !== 'string') throw new DiscordUnavailableError('Rôle invalide');
+      if (typeof r?.id !== 'string' || !isSnowflake(r.id) || typeof r.name !== 'string') throw new DiscordUnavailableError('Rôle invalide');
       return { id: r.id, name: r.name, color: Number(r.color) || 0, position: Number(r.position) || 0, managed: Boolean(r.managed) };
     });
   }
@@ -192,9 +203,9 @@ export class DiscordClient {
         bucketKey: 'oauth2:applications:@me',
         auth: this.botAuth(),
       });
-      if (!data || !isSnowflake(String(data.id ?? ''))) throw new DiscordUnavailableError('Réponse application invalide');
+      if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse application invalide');
       return {
-        id: String(data.id),
+        id: data.id,
         name: typeof data.name === 'string' ? data.name : '',
         flags: Number(data.flags) || 0,
         botPublic: typeof data.bot_public === 'boolean' ? data.bot_public : null,
@@ -211,7 +222,8 @@ export class DiscordClient {
   async getBotUser(): Promise<DiscordUser | null> {
     try {
       const user = await this.request<DiscordUser>({ method: 'GET', path: '/users/@me', bucketKey: 'users:@me:bot', auth: this.botAuth() });
-      if (!user || !isSnowflake(user.id) || typeof user.username !== 'string') throw new DiscordUnavailableError('Réponse /users/@me invalide');
+      if (!user || !isSnowflake(user.id) || typeof user.username !== 'string')
+        throw new DiscordUnavailableError('Réponse /users/@me invalide');
       return user;
     } catch (err) {
       if (err instanceof DiscordApiError && err.status === 401) return null;
@@ -231,8 +243,8 @@ export class DiscordClient {
         notFoundCodes: [UNKNOWN_GUILD],
       });
       if (data === null) return null;
-      if (!isSnowflake(String(data.id ?? ''))) throw new DiscordUnavailableError('Réponse serveur invalide');
-      return { id: String(data.id), name: typeof data.name === 'string' ? data.name : '' };
+      if (typeof data.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse serveur invalide');
+      return { id: data.id, name: typeof data.name === 'string' ? data.name : '' };
     } catch (err) {
       if (err instanceof DiscordApiError && err.status === 403) return null;
       throw err;
@@ -279,9 +291,10 @@ export class DiscordClient {
     if (!isSnowflake(id)) throw new Error('Identifiant Discord invalide');
   }
 
-  private validateMember(m: DiscordMember): DiscordMember {
+  private validateMember(m: DiscordMember | null | undefined): DiscordMember {
     if (!m || !Array.isArray(m.roles) || !m.roles.every(isSnowflake)) throw new DiscordUnavailableError('Membre invalide');
-    if (m.user && (!isSnowflake(m.user.id) || typeof m.user.username !== 'string')) throw new DiscordUnavailableError('Utilisateur invalide');
+    if (m.user && (!isSnowflake(m.user.id) || typeof m.user.username !== 'string'))
+      throw new DiscordUnavailableError('Utilisateur invalide');
     return m;
   }
 
@@ -325,9 +338,7 @@ export class DiscordClient {
 
       if (response.status === 429) {
         const body = (await response.json().catch(() => ({}))) as { retry_after?: number; global?: boolean };
-        const retryAfterMs = Math.ceil(
-          (Number(response.headers.get('retry-after')) || Number(body.retry_after) || 1) * 1000,
-        );
+        const retryAfterMs = Math.ceil((Number(response.headers.get('retry-after')) || Number(body.retry_after) || 1) * 1000);
         if (body.global || response.headers.get('x-ratelimit-global')) this.globalReadyAt = this.now() + retryAfterMs;
         else this.bucketReadyAt.set(spec.bucketKey, this.now() + retryAfterMs);
         if (retryAfterMs > this.opts.maxWaitMs || attempt++ >= this.opts.maxRetries) {
@@ -353,11 +364,20 @@ export class DiscordClient {
         }
       }
 
-      const body = (await response.json().catch(() => ({}))) as { code?: number; message?: string; error?: string; error_description?: string };
+      const body = (await response.json().catch(() => ({}))) as {
+        code?: number;
+        message?: string;
+        error?: string;
+        error_description?: string;
+      };
       if (response.status === 404 && spec.notFoundCodes && (body.code === undefined || spec.notFoundCodes.includes(body.code))) {
         return null;
       }
-      throw new DiscordApiError(response.status, body.code, body.message ?? body.error_description ?? body.error ?? `Erreur Discord ${response.status}`);
+      throw new DiscordApiError(
+        response.status,
+        body.code,
+        body.message ?? body.error_description ?? body.error ?? `Erreur Discord ${response.status}`,
+      );
     }
   }
 
@@ -388,7 +408,13 @@ export class DiscordClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.opts.timeoutMs);
     try {
-      return await this.fetchFn(`${this.opts.apiBase}${spec.path}`, { method: spec.method, headers, body, signal: controller.signal, redirect: 'error' });
+      return await this.fetchFn(`${this.opts.apiBase}${spec.path}`, {
+        method: spec.method,
+        headers,
+        body,
+        signal: controller.signal,
+        redirect: 'error',
+      });
     } finally {
       clearTimeout(timer);
     }

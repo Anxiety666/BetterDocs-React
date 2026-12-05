@@ -71,7 +71,19 @@ function UserBadge({ ctx }: { ctx: AuthContext }) {
 }
 
 /** Coquille des pages privées. La navigation est calculée depuis les permissions effectives de la requête en cours. */
-export function AppShell({ ctx, current, title, subtitle, children }: { ctx: AuthContext; current: string; title: string; subtitle?: string; children: ReactNode }) {
+export function AppShell({
+  ctx,
+  current,
+  title,
+  subtitle,
+  children,
+}: {
+  ctx: AuthContext;
+  current: string;
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
   const routes = visibleRoutes(ctx.permissions);
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
@@ -94,7 +106,9 @@ export function AppShell({ ctx, current, title, subtitle, children }: { ctx: Aut
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
               <Logo />
-              <span className="btn !p-2" aria-label="Ouvrir le menu"><Icon name="menu" /></span>
+              <span className="btn !p-2" aria-label="Ouvrir le menu">
+                <Icon name="menu" />
+              </span>
             </summary>
             <div className="space-y-5 border-t border-line p-4">
               <NavLinks routes={routes} current={current} />

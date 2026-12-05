@@ -123,12 +123,12 @@ export async function refreshMemberFromDiscord(
       return { status: 'left' };
     }
     const snap = snapshotFromMember(member, discordId);
-    if (!snap || snap.discordId !== discordId) return { status: 'unavailable' };
+    if (snap?.discordId !== discordId) return { status: 'unavailable' };
     const written = await applyMemberState(prisma, snap, { guildId, now: now(), ifOlderThan: startedAt });
     if (written) return { status: 'member', user: written };
     // Un état plus récent (événement du bot) a été enregistré pendant l'appel : c'est lui qui fait foi.
     const current = await prisma.user.findUnique({ where: { discordId } });
-    if (current && current.inGuild) return { status: 'member', user: current };
+    if (current?.inGuild) return { status: 'member', user: current };
     return current ? { status: 'left' } : { status: 'unavailable' };
   } catch (err) {
     if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {

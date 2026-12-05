@@ -3,7 +3,24 @@ import { applyMemberState, markMemberLeft } from '@robrun/core';
 import { authenticate } from '@/server/guard';
 import { handleLogin, handleLogout, handleCallback } from '@/server/handlers/auth';
 import { STATE_COOKIE } from '@/lib/constants';
-import { APP, GUILD_ID, OWNER_ID, ROLE_ADMIN, ROLE_MEMBER, U_ADMIN, U_MEMBER, U_MULTI, U_NOROLE, U_OUTSIDER, cookiesOf, login, request, seedMembers, setup, type Env } from './helpers';
+import {
+  APP,
+  GUILD_ID,
+  OWNER_ID,
+  ROLE_ADMIN,
+  ROLE_MEMBER,
+  U_ADMIN,
+  U_MEMBER,
+  U_MULTI,
+  U_NOROLE,
+  U_OUTSIDER,
+  cookiesOf,
+  login,
+  request,
+  seedMembers,
+  setup,
+  type Env,
+} from './helpers';
 
 let env: Env;
 beforeEach(async () => {
@@ -48,7 +65,7 @@ describe('flux OAuth2 (Authorization Code)', () => {
     expect(env.fake.calls.some((c) => c.path === '/oauth2/token')).toBe(false);
   });
 
-  it("connecte un membre autorisé : cookie HttpOnly/SameSite, session en base, aucun jeton OAuth conservé, jeton révoqué", async () => {
+  it('connecte un membre autorisé : cookie HttpOnly/SameSite, session en base, aucun jeton OAuth conservé, jeton révoqué', async () => {
     const r = await login(env, U_MEMBER);
     expect(r.location).toBe(`${APP}/`);
     const cookie = r.response.headers.getSetCookie().find((c) => c.startsWith('rr_session='))!;
@@ -58,7 +75,11 @@ describe('flux OAuth2 (Authorization Code)', () => {
     // Le cookie ne contient qu'un jeton aléatoire opaque, et la base n'en garde que l'empreinte.
     const s = await env.deps.prisma.session.findFirstOrThrow();
     expect(s.tokenHash).not.toBe(r.sessionToken);
-    const dump = JSON.stringify({ sessions: await env.deps.prisma.session.findMany(), users: await env.deps.prisma.user.findMany(), audit: await env.deps.prisma.auditLog.findMany() });
+    const dump = JSON.stringify({
+      sessions: await env.deps.prisma.session.findMany(),
+      users: await env.deps.prisma.user.findMany(),
+      audit: await env.deps.prisma.auditLog.findMany(),
+    });
     expect(dump).not.toContain(r.sessionToken!);
     expect(dump).not.toContain('access-');
     await new Promise((res) => setTimeout(res, 10));
@@ -79,7 +100,10 @@ describe('flux OAuth2 (Authorization Code)', () => {
   it("l'authentification échoue proprement si le code est invalide", async () => {
     const start = await handleLogin(env.deps, request('/api/auth/login'));
     const state = new URL(start.headers.get('location')!).searchParams.get('state')!;
-    const res = await handleCallback(env.deps, request(`/api/auth/callback?code=invalide&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }));
+    const res = await handleCallback(
+      env.deps,
+      request(`/api/auth/callback?code=invalide&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }),
+    );
     expect(res.headers.get('location')).toContain('erreur=echec-connexion');
     expect(await env.deps.prisma.session.count()).toBe(0);
   });
@@ -87,7 +111,10 @@ describe('flux OAuth2 (Authorization Code)', () => {
   it("annulation par l'utilisateur (error=access_denied)", async () => {
     const start = await handleLogin(env.deps, request('/api/auth/login'));
     const state = new URL(start.headers.get('location')!).searchParams.get('state')!;
-    const res = await handleCallback(env.deps, request(`/api/auth/callback?error=access_denied&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }));
+    const res = await handleCallback(
+      env.deps,
+      request(`/api/auth/callback?error=access_denied&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }),
+    );
     expect(res.headers.get('location')).toContain('erreur=annule');
   });
 
@@ -101,7 +128,7 @@ describe('flux OAuth2 (Authorization Code)', () => {
     expect((await from('203.0.113.8')).headers.get('location')).toContain('/oauth2/authorize');
   });
 
-  it("ignore une IP forgée en début de X-Forwarded-For (seule la dernière entrée, ajoutée par le proxy, compte)", async () => {
+  it('ignore une IP forgée en début de X-Forwarded-For (seule la dernière entrée, ajoutée par le proxy, compte)', async () => {
     const trusted = await setup({ TRUST_PROXY: 'true' });
     const attempt = (spoof: string) =>
       handleLogin(trusted.deps, new Request(`${APP}/api/auth/login`, { headers: { 'x-forwarded-for': `${spoof}, 198.51.100.9` } }));
@@ -110,21 +137,25 @@ describe('flux OAuth2 (Authorization Code)', () => {
     expect(last).toContain('erreur=trop-de-requetes'); // la même IP réelle, malgré des IP forgées différentes
   });
 
-  it("sans proxy de confiance, X-Forwarded-For est ignoré et un seul client ne peut pas épuiser le quota global rapidement", async () => {
+  it('sans proxy de confiance, X-Forwarded-For est ignoré et un seul client ne peut pas épuiser le quota global rapidement', async () => {
     let last = '';
-    for (let i = 0; i < 25; i++) last = (await handleLogin(env.deps, new Request(`${APP}/api/auth/login`, { headers: { 'x-forwarded-for': `10.0.0.${i}` } }))).headers.get('location') ?? '';
+    for (let i = 0; i < 25; i++)
+      last =
+        (await handleLogin(env.deps, new Request(`${APP}/api/auth/login`, { headers: { 'x-forwarded-for': `10.0.0.${i}` } }))).headers.get(
+          'location',
+        ) ?? '';
     expect(last).toContain('/oauth2/authorize'); // plafond x10 quand l'IP est inconnue
   });
 });
 
-describe('scénarios d\'accès', () => {
+describe("scénarios d'accès", () => {
   it('utilisateur non connecté : aucune session, aucun accès', async () => {
     expect((await outcome(null, ['dashboard.view'])).status).toBe('unauthenticated');
     expect((await outcome('rr_session=devine', ['dashboard.view'])).status).toBe('unauthenticated');
     expect((await outcome('rr_session=' + 'a'.repeat(500), [])).status).toBe('unauthenticated');
   });
 
-  it("utilisateur extérieur au serveur : refusé, aucune session, aucun compte privilégié", async () => {
+  it('utilisateur extérieur au serveur : refusé, aucune session, aucun compte privilégié', async () => {
     const r = await login(env, U_OUTSIDER);
     expect(r.location).toBe(`${APP}/acces-refuse?raison=hors-serveur`);
     expect(r.cookie).toBeNull();
@@ -133,7 +164,7 @@ describe('scénarios d\'accès', () => {
     expect(await env.deps.prisma.auditLog.count({ where: { action: 'login.denied' } })).toBe(1);
   });
 
-  it("membre du serveur sans permission : refusé, aucune session", async () => {
+  it('membre du serveur sans permission : refusé, aucune session', async () => {
     const r = await login(env, U_NOROLE);
     expect(r.location).toBe(`${APP}/acces-refuse?raison=aucune-permission`);
     expect(r.cookie).toBeNull();
@@ -146,7 +177,7 @@ describe('scénarios d\'accès', () => {
     expect(o.status === 'ok' && [...o.ctx.permissions].sort()).toEqual(['audit.view', 'dashboard.view', 'profile.view']);
   });
 
-  it("accès direct à une route interdite : refus côté serveur même avec une session valide", async () => {
+  it('accès direct à une route interdite : refus côté serveur même avec une session valide', async () => {
     const r = await login(env, U_MEMBER);
     const o = await outcome(r.cookie, ['admin.access']);
     expect(o).toMatchObject({ status: 'forbidden', reason: 'permission-insuffisante' });
@@ -192,13 +223,13 @@ describe('synchronisation pendant une session active', () => {
     expect(env.fake.calls.length).toBe(1);
   });
 
-  it("départ du serveur pendant la session (événement) : session révoquée", async () => {
+  it('départ du serveur pendant la session (événement) : session révoquée', async () => {
     const r = await login(env, U_MEMBER);
     await markMemberLeft(env.deps.prisma, U_MEMBER, 'test');
     expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unauthenticated');
   });
 
-  it("départ du serveur sans événement : détecté en direct, droits refusés et sessions supprimées", async () => {
+  it('départ du serveur sans événement : détecté en direct, droits refusés et sessions supprimées', async () => {
     const r = await login(env, U_ADMIN);
     env.fake.members.delete(U_ADMIN);
     env.advance(90_000);
@@ -224,7 +255,7 @@ describe('sessions', () => {
     expect(await env.deps.prisma.session.count()).toBe(0);
   });
 
-  it("expiration absolue même si la session reste active en permanence", async () => {
+  it('expiration absolue même si la session reste active en permanence', async () => {
     const r = await login(env, U_MEMBER);
     for (let h = 1; h <= 23; h++) {
       env.advance(3_600_000); // une requête par heure : jamais d'inactivité prolongée
@@ -234,7 +265,7 @@ describe('sessions', () => {
     expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unauthenticated');
   });
 
-  it("expiration par inactivité", async () => {
+  it('expiration par inactivité', async () => {
     const r = await login(env, U_MEMBER);
     env.advance(3 * 3_600_000); // > 2 h d'inactivité, < 24 h
     expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unauthenticated');
@@ -248,10 +279,19 @@ describe('sessions', () => {
 
   it('déconnexion : CSRF obligatoire, session détruite, cookie effacé, jeton inutilisable ensuite', async () => {
     const r = await login(env, U_MEMBER);
-    const form = (csrf: string) => new Request(`${APP}/api/auth/logout`, { method: 'POST', headers: { cookie: r.cookie!, origin: APP, 'content-type': 'application/x-www-form-urlencoded' }, body: `csrf=${csrf}` });
+    const form = (csrf: string) =>
+      new Request(`${APP}/api/auth/logout`, {
+        method: 'POST',
+        headers: { cookie: r.cookie!, origin: APP, 'content-type': 'application/x-www-form-urlencoded' },
+        body: `csrf=${csrf}`,
+      });
     expect((await handleLogout(env.deps, form('faux'))).status).toBe(403);
     expect(await env.deps.prisma.session.count()).toBe(1);
-    const crossSite = new Request(`${APP}/api/auth/logout`, { method: 'POST', headers: { cookie: r.cookie!, origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' }, body: `csrf=${r.csrf}` });
+    const crossSite = new Request(`${APP}/api/auth/logout`, {
+      method: 'POST',
+      headers: { cookie: r.cookie!, origin: 'https://evil.example', 'content-type': 'application/x-www-form-urlencoded' },
+      body: `csrf=${r.csrf}`,
+    });
     expect((await handleLogout(env.deps, crossSite)).status).toBe(403);
     const ok = await handleLogout(env.deps, form(r.csrf!));
     expect(ok.status).toBe(303);
@@ -262,12 +302,15 @@ describe('sessions', () => {
 });
 
 describe('Discord indisponible', () => {
-  it("connexion impossible (aucune session créée, message dédié)", async () => {
+  it('connexion impossible (aucune session créée, message dédié)', async () => {
     const start = await handleLogin(env.deps, request('/api/auth/login'));
     const state = new URL(start.headers.get('location')!).searchParams.get('state')!;
     const code = env.fake.issueCode(U_MEMBER);
     env.fake.down = true;
-    const res = await handleCallback(env.deps, request(`/api/auth/callback?code=${code}&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }));
+    const res = await handleCallback(
+      env.deps,
+      request(`/api/auth/callback?code=${code}&state=${state}`, { cookie: `${STATE_COOKIE}=${state}` }),
+    );
     expect(res.headers.get('location')).toContain('erreur=discord-indisponible');
     expect(await env.deps.prisma.session.count()).toBe(0);
   });
@@ -279,7 +322,7 @@ describe('Discord indisponible', () => {
     expect((await outcome(r.cookie, ['admin.access'])).status).toBe('unavailable');
   });
 
-  it("permission ordinaire : plus aucune tolérance — cache > 60 s et Discord indisponible => refus", async () => {
+  it('permission ordinaire : plus aucune tolérance — cache > 60 s et Discord indisponible => refus', async () => {
     const r = await login(env, U_MEMBER);
     env.advance(30_000);
     env.fake.down = true;
@@ -290,7 +333,7 @@ describe('Discord indisponible', () => {
     expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unavailable');
   });
 
-  it("jeton du bot révoqué (401) : jamais interprété comme une autorisation", async () => {
+  it('jeton du bot révoqué (401) : jamais interprété comme une autorisation', async () => {
     const r = await login(env, U_ADMIN);
     env.advance(90_000);
     env.fake.forceStatus = 401;

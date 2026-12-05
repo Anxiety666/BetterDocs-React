@@ -100,7 +100,9 @@ export async function rateLimit(deps: RateLimiterDeps, key: string, limit: numbe
 
 /** Supprime les compteurs expirés (appelé de façon opportuniste et par la boucle de maintenance du bot). */
 export async function purgeRateLimits(prisma: PrismaClient, now: Date = new Date()): Promise<number> {
-  const { count } = await prisma.rateLimitBucket.deleteMany({ where: { windowStart: { lt: new Date(now.getTime() - BUCKET_RETENTION_MS) } } });
+  const { count } = await prisma.rateLimitBucket.deleteMany({
+    where: { windowStart: { lt: new Date(now.getTime() - BUCKET_RETENTION_MS) } },
+  });
   return count;
 }
 

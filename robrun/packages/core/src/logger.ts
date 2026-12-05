@@ -23,7 +23,8 @@ export function createLogger(scope: string, minLevel: Level = process.env.LOG_LE
   const emit = (level: Level, msg: string, ctx?: Record<string, unknown>) => {
     if (ORDER[level] < ORDER[minLevel] || process.env.NODE_ENV === 'test') return;
     const line = JSON.stringify({ t: new Date().toISOString(), level, scope, msg, ...(ctx ? (redact(ctx) as object) : {}) });
-    (level === 'error' || level === 'warn' ? console.error : console.log)(line);
+    // Sortie standard (journaux de conteneur) : erreurs et avertissements sur stderr, le reste sur stdout.
+    (level === 'error' || level === 'warn' ? process.stderr : process.stdout).write(`${line}\n`);
   };
   return {
     debug: (m, c) => emit('debug', m, c),

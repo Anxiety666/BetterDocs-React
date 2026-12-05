@@ -20,7 +20,13 @@ const client = new Client({
 });
 
 const rest = new DiscordClient({ apiBase: config.discordApiBase, botToken: config.botToken, maxWaitMs: 60_000, timeoutMs: 15_000 });
-const reconciler = startReconcileLoop({ prisma, client: rest, guildId: config.guildId, intervalMinutes: config.reconcileIntervalMinutes, logger });
+const reconciler = startReconcileLoop({
+  prisma,
+  client: rest,
+  guildId: config.guildId,
+  intervalMinutes: config.reconcileIntervalMinutes,
+  logger,
+});
 
 client.once(Events.ClientReady, (c) => {
   logger.info('Bot connecté', { tag: c.user.tag, guilds: c.guilds.cache.size });
@@ -38,10 +44,15 @@ client.on(Events.GuildRoleUpdate, (_old, r) => void onRoleUpsert(ctx, r));
 client.on(Events.GuildRoleDelete, (r) => void onRoleDelete(ctx, r));
 
 // Après une reconnexion à la passerelle, des événements ont pu être perdus : réconciliation immédiate.
-client.on(Events.ShardResume, () => void onGatewayResynced(ctx, 'reprise de la passerelle').then(() => reconciler.trigger('reprise de la passerelle')));
+client.on(
+  Events.ShardResume,
+  () => void onGatewayResynced(ctx, 'reprise de la passerelle').then(() => reconciler.trigger('reprise de la passerelle')),
+);
 client.on(Events.ShardDisconnect, (e, id) => logger.warn('Passerelle déconnectée', { shard: id, code: e.code }));
 client.on(Events.Error, (error) => logger.error('Erreur du client Discord', { error }));
-client.on(Events.GuildDelete, (g) => { if (g.id === config.guildId) logger.warn('Serveur indisponible ou bot retiré du serveur', { unavailable: g.available === false }); });
+client.on(Events.GuildDelete, (g) => {
+  if (g.id === config.guildId) logger.warn('Serveur indisponible ou bot retiré du serveur', { unavailable: g.available === false });
+});
 
 process.on('unhandledRejection', (error) => logger.error('Promesse rejetée non gérée', { error }));
 

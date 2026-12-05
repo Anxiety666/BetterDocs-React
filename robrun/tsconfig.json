@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": { "@/*": ["apps/web/src/*"], "server-only": ["test-support/server-only-stub.ts"] }
+  },
+  "include": ["vitest.config.mts", "test-support/**/*.ts", "scripts/**/*.ts"]
+}

@@ -80,7 +80,7 @@ export function resolveAccess(deps: ResolveDeps, userId: string, policy: AccessP
 async function doResolve(deps: ResolveDeps, userId: string, policy: AccessPolicy): Promise<AccessResult> {
   const clock = deps.now ?? (() => new Date());
   let user = await deps.prisma.user.findUnique({ where: { id: userId } });
-  if (!user || !user.inGuild) return { status: 'not_in_guild' };
+  if (!user?.inGuild) return { status: 'not_in_guild' };
 
   const ageSeconds = user.rolesVerifiedAt ? (clock().getTime() - user.rolesVerifiedAt.getTime()) / 1000 : Number.POSITIVE_INFINITY;
 
@@ -89,19 +89,15 @@ async function doResolve(deps: ResolveDeps, userId: string, policy: AccessPolicy
     const breaker = breakerFor(deps.discord);
     if (breaker.isOpen(clock().getTime())) return { status: 'unverifiable' };
 
-    let failed = false;
     const outcome = await refreshMemberFromDiscord(
       deps.prisma,
       deps.discord,
       deps.guildId,
       user.discordId,
-      (err) => {
-        failed = true;
-        deps.logger?.warn('Vérification Discord impossible', { error: err });
-      },
+      (err) => deps.logger?.warn('Vérification Discord impossible', { error: err }),
       clock,
     );
-    if (failed) breaker.recordFailure(clock().getTime());
+    if (outcome.status === 'unavailable') breaker.recordFailure(clock().getTime());
     else breaker.recordSuccess();
 
     if (outcome.status === 'left') return { status: 'not_in_guild' };

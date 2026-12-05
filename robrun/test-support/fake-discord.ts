@@ -12,7 +12,13 @@ export interface FakeMember {
   avatar?: string | null;
   roles: string[];
 }
-export interface FakeRole { id: string; name: string; color: number; position: number; managed: boolean }
+export interface FakeRole {
+  id: string;
+  name: string;
+  color: number;
+  position: number;
+  managed: boolean;
+}
 
 export class FakeDiscord {
   members = new Map<string, FakeMember>();
@@ -35,7 +41,14 @@ export class FakeDiscord {
   /** Si défini, le couple client_id / client_secret attendu par /oauth2/token (sinon 401 invalid_client). */
   oauthClient: { id: string; secret: string } | null = null;
   /** Application associée au bot (GET /oauth2/applications/@me). */
-  application = { id: '222222222222222222', name: 'ROB RUN (test)', flags: (1 << 14), bot_public: false, bot_require_code_grant: false, redirect_uris: null as string[] | null };
+  application = {
+    id: '222222222222222222',
+    name: 'ROB RUN (test)',
+    flags: 1 << 14,
+    bot_public: false,
+    bot_require_code_grant: false,
+    redirect_uris: null as string[] | null,
+  };
   /** Le bot est-il membre du serveur ? */
   botInGuild = true;
 
@@ -59,11 +72,25 @@ export class FakeDiscord {
   }
 
   private userOf(m: FakeMember | undefined, userId: string) {
-    return { id: userId, username: m?.username ?? `outsider${userId.slice(-4)}`, global_name: m?.global_name ?? null, avatar: m?.avatar ?? null };
+    return {
+      id: userId,
+      username: m?.username ?? `outsider${userId.slice(-4)}`,
+      global_name: m?.global_name ?? null,
+      avatar: m?.avatar ?? null,
+    };
   }
 
-  fetch: typeof fetch = async (input, init) => {
-    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.toString() : (input as Request).url);
+  /** `fetch` injectable : réponse construite en mémoire, panne simulée par une exception réseau. */
+  fetch: typeof fetch = (input, init) => {
+    try {
+      return Promise.resolve(this.route(input, init));
+    } catch (error) {
+      return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+    }
+  };
+
+  private route = (input: string | URL | Request, init?: RequestInit): Response => {
+    const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url);
     const method = init?.method ?? 'GET';
     const headers = new Headers(init?.headers);
     const auth = headers.get('authorization');
@@ -73,7 +100,7 @@ export class FakeDiscord {
     if (this.forceStatus) return json({ message: 'forced' }, this.forceStatus);
 
     if (path === '/oauth2/token' && method === 'POST') {
-      const form = new URLSearchParams(String(init?.body));
+      const form = new URLSearchParams(bodyText(init));
       if (this.oauthClient && (form.get('client_id') !== this.oauthClient.id || form.get('client_secret') !== this.oauthClient.secret)) {
         return json({ error: 'invalid_client' }, 401);
       }
@@ -85,15 +112,16 @@ export class FakeDiscord {
       return json({ access_token: token, token_type: 'Bearer', expires_in: 604800, scope: 'identify guilds.members.read' });
     }
     if (path === '/oauth2/token/revoke' && method === 'POST') {
-      this.revoked.push(new URLSearchParams(String(init?.body)).get('token') ?? '');
+      this.revoked.push(new URLSearchParams(bodyText(init)).get('token') ?? '');
       return json({});
     }
 
+    if (path === '/gateway') return json({ url: 'wss://gateway.discord.test' });
     const botOk = auth?.startsWith('Bot ') && (this.botToken === null || auth.slice(4) === this.botToken);
     if (auth?.startsWith('Bot ') && !botOk) return json({ message: '401: Unauthorized', code: 0 }, 401);
     if (path === '/oauth2/applications/@me' && botOk) return json(this.application);
     if (path === '/users/@me' && botOk) return json({ id: this.application.id, username: 'rob-run-bot', bot: true });
-    const guildMatch = path.match(/^\/guilds\/(\d+)$/);
+    const guildMatch = /^\/guilds\/(\d+)$/.exec(path);
     if (guildMatch && botOk) {
       if (guildMatch[1] !== GUILD_ID || !this.botInGuild) return json({ message: 'Missing Access', code: 50001 }, 403);
       return json({ id: GUILD_ID, name: 'Serveur de test' });
@@ -104,7 +132,7 @@ export class FakeDiscord {
       if (!bearer) return json({ message: '401: Unauthorized', code: 0 }, 401);
       return json(this.userOf(this.members.get(bearer), bearer));
     }
-    let m = path.match(/^\/users\/@me\/guilds\/(\d+)\/member$/);
+    let m = /^\/users\/@me\/guilds\/(\d+)\/member$/.exec(path);
     if (m) {
       if (!bearer) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const member = this.members.get(bearer);
@@ -113,22 +141,25 @@ export class FakeDiscord {
     }
 
     const bot = auth?.startsWith('Bot ');
-    m = path.match(/^\/guilds\/(\d+)\/members\/(\d+)$/);
+    m = /^\/guilds\/(\d+)\/members\/(\d+)$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const member = this.members.get(m[2]!);
       if (!member) return json({ message: 'Unknown Member', code: 10007 }, 404);
       return json({ user: this.userOf(member, member.id), roles: member.roles });
     }
-    m = path.match(/^\/guilds\/(\d+)\/members\?/);
+    m = /^\/guilds\/(\d+)\/members\?/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const after = BigInt(url.searchParams.get('after') ?? '0');
       const limit = Number(url.searchParams.get('limit') ?? 1000);
-      const list = [...this.members.values()].filter((x) => BigInt(x.id) > after).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1)).slice(0, limit);
+      const list = [...this.members.values()]
+        .filter((x) => BigInt(x.id) > after)
+        .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))
+        .slice(0, limit);
       return json(list.map((x) => ({ user: this.userOf(x, x.id), roles: x.roles })));
     }
-    m = path.match(/^\/guilds\/(\d+)\/roles$/);
+    m = /^\/guilds\/(\d+)\/roles$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       return json([{ id: GUILD_ID, name: '@everyone', color: 0, position: 0, managed: false }, ...this.roles.values()]);
@@ -139,4 +170,9 @@ export class FakeDiscord {
 
 function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+}
+
+function bodyText(init: RequestInit | undefined): string {
+  const body = init?.body;
+  return typeof body === 'string' ? body : body instanceof URLSearchParams ? body.toString() : '';
 }

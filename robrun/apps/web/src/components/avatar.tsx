@@ -1,6 +1,16 @@
 import { avatarUrl } from '@robrun/core';
 
-export function Avatar({ discordId, hash, size = 40, className = '' }: { discordId: string; hash: string | null; size?: number; className?: string }) {
+export function Avatar({
+  discordId,
+  hash,
+  size = 40,
+  className = '',
+}: {
+  discordId: string;
+  hash: string | null;
+  size?: number;
+  className?: string;
+}) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img

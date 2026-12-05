@@ -2,7 +2,13 @@ import { reconcileGuild, type DiscordClient, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
 /** Réconciliation de secours, périodique et non réentrante (un seul passage à la fois). */
-export function startReconcileLoop(p: { prisma: PrismaClient; client: DiscordClient; guildId: string; intervalMinutes: number; logger: Logger }) {
+export function startReconcileLoop(p: {
+  prisma: PrismaClient;
+  client: DiscordClient;
+  guildId: string;
+  intervalMinutes: number;
+  logger: Logger;
+}) {
   let running = false;
   let timer: NodeJS.Timeout | undefined;
   let stopped = false;
@@ -23,13 +29,18 @@ export function startReconcileLoop(p: { prisma: PrismaClient; client: DiscordCli
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(async () => {
-      await run('périodique');
-      schedule();
+    timer = setTimeout(() => {
+      void run('périodique').finally(schedule);
     }, p.intervalMinutes * 60_000);
-    timer.unref?.();
+    timer.unref();
   };
   schedule();
 
-  return { trigger: run, stop: () => { stopped = true; if (timer) clearTimeout(timer); } };
+  return {
+    trigger: run,
+    stop: () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    },
+  };
 }

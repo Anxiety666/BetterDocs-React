@@ -19,7 +19,12 @@ export default async function AdminHome() {
   const sections = visibleRoutes(ctx.permissions).filter((r) => r.section === 'admin' && r.href !== '/admin');
 
   return (
-    <AppShell ctx={ctx} current="/admin" title="Administration" subtitle="Gestion des accès à la plateforme. Chaque action est contrôlée côté serveur et journalisée.">
+    <AppShell
+      ctx={ctx}
+      current="/admin"
+      title="Administration"
+      subtitle="Gestion des accès à la plateforme. Chaque action est contrôlée côté serveur et journalisée."
+    >
       <div className="grid gap-4 sm:grid-cols-3">
         {[
           ['Rôles Discord synchronisés', roles],
@@ -39,7 +44,10 @@ export default async function AdminHome() {
             <li key={r.href}>
               <Link href={r.href} className="card flex h-full items-start gap-4 p-5 transition-colors hover:border-crimson/50">
                 <Icon name={r.icon} className="mt-1 size-6 text-crimson" />
-                <span><span className="block text-lg font-bold">{r.label}</span><span className="text-sm text-dim">{r.description}</span></span>
+                <span>
+                  <span className="block text-lg font-bold">{r.label}</span>
+                  <span className="text-sm text-dim">{r.description}</span>
+                </span>
               </Link>
             </li>
           ))}

@@ -1,6 +1,14 @@
-import { applyMemberState, handleRoleDeleted, invalidateAllMembers, invalidateMember, markMemberLeft, upsertRole, type Logger } from '@robrun/core';
+import {
+  applyMemberState,
+  handleRoleDeleted,
+  invalidateAllMembers,
+  invalidateMember,
+  markMemberLeft,
+  upsertRole,
+  type Logger,
+} from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
-import { KeyedQueue } from './queue';
+import type { KeyedQueue } from './queue';
 
 /**
  * Gestionnaires d'événements Discord -> base de données. Volontairement découplés de discord.js (types structurels
@@ -57,7 +65,13 @@ export const onMemberUpsert = (ctx: Ctx, m: MemberLike) =>
           () =>
             applyMemberState(
               ctx.prisma,
-              { discordId: m.user.id, username: m.user.username, globalName: m.user.globalName, avatar: m.user.avatar, roleIds: [...m.roles.cache.keys()] },
+              {
+                discordId: m.user.id,
+                username: m.user.username,
+                globalName: m.user.globalName,
+                avatar: m.user.avatar,
+                roleIds: [...m.roles.cache.keys()],
+              },
               { guildId: ctx.guildId },
             ),
           () => invalidateMember(ctx.prisma, m.user.id),
@@ -88,7 +102,7 @@ export const onRoleUpsert = (ctx: Ctx, r: RoleLike) =>
           ctx,
           'rôle créé/modifié',
           () => upsertRole(ctx.prisma, { id: r.id, name: r.name, color: r.color, position: r.position, managed: r.managed }),
-          async () => undefined, // libellé et position seulement : la hiérarchie est relue en direct à chaque modification
+          () => Promise.resolve(), // libellé et position seulement : la hiérarchie est relue en direct à chaque modification
         ),
       );
 

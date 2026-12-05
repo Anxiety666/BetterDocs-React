@@ -11,7 +11,13 @@ export async function createSession(deps: Deps, userId: string, userAgent: strin
   const now = deps.now();
   const expiresAt = new Date(now.getTime() + deps.config.sessionMaxAgeMs);
   await deps.prisma.session.create({
-    data: { tokenHash: hashSessionToken(deps.config.sessionSecret, token), userId, expiresAt, lastSeenAt: now, userAgent: userAgent?.slice(0, 200) ?? null },
+    data: {
+      tokenHash: hashSessionToken(deps.config.sessionSecret, token),
+      userId,
+      expiresAt,
+      lastSeenAt: now,
+      userAgent: userAgent?.slice(0, 200) ?? null,
+    },
   });
   // Nombre de sessions simultanées borné : les plus anciennes sont révoquées.
   const all = await deps.prisma.session.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, select: { id: true } });

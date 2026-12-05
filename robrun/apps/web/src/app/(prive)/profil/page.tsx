@@ -17,26 +17,51 @@ export default async function ProfilePage() {
   const perms = [...ctx.permissions].sort();
 
   return (
-    <AppShell ctx={ctx} current="/profil" title="Mon profil" subtitle="Informations issues de votre compte Discord. Elles sont synchronisées automatiquement.">
+    <AppShell
+      ctx={ctx}
+      current="/profil"
+      title="Mon profil"
+      subtitle="Informations issues de votre compte Discord. Elles sont synchronisées automatiquement."
+    >
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card flex flex-col items-center p-8 text-center">
           <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={112} />
           <p className="mt-4 text-xl font-bold">{name}</p>
           <p className="text-sm text-dim">@{ctx.user.username}</p>
-          {ctx.isOwner && <span className="mt-3 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold">Administrateur principal</span>}
+          {ctx.isOwner && (
+            <span className="mt-3 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold">
+              Administrateur principal
+            </span>
+          )}
         </section>
 
         <section className="card p-6 lg:col-span-2">
           <h2 className="eyebrow">Compte</h2>
           <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-dim">Identifiant Discord</dt><dd className="font-mono">{ctx.user.discordId}</dd></div>
-            <div><dt className="text-dim">Première connexion</dt><dd>{formatDate(ctx.user.firstLoginAt)}</dd></div>
-            <div><dt className="text-dim">Dernière connexion</dt><dd>{formatDate(ctx.user.lastLoginAt)}</dd></div>
-            <div><dt className="text-dim">Rôles vérifiés le</dt><dd>{formatDate(ctx.user.rolesVerifiedAt)}</dd></div>
+            <div>
+              <dt className="text-dim">Identifiant Discord</dt>
+              <dd className="font-mono">{ctx.user.discordId}</dd>
+            </div>
+            <div>
+              <dt className="text-dim">Première connexion</dt>
+              <dd>{formatDate(ctx.user.firstLoginAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-dim">Dernière connexion</dt>
+              <dd>{formatDate(ctx.user.lastLoginAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-dim">Rôles vérifiés le</dt>
+              <dd>{formatDate(ctx.user.rolesVerifiedAt)}</dd>
+            </div>
           </dl>
           <h2 className="eyebrow mt-8">Rôles</h2>
           <div className="mt-3 flex flex-wrap gap-2">
-            {roles.length ? roles.map((r) => <RoleChip key={r.id} name={r.name} color={r.color} />) : <p className="text-sm text-dim">Aucun rôle connu.</p>}
+            {roles.length ? (
+              roles.map((r) => <RoleChip key={r.id} name={r.name} color={r.color} />)
+            ) : (
+              <p className="text-sm text-dim">Aucun rôle connu.</p>
+            )}
           </div>
         </section>
 
