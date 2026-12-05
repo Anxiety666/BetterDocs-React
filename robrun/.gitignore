@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets : ne jamais versionner
+.env
+.env.*
+!.env.example

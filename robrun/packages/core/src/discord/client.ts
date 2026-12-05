@@ -1,0 +1,298 @@
+import { isSnowflake } from './snowflake';
+import type { DiscordMember, DiscordRoleData, DiscordUser, OAuthTokenResponse } from './types';
+
+/** Erreur « métier » renvoyée par Discord (4xx hors limites de débit) : la requête a été comprise et refusée. */
+export class DiscordApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly discordCode: number | undefined,
+    message: string,
+  ) {
+    super(message);
+    this.name = 'DiscordApiError';
+  }
+}
+
+/**
+ * Discord est injoignable ou inexploitable (réseau, délai dépassé, 5xx, limite de débit trop longue, réponse invalide).
+ * Les appelants doivent TRAITER CETTE ERREUR COMME « NON VÉRIFIÉ » et ne jamais accorder de privilège.
+ */
+export class DiscordUnavailableError extends Error {
+  constructor(message: string, public override readonly cause?: unknown) {
+    super(message);
+    this.name = 'DiscordUnavailableError';
+  }
+}
+
+export interface DiscordClientOptions {
+  apiBase: string;
+  botToken?: string;
+  fetch?: typeof fetch;
+  sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
+  userAgent?: string;
+  /** Nombre de nouvelles tentatives sur 429 / 5xx. */
+  maxRetries?: number;
+  /** Attente maximale tolérée (ms) pour une limite de débit. Au-delà : DiscordUnavailableError. */
+  maxWaitMs?: number;
+  timeoutMs?: number;
+}
+
+type RequestSpec = {
+  method: 'GET' | 'POST';
+  path: string;
+  /** Clé de seau de débit (route normalisée + ressource principale). */
+  bucketKey: string;
+  auth?: { type: 'Bot' | 'Bearer'; token: string };
+  form?: Record<string, string>;
+  /** 404 attendu pour ces codes Discord => `null` plutôt qu'une erreur. */
+  notFoundCodes?: number[];
+};
+
+const UNKNOWN_MEMBER = 10007;
+const UNKNOWN_GUILD = 10004;
+const UNKNOWN_USER = 10013;
+
+/**
+ * Client REST Discord minimal avec respect des limites de débit :
+ *  - sérialisation des requêtes par seau (route + ressource principale) ;
+ *  - lecture de X-RateLimit-Remaining / Reset-After et attente avant la requête suivante ;
+ *  - 429 : attente de Retry-After puis nouvelle tentative (bornée), pause globale si limite globale ;
+ *  - 5xx / réseau / délai : nouvelles tentatives bornées avec recul, puis DiscordUnavailableError ;
+ *  - 401/403 : jamais de nouvelle tentative (évite de gonfler le compteur de requêtes invalides de Discord).
+ */
+export class DiscordClient {
+  private readonly fetchFn: typeof fetch;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly now: () => number;
+  private readonly opts: Required<Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs'>> & { botToken?: string };
+  private readonly queues = new Map<string, Promise<unknown>>();
+  private readonly bucketReadyAt = new Map<string, number>();
+  private globalReadyAt = 0;
+
+  constructor(options: DiscordClientOptions) {
+    this.fetchFn = options.fetch ?? fetch;
+    this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.now = options.now ?? Date.now;
+    this.opts = {
+      apiBase: options.apiBase.replace(/\/$/, ''),
+      botToken: options.botToken,
+      userAgent: options.userAgent ?? 'RobRunPlatform (private, 0.1.0)',
+      maxRetries: options.maxRetries ?? 2,
+      maxWaitMs: options.maxWaitMs ?? 5_000,
+      timeoutMs: options.timeoutMs ?? 8_000,
+    };
+  }
+
+  // ---------------------------------------------------------------- OAuth2 (Authorization Code)
+
+  async exchangeCode(p: { clientId: string; clientSecret: string; code: string; redirectUri: string }): Promise<OAuthTokenResponse> {
+    const data = await this.request<Record<string, unknown>>({
+      method: 'POST',
+      path: '/oauth2/token',
+      bucketKey: 'oauth:token',
+      form: {
+        grant_type: 'authorization_code',
+        code: p.code,
+        redirect_uri: p.redirectUri,
+        client_id: p.clientId,
+        client_secret: p.clientSecret,
+      },
+    });
+    if (!data || typeof data.access_token !== 'string') throw new DiscordUnavailableError('Réponse OAuth2 invalide');
+    return data as unknown as OAuthTokenResponse;
+  }
+
+  /** Révocation au mieux : les jetons OAuth2 des utilisateurs ne sont jamais conservés après la connexion. */
+  async revokeToken(p: { clientId: string; clientSecret: string; token: string }): Promise<void> {
+    await this.request({
+      method: 'POST',
+      path: '/oauth2/token/revoke',
+      bucketKey: 'oauth:revoke',
+      form: { token: p.token, token_type_hint: 'access_token', client_id: p.clientId, client_secret: p.clientSecret },
+    });
+  }
+
+  /** Scope `identify`. */
+  async getCurrentUser(accessToken: string): Promise<DiscordUser> {
+    const user = await this.request<DiscordUser>({ method: 'GET', path: '/users/@me', bucketKey: 'users:@me', auth: { type: 'Bearer', token: accessToken } });
+    if (!user || !isSnowflake(user.id) || typeof user.username !== 'string') throw new DiscordUnavailableError('Réponse /users/@me invalide');
+    return user;
+  }
+
+  /** Scope `guilds.members.read`. `null` si l'utilisateur n'est pas membre du serveur. */
+  async getCurrentUserGuildMember(accessToken: string, guildId: string): Promise<DiscordMember | null> {
+    this.assertSnowflake(guildId);
+    const member = await this.request<DiscordMember | null>({
+      method: 'GET',
+      path: `/users/@me/guilds/${guildId}/member`,
+      bucketKey: `users:@me:guild:${guildId}`,
+      auth: { type: 'Bearer', token: accessToken },
+      notFoundCodes: [UNKNOWN_MEMBER, UNKNOWN_GUILD, UNKNOWN_USER],
+    });
+    return member === null ? null : this.validateMember(member);
+  }
+
+  // ---------------------------------------------------------------- API avec jeton du bot (lecture seule)
+
+  /** `null` si le membre n'est (plus) sur le serveur. */
+  async getGuildMember(guildId: string, userId: string): Promise<DiscordMember | null> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    const member = await this.request<DiscordMember | null>({
+      method: 'GET',
+      path: `/guilds/${guildId}/members/${userId}`,
+      bucketKey: `guilds:${guildId}:members:get`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MEMBER, UNKNOWN_USER],
+    });
+    return member === null ? null : this.validateMember(member);
+  }
+
+  /** Page de membres (limite 1000, curseur `after`). Nécessite l'intent privilégié « Server Members ». */
+  async listGuildMembers(guildId: string, after = '0', limit = 1000): Promise<DiscordMember[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<DiscordMember[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/members?limit=${Math.min(Math.max(limit, 1), 1000)}&after=${encodeURIComponent(after)}`,
+      bucketKey: `guilds:${guildId}:members:list`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de membres invalide');
+    return data.map((m) => this.validateMember(m));
+  }
+
+  async getGuildRoles(guildId: string): Promise<DiscordRoleData[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<DiscordRoleData[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/roles`,
+      bucketKey: `guilds:${guildId}:roles`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de rôles invalide');
+    return data.map((r) => {
+      if (!isSnowflake(r?.id) || typeof r.name !== 'string') throw new DiscordUnavailableError('Rôle invalide');
+      return { id: r.id, name: r.name, color: Number(r.color) || 0, position: Number(r.position) || 0, managed: Boolean(r.managed) };
+    });
+  }
+
+  // ---------------------------------------------------------------- interne
+
+  private botAuth(): { type: 'Bot'; token: string } {
+    if (!this.opts.botToken) throw new Error('Jeton de bot non configuré');
+    return { type: 'Bot', token: this.opts.botToken };
+  }
+
+  private assertSnowflake(id: string): void {
+    // Empêche toute injection de chemin dans l'URL de l'API.
+    if (!isSnowflake(id)) throw new Error('Identifiant Discord invalide');
+  }
+
+  private validateMember(m: DiscordMember): DiscordMember {
+    if (!m || !Array.isArray(m.roles) || !m.roles.every(isSnowflake)) throw new DiscordUnavailableError('Membre invalide');
+    if (m.user && (!isSnowflake(m.user.id) || typeof m.user.username !== 'string')) throw new DiscordUnavailableError('Utilisateur invalide');
+    return m;
+  }
+
+  private request<T>(spec: RequestSpec): Promise<T | null> {
+    // Chaînage par seau : une seule requête simultanée par seau, dans l'ordre d'arrivée.
+    const previous = this.queues.get(spec.bucketKey) ?? Promise.resolve();
+    const run = previous.catch(() => undefined).then(() => this.execute<T>(spec));
+    this.queues.set(spec.bucketKey, run);
+    const cleanup = () => {
+      if (this.queues.get(spec.bucketKey) === run) this.queues.delete(spec.bucketKey);
+    };
+    run.then(cleanup, cleanup);
+    return run;
+  }
+
+  private async execute<T>(spec: RequestSpec): Promise<T | null> {
+    let attempt = 0;
+    for (;;) {
+      await this.waitForBudget(spec.bucketKey);
+
+      let response: Response;
+      try {
+        response = await this.send(spec);
+      } catch (err) {
+        if (attempt++ < this.opts.maxRetries) {
+          await this.sleep(Math.min(250 * 2 ** attempt, 2_000));
+          continue;
+        }
+        throw new DiscordUnavailableError('Discord est injoignable', err);
+      }
+
+      this.recordRateLimit(spec.bucketKey, response);
+
+      if (response.status === 429) {
+        const body = (await response.json().catch(() => ({}))) as { retry_after?: number; global?: boolean };
+        const retryAfterMs = Math.ceil(
+          (Number(response.headers.get('retry-after')) || Number(body.retry_after) || 1) * 1000,
+        );
+        if (body.global || response.headers.get('x-ratelimit-global')) this.globalReadyAt = this.now() + retryAfterMs;
+        else this.bucketReadyAt.set(spec.bucketKey, this.now() + retryAfterMs);
+        if (retryAfterMs > this.opts.maxWaitMs || attempt++ >= this.opts.maxRetries) {
+          throw new DiscordUnavailableError('Limite de requêtes Discord atteinte');
+        }
+        continue; // l'attente a lieu dans waitForBudget
+      }
+
+      if (response.status >= 500) {
+        if (attempt++ < this.opts.maxRetries) {
+          await this.sleep(Math.min(250 * 2 ** attempt, 2_000));
+          continue;
+        }
+        throw new DiscordUnavailableError(`Discord a répondu ${response.status}`);
+      }
+
+      if (response.ok) {
+        if (response.status === 204) return null;
+        try {
+          return (await response.json()) as T;
+        } catch (err) {
+          throw new DiscordUnavailableError('Réponse Discord illisible', err);
+        }
+      }
+
+      const body = (await response.json().catch(() => ({}))) as { code?: number; message?: string; error?: string; error_description?: string };
+      if (response.status === 404 && spec.notFoundCodes && (body.code === undefined || spec.notFoundCodes.includes(body.code))) {
+        return null;
+      }
+      throw new DiscordApiError(response.status, body.code, body.message ?? body.error_description ?? body.error ?? `Erreur Discord ${response.status}`);
+    }
+  }
+
+  private async waitForBudget(bucketKey: string): Promise<void> {
+    const readyAt = Math.max(this.globalReadyAt, this.bucketReadyAt.get(bucketKey) ?? 0);
+    const wait = readyAt - this.now();
+    if (wait <= 0) return;
+    if (wait > this.opts.maxWaitMs) throw new DiscordUnavailableError('Limite de requêtes Discord atteinte');
+    await this.sleep(wait);
+  }
+
+  private recordRateLimit(bucketKey: string, response: Response): void {
+    const remaining = response.headers.get('x-ratelimit-remaining');
+    const resetAfter = response.headers.get('x-ratelimit-reset-after');
+    if (remaining !== null && resetAfter !== null && Number(remaining) === 0) {
+      this.bucketReadyAt.set(bucketKey, this.now() + Math.ceil(Number(resetAfter) * 1000));
+    }
+  }
+
+  private async send(spec: RequestSpec): Promise<Response> {
+    const headers: Record<string, string> = { 'User-Agent': this.opts.userAgent, Accept: 'application/json' };
+    if (spec.auth) headers.Authorization = `${spec.auth.type} ${spec.auth.token}`;
+    let body: string | undefined;
+    if (spec.form) {
+      headers['Content-Type'] = 'application/x-www-form-urlencoded';
+      body = new URLSearchParams(spec.form).toString();
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), this.opts.timeoutMs);
+    try {
+      return await this.fetchFn(`${this.opts.apiBase}${spec.path}`, { method: spec.method, headers, body, signal: controller.signal, redirect: 'error' });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+}

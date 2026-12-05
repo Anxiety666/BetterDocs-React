@@ -1,0 +1,96 @@
+// Schéma de données ROB RUN — Phase 1 (identité, sessions, RBAC, audit).
+// Convention : les identifiants Discord (snowflakes) sont stockés en String (jamais en Int/BigInt JS).
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// Membre Discord connu de la plateforme. Discord reste la source de vérité des rôles :
+/// `roleIds` n'est qu'un cache, rafraîchi par le bot (événements + réconciliation) ou par vérification en direct.
+model User {
+  id              String    @id @default(cuid())
+  discordId       String    @unique
+  username        String
+  globalName      String?
+  avatar          String?
+  /// Vrai uniquement si la présence sur le serveur configuré a été vérifiée.
+  inGuild         Boolean   @default(false)
+  /// IDs des rôles Discord détenus (hors @everyone).
+  roleIds         String[]  @default([])
+  /// Dernière vérification faisant foi auprès de Discord (événement, réconciliation ou appel direct).
+  rolesVerifiedAt DateTime?
+  firstLoginAt    DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  sessions        Session[]
+
+  @@index([inGuild])
+}
+
+/// Session web. Seul le HMAC du jeton est stocké : une fuite de la base ne permet pas de rejouer une session.
+/// Aucun jeton OAuth2 Discord n'est conservé.
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+  expiresAt  DateTime
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Rôle Discord du serveur. L'ID est l'unique identifiant ; le nom n'est qu'un libellé d'affichage.
+model DiscordRole {
+  id          String           @id
+  name        String
+  color       Int              @default(0)
+  position    Int              @default(0)
+  managed     Boolean          @default(false)
+  deletedAt   DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  permissions RolePermission[]
+}
+
+/// Association rôle Discord -> permission du site. Tout ce qui n'est pas listé ici est refusé.
+model RolePermission {
+  id            String      @id @default(cuid())
+  roleId        String
+  role          DiscordRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  /// Clé de permission (ex. "dashboard.view"), validée par le catalogue applicatif.
+  permission    String
+  grantedById   String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([roleId, permission])
+  @@index([permission])
+}
+
+/// Journal d'audit en ajout seul (aucune API de modification/suppression).
+model AuditLog {
+  id             String   @id @default(cuid())
+  createdAt      DateTime @default(now())
+  /// AUTH | PERMISSIONS | SYNC | SYSTEM
+  category       String
+  action         String
+  actorDiscordId String?
+  actorName      String?
+  targetType     String?
+  targetId       String?
+  details        Json?
+  ip             String?
+
+  @@index([createdAt, id])
+  @@index([category, createdAt])
+}

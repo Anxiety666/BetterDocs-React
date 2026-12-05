@@ -1,0 +1,84 @@
+# ROB RUN — déploiement : PostgreSQL + migrations + site web + bot Discord.
+#   cp .env.example .env   (renseigner les valeurs)   puis   docker compose up -d --build
+#
+# Moindre privilège : chaque service ne reçoit que les variables dont il a besoin
+# (le bot n'a ni le secret client OAuth2 ni le secret de session ; PostgreSQL n'est pas publié sur l'hôte).
+name: robrun
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    <<: *restart
+    environment:
+      POSTGRES_USER: robrun
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis}
+      POSTGRES_DB: robrun
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U robrun -d robrun"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment:
+      DATABASE_URL: postgresql://robrun:${POSTGRES_PASSWORD}@postgres:5432/robrun
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    networks: [internal]
+
+  web:
+    build: { context: ., target: web }
+    <<: *restart
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://robrun:${POSTGRES_PASSWORD}@postgres:5432/robrun
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?}
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
+      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:?}
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      SESSION_MAX_AGE_HOURS: ${SESSION_MAX_AGE_HOURS:-24}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
+      PERMISSIONS_MAX_AGE_SECONDS: ${PERMISSIONS_MAX_AGE_SECONDS:-300}
+      SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: ${SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS:-60}
+      PERMISSIONS_STALE_GRACE_SECONDS: ${PERMISSIONS_STALE_GRACE_SECONDS:-3600}
+      # Port publié sur 127.0.0.1 uniquement : seul le reverse proxy local atteint le site, et il AJOUTE l'IP du client
+      # à X-Forwarded-For (le site retient la dernière entrée). Mettre false si le conteneur est exposé autrement.
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    # Publié sur la boucle locale uniquement : placez un reverse proxy HTTPS (Caddy, nginx, Traefik…) devant.
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks: [internal, public]
+
+  bot:
+    build: { context: ., target: bot }
+    <<: *restart
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://robrun:${POSTGRES_PASSWORD}@postgres:5432/robrun
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
+      DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
+      RECONCILE_INTERVAL_MINUTES: ${RECONCILE_INTERVAL_MINUTES:-10}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [internal, public]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:
+    internal: true # base de données isolée d'Internet
+  public: {}

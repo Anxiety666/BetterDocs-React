@@ -1,0 +1,23 @@
+import { PrismaClient } from '@prisma/client';
+
+export { Prisma, PrismaClient } from '@prisma/client';
+export type { User, Session, DiscordRole, RolePermission, AuditLog } from '@prisma/client';
+
+/** Client Prisma partagé (singleton par processus, y compris en rechargement à chaud). */
+const globalForPrisma = globalThis as unknown as { __robrunPrisma?: PrismaClient };
+
+export function getPrisma(): PrismaClient {
+  if (!globalForPrisma.__robrunPrisma) {
+    globalForPrisma.__robrunPrisma = new PrismaClient({
+      log: process.env.NODE_ENV === 'production' ? ['error'] : ['error', 'warn'],
+    });
+  }
+  return globalForPrisma.__robrunPrisma;
+}
+
+export function createPrisma(databaseUrl: string): PrismaClient {
+  return new PrismaClient({ datasourceUrl: databaseUrl, log: ['error'] });
+}
+
+/** Type accepté par les services : client complet ou client de transaction. */
+export type Db = PrismaClient | Omit<PrismaClient, '$connect' | '$disconnect' | '$on' | '$transaction' | '$use' | '$extends'>;

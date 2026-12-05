@@ -1,0 +1,27 @@
+{
+  "name": "@robrun/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env ../../node_modules/.bin/next dev",
+    "build": "next build",
+    "start": "node --env-file-if-exists=../../.env ../../node_modules/.bin/next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@robrun/core": "0.1.0",
+    "@robrun/db": "0.1.0",
+    "next": "15.5.29",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "postcss": "8.5.34",
+    "tailwindcss": "4.3.5"
+  }
+}

@@ -1,0 +1,17 @@
+# Développement local : uniquement PostgreSQL, publié sur la boucle locale (127.0.0.1).
+#   docker compose -f docker-compose.dev.yml up -d
+# Utiliser alors DATABASE_URL=postgresql://robrun:<POSTGRES_PASSWORD>@localhost:5432/robrun dans .env
+name: robrun-dev
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: robrun
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis (voir .env)}
+      POSTGRES_DB: robrun
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata-dev:/var/lib/postgresql/data
+volumes:
+  pgdata-dev:

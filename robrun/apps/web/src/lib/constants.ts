@@ -1,0 +1,13 @@
+/** Constantes partagées serveur / middleware (sans dépendance Node). */
+const prod = process.env.NODE_ENV === 'production';
+
+// Préfixe __Host- en production : cookie obligatoirement Secure, Path=/, sans attribut Domain.
+export const SESSION_COOKIE = prod ? '__Host-rr_session' : 'rr_session';
+export const STATE_COOKIE = prod ? '__Host-rr_oauth_state' : 'rr_oauth_state';
+
+/** Chemins accessibles sans session. Tout le reste est privé. */
+export const PUBLIC_PATHS = ['/connexion', '/acces-refuse'];
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/api/auth/');
+}

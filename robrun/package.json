@@ -1,0 +1,35 @@
+{
+  "name": "robrun",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ROB RUN — plateforme web privée et bot Discord (Phase 1 : infrastructure, authentification, permissions)",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run generate -w @robrun/db",
+    "db:generate": "npm run generate -w @robrun/db",
+    "db:migrate:dev": "npm run migrate:dev -w @robrun/db",
+    "db:migrate:deploy": "npm run migrate:deploy -w @robrun/db",
+    "dev:web": "npm run dev -w @robrun/web",
+    "dev:bot": "npm run dev -w @robrun/bot",
+    "build": "npm run build -w @robrun/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "typescript": "5.9.3",
+    "vitest": "3.2.7"
+  },
+  "overrides": {
+    "postcss": "8.5.34",
+    "effect": "3.22.6",
+    "deepmerge-ts": "8.0.2"
+  }
+}

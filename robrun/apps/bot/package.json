@@ -1,0 +1,16 @@
+{
+  "name": "@robrun/bot",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "node --env-file-if-exists=../../.env ../../node_modules/.bin/tsx watch src/index.ts",
+    "start": "node --env-file-if-exists=../../.env ../../node_modules/.bin/tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@robrun/core": "0.1.0",
+    "@robrun/db": "0.1.0",
+    "discord.js": "14.28.1",
+    "tsx": "4.23.15"
+  }
+}
