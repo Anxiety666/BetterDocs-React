@@ -5,7 +5,7 @@ import { Icon } from './icons';
 
 interface PermissionDef { key: string; label: string; description: string; sensitive: boolean }
 interface Group { kind: string; label: string; permissions: PermissionDef[] }
-interface Role { id: string; name: string; color: number; position: number; managed: boolean; permissions: string[] }
+interface Role { id: string; name: string; color: number; position: number; managed: boolean; permissions: string[]; editable: boolean }
 interface UserHit { discordId: string; username: string; globalName: string | null; inGuild: boolean }
 interface UserView {
   discordId: string; username: string; globalName: string | null; inGuild: boolean; isOwner: boolean; rolesVerifiedAt: string | null;
@@ -41,6 +41,7 @@ export function PermissionsAdmin({ initialRoles, groups, delegable, csrfToken }:
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const selected = roles.find((r) => r.id === selectedId) ?? null;
+  const readOnly = selected ? !selected.editable : true;
   const dirty = selected ? !sameSet(draft, selected.permissions) : false;
   const visible = useMemo(() => roles.filter((r) => r.name.toLowerCase().includes(filter.trim().toLowerCase())), [roles, filter]);
 
@@ -102,6 +103,7 @@ export function PermissionsAdmin({ initialRoles, groups, delegable, csrfToken }:
                   className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${r.id === selectedId ? 'border-crimson/50 bg-crimson/10' : 'border-transparent hover:bg-panel-2'}`}>
                   <span className="size-3 shrink-0 rounded-full ring-1 ring-white/10" style={{ backgroundColor: hex(r.color) }} aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate">{r.name}</span>
+                  {!r.editable && <span className="text-xs text-dim" title="Rôle égal ou supérieur au vôtre : lecture seule" aria-label="Lecture seule">🔒</span>}
                   <span className="rounded bg-panel-2 px-1.5 text-xs text-dim" title="Permissions accordées">{r.permissions.length}</span>
                 </button>
               </li>
@@ -118,11 +120,16 @@ export function PermissionsAdmin({ initialRoles, groups, delegable, csrfToken }:
                   <h2 id="matrice-titre" className="text-xl font-bold">{selected.name}</h2>
                   <p className="font-mono text-xs text-dim">Rôle Discord · ID {selected.id}</p>
                 </div>
-                <button type="button" className="btn btn-primary" onClick={save} disabled={!dirty || busy}>
+                <button type="button" className="btn btn-primary" onClick={save} disabled={!dirty || busy || readOnly}>
                   <Icon name="check" className="size-4" /> Enregistrer
                 </button>
               </div>
 
+              {readOnly && (
+                <p className="mt-4 rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm text-gold" role="note">
+                  Ce rôle est égal ou supérieur à votre rôle le plus élevé : vous pouvez le consulter, pas le modifier.
+                </p>
+              )}
               <div className="mt-6 space-y-6">
                 {groups.map((g) => (
                   <fieldset key={g.kind}>
@@ -131,8 +138,8 @@ export function PermissionsAdmin({ initialRoles, groups, delegable, csrfToken }:
                       {g.permissions.map((p) => {
                         const allowed = delegable.includes(p.key);
                         return (
-                          <label key={p.key} className={`flex items-start gap-3 rounded-lg border border-line bg-panel-2 p-3 ${allowed ? 'cursor-pointer hover:border-[#3a3a46]' : 'cursor-not-allowed opacity-55'}`}>
-                            <input type="checkbox" className="mt-1 size-4 accent-[#d92b3d]" checked={draft.includes(p.key)} disabled={!allowed || busy} onChange={() => toggle(p.key)} />
+                          <label key={p.key} className={`flex items-start gap-3 rounded-lg border border-line bg-panel-2 p-3 ${allowed && !readOnly ? 'cursor-pointer hover:border-[#3a3a46]' : 'cursor-not-allowed opacity-55'}`}>
+                            <input type="checkbox" className="mt-1 size-4 accent-[#d92b3d]" checked={draft.includes(p.key)} disabled={!allowed || busy || readOnly} onChange={() => toggle(p.key)} />
                             <span className="min-w-0">
                               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                                 {p.label}

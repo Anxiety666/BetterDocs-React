@@ -85,12 +85,12 @@ describe("modification des permissions (administrateur)", () => {
 describe("tentatives d'élévation de privilèges", () => {
   it("un gestionnaire ne peut pas accorder une permission qu'il ne détient pas (audit.view)", async () => {
     const s = await login(env, U_MANAGER);
-    const res = await put(ROLE_MANAGER, s, { permissions: ['dashboard.view', 'admin.access', 'permissions.manage', 'audit.view'] });
+    const res = await put(ROLE_MEMBER, s, { permissions: ['dashboard.view', 'profile.view', 'audit.view'] });
     expect(res.status).toBe(403);
     expect((await json(res)).erreur).toBe('elevation_interdite');
-    expect(await perms(ROLE_MANAGER)).toEqual(['admin.access', 'dashboard.view', 'permissions.manage']);
+    expect(await perms(ROLE_MEMBER)).toEqual(['dashboard.view', 'profile.view']);
     const blocked = await env.deps.prisma.auditLog.findFirst({ where: { action: 'permission.escalation_blocked' } });
-    expect(blocked).toMatchObject({ actorDiscordId: U_MANAGER, targetId: ROLE_MANAGER });
+    expect(blocked).toMatchObject({ actorDiscordId: U_MANAGER, targetId: ROLE_MEMBER });
   });
 
   it("…ni l'accorder à un autre rôle, ni retirer une permission supérieure aux siennes", async () => {

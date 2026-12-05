@@ -32,13 +32,14 @@ export function csrfTokenFor(secret: string, sessionId: string): string {
 // ------------------------------------------------------------------ cookies
 
 export function parseCookies(header: string | null | undefined): Record<string, string> {
-  const out: Record<string, string> = {};
+  // Objet SANS prototype : un cookie nommé `__proto__` ou `constructor` ne peut ni polluer ni masquer un nom légitime.
+  const out: Record<string, string> = Object.create(null) as Record<string, string>;
   if (!header) return out;
   for (const part of header.split(';')) {
     const i = part.indexOf('=');
     if (i < 0) continue;
     const name = part.slice(0, i).trim();
-    if (!name || name in out) continue; // le premier cookie gagne
+    if (!name || Object.hasOwn(out, name)) continue; // le premier cookie gagne
     try {
       out[name] = decodeURIComponent(part.slice(i + 1).trim());
     } catch {

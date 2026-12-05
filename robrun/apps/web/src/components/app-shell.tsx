@@ -107,12 +107,6 @@ export function AppShell({ ctx, current, title, subtitle, children }: { ctx: Aut
         </header>
 
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-12">
-          {ctx.degraded && (
-            <div role="status" className="mb-6 flex items-start gap-3 rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm text-gold">
-              <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
-              <p>Vos rôles n&apos;ont pas pu être revérifiés auprès de Discord récemment. Les actions sensibles sont suspendues tant que la vérification n&apos;est pas rétablie.</p>
-            </div>
-          )}
           <div className="mb-8">
             <p className="eyebrow">{ctx.isOwner ? 'Administrateur principal' : 'Espace privé'}</p>
             <h1 className="mt-1 text-3xl font-black uppercase tracking-wide sm:text-4xl">{title}</h1>

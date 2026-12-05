@@ -1,5 +1,5 @@
 import 'server-only';
-import { diffPermissions, forbiddenChanges, isPermissionKey, isSnowflake, syncAllRoles, writeAudit, DiscordApiError, DiscordUnavailableError, type PermissionKey } from '@robrun/core';
+import { isPermissionKey, isSnowflake, setRolePermissions, syncAllRoles, writeAudit, DiscordApiError, DiscordUnavailableError, type PermissionKey } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse } from '../guard';
@@ -13,7 +13,7 @@ const ADMIN_AREA = ['admin.access', 'permissions.manage'] as const satisfies rea
 export async function handleListRoles(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: ADMIN_AREA, userLimit: { name: 'roles', limit: 60, windowMs: 60_000 } });
   if (!g.ok) return g.response;
-  return jsonResponse({ roles: await listRolesWithGrants(deps.prisma) });
+  return jsonResponse({ roles: await listRolesWithGrants(deps.prisma, { roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner }) });
 }
 
 /** POST /api/admin/roles/sync — actualisation immédiate des rôles depuis Discord (en plus du bot). */
@@ -24,7 +24,7 @@ export async function handleSyncRoles(deps: Deps, req: Request): Promise<Respons
     const roles = await deps.discord.getGuildRoles(deps.config.guildId);
     const stats = await syncAllRoles(deps.prisma, deps.config.guildId, roles);
     await writeAudit(deps.prisma, { category: 'PERMISSIONS', action: 'roles.sync_requested', actorDiscordId: g.ctx.user.discordId, actorName: g.ctx.user.username, details: stats, ip: g.ip });
-    return jsonResponse({ roles: await listRolesWithGrants(deps.prisma), stats });
+    return jsonResponse({ roles: await listRolesWithGrants(deps.prisma, { roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner }), stats });
   } catch (err) {
     if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {
       deps.logger.warn('Synchronisation des rôles impossible', { error: err });
@@ -58,39 +58,40 @@ export async function handleSetRolePermissions(deps: Deps, req: Request, roleId:
   if (unknown.length > 0) return apiError(422, 'permission_inconnue', 'Permission inconnue du catalogue.');
   const requested = [...new Set(parsed.permissions)] as PermissionKey[];
 
-  const role = await deps.prisma.discordRole.findFirst({ where: { id: roleId, deletedAt: null }, include: { permissions: true } });
-  if (!role) return apiError(404, 'role_introuvable', 'Ce rôle n’existe pas (ou plus) sur le serveur Discord.');
-
-  const change = diffPermissions(role.permissions.map((p) => p.permission), requested);
-  // Anti-élévation de privilèges : uniquement ce que l'acteur détient lui-même.
-  const forbidden = forbiddenChanges(change, g.ctx.permissions);
-  if (forbidden.length > 0) {
-    await writeAudit(deps.prisma, {
-      category: 'PERMISSIONS',
-      action: 'permission.escalation_blocked',
-      actorDiscordId: g.ctx.user.discordId,
-      actorName: g.ctx.user.username,
-      targetType: 'role',
-      targetId: roleId,
-      details: { roleName: role.name, permissions: forbidden },
-      ip: g.ip,
-    });
-    return apiError(403, 'elevation_interdite', 'Vous ne pouvez accorder ou retirer que des permissions que vous détenez vous-même.');
+  // Positions des rôles lues EN DIRECT sur Discord (la hiérarchie ne repose jamais sur un cache ancien).
+  let liveRoles;
+  try {
+    liveRoles = await deps.discord.getGuildRoles(deps.config.guildId);
+  } catch (err) {
+    if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {
+      deps.logger.warn('Hiérarchie des rôles non vérifiable', { error: err });
+      return apiError(503, 'verification_impossible', 'La hiérarchie des rôles ne peut pas être vérifiée pour le moment. Aucune modification n’a été faite.', { 'retry-after': '30' });
+    }
+    throw err;
   }
 
-  if (change.add.length + change.remove.length > 0) {
-    await deps.prisma.$transaction(async (tx) => {
-      if (change.remove.length) await tx.rolePermission.deleteMany({ where: { roleId, permission: { in: change.remove } } });
-      if (change.add.length) {
-        await tx.rolePermission.createMany({ data: change.add.map((permission) => ({ roleId, permission, grantedById: g.ctx.user.discordId })), skipDuplicates: true });
-      }
-      const base = { category: 'PERMISSIONS' as const, actorDiscordId: g.ctx.user.discordId, actorName: g.ctx.user.username, targetType: 'role', targetId: roleId, ip: g.ip };
-      for (const permission of change.add) await writeAudit(tx, { ...base, action: 'permission.granted', details: { permission, roleName: role.name } });
-      for (const permission of change.remove) await writeAudit(tx, { ...base, action: 'permission.revoked', details: { permission, roleName: role.name } });
-    });
+  const result = await setRolePermissions(deps.prisma, {
+    actor: { discordId: g.ctx.user.discordId, username: g.ctx.user.username, roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner },
+    roleId,
+    requested,
+    liveRoles,
+    ip: g.ip,
+  });
+
+  if (!result.ok) {
+    switch (result.code) {
+      case 'role_not_found':
+        return apiError(404, 'role_introuvable', 'Ce rôle n’existe pas (ou plus) sur le serveur Discord.');
+      case 'hierarchy':
+        return apiError(403, 'hierarchie_interdite', 'Vous ne pouvez modifier que les rôles situés strictement sous votre rôle le plus élevé.');
+      case 'elevation':
+        return apiError(403, 'elevation_interdite', 'Vous ne pouvez accorder ou retirer que des permissions que vous détenez vous-même.');
+      case 'self_impact':
+        return apiError(403, 'auto_modification_interdite', 'Cette modification retirerait des privilèges que vous détenez vous-même : elle est refusée.');
+    }
   }
-  const roles = await listRolesWithGrants(deps.prisma);
-  return jsonResponse({ role: roles.find((r) => r.id === roleId) ?? null, changes: change });
+  const roles = await listRolesWithGrants(deps.prisma, { roleIds: g.ctx.roleIds, isOwner: g.ctx.isOwner });
+  return jsonResponse({ role: roles.find((r) => r.id === roleId) ?? null, changes: result.change });
 }
 
 const searchSchema = z.object({ q: z.string().trim().min(1).max(64) });

@@ -1,6 +1,7 @@
 import type { Db, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import type { DiscordRoleData } from '../discord/types';
+import { lockPermissionWrites } from '../permissions/lock';
 
 /** Crée ou met à jour un rôle (création, renommage, couleur, position). Un rôle « supprimé » qui réapparaît est réactivé. */
 export async function upsertRole(db: Db, role: DiscordRoleData): Promise<void> {
@@ -27,6 +28,7 @@ export async function upsertRole(db: Db, role: DiscordRoleData): Promise<void> {
  */
 export async function handleRoleDeleted(prisma: PrismaClient, roleId: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
+    await lockPermissionWrites(tx); // sérialisé avec les modifications d'octrois (pas d'octroi recréé pour un rôle supprimé)
     const role = await tx.discordRole.findUnique({ where: { id: roleId }, include: { permissions: true } });
     if (!role) return;
     const removed = role.permissions.map((p) => p.permission);

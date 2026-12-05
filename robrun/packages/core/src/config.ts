@@ -9,8 +9,13 @@ const booleanFromEnv = z
   .enum(['true', 'false', '1', '0'])
   .transform((v) => v === 'true' || v === '1');
 
-const positiveInt = (def: number) =>
-  z.coerce.number().int().positive().default(def);
+const positiveInt = (def: number) => z.coerce.number().int().positive().default(def);
+
+/** Entier borné [min, max] avec valeur par défaut. */
+const boundedInt = (min: number, max: number, def: number) => z.coerce.number().int().min(min).max(max).default(def);
+
+/** Plafond absolu de la validité d'un rôle mis en cache (secondes) : jamais plus d'une minute. */
+export const MAX_PERMISSIONS_CACHE_SECONDS = 60;
 
 const baseShape = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -24,12 +29,13 @@ const baseShape = {
   DISCORD_API_BASE_URL: z.string().url().optional(),
   DISCORD_AUTHORIZE_URL: z.string().url().optional(),
 
-  /** Fraîcheur maximale (s) d'une vérification de rôles pour une permission ordinaire. */
-  PERMISSIONS_MAX_AGE_SECONDS: positiveInt(300),
-  /** Fraîcheur maximale (s) pour une permission sensible : au-delà, vérification Discord en direct obligatoire. */
-  SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: positiveInt(60),
-  /** Si Discord est injoignable : durée (s) pendant laquelle une vérification ordinaire reste tolérée (jamais pour le sensible). */
-  PERMISSIONS_STALE_GRACE_SECONDS: positiveInt(3600),
+  /**
+   * Validité maximale (s) des rôles mis en cache pour une permission ordinaire (1 à 60). Au-delà, revérification
+   * en direct auprès de Discord ; si elle est impossible, la requête est refusée (aucune tolérance).
+   */
+  PERMISSIONS_MAX_AGE_SECONDS: boundedInt(1, MAX_PERMISSIONS_CACHE_SECONDS, 60),
+  /** Validité maximale (s) pour une permission sensible (0 = toujours en direct ; 60 maximum, et jamais plus que l'ordinaire). */
+  SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: boundedInt(0, MAX_PERMISSIONS_CACHE_SECONDS, 10),
   /** Période (min) de la réconciliation de secours exécutée par le bot. */
   RECONCILE_INTERVAL_MINUTES: positiveInt(10),
 };
@@ -48,9 +54,22 @@ const webShape = {
 };
 
 function crossChecks(
-  v: { NODE_ENV: string; DISCORD_API_BASE_URL?: string | undefined; DISCORD_AUTHORIZE_URL?: string | undefined },
+  v: {
+    NODE_ENV: string;
+    DISCORD_API_BASE_URL?: string | undefined;
+    DISCORD_AUTHORIZE_URL?: string | undefined;
+    PERMISSIONS_MAX_AGE_SECONDS: number;
+    SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: number;
+  },
   ctx: z.RefinementCtx,
 ) {
+  if (v.SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS > v.PERMISSIONS_MAX_AGE_SECONDS) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS'],
+      message: 'Ne peut pas dépasser PERMISSIONS_MAX_AGE_SECONDS',
+    });
+  }
   if (v.NODE_ENV === 'production' && (v.DISCORD_API_BASE_URL || v.DISCORD_AUTHORIZE_URL)) {
     ctx.addIssue({ code: 'custom', message: "La surcharge de l'API Discord est interdite en production" });
   }
@@ -94,7 +113,6 @@ function shared(v: z.infer<typeof botSchema>) {
     discordAuthorizeUrl: v.DISCORD_AUTHORIZE_URL ?? DEFAULT_AUTHORIZE,
     permissionsMaxAgeSeconds: v.PERMISSIONS_MAX_AGE_SECONDS,
     sensitiveMaxAgeSeconds: v.SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS,
-    staleGraceSeconds: v.PERMISSIONS_STALE_GRACE_SECONDS,
     reconcileIntervalMinutes: v.RECONCILE_INTERVAL_MINUTES,
   };
 }

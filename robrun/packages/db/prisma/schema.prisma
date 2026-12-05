@@ -1,4 +1,4 @@
-// Schéma de données ROB RUN — Phase 1 (identité, sessions, RBAC, audit).
+// Schéma de données ROB RUN — Phases 1 et 1.1 (identité, sessions, RBAC, audit, limitation de débit partagée).
 // Convention : les identifiants Discord (snowflakes) sont stockés en String (jamais en Int/BigInt JS).
 
 generator client {
@@ -93,4 +93,15 @@ model AuditLog {
 
   @@index([createdAt, id])
   @@index([category, createdAt])
+}
+
+/// Compteurs de la limitation de débit PARTAGÉE entre instances (fenêtres fixes ; le glissement est approximé avec la
+/// fenêtre précédente). Données purement techniques, purgées en continu : aucune donnée personnelle durable.
+model RateLimitBucket {
+  key         String
+  windowStart DateTime @db.Timestamptz(3)
+  count       Int      @default(0)
+
+  @@id([key, windowStart])
+  @@index([windowStart])
 }

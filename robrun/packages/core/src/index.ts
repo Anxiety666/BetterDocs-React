@@ -5,3 +5,5 @@ export * from './permissions';
 export * from './discord';
 export * from './sync';
 export * from './access';
+export * from './admin';
+export * from './rate-limit';

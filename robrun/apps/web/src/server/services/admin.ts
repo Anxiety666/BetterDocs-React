@@ -1,6 +1,8 @@
 import 'server-only';
 import {
   AUDIT_CATEGORIES,
+  canManageRole,
+  topRolePosition,
   PERMISSION_KEYS,
   computeEffectivePermissions,
   explainPermissions,
@@ -20,15 +22,20 @@ export interface RoleView {
   position: number;
   managed: boolean;
   permissions: PermissionKey[];
+  /** Indication d'affichage : l'acteur peut-il modifier ce rôle ? (la décision réelle est reprise côté serveur à chaque écriture.) */
+  editable: boolean;
 }
 
-export async function listRolesWithGrants(prisma: PrismaClient): Promise<RoleView[]> {
+export async function listRolesWithGrants(prisma: PrismaClient, viewer?: { roleIds: readonly string[]; isOwner: boolean }): Promise<RoleView[]> {
   const roles = await prisma.discordRole.findMany({
     where: { deletedAt: null },
     include: { permissions: { select: { permission: true } } },
     orderBy: [{ position: 'desc' }, { name: 'asc' }],
   });
+  const positions = new Map(roles.map((r) => [r.id, r.position]));
+  const top = viewer ? topRolePosition(viewer.roleIds, positions) : Number.NEGATIVE_INFINITY;
   return roles.map((r) => ({
+    editable: Boolean(viewer) && canManageRole({ actorIsOwner: viewer!.isOwner, actorTopPosition: top, targetPosition: r.position }),
     id: r.id,
     name: r.name,
     color: r.color,

@@ -49,4 +49,27 @@ describe('configuration', () => {
   it('traite les valeurs vides comme absentes', () => {
     expect(() => loadWebConfig({ ...valid, SESSION_SECRET: '' })).toThrow();
   });
+
+  describe('fraîcheur des permissions (phase 1.1)', () => {
+    it('valeurs par défaut : 60 s ordinaire, 10 s sensible, aucune tolérance configurable', () => {
+      const c = loadWebConfig(valid);
+      expect(c.permissionsMaxAgeSeconds).toBe(60);
+      expect(c.sensitiveMaxAgeSeconds).toBe(10);
+      expect(c).not.toHaveProperty('staleGraceSeconds');
+    });
+    it("refuse une validité de cache supérieure à 60 s (plus de 300 s ni d'heure de grâce)", () => {
+      expect(() => loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '300' })).toThrow(/PERMISSIONS_MAX_AGE_SECONDS/);
+      expect(() => loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '61' })).toThrow();
+      expect(() => loadWebConfig({ ...valid, SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '61' })).toThrow();
+      expect(loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '60' }).permissionsMaxAgeSeconds).toBe(60);
+    });
+    it('le délai du sensible ne peut pas dépasser celui de l’ordinaire ; 0 = toujours en direct', () => {
+      expect(() => loadWebConfig({ ...valid, PERMISSIONS_MAX_AGE_SECONDS: '20', SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '30' })).toThrow(/Ne peut pas dépasser/);
+      expect(loadWebConfig({ ...valid, SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: '0' }).sensitiveMaxAgeSeconds).toBe(0);
+    });
+    it("l'ancienne variable de tolérance est ignorée (aucun effet)", () => {
+      const c = loadWebConfig({ ...valid, PERMISSIONS_STALE_GRACE_SECONDS: '3600' });
+      expect(JSON.stringify(c)).not.toContain('3600');
+    });
+  });
 });

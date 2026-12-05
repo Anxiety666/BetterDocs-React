@@ -10,7 +10,7 @@ export const metadata = { title: 'Permissions' };
 
 export default async function PermissionsPage() {
   const ctx = await requireRoute('/admin/permissions');
-  const roles = await listRolesWithGrants(getDeps().prisma);
+  const roles = await listRolesWithGrants(getDeps().prisma, { roleIds: ctx.roleIds, isOwner: ctx.isOwner });
   const groups = groupPermissionsByKind().map((g) => ({
     kind: g.kind,
     label: g.label,

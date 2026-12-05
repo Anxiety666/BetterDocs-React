@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createLogger } from '@robrun/core';
-import { onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx, type MemberLike } from '../src/handlers';
+import { onGatewayResynced, onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx, type MemberLike } from '../src/handlers';
+import { KeyedQueue } from '../src/queue';
 import { resetDb, testPrisma } from '../../../test-support/db';
 import { GUILD_ID } from '../../../test-support/fake-discord';
 
 const prisma = testPrisma();
-const ctx: Ctx = { prisma, guildId: GUILD_ID, logger: createLogger('test') };
+const ctx: Ctx = { prisma, guildId: GUILD_ID, logger: createLogger('test'), queue: new KeyedQueue() };
 const U = '500000000000000001';
 const R1 = '600000000000000001';
 const R2 = '600000000000000002';
@@ -57,5 +58,43 @@ describe('événements du bot', () => {
   it("une erreur de base ne fait pas planter le gestionnaire", async () => {
     const broken = { ...ctx, prisma: { user: { findUnique: () => { throw new Error('db down'); } } } as never };
     await expect(onMemberUpsert(broken, fresh([R1]))).resolves.toBeUndefined();
+  });
+
+  it('événements désordonnés dans le temps mais ordonnés par membre : le départ ne précède jamais une arrivée plus ancienne', async () => {
+    const slowAdd = onMemberUpsert(ctx, fresh([R1]));
+    const leave = onMemberRemove(ctx, { id: U, guild: { id: GUILD_ID } });
+    await Promise.all([slowAdd, leave]);
+    expect(await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).toMatchObject({ inGuild: false, roleIds: [] });
+  });
+
+  it("départ : les sessions du membre sont révoquées immédiatement", async () => {
+    await onMemberUpsert(ctx, fresh([R1]));
+    const user = await prisma.user.findUniqueOrThrow({ where: { discordId: U } });
+    await prisma.session.create({ data: { tokenHash: 'h1', userId: user.id, expiresAt: new Date(Date.now() + 1e6) } });
+    await onMemberRemove(ctx, { id: U, guild: { id: GUILD_ID } });
+    expect(await prisma.session.count()).toBe(0);
+  });
+
+  it("événement non traitable : le cache du membre est INVALIDÉ (jamais conservé comme s'il était à jour)", async () => {
+    await onMemberUpsert(ctx, fresh([R1]));
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).rolesVerifiedAt).not.toBeNull();
+    // L'écriture de l'état échoue (rôle invalide pour la base), l'invalidation, elle, réussit.
+    const failing = { ...ctx, prisma: new Proxy(prisma, { get: (t, k) => (k === 'user' ? new Proxy(t.user, { get: (u, m) => (m === 'upsert' ? () => { throw new Error('écriture impossible'); } : (u as never)[m]) }) : (t as never)[k]) }) };
+    await onMemberUpsert(failing as Ctx, fresh([R2]));
+    const after = await prisma.user.findUniqueOrThrow({ where: { discordId: U } });
+    expect(after.rolesVerifiedAt).toBeNull();
+  });
+
+  it("suppression de rôle non traitable : TOUS les caches sont invalidés (le rôle supprimé ne doit plus accorder de droit)", async () => {
+    await onMemberUpsert(ctx, fresh([R1]));
+    const failing = { ...ctx, prisma: new Proxy(prisma, { get: (t, k) => (k === '$transaction' ? () => { throw new Error('transaction impossible'); } : (t as never)[k]) }) };
+    await onRoleDelete(failing as Ctx, { id: R1, guild: { id: GUILD_ID } });
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).rolesVerifiedAt).toBeNull();
+  });
+
+  it('reconnexion de la passerelle : le cache de chaque membre est invalidé', async () => {
+    await onMemberUpsert(ctx, fresh([R1]));
+    await onGatewayResynced(ctx, 'test');
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U } })).rolesVerifiedAt).toBeNull();
   });
 });

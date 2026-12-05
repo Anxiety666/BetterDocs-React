@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DiscordClient, applyMemberState, handleRoleDeleted, markMemberLeft, reconcileGuild, upsertRole } from '../src';
+import { DiscordClient, applyMemberState, handleRoleDeleted, invalidateAllMembers, invalidateMember, markMemberLeft, reconcileGuild, upsertRole } from '../src';
 import { resetDb, testPrisma } from '../../../test-support/db';
 import { FakeDiscord, GUILD_ID } from '../../../test-support/fake-discord';
 
@@ -130,5 +130,78 @@ describe('réconciliation périodique', () => {
     ] });
     const stats = await reconcileGuild({ prisma, client, guildId: GUILD_ID });
     expect(stats.sessionsPurged).toBe(1);
+  });
+});
+
+describe('phase 1.1 — cohérence de la synchronisation', () => {
+  it("applyMemberState(ifOlderThan) n'écrase jamais un état plus récent (comparaison atomique)", async () => {
+    const t0 = new Date(Date.now() - 10_000);
+    await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_B] }, { guildId: GUILD_ID, now: new Date() }); // événement récent
+    const skipped = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID, ifOlderThan: t0 });
+    expect(skipped).toBeNull();
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U1 } })).roleIds).toEqual([R_B]);
+  });
+
+  it("applyMemberState(ifOlderThan) écrit si l'état est plus ancien ou absent", async () => {
+    const created = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID, ifOlderThan: new Date() });
+    expect(created?.roleIds).toEqual([R_A]);
+    await new Promise((r) => setTimeout(r, 5));
+    const updated = await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_B] }, { guildId: GUILD_ID, ifOlderThan: new Date() });
+    expect(updated?.roleIds).toEqual([R_B]);
+  });
+
+  it('invalidateMember / invalidateAllMembers : le cache n’est plus considéré comme vérifié', async () => {
+    await applyMemberState(prisma, { discordId: U1, username: 'a', roleIds: [R_A] }, { guildId: GUILD_ID });
+    await applyMemberState(prisma, { discordId: U2, username: 'b', roleIds: [R_A] }, { guildId: GUILD_ID });
+    await invalidateMember(prisma, U1);
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U1 } })).rolesVerifiedAt).toBeNull();
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U2 } })).rolesVerifiedAt).not.toBeNull();
+    expect(await invalidateAllMembers(prisma)).toBe(1);
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: U2 } })).rolesVerifiedAt).toBeNull();
+  });
+
+  it('réconciliation : un départ doit être CONFIRMÉ par Discord (absent de la liste ne suffit pas)', async () => {
+    const fake = new FakeDiscord();
+    fake.addRole(R_A, 'A');
+    fake.addMember({ id: U1, roles: [R_A] });
+    fake.addMember({ id: U2, roles: [R_A] });
+    const client = clientFor(fake);
+    await reconcileGuild({ prisma, client, guildId: GUILD_ID });
+    // U2 disparaît de la LISTE, mais Discord ne confirme pas son départ (la requête individuelle le renvoie encore).
+    const realFetch = fake.fetch;
+    const flaky: typeof fetch = async (input, init) => {
+      const url = String(typeof input === 'string' ? input : input instanceof URL ? input.toString() : (input as Request).url);
+      if (url.includes(`/members/${U2}`)) return new Response(JSON.stringify({ message: 'Internal Server Error' }), { status: 500 });
+      if (url.includes('/members?')) {
+        const res = await realFetch(input, init);
+        const list = (await res.json()) as { user: { id: string } }[];
+        return new Response(JSON.stringify(list.filter((m) => m.user.id !== U2)), { status: 200 });
+      }
+      return realFetch(input, init);
+    };
+    const client2 = new DiscordClient({ apiBase: 'https://discord.test/api/v10', botToken: 'bot', fetch: flaky, sleep: async () => {}, maxRetries: 0 });
+    await new Promise((r) => setTimeout(r, 5));
+    const stats = await reconcileGuild({ prisma, client: client2, guildId: GUILD_ID });
+    expect(stats.membersLeft).toBe(0);
+    const u2 = await prisma.user.findUniqueOrThrow({ where: { discordId: U2 } });
+    expect(u2.inGuild).toBe(true); // rien n'est supprimé sur une confirmation impossible…
+    expect(u2.rolesVerifiedAt).toBeNull(); // …mais son cache est invalidé : revérification en direct à la prochaine action
+  });
+
+  it('réconciliation : un départ confirmé (membre inconnu) retire les droits et révoque les sessions', async () => {
+    const fake = new FakeDiscord();
+    fake.addRole(R_A, 'A');
+    fake.addMember({ id: U1, roles: [R_A] });
+    fake.addMember({ id: U2, roles: [R_A] });
+    const client = clientFor(fake);
+    await reconcileGuild({ prisma, client, guildId: GUILD_ID });
+    const u2 = await prisma.user.findUniqueOrThrow({ where: { discordId: U2 } });
+    await prisma.session.create({ data: { tokenHash: 'h', userId: u2.id, expiresAt: new Date(Date.now() + 1e6) } });
+    fake.members.delete(U2);
+    await new Promise((r) => setTimeout(r, 5));
+    const stats = await reconcileGuild({ prisma, client, guildId: GUILD_ID });
+    expect(stats.membersLeft).toBe(1);
+    expect(await prisma.session.count()).toBe(0);
+    expect(await prisma.user.findUniqueOrThrow({ where: { discordId: U2 } })).toMatchObject({ inGuild: false, roleIds: [] });
   });
 });

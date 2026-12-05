@@ -1,5 +1,5 @@
 import 'server-only';
-import { hasAllPermissions, policyFor, resolveAccess, type PermissionKey } from '@robrun/core';
+import { hasAllPermissions, isSensitive, policyFor, resolveAccess, type PermissionKey } from '@robrun/core';
 import type { User } from '@robrun/db';
 import { SESSION_COOKIE } from '@/lib/constants';
 import type { Deps } from './deps';
@@ -14,8 +14,6 @@ export interface AuthContext {
   roleIds: string[];
   permissions: Set<PermissionKey>;
   isOwner: boolean;
-  /** Vrai si la dernière vérification Discord est ancienne (Discord injoignable) — jamais pour le sensible. */
-  degraded: boolean;
   csrfToken: string;
 }
 
@@ -28,11 +26,16 @@ export type AuthOutcome =
 /**
  * Cœur de l'autorisation, utilisé par les pages ET les API. À chaque appel :
  *  1. la session est validée en base (expiration absolue + inactivité) ;
- *  2. les rôles sont revérifiés selon la fraîcheur exigée par les permissions demandées ;
+ *  2. les rôles sont revérifiés selon la fraîcheur exigée (60 s maximum, sans tolérance ; en direct si `fresh`) ;
  *  3. les permissions effectives sont recalculées depuis les rôles ACTUELS (jamais figées dans la session) ;
  *  4. TOUTES les permissions requises doivent être détenues.
  */
-export async function authenticate(deps: Deps, cookieHeader: string | null, required: readonly PermissionKey[]): Promise<AuthOutcome> {
+export async function authenticate(
+  deps: Deps,
+  cookieHeader: string | null,
+  required: readonly PermissionKey[],
+  opts: { fresh?: boolean } = {},
+): Promise<AuthOutcome> {
   const token = parseCookies(cookieHeader)[SESSION_COOKIE];
   if (!token) return { status: 'unauthenticated', hadCookie: false };
 
@@ -42,11 +45,11 @@ export async function authenticate(deps: Deps, cookieHeader: string | null, requ
   const access = await resolveAccess(
     { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, ownerDiscordId: deps.config.adminDiscordUserId, logger: deps.logger, now: deps.now },
     session.userId,
-    policyFor(required, {
-      permissionsMaxAgeSeconds: deps.config.permissionsMaxAgeSeconds,
-      sensitiveMaxAgeSeconds: deps.config.sensitiveMaxAgeSeconds,
-      staleGraceSeconds: deps.config.staleGraceSeconds,
-    }),
+    policyFor(
+      required,
+      { permissionsMaxAgeSeconds: deps.config.permissionsMaxAgeSeconds, sensitiveMaxAgeSeconds: deps.config.sensitiveMaxAgeSeconds },
+      opts,
+    ),
   );
 
   if (access.status === 'unverifiable') return { status: 'unavailable' };
@@ -62,7 +65,6 @@ export async function authenticate(deps: Deps, cookieHeader: string | null, requ
     roleIds: access.roleIds,
     permissions: access.permissions,
     isOwner: access.isOwner,
-    degraded: access.degraded,
     csrfToken: csrfTokenFor(deps.config.sessionSecret, session.id),
   };
   if (!hasAllPermissions(ctx.permissions, required)) return { status: 'forbidden', reason: 'permission-insuffisante', ctx };
@@ -95,7 +97,7 @@ export type ApiGuardResult = { ok: true; ctx: AuthContext; ip: string } | { ok: 
 /** Garde commune de toutes les routes API privées. Ordre : débit IP -> origine -> session/permissions -> CSRF -> débit utilisateur. */
 export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions): Promise<ApiGuardResult> {
   const ip = clientIp(req, deps.config);
-  const ipRate = rateLimit(`api:ip:${ip}`, ipLimit(ip, 240), 60_000, deps.now().getTime());
+  const ipRate = await rateLimit(deps, `api:ip:${ip}`, ipLimit(ip, 240), 60_000);
   if (!ipRate.allowed) {
     return { ok: false, response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', { 'retry-after': String(ipRate.retryAfterSeconds) }) };
   }
@@ -104,7 +106,9 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
     return { ok: false, response: apiError(403, 'origine_invalide', "Requête refusée : origine non autorisée.") };
   }
 
-  const outcome = await authenticate(deps, req.headers.get('cookie'), opts.required);
+  // Action modifiante portant sur du sensible : vérification Discord EN DIRECT juste avant d'agir (pas de cache).
+  const fresh = Boolean(opts.mutate) && opts.required.some(isSensitive);
+  const outcome = await authenticate(deps, req.headers.get('cookie'), opts.required, { fresh });
   switch (outcome.status) {
     case 'unauthenticated':
       return { ok: false, response: apiError(401, 'non_authentifie', 'Authentification requise.') };
@@ -123,7 +127,7 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
   }
 
   if (opts.userLimit) {
-    const r = rateLimit(`api:${opts.userLimit.name}:${ctx.user.id}`, opts.userLimit.limit, opts.userLimit.windowMs, deps.now().getTime());
+    const r = await rateLimit(deps, `api:${opts.userLimit.name}:${ctx.user.id}`, opts.userLimit.limit, opts.userLimit.windowMs);
     if (!r.allowed) {
       return { ok: false, response: apiError(429, 'trop_de_requetes', 'Trop de requêtes. Réessayez plus tard.', { 'retry-after': String(r.retryAfterSeconds) }) };
     }

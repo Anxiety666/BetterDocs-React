@@ -52,10 +52,11 @@ export async function setup(over: Record<string, string> = {}): Promise<Env> {
     logger: { debug() {}, info() {}, warn() {}, error() {} },
     now: () => new Date(Date.now() + offset),
   };
-  fake.addRole(ROLE_ADMIN, 'Admin');
-  fake.addRole(ROLE_MEMBER, 'Membre');
-  fake.addRole(ROLE_AUDIT, 'Auditeur');
-  fake.addRole(ROLE_MANAGER, 'Gestionnaire');
+  // Hiérarchie : Admin (4) > Gestionnaire (3) > Auditeur (2) > Membre (1).
+  fake.addRole(ROLE_ADMIN, 'Admin', 4);
+  fake.addRole(ROLE_MEMBER, 'Membre', 1);
+  fake.addRole(ROLE_AUDIT, 'Auditeur', 2);
+  fake.addRole(ROLE_MANAGER, 'Gestionnaire', 3);
   await prisma.discordRole.createMany({
     data: [
       { id: ROLE_ADMIN, name: 'Admin', position: 4 },

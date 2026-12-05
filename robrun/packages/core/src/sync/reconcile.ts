@@ -1,8 +1,9 @@
 import type { PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
+import { purgeRateLimits } from '../rate-limit';
 import type { DiscordClient } from '../discord/client';
 import type { Logger } from '../logger';
-import { applyMemberState, markMemberLeft, snapshotFromMember } from './members';
+import { applyMemberState, invalidateMember, markMemberLeft, snapshotFromMember } from './members';
 import { syncAllRoles } from './roles';
 
 export interface ReconcileStats {
@@ -54,12 +55,22 @@ export async function reconcileGuild(p: {
       select: { discordId: true },
     });
     for (const { discordId } of stale) {
-      await markMemberLeft(p.prisma, discordId, 'absent_de_la_reconciliation');
-      membersLeft++;
+      // Absent de la liste ne suffit pas : un départ n'est CONFIRMÉ que par une réponse « membre inconnu » de Discord.
+      try {
+        if ((await p.client.getGuildMember(p.guildId, discordId)) === null) {
+          await markMemberLeft(p.prisma, discordId, 'absent_de_la_reconciliation');
+          membersLeft++;
+        }
+      } catch (error) {
+        // Confirmation impossible : rien n'est supprimé, mais le cache est invalidé (revérification en direct à la prochaine action).
+        await invalidateMember(p.prisma, discordId);
+        p.logger?.warn('Départ non confirmé : cache invalidé', { error });
+      }
     }
   }
 
   const purged = await p.prisma.session.deleteMany({ where: { expiresAt: { lt: now() } } });
+  await purgeRateLimits(p.prisma, now()).catch(() => undefined); // compteurs de débit expirés
 
   const stats: ReconcileStats = { roles, membersSeen: seen.size, membersLeft, sessionsPurged: purged.count };
   if (roles.deleted > 0 || membersLeft > 0) {

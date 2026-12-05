@@ -109,3 +109,44 @@ describe('client Discord', () => {
     expect(avatarUrl(USER, null)).toContain('/embed/avatars/');
   });
 });
+
+describe('client Discord — protections de la phase 1.1', () => {
+  it('file d’attente bornée par seau : au-delà, refus immédiat (pas de croissance sans limite)', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const client = new DiscordClient({
+      apiBase: 'https://discord.test/api/v10',
+      botToken: 'bot-token',
+      maxQueuePerBucket: 3,
+      fetch: (async () => {
+        await gate;
+        return json(member());
+      }) as unknown as typeof fetch,
+      sleep: async () => {},
+    });
+    const pending = Array.from({ length: 3 }, () => client.getGuildMember(GUILD, USER));
+    await expect(client.getGuildMember(GUILD, USER)).rejects.toBeInstanceOf(DiscordUnavailableError);
+    release();
+    expect((await Promise.all(pending)).every((m) => m !== null)).toBe(true);
+    // La file s'est vidée : de nouvelles requêtes sont de nouveau acceptées.
+    await expect(client.getGuildMember(GUILD, USER)).resolves.not.toBeNull();
+  });
+
+  it('probeClientCredentials : 400 invalid_grant = secret accepté ; 401 invalid_client = refusé', async () => {
+    const ok = make([json({ error: 'invalid_grant' }, 400)]);
+    expect(await ok.client.probeClientCredentials({ clientId: USER, clientSecret: 's', redirectUri: 'http://x/cb' })).toBe('valid');
+    const bad = make([json({ error: 'invalid_client' }, 401)]);
+    expect(await bad.client.probeClientCredentials({ clientId: USER, clientSecret: 's', redirectUri: 'http://x/cb' })).toBe('invalid');
+  });
+
+  it('getBotApplication : 401 => null (jeton refusé) ; réponse valide => drapeaux et URI de redirection facultatives', async () => {
+    expect(await make([json({ message: '401: Unauthorized' }, 401)]).client.getBotApplication()).toBeNull();
+    const app = await make([json({ id: USER, name: 'x', flags: 1 << 14 })]).client.getBotApplication();
+    expect(app).toMatchObject({ id: USER, flags: 1 << 14, redirectUris: null });
+  });
+
+  it('getGuildInfo : 403 / 404 => null (le bot n’est pas sur le serveur)', async () => {
+    expect(await make([json({ code: 50001, message: 'Missing Access' }, 403)]).client.getGuildInfo(GUILD)).toBeNull();
+    expect(await make([json({ code: 10004, message: 'Unknown Guild' }, 404)]).client.getGuildInfo(GUILD)).toBeNull();
+  });
+});

@@ -29,6 +29,16 @@ export class FakeDiscord {
   calls: { method: string; path: string; auth: string | null }[] = [];
   private seq = 0;
 
+  // --- Réglages facultatifs pour la commande de diagnostic (par défaut : tout est accepté, comme avant).
+  /** Si défini, seul ce jeton de bot est accepté (sinon 401). */
+  botToken: string | null = null;
+  /** Si défini, le couple client_id / client_secret attendu par /oauth2/token (sinon 401 invalid_client). */
+  oauthClient: { id: string; secret: string } | null = null;
+  /** Application associée au bot (GET /oauth2/applications/@me). */
+  application = { id: '222222222222222222', name: 'ROB RUN (test)', flags: (1 << 14), bot_public: false, bot_require_code_grant: false, redirect_uris: null as string[] | null };
+  /** Le bot est-il membre du serveur ? */
+  botInGuild = true;
+
   addRole(id: string, name: string, position = 1): FakeRole {
     const role = { id, name, color: 0, position, managed: false };
     this.roles.set(id, role);
@@ -64,6 +74,9 @@ export class FakeDiscord {
 
     if (path === '/oauth2/token' && method === 'POST') {
       const form = new URLSearchParams(String(init?.body));
+      if (this.oauthClient && (form.get('client_id') !== this.oauthClient.id || form.get('client_secret') !== this.oauthClient.secret)) {
+        return json({ error: 'invalid_client' }, 401);
+      }
       const userId = this.codes.get(form.get('code') ?? '');
       if (!userId || form.get('client_secret') === null) return json({ error: 'invalid_grant' }, 400);
       this.codes.delete(form.get('code')!); // un code est à usage unique
@@ -74,6 +87,16 @@ export class FakeDiscord {
     if (path === '/oauth2/token/revoke' && method === 'POST') {
       this.revoked.push(new URLSearchParams(String(init?.body)).get('token') ?? '');
       return json({});
+    }
+
+    const botOk = auth?.startsWith('Bot ') && (this.botToken === null || auth.slice(4) === this.botToken);
+    if (auth?.startsWith('Bot ') && !botOk) return json({ message: '401: Unauthorized', code: 0 }, 401);
+    if (path === '/oauth2/applications/@me' && botOk) return json(this.application);
+    if (path === '/users/@me' && botOk) return json({ id: this.application.id, username: 'rob-run-bot', bot: true });
+    const guildMatch = path.match(/^\/guilds\/(\d+)$/);
+    if (guildMatch && botOk) {
+      if (guildMatch[1] !== GUILD_ID || !this.botInGuild) return json({ message: 'Missing Access', code: 50001 }, 403);
+      return json({ id: GUILD_ID, name: 'Serveur de test' });
     }
 
     const bearer = auth?.startsWith('Bearer ') ? this.tokens.get(auth.slice(7)) : undefined;

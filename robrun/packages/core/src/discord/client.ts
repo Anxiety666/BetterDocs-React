@@ -1,5 +1,5 @@
 import { isSnowflake } from './snowflake';
-import type { DiscordMember, DiscordRoleData, DiscordUser, OAuthTokenResponse } from './types';
+import type { DiscordApplicationInfo, DiscordMember, DiscordRoleData, DiscordUser, OAuthTokenResponse } from './types';
 
 /** Erreur « métier » renvoyée par Discord (4xx hors limites de débit) : la requête a été comprise et refusée. */
 export class DiscordApiError extends Error {
@@ -36,6 +36,8 @@ export interface DiscordClientOptions {
   /** Attente maximale tolérée (ms) pour une limite de débit. Au-delà : DiscordUnavailableError. */
   maxWaitMs?: number;
   timeoutMs?: number;
+  /** Requêtes en attente maximum par seau : au-delà, refus immédiat (évite une file qui croît sans limite). */
+  maxQueuePerBucket?: number;
 }
 
 type RequestSpec = {
@@ -65,8 +67,9 @@ export class DiscordClient {
   private readonly fetchFn: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => number;
-  private readonly opts: Required<Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs'>> & { botToken?: string };
+  private readonly opts: Required<Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs' | 'maxQueuePerBucket'>> & { botToken?: string };
   private readonly queues = new Map<string, Promise<unknown>>();
+  private readonly queueDepth = new Map<string, number>();
   private readonly bucketReadyAt = new Map<string, number>();
   private globalReadyAt = 0;
 
@@ -81,6 +84,7 @@ export class DiscordClient {
       maxRetries: options.maxRetries ?? 2,
       maxWaitMs: options.maxWaitMs ?? 5_000,
       timeoutMs: options.timeoutMs ?? 8_000,
+      maxQueuePerBucket: options.maxQueuePerBucket ?? 50,
     };
   }
 
@@ -177,6 +181,92 @@ export class DiscordClient {
     });
   }
 
+  // ---------------------------------------------------------------- diagnostic (commande `doctor`)
+
+  /** Application associée au jeton du bot (identifiant, drapeaux d'intents, URI de redirection si exposées). `null` si le jeton est refusé. */
+  async getBotApplication(): Promise<DiscordApplicationInfo | null> {
+    try {
+      const data = await this.request<Record<string, unknown>>({
+        method: 'GET',
+        path: '/oauth2/applications/@me',
+        bucketKey: 'oauth2:applications:@me',
+        auth: this.botAuth(),
+      });
+      if (!data || !isSnowflake(String(data.id ?? ''))) throw new DiscordUnavailableError('Réponse application invalide');
+      return {
+        id: String(data.id),
+        name: typeof data.name === 'string' ? data.name : '',
+        flags: Number(data.flags) || 0,
+        botPublic: typeof data.bot_public === 'boolean' ? data.bot_public : null,
+        botRequireCodeGrant: typeof data.bot_require_code_grant === 'boolean' ? data.bot_require_code_grant : null,
+        redirectUris: Array.isArray(data.redirect_uris) ? data.redirect_uris.filter((u): u is string => typeof u === 'string') : null,
+      };
+    } catch (err) {
+      if (err instanceof DiscordApiError && (err.status === 401 || err.status === 403)) return null;
+      throw err;
+    }
+  }
+
+  /** Identité du bot (`GET /users/@me` avec le jeton du bot). `null` si le jeton est refusé. */
+  async getBotUser(): Promise<DiscordUser | null> {
+    try {
+      const user = await this.request<DiscordUser>({ method: 'GET', path: '/users/@me', bucketKey: 'users:@me:bot', auth: this.botAuth() });
+      if (!user || !isSnowflake(user.id) || typeof user.username !== 'string') throw new DiscordUnavailableError('Réponse /users/@me invalide');
+      return user;
+    } catch (err) {
+      if (err instanceof DiscordApiError && err.status === 401) return null;
+      throw err;
+    }
+  }
+
+  /** Serveur accessible au bot ? `null` si le bot n'en est pas membre (404 / 403). */
+  async getGuildInfo(guildId: string): Promise<{ id: string; name: string } | null> {
+    this.assertSnowflake(guildId);
+    try {
+      const data = await this.request<Record<string, unknown>>({
+        method: 'GET',
+        path: `/guilds/${guildId}`,
+        bucketKey: `guilds:${guildId}:info`,
+        auth: this.botAuth(),
+        notFoundCodes: [UNKNOWN_GUILD],
+      });
+      if (data === null) return null;
+      if (!isSnowflake(String(data.id ?? ''))) throw new DiscordUnavailableError('Réponse serveur invalide');
+      return { id: String(data.id), name: typeof data.name === 'string' ? data.name : '' };
+    } catch (err) {
+      if (err instanceof DiscordApiError && err.status === 403) return null;
+      throw err;
+    }
+  }
+
+  /**
+   * Teste le couple identifiant/secret client SANS code valide : Discord répond 400 `invalid_grant` si le couple est
+   * accepté (le code factice est refusé), 401 `invalid_client` s'il est refusé.
+   */
+  async probeClientCredentials(p: { clientId: string; clientSecret: string; redirectUri: string }): Promise<'valid' | 'invalid'> {
+    try {
+      await this.request({
+        method: 'POST',
+        path: '/oauth2/token',
+        bucketKey: 'oauth:token',
+        form: {
+          grant_type: 'authorization_code',
+          code: 'robrun-diagnostic-invalid-code',
+          redirect_uri: p.redirectUri,
+          client_id: p.clientId,
+          client_secret: p.clientSecret,
+        },
+      });
+      return 'valid';
+    } catch (err) {
+      if (err instanceof DiscordApiError) {
+        if (err.status === 401) return 'invalid';
+        if (err.status === 400) return 'valid';
+      }
+      throw err;
+    }
+  }
+
   // ---------------------------------------------------------------- interne
 
   private botAuth(): { type: 'Bot'; token: string } {
@@ -196,11 +286,19 @@ export class DiscordClient {
   }
 
   private request<T>(spec: RequestSpec): Promise<T | null> {
+    const depth = this.queueDepth.get(spec.bucketKey) ?? 0;
+    if (depth >= this.opts.maxQueuePerBucket) {
+      return Promise.reject(new DiscordUnavailableError('Trop de requêtes Discord en attente'));
+    }
+    this.queueDepth.set(spec.bucketKey, depth + 1);
     // Chaînage par seau : une seule requête simultanée par seau, dans l'ordre d'arrivée.
     const previous = this.queues.get(spec.bucketKey) ?? Promise.resolve();
     const run = previous.catch(() => undefined).then(() => this.execute<T>(spec));
     this.queues.set(spec.bucketKey, run);
     const cleanup = () => {
+      const left = (this.queueDepth.get(spec.bucketKey) ?? 1) - 1;
+      if (left <= 0) this.queueDepth.delete(spec.bucketKey);
+      else this.queueDepth.set(spec.bucketKey, left);
       if (this.queues.get(spec.bucketKey) === run) this.queues.delete(spec.bucketKey);
     };
     run.then(cleanup, cleanup);

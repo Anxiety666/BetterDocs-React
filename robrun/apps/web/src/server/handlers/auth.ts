@@ -10,7 +10,8 @@ const SCOPES = ['identify', 'guilds.members.read'] as const;
 const STATE_TTL_SECONDS = 600;
 
 function redirect(deps: Deps, path: string, cookies: string[] = []): Response {
-  const headers = new Headers({ Location: `${deps.config.appOrigin}${path}`, 'Cache-Control': 'no-store' });
+  // Referrer-Policy : le `code` et le `state` du retour OAuth2 ne doivent jamais fuiter via l'en-tête Referer.
+  const headers = new Headers({ Location: `${deps.config.appOrigin}${path}`, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(null, { status: 303, headers });
 }
@@ -18,7 +19,7 @@ function redirect(deps: Deps, path: string, cookies: string[] = []): Response {
 /** GET /api/auth/login — démarre le flux Authorization Code avec un `state` aléatoire lié au navigateur. */
 export async function handleLogin(deps: Deps, req: Request): Promise<Response> {
   const ip = clientIp(req, deps.config);
-  if (!rateLimit(`login:${ip}`, ipLimit(ip, 20), 60_000, deps.now().getTime()).allowed) return redirect(deps, '/connexion?erreur=trop-de-requetes');
+  if (!(await rateLimit(deps, `login:${ip}`, ipLimit(ip, 20), 60_000)).allowed) return redirect(deps, '/connexion?erreur=trop-de-requetes');
 
   const state = randomToken(32);
   const url = new URL(deps.config.discordAuthorizeUrl);
@@ -28,7 +29,7 @@ export async function handleLogin(deps: Deps, req: Request): Promise<Response> {
   url.searchParams.set('scope', SCOPES.join(' '));
   url.searchParams.set('state', state);
 
-  const headers = new Headers({ Location: url.toString(), 'Cache-Control': 'no-store' });
+  const headers = new Headers({ Location: url.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   headers.append('Set-Cookie', serializeCookie(STATE_COOKIE, state, { maxAgeSeconds: STATE_TTL_SECONDS, secure: deps.config.isProduction }));
   return new Response(null, { status: 303, headers });
 }
@@ -40,7 +41,7 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
   const ip = clientIp(req, deps.config);
   const fail = (code: string) => redirect(deps, `/connexion?erreur=${code}`, [clearState]);
 
-  if (!rateLimit(`callback:${ip}`, ipLimit(ip, 20), 60_000, deps.now().getTime()).allowed) return fail('trop-de-requetes');
+  if (!(await rateLimit(deps, `callback:${ip}`, ipLimit(ip, 20), 60_000)).allowed) return fail('trop-de-requetes');
 
   const url = new URL(req.url);
   const params = url.searchParams;
@@ -49,7 +50,10 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
   const expected = parseCookies(req.headers.get('cookie'))[STATE_COOKIE];
   const received = params.get('state');
   if (!expected || !received || !safeEqual(expected, received)) {
-    await writeAudit(deps.prisma, { category: 'AUTH', action: 'login.state_invalid', ip }).catch(() => undefined);
+    // Journalisé avec parcimonie : un flot de faux retours ne doit pas pouvoir remplir le journal d'audit.
+    if ((await rateLimit(deps, `audit:state_invalid:${ip}`, ipLimit(ip, 3), 60_000)).allowed) {
+      await writeAudit(deps.prisma, { category: 'AUTH', action: 'login.state_invalid', ip }).catch(() => undefined);
+    }
     return fail('state-invalide');
   }
 

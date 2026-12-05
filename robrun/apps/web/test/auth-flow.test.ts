@@ -182,11 +182,11 @@ describe('synchronisation pendant une session active', () => {
   it("retrait d'un rôle sans événement (bot hors ligne) : détecté par la revérification Discord pour le sensible", async () => {
     const r = await login(env, U_ADMIN);
     env.fake.members.get(U_ADMIN)!.roles = [];
-    // Cache encore frais (< 60 s) : pas encore de revérification.
+    // Cache encore frais (< 10 s, seuil « sensible ») : pas encore de revérification.
     env.fake.calls.length = 0;
     expect((await outcome(r.cookie, ['admin.access'])).status).toBe('ok');
     expect(env.fake.calls.length).toBe(0);
-    // Au-delà de la fraîcheur « sensible » : revérification en direct, droits retirés.
+    // Au-delà de la fraîcheur « sensible » (10 s) : revérification en direct, droits retirés.
     env.advance(90_000);
     expect((await outcome(r.cookie, ['admin.access'])).status).toBe('forbidden');
     expect(env.fake.calls.length).toBe(1);
@@ -279,13 +279,14 @@ describe('Discord indisponible', () => {
     expect((await outcome(r.cookie, ['admin.access'])).status).toBe('unavailable');
   });
 
-  it("permission ordinaire : tolérée (dégradée) dans la fenêtre de grâce, refusée au-delà", async () => {
+  it("permission ordinaire : plus aucune tolérance — cache > 60 s et Discord indisponible => refus", async () => {
     const r = await login(env, U_MEMBER);
-    env.advance(10 * 60_000); // cache périmé (> 5 min), dans la grâce (< 1 h)
+    env.advance(30_000);
     env.fake.down = true;
-    const o = await outcome(r.cookie, ['dashboard.view']);
-    expect(o.status === 'ok' && o.ctx.degraded).toBe(true);
-    env.advance(55 * 60_000); // 65 min depuis la dernière vérification : au-delà de la grâce (1 h)
+    expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('ok'); // cache de 30 s : encore valable, aucun appel nécessaire
+    env.advance(40_000); // 70 s depuis la dernière vérification
+    expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unavailable');
+    env.advance(50 * 60_000); // l'ancienne « grâce d'une heure » n'existe plus
     expect((await outcome(r.cookie, ['dashboard.view'])).status).toBe('unavailable');
   });
 

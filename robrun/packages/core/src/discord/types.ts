@@ -27,3 +27,14 @@ export interface OAuthTokenResponse {
   expires_in: number;
   scope: string;
 }
+
+export interface DiscordApplicationInfo {
+  id: string;
+  name: string;
+  /** Drapeaux de l'application (GATEWAY_GUILD_MEMBERS = 1 << 14, …_LIMITED = 1 << 15, GATEWAY_PRESENCE = 1 << 12, GATEWAY_MESSAGE_CONTENT = 1 << 18). */
+  flags: number;
+  botPublic: boolean | null;
+  botRequireCodeGrant: boolean | null;
+  /** `null` si Discord ne les expose pas pour cette application. */
+  redirectUris: string[] | null;
+}
