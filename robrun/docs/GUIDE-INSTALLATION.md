@@ -382,6 +382,12 @@ Règles : un capitaine ne peut enregistrer/corriger que pour un membre dont le r
 les rôles sont relus **en direct** sur Discord. Les dons sont des montants **entiers** en monnaie virtuelle, saisis à la main ; ils ne se suppriment jamais (correction ou annulation avec motif).
 Si vous utilisez Docker et le rôle restreint `robrun_app`, la migration lui donne seulement SELECT/INSERT/UPDATE sur les contributions (jamais DELETE) ; rien d'autre à faire.
 
+**Complément « comptabilité » (argent rapporté / argent dépensé, ratio de rentabilité)** : même procédure de mise à jour (une migration additive de plus : les dons existants deviennent de l'« argent rapporté »).
+Pour les rôles Discord **Capitaine** (`1571924444367028272`) et **Officier** (`1571926147065847938`) du clan : en tant que fondateur, *Administration → Permissions → Gestion financière : Capitaine et Officier*.
+Le panneau vérifie **en direct** que ces deux rôles existent sur le serveur configuré (sinon : « Absent du serveur configuré », rien n'est appliqué), puis **Appliquer les permissions financières** leur ajoute exactement les mêmes droits
+(aucune permission d'administration). Rien ne se fait tout seul. Après l'application, un membre de ces rôles qui avait été refusé doit **se reconnecter**.
+Les pages *Classement de rentabilité* et *Finances du clan* sont en lecture seule pour tous les membres autorisés ; le bilan net n'est **pas** le solde réel de la caisse du clan.
+
 ## 11. Tests manuels de révocation (à faire absolument)
 
 Ces tests valident **avec un vrai Discord** ce que les tests automatiques ne font que simuler. Il vous faut **un second

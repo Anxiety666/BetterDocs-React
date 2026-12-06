@@ -232,7 +232,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
-- État : **422 tests** (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
+- État : **478 tests** (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le

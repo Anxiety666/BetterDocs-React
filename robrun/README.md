@@ -1,7 +1,7 @@
 # ROB RUN — plateforme privée & bot Discord (Phase 3)
 
 Infrastructure, authentification Discord, permissions (RBAC), administration, **gestion des membres, profils, annonces internes,
-tableau de bord dynamique, configuration du site et état du bot** (phase 2), **modèles de permissions Membre/Capitaine/Fondateur, suivi des contributions (dons en monnaie virtuelle), classement** (phase 3). Aucune fonctionnalité de jeu (clans, ressources,
+tableau de bord dynamique, configuration du site et état du bot** (phase 2), **modèles de permissions Membre/Capitaine/Fondateur, suivi de l'argent rapporté et dépensé (monnaie virtuelle), ratio de rentabilité, classements et bilan du clan** (phase 3). Aucune fonctionnalité de jeu (clans, ressources,
 opérations, comptabilité, diplomatie).
 
 - **Première installation, pas à pas (débutants) : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md)**

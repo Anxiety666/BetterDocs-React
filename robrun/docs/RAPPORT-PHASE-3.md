@@ -171,11 +171,32 @@ Additive : type `TransactionKind`, colonne `Contribution.kind NOT NULL DEFAULT '
 
 ### 9.5 Tests
 
-RESULTATS_TESTS
+**478 tests au vert (33 fichiers) : les 422 d'avant sont conservés** (une seule adaptation : le test de migration de la phase 3 n'applique désormais que les migrations *antérieures* à la sienne, la migration du complément ayant son propre test)
++ **56 nouveaux** :
+- `apps/web/test/phase3-finance.test.ts` (**33**) — **rôles réels** (401/403 ; absents du serveur → rien d'appliqué ; un seul présent ; **homonyme avec un autre identifiant ignoré** ; rôle géré refusé ; mêmes permissions pour Capitaine et Officier, aucune d'administration, idempotent, audité ;
+  mode ajout ; anti-élévation ; Discord injoignable → 503) · **enregistrement par Capitaine et Officier** des deux catégories, champs conservés, idempotence et **409 si la catégorie change**, hiérarchie (soi-même, pair, supérieur ; l'Officier intervient sur un Capitaine) ·
+  **membre ordinaire en lecture seule**, y compris POST/PATCH directs sur les deux catégories (403) · **classement** (ratio puis net, infini en tête, non classés à part, tris alternatifs, recherche à rang réel, pagination, 400/422, **périodes** aujourd'hui/semaine/mois/personnalisée appliquées aux deux catégories) ·
+  **tableau de bord** (totaux, ratio global, rentables/équilibrés/déficitaires, classements masqués sans `leaderboard.view`, aucune notion de « caisse ») · **corrections/annulations jamais comptées deux fois** (dont correction ‖ annulation simultanées, motif obligatoire, pas de correction de ses propres transactions) · **révocation** (Officier retiré, Capitaine rétrogradé, Discord injoignable).
+- `packages/core/test/finance.test.ts` (**18**) — cas limites exacts (infini, 0, non classé, égal → 1 / équilibré), arrondi demi-supérieur, montants > 2⁵³, ratio global, ordre et rangs (produits croisés sur 10¹⁵), « Aujourd'hui » dont **jours à 23 h / 25 h**, identifiants des rôles réels, permissions sans administration.
+- `packages/core/test/phase3-finance-migration.test.ts` (**5**) — dons existants → « argent rapporté », empreinte inchangée, aucune permission, rejeu refusé, catégorie immuable, rôle restreint.
+Les tests web passent aussi **sous le rôle PostgreSQL restreint** (238/238), script d'init rejoué deux fois, `DROP COLUMN`/`DELETE`/`TRUNCATE` refusés.
+
+**Mutations de contrôle** (une garde désactivée → au moins un test échoue), toutes **détectées** : agrégat comptant aussi les transactions annulées (2 échecs) · départage du ratio sans bénéfice net (4) · rôle financier absent du serveur appliqué quand même (2) ·
+catégorie ignorée lors du rejeu idempotent (1) · ratio infini traité comme un ratio fini (10).
+
+**Vérifications** : `prettier --check` ✔ · `eslint .` ✔ · `tsc` strict ✔ · `npm run build` ✔ · `npm audit --omit=dev` : 0 vulnérabilité · `prisma migrate diff` : aucune dérive · rôle restreint (CI reproduite à la main : init, rejeu ×2, refus `UPDATE`/`DELETE`/`TRUNCATE`/`DROP`) ✔ · balayage de secrets sur les lignes ajoutées ✔.
+La CI GitHub Actions n'a **pas** encore tourné sur ce complément.
 
 ### 9.6 Essai navigateur du complément
 
-RESULTATS_NAVIGATEUR
+Chromium (Playwright) contre `next dev` + faux Discord HTTP, **flux OAuth2 complet**, script `test-support/browser-trial-phase3.cjs` (réécrit pour le complément ; manuel, hors CI ; base fraîche obligatoire) : **20 / 20 étapes**.
+Le faux Discord porte les **identifiants réels** Capitaine/Officier **sans aucune permission d'office** : (1) le Capitaine se connecte → **accès refusé**, aucun privilège automatique ; (2) le Fondateur voit les deux rôles présents sur le serveur et leurs permissions manquantes, **applique** → « À jour », rien d'administratif accordé,
+permissions strictement identiques ; (3) le Capitaine **se reconnecte** (sa session sans permission avait été fermée) ; classement de rentabilité (tri par défaut = ratio, « ∞ — aucune dépense » en tête, non classés à part, les 5 périodes, tris alternatifs, période personnalisée) ; page *Finances du clan* (totaux, bilan, ratio global, rentables/équilibrés/déficitaires, avertissement « PAS le solde réel de la caisse ») ;
+(4) fiche : 4 indicateurs, rang, **deux boutons distincts** ; saisie d'argent dépensé (décimal refusé, **double clic = une seule transaction**, ratio infini → fini) et d'argent rapporté ; filtre de l'historique ; correction (motif obligatoire, récapitulatif, montant initial conservé) puis annulation ; aucun bouton sur soi-même / pair / officier / fondateur ;
+**POST direct avec le vrai jeton CSRF** : 403 sur ces cibles pour les deux catégories, 201 sur un membre inférieur (contrôle positif) ; (5) l'**Officier** a les mêmes droits et intervient sur la fiche d'un Capitaine ; le Capitaine ne peut pas corriger la transaction saisie pour lui ; (6) le **Membre** consulte tout (y compris sa fiche) sans aucun bouton, POST directs refusés (403), administration refusée ;
+(7) **téléphone 390 px** sans défilement horizontal ; aucune erreur de console.
+Captures `docs/captures-phase-3/` **16–33** : `16–17` rôles financiers avant/après, `18–20` classement (rentabilité, aujourd'hui, période personnalisée), `21` finances du clan, `22–26` fiche/saisie/correction, `27–29` hiérarchie, Officier, Membre en lecture seule, `30–33` téléphone.
+Premiers passages : une étape échouait à tort à cause de mon script (le Capitaine devait se **reconnecter** après l'application ; le titre « Non classés » est mis en majuscules par le CSS) — le comportement du site était correct ; les passages ont été refaits sur base fraîche.
 
 ### 9.7 Limitations du complément
 
