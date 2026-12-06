@@ -64,3 +64,7 @@ Voir la section « Résultats » ci-dessous, complétée après les vérificatio
 | `phase51-admins.test.ts` (deux administrateurs principaux, appartenance obligatoire, liste non modifiable) | 26 / 26 |
 
 Permissions inchangées : aucun fichier de `robrun/apps`, `robrun/packages`, `robrun/test-support` n'est modifié (catalogue de 25 permissions, modèles et administrateurs principaux intacts). Aucun test supprimé ou affaibli.
+
+### CI GitHub Actions
+
+Commit `556a2d2` : jobs `verifier` **et** `docker` verts (Compose v2.38.2 sur le runner). Trois corrections ont été nécessaires avant le vert, toutes découvertes par la CI : contexte `runner` interdit dans l'`env` d'un job (workflow invalide), défaut Compose imbriqué (voir plus haut), marqueur de secret trop banal (le mot « CANARY » existe dans des dépendances ; remplacé par un marqueur unique). Le contrôle de secrets est donc réellement discriminant (il avait détecté le marqueur banal dans les couches des images).
