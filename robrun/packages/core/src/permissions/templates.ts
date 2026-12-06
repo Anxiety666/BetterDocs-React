@@ -43,6 +43,13 @@ const MEMBER_DEFAULTS: readonly PermissionKey[] = [
 
 const CAPTAIN_EXTRA: readonly PermissionKey[] = ['contributions.create', 'contributions.correct'];
 
+/**
+ * Permissions des gestionnaires des finances du clan (rôles Capitaine et Officier) : consultation de base + gestion des
+ * transactions financières. VALEUR FIXE (indépendante de la personnalisation des modèles) : aucune permission d'administration
+ * générale du site (accès admin, permissions, configuration, audit, bot, annonces à écrire, détail des membres).
+ */
+export const FINANCE_MANAGER_PERMISSIONS: readonly PermissionKey[] = [...MEMBER_DEFAULTS, ...CAPTAIN_EXTRA];
+
 export function defaultTemplatePermissions(key: TemplateKey): PermissionKey[] {
   switch (key) {
     case 'membre':

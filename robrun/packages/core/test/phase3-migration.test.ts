@@ -38,7 +38,7 @@ const all = readdirSync(MIGRATIONS)
   .filter((d) => /^\d{14}_/.test(d))
   .sort();
 const phase3 = all.find((d) => d.endsWith('_phase3_contributions'));
-const before = all.filter((d) => d !== phase3);
+const before = all.filter((d) => phase3 !== undefined && d < phase3);
 
 let canRun = hasPsql && phase3 !== undefined;
 if (canRun) {

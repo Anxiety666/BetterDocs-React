@@ -34,6 +34,8 @@ const amountText = z.string().max(40);
 
 const recordSchema = z
   .object({
+    /** Catégorie : argent rapporté (défaut) ou argent dépensé. */
+    kind: z.enum(['CONTRIBUTION', 'EXPENSE']).default('CONTRIBUTION'),
     amount: amountText,
     contributedAt: date,
     comment: z.string().max(2000).nullable().optional(),
@@ -55,6 +57,7 @@ const cancelSchema = z.object({ expectedVersion: z.number().int().min(1), reason
 
 const memberQuery = z
   .object({
+    kind: z.enum(['all', 'CONTRIBUTION', 'EXPENSE']).default('all'),
     page: z.coerce.number().int().min(1).max(100_000).default(1),
     pageSize: z.coerce.number().int().min(1).max(50).default(20),
   })
@@ -214,7 +217,7 @@ export async function handleMemberContributions(deps: Deps, req: Request, userId
   const view = await getMemberContributionView(deps.prisma, target.discordId, {
     summary: perms.has('contributions.view'),
     rank: perms.has('contributions.leaderboard.view'),
-    history: canHistory ? { page: q.data.page, pageSize: q.data.pageSize } : false,
+    history: canHistory ? { page: q.data.page, pageSize: q.data.pageSize, kind: q.data.kind } : false,
   });
   const decision =
     perms.has('contributions.create') || perms.has('contributions.correct') ? await advisoryDecision(deps, g.ctx, target) : null;
@@ -253,6 +256,7 @@ export async function handleRecordContribution(deps: Deps, req: Request, userId:
   const result = await recordContribution(deps.prisma, {
     actor: actorOf(g.ctx, g.ip),
     memberDiscordId: target.discordId,
+    kind: body.data.kind,
     input: { amount: body.data.amount, contributedAt: body.data.contributedAt, comment: body.data.comment },
     idempotencyKey: body.data.idempotencyKey,
     now: deps.now(),

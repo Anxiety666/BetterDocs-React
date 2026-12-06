@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
-import { formatAmount } from '@/lib/money';
 import { Amount } from './coin';
+import { FinanceDisclaimer, NetAmount, PeriodBar, RatioValue, StatusBadge, type Figures, type PeriodKind } from './finance-ui';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
 
-interface Entry {
+interface Entry extends Figures {
   rank: number;
   memberId: string;
   displayName: string;
@@ -16,27 +16,34 @@ interface Entry {
   robPseudo: string | null;
   avatarUrl: string;
   inGuild: boolean;
-  total: string;
-  count: number;
-  lastContributionAt: string | null;
+  lastTransactionAt: string | null;
+}
+interface Unclassified {
+  memberId: string;
+  displayName: string;
+  username: string;
+  avatarUrl: string;
+  robPseudo: string | null;
 }
 interface Board {
+  sort: string;
   entries: Entry[];
   total: number;
   page: number;
   pageSize: number;
   pageCount: number;
-  summary: { total: string; contributors: number; count: number };
+  unclassified: { total: number; entries: Unclassified[] };
   period: { kind: string; from: string | null; to: string | null };
 }
 
-const PERIODS = [
-  ['all', 'Général'],
-  ['week', 'Cette semaine'],
-  ['month', 'Ce mois-ci'],
-  ['custom', 'Période libre'],
+const SORTS = [
+  ['ratio', 'Rentabilité (ratio, puis bénéfice net)'],
+  ['net', 'Bénéfice net'],
+  ['earned', 'Argent rapporté'],
+  ['spent', 'Argent dépensé'],
+  ['count', 'Nombre de contributions'],
 ] as const;
-type PeriodKind = (typeof PERIODS)[number][0];
+type Sort = (typeof SORTS)[number][0];
 
 function Avatar({ src, size = 40 }: { src: string; size?: number }) {
   return (
@@ -55,7 +62,7 @@ function Avatar({ src, size = 40 }: { src: string; size?: number }) {
 
 const MEDAL: Record<number, string> = { 1: 'text-gold', 2: 'text-[#c4c7d0]', 3: 'text-[#c98a5a]' };
 
-function RankBadge({ rank }: { rank: number }) {
+export function RankBadge({ rank }: { rank: number }) {
   return (
     <span
       className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-sm font-black tabular-nums ${MEDAL[rank] ?? 'text-dim'}`}
@@ -67,8 +74,60 @@ function RankBadge({ rank }: { rank: number }) {
   );
 }
 
+/** Ligne de classement : rang, identité, quatre chiffres clés. Réutilisée par le tableau de bord financier. */
+export function EntryRow({ e }: { e: Entry }) {
+  return (
+    <li className="card overflow-hidden p-3 sm:p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <RankBadge rank={e.rank} />
+        <Avatar src={e.avatarUrl} />
+        <div className="min-w-0 flex-1 basis-40">
+          <p className="truncate font-semibold">
+            {e.displayName}
+            {!e.inGuild && <span className="ml-2 text-xs font-normal text-dim">(parti du serveur)</span>}
+          </p>
+          <p className="truncate text-xs text-dim">
+            @{e.username}
+            {e.robPseudo ? ` · ${e.robPseudo}` : ''}
+          </p>
+        </div>
+        <StatusBadge status={e.status} />
+      </div>
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+        <div>
+          <dt className="text-xs text-dim">Rapporté</dt>
+          <dd>
+            <Amount value={e.earned} strong className="text-ok" />
+            <span className="ml-1 text-xs text-dim">({e.contributionCount.toLocaleString('fr-FR')})</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-dim">Dépensé</dt>
+          <dd>
+            <Amount value={e.spent} strong className="text-crimson" />
+            <span className="ml-1 text-xs text-dim">({e.expenseCount.toLocaleString('fr-FR')})</span>
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-dim">Bénéfice net</dt>
+          <dd>
+            <NetAmount value={e.net} />
+          </dd>
+        </div>
+        <div>
+          <dt className="text-xs text-dim">Ratio</dt>
+          <dd className="font-bold">
+            <RatioValue kind={e.ratioKind} ratio={e.ratio} />
+          </dd>
+        </div>
+      </dl>
+    </li>
+  );
+}
+
 export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: string; canOpenMembers: boolean }) {
   const [period, setPeriod] = useState<PeriodKind>('all');
+  const [sort, setSort] = useState<Sort>('ratio');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [q, setQ] = useState('');
@@ -92,68 +151,51 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
     }
     const mine = ++seq.current;
     setLoading(true);
-    const params = new URLSearchParams({ period, page: String(page), pageSize: '25' });
+    const params = new URLSearchParams({ period, sort, page: String(page), pageSize: '25' });
     if (period === 'custom') {
       if (from) params.set('from', from);
       if (to) params.set('to', to);
     }
     if (debounced) params.set('q', debounced);
-    const r = await api<Board>(`/api/contributions/leaderboard?${params}`, csrfToken);
+    const r = await api<Board>(`/api/finance/leaderboard?${params}`, csrfToken);
     if (mine !== seq.current) return;
     setLoading(false);
     if (r.ok) {
       setError(null);
       setData(r.data);
     } else setError(r.message);
-  }, [csrfToken, period, from, to, debounced, page, customReady]);
+  }, [csrfToken, period, sort, from, to, debounced, page, customReady]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 
-  const choose = (p: PeriodKind) => {
-    setPeriod(p);
-    setPage(1);
-  };
-  const max =
-    data?.entries.reduce((m, e) => (e.total.length > m.length || (e.total.length === m.length && e.total > m) ? e.total : m), '0') ?? '0';
-  // Largeur de la barre : calcul sur les entiers (BigInt), sans passer par un flottant pour le montant lui-même.
-  const pct = (total: string) => (max === '0' ? 0 : Number((BigInt(total) * 1000n) / BigInt(max)) / 10);
-
   return (
     <div className="space-y-5">
       <div className="card space-y-4 p-4">
-        <div role="group" aria-label="Période" className="flex flex-wrap gap-2">
-          {PERIODS.map(([k, label]) => (
-            <button
-              key={k}
-              type="button"
-              className={`btn ${period === k ? '!border-crimson/60 !bg-crimson/15' : ''}`}
-              aria-pressed={period === k}
-              onClick={() => choose(k)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-3 sm:grid-cols-4">
-          {period === 'custom' && (
-            <>
-              <div>
-                <label htmlFor="lb-from" className="label">
-                  Du
-                </label>
-                <input id="lb-from" type="date" className="input" value={from} onChange={(e) => (setFrom(e.target.value), setPage(1))} />
-              </div>
-              <div>
-                <label htmlFor="lb-to" className="label">
-                  Au (inclus)
-                </label>
-                <input id="lb-to" type="date" className="input" value={to} onChange={(e) => (setTo(e.target.value), setPage(1))} />
-              </div>
-            </>
-          )}
-          <div className={period === 'custom' ? 'sm:col-span-2' : 'sm:col-span-4'}>
+        <PeriodBar
+          idPrefix="lb"
+          period={period}
+          from={from}
+          to={to}
+          onPeriod={(p) => (setPeriod(p), setPage(1))}
+          onFrom={(v) => (setFrom(v), setPage(1))}
+          onTo={(v) => (setTo(v), setPage(1))}
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor="lb-sort" className="label">
+              Classer par
+            </label>
+            <select id="lb-sort" className="input" value={sort} onChange={(e) => (setSort(e.target.value as Sort), setPage(1))}>
+              {SORTS.map(([k, label]) => (
+                <option key={k} value={k}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
             <label htmlFor="lb-q" className="label">
               Rechercher un membre
             </label>
@@ -170,10 +212,9 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
                 autoComplete="off"
               />
             </div>
-            <p className="hint">Le rang affiché est le rang réel dans le classement, même quand la recherche filtre la liste.</p>
           </div>
         </div>
-        {!customReady && <p className="text-sm text-dim">Indiquez au moins une date de début ou de fin.</p>}
+        <p className="hint">Le rang affiché est le rang réel dans le classement, même quand la recherche filtre la liste.</p>
       </div>
 
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
@@ -181,70 +222,20 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
 
       {data && (
         <section aria-busy={loading} aria-label="Classement">
-          <dl className="grid gap-3 sm:grid-cols-3">
-            <div className="card px-4 py-3">
-              <dt className="text-xs text-dim">Total donné sur la période</dt>
-              <dd className="mt-1 text-xl font-bold">
-                <Amount value={data.summary.total} strong />
-              </dd>
-            </div>
-            <div className="card px-4 py-3">
-              <dt className="text-xs text-dim">Nombre de dons</dt>
-              <dd className="mt-1 text-xl font-bold tabular-nums">{data.summary.count.toLocaleString('fr-FR')}</dd>
-            </div>
-            <div className="card px-4 py-3">
-              <dt className="text-xs text-dim">Contributeurs</dt>
-              <dd className="mt-1 text-xl font-bold tabular-nums">{data.summary.contributors.toLocaleString('fr-FR')}</dd>
-            </div>
-          </dl>
           {data.period.from || data.period.to ? (
-            <p className="mt-2 text-xs text-dim">
+            <p className="mb-2 text-xs text-dim">
               Période : {data.period.from ? `du ${formatDate(data.period.from)}` : 'depuis le début'}{' '}
-              {data.period.to ? `jusqu’au ${formatDate(data.period.to)} (exclu)` : '— sans fin'} (heure de Paris).
+              {data.period.to ? `jusqu’au ${formatDate(data.period.to)} (exclu)` : '— sans fin'} (heure de Paris). Elle s’applique aux
+              contributions comme aux dépenses.
             </p>
           ) : null}
 
           {data.entries.length === 0 ? (
-            <div className="mt-4">
-              <Empty>Aucune contribution ne correspond à ces critères.</Empty>
-            </div>
+            <Empty>Aucune transaction ne correspond à ces critères.</Empty>
           ) : (
-            <ol className="mt-4 space-y-2" aria-label="Membres classés par total donné">
+            <ol className="space-y-2" aria-label="Joueurs classés">
               {data.entries.map((e) => (
-                <li key={e.memberId} className="card overflow-hidden p-3 sm:p-4">
-                  <div className="flex items-center gap-3">
-                    <RankBadge rank={e.rank} />
-                    <Avatar src={e.avatarUrl} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-semibold">
-                        {e.displayName}
-                        {!e.inGuild && <span className="ml-2 text-xs font-normal text-dim">(parti du serveur)</span>}
-                      </p>
-                      <p className="truncate text-xs text-dim">
-                        @{e.username}
-                        {e.robPseudo ? ` · ${e.robPseudo}` : ''}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-base font-bold sm:text-lg">
-                        <Amount value={e.total} strong />
-                      </p>
-                      <p className="text-xs text-dim">
-                        {e.count.toLocaleString('fr-FR')} don{e.count > 1 ? 's' : ''}
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className="mt-3 h-1.5 overflow-hidden rounded-full bg-panel-2"
-                    role="img"
-                    aria-label={`${formatAmount(e.total)} sur ${formatAmount(max)} pour le premier`}
-                  >
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-crimson to-gold"
-                      style={{ width: `${Math.max(2, pct(e.total))}%` }}
-                    />
-                  </div>
-                </li>
+                <EntryRow key={e.memberId} e={e} />
               ))}
             </ol>
           )}
@@ -254,23 +245,46 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
               <Icon name="chevronLeft" className="size-4" /> Précédent
             </button>
             <p className="text-sm text-dim">
-              Page {data.page} / {data.pageCount} · {data.total.toLocaleString('fr-FR')} membre{data.total > 1 ? 's' : ''}
+              Page {data.page} / {data.pageCount} · {data.total.toLocaleString('fr-FR')} joueur{data.total > 1 ? 's' : ''} classé
+              {data.total > 1 ? 's' : ''}
             </p>
             <button type="button" className="btn" disabled={data.page >= data.pageCount || loading} onClick={() => setPage((p) => p + 1)}>
               Suivant <Icon name="chevronRight" className="size-4" />
             </button>
           </nav>
+
+          {data.unclassified.total > 0 && (
+            <section aria-labelledby="lb-nc" className="mt-6">
+              <h2 id="lb-nc" className="eyebrow">
+                Non classés ({data.unclassified.total.toLocaleString('fr-FR')})
+              </h2>
+              <p className="mt-1 text-sm text-dim">
+                Aucune transaction sur cette période : ces joueurs ne figurent pas dans le classement.
+              </p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {data.unclassified.entries.map((u) => (
+                  <li
+                    key={u.memberId}
+                    className="flex items-center gap-2 rounded-full border border-line bg-panel-2 py-1 pl-1 pr-3 text-sm"
+                  >
+                    <Avatar src={u.avatarUrl} size={24} />
+                    {u.displayName}
+                  </li>
+                ))}
+              </ul>
+              {data.unclassified.total > data.unclassified.entries.length && (
+                <p className="mt-2 text-xs text-dim">
+                  … et {(data.unclassified.total - data.unclassified.entries.length).toLocaleString('fr-FR')} autres (affinez avec la
+                  recherche).
+                </p>
+              )}
+            </section>
+          )}
         </section>
       )}
 
-      <aside className="flex gap-3 rounded-lg border border-line bg-panel-2/60 p-4 text-sm text-dim">
-        <Icon name="info" className="mt-0.5 size-4 shrink-0 text-gold" />
-        <p>
-          Ce classement ne reflète que les dons en monnaie virtuelle saisis par les capitaines. Il ne mesure ni l&apos;activité, ni
-          l&apos;entraide, ni l&apos;engagement d&apos;un joueur : un membre qui donne peu peut être très précieux au clan.
-          {canOpenMembers ? ' Ouvrez la page Membres pour consulter la fiche d’un joueur.' : ''}
-        </p>
-      </aside>
+      <FinanceDisclaimer />
+      {canOpenMembers && <p className="text-xs text-dim">Ouvrez la page Membres pour consulter la fiche financière d’un joueur.</p>}
     </div>
   );
 }

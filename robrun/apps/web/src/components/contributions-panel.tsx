@@ -5,6 +5,7 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { formatAmountText, toLocalInput } from '@/lib/money';
 import { Amount } from './coin';
+import { FinanceDisclaimer, FinanceIndicators, type Figures } from './finance-ui';
 import { Icon } from './icons';
 import { Modal } from './ui/modal';
 import { Empty, ErrorBox, Loading } from './ui/states';
@@ -22,8 +23,10 @@ interface Revision {
   by: string;
   at: string;
 }
+type Kind = 'CONTRIBUTION' | 'EXPENSE';
 interface Contribution {
   id: string;
+  kind: Kind;
   amount: string;
   originalAmount: string;
   contributedAt: string;
@@ -37,14 +40,47 @@ interface Contribution {
   revisions: Revision[];
 }
 interface View {
-  summary?: { total: string; count: number; last: { amount: string; contributedAt: string } | null };
+  summary?: {
+    total: string;
+    count: number;
+    last: { amount: string; contributedAt: string } | null;
+    finance: Figures;
+    lastExpense: { amount: string; contributedAt: string } | null;
+  };
   rank?: number | null;
+  profitRank?: number | null;
   history?: { items: Contribution[]; total: number; page: number; pageSize: number; pageCount: number; cancelledCount: number };
   inGuild: boolean;
   capabilities: { canCreate: boolean; canCorrect: boolean };
 }
 
 const MAX_COMMENT = 300;
+
+/** Libellés par catégorie : « argent rapporté » (donné au clan) / « argent dépensé » (fourni au joueur par le clan). */
+const WORDS = {
+  CONTRIBUTION: {
+    add: 'Ajouter de l’argent rapporté',
+    title: 'Ajouter de l’argent rapporté',
+    intro: 'Argent virtuel rapporté au clan par',
+    date: 'Date et heure de la contribution',
+    submit: 'Enregistrer l’argent rapporté',
+    done: 'Argent rapporté enregistré.',
+    noun: 'cette contribution',
+    badge: 'Rapporté',
+    tone: 'border-ok/40 text-ok',
+  },
+  EXPENSE: {
+    add: 'Ajouter de l’argent dépensé',
+    title: 'Ajouter de l’argent dépensé',
+    intro: 'Argent virtuel fourni par le clan à',
+    date: 'Date et heure de la dépense',
+    submit: 'Enregistrer l’argent dépensé',
+    done: 'Argent dépensé enregistré.',
+    noun: 'cette dépense',
+    badge: 'Dépensé',
+    tone: 'border-crimson/40 text-crimson',
+  },
+} as const satisfies Record<Kind, Record<string, string>>;
 const newKey = () => crypto.randomUUID();
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
@@ -59,12 +95,14 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 // ------------------------------------------------------------------------------------------------ saisie d'un don
 
 function RecordDialog({
+  kind,
   memberId,
   memberName,
   csrf,
   onClose,
   onDone,
 }: {
+  kind: Kind;
   memberId: string;
   memberName: string;
   csrf: string;
@@ -79,6 +117,7 @@ function RecordDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const w = WORDS[kind];
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -89,6 +128,7 @@ function RecordDialog({
     const r = await api<{ contribution: Contribution; duplicate: boolean }>(`/api/contributions/members/${memberId}`, csrf, {
       method: 'POST',
       json: {
+        kind,
         amount: amount.trim(),
         contributedAt: new Date(when).toISOString(),
         comment: comment.trim() === '' ? null : comment.trim(),
@@ -106,11 +146,11 @@ function RecordDialog({
   }
 
   return (
-    <Modal title="Enregistrer un don" labelId="don-titre" onClose={onClose}>
+    <Modal title={w.title} labelId="don-titre" onClose={onClose}>
       <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
         <p className="text-sm text-dim">
-          Don de <strong className="text-fg">{memberName}</strong>, en monnaie virtuelle du jeu. L&apos;enregistrement est conservé dans
-          l&apos;historique avec votre nom ; il ne se supprime pas, il se corrige ou s&apos;annule avec un motif.
+          {w.intro} <strong className="text-fg">{memberName}</strong>. L&apos;enregistrement est conservé dans l&apos;historique avec votre
+          nom ; il ne se supprime pas, il se corrige ou s&apos;annule avec un motif.
         </p>
         <div>
           <label htmlFor="don-montant" className="label">
@@ -136,7 +176,7 @@ function RecordDialog({
         </div>
         <div>
           <label htmlFor="don-date" className="label">
-            Date et heure du don
+            {w.date}
           </label>
           <input
             id="don-date"
@@ -151,7 +191,7 @@ function RecordDialog({
         </div>
         <div>
           <label htmlFor="don-commentaire" className="label">
-            Commentaire (facultatif)
+            Motif (facultatif)
           </label>
           <textarea
             id="don-commentaire"
@@ -171,7 +211,7 @@ function RecordDialog({
             Annuler
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy || amount.trim() === ''}>
-            <Icon name="check" className="size-4" /> {busy ? 'Enregistrement…' : 'Enregistrer le don'}
+            <Icon name="check" className="size-4" /> {busy ? 'Enregistrement…' : w.submit}
           </button>
         </div>
       </form>
@@ -240,13 +280,14 @@ function ReviseDialog({
     if (r.status === 409) setStep('form');
   }
 
-  const title = mode === 'cancel' ? 'Annuler ce don' : 'Corriger ce don';
+  const w = WORDS[item.kind];
+  const title = mode === 'cancel' ? `Annuler ${w.noun}` : `Corriger ${w.noun}`;
   return (
     <Modal title={title} labelId="revise-titre" onClose={onClose}>
       <div className="space-y-4">
         <p className="rounded-lg border border-line bg-panel-2 p-3 text-sm">
-          Don enregistré par {item.recordedBy} le {formatDate(item.recordedAt)} : <Amount value={item.originalAmount} strong /> le{' '}
-          {formatDate(item.contributedAt)}.
+          {item.kind === 'EXPENSE' ? 'Argent dépensé' : 'Argent rapporté'} enregistré par {item.recordedBy} le {formatDate(item.recordedAt)}{' '}
+          : <Amount value={item.originalAmount} strong /> le {formatDate(item.contributedAt)}.
         </p>
         {mode === 'correct' && step === 'form' && (
           <>
@@ -264,7 +305,7 @@ function ReviseDialog({
             </div>
             <div>
               <label htmlFor="rev-comm" className="label">
-                Commentaire
+                Motif de la transaction
               </label>
               <textarea
                 id="rev-comm"
@@ -319,8 +360,8 @@ function ReviseDialog({
         )}
         {mode === 'cancel' && step === 'form' && (
           <p className="text-sm text-dim">
-            Le don ne sera pas supprimé : il restera visible, marqué « annulé », et ne comptera plus dans les totaux ni le classement. Une
-            annulation est définitive.
+            La transaction ne sera pas supprimée : elle restera visible, marquée « annulée », et ne comptera plus dans les totaux ni les
+            classements (elle n’est jamais comptée deux fois). Une annulation est définitive.
           </p>
         )}
         {error && <ErrorBox message={error} />}
@@ -336,7 +377,7 @@ function ReviseDialog({
           )}
           {mode === 'cancel' ? (
             <button type="button" className="btn btn-danger" disabled={busy || !reasonOk} onClick={() => void send()}>
-              {busy ? 'Annulation…' : 'Confirmer l’annulation du don'}
+              {busy ? 'Annulation…' : `Confirmer l’annulation de ${w.noun}`}
             </button>
           ) : step === 'form' ? (
             <button type="button" className="btn btn-primary" disabled={!anyChange || !reasonOk} onClick={() => setStep('confirm')}>
@@ -385,16 +426,19 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
   const [view, setView] = useState<View | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState(1);
-  const [dialog, setDialog] = useState<{ kind: 'record' } | { kind: 'correct' | 'cancel'; item: Contribution } | null>(null);
+  const [filter, setFilter] = useState<'all' | Kind>('all');
+  const [dialog, setDialog] = useState<{ kind: 'record'; category: Kind } | { kind: 'correct' | 'cancel'; item: Contribution } | null>(
+    null,
+  );
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const r = await api<View>(`/api/contributions/members/${memberId}?page=${page}&pageSize=10`, csrf);
+    const r = await api<View>(`/api/contributions/members/${memberId}?page=${page}&pageSize=10&kind=${filter}`, csrf);
     if (r.ok) {
       setError(null);
       setView(r.data);
     } else setError(r.message);
-  }, [memberId, csrf, page]);
+  }, [memberId, csrf, page, filter]);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
@@ -410,12 +454,17 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
     <section aria-labelledby="contrib-titre" className="space-y-4 border-t border-line pt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 id="contrib-titre" className="eyebrow">
-          Contributions au clan
+          Finances du joueur
         </h3>
         {view?.capabilities.canCreate && (
-          <button type="button" className="btn btn-primary" onClick={() => setDialog({ kind: 'record' })}>
-            <Icon name="plus" className="size-4" /> Enregistrer un don
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="btn btn-primary" onClick={() => setDialog({ kind: 'record', category: 'CONTRIBUTION' })}>
+              <Icon name="plus" className="size-4" /> {WORDS.CONTRIBUTION.add}
+            </button>
+            <button type="button" className="btn" onClick={() => setDialog({ kind: 'record', category: 'EXPENSE' })}>
+              <Icon name="plus" className="size-4" /> {WORDS.EXPENSE.add}
+            </button>
+          </div>
         )}
       </div>
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
@@ -428,43 +477,73 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
       {view && (
         <>
           {view.summary && (
-            <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="Total donné">
-                <Amount value={view.summary.total} strong />
-              </Stat>
-              <Stat label="Nombre de dons">{view.summary.count.toLocaleString('fr-FR')}</Stat>
-              <Stat label="Dernier don">
-                {view.summary.last ? (
-                  <span className="block">
-                    <Amount value={view.summary.last.amount} />
-                    <span className="block text-xs font-normal text-dim">{formatDate(view.summary.last.contributedAt)}</span>
-                  </span>
-                ) : (
-                  <span className="text-dim">Aucun</span>
-                )}
-              </Stat>
-              {view.rank !== undefined && (
-                <Stat label="Rang général">{view.rank ? `n° ${view.rank}` : <span className="text-dim">Non classé</span>}</Stat>
-              )}
-            </dl>
+            <>
+              <FinanceIndicators f={view.summary.finance} />
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <Stat label="Rang de rentabilité">
+                  {view.profitRank ? `n° ${view.profitRank}` : <span className="text-dim">Non classé</span>}
+                </Stat>
+                <Stat label="Dernière contribution">
+                  {view.summary.last ? (
+                    <span className="block">
+                      <Amount value={view.summary.last.amount} />
+                      <span className="block text-xs font-normal text-dim">{formatDate(view.summary.last.contributedAt)}</span>
+                    </span>
+                  ) : (
+                    <span className="text-dim">Aucune</span>
+                  )}
+                </Stat>
+                <Stat label="Dernière dépense">
+                  {view.summary.lastExpense ? (
+                    <span className="block">
+                      <Amount value={view.summary.lastExpense.amount} />
+                      <span className="block text-xs font-normal text-dim">{formatDate(view.summary.lastExpense.contributedAt)}</span>
+                    </span>
+                  ) : (
+                    <span className="text-dim">Aucune</span>
+                  )}
+                </Stat>
+              </dl>
+            </>
           )}
-          {!view.summary && view.rank !== undefined && (
-            <p className="text-sm">Rang général : {view.rank ? `n° ${view.rank}` : 'non classé'}</p>
+          {!view.summary && view.profitRank !== undefined && (
+            <p className="text-sm">Rang de rentabilité : {view.profitRank ? `n° ${view.profitRank}` : 'non classé'}</p>
           )}
-          <p className="text-xs text-dim">
-            Les dons sont des contributions en monnaie virtuelle du jeu, saisies à la main : ils ne mesurent pas toute l&apos;activité ni
-            l&apos;engagement d&apos;un joueur.
-          </p>
+          <FinanceDisclaimer />
           {!view.inGuild && <p className="text-xs text-gold">Ce membre a quitté le serveur : son historique reste consultable.</p>}
 
           {view.history && (
             <div>
-              <h4 className="flex items-center gap-2 text-sm font-semibold">
-                <Icon name="history" className="size-4" /> Historique ({view.history.total.toLocaleString('fr-FR')})
-              </h4>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h4 className="flex items-center gap-2 text-sm font-semibold">
+                  <Icon name="history" className="size-4" /> Historique ({view.history.total.toLocaleString('fr-FR')})
+                </h4>
+                <div role="group" aria-label="Catégorie de transactions" className="flex flex-wrap gap-2">
+                  {(
+                    [
+                      ['all', 'Tout'],
+                      ['CONTRIBUTION', 'Argent rapporté'],
+                      ['EXPENSE', 'Argent dépensé'],
+                    ] as const
+                  ).map(([k, label]) => (
+                    <button
+                      key={k}
+                      type="button"
+                      className={`btn !px-2.5 !py-1 text-xs ${filter === k ? '!border-crimson/60 !bg-crimson/15' : ''}`}
+                      aria-pressed={filter === k}
+                      onClick={() => {
+                        setFilter(k);
+                        setPage(1);
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
               {view.history.items.length === 0 ? (
                 <div className="mt-2">
-                  <Empty>Aucun don enregistré.</Empty>
+                  <Empty>Aucune transaction enregistrée.</Empty>
                 </div>
               ) : (
                 <ul className="mt-3 space-y-2">
@@ -475,11 +554,18 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
                     >
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
-                          <p className={c.status === 'CANCELLED' ? 'text-dim line-through' : ''}>
-                            <Amount value={c.amount} strong />
+                          <p className={`flex flex-wrap items-center gap-2 ${c.status === 'CANCELLED' ? 'text-dim line-through' : ''}`}>
+                            <span className={`rounded-full border px-2 py-0.5 text-xs no-underline ${WORDS[c.kind].tone}`}>
+                              {WORDS[c.kind].badge}
+                            </span>
+                            <Amount
+                              value={c.amount}
+                              strong
+                              className={c.status === 'ACTIVE' ? (c.kind === 'EXPENSE' ? 'text-crimson' : 'text-ok') : ''}
+                            />
                           </p>
                           <p className="text-xs text-dim">
-                            {formatDate(c.contributedAt)} · enregistré par {c.recordedBy}
+                            Transaction du {formatDate(c.contributedAt)} · enregistrée le {formatDate(c.recordedAt)} par {c.recordedBy}
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
@@ -540,18 +626,19 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
             </div>
           )}
           {!view.history && view.summary && (
-            <p className="text-xs text-dim">Le détail des dons n&apos;est pas accessible avec vos permissions.</p>
+            <p className="text-xs text-dim">Le détail des transactions n&apos;est pas accessible avec vos permissions.</p>
           )}
         </>
       )}
 
       {dialog?.kind === 'record' && (
         <RecordDialog
+          kind={dialog.category}
           memberId={memberId}
           memberName={memberName}
           csrf={csrf}
           onClose={() => setDialog(null)}
-          onDone={() => done('Don enregistré.')}
+          onDone={() => done(WORDS[dialog.category].done)}
         />
       )}
       {dialog && dialog.kind !== 'record' && (
@@ -563,8 +650,8 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
           onDone={() =>
             done(
               dialog.kind === 'cancel'
-                ? 'Don annulé (il reste visible dans l’historique).'
-                : 'Don corrigé (l’ancienne valeur est conservée).',
+                ? 'Transaction annulée (elle reste visible dans l’historique).'
+                : 'Transaction corrigée (l’ancienne valeur est conservée).',
             )
           }
         />

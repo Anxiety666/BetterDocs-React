@@ -192,6 +192,13 @@ model BotHeartbeat {
 // ---------------------------------------------------------------------------------------------------------------------
 // Phase 3 — contributions financières (argent VIRTUEL du jeu ; aucune monnaie réelle, aucune API ROB RUN).
 
+/// Catégorie d'une transaction financière individuelle : argent RAPPORTÉ par le joueur au clan (don) ou argent DÉPENSÉ
+/// (fourni par le clan au joueur). Immuable après création. Aucune des deux n'est une dette contractuelle.
+enum TransactionKind {
+  CONTRIBUTION
+  EXPENSE
+}
+
 enum ContributionStatus {
   ACTIVE
   CANCELLED
@@ -202,12 +209,14 @@ enum ContributionRevisionKind {
   CANCELLED
 }
 
-/// Don d'argent virtuel d'un membre. Historique PERMANENT : une ligne n'est jamais supprimée (trigger + droits du rôle
+/// Transaction financière individuelle en argent virtuel (don rapporté OU dépense du clan pour le joueur). Historique PERMANENT : une ligne n'est jamais supprimée (trigger + droits du rôle
 /// restreint) ; une erreur se corrige par une révision tracée. Les montants sont des NUMERIC exacts (jamais des flottants).
 model Contribution {
   id                  String                 @id @default(cuid())
   memberDiscordId     String
   member              User                   @relation(fields: [memberDiscordId], references: [discordId], onDelete: Restrict)
+  /// Catégorie (immuable) : `CONTRIBUTION` = argent rapporté, `EXPENSE` = argent dépensé. Les données de la phase 3 initiale sont des contributions.
+  kind                TransactionKind        @default(CONTRIBUTION)
   /// Montant ACTUEL (entier, unité de la monnaie virtuelle). Compté dans les totaux uniquement si `status = ACTIVE`.
   amount              Decimal                @db.Decimal(24, 0)
   /// Montant saisi à l'origine (immuable).
@@ -229,6 +238,8 @@ model Contribution {
   @@unique([recordedByDiscordId, idempotencyKey])
   @@index([memberDiscordId, contributedAt])
   @@index([status, contributedAt])
+  @@index([memberDiscordId, kind, status])
+  @@index([kind, status, contributedAt])
 }
 
 /// Révision (correction ou annulation) d'une contribution : valeurs AVANT/APRÈS, motif, auteur, date. En ajout seul (trigger).

@@ -5,7 +5,7 @@
  */
 export const CLAN_TIMEZONE = 'Europe/Paris';
 
-export const PERIOD_KINDS = ['all', 'week', 'month', 'custom'] as const;
+export const PERIOD_KINDS = ['all', 'today', 'week', 'month', 'custom'] as const;
 export type PeriodKind = (typeof PERIOD_KINDS)[number];
 
 export interface ResolvedPeriod {
@@ -59,6 +59,13 @@ function addDays(y: number, m: number, d: number, days: number): { y: number; m:
   return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
 }
 
+/** Aujourd'hui : de minuit (heure du clan) à minuit suivant. */
+export function todayRange(now: Date, tz: string = CLAN_TIMEZONE): { from: Date; to: Date } {
+  const p = zonedParts(now, tz);
+  const next = addDays(p.y, p.m, p.d, 1);
+  return { from: zonedMidnight(p.y, p.m, p.d, tz), to: zonedMidnight(next.y, next.m, next.d, tz) };
+}
+
 export function weekRange(now: Date, tz: string = CLAN_TIMEZONE): { from: Date; to: Date } {
   const p = zonedParts(now, tz);
   const sinceMonday = (p.weekday + 6) % 7;
@@ -98,6 +105,8 @@ export function resolvePeriod(p: { kind: PeriodKind; from?: string | undefined; 
   switch (p.kind) {
     case 'all':
       return { ok: true, period: { kind: 'all', from: null, to: null } };
+    case 'today':
+      return { ok: true, period: { kind: 'today', ...todayRange(p.now) } };
     case 'week':
       return { ok: true, period: { kind: 'week', ...weekRange(p.now) } };
     case 'month':

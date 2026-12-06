@@ -3,7 +3,8 @@ import { writeAudit } from '../audit';
 import { avatarUrl } from '../discord/snowflake';
 import { cleanText, hasForbiddenChars } from '../text';
 import { EARLIEST_CONTRIBUTION, MAX_COMMENT_LENGTH, MAX_FUTURE_SKEW_MS, MAX_REASON_LENGTH, MIN_REASON_LENGTH, parseAmount } from './amount';
-import type { ResolvedPeriod } from './period';
+import { getMemberFinance, type FinanceFigures, type RankingSort } from './finance';
+import { resolvePeriod, type ResolvedPeriod } from './period';
 
 export interface Issue {
   field: string;
@@ -33,8 +34,12 @@ export interface RevisionDto {
 }
 
 /** Une contribution telle que la voit un détenteur de `contributions.history.view`. */
+export type TransactionKindName = 'CONTRIBUTION' | 'EXPENSE';
+
 export interface ContributionDto {
   id: string;
+  /** Catégorie : `CONTRIBUTION` = argent rapporté, `EXPENSE` = argent dépensé (fourni par le clan au joueur). */
+  kind: TransactionKindName;
   /** Montant actuel (chaîne d'entiers : jamais un flottant). */
   amount: string;
   /** Montant saisi à l'origine, conservé quoi qu'il arrive. */
@@ -74,6 +79,7 @@ function toRevisionDto(r: RevisionRow): RevisionDto {
 export function toContributionDto(c: ContributionRow): ContributionDto {
   return {
     id: c.id,
+    kind: c.kind,
     amount: dec(c.amount),
     originalAmount: dec(c.originalAmount),
     contributedAt: c.contributedAt.toISOString(),
@@ -144,8 +150,9 @@ export type RecordResult =
   | { ok: false; code: 'member_not_found' | 'member_left' | 'key_conflict' }
   | { ok: false; code: 'invalid'; issues: Issue[] };
 
-const sameFields = (c: ContributionRow, memberDiscordId: string, f: ContributionFields) =>
+const sameFields = (c: ContributionRow, memberDiscordId: string, kind: TransactionKindName, f: ContributionFields) =>
   c.memberDiscordId === memberDiscordId &&
+  c.kind === kind &&
   dec(c.originalAmount) === f.amount &&
   c.contributedAt.getTime() === f.contributedAt.getTime() &&
   (c.comment ?? null) === f.comment;
@@ -167,6 +174,8 @@ export async function recordContribution(
     actor: ContributionActor;
     memberDiscordId: string;
     input: { amount: unknown; contributedAt: Date; comment?: string | null | undefined };
+    /** Catégorie ; `CONTRIBUTION` par défaut. */
+    kind?: TransactionKindName;
     idempotencyKey: string;
     now: Date;
   },
@@ -179,6 +188,7 @@ export async function recordContribution(
   const comment = validateComment(p.input.comment);
   if (comment.issue) issues.push(comment.issue);
   if (issues.length > 0 || !amount.ok) return { ok: false, code: 'invalid', issues };
+  const kind: TransactionKindName = p.kind ?? 'CONTRIBUTION';
   const fields: ContributionFields = { amount: amount.value, contributedAt: p.input.contributedAt, comment: comment.value };
 
   const replay = async (): Promise<RecordResult | null> => {
@@ -187,7 +197,7 @@ export async function recordContribution(
       include: { revisions: true },
     });
     if (!existing) return null;
-    return sameFields(existing, p.memberDiscordId, fields)
+    return sameFields(existing, p.memberDiscordId, kind, fields)
       ? { ok: true, contribution: toContributionDto(existing), duplicate: true }
       : { ok: false, code: 'key_conflict' };
   };
@@ -203,6 +213,7 @@ export async function recordContribution(
       const row = await tx.contribution.create({
         data: {
           memberDiscordId: donor.discordId,
+          kind,
           amount: fields.amount,
           originalAmount: fields.amount,
           contributedAt: fields.contributedAt,
@@ -221,7 +232,7 @@ export async function recordContribution(
         actorName: p.actor.username,
         targetType: 'member',
         targetId: donor.discordId,
-        details: { contributionId: row.id },
+        details: { contributionId: row.id, kind },
         ip: p.actor.ip ?? null,
       });
       return { ok: true, contribution: toContributionDto({ ...row, revisions: [] }), duplicate: false } as const;
@@ -394,17 +405,20 @@ export async function findMemberTarget(prisma: PrismaClient, userId: string) {
 }
 
 export interface ContributionSummaryDto {
-  /** Somme des contributions ACTIVES (annulées exclues). */
+  /** Somme des contributions (argent rapporté) ACTIVES (annulées exclues). */
   total: string;
   count: number;
   last: { amount: string; contributedAt: string } | null;
+  /** Argent dépensé (fourni au joueur par le clan), bénéfice net, ratio de rentabilité, statut : voir `FinanceFigures`. */
+  finance: FinanceFigures;
+  lastExpense: { amount: string; contributedAt: string } | null;
 }
 
 async function rankOf(prisma: PrismaClient, discordId: string): Promise<number | null> {
   const rows = await prisma.$queryRaw<{ rank: bigint }[]>(Prisma.sql`
     SELECT t.rank FROM (
       SELECT c."memberDiscordId" AS did, RANK() OVER (ORDER BY SUM(c."amount") DESC) AS rank
-      FROM "Contribution" c WHERE c."status" = 'ACTIVE' GROUP BY c."memberDiscordId"
+      FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' GROUP BY c."memberDiscordId"
     ) t WHERE t.did = ${discordId}`);
   const first = rows[0];
   return first ? Number(first.rank) : null;
@@ -412,8 +426,12 @@ async function rankOf(prisma: PrismaClient, discordId: string): Promise<number |
 
 export interface MemberContributionView {
   summary?: ContributionSummaryDto;
-  /** Classement général (rang ex æquo : 1, 2, 2, 4…) ; null si le membre n'a aucune contribution active. */
+  /** Classement général des contributeurs (rang ex æquo : 1, 2, 2, 4…) ; null si le membre n'a aucune contribution active. */
   rank?: number | null;
+  /** Rang de rentabilité (ratio puis bénéfice net) sur toute la période ; null si le joueur est non classé. */
+  profitRank?: number | null;
+  /** Rang pour chacun des classements alternatifs (net, rapporté, dépensé, nombre de contributions). */
+  ranks?: Record<RankingSort, number | null>;
   history?: { items: ContributionDto[]; total: number; page: number; pageSize: number; pageCount: number; cancelledCount: number };
 }
 
@@ -421,18 +439,25 @@ export interface MemberContributionView {
 export async function getMemberContributionView(
   prisma: PrismaClient,
   discordId: string,
-  sections: { summary: boolean; rank: boolean; history: { page: number; pageSize: number } | false },
+  sections: {
+    summary: boolean;
+    rank: boolean;
+    history: { page: number; pageSize: number; kind?: 'all' | TransactionKindName } | false;
+  },
 ): Promise<MemberContributionView> {
   const out: MemberContributionView = {};
-  if (sections.summary) {
+  const all = resolvePeriod({ kind: 'all', now: new Date() });
+  const allPeriod = all.ok ? all.period : { kind: 'all' as const, from: null, to: null };
+  const fin = sections.summary || sections.rank ? await getMemberFinance(prisma, discordId, allPeriod) : null;
+  if (sections.summary && fin) {
     const [agg, last] = await Promise.all([
       prisma.contribution.aggregate({
-        where: { memberDiscordId: discordId, status: 'ACTIVE' },
+        where: { memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
         _sum: { amount: true },
         _count: { _all: true },
       }),
       prisma.contribution.findFirst({
-        where: { memberDiscordId: discordId, status: 'ACTIVE' },
+        where: { memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
         orderBy: [{ contributedAt: 'desc' }, { id: 'desc' }],
         select: { amount: true, contributedAt: true },
       }),
@@ -441,12 +466,21 @@ export async function getMemberContributionView(
       total: agg._sum.amount ? dec(agg._sum.amount) : '0',
       count: agg._count._all,
       last: last ? { amount: dec(last.amount), contributedAt: last.contributedAt.toISOString() } : null,
+      finance: fin.figures,
+      lastExpense: fin.lastExpense,
     };
   }
-  if (sections.rank) out.rank = await rankOf(prisma, discordId);
+  if (sections.rank && fin) {
+    out.rank = await rankOf(prisma, discordId);
+    out.profitRank = fin.ranks.ratio;
+    out.ranks = fin.ranks;
+  }
   if (sections.history) {
     const { page, pageSize } = sections.history;
-    const where = { memberDiscordId: discordId };
+    const where = {
+      memberDiscordId: discordId,
+      ...(sections.history.kind && sections.history.kind !== 'all' ? { kind: sections.history.kind } : {}),
+    };
     const [total, cancelledCount, rows] = await Promise.all([
       prisma.contribution.count({ where }),
       prisma.contribution.count({ where: { ...where, status: 'CANCELLED' } }),
@@ -537,7 +571,7 @@ export async function getLeaderboard(
     prisma.$queryRaw<LeaderboardRow[]>(Prisma.sql`
       WITH agg AS (
         SELECT c."memberDiscordId" AS did, SUM(c."amount") AS total, COUNT(*)::int AS cnt, MAX(c."contributedAt") AS last
-        FROM "Contribution" c WHERE c."status" = 'ACTIVE' ${range} GROUP BY c."memberDiscordId"
+        FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range} GROUP BY c."memberDiscordId"
       ), ranked AS (
         SELECT agg.*, RANK() OVER (ORDER BY agg.total DESC) AS rank FROM agg
       )
@@ -549,7 +583,7 @@ export async function getLeaderboard(
       LIMIT ${p.pageSize} OFFSET ${offset}`),
     prisma.$queryRaw<{ total: string | null; contributors: bigint; cnt: bigint }[]>(Prisma.sql`
       SELECT COALESCE(SUM(c."amount"), 0)::text AS total, COUNT(DISTINCT c."memberDiscordId") AS contributors, COUNT(*) AS cnt
-      FROM "Contribution" c WHERE c."status" = 'ACTIVE' ${range}`),
+      FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range}`),
   ]);
   const t = totals[0];
   const total = Number(rows[0]?.rows ?? 0);

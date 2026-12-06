@@ -3,7 +3,7 @@ import { LeaderboardView } from '@/components/leaderboard-view';
 import { requireRoute } from '@/server/page-guard';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Classement des dons' };
+export const metadata = { title: 'Classement de rentabilité' };
 
 export default async function LeaderboardPage() {
   const ctx = await requireRoute('/classement');
@@ -11,8 +11,8 @@ export default async function LeaderboardPage() {
     <AppShell
       ctx={ctx}
       current="/classement"
-      title="Classement des dons"
-      subtitle="Contributions en monnaie virtuelle du jeu : général, hebdomadaire, mensuel ou sur une période libre."
+      title="Classement de rentabilité"
+      subtitle="Argent rapporté et dépensé par joueur : rentabilité, bénéfice net, contributions. Aujourd’hui, semaine, mois, depuis toujours ou période libre."
     >
       <LeaderboardView csrfToken={ctx.csrfToken} canOpenMembers={ctx.permissions.has('members.view')} />
     </AppShell>

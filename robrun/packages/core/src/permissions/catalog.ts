@@ -137,40 +137,41 @@ export const PERMISSION_DEFINITIONS = [
   {
     key: 'contributions.view',
     kind: 'view',
-    label: 'Voir les contributions (totaux)',
+    label: 'Voir les finances des joueurs (totaux)',
     description:
-      'Voir, pour chaque membre, le montant total donné, le nombre de contributions et la dernière contribution (argent virtuel du jeu). Lecture seule, y compris pour son propre compte.',
+      'Voir, pour chaque membre, l’argent rapporté et l’argent dépensé (argent virtuel du jeu), le bénéfice net, le ratio de rentabilité, les nombres de transactions, ainsi que le tableau de bord financier du clan. Lecture seule, y compris pour son propre compte.',
     sensitive: true,
   },
   {
     key: 'contributions.history.view',
     kind: 'view',
-    label: "Voir l'historique des contributions",
+    label: "Voir l'historique financier",
     description:
-      "Voir l'historique détaillé de chaque membre : montant et date de chaque don, commentaire, auteur de l'enregistrement, annulations et corrections. Lecture seule.",
+      "Voir l'historique détaillé de chaque membre : type (rapporté ou dépensé), montant, date de la transaction et d'enregistrement, motif, responsable, annulations et corrections. Lecture seule.",
     sensitive: true,
   },
   {
     key: 'contributions.leaderboard.view',
     kind: 'view',
-    label: 'Voir le classement des contributeurs',
-    description: 'Voir le classement général, hebdomadaire, mensuel ou par période, avec le total et le nombre de dons de chaque membre.',
+    label: 'Voir les classements financiers',
+    description:
+      'Voir le classement de rentabilité (ou par bénéfice net, argent rapporté, argent dépensé, nombre de contributions) sur toute période, et les meilleurs contributeurs du tableau de bord.',
     sensitive: true,
   },
   {
     key: 'contributions.create',
     kind: 'create',
-    label: 'Enregistrer des contributions',
+    label: 'Enregistrer de l’argent rapporté ou dépensé',
     description:
-      "Enregistrer un don d'un membre moins élevé que soi dans la hiérarchie (jamais pour soi-même, sauf l'administrateur principal).",
+      "Enregistrer de l'argent rapporté par un membre ou de l'argent dépensé pour un membre, pour un joueur moins élevé que soi dans la hiérarchie (jamais pour soi-même, sauf l'administrateur principal).",
     sensitive: true,
   },
   {
     key: 'contributions.correct',
     kind: 'update',
-    label: 'Corriger ou annuler des contributions',
+    label: 'Corriger ou annuler des transactions financières',
     description:
-      "Corriger ou annuler une contribution avec un motif (jamais supprimée : l'original est conservé). Exige de pouvoir consulter l'historique ; impossible sur ses propres contributions et sur celles d'un membre de rang égal ou supérieur.",
+      "Corriger ou annuler une transaction (rapportée ou dépensée) avec un motif (jamais supprimée : l'original est conservé, jamais comptée deux fois). Exige de pouvoir consulter l'historique ; impossible sur ses propres transactions et sur celles d'un membre de rang égal ou supérieur.",
     sensitive: true,
   },
 ] as const satisfies readonly PermissionDefinition[];

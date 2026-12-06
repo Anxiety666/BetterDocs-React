@@ -13,7 +13,7 @@ export interface RouteDef {
   /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
-  icon: 'dashboard' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
+  icon: 'dashboard' | 'coin' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
 }
 
 export const ROUTES = [
@@ -35,11 +35,20 @@ export const ROUTES = [
   },
   {
     href: '/classement',
-    label: 'Classement des dons',
-    description: 'Contributions financières au clan : classement général, hebdomadaire, mensuel ou sur une période.',
+    label: 'Classement de rentabilité',
+    description:
+      'Classement des joueurs par rentabilité (rapporté ÷ dépensé), bénéfice net, argent rapporté ou dépensé, sur la période choisie.',
     requires: ['contributions.leaderboard.view'],
     section: 'general',
     icon: 'trophy',
+  },
+  {
+    href: '/finances',
+    label: 'Finances du clan',
+    description: 'Bilan financier du clan : argent rapporté, argent dépensé, ratio global, meilleurs contributeurs.',
+    requires: ['contributions.view'],
+    section: 'general',
+    icon: 'coin',
   },
   {
     href: '/annonces',

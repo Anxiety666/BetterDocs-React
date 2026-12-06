@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { FinanceRolesAdmin } from './finance-roles-admin';
 import { PermissionsAdmin } from './permissions-admin';
 import { TemplatesAdmin } from './templates-admin';
 
@@ -13,6 +14,7 @@ export function PermissionsWorkspace(props: AdminProps) {
   return (
     <div className="space-y-10">
       <PermissionsAdmin key={key} {...props} />
+      <FinanceRolesAdmin csrfToken={props.csrfToken} groups={props.groups} onApplied={() => router.refresh()} />
       <TemplatesAdmin
         csrfToken={props.csrfToken}
         groups={props.groups}
