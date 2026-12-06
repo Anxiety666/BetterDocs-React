@@ -154,6 +154,8 @@ npm run check                    # format:check + lint + typecheck + tests + bui
 TEST_DATABASE_URL=postgresql://…/robrun_test npm test   # base dont le nom contient « test » (elle est vidée !)
 ```
 
+**Déploiements** : Docker Compose (VPS/Windows, `docker-compose.yml`, `Dockerfile`) ; Railway : `robrun/railway/` + `docs/GUIDE-RAILWAY.md` (services `migrate` propriétaire seul, `web`/`bot` rôle restreint, `TRUST_PROXY` désactivé). Les Dockerfiles Railway doivent rester synchronisés avec le `Dockerfile` principal (test).
+
 CI : `.github/workflows/robrun-ci.yml` (à la racine du dépôt, seul fichier hors `robrun/`) : format, lint, typecheck, tests
 (PostgreSQL de service), tests web sous le rôle restreint, build, `npm audit --omit=dev --audit-level=high`.
 
@@ -165,5 +167,5 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 ## Tests et limites (résumé)
 
 - Vitest, **PostgreSQL réel** (migrations appliquées par `test-support/global-setup.ts`), base dont le nom contient « test » (elle est vidée) ; faux Discord en mémoire (`test-support/fake-discord.ts`), **jamais présenté comme une validation Discord réelle** (guide §11 de `docs/GUIDE-INSTALLATION.md`).
-- État : **802 tests**. Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
+- État : **819 tests** (802 + 17 de `railway-config.test.ts`). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
 - Limites majeures : aucune validation avec un vrai Discord ; images Docker validées par la CI (job `docker`), pas en local. Détail (mutations, variables de test, limites par phase) : skill `rob-run-conventions` → `references/tests-et-limites.md`.

@@ -200,6 +200,32 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/membres)"; echo "GET /membres sans session -> $code"
           [ "$code" = 307 ] || [ "$code" = 302 ] || [ "$code" = 303 ]
 
+      - name: Railway — images (web, bot, migrate), absence de secrets, service migrate sur base vierge
+        run: |
+          # Mêmes instructions que les cibles Compose : les couches sont réutilisées (cache BuildKit).
+          for s in web bot migrate; do docker build -q -f "railway/$s.Dockerfile" -t "rr-$s" . > /dev/null; echo "image Railway $s construite"; done
+          fail=0
+          for s in web bot migrate; do
+            n="$(docker save "rr-$s" | grep -a -c 'RRCNRY9f2c41' || true)"
+            [ "${n:-0}" = 0 ] || { echo "ERREUR : marqueur de secret dans rr-$s"; fail=1; }
+            user="$(docker image inspect "rr-$s" --format '{{.Config.User}}')"; [ "$user" = node ] || { echo "ERREUR : rr-$s sous « $user »"; fail=1; }
+          done
+          # le site et le bot Railway n'embarquent ni le client psql ni les scripts du propriétaire
+          for s in web bot; do
+            docker run --rm --entrypoint sh "rr-$s" -c 'test ! -e /app/railway/migrate.sh && test ! -e /app/docker/postgres-init && ! command -v psql' || { echo "ERREUR : rr-$s contient des outils du propriétaire"; fail=1; }
+          done
+          [ "$fail" = 0 ]
+          # migrate : base VIERGE (autre base du même serveur), propriétaire via DATABASE_URL, mot de passe du rôle restreint distinct
+          docker compose --env-file "$COMPOSE_ENV" exec -T postgres psql -U robrun -d postgres -qc 'CREATE DATABASE railway_test'
+          owner_pw="$(grep '^POSTGRES_PASSWORD=' "$COMPOSE_ENV" | cut -d= -f2)"
+          docker run --rm --network robrun-ci_internal \
+            -e DATABASE_URL="postgresql://robrun:${owner_pw}@postgres:5432/railway_test" \
+            -e POSTGRES_APP_PASSWORD="$(openssl rand -hex 24)" rr-migrate
+          # idempotence : second passage sans erreur
+          docker run --rm --network robrun-ci_internal \
+            -e DATABASE_URL="postgresql://robrun:${owner_pw}@postgres:5432/railway_test" \
+            -e POSTGRES_APP_PASSWORD="$(openssl rand -hex 24)" rr-migrate
+
       - name: Journaux (en cas d'échec)
         if: failure()
         run: docker compose --env-file "$COMPOSE_ENV" logs --no-color --tail=80 postgres migrate web | sed -E 's/(token|secret|password)=[^ ]+/\1=***/Ig'

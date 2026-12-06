@@ -11,3 +11,4 @@ test-support
 **/test
 coverage
 *.log
+*.dump
