@@ -2,6 +2,7 @@ import 'server-only';
 import {
   applyMemberState,
   computeEffectivePermissions,
+  isPrincipalAdmin,
   snapshotFromMember,
   writeAudit,
   DiscordApiError,
@@ -139,7 +140,7 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
     const permissions = computeEffectivePermissions({
       roleIds: stored.roleIds,
       grants,
-      isOwner: stored.discordId === deps.config.adminDiscordUserId,
+      isOwner: isPrincipalAdmin(deps.config.adminDiscordUserIds, stored.discordId),
     });
 
     // 5. Autoriser ou refuser selon les permissions.

@@ -1,4 +1,5 @@
 export * from './config';
+export * from './principal-admins';
 export * from './logger';
 export * from './audit';
 export * from './permissions';

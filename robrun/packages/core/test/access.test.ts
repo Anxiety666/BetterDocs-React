@@ -50,7 +50,7 @@ beforeEach(async () => {
       maxRetries: 0,
     }),
     guildId: GUILD_ID,
-    ownerDiscordId: OWNER_ID,
+    ownerDiscordIds: [OWNER_ID],
   };
 });
 

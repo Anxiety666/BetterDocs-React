@@ -55,7 +55,9 @@ services:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
-      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:?}
+      # Administrateurs principaux : liste d'identifiants séparés par des virgules ; à défaut, l'ancienne ADMIN_DISCORD_USER_ID (un seul).
+      # Au moins l'une des deux est obligatoire. Si les deux sont renseignées, la LISTE fait foi (l'ancienne est ignorée).
+      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-${ADMIN_DISCORD_USER_ID:?Renseignez ADMIN_DISCORD_USER_IDS (ou l'ancienne ADMIN_DISCORD_USER_ID) dans .env}}
       SESSION_SECRET: ${SESSION_SECRET:?}
       SESSION_MAX_AGE_HOURS: ${SESSION_MAX_AGE_HOURS:-24}
       SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
@@ -81,7 +83,9 @@ services:
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
       # Commandes Discord (phase 4) : administrateur principal (même droits que sur le site) et lien de /site
       # (origine déduite de l'URI de redirection ; SITE_URL facultative la remplace). Ni secret client ni secret de session.
-      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:?}
+      # Administrateurs principaux : liste d'identifiants séparés par des virgules ; à défaut, l'ancienne ADMIN_DISCORD_USER_ID (un seul).
+      # Au moins l'une des deux est obligatoire. Si les deux sont renseignées, la LISTE fait foi (l'ancienne est ignorée).
+      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-${ADMIN_DISCORD_USER_ID:?Renseignez ADMIN_DISCORD_USER_IDS (ou l'ancienne ADMIN_DISCORD_USER_ID) dans .env}}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
       SITE_URL: ${SITE_URL:-}
       PERMISSIONS_MAX_AGE_SECONDS: ${PERMISSIONS_MAX_AGE_SECONDS:-60}

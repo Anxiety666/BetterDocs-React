@@ -47,7 +47,7 @@ export async function authenticate(
       prisma: deps.prisma,
       discord: deps.discord,
       guildId: deps.config.guildId,
-      ownerDiscordId: deps.config.adminDiscordUserId,
+      ownerDiscordIds: deps.config.adminDiscordUserIds,
       logger: deps.logger,
       now: deps.now,
     },

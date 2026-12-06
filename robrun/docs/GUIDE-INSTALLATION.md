@@ -85,7 +85,11 @@ Vérification : `ls` doit afficher notamment `package.json`, `docker-compose.yml
 3. **Notez l'identifiant du serveur** : clic droit sur l'icône du serveur → **Copier l'identifiant du serveur**.
    Un identifiant est une suite de **17 à 20 chiffres** (ex. `123456789012345678`). Gardez-le : c'est `DISCORD_GUILD_ID`.
 4. **Notez votre identifiant de compte** : clic droit sur votre nom → **Copier l'identifiant de l'utilisateur**.
-   C'est `ADMIN_DISCORD_USER_ID` (votre compte sera l'**administrateur principal**).
+   C'est `ADMIN_DISCORD_USER_IDS` (votre compte sera un **administrateur principal**). Pour **plusieurs** administrateurs principaux,
+   rassemblez leurs identifiants séparés par des virgules (`id1,id2,id3`, 20 au maximum). Chacun détient **toutes** les permissions du site
+   et du bot, mais **seulement tant qu'il est membre du serveur** ; la liste ne se modifie que dans le fichier `.env` (jamais depuis le site
+   ni depuis Discord), puis en redémarrant le site et le bot. L'ancienne variable `ADMIN_DISCORD_USER_ID` (un seul identifiant) reste
+   acceptée ; si les deux sont renseignées, **la liste fait foi** et l'ancienne est ignorée.
 5. **Créez au moins 3 rôles de test** (Paramètres du serveur → Rôles → *Créer un rôle*), **dans cet ordre de haut en bas**
    (glissez-déposez pour ordonner). L'ordre compte : il sert à la règle de hiérarchie (§10).
 
@@ -172,7 +176,7 @@ doit jamais être envoyé nulle part.** Renseignez les valeurs **sans guillemets
 | `DISCORD_CLIENT_SECRET` | §5.2 | ~32 caractères, lettres/chiffres/`-`/`_` |
 | `DISCORD_BOT_TOKEN` | §5.3 | 3 blocs séparés par `.` (~70 caractères) |
 | `DISCORD_GUILD_ID` | §4.3 | 17–20 chiffres |
-| `ADMIN_DISCORD_USER_ID` | §4.4 | 17–20 chiffres (votre compte) |
+| `ADMIN_DISCORD_USER_IDS` | §4.4 | 17–20 chiffres par compte, **séparés par des virgules** (ancienne forme à un seul compte : `ADMIN_DISCORD_USER_ID`) |
 | `DISCORD_REDIRECT_URI` | §5.2 | **`http://localhost:3000/api/auth/callback`** (déjà pré-rempli) |
 | `SESSION_SECRET` | à générer | au moins 32 caractères aléatoires (voir ci-dessous) |
 | `DATABASE_URL` | §7 | `postgresql://robrun:<POSTGRES_PASSWORD>@localhost:5432/robrun` |
@@ -273,7 +277,9 @@ Erreurs fréquentes (la ligne **→** du doctor vous guide) :
 | `✘ Intent « Server Members »` | *Server Members Intent* désactivé | §5.3 point 3 |
 | `✘ Secret client OAuth2 — Discord refuse le couple …` | secret faux ou périmé | §5.2 : *Reset Secret* |
 | `✘ Bot présent sur le serveur` | le bot n'a pas été invité (ou sur un autre serveur) | §5.4 ; le doctor affiche le lien d'invitation |
-| `✘ Administrateur principal` | votre compte (`ADMIN_DISCORD_USER_ID`) n'est pas sur le serveur | rejoignez le serveur avec ce compte |
+| `✘ Administrateur principal` | votre compte (`ADMIN_DISCORD_USER_IDS`) n'est pas sur le serveur | rejoignez le serveur avec ce compte |
+| `⚠ Administrateur principal n° 2 (…)` | l'un des comptes listés n'est pas sur le serveur (les autres le sont) : il n'a aucun droit tant qu'il n'a pas rejoint | faites-le rejoindre le serveur, ou retirez son identifiant de la liste |
+| `⚠ ADMIN_DISCORD_USER_ID — ignorée` | les deux variables sont renseignées : la liste `ADMIN_DISCORD_USER_IDS` fait foi | supprimez l'ancienne variable ou ajoutez son identifiant à la liste |
 | `⚠ Adresse de retour déclarée dans le portail` | Discord n'expose pas la liste des Redirects | vérifiez à la main §5.2 point 3 |
 
 ## 8. Lancer le site et le bot
@@ -312,7 +318,7 @@ Pour arrêter : `Ctrl + C` dans chaque terminal.
    *« Accéder à vos informations de base »* (`identify`) et *« Connaître votre pseudo sur les serveurs… / lire vos informations de membre »*
    (`guilds.members.read`). **Si elle en demande davantage, arrêtez et ne validez pas.**
    Cliquez **Autoriser**.
-3. Vous revenez sur le site, connecté. Vous êtes le compte `ADMIN_DISCORD_USER_ID` : vous avez **toutes** les permissions
+3. Vous revenez sur le site, connecté. Vous êtes un compte listé dans `ADMIN_DISCORD_USER_IDS` : vous avez **toutes** les permissions
    (tableau de bord, profil, **Administration**, **Permissions**, **Journal d'audit**), tant que vous êtes membre du serveur.
    C'est le **mécanisme de secours** : même si vous supprimez tous les droits des rôles par erreur, vous pouvez toujours
    revenir réparer.
@@ -346,6 +352,20 @@ Les cinq permissions existantes :
 | `ROB Admin` | les 5 |
 | `ROB Gestionnaire` | `dashboard.view`, `admin.access`, `permissions.manage` |
 | `ROB Membre` | `dashboard.view`, `profile.view` |
+
+### Plusieurs administrateurs principaux (phase 5.1)
+
+`ADMIN_DISCORD_USER_IDS` (fichier `.env`, valeurs séparées par des virgules) désigne les administrateurs principaux. Règles :
+
+- chacun a **toutes** les permissions du site et des commandes Discord, **hors hiérarchie** (il peut modifier n'importe quel rôle) ;
+- **être listé ne suffit pas** : le compte doit être **membre du serveur Discord** (vérifié à la connexion et à chaque requête) ; un
+  administrateur qui quitte le serveur perd tout accès immédiatement, sans rien changer à la configuration ;
+- la liste n'est **jamais modifiable depuis le site ni depuis Discord** (ni page, ni route, ni commande) : on change le fichier `.env`
+  puis on redémarre le site et le bot (`docker compose up -d web bot`) ;
+- chaque action reste **tracée au nom de son auteur** (journal d'audit : l'identifiant et le pseudo de l'administrateur concerné) ;
+- l'ancienne variable `ADMIN_DISCORD_USER_ID` (un seul identifiant) fonctionne encore seule ; si les deux existent, **la liste fait foi**
+  (pas d'union : retirer quelqu'un de la liste suffit à lui retirer ses droits) ;
+- `npm run doctor` vérifie chaque identifiant (format, présence sur le serveur) sans jamais afficher de secret.
 
 ### Les règles de hiérarchie (protection contre l'élévation de privilèges)
 
@@ -445,8 +465,8 @@ Cinq permissions **indépendantes** : `treasury.view` (solde et statistiques), `
 **Rien n'est accordé automatiquement.** Après une mise à jour, ouvrez *Administration → Permissions* → panneau **Droits de
 trésorerie** : il affiche ce qui manque, puis — **après votre confirmation explicite** — ajoute `view`, `history.view`, `create`
 et `correct` aux rôles **Capitaine** et **Officier**, et complète le modèle **Fondateur** avec les cinq. Le rôle **Recrue** n'est
-jamais élargi (elle garde la lecture seule des finances des joueurs, sans accès à la banque). L'administrateur principal
-(`ADMIN_DISCORD_USER_ID`) a toutes les permissions. **Premier usage :** le fondateur ouvre la page *Banque du clan*,
+jamais élargi (elle garde la lecture seule des finances des joueurs, sans accès à la banque). Les administrateurs principaux
+(`ADMIN_DISCORD_USER_IDS`) ont toutes les permissions. **Premier usage :** le fondateur ouvre la page *Banque du clan*,
 saisit le montant **réellement disponible en jeu** à une date précise (il le lit lui-même) et confirme : les contributions et
 opérations datées **avant** cette date ne sont jamais comptées une seconde fois.
 
@@ -459,14 +479,14 @@ opérations datées **avant** cette date ne sont jamais comptées une seconde fo
 | Lien d'invitation | scopes | `bot` + `applications.commands` |
 | Lien d'invitation | permissions | `0` — **ne jamais donner « Administrateur »** ni aucune autre permission |
 | `.env` du bot | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | déjà requis |
-| `.env` du bot | `ADMIN_DISCORD_USER_ID` | administrateur principal (même valeur que le site ; sans elle, personne n'est exempté de la hiérarchie) |
+| `.env` du bot | `ADMIN_DISCORD_USER_IDS` | administrateurs principaux (même valeur que le site ; sans elle, personne n'est exempté de la hiérarchie) |
 | `.env` du bot | `DISCORD_REDIRECT_URI` ou `SITE_URL` | pour le lien de `/site` (origine déduite de l'URI de redirection ; `SITE_URL` la remplace) |
 
 Aucun rôle n'est créé ni modifié par les commandes, et aucune permission n'est accordée automatiquement. Les canaux où les
 commandes apparaissent se règlent dans Discord (*Paramètres du serveur → Intégrations → ROB RUN*), pas dans l'application.
 
 **Mise à jour d'une installation existante :** appliquer la migration (`npm run db:migrate:deploy`, ou `docker compose run --rm
-migrate`), ajouter `ADMIN_DISCORD_USER_ID` (et au besoin `SITE_URL`) au bot, **ré-inviter le bot avec le lien du §5.4** (une
+migrate`), ajouter `ADMIN_DISCORD_USER_IDS` (et au besoin `SITE_URL`) au bot, **ré-inviter le bot avec le lien du §5.4** (une
 seule fois : il ajoute `applications.commands`), puis redémarrer le bot. Vérification : `npm run doctor` (ligne
 « Commandes Discord ») ou la page *Configuration du site*.
 

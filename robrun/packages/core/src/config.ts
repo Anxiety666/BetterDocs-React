@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_PRINCIPAL_ADMINS, resolvePrincipalAdmins } from './principal-admins';
 
 /** Snowflake Discord : entier non signé de 17 à 20 chiffres, toujours manipulé en chaîne. */
 export const snowflakeSchema = z.string().regex(/^\d{17,20}$/, 'Identifiant Discord invalide');
@@ -14,6 +15,12 @@ const boundedInt = (min: number, max: number, def: number) => z.coerce.number().
 
 /** Plafond absolu de la validité d'un rôle mis en cache (secondes) : jamais plus d'une minute. */
 export const MAX_PERMISSIONS_CACHE_SECONDS = 60;
+
+/** Liste brute : le détail du format est validé par `resolvePrincipalAdmins` (messages sans valeur). */
+const adminIdsSchema = z
+  .string()
+  .max(MAX_PRINCIPAL_ADMINS * 21 + 64)
+  .optional();
 
 const baseShape = {
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -46,7 +53,10 @@ const webShape = {
   DISCORD_CLIENT_ID: snowflakeSchema,
   DISCORD_CLIENT_SECRET: z.string().min(16, 'DISCORD_CLIENT_SECRET est requis'),
   DISCORD_REDIRECT_URI: z.string().url(),
-  ADMIN_DISCORD_USER_ID: snowflakeSchema,
+  /** Administrateurs principaux : identifiants séparés par des virgules (voir `principal-admins.ts`). Au moins un des deux est requis. */
+  ADMIN_DISCORD_USER_IDS: adminIdsSchema,
+  /** Ancienne variable (un seul identifiant), toujours acceptée seule. */
+  ADMIN_DISCORD_USER_ID: snowflakeSchema.optional(),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET doit contenir au moins 32 caractères'),
   SESSION_MAX_AGE_HOURS: positiveInt(24),
   SESSION_IDLE_MINUTES: positiveInt(120),
@@ -76,8 +86,26 @@ function crossChecks(
   }
 }
 
+/** Valide la liste des administrateurs principaux ; `required` : au moins un identifiant (le site ne démarre pas sans administrateur). */
+function checkAdmins(
+  v: { ADMIN_DISCORD_USER_IDS?: string | undefined; ADMIN_DISCORD_USER_ID?: string | undefined },
+  ctx: z.RefinementCtx,
+  required: boolean,
+) {
+  const r = resolvePrincipalAdmins(v);
+  for (const message of r.issues) ctx.addIssue({ code: 'custom', path: ['ADMIN_DISCORD_USER_IDS'], message });
+  if (required && r.source === 'none') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['ADMIN_DISCORD_USER_IDS'],
+      message: 'Au moins un administrateur principal est requis (ADMIN_DISCORD_USER_IDS, ou l’ancienne ADMIN_DISCORD_USER_ID)',
+    });
+  }
+}
+
 const webSchema = z.object(webShape).superRefine((v, ctx) => {
   crossChecks(v, ctx);
+  checkAdmins(v, ctx, true);
   if (v.NODE_ENV === 'production') {
     if (new URL(v.DISCORD_REDIRECT_URI).protocol !== 'https:') {
       ctx.addIssue({ code: 'custom', path: ['DISCORD_REDIRECT_URI'], message: 'HTTPS est obligatoire en production' });
@@ -92,11 +120,12 @@ const webSchema = z.object(webShape).superRefine((v, ctx) => {
 
 /**
  * Variables FACULTATIVES du bot pour les commandes Discord (phase 4). Sans elles, le bot fonctionne comme avant :
- *  - ADMIN_DISCORD_USER_ID : administrateur principal (mêmes droits que sur le site) ; absent = personne n'est exempté de la hiérarchie.
+ *  - ADMIN_DISCORD_USER_IDS (ou l'ancienne ADMIN_DISCORD_USER_ID) : administrateurs principaux (mêmes droits que sur le site) ; absents = personne n'est exempté de la hiérarchie.
  *  - SITE_URL (ou, à défaut, l'origine de DISCORD_REDIRECT_URI) : lien renvoyé par /site ; absent = /site l'indique.
  */
 const botShape = {
   ...baseShape,
+  ADMIN_DISCORD_USER_IDS: adminIdsSchema,
   ADMIN_DISCORD_USER_ID: snowflakeSchema.optional(),
   SITE_URL: z.string().url().optional(),
   DISCORD_REDIRECT_URI: z.string().url().optional(),
@@ -104,6 +133,7 @@ const botShape = {
 
 const botSchema = z.object(botShape).superRefine((v, ctx) => {
   crossChecks(v, ctx);
+  checkAdmins(v, ctx, false);
   if (v.NODE_ENV === 'production' && PLACEHOLDER.test(v.DISCORD_BOT_TOKEN)) {
     ctx.addIssue({ code: 'custom', path: ['DISCORD_BOT_TOKEN'], message: 'Valeur factice détectée' });
   }
@@ -139,7 +169,8 @@ function toWebConfig(v: z.infer<typeof webSchema>) {
     redirectUri: v.DISCORD_REDIRECT_URI,
     /** Origine publique du site, déduite de l'URI de redirection (utilisée pour le contrôle Origin/CSRF). */
     appOrigin: redirect.origin,
-    adminDiscordUserId: v.ADMIN_DISCORD_USER_ID,
+    /** Administrateurs principaux (configuration serveur uniquement ; jamais modifiables depuis le site). Au moins un. */
+    adminDiscordUserIds: resolvePrincipalAdmins(v).ids as readonly string[],
     sessionSecret: v.SESSION_SECRET,
     sessionMaxAgeMs: v.SESSION_MAX_AGE_HOURS * 3_600_000,
     sessionIdleMs: v.SESSION_IDLE_MINUTES * 60_000,
@@ -151,8 +182,10 @@ function toBotConfig(v: z.infer<typeof botSchema>) {
   const siteUrl = v.SITE_URL ?? (v.DISCORD_REDIRECT_URI ? new URL(v.DISCORD_REDIRECT_URI).origin : null);
   return {
     ...shared(v),
-    /** Administrateur principal ; chaîne vide si non configuré (ne correspond à aucun utilisateur). */
-    ownerDiscordId: v.ADMIN_DISCORD_USER_ID ?? '',
+    /** Administrateurs principaux ; liste vide si non configurés (ne correspond à aucun utilisateur). */
+    ownerDiscordIds: resolvePrincipalAdmins(v).ids as readonly string[],
+    /** @deprecated Compatibilité : premier administrateur principal, chaîne vide si aucun. Le code utilise `ownerDiscordIds`. */
+    ownerDiscordId: resolvePrincipalAdmins(v).ids[0] ?? '',
     /** URL publique du site, sans barre finale ; `null` si non configurée. */
     siteUrl: siteUrl ? siteUrl.replace(/\/$/, '') : null,
   };

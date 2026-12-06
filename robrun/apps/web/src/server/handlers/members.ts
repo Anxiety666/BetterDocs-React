@@ -52,7 +52,7 @@ export async function handleGetMember(deps: Deps, req: Request, id: string): Pro
   if (!g.ok) return g.response;
   if (!/^[a-z0-9]{20,32}$/.test(id)) return apiError(400, 'requete_invalide', 'Identifiant de membre invalide.');
   const details = g.ctx.permissions.has('members.details.view');
-  const member = await getMember(deps.prisma, id, { detail: details, ownerDiscordId: deps.config.adminDiscordUserId });
+  const member = await getMember(deps.prisma, id, { detail: details, ownerDiscordIds: deps.config.adminDiscordUserIds });
   if (!member) return apiError(404, 'membre_introuvable', 'Ce membre est introuvable.');
   return jsonResponse({ member, details });
 }

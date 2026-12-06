@@ -24,7 +24,8 @@ export { GUILD_ID, OWNER_ID };
 
 export interface Ctx {
   env: Env;
-  cmd: CommandEnv;
+  /** `ownerDiscordId` : identifiant du premier administrateur principal, pour les tests (la configuration réelle porte une LISTE). */
+  cmd: CommandEnv & { ownerDiscordId: string };
 }
 
 /**
@@ -44,10 +45,11 @@ export async function setupCommands(over: { siteUrl?: string | null } = {}): Pro
     await owner.discordRole.create({ data: { id: r.id, name: r.name, position: r.position } });
     await owner.rolePermission.createMany({ data: r.perms.map((permission) => ({ roleId: r.id, permission })) });
   }
-  const cmd: CommandEnv = {
+  const cmd: CommandEnv & { ownerDiscordId: string } = {
     prisma: env.deps.prisma,
     discord: env.deps.discord,
     guildId: GUILD_ID,
+    ownerDiscordIds: [OWNER_ID],
     ownerDiscordId: OWNER_ID,
     access: { permissionsMaxAgeSeconds: env.config.permissionsMaxAgeSeconds, sensitiveMaxAgeSeconds: env.config.sensitiveMaxAgeSeconds },
     siteUrl: over.siteUrl === undefined ? 'https://clan.example' : over.siteUrl,

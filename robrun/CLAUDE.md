@@ -8,6 +8,7 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 ## État d'avancement
 
+- **Phase 5.1 (faite)** : **plusieurs administrateurs principaux** (`ADMIN_DISCORD_USER_IDS`), appartenance au serveur obligatoire, liste non modifiable depuis le site, traçabilité individuelle. Voir `docs/RAPPORT-PHASE-5.1.md` (802 tests).
 - **Phase 5 (faite)** : **banque et trésorerie du clan** — page `/banque` (solde **calculé**, solde initial déclaré, recettes, dépenses, évolution, répartition par catégorie, historique chronologique avec filtres et recherche), initialisation de la caisse par le fondateur à une date précise (les opérations antérieures ne sont **jamais** comptées), synchronisation automatique avec les contributions individuelles (aucune copie : le solde est **dérivé**), recettes/dépenses collectives par catégories personnalisables, rapprochement avec le jeu (régularisation = opération distincte, motif obligatoire, immuable), 5 permissions `treasury.*` indépendantes attribuées **après confirmation explicite** (Recrue jamais élargie), commandes `/banque` `/recette` `/decaissement`. Le site **ne lit pas le jeu** : le solde est un calcul, jamais le solde réel. Vérifié avec un **faux Discord** uniquement. Voir `docs/RAPPORT-PHASE-5.md` (nombre de tests au §Validation).
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
@@ -102,9 +103,9 @@ Principes :
    édition qui retirerait à l'acteur sa propre permission effective est refusée (`permissionsLostByActor`). Le tout
    s'exécute dans UNE transaction sous `pg_advisory_xact_lock` (`lockPermissionWrites`, aussi pris par
    `handleRoleDeleted`) : pas de mise à jour perdue. Les tentatives bloquées sont auditées (`permission.hierarchy_blocked`,
-   `permission.escalation_blocked`, `permission.self_modification_blocked`). L'admin principal
-   (`ADMIN_DISCORD_USER_ID`) détient tout le catalogue et échappe à la hiérarchie, tant qu'il est membre du serveur ; ce
-   droit n'est modifiable que par la configuration. **Toute nouvelle écriture de permissions passe par
+   `permission.escalation_blocked`, `permission.self_modification_blocked`). Les administrateurs principaux
+   (`ADMIN_DISCORD_USER_IDS`, plusieurs identifiants séparés par des virgules ; ancienne `ADMIN_DISCORD_USER_ID` toujours acceptée) détiennent chacun tout le catalogue et échappent à la hiérarchie, tant qu'ils sont membres du serveur ; cette
+   liste n'est modifiable que par la configuration (voir « Conventions de la phase 5.1»). **Toute nouvelle écriture de permissions passe par
    `setRolePermissions`** ; ne jamais écrire `RolePermission` ailleurs.
 10. **Audit** : tout changement de permissions, rôle supprimé/renommé, départ de membre, connexion/refus est écrit dans
     `AuditLog` (ajout seul, dans la même transaction que le changement). Jamais de secret dans `details`. L'immuabilité
@@ -235,6 +236,16 @@ Principes :
 - **Tests** : `apps/web/test/phase5-*.ts` (cœur, API, Discord) ; oracle SQL indépendant du solde dans `phase5-helpers.ts`. `test-support/db.ts` ré-insère les catégories par défaut après chaque vidage (comme la migration).
 - Essais navigateur : `test-support/browser-trial-phase5.cjs` (Banque + section « Commandes Discord » de la phase 4 ; base **fraîche** ; faux Discord ; captures `docs/captures-phase-5/`).
 
+## Conventions de la phase 5.1 (plusieurs administrateurs principaux)
+
+- **Source unique** : `packages/core/src/principal-admins.ts` (`resolvePrincipalAdmins`, `isPrincipalAdmin`). Configuration web : `adminDiscordUserIds` (≥ 1 obligatoire, le site refuse de démarrer sinon) ; bot : `ownerDiscordIds` (facultatif). `ownerDiscordId` (bot) n'est qu'un champ de compatibilité (premier identifiant) : **ne pas l'utiliser**.
+- **Variables** : `ADMIN_DISCORD_USER_IDS` (virgules, 17–20 chiffres, 20 au plus, doublons supprimés, virgule finale tolérée) ; l'ancienne `ADMIN_DISCORD_USER_ID` seule reste valable. **Si les deux existent, la liste fait foi et l'ancienne est IGNORÉE** (jamais d'union : retirer quelqu'un de la liste doit suffire). Un élément invalide invalide **toute** la liste (échec fermé) ; les messages ne contiennent jamais la valeur.
+- **Appartenance au serveur obligatoire** : jamais de test d'identifiant sans appartenance. `resolveAccess` renvoie `not_in_guild` avant de calculer `isOwner` ; la connexion vérifie le membre ; la vue des permissions et la fiche membre exigent `inGuild`. Discord injoignable = aucun privilège (comme pour tout le monde).
+- **Jamais modifiable depuis le site ni Discord** : aucune table, route, commande ni composant ne lit ou n'écrit la liste (test d'analyse statique `phase51-admins.test.ts`). Changer le `.env` puis redémarrer web ET bot.
+- **Traçabilité** : `isOwner` n'est qu'un booléen d'autorité ; chaque écriture (audit, contributions, trésorerie) porte l'identifiant et le pseudo de l'**auteur réel**. Ne jamais journaliser « administrateur » de façon anonyme.
+- **Appels** : `ResolveDeps`/`CommandEnv` prennent `ownerDiscordIds: readonly string[]` ; `guardApi` passe `deps.config.adminDiscordUserIds`. Docker Compose : `ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-${ADMIN_DISCORD_USER_ID:?…}}` (l'un des deux est obligatoire).
+- **doctor** : un contrôle d'appartenance **par administrateur** (échec seulement si aucun n'est présent, avertissement sinon), avertissement si l'ancienne variable est ignorée, refus des valeurs d'exemple.
+
 ## Commandes
 
 ```bash
@@ -270,7 +281,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
-- État : **626 tests** (phase 4 : `phase4-commands-read/write`, `phase4-registration-admin` = 97 ; mutations documentées au rapport §6) ; avant la phase 4 : **528 tests** (phase 3.1 : `phase3-recrue.test.ts`, `recruit-role.test.ts`) ; avant la phase 3.1 : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
+- État : **802 tests** (phase 5.1 : `principal-admins`, `doctor-admins`, `phase51-admins` = 63) ; avant la phase 5.1 : **739 tests** (phase 5 : `phase5-*` = 113) ; avant la phase 5 : **626 tests** (phase 4 : `phase4-commands-read/write`, `phase4-registration-admin` = 97 ; mutations documentées au rapport §6) ; avant la phase 4 : **528 tests** (phase 3.1 : `phase3-recrue.test.ts`, `recruit-role.test.ts`) ; avant la phase 3.1 : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le

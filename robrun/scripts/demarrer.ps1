@@ -115,9 +115,14 @@ foreach ($ligne in (Get-Content -LiteralPath $FichierEnv -Encoding UTF8)) {
     $renseignees[$nom] = ($valeur.Length -gt 0) -and ($valeur -notmatch '^(change-me|changeme|\.\.\.|xxx|your[-_])')
   }
 }
-$requises = @('DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_BOT_TOKEN', 'DISCORD_GUILD_ID', 'DISCORD_REDIRECT_URI', 'ADMIN_DISCORD_USER_ID', 'SESSION_SECRET', 'DATABASE_URL')
+$requises = @('DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_BOT_TOKEN', 'DISCORD_GUILD_ID', 'DISCORD_REDIRECT_URI', 'SESSION_SECRET', 'DATABASE_URL')
 if (-not $SansBase) { $requises += 'POSTGRES_PASSWORD' }
 $manquantes = @($requises | Where-Object { -not ($renseignees.ContainsKey($_) -and $renseignees[$_]) })
+# Administrateurs principaux : ADMIN_DISCORD_USER_IDS (liste séparée par des virgules) OU, à défaut, l'ancienne ADMIN_DISCORD_USER_ID.
+$adminListe = $renseignees.ContainsKey('ADMIN_DISCORD_USER_IDS') -and $renseignees['ADMIN_DISCORD_USER_IDS']
+$adminAncien = $renseignees.ContainsKey('ADMIN_DISCORD_USER_ID') -and $renseignees['ADMIN_DISCORD_USER_ID']
+if (-not ($adminListe -or $adminAncien)) { $manquantes += 'ADMIN_DISCORD_USER_IDS (ou l''ancienne ADMIN_DISCORD_USER_ID)' }
+$requises += 'ADMIN_DISCORD_USER_IDS'
 if ($manquantes.Count -gt 0) {
   Stop-Erreur ("Variables absentes ou non renseignées dans .env : " + ($manquantes -join ', ')) 'Ouvrez .env avec le Bloc-notes et complétez-les (voir docs\GUIDE-WINDOWS.md, étape 5). Leurs valeurs ne sont jamais affichées par ce script.'
 }

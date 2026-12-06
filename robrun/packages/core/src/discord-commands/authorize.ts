@@ -14,7 +14,8 @@ export interface CommandEnv {
   discord: DiscordClient;
   guildId: string;
   /** Administrateur principal (hors hiérarchie, comme sur le site). Vide = aucun. */
-  ownerDiscordId: string;
+  /** Administrateurs principaux (configuration serveur) : toutes les permissions, à condition d'être membres du serveur. */
+  ownerDiscordIds: readonly string[];
   access: AccessSettings;
   /** URL publique du site (null si non configurée). */
   siteUrl: string | null;
@@ -84,7 +85,7 @@ export async function authorizeCommand(
       prisma: env.prisma,
       discord: env.discord,
       guildId: env.guildId,
-      ownerDiscordId: env.ownerDiscordId,
+      ownerDiscordIds: env.ownerDiscordIds,
       logger: env.logger,
       now: env.now,
     },

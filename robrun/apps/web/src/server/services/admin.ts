@@ -7,6 +7,7 @@ import {
   computeEffectivePermissions,
   explainPermissions,
   isPermissionKey,
+  isPrincipalAdmin,
   isSnowflake,
   refreshMemberFromDiscord,
   type AuditCategory,
@@ -106,7 +107,7 @@ export async function describeUserPermissions(deps: Deps, discordId: string): Pr
         select: { roleId: true, permission: true },
       })
     : [];
-  const isOwner = user.discordId === deps.config.adminDiscordUserId && user.inGuild;
+  const isOwner = isPrincipalAdmin(deps.config.adminDiscordUserIds, user.discordId) && user.inGuild;
   const input = { roleIds: user.inGuild ? user.roleIds : [], grants: user.inGuild ? grants : [], isOwner };
   const effective = computeEffectivePermissions(input);
   const why = explainPermissions(input);

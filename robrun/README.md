@@ -36,8 +36,9 @@ Prérequis : un serveur Discord dont vous avez la permission « Gérer le serveu
    - Désactivez **Public Bot** (seul vous pouvez inviter le bot). Laissez **Requires OAuth2 Code Grant** désactivé.
 5. **Inviter le bot sur votre serveur** (aucune permission nécessaire — moindre privilège) :
    `https://discord.com/oauth2/authorize?client_id=<DISCORD_CLIENT_ID>&scope=bot%20applications.commands&permissions=0`
-6. Copiez l'identifiant du serveur → `DISCORD_GUILD_ID`, et le vôtre → `ADMIN_DISCORD_USER_ID`
-   (clic droit > Copier l'identifiant).
+6. Copiez l'identifiant du serveur → `DISCORD_GUILD_ID`, et le vôtre → `ADMIN_DISCORD_USER_IDS`
+   (clic droit > Copier l'identifiant ; pour **plusieurs administrateurs principaux**, séparez les identifiants par des virgules : `id1,id2`).
+   L'ancienne variable `ADMIN_DISCORD_USER_ID` (un seul identifiant) reste acceptée.
 
 > Le bot n'a besoin d'aucune permission sur le serveur (jamais « Administrateur ») : il lit les rôles et les membres via la passerelle et l'API, et enregistre ses commandes `/…` grâce à l'autorisation `applications.commands`.
 > Il peut même être placé **sous** tous les rôles.
@@ -62,7 +63,7 @@ npm run dev:bot                            # dans un second terminal
 Un seul fichier `.env` à la racine alimente le site, le bot et Prisma. Au premier lancement :
 
 1. Le bot synchronise les rôles et les membres (réconciliation au démarrage).
-2. Connectez-vous avec le compte de `ADMIN_DISCORD_USER_ID` : il détient toutes les permissions.
+2. Connectez-vous avec un compte listé dans `ADMIN_DISCORD_USER_IDS` : il détient toutes les permissions (à condition d'être membre du serveur).
 3. Administration → **Permissions** : associez des permissions aux rôles de votre serveur.
    Les membres de ces rôles peuvent alors se connecter.
 

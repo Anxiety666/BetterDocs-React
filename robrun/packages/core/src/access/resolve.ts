@@ -3,6 +3,7 @@ import { CircuitBreaker } from '../discord/breaker';
 import type { DiscordClient } from '../discord/client';
 import { isSensitive, type PermissionKey } from '../permissions/catalog';
 import { computeEffectivePermissions } from '../permissions/evaluate';
+import { isPrincipalAdmin } from '../principal-admins';
 import { refreshMemberFromDiscord } from '../sync/members';
 import type { Logger } from '../logger';
 
@@ -47,7 +48,8 @@ export interface ResolveDeps {
   prisma: PrismaClient;
   discord: DiscordClient;
   guildId: string;
-  ownerDiscordId: string;
+  /** Administrateurs principaux (configuration serveur). Leur appartenance au serveur est vérifiée juste au-dessus (`not_in_guild`). */
+  ownerDiscordIds: readonly string[];
   logger?: Logger;
   now?: () => Date;
 }
@@ -111,7 +113,7 @@ async function doResolve(deps: ResolveDeps, userId: string, policy: AccessPolicy
         select: { roleId: true, permission: true },
       })
     : [];
-  const isOwner = user.discordId === deps.ownerDiscordId;
+  const isOwner = isPrincipalAdmin(deps.ownerDiscordIds, user.discordId);
   const permissions = computeEffectivePermissions({ roleIds: user.roleIds, grants, isOwner });
   return { status: 'ok', user, roleIds: user.roleIds, permissions, isOwner };
 }

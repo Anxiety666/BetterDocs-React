@@ -56,7 +56,8 @@ cd robrun
 3. **Copiez l'identifiant du serveur** : clic droit sur son icône → **Copier l'identifiant du serveur** → collez-le dans un
    Bloc-notes temporaire (c'est `DISCORD_GUILD_ID`, 17 à 20 chiffres).
 4. **Copiez votre identifiant** : clic droit sur votre nom → **Copier l'identifiant de l'utilisateur** → c'est
-   `ADMIN_DISCORD_USER_ID`. Ce compte sera l'**administrateur principal**.
+   `ADMIN_DISCORD_USER_IDS`. Ce compte sera un **administrateur principal** (pour plusieurs, séparez les identifiants par des virgules ;
+   l'ancienne variable `ADMIN_DISCORD_USER_ID`, à un seul identifiant, reste acceptée).
 5. Créez 3 rôles (Paramètres du serveur → Rôles), **du plus haut au plus bas** : `ROB Admin`, `ROB Gestionnaire`, `ROB Membre`
    (glissez-déposez pour ordonner). Donnez `ROB Admin` à votre compte si vous voulez voir le cas « admin par rôle », mais ce
    n'est pas nécessaire : votre compte est administrateur principal par la configuration.
@@ -109,7 +110,7 @@ Dans Notepad, renseignez ces lignes — **sans guillemets, sans espace autour du
 | `DISCORD_CLIENT_SECRET` | le Client Secret (étape 4.3) |
 | `DISCORD_BOT_TOKEN` | le jeton du bot (étape 4.4) |
 | `DISCORD_GUILD_ID` | l'identifiant du serveur (étape 3.3) |
-| `ADMIN_DISCORD_USER_ID` | votre identifiant (étape 3.4) |
+| `ADMIN_DISCORD_USER_IDS` | votre identifiant (étape 3.4) ; plusieurs : `id1,id2` |
 | `DISCORD_REDIRECT_URI` | `http://localhost:3000/api/auth/callback` (déjà pré-rempli : ne pas changer) |
 | `SESSION_SECRET` | une valeur générée ci-dessus |
 | `POSTGRES_PASSWORD` | une autre valeur générée |

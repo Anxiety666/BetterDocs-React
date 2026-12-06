@@ -37,7 +37,7 @@ const commandEnv: CommandEnv = {
   prisma,
   discord: rest,
   guildId: config.guildId,
-  ownerDiscordId: config.ownerDiscordId,
+  ownerDiscordIds: config.ownerDiscordIds,
   access: { permissionsMaxAgeSeconds: config.permissionsMaxAgeSeconds, sensitiveMaxAgeSeconds: config.sensitiveMaxAgeSeconds },
   siteUrl: config.siteUrl,
   logger,

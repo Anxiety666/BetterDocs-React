@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient, User } from '@robrun/db';
 import { avatarUrl, isSnowflake } from '../discord/snowflake';
+import { isPrincipalAdmin } from '../principal-admins';
 import { PERMISSION_KEYS, type PermissionKey } from '../permissions/catalog';
 import { explainPermissions } from '../permissions/evaluate';
 
@@ -190,14 +191,14 @@ function toDetail(
 export async function getMember(
   prisma: PrismaClient,
   id: string,
-  opts: { detail: boolean; ownerDiscordId?: string | null },
+  opts: { detail: boolean; ownerDiscordIds?: readonly string[] },
 ): Promise<MemberDto | MemberDetailDto | null> {
   const user = await prisma.user.findUnique({ where: { id } });
   if (!user) return null;
   const lookup = await roleLookup(prisma, user.roleIds);
   if (!opts.detail) return toBase(user, lookup);
 
-  const isOwner = !!opts.ownerDiscordId && user.inGuild && user.discordId === opts.ownerDiscordId;
+  const isOwner = user.inGuild && isPrincipalAdmin(opts.ownerDiscordIds ?? [], user.discordId);
   const grants =
     user.inGuild && user.roleIds.length
       ? await prisma.rolePermission.findMany({

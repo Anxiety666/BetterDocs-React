@@ -1,6 +1,7 @@
 import { ConfigError, loadWebConfig, snowflakeSchema } from '../config';
 import { DiscordApiError, DiscordClient, DiscordUnavailableError } from '../discord/client';
 import { botInviteUrl } from '../discord-commands/invite';
+import { MAX_PRINCIPAL_ADMINS, resolvePrincipalAdmins } from '../principal-admins';
 import type { CheckGroup, CheckResult, DoctorOptions } from './types';
 
 /** Drapeaux de l'application Discord (champ `flags`) : intents privilégiés activés dans le portail. */
@@ -44,11 +45,6 @@ const REQUIRED_VARS: VarSpec[] = [
     secret: false,
     where: 'Discord (mode développeur activé) > clic droit sur l’icône de votre serveur > « Copier l’identifiant du serveur ».',
   },
-  {
-    name: 'ADMIN_DISCORD_USER_ID',
-    secret: false,
-    where: 'Discord (mode développeur activé) > clic droit sur votre propre pseudo > « Copier l’identifiant de l’utilisateur ».',
-  },
   { name: 'DISCORD_REDIRECT_URI', secret: false, where: 'En développement : http://localhost:3000/api/auth/callback' },
   { name: 'SESSION_SECRET', secret: true, where: 'Générez-le vous-même avec la commande : openssl rand -base64 48' },
   { name: 'DATABASE_URL', secret: true, where: 'Voir le guide d’installation (étape « base de données »).' },
@@ -71,6 +67,83 @@ export function describeDatabaseUrl(url: string): string {
 
 function entropyWarning(secret: string): boolean {
   return new Set(secret).size < 12;
+}
+
+const ADMIN_WHERE =
+  'Discord (mode développeur activé) > clic droit sur votre propre pseudo > « Copier l’identifiant de l’utilisateur ». Pour plusieurs administrateurs principaux : ADMIN_DISCORD_USER_IDS=id1,id2,id3 (séparés par des virgules).';
+
+/** Administrateurs principaux : `ADMIN_DISCORD_USER_IDS` (liste) ou, seule, l'ancienne `ADMIN_DISCORD_USER_ID`. Jamais de valeur dans un message d'erreur. */
+function checkAdminVariables(env: DoctorOptions['env']): CheckResult[] {
+  const group: CheckGroup = 'Configuration';
+  const r = resolvePrincipalAdmins({
+    ADMIN_DISCORD_USER_IDS: present(env, 'ADMIN_DISCORD_USER_IDS'),
+    ADMIN_DISCORD_USER_ID: present(env, 'ADMIN_DISCORD_USER_ID'),
+  });
+  const raw = [present(env, 'ADMIN_DISCORD_USER_IDS'), present(env, 'ADMIN_DISCORD_USER_ID')];
+  if (raw.some((v) => v !== undefined && PLACEHOLDER.test(v))) {
+    return [
+      {
+        group,
+        title: r.source === 'list' ? 'ADMIN_DISCORD_USER_IDS' : 'ADMIN_DISCORD_USER_ID',
+        status: 'fail',
+        detail: 'contient encore la valeur d’exemple',
+        hint: `Remplacez-la par les vraies valeurs. ${ADMIN_WHERE}`,
+      },
+    ];
+  }
+  if (r.source === 'none') {
+    return [
+      {
+        group,
+        title: 'ADMIN_DISCORD_USER_ID',
+        status: 'fail',
+        detail:
+          'absent ou vide : renseignez ADMIN_DISCORD_USER_IDS (un ou plusieurs identifiants séparés par des virgules) ou, à défaut, l’ancienne ADMIN_DISCORD_USER_ID',
+        hint: `À renseigner dans le fichier .env. ${ADMIN_WHERE}`,
+      },
+    ];
+  }
+  const title = r.source === 'list' ? 'ADMIN_DISCORD_USER_IDS' : 'ADMIN_DISCORD_USER_ID';
+  const out: CheckResult[] = [];
+  if (r.issues.length > 0) {
+    out.push({
+      group,
+      title,
+      status: 'fail',
+      detail: r.issues.join(' ; '),
+      hint: `Vous avez peut-être copié un nom ou un jeton au lieu de l’identifiant. ${ADMIN_WHERE}`,
+    });
+    return out;
+  }
+  const count = r.ids.length;
+  out.push({
+    group,
+    title,
+    status: 'ok',
+    detail:
+      r.source === 'legacy'
+        ? `${r.ids[0]} (ancienne variable, toujours acceptée : un seul administrateur principal)`
+        : `${count} administrateur${count > 1 ? 's' : ''} principa${count > 1 ? 'ux' : 'l'} : ${r.ids.join(', ')}`,
+  });
+  if (r.legacyIgnored) {
+    out.push({
+      group,
+      title: 'ADMIN_DISCORD_USER_ID',
+      status: 'warn',
+      detail: 'ignorée : ADMIN_DISCORD_USER_IDS est renseignée et fait foi (pas d’union des deux)',
+      hint: 'Supprimez l’ancienne variable ADMIN_DISCORD_USER_ID du fichier .env, ou ajoutez son identifiant à ADMIN_DISCORD_USER_IDS.',
+    });
+  }
+  if (count > 1 && count > MAX_PRINCIPAL_ADMINS / 2) {
+    out.push({
+      group,
+      title: 'Nombre d’administrateurs principaux',
+      status: 'warn',
+      detail: `${count} administrateurs principaux : chacun détient TOUS les droits, hors hiérarchie`,
+      hint: 'Gardez cette liste aussi courte que possible ; le reste du clan passe par les rôles Discord et leurs permissions.',
+    });
+  }
+  return out;
 }
 
 function checkVariable(spec: VarSpec, env: DoctorOptions['env']): CheckResult {
@@ -390,7 +463,10 @@ async function checkDiscord(opts: DoctorOptions): Promise<CheckResult[]> {
   const clientId = present(env, 'DISCORD_CLIENT_ID');
   const clientSecret = present(env, 'DISCORD_CLIENT_SECRET');
   const guildId = present(env, 'DISCORD_GUILD_ID');
-  const adminId = present(env, 'ADMIN_DISCORD_USER_ID');
+  const admins = resolvePrincipalAdmins({
+    ADMIN_DISCORD_USER_IDS: present(env, 'ADMIN_DISCORD_USER_IDS'),
+    ADMIN_DISCORD_USER_ID: present(env, 'ADMIN_DISCORD_USER_ID'),
+  });
   const redirect = present(env, 'DISCORD_REDIRECT_URI');
   const tokenUsable = Boolean(token) && !PLACEHOLDER.test(token ?? '');
   const idsValid = (...ids: (string | undefined)[]) => ids.every((id) => id !== undefined && snowflakeSchema.safeParse(id).success);
@@ -621,18 +697,33 @@ async function checkDiscord(opts: DoctorOptions): Promise<CheckResult[]> {
       status: 'ok',
       detail: 'autorisée (l’intent « Server Members » fonctionne réellement)',
     });
-  if (adminId && idsValid(adminId)) {
-    const admin = await guard('Administrateur principal', () => client.getGuildMember(gid, adminId));
-    if (admin === null) {
-      add({
-        title: 'Administrateur principal',
-        status: 'fail',
-        detail: 'le compte de ADMIN_DISCORD_USER_ID n’est pas membre du serveur : il ne pourra pas se connecter',
-        hint: 'Vérifiez l’identifiant (le vôtre, pas celui du bot), et que ce compte a rejoint le serveur.',
-      });
-    } else if (admin) {
-      add({ title: 'Administrateur principal', status: 'ok', detail: 'membre du serveur : la connexion de récupération est possible' });
+  // Chaque administrateur principal doit être MEMBRE du serveur : le site refuse un non-membre, même listé.
+  if (admins.issues.length === 0 && admins.ids.length > 0) {
+    const many = admins.ids.length > 1;
+    const states: { id: string; member: boolean | undefined }[] = [];
+    for (const id of admins.ids) {
+      const found = await guard(many ? `Administrateur principal n° ${states.length + 1}` : 'Administrateur principal', () =>
+        client.getGuildMember(gid, id),
+      );
+      states.push({ id, member: found === undefined ? undefined : found !== null });
     }
+    const anyMember = states.some((x) => x.member === true);
+    states.forEach((st, i) => {
+      if (st.member === undefined) return; // l'erreur Discord a déjà été rapportée par `guard`
+      const title = many ? `Administrateur principal n° ${i + 1} (${st.id})` : 'Administrateur principal';
+      if (st.member) {
+        add({ title, status: 'ok', detail: 'membre du serveur : la connexion est possible' });
+      } else {
+        add({
+          title,
+          status: many && anyMember ? 'warn' : 'fail',
+          detail: many
+            ? 'ce compte n’est pas membre du serveur : il ne pourra pas se connecter et n’aura AUCUN droit tant qu’il n’a pas rejoint le serveur'
+            : 'le compte de ADMIN_DISCORD_USER_ID n’est pas membre du serveur : il ne pourra pas se connecter',
+          hint: 'Vérifiez l’identifiant (le vôtre, pas celui du bot), et que ce compte a rejoint le serveur.',
+        });
+      }
+    });
   }
   return out;
 }
@@ -790,7 +881,9 @@ export async function runDoctor(opts: DoctorOptions): Promise<CheckResult[]> {
   const results: CheckResult[] = [];
   results.push(checkNode(opts.nodeVersion ?? process.version));
 
-  const anyVar = REQUIRED_VARS.some((v) => present(opts.env, v.name));
+  const anyVar =
+    REQUIRED_VARS.some((v) => present(opts.env, v.name)) ||
+    ['ADMIN_DISCORD_USER_IDS', 'ADMIN_DISCORD_USER_ID'].some((n) => present(opts.env, n));
   if (!anyVar) {
     results.push({
       group: 'Configuration',
@@ -801,6 +894,7 @@ export async function runDoctor(opts: DoctorOptions): Promise<CheckResult[]> {
     });
   }
   for (const spec of REQUIRED_VARS) results.push(checkVariable(spec, opts.env));
+  results.push(...checkAdminVariables(opts.env));
   results.push(...checkRedirectUri(opts.env));
   results.push(...checkOptionalVariables(opts.env));
   const full = checkFullConfig(opts.env);
