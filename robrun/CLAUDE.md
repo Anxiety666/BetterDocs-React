@@ -121,6 +121,18 @@ Principes :
 
 **Qualité** : toujours lancer `npm run build` (seul à détecter un import `@robrun/core` dans un composant client) ; ESLint/Prettier bloquants, ne pas désactiver une règle ; ne **jamais** supprimer ni affaiblir un test ; interface et messages en français ; pas de dépendance sans nécessité (`npm audit --omit=dev` après ajout).
 
+## Efficacité (vitesse et jetons) — sans jamais rogner la qualité
+
+- Paralléliser les tâches indépendantes (lectures, recherches, commandes sans dépendance entre elles) ; enchaîner seulement ce qui dépend d'un résultat précédent.
+- Ne pas relire un fichier déjà lu et inchangé ; réutiliser les résultats et connaissances déjà acquis (sorties de commandes, conventions chargées, décisions prises).
+- Pendant le développement : tests **ciblés** (`npx vitest run <fichier>`) ; la suite complète (et le rôle restreint, le build, `rob-run-check`) uniquement à la **validation finale**.
+- Ne pas répéter une vérification déjà réussie si rien de pertinent n'a changé depuis ; la relancer dès qu'un fichier concerné change.
+- Sous-agents (dont `security-reviewer`) seulement quand ils apportent un vrai bénéfice (revue indépendante, exploration large, travail réellement parallèle) ; jamais pour une lecture ou une modification simple.
+- Context7 seulement pour une vérification documentaire nécessaire (API, option ou version d'une bibliothèque incertaine) ; pas pour du code déjà couvert par l'existant.
+- Analyse et réflexion proportionnées : courtes pour une modification simple, approfondies pour la sécurité, les permissions, l'argent et les migrations.
+- Rapports synthétiques, précis et utiles : résultat, preuves clés, écarts et limites ; pas de récapitulatif de ce qui est évident.
+- **Jamais** de gain de temps au détriment de la sécurité, de l'intégrité financière ou des permissions : les règles critiques ci-dessus, les tests de sécurité et la validation finale complète ne sont pas négociables.
+
 ## Skills, hooks et sous-agent du projet (`.claude/`)
 
 - `rob-run-conventions` : conventions détaillées (se charge seul quand le sujet s'y rapporte). `rob-run-check` : vérification complète sur bases de test isolées (à lancer à la demande). Sous-agent `security-reviewer` : revue de sécurité en lecture seule.
