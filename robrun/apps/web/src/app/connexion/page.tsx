@@ -5,6 +5,7 @@ import { Logo } from '@/components/logo';
 import { LOGIN_ERRORS } from '@/lib/messages';
 import { getDeps } from '@/server/deps';
 import { authenticate } from '@/server/guard';
+import { loadPublicSettings } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Connexion' };
@@ -14,6 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const outcome = await authenticate(getDeps(), (await headers()).get('cookie'), []);
   if (outcome.status === 'ok') redirect('/');
 
+  const site = await loadPublicSettings();
   const { erreur } = await searchParams;
   const code = Array.isArray(erreur) ? erreur[0] : erreur;
   const message = code ? (Object.hasOwn(LOGIN_ERRORS, code) ? LOGIN_ERRORS[code] : LOGIN_ERRORS['echec-connexion']) : null;
@@ -23,11 +25,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div className="w-full max-w-md">
         <div className="hazard mb-0 h-2 rounded-t-xl" aria-hidden="true" />
         <section className="card rounded-t-none p-8 sm:p-10">
-          <Logo size="lg" />
+          <Logo size="lg" site={site} />
           <h1 className="mt-10 text-2xl font-black uppercase tracking-wide">Accès réservé</h1>
           <p className="mt-3 text-dim">
-            Cet espace est réservé aux membres du serveur Discord ROB RUN. Connectez-vous avec votre compte Discord ; vos rôles déterminent
-            vos accès.
+            Cet espace est réservé aux membres du serveur Discord {site.displayName}. Connectez-vous avec votre compte Discord ; vos rôles
+            déterminent vos accès.
           </p>
 
           {message && (

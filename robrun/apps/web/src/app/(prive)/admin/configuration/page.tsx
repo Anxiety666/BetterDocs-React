@@ -1,0 +1,23 @@
+import { getSiteSettings } from '@robrun/core';
+import { AppShell } from '@/components/app-shell';
+import { SettingsForm } from '@/components/settings-form';
+import { getDeps } from '@/server/deps';
+import { requireRoute } from '@/server/page-guard';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Configuration du site' };
+
+export default async function SettingsPage() {
+  const ctx = await requireRoute('/admin/configuration');
+  const settings = await getSiteSettings(getDeps().prisma);
+  return (
+    <AppShell
+      ctx={ctx}
+      current="/admin/configuration"
+      title="Configuration du site"
+      subtitle="Identité visuelle et messages. Chaque modification est journalisée."
+    >
+      <SettingsForm initial={settings} canManage={ctx.permissions.has('settings.manage')} csrfToken={ctx.csrfToken} />
+    </AppShell>
+  );
+}

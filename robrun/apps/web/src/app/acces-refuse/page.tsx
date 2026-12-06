@@ -3,6 +3,7 @@ import { Icon } from '@/components/icons';
 import { Logo } from '@/components/logo';
 import { DEFAULT_DENIED, DENIED_REASONS } from '@/lib/messages';
 import { optionalContext } from '@/server/page-guard';
+import { loadPublicSettings } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Accès refusé' };
@@ -19,7 +20,7 @@ export default async function AccessDenied({ searchParams }: { searchParams: Pro
         <div className="hazard h-2 rounded-t-xl" aria-hidden="true" />
         <section className="card rounded-t-none p-8 text-center sm:p-10">
           <div className="flex justify-center">
-            <Logo />
+            <Logo site={await loadPublicSettings()} />
           </div>
           <div className="mx-auto mt-8 flex size-14 items-center justify-center rounded-full border border-crimson/40 bg-crimson/10 text-crimson">
             <Icon name="lock" className="size-7" />

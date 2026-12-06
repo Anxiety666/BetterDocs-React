@@ -79,11 +79,59 @@ body {
 .btn-primary {
   background: var(--color-crimson);
   border-color: var(--color-crimson);
-  color: white;
+  color: var(--on-accent, #fff);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--color-crimson-deep);
   border-color: var(--color-crimson-deep);
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: #d92b3d;
+  color: #ff6b79;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #d92b3d;
+  color: #fff;
+}
+
+.input {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-ink);
+  color: var(--color-fg);
+  padding: 0.55rem 0.75rem;
+  font-size: 0.875rem;
+}
+.input::placeholder {
+  color: #6f6d7a;
+}
+.input:hover {
+  border-color: #3a3a46;
+}
+.input[aria-invalid='true'] {
+  border-color: #d92b3d;
+}
+.label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+.hint {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--color-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 :focus-visible {

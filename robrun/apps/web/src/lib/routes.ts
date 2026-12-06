@@ -10,8 +10,10 @@ export interface RouteDef {
   label: string;
   description: string;
   requires: readonly PermissionKey[];
+  /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
+  anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
-  icon: 'dashboard' | 'profile' | 'shield' | 'keys' | 'scroll';
+  icon: 'dashboard' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
 }
 
 export const ROUTES = [
@@ -22,6 +24,22 @@ export const ROUTES = [
     requires: ['dashboard.view'],
     section: 'general',
     icon: 'dashboard',
+  },
+  {
+    href: '/membres',
+    label: 'Membres',
+    description: 'Annuaire des membres du serveur : rôles, pseudos, statut.',
+    requires: ['members.view'],
+    section: 'general',
+    icon: 'members',
+  },
+  {
+    href: '/annonces',
+    label: 'Annonces',
+    description: 'Annonces internes qui vous concernent.',
+    requires: ['announcements.view'],
+    section: 'general',
+    icon: 'megaphone',
   },
   {
     href: '/profil',
@@ -48,6 +66,31 @@ export const ROUTES = [
     icon: 'keys',
   },
   {
+    href: '/admin/annonces',
+    label: 'Gestion des annonces',
+    description: 'Créer, modifier, programmer et archiver les annonces.',
+    requires: ['admin.access'],
+    anyOf: ['announcements.create', 'announcements.update', 'announcements.archive'],
+    section: 'admin',
+    icon: 'megaphone',
+  },
+  {
+    href: '/admin/configuration',
+    label: 'Configuration du site',
+    description: "Nom, logo, couleur principale, message d'accueil.",
+    requires: ['admin.access', 'settings.view'],
+    section: 'admin',
+    icon: 'cog',
+  },
+  {
+    href: '/admin/bot',
+    label: 'Bot et synchronisation',
+    description: 'État du bot Discord et de la dernière synchronisation.',
+    requires: ['admin.access', 'bot.status.view'],
+    section: 'admin',
+    icon: 'bot',
+  },
+  {
     href: '/admin/audit',
     label: "Journal d'audit",
     description: 'Historique des modifications de permissions.',
@@ -63,8 +106,12 @@ export function routeRequirements(href: RoutePath): readonly PermissionKey[] {
   return ROUTES.find((r) => r.href === href)!.requires;
 }
 
+export function routeAnyOf(href: RoutePath): readonly PermissionKey[] | undefined {
+  return (ROUTES.find((r) => r.href === href) as RouteDef | undefined)?.anyOf;
+}
+
 export function visibleRoutes(perms: ReadonlySet<PermissionKey>): RouteDef[] {
-  return ROUTES.filter((r) => r.requires.every((p) => perms.has(p)));
+  return ROUTES.filter((r: RouteDef) => r.requires.every((p) => perms.has(p)) && (!r.anyOf || r.anyOf.some((p) => perms.has(p))));
 }
 
 /** Première page accessible (cible de la page d'accueil après connexion). */

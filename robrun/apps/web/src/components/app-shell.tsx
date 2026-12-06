@@ -5,14 +5,16 @@ import { visibleRoutes, type RouteDef } from '@/lib/routes';
 import { Avatar } from './avatar';
 import { Icon } from './icons';
 import { Logo } from './logo';
+import { ShellFrame, SidebarToggle } from './shell-frame';
+import { loadPublicSettings } from '@/server/site';
 
 function LogoutForm({ csrf }: { csrf: string }) {
   return (
     <form method="post" action="/api/auth/logout">
       <input type="hidden" name="csrf" value={csrf} />
-      <button type="submit" className="btn w-full justify-start">
+      <button type="submit" className="btn w-full justify-start" title="Se déconnecter">
         <Icon name="logout" className="size-4" />
-        Se déconnecter
+        <span className="group-data-[collapsed=true]/shell:lg:sr-only">Se déconnecter</span>
       </button>
     </form>
   );
@@ -30,7 +32,7 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
         if (items.length === 0) return null;
         return (
           <div key={s.key}>
-            <p className="eyebrow mb-2 px-3">{s.title}</p>
+            <p className="eyebrow mb-2 px-3 group-data-[collapsed=true]/shell:lg:sr-only">{s.title}</p>
             <ul className="space-y-1">
               {items.map((r) => {
                 const active = r.href === current;
@@ -39,12 +41,13 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
                     <Link
                       href={r.href}
                       aria-current={active ? 'page' : undefined}
+                      title={r.label}
                       className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
                         active ? 'border-crimson/50 bg-crimson/10 text-fg' : 'border-transparent text-dim hover:bg-panel-2 hover:text-fg'
                       }`}
                     >
                       <Icon name={r.icon} className={`size-[18px] ${active ? 'text-crimson' : ''}`} />
-                      {r.label}
+                      <span className="group-data-[collapsed=true]/shell:lg:sr-only">{r.label}</span>
                     </Link>
                   </li>
                 );
@@ -62,7 +65,7 @@ function UserBadge({ ctx }: { ctx: AuthContext }) {
   return (
     <div className="flex items-center gap-3">
       <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={36} />
-      <div className="min-w-0 leading-tight">
+      <div className="min-w-0 leading-tight group-data-[collapsed=true]/shell:lg:sr-only">
         <p className="truncate text-sm font-semibold">{name}</p>
         <p className="truncate text-xs text-dim">@{ctx.user.username}</p>
       </div>
@@ -71,7 +74,7 @@ function UserBadge({ ctx }: { ctx: AuthContext }) {
 }
 
 /** Coquille des pages privées. La navigation est calculée depuis les permissions effectives de la requête en cours. */
-export function AppShell({
+export async function AppShell({
   ctx,
   current,
   title,
@@ -85,18 +88,31 @@ export function AppShell({
   children: ReactNode;
 }) {
   const routes = visibleRoutes(ctx.permissions);
+  const site = await loadPublicSettings();
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[17rem_1fr]">
-      {/* Barre latérale (≥ lg) */}
-      <aside className="sticky top-0 hidden h-screen flex-col border-r border-line bg-ink/80 p-5 backdrop-blur lg:flex">
-        <Logo />
+    <ShellFrame>
+      <a
+        href="#contenu"
+        className="sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Aller au contenu
+      </a>
+      {/* Barre latérale (≥ lg), repliable */}
+      <aside
+        id="navigation-principale"
+        className="sticky top-0 hidden h-screen min-w-0 flex-col border-r border-line bg-ink/80 p-5 backdrop-blur lg:flex group-data-[collapsed=true]/shell:lg:px-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <Logo site={site} />
+        </div>
         <div className="hazard my-5 h-1.5 rounded-full opacity-80" aria-hidden="true" />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <NavLinks routes={routes} current={current} />
         </div>
         <div className="space-y-3 border-t border-line pt-4">
           <UserBadge ctx={ctx} />
           <LogoutForm csrf={ctx.csrfToken} />
+          <SidebarToggle />
         </div>
       </aside>
 
@@ -105,8 +121,8 @@ export function AppShell({
         <header className="sticky top-0 z-20 border-b border-line bg-ink/90 backdrop-blur lg:hidden">
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <Logo />
-              <span className="btn !p-2" aria-label="Ouvrir le menu">
+              <Logo site={site} />
+              <span className="btn !p-2" role="img" aria-label="Ouvrir le menu">
                 <Icon name="menu" />
               </span>
             </summary>
@@ -120,7 +136,7 @@ export function AppShell({
           </details>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-8 lg:py-12">
+        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-8 lg:py-12">
           <div className="mb-8">
             <p className="eyebrow">{ctx.isOwner ? 'Administrateur principal' : 'Espace privé'}</p>
             <h1 className="mt-1 text-3xl font-black uppercase tracking-wide sm:text-4xl">{title}</h1>
@@ -129,6 +145,6 @@ export function AppShell({
           {children}
         </main>
       </div>
-    </div>
+    </ShellFrame>
   );
 }

@@ -1,0 +1,298 @@
+'use client';
+
+import { useState } from 'react';
+// Import ciblé : le module de contraste est pur (aucune dépendance serveur) et reste la source de vérité du contrôle serveur.
+import { MIN_ACCENT_CONTRAST, SITE_BACKGROUND, contrastRatio, isHexColor } from '@robrun/core/src/settings/contrast';
+import { api } from '@/lib/client-api';
+import { formatDate } from '@/lib/format';
+import { themeVars } from '@/lib/site-theme';
+import { useFeedback } from './feedback';
+import { Icon } from './icons';
+
+interface Settings {
+  displayName: string;
+  primaryColor: string;
+  welcomeMessage: string;
+  serverDescription: string;
+  hasLogo: boolean;
+  logoVersion: number;
+  version: number;
+  updatedBy: string | null;
+  updatedAt: string | null;
+}
+
+const MAX_LOGO = 256 * 1024;
+
+function toBase64(buf: ArrayBuffer): string {
+  let s = '';
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+export function SettingsForm({ initial, canManage, csrfToken }: { initial: Settings; canManage: boolean; csrfToken: string }) {
+  const fb = useFeedback();
+  const [saved, setSaved] = useState(initial);
+  const [form, setForm] = useState({
+    displayName: initial.displayName,
+    primaryColor: initial.primaryColor,
+    welcomeMessage: initial.welcomeMessage,
+    serverDescription: initial.serverDescription,
+  });
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [logoPreview, setLogoPreview] = useState<string | null>(null);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+
+  const dirty = (Object.keys(form) as (keyof typeof form)[]).some((k) => form[k] !== saved[k]);
+  const colorOk = isHexColor(form.primaryColor);
+  const ratio = colorOk ? contrastRatio(form.primaryColor, SITE_BACKGROUND) : 0;
+  const contrastOk = ratio >= MIN_ACCENT_CONTRAST;
+  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+
+  const conflict = (body: unknown) => {
+    const cur = (body as { current?: Settings } | null)?.current;
+    if (cur) {
+      setSaved(cur);
+      setForm({
+        displayName: cur.displayName,
+        primaryColor: cur.primaryColor,
+        welcomeMessage: cur.welcomeMessage,
+        serverDescription: cur.serverDescription,
+      });
+    }
+  };
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setErrors({});
+    const patch = Object.fromEntries(
+      (Object.keys(form) as (keyof typeof form)[]).filter((k) => form[k] !== saved[k]).map((k) => [k, form[k]]),
+    );
+    const r = await api<{ settings: Settings }>('/api/settings', csrfToken, {
+      method: 'PATCH',
+      json: { expectedVersion: saved.version, ...patch },
+    });
+    setBusy(false);
+    if (r.ok) {
+      setSaved(r.data.settings);
+      fb.success('Configuration enregistrée. Le nouveau thème s’applique au prochain chargement de page.');
+      return;
+    }
+    if (r.status === 409) {
+      conflict(r.body);
+      fb.error(
+        'Les réglages ont été modifiés par quelqu’un d’autre : la version la plus récente est affichée, vos modifications n’ont pas été enregistrées.',
+      );
+      return;
+    }
+    const champs = (r.body as { champs?: { field: string; message: string }[] } | null)?.champs;
+    if (champs) setErrors(Object.fromEntries(champs.map((c) => [c.field, c.message])));
+    fb.error(r.message);
+  }
+
+  function pick(file: File | undefined) {
+    setLogoFile(null);
+    setLogoPreview(null);
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+      return fb.error('Format non pris en charge : PNG, JPEG ou WebP uniquement.');
+    if (file.size > MAX_LOGO) return fb.error('Le logo ne peut dépasser 256 Ko.');
+    const reader = new FileReader();
+    reader.onload = () => setLogoPreview(typeof reader.result === 'string' ? reader.result : null);
+    reader.readAsDataURL(file);
+    setLogoFile(file);
+  }
+
+  async function uploadLogo(remove: boolean) {
+    if (remove) {
+      const ok = await fb.confirm({
+        title: 'Retirer le logo ?',
+        message: 'Le logo par défaut sera de nouveau affiché.',
+        confirmLabel: 'Retirer',
+        danger: true,
+      });
+      if (!ok) return;
+    }
+    setBusy(true);
+    const data = remove || !logoFile ? null : toBase64(await logoFile.arrayBuffer());
+    const r = await api<{ settings: Settings }>('/api/settings/logo', csrfToken, {
+      method: 'PUT',
+      json: { expectedVersion: saved.version, data },
+    });
+    setBusy(false);
+    if (r.ok) {
+      setSaved(r.data.settings);
+      setLogoFile(null);
+      setLogoPreview(null);
+      fb.success(remove ? 'Logo retiré.' : 'Logo enregistré.');
+    } else {
+      if (r.status === 409) conflict(r.body);
+      fb.error(r.message);
+    }
+  }
+
+  const previewStyle = colorOk ? (themeVars(form.primaryColor) as React.CSSProperties) : undefined;
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-3">
+      <form onSubmit={(e) => void save(e)} className="card space-y-5 p-6 lg:col-span-2" noValidate>
+        <fieldset disabled={!canManage || busy} className="space-y-5">
+          <legend className="eyebrow mb-2">Identité du site</legend>
+          <div>
+            <label htmlFor="s-name" className="label">
+              Nom d&apos;affichage
+            </label>
+            <input
+              id="s-name"
+              className="input"
+              value={form.displayName}
+              maxLength={40}
+              onChange={(e) => set('displayName', e.target.value)}
+              aria-invalid={Boolean(errors.displayName)}
+            />
+            {errors.displayName && <p className="hint !text-crimson">{errors.displayName}</p>}
+          </div>
+          <div>
+            <label htmlFor="s-color" className="label">
+              Couleur principale
+            </label>
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                aria-label="Choisir la couleur principale"
+                className="h-10 w-14 cursor-pointer rounded-md border border-line bg-ink p-1"
+                value={colorOk ? form.primaryColor : '#c0392b'}
+                onChange={(e) => set('primaryColor', e.target.value)}
+              />
+              <input
+                id="s-color"
+                className="input !w-36 font-mono"
+                value={form.primaryColor}
+                maxLength={7}
+                onChange={(e) => set('primaryColor', e.target.value)}
+                aria-invalid={!colorOk || !contrastOk || Boolean(errors.primaryColor)}
+                aria-describedby="s-color-hint"
+              />
+            </div>
+            <p id="s-color-hint" className={!colorOk || !contrastOk || errors.primaryColor ? 'hint !text-crimson' : 'hint'}>
+              {errors.primaryColor ??
+                (!colorOk
+                  ? 'Format attendu : #rrggbb.'
+                  : !contrastOk
+                    ? `Contraste ${ratio.toFixed(1)}:1 avec le fond : trop sombre (minimum ${MIN_ACCENT_CONTRAST}:1).`
+                    : `Contraste ${ratio.toFixed(1)}:1 avec le fond : lisible.`)}
+            </p>
+          </div>
+          <div>
+            <label htmlFor="s-welcome" className="label">
+              Message d&apos;accueil
+            </label>
+            <textarea
+              id="s-welcome"
+              className="input min-h-24"
+              value={form.welcomeMessage}
+              maxLength={500}
+              onChange={(e) => set('welcomeMessage', e.target.value)}
+            />
+            <p className="hint">Affiché sur le tableau de bord de tous les membres. {[...form.welcomeMessage].length} / 500</p>
+          </div>
+          <div>
+            <label htmlFor="s-desc" className="label">
+              Description du serveur
+            </label>
+            <textarea
+              id="s-desc"
+              className="input min-h-28"
+              value={form.serverDescription}
+              maxLength={1000}
+              onChange={(e) => set('serverDescription', e.target.value)}
+            />
+            <p className="hint">{[...form.serverDescription].length} / 1000</p>
+          </div>
+        </fieldset>
+        {canManage ? (
+          <div className="flex items-center gap-3">
+            <button type="submit" className="btn btn-primary" disabled={busy || !dirty || !colorOk || !contrastOk}>
+              <Icon name="check" className="size-4" /> {busy ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+            {dirty && <span className="text-xs text-dim">Modifications non enregistrées.</span>}
+          </div>
+        ) : (
+          <p className="text-sm text-dim">Lecture seule : vos rôles ne permettent pas de modifier la configuration.</p>
+        )}
+        {saved.updatedAt && (
+          <p className="text-xs text-dim">
+            Dernière modification {formatDate(saved.updatedAt)}
+            {saved.updatedBy ? ` par ${saved.updatedBy}` : ''} · version {saved.version}
+          </p>
+        )}
+      </form>
+
+      <div className="space-y-6">
+        <section className="card p-6" aria-labelledby="s-logo">
+          <h2 id="s-logo" className="eyebrow">
+            Logo
+          </h2>
+          <div className="mt-4 flex items-center gap-4">
+            {logoPreview || saved.hasLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={logoPreview ?? `/api/site/logo?v=${saved.logoVersion}`}
+                alt="Logo actuel"
+                className="size-16 rounded-lg border border-line bg-panel-2 object-contain"
+              />
+            ) : (
+              <span className="grid size-16 place-items-center rounded-lg border border-dashed border-line text-xs text-dim">
+                Par défaut
+              </span>
+            )}
+            <p className="text-xs text-dim">PNG, JPEG ou WebP · 256 Ko max · de 16 à 1024 px. Le SVG est refusé par sécurité.</p>
+          </div>
+          {canManage && (
+            <div className="mt-4 space-y-3">
+              <label htmlFor="s-logo-file" className="label">
+                Choisir une image
+              </label>
+              <input
+                id="s-logo-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="input"
+                onChange={(e) => pick(e.target.files?.[0])}
+              />
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn" disabled={busy || !logoFile} onClick={() => void uploadLogo(false)}>
+                  Téléverser
+                </button>
+                {saved.hasLogo && (
+                  <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void uploadLogo(true)}>
+                    Retirer
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="card p-6" aria-labelledby="s-preview" style={previewStyle}>
+          <h2 id="s-preview" className="eyebrow">
+            Aperçu
+          </h2>
+          <p className="mt-4 text-xl font-black uppercase tracking-widest">{form.displayName || '—'}</p>
+          <div className="mt-3 flex items-center gap-3">
+            <span className="btn btn-primary">Bouton principal</span>
+            <span className="text-sm font-semibold text-crimson">Texte d&apos;accent</span>
+          </div>
+        </section>
+
+        <p className="flex items-start gap-2 text-xs text-dim">
+          <Icon name="lock" className="mt-0.5 size-3.5 shrink-0" />
+          Seuls des réglages d&apos;affichage sont modifiables ici. Les secrets et l&apos;infrastructure (jetons, base de données, serveur
+          Discord) restent dans la configuration du serveur.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -22,6 +22,14 @@ const ACTION_LABELS: Record<string, string> = {
   'role.deleted': 'Rôle supprimé',
   'member.left': 'Membre parti du serveur',
   'reconcile.changes': 'Réconciliation : changements détectés',
+  'profile.updated': 'Profil modifié',
+  'announcement.created': 'Annonce créée',
+  'announcement.updated': 'Annonce modifiée',
+  'announcement.archived': 'Annonce archivée',
+  'announcement.restored': 'Annonce restaurée',
+  'settings.updated': 'Configuration du site modifiée',
+  'settings.logo_set': 'Logo du site remplacé',
+  'settings.logo_removed': 'Logo du site retiré',
 };
 const CATEGORY_LABELS: Record<string, string> = {
   AUTH: 'Authentification',

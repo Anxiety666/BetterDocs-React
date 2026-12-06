@@ -232,4 +232,21 @@ describe('date d’arrivée sur le serveur (joined_at)', () => {
     expect(a.firstLoginAt).toBeNull(); // membre du serveur qui n'a jamais utilisé le site
     expect((await prisma.user.findUniqueOrThrow({ where: { discordId: '500000000000000012' } })).joinedGuildAt).toBeNull();
   });
+  it('la première connexion d’un membre déjà connu par la synchronisation fixe firstLoginAt une seule fois', async () => {
+    const id = '500000000000000021';
+    const snap = { discordId: id, username: 'connu', roleIds: [] };
+    await applyMemberState(prisma, snap, { guildId: GUILD_ID }); // synchronisation : aucun profil de connexion
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: id } })).firstLoginAt).toBeNull();
+
+    const t1 = new Date('2026-06-01T10:00:00Z');
+    const first = await applyMemberState(prisma, snap, { guildId: GUILD_ID, isLogin: true, now: t1 });
+    expect(first?.firstLoginAt).toEqual(t1);
+    expect((await prisma.user.findUniqueOrThrow({ where: { discordId: id } })).firstLoginAt).toEqual(t1);
+
+    const t2 = new Date('2026-06-02T10:00:00Z');
+    await applyMemberState(prisma, snap, { guildId: GUILD_ID, isLogin: true, now: t2 });
+    const row = await prisma.user.findUniqueOrThrow({ where: { discordId: id } });
+    expect(row.firstLoginAt).toEqual(t1); // jamais écrasée
+    expect(row.lastLoginAt).toEqual(t2);
+  });
 });

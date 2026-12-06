@@ -49,6 +49,18 @@ export interface ApplyOptions {
  * Retourne `null` si l'écriture a été ignorée parce qu'un état plus récent existe (`ifOlderThan`).
  */
 export async function applyMemberState(db: Db, snap: MemberSnapshot, opts: ApplyOptions): Promise<User | null> {
+  const user = await writeMemberState(db, snap, opts);
+  if (user && opts.isLogin && user.firstLoginAt === null) {
+    // Un membre connu par la synchronisation (jamais venu sur le site) qui se connecte pour la première fois :
+    // la condition `firstLoginAt: null` rend l'écriture atomique et n'écrase jamais une première connexion existante.
+    const now = opts.now ?? new Date();
+    await db.user.updateMany({ where: { id: user.id, firstLoginAt: null }, data: { firstLoginAt: now } });
+    return { ...user, firstLoginAt: now };
+  }
+  return user;
+}
+
+async function writeMemberState(db: Db, snap: MemberSnapshot, opts: ApplyOptions): Promise<User | null> {
   const now = opts.now ?? new Date();
   const roleIds = [...new Set(snap.roleIds.filter((r) => r !== opts.guildId))];
   const profile = { username: snap.username, globalName: snap.globalName ?? null, avatar: snap.avatar ?? null };

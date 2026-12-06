@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { AppShell } from '@/components/app-shell';
 import { Icon } from '@/components/icons';
-import { visibleRoutes } from '@/lib/routes';
+import { visibleRoutes, type RouteDef } from '@/lib/routes';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -16,14 +16,19 @@ export default async function AdminHome() {
     prisma.rolePermission.count(),
     prisma.user.count({ where: { inGuild: true } }),
   ]);
-  const sections = visibleRoutes(ctx.permissions).filter((r) => r.section === 'admin' && r.href !== '/admin');
+  const visible = visibleRoutes(ctx.permissions);
+  // Centre d'administration : la liste des membres (hors section « admin ») y est regroupée avec les outils d'administration.
+  const sections: RouteDef[] = [
+    ...visible.filter((r) => r.href === '/membres'),
+    ...visible.filter((r) => r.section === 'admin' && r.href !== '/admin'),
+  ];
 
   return (
     <AppShell
       ctx={ctx}
       current="/admin"
-      title="Administration"
-      subtitle="Gestion des accès à la plateforme. Chaque action est contrôlée côté serveur et journalisée."
+      title="Centre d'administration"
+      subtitle="Membres, permissions, annonces, journal d'audit, configuration et état du bot. Chaque action est contrôlée côté serveur et journalisée."
     >
       <div className="grid gap-4 sm:grid-cols-3">
         {[

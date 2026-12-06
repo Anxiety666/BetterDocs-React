@@ -71,7 +71,7 @@ describe('réglages du site — permissions', () => {
       expect((await patch(m.session, { expectedVersion: 1, [field]: 'x' })).status, field).toBe(400);
     }
     const text = await (await get(m.session)).text();
-    for (const secret of [env.config.botToken, env.config.sessionSecret, env.config.discordClientSecret, process.env.TEST_DATABASE_URL!]) {
+    for (const secret of [env.config.botToken, env.config.sessionSecret, env.config.clientSecret, process.env.TEST_DATABASE_URL!]) {
       expect(text).not.toContain(secret);
     }
     expect(Object.keys((JSON.parse(text) as SettingsJson).settings).sort()).toEqual(
