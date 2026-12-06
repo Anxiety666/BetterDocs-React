@@ -1,13 +1,14 @@
 # Rapport — Phase 3 : hiérarchie du clan et gestion des contributions
 
+> **Audit final de livraison : voir le §10** (vérification complète, scénarios d'intégrité, sécurité, chiffres de tests, CI).
+>
 > **Complément « comptabilité individuelle et rentabilité » : voir le §9** (rôles réels Capitaine/Officier, argent rapporté/dépensé, ratio de rentabilité, tableau de bord financier).
 
 Branche `claude/robrun-phase1-infra-auth-ex6u8m` (non fusionnée, aucune PR). Aucune intégration d'argent réel ni d'API (officielle ou non) de ROB RUN ;
 aucune sanction automatique ; aucun rôle créé sur Discord ; aucun privilège accordé automatiquement.
 
 > **Ce qui a été validé et ce qui ne l'a pas été.** Tout a été exécuté contre un **faux Discord** (en mémoire pour les tests, en HTTP pour l'essai
-> navigateur) et un PostgreSQL réel local. **Aucune connexion à un vrai Discord n'a jamais eu lieu.** La CI GitHub Actions n'a pas encore tourné
-> sur cette phase : ses étapes ont été **reproduites à la main** en local (§6). Le script PowerShell de la phase 2 reste non testé sous Windows.
+> navigateur) et un PostgreSQL réel local. **Aucune connexion à un vrai Discord n'a jamais eu lieu.** La CI GitHub Actions **a tourné et est verte** sur le dernier commit audité (§10.9) ; ses étapes avaient aussi été reproduites à la main en local (§6). Le script PowerShell de la phase 2 reste non testé sous Windows.
 
 ## 1. Fonctionnalités livrées (par numéro de la demande)
 
@@ -185,7 +186,7 @@ Les tests web passent aussi **sous le rôle PostgreSQL restreint** (238/238), sc
 catégorie ignorée lors du rejeu idempotent (1) · ratio infini traité comme un ratio fini (10).
 
 **Vérifications** : `prettier --check` ✔ · `eslint .` ✔ · `tsc` strict ✔ · `npm run build` ✔ · `npm audit --omit=dev` : 0 vulnérabilité · `prisma migrate diff` : aucune dérive · rôle restreint (CI reproduite à la main : init, rejeu ×2, refus `UPDATE`/`DELETE`/`TRUNCATE`/`DROP`) ✔ · balayage de secrets sur les lignes ajoutées ✔.
-La CI GitHub Actions n'a **pas** encore tourné sur ce complément.
+(CI GitHub Actions : voir §10.9.)
 
 ### 9.6 Essai navigateur du complément
 
@@ -206,3 +207,126 @@ Premiers passages : une étape échouait à tort à cause de mon script (le Capi
 4. Pas de permission séparée pour l'argent dépensé : retirer `contributions.create` retire les deux écritures. La séparation fine est possible plus tard.
 5. Ratio affiché sur 2 à 4 décimales (valeur exacte à 4 décimales dans l'API) ; classement calculé en mémoire sur l'ensemble des joueurs ayant des transactions (adapté à un clan, à revoir pour des milliers de joueurs).
 6. Essais navigateur sous `next dev`, Chromium, faux Discord ; le script PowerShell Windows reste **non exécuté**.
+
+## 10. Audit final de livraison (vérification complète, sans nouvelle fonctionnalité)
+
+> **Périmètre et honnêteté.** Tout ce qui suit a été exécuté contre un **faux Discord** (en mémoire pour les tests Vitest, en HTTP pour l'essai navigateur) et un **PostgreSQL 16 réel**.
+> **Aucun test n'a jamais été fait avec un véritable serveur Discord** : ni le flux OAuth2 réel, ni les positions de rôles réelles, ni les identifiants `1571924444367028272` / `1571926147065847938` sur le vrai serveur.
+> Seule la **CI GitHub Actions** (§10.9) est une exécution « réelle », mais elle utilise aussi le faux Discord et un PostgreSQL de service.
+
+### 10.1 Fonctionnalités opérationnelles (vérifiées par test ET par essai navigateur)
+
+| # | Fonctionnalité | État | Preuve |
+|---|---|---|---|
+| 1 | Gestion de l'argent **rapporté** (saisie, validation, historique) | ✅ | `phase3-finance` (enregistrement Capitaine/Officier), `phase3-audit` (formats de montants), navigateur étape 10 |
+| 2 | Gestion de l'argent **dépensé** | ✅ | idem, navigateur étape 9 (double clic = une seule transaction) |
+| 3 | Bénéfice net = rapporté − dépensé | ✅ | `finance.test.ts`, scénarios §10.3, oracle indépendant |
+| 4 | Ratio de rentabilité = rapporté ÷ dépensé (4 décimales, demi-supérieur, ∞ sans dépense) | ✅ | `finance.test.ts`, mutation M9 |
+| 5 | Classement des joueurs (ratio, net, rapporté, dépensé, nombre) | ✅ | `phase3-finance`, propriété §10.3, navigateur étapes 5-6 |
+| 6 | Historique individuel des transactions (filtre par catégorie, révisions conservées) | ✅ | `phase3-finance`, navigateur étapes 10-11 |
+| 7 | Filtres temporels (Aujourd'hui, semaine, mois, depuis toujours, période personnalisée, Europe/Paris) | ✅ | `finance.test.ts` (23 h / 25 h), `phase3-finance`, `phase3-audit` (période personnalisée, bornes incluses) |
+| 8 | Tableau de bord financier du clan (jamais présenté comme la caisse réelle) | ✅ | `phase3-finance`, `phase3-audit` (aucune clé « caisse/solde »), navigateur étape 7 |
+| 9 | Correction et annulation (motif obligatoire, original conservé, jamais de suppression) | ✅ | `phase3-finance`, `phase3-audit`, déclencheur SQL |
+| 10 | Consultation des finances de **tous** les joueurs par les membres ordinaires (lecture seule) | ✅ | `phase3-finance`, navigateur étapes 16-17 |
+
+### 10.2 Rôles Capitaine / Officier : configuration et association aux permissions
+
+- **Identification par identifiant uniquement** : `packages/core/src/finance-roles/index.ts` exporte `FINANCE_ROLES = [{ id: "1571924444367028272", label: "Capitaine" }, { id: "1571926147065847938", label: "Officier" }]`. Un rôle homonyme (même nom, autre identifiant) n'est **jamais** reconnu (testé).
+- **Permissions associées** : `FINANCE_MANAGER_PERMISSIONS` (`permissions/templates.ts`) = `dashboard.view`, `profile.view`, `members.view`, `announcements.view`, `contributions.view`, `contributions.history.view`, `contributions.leaderboard.view`, `contributions.create`, `contributions.correct`.
+  Valeur **fixe** (non modifiable par la personnalisation des modèles), **aucune** permission d'administration (`admin.access`, `permissions.manage`, `audit.view`, `settings.*`, `bot.status.view`, `members.details.view`, `announcements.create/update/archive`).
+- **Mécanisme** : la table `RolePermission` (rôle Discord → permission) est la seule source. Le fondateur (`admin.access` + `permissions.manage`) ouvre *Administration → Permissions* ; le panneau (`GET /api/admin/finance-roles`) relit **en direct** les rôles du serveur configuré ;
+  le bouton (`POST /api/admin/finance-roles`) appelle `applyFinanceRoles`, qui passe par **`setRolePermissions`** (hiérarchie sur positions Discord en direct, anti-élévation, auto-impact, verrou consultatif, audit `finance_role.applied`). Mode *ajout* uniquement. **Rien n'est appliqué automatiquement** (ni migration, ni démarrage).
+- **Mêmes droits pour les deux rôles** : vérifié — après application, `RolePermission` du Capitaine == celui de l'Officier == `FINANCE_MANAGER_PERMISSIONS` (test d'égalité exacte + matrice acteur × cible §10.4).
+- **À l'exécution** : à chaque requête, les rôles du membre sont revérifiés (≤ 10 s pour une donnée sensible, vérification en direct pour une écriture) ; les permissions ne sont jamais figées dans la session. Retrait du rôle sur Discord ou de la permission en base : effet à la requête suivante (testé).
+- **Membres ordinaires** : modèle « Membre » = 7 permissions de **consultation** ; le serveur refuse tout modèle « Membre » contenant une permission d'écriture (422).
+- **Hiérarchie** (inchangée) : un responsable n'agit jamais sur lui-même, ni sur un rang égal ou supérieur (positions lues en direct) ; deux Capitaine/Officier de **même position** ne peuvent pas se corriger. Sur le vrai serveur, la position relative de « Officier » et « Capitaine » est **inconnue** : si l'Officier est placé au-dessus, il peut intervenir sur les Capitaines (et pas l'inverse) — c'est un réglage Discord, pas du code.
+- **Aucun contournement par l'API** : voir §10.4 (matrice de 13 tentatives directes, tous rejetés).
+
+### 10.3 Intégrité financière — scénarios
+
+Un **oracle indépendant** (recalcul `BigInt` à partir des lignes ACTIVES de la base, sans le code de production) est comparé à l'API (`phase3-audit.test.ts`).
+
+| Scénario | Résultat vérifié |
+|---|---|
+| Joueur **rentable** (3000 / 1000) | net +2000, ratio 3,0000, statut `profitable` |
+| Joueur **déficitaire** (100 / 400) | net −300, ratio 0,2500, `deficit` |
+| Joueur **équilibré** (250 / 250) | net 0, ratio 1,0000, `balanced` |
+| **Sans transaction** | `unclassified`, absent du classement, listé à part |
+| **Rapporté sans dépense** | ratio **infini** explicite (jamais de division par zéro), en tête du classement |
+| **Dépensé sans rapport** (reçu sans contribution) | ratio 0,0000, net négatif, `deficit` |
+| **Montants très élevés** (7 × 10¹⁵ rapportés, 12 × 10¹⁵ + 1 dépensés ; somme > 2⁵³) | net −5 000 000 000 000 001 exact, ratio 0,5833 ; un `Number` aurait été faux |
+| **Corrigées / annulées** | une correction remplace le montant, une annulation retire la ligne des totaux ; rejouer la même correction → 409 ; l'original reste dans l'historique ; 3 révisions |
+| **Simultanées** | 12 requêtes identiques = **1** ligne ; 12 requêtes distinctes (2 responsables, 2 catégories) = 12 lignes, total == oracle ; correction ‖ annulation = une seule gagne |
+| **Double enregistrement** | même clé + mêmes données = même transaction ; autre montant / joueur / catégorie = 409 |
+| **Cohérence du classement** | propriété sur 60 transactions pseudo-aléatoires + 12 corrections/annulations : chaque ligne, le total, le tableau de bord et chaque fiche == oracle ; ordre vérifié par produits croisés |
+| **Périodes** | une période personnalisée ne compte que ses transactions (rapportées ET dépensées), bornes incluses |
+
+### 10.4 Sécurité — recherche active de failles
+
+| Piste | Résultat |
+|---|---|
+| Élévation de privilèges | Capitaine/Officier réels → `GET/POST /api/admin/finance-roles` = **403** (testé) ; permissions d'admin jamais accordées |
+| Modification non autorisée | 13 tentatives directes (sans session 401 ; CSRF faux, origine étrangère/absente, membre ordinaire : 403) sur saisie rapportée, saisie dépensée, correction, annulation : **aucune ligne créée ni modifiée** |
+| Falsification de montant | 22 formes hostiles × 2 catégories (`1e3`, `0x10`, `-5`, `1.5`, chiffres pleine chasse/arabes, `NaN`, nombres JSON, objets, tableaux, > 10¹⁵…) refusées ; la base interdit en SQL direct de changer catégorie, montant d'origine, joueur, ou de supprimer |
+| Contournement de la hiérarchie | matrice **acteur × cible** (5 acteurs × 5 cibles = 25 cas) : l'indication d'interface (`canCreate`, `canCorrect`) **coïncide exactement** avec la décision réelle du serveur ; soi-même → `self_blocked`, pair/supérieur → `hierarchy_blocked` (journal) ; promotion/rétrogradation Discord prise en compte dès l'écriture suivante |
+| Manipulation du classement | `sort`, `period`, `from/to`, `page`, `pageSize` hostiles → 400/422 ; injection SQL dans `q` traitée comme texte ; la recherche ne change pas le rang |
+| Incohérence front / back | `capabilities` n'est qu'indicatif ; toute décision est reprise côté serveur (25 cas ci-dessus) |
+| Perte de permission en session | lecture coupée ≤ 10 s après retrait du rôle (3 routes) ; retrait d'une permission en base : immédiat ; correction/annulation refusées sans `correct` ; Discord injoignable : 503 |
+| Fuites d'information | classement/tableau de bord : ni ID Discord, ni enregistreur, ni commentaire, ni notion de caisse ; journal d'audit : ni montant ni commentaire |
+| Limitation de débit | 31ᵉ écriture d'une minute pour un utilisateur : **429** (30 créées, 4 refusées sur 34) |
+
+### 10.5 Anomalies identifiées et corrigées
+
+1. **Libellé trompeur** (corrigé) : la validation de date répondait « La date **du don** … » même pour une dépense. Désormais « La date **de la transaction** … » (`contributions/service.ts`, aucun test existant ne dépendait de l'ancien texte).
+2. **Garde de « soi-même » non couverte** (test ajouté) : la mutation « retirer l'interdiction de soi-même » n'était détectée par aucun test, car la règle de hiérarchie bloque déjà l'action (rang égal) ; seule la **raison journalisée** (`self_blocked` vs `hierarchy_blocked`) changeait. Test ajouté ; mutation désormais détectée.
+3. **Documentation périmée** (corrigée) : `CLAUDE.md` et le rapport affirmaient que la CI GitHub n'avait « jamais tourné » ; elle a tourné et est verte (§10.9).
+
+Aucune faille de sécurité réelle n'a été trouvée ; **aucune refonte** n'a été faite. Deux comportements assumés, à connaître : (a) le **propriétaire** (`ADMIN_DISCORD_USER_ID`) est exempté de la hiérarchie **et** de l'interdiction de soi-même (règle de la phase 1, testée, chaque écriture reste attribuée et auditée) ;
+(b) une requête **invalide** consomme quand même le quota d'écriture (la limite précède la validation : voulu, contre le martèlement).
+
+### 10.6 Tests — chiffres exacts
+
+| Exécution | Résultat |
+|---|---|
+| `npm test` (PostgreSQL réel + faux Discord) | **500 passés, 0 échec**, 34 fichiers (478 d'avant, **tous conservés**, + 22 nouveaux dans `apps/web/test/phase3-audit.test.ts`) |
+| Tests web sous le rôle PostgreSQL restreint `robrun_app` | **260 / 260** (15 fichiers) |
+| Essai navigateur (Chromium, bureau + téléphone 390 px, faux Discord HTTP, flux OAuth2 sans contournement) | **20 / 20** étapes, aucune erreur de console |
+| `eslint .` · `prettier --check .` · `tsc` strict · `npm run build` | tous **verts** |
+| `npm audit --omit=dev` | **0 vulnérabilité** |
+| Balayage de secrets sur les lignes ajoutées | aucun secret |
+
+**Mutations ciblées** (une garde est désactivée, les tests de la phase 3 doivent échouer) — **9 / 9 détectées** : M1 rang égal autorisé (5 échecs) · M2 soi-même autorisé (0 → test ajouté, puis détectée) · M3 transactions annulées comptées (3) · M4 permission d'écriture non exigée (2) · M5 CSRF/origine désactivés (3) · M6 catégorie ignorée au rejeu d'idempotence (2) ·
+M7 schéma d'annulation non strict (1) · M8 net = rapporté + dépensé (16) · M9 ratio tronqué au lieu d'arrondi (1). Les mutations ont toutes été annulées (`git status` propre hors changements voulus).
+
+### 10.7 Migrations
+
+`20261208090000_phase3_contributions` (tables `Contribution`, `ContributionRevision`, `PermissionTemplate`, déclencheurs append-only) et `20261209090000_phase3_finance` (enum `TransactionKind`, colonne `Contribution.kind` NOT NULL DEFAULT `CONTRIBUTION`, 2 index, déclencheur mis à jour : catégorie immuable). **Aucune nouvelle migration pendant l'audit** ; `prisma migrate deploy` appliqué sur base vierge ×2 (tests, essai navigateur), aucune dérive.
+
+### 10.8 Permissions disponibles
+
+`contributions.view` · `contributions.history.view` · `contributions.leaderboard.view` · `contributions.create` · `contributions.correct` (toutes sensibles, jamais accordées automatiquement). Elles couvrent les **deux** catégories (rapporté et dépensé). Modèles : Membre (7, lecture), Capitaine (9), Fondateur (tout le catalogue).
+
+### 10.9 GitHub et commits
+
+- Dernier commit **audité** avant les corrections de cet audit : `38ce36d` — **CI GitHub Actions « ROB RUN — vérifications » : succès** (run n° 11, job `verifier` : format, lint, typage, tests PostgreSQL, tests rôle restreint, installation existante, build, audit : 100 % des étapes en succès).
+- Les runs n° 5 à 10 sont **annulés** (et non en échec) : le workflow a `cancel-in-progress` et plusieurs commits ont été poussés à quelques secondes d'intervalle ; les runs n° 1 à 4 (phases précédentes) sont verts.
+- La CI du commit d'audit lui-même est à lire dans l'onglet Actions (le commit d'audit est celui qui contient ce paragraphe ; son identifiant est communiqué dans la réponse de livraison).
+
+### 10.10 Tests simulés vs. Discord réel
+
+| Élément | Faux Discord / local | Vrai Discord |
+|---|---|---|
+| Flux OAuth2, rôles, positions, hiérarchie en direct | ✅ simulé | ❌ **jamais testé** |
+| Rôles `1571924444367028272` / `1571926147065847938` | ✅ présents dans le faux serveur avec ces identifiants | ❌ **jamais vérifiés** sur le vrai serveur |
+| Calculs, permissions, intégrité SQL, CSRF, limiteur | ✅ PostgreSQL réel | — (indépendant de Discord) |
+| CI GitHub | ✅ réelle (faux Discord) | ❌ |
+
+Procédure de validation réelle : `docs/GUIDE-INSTALLATION.md` §11 ; pour cette phase, vérifier sur le vrai serveur que les deux rôles existent, que le panneau les affiche « présents », puis appliquer et tester avec un compte de chaque rôle.
+
+### 10.11 Limitations restantes
+
+Celles des §7 et §9.7, plus : positions relatives réelles Officier/Capitaine inconnues ; propriétaire exempté de la hiérarchie ; avatars exposant l'ID Discord (phase 2) ; classement calculé en mémoire (adapté à un clan) ; essais navigateur sous `next dev` uniquement ; script PowerShell jamais exécuté sous Windows.
+
+### 10.12 Captures
+
+`docs/captures-phase-3/` — nouvelles interfaces (régénérées lors de cet audit) : 16-17 panneau des rôles financiers (avant/après) · 18-20 classement de rentabilité (général, Aujourd'hui, période personnalisée) · 21 finances du clan · 22-26 fiche, saisie de dépense, correction, historique · 27-29 hiérarchie, Officier sur Capitaine, membre en lecture seule · 30-33 téléphone (classement, finances, fiche, saisie).

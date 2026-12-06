@@ -138,8 +138,8 @@ export function validateReason(value: string): { value: string; issue?: Issue } 
 export function validateContributionDate(date: Date, now: Date): Issue | null {
   if (Number.isNaN(date.getTime())) return { field: 'contributedAt', message: 'Date invalide.' };
   if (date.getTime() > now.getTime() + MAX_FUTURE_SKEW_MS)
-    return { field: 'contributedAt', message: 'La date du don ne peut pas être dans le futur.' };
-  if (date < EARLIEST_CONTRIBUTION) return { field: 'contributedAt', message: 'La date du don est trop ancienne.' };
+    return { field: 'contributedAt', message: 'La date de la transaction ne peut pas être dans le futur.' };
+  if (date < EARLIEST_CONTRIBUTION) return { field: 'contributedAt', message: 'La date de la transaction est trop ancienne.' };
   return null;
 }
 

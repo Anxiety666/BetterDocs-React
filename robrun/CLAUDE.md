@@ -17,7 +17,7 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 - **Phase 3 (faite)** : hiérarchie du clan et contributions — 3 modèles de permissions (Membre / Capitaine / Fondateur, personnalisables, appliqués
   explicitement à des rôles Discord existants), suivi des dons en monnaie virtuelle (historique permanent, corrections/annulations tracées,
   doublons impossibles), fiche membre enrichie, page « Classement des dons », 5 permissions `contributions.*`. Voir `docs/RAPPORT-PHASE-3.md`
-  (limites : jamais testé avec un vrai Discord ; CI de cette phase à confirmer sur GitHub).
+  (limites : jamais testé avec un vrai Discord ; CI GitHub verte sur le dernier commit audité). **Audit final de la phase 3 : `docs/RAPPORT-PHASE-3.md` §10** (500 tests).
 - **Phase 2 (faite)** : gestion des membres et interface d'administration — page Membres, profil, annonces internes ciblées par
   rôle, tableau de bord dynamique, configuration du site (nom, logo, couleur, textes), état du bot par signal de vie, 10 nouvelles
   permissions, thème sombre, script Windows. Voir `docs/RAPPORT-PHASE-2.md` (limites : jamais testé avec un vrai Discord ni sous Windows).
@@ -232,7 +232,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
-- État : **478 tests** (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
+- État : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le
@@ -243,7 +243,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 
 - **Aucune validation avec un vrai Discord** n'a été faite (le bac à sable bloque discord.com et n'a pas d'identifiants) :
   parcours OAuth2, intents, positions de rôles et événements du bot ne sont vérifiés que contre le faux Discord.
-- Les images Docker n'ont pas été construites, et la CI GitHub Actions n'a jamais tourné sur GitHub.
+- Les images Docker n'ont pas été construites. La CI GitHub Actions **a tourné et est verte** (dernier run audité : commit `38ce36d`) mais avec le faux Discord. `cancel-in-progress` annule les runs d'une même branche poussée en rafale : ne pas y voir un échec.
 - Le rôle restreint `robrun_app` est créé à l'initialisation d'un volume vierge ; pour un volume existant, rejouer le même
   script idempotent et non destructif `docker/postgres-init/01-app-role.sh` (guide §12). Son comportement est testé
   (`packages/core/test/app-role-script.test.ts`) ; l'exécution via Docker n'a jamais été faite.
