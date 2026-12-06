@@ -10,11 +10,15 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 2 (faite)** : gestion des membres et interface d'administration — page Membres, profil, annonces internes ciblées par
+  rôle, tableau de bord dynamique, configuration du site (nom, logo, couleur, textes), état du bot par signal de vie, 10 nouvelles
+  permissions, thème sombre, script Windows. Voir `docs/RAPPORT-PHASE-2.md` (limites : jamais testé avec un vrai Discord ni sous Windows).
 - **Phase 1.2 (faite)** : stabilisation (en-tête `Referrer-Policy` vérifié sur le serveur de production, script du rôle PostgreSQL
   idempotent, CI revue). Voir `docs/RAPPORT-PHASE-1.2.md`. Prochaine étape : développement fonctionnel ROB RUN.
 - **Phase 1.1 (faite)** : audit de sécurité et correctifs, hiérarchie des rôles, fraîcheur ≤ 60 s sans tolérance, limiteur
   de débit partagé (PostgreSQL), ESLint/Prettier/CI, `npm run doctor`, guide d'installation. Voir `docs/RAPPORT-PHASE-1.1.md`.
-- **Aucune fonctionnalité métier ROB RUN n'existe encore.** Ne pas en ajouter sans demande explicite de la phase suivante.
+- **Les fonctionnalités métier du jeu (clans, ressources, opérations, comptabilité, diplomatie) n'existent PAS.** Ne pas en ajouter, ne
+  pas inventer d'API ROB RUN, ne pas interagir avec le processus du jeu, sans demande explicite.
 - Le flux OAuth2 réel n'a **jamais été exécuté avec de vrais identifiants Discord** (voir « Tests »). Ne jamais
   prétendre le contraire ni ajouter de contournement de connexion (« dev login », « fake user »…).
 
@@ -33,6 +37,7 @@ robrun/
 │  └─ core/      @robrun/core — TOUTE la logique partagée web + bot (aucune dépendance à Next ni à discord.js)
 │     └─ src/ config · logger · audit · permissions/ (catalogue, évaluation, délégation)
 │             discord/ (client REST + limites de débit) · sync/ (rôles, membres, réconciliation) · access/ (fraîcheur)
+│             members/ · profile/ · announcements/ · settings/ (logo, contraste) · bot-status/ (signal de vie, nettoyage) · text · version
 ├─ apps/
 │  ├─ web/       @robrun/web  — Next.js : pages, routes API, garde d'autorisation, UI
 │  └─ bot/       @robrun/bot  — discord.js : événements -> base ; boucle de réconciliation
@@ -123,11 +128,33 @@ Principes :
 - Pas de dépendance ajoutée sans nécessité ; vérifier `npm audit --omit=dev` après tout ajout.
 - Pas de `any` ni de contournement de type ; `strict` + `noUncheckedIndexedAccess` sont actifs.
 
+## Conventions de la phase 2 (membres, annonces, configuration, bot)
+
+- **Permissions** : 10 clés ajoutées (`members.view`, `members.details.view`, `profile.update`, `announcements.*`, `settings.view|manage`,
+  `bot.status.view`). **Jamais accordées automatiquement** aux rôles existants (ni par migration, ni par code). Les helpers de tests
+  partagés ne leur en donnent pas : `setupPhase2()` (`apps/web/test/phase2-helpers.ts`) crée des rôles de test dédiés.
+- **Toute restriction est côté serveur.** `guardApi({ required, anyOf?, consider?, … })` : `anyOf` = au moins une permission, `consider` =
+  permissions vérifiées (même fraîcheur) servant à choisir la forme de la réponse sans être exigées. DTO filtrés à la source
+  (le DTO de base n'a ni ID Discord, ni bio, ni dates, ni permissions) ; tris/recherche détaillés ignorés sans `members.details.view`.
+- **Annonces** : visible = non archivée, publiée, non expirée et (aucun rôle visé OU détenteur d'un rôle visé). États calculés à la
+  lecture. Concurrence optimiste (`version`, 409 `conflit_version`). Jamais envoyées sur Discord. Jamais supprimées (archivage).
+- **Journal d'audit** des actions de la phase 2 : catégorie `SYSTEM`, **noms de champs seulement, jamais le contenu**.
+- **Signal de vie du bot** (`BotHeartbeat`, ligne unique, `now()` PostgreSQL) : jamais vu ou > 90 s ⇒ `unknown` (jamais « connecté ») ;
+  erreur de synchronisation nettoyée à l'écriture ET à la lecture (`bot-status/sanitize.ts`).
+- **Textes** : titres/pseudos refusent (422) les caractères bidirectionnels/invisibles/de contrôle ; contenus et bio sont nettoyés.
+- **Thème** : couleur principale hexadécimale, contraste ≥ 3:1 sur le fond sombre ; appliquée par variables CSS (`--color-crimson`…) ;
+  layout racine `force-dynamic`. Logo : PNG/JPEG/WebP uniquement, en-tête vérifié, servi `sandbox` avec ETag.
+- **« Jamais connecté » ≠ présence Discord** : `firstLoginAt` n'est fixé qu'à une vraie connexion au site (y compris pour un membre déjà
+  connu par la synchronisation) ; ne jamais présenter une date de connexion au site comme une présence en ligne.
+- Essai navigateur manuel : `test-support/browser-trial.cjs` (Playwright, faux Discord HTTP, flux OAuth2 complet, **aucun contournement**).
+
 ## Commandes
 
 ```bash
 npm install                      # génère aussi le client Prisma (postinstall)
 npm run db:migrate:dev           # migrations en développement (DATABASE_URL requis)
+npm run db:migrate:status        # état des migrations (lecture seule)
+.\scripts\demarrer.ps1           # Windows : contrôles + base + migrations + site + bot (jamais d'écrasement de .env ni de suppression de données)
 npm run dev:web                  # http://localhost:3000
 npm run dev:bot                  # bot Discord (jeton + intent « Server Members » requis)
 npm run doctor                   # diagnostic de mise en service (jamais de secret affiché)
@@ -173,5 +200,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Le limiteur partagé coûte une requête SQL par appel limité ; à remplacer par Redis seulement si la charge l'exige.
 - Les permissions « effectives » reposent sur les positions Discord lues à chaque édition : pas de verrou côté Discord
   entre la lecture et l'écriture (fenêtre de quelques ms, acceptée).
+- **Phase 2** : l'URL d'avatar contient l'ID Discord (format du CDN) : `members.view` seul permet de déduire l'ID des membres ayant un avatar
+  personnalisé (proxifier les avatars si cela compte). Script `scripts/demarrer.ps1` jamais exécuté sous Windows ni analysé par PowerShell.
 - Avatar : si `cdn.discordapp.com` est injoignable, l'image est simplement cassée (pas de repli client).
 - Non retenu (documenté dans le rapport 1.1) : liaison de session à l'User-Agent, CSP sans `style-src 'unsafe-inline'`.

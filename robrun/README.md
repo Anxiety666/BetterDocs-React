@@ -1,12 +1,13 @@
-# ROB RUN — plateforme privée & bot Discord (Phase 1.1)
+# ROB RUN — plateforme privée & bot Discord (Phase 2)
 
-Infrastructure, authentification Discord, permissions (RBAC) et administration, consolidées et durcies. Aucune fonctionnalité
-métier à ce stade.
+Infrastructure, authentification Discord, permissions (RBAC), administration, **gestion des membres, profils, annonces internes,
+tableau de bord dynamique, configuration du site et état du bot** (phase 2). Aucune fonctionnalité de jeu (clans, ressources,
+opérations, comptabilité, diplomatie).
 
 - **Première installation, pas à pas (débutants) : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md)**
 - **Windows, instructions exactes de bout en bout : [`docs/GUIDE-WINDOWS.md`](./docs/GUIDE-WINDOWS.md)**
 - Architecture et conventions : [`CLAUDE.md`](./CLAUDE.md)
-- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites) · [`docs/RAPPORT-PHASE-1.2.md`](./docs/RAPPORT-PHASE-1.2.md) (stabilisation)
+- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites) · [`docs/RAPPORT-PHASE-1.2.md`](./docs/RAPPORT-PHASE-1.2.md) (stabilisation) · [`docs/RAPPORT-PHASE-2.md`](./docs/RAPPORT-PHASE-2.md) (membres, annonces, administration)
 
 ```
 apps/web      Next.js 15 (site privé, API)        packages/core  logique partagée (RBAC, Discord, sync)
@@ -89,6 +90,8 @@ s'il reste au moins une erreur (✘).
 | `TEST_DATABASE_URL=postgresql://robrun:…@localhost:5432/robrun_test npm test` | Tests (base **dont le nom contient « test »**, elle est vidée) |
 | `npm run build` | Build de production du site |
 | `npm run db:migrate:dev -- --name <nom>` | Nouvelle migration après modification du schéma |
+| `npm run db:migrate:status` | État des migrations (lecture seule) |
+| `.\scripts\demarrer.ps1` (Windows) | Contrôles, base, migrations, site et bot en une commande — voir `docs/GUIDE-WINDOWS.md` |
 
 Créer la base de test : `docker compose -f docker-compose.dev.yml exec postgres createdb -U robrun robrun_test`.
 Pour exécuter les tests web avec le rôle PostgreSQL **restreint** de production, ajoutez `TEST_APP_DATABASE_URL`

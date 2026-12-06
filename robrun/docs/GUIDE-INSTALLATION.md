@@ -359,6 +359,18 @@ Elles s'appliquent à **tout le monde sauf** l'administrateur principal :
 
 L'administrateur principal échappe à ces règles (c'est son rôle de secours) mais reste lié à sa présence sur le serveur.
 
+### Phase 2 : nouvelles permissions et mise à jour d'une installation existante
+
+Mise à jour : `git pull`, `npm install`, `npm run db:migrate:status` puis `npm run db:migrate:deploy` (migration **additive** :
+vos données, rôles et permissions accordées sont conservés), relancer le site **et le bot** (le bot écrit désormais son signal de vie).
+
+**Aucune des 10 nouvelles permissions n'est accordée automatiquement.** Tant que vous ne les avez pas cochées (*Administration →
+Permissions*), seuls vous (administrateur principal) voyez les nouvelles pages. Suggestion : `members.view`, `announcements.view` et
+`profile.update` pour les membres ; `members.details.view`, `announcements.create|update|archive`, `settings.view|manage` et
+`bot.status.view` seulement pour l'encadrement (ce sont des permissions *sensibles* : revérifiées en direct auprès de Discord).
+La page **Administration → Bot et synchronisation** affiche « inconnu » tant que le bot n'a jamais envoyé de signal, et « inconnu »
+(jamais « connecté ») si ce signal date de plus de 90 secondes.
+
 ## 11. Tests manuels de révocation (à faire absolument)
 
 Ces tests valident **avec un vrai Discord** ce que les tests automatiques ne font que simuler. Il vous faut **un second

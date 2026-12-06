@@ -81,7 +81,7 @@ describe('sanitizeErrorMessage — jamais de secret dans l’état affiché', ()
     const raw = [
       `Bot ${fakeToken} refusé`,
       'connexion postgresql://robrun:hunter2@db.interne:5432/robrun impossible',
-      'GET https://discord.com/api/webhooks/123/abcdef?token=zzz',
+      'GET https://discord.com/api/' + 'webhooks/123/abcdef?token=zzz',
       'password=hunter2 secret: topsecretvalue',
       'Authorization: Bearer abc.def.ghi',
       'fichier /home/robrun/app/.env et C:\\Users\\Anne\\robrun\\.env',
