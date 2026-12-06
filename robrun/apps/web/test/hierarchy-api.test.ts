@@ -188,27 +188,43 @@ describe('affichage : rôles modifiables', () => {
 });
 
 describe('concurrence des modifications', () => {
-  it('requêtes simultanées sur un même rôle : l’état final est celui d’UNE requête et le journal rejoue la transition', async () => {
+  it('requêtes simultanées sur un même rôle : l’état final est celui d’UNE requête (jamais un mélange) et le journal rejoue la transition', async () => {
     const s = await login(env, U_ADMIN);
-    const sets = [['profile.view'], ['dashboard.view'], ['profile.view', 'dashboard.view'], []];
-    const start = await perms(ROLE_AUDIT);
-    const results = await Promise.all(sets.map((p) => put(ROLE_AUDIT, s, p)));
-    expect(results.every((r) => r.status === 200)).toBe(true);
-    const final = await perms(ROLE_AUDIT);
-    expect(sets.map((x) => [...x].sort().join())).toContain(final.join());
+    const prisma = env.deps.prisma;
+    // Départ : {dashboard.view, profile.view}. Sans exclusion mutuelle, chaque requête retirerait « l'autre » permission
+    // d'après un état périmé, et le résultat serait vide (un état que personne n'a demandé).
+    for (let round = 0; round < 6; round++) {
+      await prisma.rolePermission.deleteMany({ where: { roleId: ROLE_AUDIT } });
+      await prisma.rolePermission.createMany({
+        data: ['dashboard.view', 'profile.view'].map((permission) => ({ roleId: ROLE_AUDIT, permission })),
+      });
+      const seen = new Set((await prisma.auditLog.findMany({ select: { id: true } })).map((e) => e.id)); // le journal est en ajout seul : on isole les nouvelles lignes
 
-    // Le journal doit se rejouer exactement : état initial + accordées − retirées = état final.
-    const entries = await env.deps.prisma.auditLog.findMany({
-      where: { targetId: ROLE_AUDIT, action: { in: ['permission.granted', 'permission.revoked'] } },
-      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
-    });
-    const replay = new Set(start);
-    for (const e of entries) {
-      const p = (e.details as { permission: string }).permission;
-      if (e.action === 'permission.granted') replay.add(p);
-      else replay.delete(p);
+      const results = await Promise.all([
+        put(ROLE_AUDIT, s, ['profile.view']),
+        put(ROLE_AUDIT, s, ['dashboard.view']),
+        put(ROLE_AUDIT, s, ['profile.view']),
+        put(ROLE_AUDIT, s, ['dashboard.view']),
+      ]);
+      expect(results.every((r) => r.status === 200)).toBe(true);
+      const final = await perms(ROLE_AUDIT);
+      expect(['profile.view', 'dashboard.view']).toContain(final.join()); // exactement UNE permission, jamais [] ni les deux
+
+      // Le journal rejoue exactement la transition : état de départ + accordées − retirées = état final.
+      const entries = (
+        await prisma.auditLog.findMany({
+          where: { targetId: ROLE_AUDIT, action: { in: ['permission.granted', 'permission.revoked'] } },
+          orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        })
+      ).filter((e) => !seen.has(e.id));
+      const replay = new Set(['dashboard.view', 'profile.view']);
+      for (const e of entries) {
+        const permission = (e.details as { permission: string }).permission;
+        if (e.action === 'permission.granted') replay.add(permission);
+        else replay.delete(permission);
+      }
+      expect([...replay].sort()).toEqual(final);
     }
-    expect([...replay].sort()).toEqual(final);
   });
 
   it('modification simultanée d’un rôle et de sa suppression : jamais d’octroi résiduel sur un rôle supprimé', async () => {

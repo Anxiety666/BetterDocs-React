@@ -13,8 +13,9 @@ export function getPrisma(): PrismaClient {
   return globalForPrisma.__robrunPrisma;
 }
 
-export function createPrisma(databaseUrl: string): PrismaClient {
-  return new PrismaClient({ datasourceUrl: databaseUrl, log: ['error'] });
+/** `silent` : aucun journal Prisma (le diagnostic `npm run doctor` présente lui-même des messages clairs). */
+export function createPrisma(databaseUrl: string, options: { silent?: boolean } = {}): PrismaClient {
+  return new PrismaClient({ datasourceUrl: databaseUrl, log: options.silent ? [] : ['error'] });
 }
 
 /** Type accepté par les services : client complet ou client de transaction. */

@@ -15,7 +15,7 @@ async function main(): Promise<void> {
   let prisma: ReturnType<typeof createPrisma> | undefined;
   let db: DoctorDb | null = null;
   if (url && /^postgres(ql)?:\/\//.test(url)) {
-    prisma = createPrisma(url);
+    prisma = createPrisma(url, { silent: true });
     db = prismaDoctorDb(prisma);
   }
   try {

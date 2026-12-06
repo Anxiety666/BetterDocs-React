@@ -1,7 +1,11 @@
-# ROB RUN — plateforme privée & bot Discord (Phase 1)
+# ROB RUN — plateforme privée & bot Discord (Phase 1.1)
 
-Infrastructure, authentification Discord, permissions (RBAC) et administration. Aucune fonctionnalité métier à ce stade.
-Architecture et conventions : voir [`CLAUDE.md`](./CLAUDE.md). Rapport de livraison : [`docs/RAPPORT.md`](./docs/RAPPORT.md).
+Infrastructure, authentification Discord, permissions (RBAC) et administration, consolidées et durcies. Aucune fonctionnalité
+métier à ce stade.
+
+- **Première installation, pas à pas (débutants) : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md)**
+- Architecture et conventions : [`CLAUDE.md`](./CLAUDE.md)
+- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites)
 
 ```
 apps/web      Next.js 15 (site privé, API)        packages/core  logique partagée (RBAC, Discord, sync)
@@ -9,6 +13,8 @@ apps/bot      discord.js (événements + secours)   packages/db    Prisma + Post
 ```
 
 ## 1. Configurer le Discord Developer Portal
+
+> Version détaillée avec captures de valeurs attendues : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md).
 
 Prérequis : un serveur Discord dont vous avez la permission « Gérer le serveur », et le **mode développeur** activé
 (Paramètres Discord > Avancé) pour pouvoir « Copier l'identifiant » du serveur et de votre compte.
@@ -61,21 +67,37 @@ Un seul fichier `.env` à la racine alimente le site, le bot et Prisma. Au premi
 Sans le bot, le site reste utilisable : le bouton « actualiser » de la page Permissions charge les rôles, et les rôles
 des membres sont revérifiés en direct à la connexion et pour les actions sensibles.
 
+### Diagnostic de mise en service
+
+```bash
+npm run doctor            # configuration, PostgreSQL, Discord (jeton, serveur, intents, secret client), site
+npm run doctor -- --hors-ligne   # sans contacter Discord ;  --sans-site ;  --site=https://votre-domaine
+```
+
+Il n'affiche **jamais** de secret (jetons masqués, mot de passe de base masqué), n'écrit rien, et sort avec le code `1`
+s'il reste au moins une erreur (✘).
+
 ### Commandes utiles
 
 | Commande | Rôle |
 |---|---|
-| `npm run typecheck` | Vérification TypeScript de tous les workspaces |
-| `npm run build` | Build de production du site |
+| `npm run check` | **Tout** : format, lint, typecheck, tests, build (identique à la CI) |
+| `npm run format:check` / `npm run format` | Prettier (vérifier / corriger) |
+| `npm run lint` / `npm run lint:fix` | ESLint (typé, strict) |
+| `npm run typecheck` | TypeScript strict, tous les workspaces |
 | `TEST_DATABASE_URL=postgresql://robrun:…@localhost:5432/robrun_test npm test` | Tests (base **dont le nom contient « test »**, elle est vidée) |
+| `npm run build` | Build de production du site |
 | `npm run db:migrate:dev -- --name <nom>` | Nouvelle migration après modification du schéma |
 
 Créer la base de test : `docker compose -f docker-compose.dev.yml exec postgres createdb -U robrun robrun_test`.
+Pour exécuter les tests web avec le rôle PostgreSQL **restreint** de production, ajoutez `TEST_APP_DATABASE_URL`
+(voir `.github/workflows/robrun-ci.yml`, à la racine du dépôt).
 
 ## 3. Déploiement (Docker Compose)
 
 ```bash
-cp .env.example .env     # renseigner les valeurs ; DISCORD_REDIRECT_URI en https://…
+cp .env.example .env     # renseigner les valeurs ; DISCORD_REDIRECT_URI en https://… ;
+                         # POSTGRES_PASSWORD et POSTGRES_APP_PASSWORD : deux mots de passe DIFFÉRENTS
 docker compose up -d --build
 ```
 
@@ -87,11 +109,14 @@ Services : `postgres` (réseau interne uniquement, volume persistant) → `migra
 - Exemple Caddy : `rob.example.org { reverse_proxy 127.0.0.1:3000 }`.
 - Mise à jour : `git pull && docker compose up -d --build` (les migrations s'appliquent automatiquement).
 - Sauvegarde : `docker compose exec postgres pg_dump -U robrun robrun > sauvegarde.sql`.
+- Le site et le bot se connectent avec le rôle PostgreSQL **restreint** `robrun_app` (pas de DROP/ALTER/TRUNCATE ; journal
+  d'audit en ajout seul) ; seul `migrate` utilise le propriétaire. Le rôle est créé à la **première** initialisation du
+  volume : voir `docs/GUIDE-INSTALLATION.md` §12 pour un volume existant.
 - Les secrets ne vivent que dans `.env` (ignoré par Git) ; chaque service ne reçoit que les variables qui le concernent.
 
 > Les images Docker n'ont pas pu être construites dans l'environnement où cette phase a été développée
-> (démon Docker indisponible) : le `docker-compose.yml` a été validé syntaxiquement, pas exécuté.
-> Faites un premier `docker compose up --build` en le surveillant (`docker compose logs -f`).
+> (démon Docker indisponible) : le `docker-compose.yml` n'a **pas été exécuté**. Faites un premier
+> `docker compose up --build` en le surveillant (`docker compose logs -f`), puis `npm run doctor -- --site=https://…`.
 
 ## 4. Dépannage
 
@@ -102,4 +127,6 @@ Services : `postgres` (réseau interne uniquement, volume persistant) → `migra
 | Le bot s'arrête : « Used disallowed intents » | **Server Members Intent** non activé dans le portail |
 | Connexion refusée « Réservé aux membres » | Le compte n'est pas sur le serveur `DISCORD_GUILD_ID` |
 | Connexion refusée « Aucun accès accordé » | Aucun rôle du membre n'a de permission : voir Administration > Permissions |
-| Page « Vérification impossible » (503 sur l'API) | Discord injoignable ou jeton du bot invalide : par sécurité, rien n'est accordé |
+| Page « Vérification impossible » (503 sur l'API) | Discord injoignable ou jeton du bot invalide : par sécurité, rien n'est accordé (plus aucune tolérance) |
+| Modification de permissions refusée « hiérarchie » / « élévation » / « auto-modification » | Règles anti-escalade : voir `docs/GUIDE-INSTALLATION.md` §10 |
+| Autre problème de configuration | `npm run doctor` |

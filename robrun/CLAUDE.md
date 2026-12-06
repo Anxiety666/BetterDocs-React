@@ -10,6 +10,8 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 1.1 (faite)** : audit de sécurité et correctifs, hiérarchie des rôles, fraîcheur ≤ 60 s sans tolérance, limiteur
+  de débit partagé (PostgreSQL), ESLint/Prettier/CI, `npm run doctor`, guide d'installation. Voir `docs/RAPPORT-PHASE-1.1.md`.
 - **Aucune fonctionnalité métier ROB RUN n'existe encore.** Ne pas en ajouter sans demande explicite de la phase suivante.
 - Le flux OAuth2 réel n'a **jamais été exécuté avec de vrais identifiants Discord** (voir « Tests »). Ne jamais
   prétendre le contraire ni ajouter de contournement de connexion (« dev login », « fake user »…).
@@ -17,7 +19,7 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 ## Stack et versions (épinglées)
 
 Node 22 · TypeScript 5.9 · Next.js 15.5 (App Router) + React 19.1 · Tailwind CSS 4.3 · Prisma 6.19 + PostgreSQL 16 ·
-discord.js 14.28 · Zod 4.6 · Vitest 3.2 · tsx 4.23. Les `overrides` du `package.json` racine corrigent des CVE
+discord.js 14.28 · Zod 4.6 · Vitest 5.1 · tsx 4.23 · ESLint 10 + typescript-eslint 8 · Prettier 3.10. Les `overrides` du `package.json` racine corrigent des CVE
 transitives (`postcss`, `effect`, `deepmerge-ts`) : ne pas les retirer sans relancer `npm audit --omit=dev`.
 
 ## Arborescence et responsabilités
@@ -40,6 +42,8 @@ Principes :
 
 - **Services indépendants, données et règles partagées.** Web et bot ne s'appellent jamais ; ils communiquent par la base
   PostgreSQL et par Discord. Toute règle métier partagée (permissions, synchronisation, fraîcheur) va dans `@robrun/core`.
+- Le point d'entrée santé `/api/health` est public et ne renvoie que `{status:'ok'}` (503 si la base est KO) : il sert au
+  healthcheck Docker et à `npm run doctor`. N'y ajouter aucune information.
 - Les paquets `@robrun/*` sont consommés **en TypeScript source** (`main: src/index.ts`) : Next les transpile
   (`transpilePackages`), le bot tourne via `tsx`, Vitest les lit directement. Pas d'étape de build intermédiaire.
 - Chaque service charge sa **propre config validée** (`loadWebConfig` / `loadBotConfig`, Zod) et ne reçoit que les
@@ -53,10 +57,14 @@ Principes :
    identifiant venant d'une requête est validé (`isSnowflake`) avant usage, y compris dans les URL d'appel Discord.
 3. **Refus par défaut.** Une permission n'existe que si elle est dans le catalogue ET octroyée à un rôle détenu.
    `computeEffectivePermissions` est la seule fonction qui calcule des droits.
-4. **Fraîcheur** (`access/resolve.ts`, `policyFor`) : permission ordinaire → cache accepté 300 s, sinon revérification
-   Discord en direct, et si Discord est KO tolérance dégradée jusqu'à 3600 s ; permission **sensible**
-   (`sensitive: true` au catalogue) → cache 60 s max, **aucune tolérance** si Discord est KO (503). Toute erreur Discord
-   (réseau, 5xx, 429 long, 401/403 du jeton bot) = « non vérifié » = aucun privilège.
+4. **Fraîcheur** (`access/resolve.ts`, `policyFor`) : **aucune tolérance** sur des données périmées. Permission ordinaire →
+   cache accepté **60 s max** (`PERMISSIONS_MAX_AGE_SECONDS`, plafond 60) ; permission **sensible** (`sensitive: true`) →
+   **10 s** par défaut (`SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS`, 0..60, jamais > ordinaire) ; **mutation sensible** →
+   vérification **en direct** (`fresh`). Au-delà, revérification Discord ; si elle est impossible → « non vérifié » = aucun
+   privilège (503). Toute erreur Discord (réseau, 5xx, 429 long, 401/403 du jeton bot, disjoncteur ouvert) = non vérifié.
+   Appels dédupliqués (single-flight) et protégés par un disjoncteur. `PERMISSIONS_STALE_GRACE_SECONDS` n'existe plus.
+   Le bot **invalide** le cache (`rolesVerifiedAt = null`) à tout événement non traitable, à chaque (re)connexion de la
+   passerelle et à la suppression d'un rôle non traitée ; le départ/l'exclusion d'un membre **révoque ses sessions**.
 5. **Contrôle côté serveur partout.** Page privée → `requirePage()` / `requireRoute()` **dans chaque page** (les layouts
    Next ne se ré-exécutent pas à chaque navigation : ne jamais s'y fier). Route API → `guardApi()` avec la liste
    complète des permissions requises. Le middleware ne fait que du confort (redirection sans cookie + CSP à nonce).
@@ -68,12 +76,25 @@ Principes :
 8. **OAuth2** : `state` aléatoire lié à un cookie, vérifié avant tout ; scopes `identify` + `guilds.members.read`
    uniquement ; le jeton d'accès utilisateur n'est **jamais stocké** (utilisé puis révoqué). La base ne contient que
    le HMAC du jeton de session.
-9. **Anti-élévation** (`permissions/delegation.ts`) : on ne peut accorder/retirer que des permissions qu'on détient.
-   L'admin principal (`ADMIN_DISCORD_USER_ID`) détient tout le catalogue, tant qu'il est membre du serveur ; ce droit
-   n'est modifiable que par la configuration.
+9. **Anti-élévation et hiérarchie** (`permissions/delegation.ts`, `permissions/hierarchy.ts`,
+   `admin/role-permissions.ts`) : on ne peut accorder/retirer que des permissions qu'on détient ; on ne peut modifier
+   qu'un rôle **strictement inférieur** (position Discord, relue EN DIRECT à chaque édition) à son rôle le plus haut ; une
+   édition qui retirerait à l'acteur sa propre permission effective est refusée (`permissionsLostByActor`). Le tout
+   s'exécute dans UNE transaction sous `pg_advisory_xact_lock` (`lockPermissionWrites`, aussi pris par
+   `handleRoleDeleted`) : pas de mise à jour perdue. Les tentatives bloquées sont auditées (`permission.hierarchy_blocked`,
+   `permission.escalation_blocked`, `permission.self_modification_blocked`). L'admin principal
+   (`ADMIN_DISCORD_USER_ID`) détient tout le catalogue et échappe à la hiérarchie, tant qu'il est membre du serveur ; ce
+   droit n'est modifiable que par la configuration. **Toute nouvelle écriture de permissions passe par
+   `setRolePermissions`** ; ne jamais écrire `RolePermission` ailleurs.
 10. **Audit** : tout changement de permissions, rôle supprimé/renommé, départ de membre, connexion/refus est écrit dans
-    `AuditLog` (ajout seul, dans la même transaction que le changement). Jamais de secret dans `details`.
-11. Aucune variable `NEXT_PUBLIC_*` pour un secret. `import 'server-only'` en tête de tout module serveur du web.
+    `AuditLog` (ajout seul, dans la même transaction que le changement). Jamais de secret dans `details`. L'immuabilité
+    est **appliquée par la base** (trigger `AuditLog_append_only` : UPDATE/DELETE refusés) et le rôle PostgreSQL restreint
+    `robrun_app` (utilisé par web et bot en Docker) n'a que SELECT/INSERT sur ce journal, aucun droit sur
+    `_prisma_migrations`, ni DDL/TRUNCATE. Seul le service `migrate` utilise le propriétaire.
+11. **Limitation de débit** (`packages/core/src/rate-limit.ts`) : fenêtre locale en mémoire PUIS compteur partagé PostgreSQL
+    (`RateLimitBucket`, une requête atomique, fenêtre glissante pondérée) : correct avec plusieurs instances web, sans
+    Redis. Repli sur le local seul uniquement si la base est en panne. Purge opportuniste + par la réconciliation du bot.
+12. Aucune variable `NEXT_PUBLIC_*` pour un secret. `import 'server-only'` en tête de tout module serveur du web.
 
 ## Conventions
 
@@ -102,10 +123,19 @@ npm install                      # génère aussi le client Prisma (postinstall)
 npm run db:migrate:dev           # migrations en développement (DATABASE_URL requis)
 npm run dev:web                  # http://localhost:3000
 npm run dev:bot                  # bot Discord (jeton + intent « Server Members » requis)
-npm run typecheck                # tous les workspaces
-npm run build                    # build Next.js de production
+npm run doctor                   # diagnostic de mise en service (jamais de secret affiché)
+npm run format:check | lint | typecheck | build
+npm run check                    # format:check + lint + typecheck + tests + build (identique à la CI)
 TEST_DATABASE_URL=postgresql://…/robrun_test npm test   # base dont le nom contient « test » (elle est vidée !)
 ```
+
+CI : `.github/workflows/robrun-ci.yml` (à la racine du dépôt, seul fichier hors `robrun/`) : format, lint, typecheck, tests
+(PostgreSQL de service), tests web sous le rôle restreint, build, `npm audit --omit=dev --audit-level=high`.
+
+**Qualité** : ESLint (config à plat, règles typées `recommendedTypeChecked` + règles de sécurité sur les promesses) et Prettier sont **bloquants**. Ne désactivez pas
+une règle pour faire passer une vérification : corrigez le code. Les seules dérogations sont ciblées et commentées dans
+`eslint.config.mjs` (`no-console` pour `scripts/**` et `doctor/**`). `exactOptionalPropertyTypes` est volontairement
+désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre code) : voir le rapport 1.1.
 
 ## Tests
 
@@ -116,12 +146,24 @@ TEST_DATABASE_URL=postgresql://…/robrun_test npm test   # base dont le nom con
   Ces outils **ne remplacent pas** un test avec de vrais identifiants Discord.
 - Toute nouvelle route protégée doit avoir des tests : non connecté (401), sans permission (403), CSRF/origine,
   validation d'entrée, et — si sensible — Discord indisponible (503) et rôle retiré pendant la session.
-- Technique « mutation » utilisée en phase 1 pour valider les tests : désactiver une garde (state, CSRF, origine,
-  anti-élévation, fraîcheur, expiration) et vérifier qu'au moins un test échoue.
+- Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
+  anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
+  moins un test échoue.
+- Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
+  restreint (la préparation reste faite par le propriétaire).
+- **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le
+  comportement de l'API réelle (intents, limites, positions). La validation réelle est le §11 de
+  `docs/GUIDE-INSTALLATION.md`.
 
 ## Limitations connues (à traiter dans les phases suivantes si besoin)
 
-- Limiteur de débit **en mémoire** (par instance) → Redis si plusieurs instances web.
-- Pas de hiérarchie de rôles Discord (position) dans l'anti-élévation : seule la détention de la permission compte.
-- Les images Docker n'ont pas pu être construites dans l'environnement de développement de la phase 1.
+- **Aucune validation avec un vrai Discord** n'a été faite (le bac à sable bloque discord.com et n'a pas d'identifiants) :
+  parcours OAuth2, intents, positions de rôles et événements du bot ne sont vérifiés que contre le faux Discord.
+- Les images Docker n'ont pas été construites, et la CI GitHub Actions n'a jamais tourné.
+- Le rôle restreint `robrun_app` n'est créé qu'à l'initialisation d'un volume vierge ; pour un volume existant, procédure
+  manuelle (guide §12).
+- Le limiteur partagé coûte une requête SQL par appel limité ; à remplacer par Redis seulement si la charge l'exige.
+- Les permissions « effectives » reposent sur les positions Discord lues à chaque édition : pas de verrou côté Discord
+  entre la lecture et l'écriture (fenêtre de quelques ms, acceptée).
 - Avatar : si `cdn.discordapp.com` est injoignable, l'image est simplement cassée (pas de repli client).
+- Non retenu (documenté dans le rapport 1.1) : liaison de session à l'User-Agent, CSP sans `style-src 'unsafe-inline'`.
