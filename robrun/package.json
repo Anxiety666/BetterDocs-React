@@ -26,7 +26,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "doctor": "node --env-file-if-exists=.env node_modules/.bin/tsx scripts/doctor.ts"
+    "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

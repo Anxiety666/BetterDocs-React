@@ -10,6 +10,8 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 1.2 (faite)** : stabilisation (en-tête `Referrer-Policy` vérifié sur le serveur de production, script du rôle PostgreSQL
+  idempotent, CI revue). Voir `docs/RAPPORT-PHASE-1.2.md`. Prochaine étape : développement fonctionnel ROB RUN.
 - **Phase 1.1 (faite)** : audit de sécurité et correctifs, hiérarchie des rôles, fraîcheur ≤ 60 s sans tolérance, limiteur
   de débit partagé (PostgreSQL), ESLint/Prettier/CI, `npm run doctor`, guide d'installation. Voir `docs/RAPPORT-PHASE-1.1.md`.
 - **Aucune fonctionnalité métier ROB RUN n'existe encore.** Ne pas en ajouter sans demande explicite de la phase suivante.
@@ -110,6 +112,11 @@ Principes :
   `.strict()`, borner la taille, rejeter l'inconnu, répondre `Cache-Control: no-store`.
 - **Ajouter un modèle** : `packages/db/prisma/schema.prisma` puis `npm run db:migrate:dev -- --name <nom>` ; commiter la
   migration. Les services reçoivent le client Prisma (type `Db`/`PrismaClient`) en paramètre.
+- **En-têtes HTTP statiques** (`apps/web/next.config.ts`) : Next fusionne les règles `headers()` qui correspondent à une même URL et la
+  dernière valeur l'emporte. Les règles doivent rester **disjointes** (test `headers.test.ts`) : les routes `/api/auth/*` servent
+  `Referrer-Policy: no-referrer` (le retour OAuth2 porte `code` et `state`), toutes les autres `strict-origin-when-cross-origin`.
+- **Scripts npm portables (Windows)** : ne jamais appeler `node_modules/.bin/<outil>` (shim shell sous Windows) ; pointer le
+  fichier JS réel (`node_modules/next/dist/bin/next`, `tsx/dist/cli.mjs`, `prisma/build/index.js`). `.gitattributes` impose LF.
 - **Écritures sensibles** : transaction Prisma + `writeAudit(tx, …)` dans la même transaction.
 - Appels Discord : uniquement via `DiscordClient` (limites de débit, délais, erreurs typées, validation de réponse).
   `DiscordUnavailableError` = « non vérifié ».
@@ -159,9 +166,10 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 
 - **Aucune validation avec un vrai Discord** n'a été faite (le bac à sable bloque discord.com et n'a pas d'identifiants) :
   parcours OAuth2, intents, positions de rôles et événements du bot ne sont vérifiés que contre le faux Discord.
-- Les images Docker n'ont pas été construites, et la CI GitHub Actions n'a jamais tourné.
-- Le rôle restreint `robrun_app` n'est créé qu'à l'initialisation d'un volume vierge ; pour un volume existant, procédure
-  manuelle (guide §12).
+- Les images Docker n'ont pas été construites, et la CI GitHub Actions n'a jamais tourné sur GitHub.
+- Le rôle restreint `robrun_app` est créé à l'initialisation d'un volume vierge ; pour un volume existant, rejouer le même
+  script idempotent et non destructif `docker/postgres-init/01-app-role.sh` (guide §12). Son comportement est testé
+  (`packages/core/test/app-role-script.test.ts`) ; l'exécution via Docker n'a jamais été faite.
 - Le limiteur partagé coûte une requête SQL par appel limité ; à remplacer par Redis seulement si la charge l'exige.
 - Les permissions « effectives » reposent sur les positions Discord lues à chaque édition : pas de verrou côté Discord
   entre la lecture et l'écriture (fenêtre de quelques ms, acceptée).

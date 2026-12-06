@@ -21,8 +21,8 @@ services:
       POSTGRES_USER: robrun
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est requis}
       POSTGRES_DB: robrun
-      # Mot de passe du rôle restreint `robrun_app` (site et bot) : créé à la PREMIÈRE initialisation du volume
-      # (docker/postgres-init). Le propriétaire `robrun` ne sert qu'au service `migrate`.
+      # Mot de passe du rôle restreint `robrun_app` (site et bot). Créé à la PREMIÈRE initialisation du volume par
+      # docker/postgres-init/01-app-role.sh ; pour un volume EXISTANT, rejouer ce script (idempotent) : voir docs/GUIDE-INSTALLATION.md §12.
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD est requis}
     volumes:
       - pgdata:/var/lib/postgresql/data

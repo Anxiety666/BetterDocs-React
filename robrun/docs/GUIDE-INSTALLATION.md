@@ -10,6 +10,9 @@ commande dans un terminal.
 > Si vous avez besoin d'aide, copiez la sortie de `npm run doctor` : elle **ne contient jamais de secret** (voir §7).
 > Si un secret a fuité (capture d'écran, message, dépôt Git), régénérez-le immédiatement (§13).
 
+> **Vous êtes sous Windows ?** Suivez plutôt [`GUIDE-WINDOWS.md`](./GUIDE-WINDOWS.md) (commandes PowerShell exactes, génération des
+> secrets sans `openssl`). Ce guide-ci reste la référence pour les tests manuels (§11) et la production (§12).
+
 ## Sommaire
 
 1. [Ce que vous allez obtenir](#1-ce-que-vous-allez-obtenir)
@@ -402,27 +405,26 @@ développeurs** (pas de démon Docker dans leur environnement) : faites un premi
 2. Placez un **reverse proxy HTTPS** (Caddy, nginx, Traefik…) devant `127.0.0.1:3000`, par exemple avec Caddy :
    `rob.example.org { reverse_proxy 127.0.0.1:3000 }`. Il doit ajouter l'IP du client à `X-Forwarded-For` ;
    gardez alors `TRUST_PROXY=true` (par défaut dans Compose).
-3. Lancez : `docker compose up -d --build`, puis `docker compose logs -f`.
-4. Le site et le bot utilisent un rôle PostgreSQL **restreint** (`robrun_app`) : il peut lire/écrire les données, mais pas
-   supprimer de tables, ni modifier/supprimer le journal d'audit. Seul le service `migrate` utilise le propriétaire.
-   **Ce rôle est créé uniquement à la première création du volume PostgreSQL.** Sur une installation neuve, rien à faire.
-   Si vous réutilisez un volume existant (créé avant l'ajout de ce rôle), le rôle n'existe pas et le site/bot ne pourront
-   pas se connecter : créez-le une fois, **depuis votre propre terminal** (jamais dans une conversation), après
-   `docker compose up -d postgres`, avec `docker compose exec postgres psql -U robrun -d robrun`, puis collez ce SQL en
-   remplaçant `MOT_DE_PASSE_APP` par la valeur de `POSTGRES_APP_PASSWORD` :
+3. **Installation neuve** (aucun volume PostgreSQL existant) : `docker compose up -d --build`, puis `docker compose logs -f`.
+   Le rôle restreint est créé automatiquement.
+4. **Installation existante** (le volume PostgreSQL existe déjà, par exemple créé avant l'ajout du rôle `robrun_app`) :
+   le rôle restreint n'existe pas encore et le site/bot ne pourraient pas se connecter. Procédure **idempotente et non
+   destructive** (aucune donnée, table ni autre rôle n'est modifié ; vous pouvez la rejouer sans risque), à lancer depuis
+   votre terminal, dans le dossier `robrun`, avec `POSTGRES_APP_PASSWORD` renseigné dans `.env` :
 
-   ```sql
-   CREATE ROLE robrun_app LOGIN PASSWORD 'MOT_DE_PASSE_APP' NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-   GRANT CONNECT ON DATABASE robrun TO robrun_app;
-   GRANT USAGE ON SCHEMA public TO robrun_app;
-   GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO robrun_app;
-   REVOKE ALL ON TABLE "AuditLog" FROM robrun_app;
-   GRANT SELECT, INSERT ON TABLE "AuditLog" TO robrun_app;
-   REVOKE ALL ON TABLE "_prisma_migrations" FROM robrun_app;
-   ALTER DEFAULT PRIVILEGES FOR ROLE robrun IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO robrun_app;
+   ```bash
+   docker compose up -d postgres        # recrée le conteneur si sa configuration a changé ; le volume (vos données) est conservé
+   docker compose run --rm migrate      # applique les migrations en attente
+   docker compose exec -T postgres sh /docker-entrypoint-initdb.d/01-app-role.sh
+   docker compose up -d --build         # démarre le site et le bot avec le rôle restreint
    ```
 
-   (Ces droits ont été vérifiés avec `psql` sur une base de test ; la procédure Docker elle-même n'a pas été exécutée.)
+   La 3ᵉ commande doit afficher : `Rôle PostgreSQL restreint configuré : robrun_app (base robrun). Aucune donnée modifiée.`
+   Elle crée le rôle s'il manque, (ré)applique son mot de passe (celui de `POSTGRES_APP_PASSWORD`) et ses droits :
+   lecture/écriture des données, **ajout seul** au journal d'audit, aucun accès à l'historique des migrations, aucune
+   création/suppression/modification de table. Après un **changement** de `POSTGRES_APP_PASSWORD`, rejouez simplement cette
+   commande puis `docker compose up -d`. Ne tapez jamais ce mot de passe dans une conversation ; la commande le lit dans
+   l'environnement du conteneur, il n'apparaît dans aucun argument.
 5. Vérifiez : `npm run doctor -- --site=https://votre-domaine` (depuis une machine qui a le `.env`), puis refaites les
    tests du §11 **sur le vrai domaine**.
 6. Sauvegarde : `docker compose exec postgres pg_dump -U robrun robrun > sauvegarde.sql` (le fichier contient des données

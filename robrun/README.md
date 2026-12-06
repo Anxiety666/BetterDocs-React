@@ -4,8 +4,9 @@ Infrastructure, authentification Discord, permissions (RBAC) et administration, 
 métier à ce stade.
 
 - **Première installation, pas à pas (débutants) : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md)**
+- **Windows, instructions exactes de bout en bout : [`docs/GUIDE-WINDOWS.md`](./docs/GUIDE-WINDOWS.md)**
 - Architecture et conventions : [`CLAUDE.md`](./CLAUDE.md)
-- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites)
+- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites) · [`docs/RAPPORT-PHASE-1.2.md`](./docs/RAPPORT-PHASE-1.2.md) (stabilisation)
 
 ```
 apps/web      Next.js 15 (site privé, API)        packages/core  logique partagée (RBAC, Discord, sync)
@@ -111,7 +112,7 @@ Services : `postgres` (réseau interne uniquement, volume persistant) → `migra
 - Sauvegarde : `docker compose exec postgres pg_dump -U robrun robrun > sauvegarde.sql`.
 - Le site et le bot se connectent avec le rôle PostgreSQL **restreint** `robrun_app` (pas de DROP/ALTER/TRUNCATE ; journal
   d'audit en ajout seul) ; seul `migrate` utilise le propriétaire. Le rôle est créé à la **première** initialisation du
-  volume : voir `docs/GUIDE-INSTALLATION.md` §12 pour un volume existant.
+  volume ; pour un volume existant, un script **idempotent et non destructif** le (re)configure : `docs/GUIDE-INSTALLATION.md` §12.
 - Les secrets ne vivent que dans `.env` (ignoré par Git) ; chaque service ne reçoit que les variables qui le concernent.
 
 > Les images Docker n'ont pas pu être construites dans l'environnement où cette phase a été développée

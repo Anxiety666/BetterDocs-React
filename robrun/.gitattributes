@@ -1,0 +1,8 @@
+# Fins de ligne : toujours LF dans le dépôt ET à l'extraction (y compris sous Windows avec core.autocrlf=true).
+# Indispensable pour les scripts exécutés dans les conteneurs Linux (docker/postgres-init/*.sh : un CRLF casserait `sh`)
+# et pour que `npm run format:check` (Prettier, endOfLine=lf) réussisse sous Windows.
+* text=auto eol=lf
+*.sh text eol=lf
+*.png binary
+*.ico binary
+*.woff2 binary

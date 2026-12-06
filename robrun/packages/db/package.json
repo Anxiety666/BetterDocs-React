@@ -6,8 +6,8 @@
   "types": "src/index.ts",
   "scripts": {
     "generate": "prisma generate",
-    "migrate:dev": "node --env-file-if-exists=../../.env ../../node_modules/.bin/prisma migrate dev",
-    "migrate:deploy": "node --env-file-if-exists=../../.env ../../node_modules/.bin/prisma migrate deploy",
+    "migrate:dev": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js migrate dev",
+    "migrate:deploy": "node --env-file-if-exists=../../.env ../../node_modules/prisma/build/index.js migrate deploy",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

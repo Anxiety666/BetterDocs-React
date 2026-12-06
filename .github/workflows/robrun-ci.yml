@@ -16,7 +16,8 @@ concurrency:
 
 jobs:
   verifier:
-    runs-on: ubuntu-latest
+    # Image épinglée : le script du rôle PostgreSQL utilise `\getenv` (client psql >= 15 ; ubuntu-24.04 fournit psql 16).
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     defaults:
       run:
@@ -68,11 +69,8 @@ jobs:
         run: |
           createdb robrun_test
           createdb robrun_approle_test
-          # Rôle d'exécution restreint, identique à celui de docker/postgres-init (utilisé par la 2e passe de tests).
-          psql -d postgres -c "CREATE ROLE robrun_app LOGIN PASSWORD 'robrun_app_ci' NOSUPERUSER NOCREATEDB NOCREATEROLE"
-          for db in robrun_test robrun_approle_test; do
-            psql -d "$db" -c "GRANT CONNECT ON DATABASE $db TO robrun_app; GRANT USAGE ON SCHEMA public TO robrun_app; ALTER DEFAULT PRIVILEGES FOR ROLE robrun IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO robrun_app;"
-          done
+          # Rôle d'exécution restreint : le MÊME script que celui de docker/postgres-init (ordre « volume neuf » : avant les migrations).
+          POSTGRES_USER=robrun POSTGRES_DB=robrun_approle_test POSTGRES_APP_PASSWORD=robrun_app_ci sh docker/postgres-init/01-app-role.sh
 
       - name: Tests (PostgreSQL réel + faux Discord en mémoire)
         run: npm test
@@ -82,6 +80,20 @@ jobs:
           TEST_DATABASE_URL: postgresql://robrun:robrun_ci@localhost:5432/robrun_approle_test
           TEST_APP_DATABASE_URL: postgresql://robrun_app:robrun_app_ci@localhost:5432/robrun_approle_test
         run: npx vitest run apps/web
+
+      - name: Rôle restreint — installation existante (script rejoué, idempotent) et droits réels
+        run: |
+          # Les migrations sont maintenant appliquées : on rejoue le script (cas d'une installation existante), deux fois.
+          for i in 1 2; do
+            POSTGRES_USER=robrun POSTGRES_DB=robrun_approle_test POSTGRES_APP_PASSWORD=robrun_app_ci sh docker/postgres-init/01-app-role.sh
+          done
+          APP=postgresql://robrun_app:robrun_app_ci@localhost:5432/robrun_approle_test
+          psql "$APP" -qc 'SELECT count(*) FROM "User"'
+          psql "$APP" -qc "INSERT INTO \"AuditLog\"(id, category, action) VALUES ('ci-1', 'SYSTEM', 'ci')"
+          for sql in 'UPDATE "AuditLog" SET action = action' 'DELETE FROM "AuditLog"' 'TRUNCATE "User"' 'SELECT * FROM _prisma_migrations' 'DROP TABLE "User"' 'CREATE TABLE zz (a int)'; do
+            if psql "$APP" -qc "$sql" 2>/dev/null; then echo "ERREUR : le rôle restreint a pu exécuter : $sql"; exit 1; fi
+            echo "refusé comme attendu : $sql"
+          done
 
       - name: Build de production
         run: npm run build
