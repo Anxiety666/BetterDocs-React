@@ -136,7 +136,9 @@ jobs:
           EOF
 
       - name: Docker Compose — configuration valide
-        run: docker compose --env-file "$COMPOSE_ENV" config -q
+        run: |
+          docker compose version
+          docker compose --env-file "$COMPOSE_ENV" config -q
 
       - name: Construction réelle des images web, bot et migrate
         run: docker compose --env-file "$COMPOSE_ENV" build web bot migrate

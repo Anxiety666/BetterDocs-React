@@ -57,7 +57,10 @@ services:
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
       # Administrateurs principaux : liste d'identifiants séparés par des virgules ; à défaut, l'ancienne ADMIN_DISCORD_USER_ID (un seul).
       # Au moins l'une des deux est obligatoire. Si les deux sont renseignées, la LISTE fait foi (l'ancienne est ignorée).
-      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-${ADMIN_DISCORD_USER_ID:?Renseignez ADMIN_DISCORD_USER_IDS (ou l'ancienne ADMIN_DISCORD_USER_ID) dans .env}}
+      # Transmises toutes deux (vides = absentes) : l'application applique la règle (la liste fait foi) et REFUSE de démarrer sans
+      # aucun administrateur principal. (Le défaut imbriqué `${A:-${B:?…}}` n'est pas pris en charge par toutes les versions de Compose.)
+      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-}
+      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:-}
       SESSION_SECRET: ${SESSION_SECRET:?}
       SESSION_MAX_AGE_HOURS: ${SESSION_MAX_AGE_HOURS:-24}
       SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-120}
@@ -85,7 +88,10 @@ services:
       # (origine déduite de l'URI de redirection ; SITE_URL facultative la remplace). Ni secret client ni secret de session.
       # Administrateurs principaux : liste d'identifiants séparés par des virgules ; à défaut, l'ancienne ADMIN_DISCORD_USER_ID (un seul).
       # Au moins l'une des deux est obligatoire. Si les deux sont renseignées, la LISTE fait foi (l'ancienne est ignorée).
-      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-${ADMIN_DISCORD_USER_ID:?Renseignez ADMIN_DISCORD_USER_IDS (ou l'ancienne ADMIN_DISCORD_USER_ID) dans .env}}
+      # Transmises toutes deux (vides = absentes) : l'application applique la règle (la liste fait foi) et REFUSE de démarrer sans
+      # aucun administrateur principal. (Le défaut imbriqué `${A:-${B:?…}}` n'est pas pris en charge par toutes les versions de Compose.)
+      ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-}
+      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:-}
       DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
       SITE_URL: ${SITE_URL:-}
       PERMISSIONS_MAX_AGE_SECONDS: ${PERMISSIONS_MAX_AGE_SECONDS:-60}
