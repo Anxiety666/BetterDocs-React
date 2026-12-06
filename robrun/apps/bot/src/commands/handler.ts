@@ -1,6 +1,11 @@
 import {
   RANKING_SORTS,
   authorizeCommand,
+  bankData,
+  cancelTreasuryEntryRequest,
+  categoryChoices,
+  confirmTreasuryEntry,
+  prepareTreasuryEntry,
   canOpenSite,
   cancelTransaction,
   confirmTransaction,
@@ -19,6 +24,10 @@ import {
 } from '@robrun/core';
 import {
   CONFIRM_PREFIX,
+  TREASURY_CONFIRM_PREFIX,
+  bankEmbed,
+  treasuryConfirmationEmbed,
+  treasuryRecordedEmbed,
   cancelledEmbed,
   confirmationEmbed,
   errorEmbed,
@@ -76,6 +85,13 @@ export interface ButtonInteractionLike extends BaseInteractionLike {
   editReply(payload: ReplyPayload): Promise<void>;
   /** Message privé séparé (n'altère pas le message d'origine). */
   followUpPrivate(payload: ReplyPayload): Promise<void>;
+}
+
+export interface AutocompleteInteractionLike extends BaseInteractionLike {
+  commandName: string;
+  /** Texte en cours de saisie dans l'option ciblée (nom de l'option, valeur). */
+  focused: { name: string; value: string };
+  respond(choices: { name: string; value: string }[]): Promise<void>;
 }
 
 const PERIODS = ['today', 'week', 'month', 'all'] as const satisfies readonly DiscordPeriod[];
@@ -152,6 +168,23 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
       const h = await helpData(env, actor);
       return i.editReply(one(helpEmbed(h.entries, h.hiddenCount)));
     }
+    case 'banque': {
+      const periodKind = pick(i.option.string('periode'), PERIODS, 'all');
+      return send(one(bankEmbed(await bankData(env, { period: periodKind }), periodKind)));
+    }
+    case 'recette':
+    case 'decaissement': {
+      const preview = await prepareTreasuryEntry(env, actor, {
+        interactionId: i.id,
+        kind: name === 'recette' ? 'INCOME' : 'EXPENSE',
+        amountText: i.option.string('montant') ?? '',
+        categoryText: i.option.string('categorie') ?? '',
+        comment: i.option.string('commentaire'),
+      });
+      if (!preview.ok) return i.editReply(one(refusalEmbed(preview)));
+      const c = treasuryConfirmationEmbed(preview);
+      return i.editReply(one(c.embed, c.components));
+    }
     case 'rapporte':
     case 'depense': {
       const target = i.option.user('joueur');
@@ -173,14 +206,23 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
 function refusalEmbed(r: Refusal): Embed {
   if (r.code === 'invalid') return invalidEmbed(r.issues);
   if (r.code === 'unverifiable') return warningEmbed(r.message, 'Vérification impossible');
-  const title = r.code === 'self' || r.code === 'hierarchy' ? 'Hiérarchie' : 'Action impossible';
+  const title =
+    r.code === 'self' || r.code === 'hierarchy'
+      ? 'Hiérarchie'
+      : r.code === 'not_initialized'
+        ? 'Caisse non initialisée'
+        : r.code === 'category_invalid'
+          ? 'Catégorie invalide'
+          : 'Action impossible';
   return errorEmbed(r.message, title);
 }
 
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
 export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
   const [prefix, action, pendingId] = i.customId.split(':');
-  if (prefix !== CONFIRM_PREFIX || (action !== 'ok' && action !== 'no') || !pendingId || !/^\d{17,20}$/.test(pendingId)) return;
+  const treasury = prefix === TREASURY_CONFIRM_PREFIX;
+  if ((prefix !== CONFIRM_PREFIX && !treasury) || (action !== 'ok' && action !== 'no') || !pendingId || !/^\d{17,20}$/.test(pendingId))
+    return;
   try {
     await i.deferUpdate();
   } catch (error) {
@@ -189,6 +231,25 @@ export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteract
   }
   try {
     if (i.guildId !== env.guildId) return await i.editReply(one(errorEmbed(WRONG_GUILD)));
+    if (treasury) {
+      if (action === 'no') {
+        const res = await cancelTreasuryEntryRequest(env, { pendingId, actorDiscordId: i.user.id });
+        if (!res.ok) return await answerRefusal(i, res);
+        return await i.editReply(
+          one(
+            res.alreadyRecorded
+              ? warningEmbed(
+                  'Cette demande a déjà été enregistrée : elle ne peut plus être annulée ici (corrigez ou annulez-la depuis la page Banque du site).',
+                  'Déjà enregistré',
+                )
+              : cancelledEmbed(),
+          ),
+        );
+      }
+      const res = await confirmTreasuryEntry(env, { pendingId, actorDiscordId: i.user.id });
+      if (!res.ok) return await answerRefusal(i, res);
+      return await i.editReply(one(treasuryRecordedEmbed(res)));
+    }
     if (action === 'no') {
       const res = await cancelTransaction(env, { pendingId, actorDiscordId: i.user.id });
       if (!res.ok) return await answerRefusal(i, res);
@@ -216,4 +277,20 @@ async function answerRefusal(i: ButtonInteractionLike, r: Refusal): Promise<void
   // Un autre utilisateur ne doit jamais pouvoir altérer le message de l'auteur : réponse privée séparée.
   if (r.code === 'not_yours') return i.followUpPrivate(one(errorEmbed(r.message)));
   return i.editReply(one(refusalEmbed(r)));
+}
+
+/**
+ * Saisie assistée de la catégorie (`/recette`, `/decaissement`). Répond TOUJOURS (liste vide au moindre doute) et ne révèle rien :
+ * seuls les noms des catégories actives sont proposés, à un utilisateur autorisé à utiliser la commande.
+ */
+export async function handleAutocompleteInteraction(env: CommandEnv, i: AutocompleteInteractionLike): Promise<void> {
+  let choices: { name: string; value: string }[] = [];
+  try {
+    if (i.guildId === env.guildId && i.focused.name === 'categorie' && !i.user.bot) {
+      choices = await categoryChoices(env, { command: i.commandName, discordId: i.user.id, query: i.focused.value });
+    }
+  } catch (error) {
+    env.logger?.warn('Saisie assistée impossible', { error });
+  }
+  await i.respond(choices).catch(() => undefined);
 }

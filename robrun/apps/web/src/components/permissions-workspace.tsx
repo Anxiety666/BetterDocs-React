@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { FinanceRolesAdmin } from './finance-roles-admin';
 import { PermissionsAdmin } from './permissions-admin';
 import { TemplatesAdmin } from './templates-admin';
+import { TreasuryRolesAdmin } from './treasury-roles-admin';
 
 type AdminProps = Parameters<typeof PermissionsAdmin>[0];
 
@@ -15,6 +16,7 @@ export function PermissionsWorkspace(props: AdminProps) {
     <div className="space-y-10">
       <PermissionsAdmin key={key} {...props} />
       <FinanceRolesAdmin csrfToken={props.csrfToken} groups={props.groups} onApplied={() => router.refresh()} />
+      <TreasuryRolesAdmin csrfToken={props.csrfToken} groups={props.groups} onApplied={() => router.refresh()} />
       <TemplatesAdmin
         csrfToken={props.csrfToken}
         groups={props.groups}

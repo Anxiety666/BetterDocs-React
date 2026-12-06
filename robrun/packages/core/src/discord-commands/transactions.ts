@@ -33,7 +33,9 @@ export type RefusalCode =
   | 'not_found'
   | 'expired'
   | 'cancelled'
-  | 'refused';
+  | 'refused'
+  | 'not_initialized'
+  | 'category_invalid';
 
 export interface Refusal {
   ok: false;
@@ -43,7 +45,7 @@ export interface Refusal {
   issues?: { field: string; message: string }[];
 }
 
-const refuse = (code: RefusalCode, message: string, issues?: Refusal['issues']): Refusal => ({
+export const refuse = (code: RefusalCode, message: string, issues?: Refusal['issues']): Refusal => ({
   ok: false,
   code,
   message,
@@ -254,5 +256,6 @@ async function closeAs(env: CommandEnv, id: string, status: 'refused' | 'expired
 export async function purgePendingActions(env: Pick<CommandEnv, 'prisma' | 'now'>, olderThanMs = 7 * 24 * 3_600_000): Promise<number> {
   const cutoff = new Date(env.now().getTime() - olderThanMs);
   const { count } = await env.prisma.discordPendingAction.deleteMany({ where: { createdAt: { lt: cutoff } } });
-  return count;
+  const treasury = await env.prisma.discordTreasuryPending.deleteMany({ where: { createdAt: { lt: cutoff } } });
+  return count + treasury.count;
 }

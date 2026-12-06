@@ -13,7 +13,7 @@ export interface RouteDef {
   /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
-  icon: 'dashboard' | 'coin' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
+  icon: 'dashboard' | 'coin' | 'bank' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
 }
 
 export const ROUTES = [
@@ -49,6 +49,15 @@ export const ROUTES = [
     requires: ['contributions.view'],
     section: 'general',
     icon: 'coin',
+  },
+  {
+    href: '/banque',
+    label: 'Banque du clan',
+    description:
+      'Trésorerie du clan : solde calculé, solde initial déclaré, recettes, dépenses, évolution, répartition par catégorie et historique.',
+    requires: ['treasury.view'],
+    section: 'general',
+    icon: 'bank',
   },
   {
     href: '/annonces',

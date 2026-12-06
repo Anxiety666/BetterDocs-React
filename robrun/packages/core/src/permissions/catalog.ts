@@ -174,6 +174,46 @@ export const PERMISSION_DEFINITIONS = [
       "Corriger ou annuler une transaction (rapportée ou dépensée) avec un motif (jamais supprimée : l'original est conservé, jamais comptée deux fois). Exige de pouvoir consulter l'historique ; impossible sur ses propres transactions et sur celles d'un membre de rang égal ou supérieur.",
     sensitive: true,
   },
+  {
+    key: 'treasury.view',
+    kind: 'view',
+    label: 'Voir la banque du clan (solde et statistiques)',
+    description:
+      'Voir la page Banque : solde calculé, solde initial déclaré, total des recettes et des dépenses, évolution du solde et répartition des dépenses par catégorie (totaux uniquement, sans le détail des opérations). Lecture seule. Le solde est un calcul du site à partir des opérations saisies, jamais la lecture du jeu.',
+    sensitive: true,
+  },
+  {
+    key: 'treasury.history.view',
+    kind: 'view',
+    label: "Voir l'historique de la banque",
+    description:
+      "Voir l'historique chronologique de la caisse (opérations collectives avec leur auteur, leur catégorie et leur motif, et mouvements issus des finances individuelles) et le rechercher. Les noms de joueurs et les commentaires des finances individuelles ne sont affichés qu'avec les droits financiers correspondants. Lecture seule.",
+    sensitive: true,
+  },
+  {
+    key: 'treasury.create',
+    kind: 'create',
+    label: 'Enregistrer des recettes et dépenses collectives',
+    description:
+      'Enregistrer une recette ou une dépense collective de la caisse (indépendante des finances individuelles des joueurs), sur le site ou avec les commandes Discord /recette et /decaissement. Chaque opération est attribuée à son auteur et journalisée.',
+    sensitive: true,
+  },
+  {
+    key: 'treasury.correct',
+    kind: 'update',
+    label: 'Corriger ou annuler des opérations de la banque',
+    description:
+      "Corriger ou annuler une opération collective avec un motif (jamais supprimée : l'original est conservé, jamais comptée deux fois). Exige de pouvoir consulter l'historique de la banque. Les régularisations ne sont pas modifiables.",
+    sensitive: true,
+  },
+  {
+    key: 'treasury.reconcile',
+    kind: 'admin',
+    label: 'Initialiser et rapprocher la caisse',
+    description:
+      "Autorité sur la caisse : initialiser la caisse avec le montant réellement disponible en jeu, comparer le solde calculé au montant réel, enregistrer une régularisation (motif obligatoire) et gérer les catégories d'opérations. Réservé au fondateur par défaut.",
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

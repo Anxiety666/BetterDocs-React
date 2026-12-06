@@ -28,7 +28,7 @@ export interface FinanceRoleReport {
 }
 
 /** Un rôle n'est valide que s'il est dans la liste des rôles du serveur configuré (lue en direct), n'est pas @everyone (id = serveur) ni géré par une intégration. */
-function liveRole(liveRoles: readonly DiscordRoleData[], guildId: string, id: string): DiscordRoleData | null {
+export function liveRole(liveRoles: readonly DiscordRoleData[], guildId: string, id: string): DiscordRoleData | null {
   if (id === guildId) return null;
   const r = liveRoles.find((x) => x.id === id);
   return r && !r.managed ? r : null;

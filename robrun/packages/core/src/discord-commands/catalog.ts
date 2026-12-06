@@ -7,7 +7,19 @@ import type { PermissionKey } from '../permissions/catalog';
  * Les commandes ne portent AUCUNE règle métier : elles appellent les services de la phase 3 et vérifient, à chaque
  * utilisation, les mêmes permissions que le site. Les permissions exigées ci-dessous sont celles du catalogue du site.
  */
-export const COMMAND_NAMES = ['profil', 'rapporte', 'depense', 'classement', 'finances', 'historique', 'site', 'aide'] as const;
+export const COMMAND_NAMES = [
+  'profil',
+  'rapporte',
+  'depense',
+  'classement',
+  'finances',
+  'historique',
+  'site',
+  'aide',
+  'banque',
+  'recette',
+  'decaissement',
+] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
 export function isCommandName(value: unknown): value is CommandName {
@@ -27,6 +39,8 @@ export interface CommandOptionSpec {
   max_length?: number;
   min_value?: number;
   max_value?: number;
+  /** Saisie assistée (liste de suggestions fournie par le bot). */
+  autocomplete?: boolean;
 }
 
 export interface CommandSpec {
@@ -90,6 +104,16 @@ const comment: CommandOptionSpec = {
   name: 'commentaire',
   description: 'Commentaire facultatif (300 caractères maximum)',
   max_length: 300,
+};
+
+const category: CommandOptionSpec = {
+  type: OPTION_TYPE.STRING,
+  name: 'categorie',
+  description: 'Catégorie de l’opération (choisissez dans la liste)',
+  required: true,
+  autocomplete: true,
+  min_length: 1,
+  max_length: 80,
 };
 
 export const COMMANDS: readonly CommandSpec[] = [
@@ -189,6 +213,36 @@ export const COMMANDS: readonly CommandSpec[] = [
     writes: false,
     shareable: false,
     options: [],
+  },
+  {
+    name: 'banque',
+    description: 'Solde calculé de la caisse du clan et statistiques',
+    usage: '`/banque [periode]` — solde calculé de la caisse du clan, recettes, dépenses et répartition (privé par défaut).',
+    required: ['treasury.view'],
+    considered: [],
+    writes: false,
+    shareable: true,
+    options: [period],
+  },
+  {
+    name: 'recette',
+    description: 'Enregistrer une recette collective de la caisse du clan (confirmation demandée)',
+    usage: '`/recette montant categorie [commentaire]` — enregistre une recette collective (indépendante des finances des joueurs).',
+    required: ['treasury.create'],
+    considered: [],
+    writes: true,
+    shareable: false,
+    options: [amount, category, comment],
+  },
+  {
+    name: 'decaissement',
+    description: 'Enregistrer une dépense collective de la caisse du clan (confirmation demandée)',
+    usage: '`/decaissement montant categorie [commentaire]` — enregistre une dépense collective (indépendante des finances des joueurs).',
+    required: ['treasury.create'],
+    considered: [],
+    writes: true,
+    shareable: false,
+    options: [amount, category, comment],
   },
 ];
 

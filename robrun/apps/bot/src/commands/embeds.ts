@@ -12,6 +12,9 @@ import {
   type HelpEntry,
   type HistoryData,
   type PendingPreview,
+  type TreasuryPreview,
+  type TreasuryRecorded,
+  type TreasurySummary,
   type PlayerIdentity,
   type ProfileData,
   type Recorded,
@@ -329,6 +332,112 @@ export function recordedEmbed(r: Recorded): Embed {
       { name: 'Montant', value: formatAmountText(r.contribution.amount), inline: true },
       ...(r.contribution.comment ? [{ name: 'Commentaire', value: plain(r.contribution.comment), inline: false }] : []),
       { name: 'Enregistré', value: when(r.contribution.recordedAt), inline: true },
+    ],
+  };
+}
+
+// ------------------------------------------------------------------------------------------------------ trésorerie (phase 5)
+
+export const TREASURY_CONFIRM_PREFIX = 'rt';
+export const treasuryConfirmId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:ok:${pendingId}`;
+export const treasuryCancelId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:no:${pendingId}`;
+
+const BANK_NOTE =
+  'Solde **calculé par le site** à partir de la caisse déclarée et des opérations saisies : ce n’est pas le solde lu dans ROB RUN (le jeu n’est pas interrogé).';
+
+export function bankEmbed(s: TreasurySummary, periodKind: string): Embed {
+  if (!s.initialized || s.balance === null || !s.initialization) {
+    return {
+      ...base(COLOR.warning),
+      title: '🏦 Banque du clan — caisse non initialisée',
+      description:
+        'Le fondateur doit d’abord déclarer le montant réellement disponible en jeu depuis la page **Banque** du site. Aucun solde n’est affiché tant que ce n’est pas fait.',
+    };
+  }
+  const fields: NonNullable<Embed['fields']> = [
+    { name: 'Solde calculé', value: formatAmountText(s.balance), inline: true },
+    {
+      name: 'Solde initial déclaré',
+      value: `${formatAmountText(s.initialization.amount)}\nau ${when(s.initialization.effectiveAt)}`,
+      inline: true,
+    },
+  ];
+  if (s.periodApplicable) {
+    fields.push(
+      {
+        name: `Recettes (${periodLabel(periodKind).toLowerCase()})`,
+        value: `${formatAmountText(s.totals.income)}\n${count(s.totals.incomeCount, 'opération', 'opérations')}`,
+        inline: true,
+      },
+      {
+        name: `Dépenses (${periodLabel(periodKind).toLowerCase()})`,
+        value: `${formatAmountText(s.totals.expense)}\n${count(s.totals.expenseCount, 'opération', 'opérations')}`,
+        inline: true,
+      },
+      { name: 'Variation de la période', value: formatSignedAmountText(s.totals.net), inline: true },
+    );
+    if (s.totals.adjustmentCount > 0)
+      fields.push({
+        name: 'Régularisations',
+        value: `${formatSignedAmountText(s.totals.adjustmentNet)}\n${count(s.totals.adjustmentCount, 'opération', 'opérations')}`,
+        inline: true,
+      });
+    const top = s.expensesByCategory.slice(0, 5);
+    if (top.length > 0)
+      fields.push({
+        name: 'Dépenses par catégorie',
+        value: top.map((c) => `${plain(c.name)} — ${formatAmountText(c.amount)} (${Math.round(c.sharePermille / 10)} %)`).join('\n'),
+        inline: false,
+      });
+  } else {
+    fields.push({
+      name: 'Période',
+      value: 'Cette période se termine avant l’initialisation de la caisse : aucune opération n’est comptée.',
+      inline: false,
+    });
+  }
+  return { ...base(COLOR.brand), title: `🏦 Banque du clan — ${periodLabel(periodKind).toLowerCase()}`, description: BANK_NOTE, fields };
+}
+
+const treasuryVerb = (k: 'INCOME' | 'EXPENSE') => (k === 'INCOME' ? 'recette collective' : 'dépense collective');
+
+export function treasuryConfirmationEmbed(p: TreasuryPreview): { embed: Embed; components: ActionRow[] } {
+  return {
+    embed: {
+      ...base(COLOR.warning),
+      title: `Confirmer la ${treasuryVerb(p.kind)}`,
+      description: 'Vérifiez les informations ci-dessous. **Rien n’est enregistré tant que vous n’avez pas confirmé.**',
+      fields: [
+        { name: 'Type', value: p.kind === 'INCOME' ? 'Recette' : 'Dépense', inline: true },
+        { name: 'Montant', value: formatAmountText(p.amount), inline: true },
+        { name: 'Catégorie', value: plain(p.category.name), inline: true },
+        { name: 'Commentaire', value: p.comment ? plain(p.comment) : '—', inline: false },
+        { name: 'Expire', value: `<t:${unix(p.expiresAt)}:R>`, inline: true },
+      ],
+    },
+    components: [
+      {
+        type: 1,
+        components: [
+          { type: 2, style: 3, label: 'Confirmer', custom_id: treasuryConfirmId(p.pendingId) },
+          { type: 2, style: 2, label: 'Annuler', custom_id: treasuryCancelId(p.pendingId) },
+        ],
+      },
+    ],
+  };
+}
+
+export function treasuryRecordedEmbed(r: TreasuryRecorded): Embed {
+  return {
+    ...base(COLOR.success),
+    title: r.duplicate ? '✅ Déjà enregistré' : `✅ ${treasuryVerb(r.kind).replace(/^./, (c) => c.toUpperCase())} enregistrée`,
+    description: r.duplicate ? 'Cette demande avait déjà été enregistrée : **rien n’a été écrit une seconde fois**.' : undefined,
+    fields: [
+      { name: 'Montant', value: formatAmountText(r.entry.amount), inline: true },
+      { name: 'Catégorie', value: plain(r.entry.categoryName ?? '—'), inline: true },
+      ...(r.entry.comment ? [{ name: 'Commentaire', value: plain(r.entry.comment), inline: false }] : []),
+      ...(r.balance !== null ? [{ name: 'Solde calculé de la caisse', value: formatAmountText(r.balance), inline: true }] : []),
+      { name: 'Enregistré', value: when(r.entry.recordedAt), inline: true },
     ],
   };
 }

@@ -2,8 +2,8 @@ import { Client, Events, GatewayIntentBits, Options, Partials } from 'discord.js
 import { DiscordClient, createLogger, loadBotConfig, type CommandEnv } from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { onGatewayResynced, onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx } from './handlers';
-import { handleButtonInteraction, handleCommandInteraction } from './commands/handler';
-import { wrapButton, wrapCommand } from './commands/discordjs';
+import { handleAutocompleteInteraction, handleButtonInteraction, handleCommandInteraction } from './commands/handler';
+import { wrapAutocomplete, wrapButton, wrapCommand } from './commands/discordjs';
 import { startCommandRegistration } from './commands/register-loop';
 import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
@@ -58,6 +58,7 @@ client.once(Events.ClientReady, (c) => {
 client.on(Events.InteractionCreate, (interaction) => {
   if (interaction.isChatInputCommand()) void handleCommandInteraction(commandEnv, wrapCommand(interaction));
   else if (interaction.isButton()) void handleButtonInteraction(commandEnv, wrapButton(interaction));
+  else if (interaction.isAutocomplete()) void handleAutocompleteInteraction(commandEnv, wrapAutocomplete(interaction));
 });
 
 // Événements -> base de données

@@ -49,8 +49,20 @@ describe('définition des commandes', () => {
       COMMAND_NAMES.map((n) => [n, { command: n, enabled: true, allowPublic: false, version: 0, updatedBy: null, updatedAt: null }]),
     ) as CommandSettings;
 
-  it('les 8 commandes demandées, sans permission native ni message privé', () => {
-    expect(payload().map((p) => p.name)).toEqual(['profil', 'rapporte', 'depense', 'classement', 'finances', 'historique', 'site', 'aide']);
+  it('les 11 commandes (8 de la phase 4 + 3 de la phase 5), sans permission native ni message privé', () => {
+    expect(payload().map((p) => p.name)).toEqual([
+      'profil',
+      'rapporte',
+      'depense',
+      'classement',
+      'finances',
+      'historique',
+      'site',
+      'aide',
+      'banque',
+      'recette',
+      'decaissement',
+    ]);
     for (const p of payload()) {
       expect(p).toMatchObject({ type: 1, dm_permission: false, default_member_permissions: null });
     }
@@ -77,10 +89,10 @@ describe('définition des commandes', () => {
     }
   });
 
-  it('les droits exigés sont ceux du catalogue du site ; AUCUNE permission n’a été ajoutée au catalogue', () => {
+  it('les droits exigés sont ceux du catalogue du site ; la phase 4 n’a ajouté AUCUNE permission (20 + 5 treasury.* de la phase 5)', () => {
     const known = new Set<string>(PERMISSION_KEYS);
     for (const spec of COMMANDS) for (const k of [...spec.required, ...spec.considered]) expect(known.has(k)).toBe(true);
-    expect(PERMISSION_KEYS).toHaveLength(20);
+    expect(PERMISSION_KEYS).toHaveLength(25);
     expect(COMMANDS.find((x) => x.name === 'rapporte')!.required).toEqual(['contributions.create']);
     expect(COMMANDS.find((x) => x.name === 'depense')!.required).toEqual(['contributions.create']);
     expect(COMMANDS.find((x) => x.name === 'historique')!.required).toEqual(['contributions.history.view']);
@@ -89,7 +101,8 @@ describe('définition des commandes', () => {
 
   it('les écritures et l’historique ne sont jamais publiables', () => {
     for (const n of ['rapporte', 'depense', 'historique', 'aide']) expect(COMMANDS.find((x) => x.name === n)!.shareable).toBe(false);
-    expect(COMMANDS.filter((x) => x.shareable).map((x) => x.name)).toEqual(['profil', 'classement', 'finances', 'site']);
+    expect(COMMANDS.filter((x) => x.shareable).map((x) => x.name)).toEqual(['profil', 'classement', 'finances', 'site', 'banque']);
+    for (const n of ['recette', 'decaissement']) expect(COMMANDS.find((x) => x.name === n)!.shareable).toBe(false);
   });
 
   it('l’empreinte change dès qu’une commande est désactivée ou qu’une publication est autorisée', () => {
@@ -104,15 +117,15 @@ describe('définition des commandes', () => {
 describe('enregistrement automatique sur le serveur configuré', () => {
   it('enregistre les commandes sur LE serveur configuré, avec le jeton du bot, puis ne refait rien tant que rien ne change', async () => {
     const first = await syncGuildCommands(reg());
-    expect(first).toEqual({ status: 'registered', count: 8 });
+    expect(first).toEqual({ status: 'registered', count: 11 });
     expect(c.env.fake.guildCommands.map((x) => x.name)).toEqual(COMMANDS.map((x) => x.name));
     expect(puts()).toHaveLength(1);
     expect(puts()[0]!.path).toBe(`/applications/${c.env.fake.application.id}/guilds/${GUILD_ID}/commands`);
     expect(puts()[0]!.auth).toBe(`Bot ${TOKEN}`);
     const state = await c.env.deps.prisma.discordCommandRegistration.findUniqueOrThrow({ where: { id: 'guild' } });
-    expect(state).toMatchObject({ status: 'ok', commandCount: 8, lastError: null, applicationId: c.env.fake.application.id });
+    expect(state).toMatchObject({ status: 'ok', commandCount: 11, lastError: null, applicationId: c.env.fake.application.id });
     expect(await c.env.deps.prisma.auditLog.count({ where: { action: 'discord_command.registered' } })).toBe(1);
-    expect(await syncGuildCommands(reg())).toEqual({ status: 'unchanged', count: 8 });
+    expect(await syncGuildCommands(reg())).toEqual({ status: 'unchanged', count: 11 });
     expect(puts()).toHaveLength(1); // idempotent : aucun nouvel appel
   });
 
@@ -121,7 +134,7 @@ describe('enregistrement automatique sur le serveur configuré', () => {
     await c.env.deps.prisma.discordCommandSetting.create({ data: { command: 'classement', enabled: false } });
     expect((await syncGuildCommands(reg())).status).toBe('registered');
     expect(c.env.fake.guildCommands.map((x) => x.name)).not.toContain('classement');
-    expect(c.env.fake.guildCommands).toHaveLength(7);
+    expect(c.env.fake.guildCommands).toHaveLength(10);
     await c.env.deps.prisma.discordCommandSetting.update({ where: { command: 'classement' }, data: { enabled: true } });
     await syncGuildCommands(reg());
     expect(c.env.fake.guildCommands.map((x) => x.name)).toContain('classement');
@@ -456,7 +469,7 @@ describe('installation : invitation sans « Administrateur » et diagnostic', ()
   };
 
   it('enregistrement réussi : ok ; jamais enregistré : avertissement ; aucune ligne : rien d’ajouté', async () => {
-    expect(await doctor({ status: 'ok', registeredAt: new Date(), commandCount: 8, lastError: null })).toMatchObject({ status: 'ok' });
+    expect(await doctor({ status: 'ok', registeredAt: new Date(), commandCount: 11, lastError: null })).toMatchObject({ status: 'ok' });
     expect(await doctor({ status: 'never', registeredAt: null, commandCount: 0, lastError: null })).toMatchObject({ status: 'warn' });
     expect(await doctor(null)).toBeUndefined();
   });

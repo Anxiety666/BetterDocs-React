@@ -330,3 +330,158 @@ model DiscordPendingAction {
   @@index([status, expiresAt])
   @@index([actorDiscordId, createdAt])
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 5 — banque et trésorerie du clan (argent VIRTUEL ; le solde est CALCULÉ par le site, jamais lu depuis le jeu).
+//
+// Le solde = montant déclaré à l'initialisation + mouvements comptés (datés à partir de l'initialisation, statut actif) :
+//  - les contributions de la phase 3 (rapporté = entrée, dépensé = sortie) SONT LUES TELLES QUELLES (aucune copie : impossible
+//    de les compter deux fois, corrections et annulations se répercutent d'elles-mêmes) ;
+//  - les opérations collectives (`TreasuryEntry`) : recettes, dépenses, régularisations.
+// Tout est en ajout seul ou révisé avec trace ; rien n'est jamais supprimé.
+
+enum TreasuryDirection {
+  IN
+  OUT
+}
+
+enum TreasuryEntryKind {
+  INCOME
+  EXPENSE
+  ADJUSTMENT
+}
+
+/// Catégorie d'opérations collectives (personnalisable). Jamais supprimée : une catégorie inutilisée est DÉSACTIVÉE.
+model TreasuryCategory {
+  id        String            @id @default(cuid())
+  name      String
+  /// Clé de comparaison (minuscules, sans accents ni espaces superflus) : unique par sens.
+  nameKey   String
+  /// `IN` = catégorie de recettes, `OUT` = catégorie de dépenses.
+  direction TreasuryDirection
+  active    Boolean           @default(true)
+  sortOrder Int               @default(0)
+  isDefault Boolean           @default(false)
+  createdAt DateTime          @default(now()) @db.Timestamptz(3)
+  createdBy String?
+  updatedAt DateTime          @default(now()) @db.Timestamptz(3)
+  updatedBy String?
+  entries   TreasuryEntry[]
+
+  @@unique([direction, nameKey])
+}
+
+/// Initialisation de la caisse par le fondateur : montant RÉELLEMENT disponible en jeu à une date précise. Ajout seul ; la plus
+/// récente (par date d'enregistrement) fait foi. Les transactions antérieures à `effectiveAt` ne sont JAMAIS comptées.
+model TreasuryInitialization {
+  id             String   @id @default(cuid())
+  amount         Decimal  @db.Decimal(24, 0)
+  effectiveAt    DateTime @db.Timestamptz(3)
+  note           String
+  idempotencyKey String
+  createdByDiscordId String
+  createdByName  String
+  createdAt      DateTime @db.Timestamptz(3)
+
+  @@unique([createdByDiscordId, idempotencyKey])
+  @@index([createdAt])
+}
+
+/// Opération collective, indépendante des finances individuelles des joueurs. `ADJUSTMENT` = régularisation issue d'un
+/// rapprochement (motif obligatoire, jamais modifiable : on la compense par une nouvelle régularisation).
+model TreasuryEntry {
+  id                  String                 @id @default(cuid())
+  kind                TreasuryEntryKind
+  direction           TreasuryDirection
+  categoryId          String?
+  category            TreasuryCategory?      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount              Decimal                @db.Decimal(24, 0)
+  originalAmount      Decimal                @db.Decimal(24, 0)
+  occurredAt          DateTime               @db.Timestamptz(3)
+  /// Description (recette/dépense : facultative) ou MOTIF (régularisation : obligatoire).
+  comment             String?
+  status              ContributionStatus     @default(ACTIVE)
+  version             Int                    @default(1)
+  idempotencyKey      String
+  recordedByDiscordId String
+  recordedByName      String
+  recordedAt          DateTime               @db.Timestamptz(3)
+  lastModifiedAt      DateTime?              @db.Timestamptz(3)
+  lastModifiedBy      String?
+  /// Canal d'enregistrement : `site` ou `discord`.
+  source              String                 @default("site")
+  revisions           TreasuryEntryRevision[]
+  reconciliation      TreasuryReconciliation?
+
+  @@unique([recordedByDiscordId, idempotencyKey])
+  @@index([status, occurredAt])
+  @@index([occurredAt])
+  @@index([categoryId, status])
+}
+
+model TreasuryEntryRevision {
+  id                    String                   @id @default(cuid())
+  entryId               String
+  entry                 TreasuryEntry            @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  kind                  ContributionRevisionKind
+  version               Int
+  previousAmount        Decimal                  @db.Decimal(24, 0)
+  newAmount             Decimal?                 @db.Decimal(24, 0)
+  previousOccurredAt    DateTime                 @db.Timestamptz(3)
+  newOccurredAt         DateTime?                @db.Timestamptz(3)
+  previousComment       String?
+  newComment            String?
+  previousCategoryId    String?
+  newCategoryId         String?
+  reason                String
+  byDiscordId           String
+  byName                String
+  at                    DateTime                 @db.Timestamptz(3)
+
+  @@unique([entryId, version])
+  @@index([entryId, at])
+}
+
+/// Rapprochement de la caisse : comparaison, par le fondateur, du solde CALCULÉ par le site avec l'argent réellement disponible
+/// en jeu. Ajout seul. Un écart peut être régularisé par UNE opération distincte (`adjustmentEntryId`, motif obligatoire) ; sans
+/// régularisation, l'écart reste documenté et le solde n'est pas modifié.
+model TreasuryReconciliation {
+  id                 String         @id @default(cuid())
+  /// Montant réellement disponible en jeu, déclaré par le fondateur.
+  declaredAmount     Decimal        @db.Decimal(24, 0)
+  /// Solde calculé par le site à l'instant du constat.
+  computedAmount     Decimal        @db.Decimal(24, 0)
+  /// `declaredAmount − computedAmount` (positif = plus d'argent en jeu que prévu par le site).
+  gapAmount          Decimal        @db.Decimal(24, 0)
+  note               String?
+  adjustmentEntryId  String?        @unique
+  adjustmentEntry    TreasuryEntry? @relation(fields: [adjustmentEntryId], references: [id], onDelete: Restrict)
+  idempotencyKey     String
+  createdByDiscordId String
+  createdByName      String
+  createdAt          DateTime       @db.Timestamptz(3)
+
+  @@unique([createdByDiscordId, idempotencyKey])
+  @@index([createdAt])
+}
+
+/// Écriture de trésorerie demandée par une commande Discord (/recette, /decaissement) et EN ATTENTE de confirmation. L'identifiant
+/// est celui de l'interaction d'origine : clé d'anti-doublon (un seul enregistrement, quel que soit le nombre de clics).
+model DiscordTreasuryPending {
+  id             String            @id
+  actorDiscordId String
+  kind           TreasuryEntryKind
+  categoryId     String
+  amount         Decimal           @db.Decimal(24, 0)
+  comment        String?
+  occurredAt     DateTime          @db.Timestamptz(3)
+  /// pending | confirmed | cancelled | expired | refused
+  status         String            @default("pending")
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  expiresAt      DateTime          @db.Timestamptz(3)
+  resolvedAt     DateTime?         @db.Timestamptz(3)
+  entryId        String?
+
+  @@index([status, expiresAt])
+  @@index([actorDiscordId, createdAt])
+}

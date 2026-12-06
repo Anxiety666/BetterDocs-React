@@ -61,6 +61,17 @@ SELECT format('REVOKE ALL ON TABLE public."Contribution" FROM %I; GRANT SELECT, 
   WHERE to_regclass('public."Contribution"') IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."ContributionRevision" FROM %I; GRANT SELECT, INSERT ON TABLE public."ContributionRevision" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."ContributionRevision"') IS NOT NULL \gexec
+-- Phase 5 : trésorerie permanente (jamais de DELETE ; historiques, initialisations et rapprochements en ajout seul).
+SELECT format('REVOKE ALL ON TABLE public."TreasuryEntry" FROM %I; GRANT SELECT, INSERT, UPDATE ON TABLE public."TreasuryEntry" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."TreasuryEntry"') IS NOT NULL \gexec
+SELECT format('REVOKE ALL ON TABLE public."TreasuryCategory" FROM %I; GRANT SELECT, INSERT, UPDATE ON TABLE public."TreasuryCategory" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."TreasuryCategory"') IS NOT NULL \gexec
+SELECT format('REVOKE ALL ON TABLE public."TreasuryEntryRevision" FROM %I; GRANT SELECT, INSERT ON TABLE public."TreasuryEntryRevision" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."TreasuryEntryRevision"') IS NOT NULL \gexec
+SELECT format('REVOKE ALL ON TABLE public."TreasuryInitialization" FROM %I; GRANT SELECT, INSERT ON TABLE public."TreasuryInitialization" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."TreasuryInitialization"') IS NOT NULL \gexec
+SELECT format('REVOKE ALL ON TABLE public."TreasuryReconciliation" FROM %I; GRANT SELECT, INSERT ON TABLE public."TreasuryReconciliation" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."TreasuryReconciliation"') IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
   WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 

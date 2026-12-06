@@ -1,3 +1,4 @@
+import { ensureDefaultCategories } from '@robrun/core';
 import { createPrisma, type PrismaClient } from '@robrun/db';
 
 let prisma: PrismaClient | undefined;
@@ -11,6 +12,8 @@ export function testPrisma(): PrismaClient {
 
 export async function resetDb(): Promise<void> {
   await testPrisma().$executeRawUnsafe(
-    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction","TreasuryEntryRevision","TreasuryReconciliation","TreasuryEntry","TreasuryInitialization","TreasuryCategory","DiscordTreasuryPending" RESTART IDENTITY CASCADE',
   );
+  // Comme en production (la migration insère les catégories par défaut) : les catégories proposées existent dans toute base de test vide.
+  await ensureDefaultCategories(testPrisma());
 }

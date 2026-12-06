@@ -393,7 +393,7 @@ Les pages *Classement de rentabilité* et *Finances du clan* sont en lecture seu
 
 ## 10 bis. Les commandes Discord (phase 4)
 
-Le bot enregistre **tout seul**, au démarrage puis dès qu'un réglage change, huit commandes sur **le serveur configuré**
+Le bot enregistre **tout seul**, au démarrage puis dès qu'un réglage change, onze commandes (huit de la phase 4, trois de la phase 5) sur **le serveur configuré**
 (`DISCORD_GUILD_ID`) — jamais ailleurs, jamais en message privé :
 
 | Commande | Rôle | Droit du site exigé |
@@ -406,6 +406,9 @@ Le bot enregistre **tout seul**, au démarrage puis dès qu'un réglage change, 
 | `/depense joueur montant [commentaire]` | enregistre de l'argent **dépensé** (avec confirmation) | `contributions.create` |
 | `/site` | lien du site | être membre du serveur |
 | `/aide` | commandes accessibles avec vos droits | être membre du serveur |
+| `/banque [periode]` | solde **calculé** de la caisse du clan, recettes, dépenses, répartition (phase 5) | `treasury.view` |
+| `/recette montant categorie [commentaire]` | enregistre une **recette collective** (avec confirmation, phase 5) | `treasury.create` |
+| `/decaissement montant categorie [commentaire]` | enregistre une **dépense collective** (avec confirmation, phase 5) | `treasury.create` |
 
 **Mêmes droits que le site, vérifiés à chaque utilisation.** Une commande ne donne jamais plus que le site : les droits viennent
 des rôles Discord **actuels** (Capitaine et Officier : tout ; Recrue : lecture seule — `/profil`, `/classement`, `/finances` ;
@@ -414,11 +417,11 @@ une écriture) ; si Discord est injoignable, la commande est refusée. La hiéra
 administrateur principal hors hiérarchie) et le journal d'audit sont ceux du site (les actions Discord portent `via: discord`).
 
 **Réponses privées.** Toute réponse (données financières, erreurs, confirmations) n'est visible que de l'utilisateur. Une
-réponse ne peut être **publiée** dans le salon que pour `/profil`, `/classement`, `/finances` et `/site`, **uniquement** si un
+réponse ne peut être **publiée** dans le salon que pour `/profil`, `/classement`, `/finances`, `/banque` et `/site`, **uniquement** si un
 administrateur l'a autorisé (page *Configuration du site* → *Commandes Discord* → « Publication autorisée ») **et** que
 l'utilisateur ajoute `publier: oui`. L'historique, les écritures et l'aide ne sont jamais publics.
 
-**Écritures.** `/rapporte` et `/depense` affichent d'abord un récapitulatif avec **Confirmer / Annuler** : rien n'est enregistré
+**Écritures.** `/rapporte`, `/depense`, `/recette` et `/decaissement` affichent d'abord un récapitulatif avec **Confirmer / Annuler** : rien n'est enregistré
 avant le clic. La confirmation expire après 2 minutes et revérifie tout (droits, commande active, hiérarchie en direct, membre
 présent). Un double clic, un rejeu ou deux boutons n'enregistrent **qu'une seule** transaction.
 
@@ -426,6 +429,26 @@ présent). Un double clic, un rejeu ou deux boutons n'enregistrent **qu'une seul
 `settings.manage` pour modifier) : activer ou désactiver chaque commande (une commande désactivée est retirée du serveur et
 refusée si elle est invoquée), autoriser la publication, voir l'état de l'enregistrement, **Réinstaller les commandes**
 (le bot les réenregistre en moins d'une minute). Chaque modification est auditée.
+
+**Banque du clan (phase 5).** `/banque`, `/recette` et `/decaissement` appellent les **mêmes services** que la page *Banque du clan*
+du site : le solde affiché est **calculé** par le site (montant déclaré à l'initialisation + opérations saisies depuis cette
+date) ; ni le site ni le bot ne lisent le jeu. Tant que le fondateur n'a pas **initialisé la caisse** (page *Banque du clan*),
+`/banque` n'affiche aucun solde et `/recette` / `/decaissement` sont refusées. Le champ `categorie` propose les catégories actives
+(saisie assistée) ; le nom exact est aussi accepté. Ces trois commandes ne sont **pas** accordées d'office : voir la section
+« Droits de trésorerie » ci-dessous.
+
+### Droits de trésorerie (phase 5)
+
+Cinq permissions **indépendantes** : `treasury.view` (solde et statistiques), `treasury.history.view` (historique chronologique),
+`treasury.create` (recettes et dépenses collectives), `treasury.correct` (corriger/annuler ; exige aussi `treasury.history.view`),
+`treasury.reconcile` (initialiser la caisse, rapprocher avec le jeu, gérer les catégories : l'autorité du fondateur).
+**Rien n'est accordé automatiquement.** Après une mise à jour, ouvrez *Administration → Permissions* → panneau **Droits de
+trésorerie** : il affiche ce qui manque, puis — **après votre confirmation explicite** — ajoute `view`, `history.view`, `create`
+et `correct` aux rôles **Capitaine** et **Officier**, et complète le modèle **Fondateur** avec les cinq. Le rôle **Recrue** n'est
+jamais élargi (elle garde la lecture seule des finances des joueurs, sans accès à la banque). L'administrateur principal
+(`ADMIN_DISCORD_USER_ID`) a toutes les permissions. **Premier usage :** le fondateur ouvre la page *Banque du clan*,
+saisit le montant **réellement disponible en jeu** à une date précise (il le lit lui-même) et confirme : les contributions et
+opérations datées **avant** cette date ne sont jamais comptées une seconde fois.
 
 ### Paramètres Discord nécessaires (récapitulatif)
 

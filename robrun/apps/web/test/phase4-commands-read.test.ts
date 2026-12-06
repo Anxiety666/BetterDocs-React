@@ -92,13 +92,17 @@ describe('matrice des droits : Capitaine, Officier, Recrue (rôles réels) — m
     const recrue = await person(c, 'recrue', [RECRUE]);
     const h = await slash(c, 'aide', recrue.id);
     for (const shown of ['/profil', '/classement', '/finances', '/site', '/aide']) expect(h.text).toContain(`\`${shown}`);
-    for (const hidden of ['/rapporte', '/depense', '/historique']) expect(h.text).not.toContain(`\`${hidden}`);
-    expect(h.text).toContain('3 autres commandes');
+    // Phase 5 : /banque, /recette et /decaissement s'ajoutent aux commandes masquées tant que les droits treasury.* ne sont pas accordés.
+    for (const hidden of ['/rapporte', '/depense', '/historique', '/banque', '/recette', '/decaissement'])
+      expect(h.text).not.toContain(`\`${hidden}`);
+    expect(h.text).toContain('6 autres commandes');
     const cap = await person(c, 'cap', [CAPITAINE]);
     const all = await slash(c, 'aide', cap.id);
     for (const name of ['profil', 'rapporte', 'depense', 'classement', 'finances', 'historique', 'site', 'aide'])
       expect(all.text).toContain(`\`/${name}`);
-    expect(all.text).not.toContain('autres commandes');
+    // Sans droits de trésorerie (accordés seulement après confirmation explicite), les 3 commandes de la phase 5 restent masquées.
+    expect(all.text).toContain('3 autres commandes');
+    for (const name of ['banque', 'recette', 'decaissement']) expect(all.text).not.toContain(`\`/${name}`);
   });
 
   it('l’administrateur principal a tous les droits ; un rôle retiré sur Discord prend effet (écriture : immédiatement, lecture : ≤ 10 s)', async () => {

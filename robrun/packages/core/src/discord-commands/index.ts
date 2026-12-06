@@ -5,3 +5,5 @@ export * from './authorize';
 export * from './views';
 export * from './transactions';
 export * from './invite';
+export * from './treasury-views';
+export * from './treasury-transactions';
