@@ -14,6 +14,7 @@
     "postinstall": "npm run generate -w @robrun/db",
     "db:generate": "npm run generate -w @robrun/db",
     "db:migrate:dev": "npm run migrate:dev -w @robrun/db",
+    "db:migrate:status": "npm run migrate:status -w @robrun/db",
     "db:migrate:deploy": "npm run migrate:deploy -w @robrun/db",
     "dev:web": "npm run dev -w @robrun/web",
     "dev:bot": "npm run dev -w @robrun/bot",

@@ -198,6 +198,33 @@ Si la connexion échoue : *« Réservé aux membres »* = votre compte n'est pas
 *« Vérification impossible »* = Discord ou le jeton du bot en cause (lancez `npm run doctor`) ; *« redirect_uri invalide »* sur la
 page Discord = l'adresse de l'étape 4.3 n'est pas identique à `DISCORD_REDIRECT_URI`.
 
+## Démarrage en une commande (script PowerShell — Phase 2)
+
+Une fois les étapes 1 à 5 faites (outils, Discord, `.env`), le script `scripts\demarrer.ps1` remplace les étapes 6 et 7 :
+
+```powershell
+.\scripts\demarrer.ps1                      # contrôles + base + migrations + site + bot
+.\scripts\demarrer.ps1 -VerifierSeulement   # contrôles uniquement, rien n'est démarré
+.\scripts\demarrer.ps1 -SansBot             # site seul
+.\scripts\demarrer.ps1 -SansBase            # base déjà disponible (pas de Docker)
+```
+
+(ou double-clic sur `demarrer.cmd`, qui lance le même script en autorisant son exécution **pour cette seule commande**).
+
+Ce qu'il fait, dans l'ordre : vérifie Node.js ≥ 22, npm et Docker (qui doit répondre) → vérifie que `.env` existe et que les variables
+requises sont **renseignées** → `npm install` si `node_modules` manque → `docker compose -f docker-compose.dev.yml up -d` et attend
+PostgreSQL → affiche l'état des migrations puis applique **uniquement** celles qui manquent → lance `npm run doctor` (informatif) →
+ouvre le site et le bot dans deux fenêtres, puis attend que `http://localhost:3000/api/health` réponde.
+
+Garanties (relisez le script, il est court) : il **ne crée, n'écrase, ne modifie et n'affiche jamais `.env`** (il ne lit que les
+*noms* des variables et si elles sont renseignées) ; il **ne supprime aucune donnée** (aucun `down -v`, aucun `migrate reset`) ; il
+s'arrête à la première erreur avec `[ERREUR]` suivi de l'action à faire.
+
+> **Non testé sous Windows.** Ce script a été écrit sans pouvoir être exécuté ni même analysé par PowerShell (aucun PowerShell
+> disponible dans l'environnement de développement). Relu à la main, avec une syntaxe compatible Windows PowerShell 5.1. Si une
+> erreur de syntaxe ou de comportement apparaît, copiez le message (il ne contient aucun secret) : les étapes 6 et 7 ci-dessus
+> restent valables et inchangées. Détection d'un bot ou d'un site déjà lancé : « au mieux » (si elle échoue, un second processus peut démarrer — fermez-le).
+
 ## Arrêter et reprendre
 
 - Arrêter le site et le bot : `Ctrl + C` dans chaque fenêtre.
