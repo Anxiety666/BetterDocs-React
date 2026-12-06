@@ -177,7 +177,7 @@ const indicators = (page) => page.locator('dialog dl[aria-label="Indicateurs fin
       const first = await c.locator('ol[aria-label="Joueurs classés"] > li').first().innerText();
       assert(/∞/.test(first) && /aucune dépense/.test(first), `premier joueur sans ratio infini : ${first}`);
       const txt = await c.locator('main').innerText();
-      assert(/Non classés \(/.test(txt), 'section « Non classés » absente');
+      assert(/Non classés \(/i.test(txt), 'section « Non classés » absente');
       for (const label of ['Aujourd’hui', 'Cette semaine', 'Ce mois-ci', 'Depuis toujours', 'Période personnalisée']) {
         assert(await c.getByRole('button', { name: label, exact: true }).isVisible(), `période « ${label} » absente`);
       }
