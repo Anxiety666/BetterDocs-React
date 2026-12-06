@@ -116,12 +116,13 @@ jobs:
         working-directory: robrun
     env:
       COMPOSE_PROJECT_NAME: robrun-ci
-      COMPOSE_ENV: ${{ runner.temp }}/compose-ci.env
     steps:
       - uses: actions/checkout@v4
 
       - name: Configuration de test isolée (valeurs factices, fichier hors dépôt)
         run: |
+          echo "COMPOSE_ENV=$RUNNER_TEMP/compose-ci.env" >> "$GITHUB_ENV"
+          COMPOSE_ENV="$RUNNER_TEMP/compose-ci.env"
           cat > "$COMPOSE_ENV" <<'EOF'
           POSTGRES_PASSWORD=ci_pg_CANARY_7f3a91c2
           POSTGRES_APP_PASSWORD=ci_app_CANARY_5b8d40e6
@@ -147,13 +148,17 @@ jobs:
             img="robrun-ci-$svc"
             docker image inspect "$img" > /dev/null
             # 1. aucune valeur CANARY (passée seulement à l'exécution) dans les couches ni dans l'historique
-            if docker save "$img" | grep -a -q 'CANARY'; then echo "ERREUR : valeur de test trouvée dans l'image $svc"; fail=1; fi
-            if docker history --no-trunc "$img" | grep -a -q 'CANARY'; then echo "ERREUR : valeur de test dans l'historique de $svc"; fail=1; fi
+            # (comptage complet plutôt que « grep -q » : avec pipefail, une sortie anticipée de grep ferait échouer le tube et masquerait la détection)
+            n="$(docker save "$img" | grep -a -c 'CANARY' || true)"
+            if [ "${n:-0}" != 0 ]; then echo "ERREUR : valeur de test trouvée dans l'image $svc"; fail=1; fi
+            n="$(docker history --no-trunc "$img" | grep -a -c 'CANARY' || true)"
+            if [ "${n:-0}" != 0 ]; then echo "ERREUR : valeur de test dans l'historique de $svc"; fail=1; fi
             # 2. aucun fichier d'environnement ni clé privée dans l'image (hors dépendances)
             found="$(docker run --rm --entrypoint sh "$img" -c 'find /app -not -path "*/node_modules/*" \( -name ".env" -o -name ".env.*" -o -name "*.pem" -o -name "id_rsa*" \) ! -name ".env.example" 2>/dev/null')"
             if [ -n "$found" ]; then echo "ERREUR : fichier sensible dans $svc : $found"; fail=1; fi
             # 3. aucune variable d'environnement secrète intégrée à l'image
-            if docker image inspect "$img" --format '{{json .Config.Env}}' | grep -E -q 'TOKEN|SECRET|PASSWORD'; then echo "ERREUR : variable secrète intégrée à $svc"; fail=1; fi
+            envs="$(docker image inspect "$img" --format '{{json .Config.Env}}')"
+            if echo "$envs" | grep -E -q 'TOKEN|SECRET|PASSWORD'; then echo "ERREUR : variable secrète intégrée à $svc"; fail=1; fi
             # 4. exécution sous l'utilisateur non privilégié
             user="$(docker image inspect "$img" --format '{{.Config.User}}')"
             [ "$user" = node ] || { echo "ERREUR : $svc s'exécute sous « $user »"; fail=1; }
