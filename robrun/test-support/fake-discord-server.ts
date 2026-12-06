@@ -29,9 +29,16 @@ const ROLES = {
   // le fondateur les applique depuis le panneau « Permissions » (vérification sur le serveur configuré).
   capitaine: ['1571924444367028272', 'Capitaine', 0xe67e22],
   officier: ['1571926147065847938', 'Officier', 0xf1c40f],
+  // Phase 3.1 : rôle RÉEL « Recrue » (lecture seule des finances), placé entre Équipier et Capitaine ; aucune permission d'office.
+  recrue: ['1571926243769581578', 'Recrue', 0x95a5a6],
   fondateur: ['710000000000000006', 'Fondateur', 0x9b59b6],
 } as const;
-const POSITIONS: Record<string, number> = { [ROLES.capitaine[0]]: 3, [ROLES.officier[0]]: 4, [ROLES.fondateur[0]]: 5 };
+const POSITIONS: Record<string, number> = {
+  [ROLES.recrue[0]]: 2,
+  [ROLES.capitaine[0]]: 3,
+  [ROLES.officier[0]]: 4,
+  [ROLES.fondateur[0]]: 5,
+};
 for (const [id, name, color] of Object.values(ROLES)) {
   fake.addRole(id, name, POSITIONS[id] ?? 1);
   fake.roles.get(id)!.color = color;
@@ -44,6 +51,8 @@ const USERS: Record<string, { id: string; username: string; global_name: string;
   capitaine: { id: '820000000000000006', username: 'corbeau', global_name: 'Corbeau', roles: [ROLES.capitaine[0]] },
   capitaine2: { id: '820000000000000007', username: 'milan', global_name: 'Milan', roles: [ROLES.capitaine[0]] },
   officier: { id: '820000000000000009', username: 'aquila', global_name: 'Aquila', roles: [ROLES.officier[0]] },
+  recrue: { id: '820000000000000010', username: 'pousse', global_name: 'Pousse', roles: [ROLES.recrue[0]] },
+  recruecapitaine: { id: '820000000000000011', username: 'hybride', global_name: 'Hybride', roles: [ROLES.recrue[0], ROLES.capitaine[0]] },
   fondateur: { id: '820000000000000008', username: 'aigle', global_name: 'Aigle', roles: [ROLES.fondateur[0]] },
   sansrole: { id: '820000000000000003', username: 'curieux', global_name: 'Curieux', roles: [] },
   exterieur: { id: '820000000000000004', username: 'passant', global_name: 'Passant', roles: [] },

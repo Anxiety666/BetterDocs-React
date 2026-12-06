@@ -114,7 +114,7 @@ const indicators = (page) => page.locator('dialog dl[aria-label="Indicateurs fin
   await step('Fondateur : le panneau constate les deux rôles réels sur le serveur et les permissions manquantes', async () => {
     await loginAs(f, 'fondateur');
     await f.goto(`${BASE}/admin/permissions`);
-    await f.getByRole('heading', { name: /Gestion financière/ }).waitFor();
+    await f.getByRole('heading', { name: /Rôles financiers/ }).waitFor();
     const sec = f.locator('section[aria-labelledby=finroles-titre]');
     await sec.getByText('1571924444367028272').waitFor();
     const t = await sec.innerText();
@@ -129,9 +129,10 @@ const indicators = (page) => page.locator('dialog dl[aria-label="Indicateurs fin
     async () => {
       const sec = f.locator('section[aria-labelledby=finroles-titre]');
       await sec.getByRole('button', { name: 'Appliquer les permissions financières' }).click();
+      await sec.getByRole('button', { name: 'Confirmer l’application' }).click(); // confirmation explicite (phase 3.1)
       await sec.getByText('Permissions financières ajoutées.').first().waitFor();
       await f.waitForTimeout(500);
-      assert((await sec.getByText('À jour', { exact: true }).count()) === 2, 'les deux rôles devraient être à jour');
+      assert((await sec.getByText('À jour', { exact: true }).count()) === 3, 'les trois rôles devraient être à jour');
       await sec.scrollIntoViewIfNeeded();
       await shot(f, '17-roles-financiers-apres-desktop');
       const perms = await f.evaluate(async () => await (await fetch('/api/admin/roles', { credentials: 'same-origin' })).json());

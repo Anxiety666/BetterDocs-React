@@ -2,8 +2,8 @@ import type { PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { setRolePermissions, type RoleEditActor } from '../admin/role-permissions';
 import type { DiscordRoleData } from '../discord/types';
-import { FINANCE_MANAGER_PERMISSIONS, sortPermissions } from '../permissions/templates';
-import { isPermissionKey, type PermissionKey } from '../permissions/catalog';
+import { FINANCE_MANAGER_PERMISSIONS, FINANCE_READER_PERMISSIONS, sortPermissions } from '../permissions/templates';
+import { getPermissionDefinition, isPermissionKey, type PermissionKey } from '../permissions/catalog';
 
 /**
  * Rôles Discord RÉELS autorisés à gérer les finances du clan. Seuls ces deux identifiants sont reconnus (jamais un nom de rôle) ;
@@ -14,7 +14,7 @@ export const FINANCE_ROLES = [
   { id: '1571926147065847938', label: 'Officier' },
 ] as const;
 
-export type FinanceRoleStatus = 'applied' | 'unchanged' | 'absent' | 'managed' | 'hierarchy' | 'elevation' | 'self_impact';
+export type FinanceRoleStatus = 'applied' | 'unchanged' | 'absent' | 'managed' | 'hierarchy' | 'elevation' | 'self_impact' | 'incompatible';
 
 export interface FinanceRoleReport {
   id: string;
@@ -111,4 +111,121 @@ export async function applyFinanceRoles(
     results.push({ id: role.id, label: role.label, status: res.change.add.length > 0 ? 'applied' : 'unchanged', added: res.change.add });
   }
   return results;
+}
+
+// ------------------------------------------------------------------------------------------------------ rôle « Recrue »
+
+/**
+ * Rôle Discord RÉEL « Recrue » (phase 3.1) : consultation seule des finances du clan. Identifié par son identifiant uniquement.
+ * Les permissions sont ADDITIVES : un membre qui cumule « Recrue » et un rôle financier supérieur garde tous les droits de ce dernier
+ * (« Recrue » n'est jamais un refus prioritaire : le calcul des droits ne connaît que l'union des octrois).
+ */
+export const RECRUIT_ROLE = { id: '1571926243769581578', label: 'Recrue' } as const;
+
+/**
+ * Permissions du rôle Recrue LUI-MÊME qui sont incompatibles avec une consultation stricte : toute permission hors du jeu de la Recrue
+ * qui écrit/administre (`kind` ≠ consultation) OU qui expose des données internes (permission sensible : historique détaillé,
+ * détail des membres, audit, configuration, état du bot…). Les permissions de consultation ordinaires (annonces, « mon profil ») sont tolérées.
+ */
+export function incompatibleRecruitPermissions(held: Iterable<string>): PermissionKey[] {
+  const allowed = new Set<string>(FINANCE_READER_PERMISSIONS);
+  const out: PermissionKey[] = [];
+  for (const k of held) {
+    if (!isPermissionKey(k) || allowed.has(k)) continue;
+    const def = getPermissionDefinition(k);
+    if (def?.kind !== 'view' || def.sensitive) out.push(k);
+  }
+  return sortPermissions(out);
+}
+
+export interface RecruitRoleReport extends FinanceRoleReport {
+  /** Permissions que le rôle doit porter (lecture seule). */
+  expected: PermissionKey[];
+  /** Permissions déjà attribuées au rôle Recrue et incompatibles avec la lecture seule (à retirer sur confirmation). */
+  incompatible: PermissionKey[];
+}
+
+export async function inspectRecruitRole(
+  prisma: PrismaClient,
+  p: { liveRoles: readonly DiscordRoleData[]; guildId: string },
+): Promise<RecruitRoleReport> {
+  const live = liveRole(p.liveRoles, p.guildId, RECRUIT_ROLE.id);
+  const held = (await prisma.rolePermission.findMany({ where: { roleId: RECRUIT_ROLE.id }, select: { permission: true } })).map(
+    (g) => g.permission,
+  );
+  const have = new Set(held);
+  return {
+    id: RECRUIT_ROLE.id,
+    label: RECRUIT_ROLE.label,
+    discordName: live?.name ?? null,
+    inGuild: live !== null,
+    missing: live ? FINANCE_READER_PERMISSIONS.filter((k) => !have.has(k)) : [],
+    expected: [...FINANCE_READER_PERMISSIONS],
+    incompatible: live ? incompatibleRecruitPermissions(held) : [],
+  };
+}
+
+export interface RecruitApplyResult {
+  id: string;
+  label: string;
+  status: FinanceRoleStatus;
+  added: PermissionKey[];
+  removed: PermissionKey[];
+  /** Pour le statut « incompatible » : permissions à retirer (avec confirmation) avant toute application. */
+  incompatible: PermissionKey[];
+}
+
+/**
+ * Applique la lecture seule au rôle Recrue, UNIQUEMENT s'il existe sur le serveur configuré (vérifié en direct). Passe par `setRolePermissions`
+ * (hiérarchie, anti-élévation, auto-impact, verrou, audit). Si le rôle porte déjà des permissions incompatibles :
+ *  - sans `removeIncompatible` → REFUS (statut « incompatible », rien n'est modifié) : le fondateur doit confirmer leur retrait ;
+ *  - avec `removeIncompatible` → elles sont retirées et les permissions de lecture ajoutées dans la même transaction.
+ * Un rôle Recrue ne conserve donc jamais d'écriture après application. Les autres permissions du rôle sont conservées.
+ */
+export async function applyRecruitRole(
+  prisma: PrismaClient,
+  p: { actor: RoleEditActor; liveRoles: readonly DiscordRoleData[]; guildId: string; removeIncompatible: boolean; ip?: string | null },
+): Promise<RecruitApplyResult> {
+  const base = { id: RECRUIT_ROLE.id, label: RECRUIT_ROLE.label, added: [], removed: [], incompatible: [] };
+  const live = liveRole(p.liveRoles, p.guildId, RECRUIT_ROLE.id);
+  if (!live) {
+    const raw = p.liveRoles.find((x) => x.id === RECRUIT_ROLE.id);
+    return { ...base, status: raw?.managed ? 'managed' : 'absent' };
+  }
+  await prisma.discordRole.upsert({
+    where: { id: RECRUIT_ROLE.id },
+    create: { id: RECRUIT_ROLE.id, name: live.name, color: live.color, position: live.position },
+    update: { deletedAt: null },
+  });
+  const current = (await prisma.rolePermission.findMany({ where: { roleId: RECRUIT_ROLE.id }, select: { permission: true } }))
+    .map((c) => c.permission)
+    .filter(isPermissionKey);
+  const incompatible = incompatibleRecruitPermissions(current);
+  if (incompatible.length > 0 && !p.removeIncompatible) return { ...base, status: 'incompatible', incompatible };
+  const kept = current.filter((k) => !incompatible.includes(k));
+  const requested = sortPermissions([...kept, ...FINANCE_READER_PERMISSIONS]);
+  const res = await setRolePermissions(prisma, {
+    actor: p.actor,
+    roleId: RECRUIT_ROLE.id,
+    requested,
+    liveRoles: p.liveRoles,
+    ip: p.ip ?? null,
+  });
+  if (!res.ok) return { ...base, status: res.code === 'role_not_found' ? 'absent' : res.code };
+  const { add, remove } = res.change;
+  if (add.length + remove.length > 0) {
+    await prisma.$transaction(async (tx) => {
+      await writeAudit(tx, {
+        category: 'PERMISSIONS',
+        action: 'finance_role.recruit_applied',
+        actorDiscordId: p.actor.discordId,
+        actorName: p.actor.username,
+        targetType: 'role',
+        targetId: RECRUIT_ROLE.id,
+        details: { roleName: live.name, added: add.length, removed: remove.length },
+        ip: p.ip ?? null,
+      });
+    });
+  }
+  return { ...base, status: add.length + remove.length > 0 ? 'applied' : 'unchanged', added: add, removed: remove };
 }

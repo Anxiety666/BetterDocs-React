@@ -55,6 +55,20 @@ const CAPTAIN_EXTRA: readonly PermissionKey[] = ['contributions.create', 'contri
  */
 export const FINANCE_MANAGER_PERMISSIONS: readonly PermissionKey[] = [...MEMBER_DEFAULTS, ...CAPTAIN_EXTRA];
 
+/**
+ * Permissions du rôle « Recrue » (phase 3.1) : consultation STRICTE des finances du clan. Valeur fixe, indépendante de la
+ * personnalisation des modèles. Aucune écriture, aucune administration, PAS d'historique détaillé (`contributions.history.view` :
+ * il expose motifs, commentaires et enregistreurs des responsables), PAS de détail des membres, PAS d'annonces ni de « mon profil ».
+ *  - `dashboard.view` : accès à l'espace privé · `members.view` : liste et fiches des joueurs · `contributions.view` : argent rapporté
+ *    et dépensé, bénéfice net, ratio, tableau de bord financier · `contributions.leaderboard.view` : classements financiers.
+ */
+export const FINANCE_READER_PERMISSIONS: readonly PermissionKey[] = [
+  'dashboard.view',
+  'members.view',
+  'contributions.view',
+  'contributions.leaderboard.view',
+];
+
 export function defaultTemplatePermissions(key: TemplateKey): PermissionKey[] {
   switch (key) {
     case 'membre':

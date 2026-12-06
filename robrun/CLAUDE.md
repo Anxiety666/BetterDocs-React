@@ -10,6 +10,8 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 3.1 (faite)** : rôle Discord réel **Recrue** `1571926243769581578` (lecture seule des finances : `dashboard.view`, `members.view`, `contributions.view`, `contributions.leaderboard.view`), panneau d'administration à trois rôles avec
+  confirmation explicite et retrait confirmé des permissions incompatibles. Voir `docs/RAPPORT-PHASE-3.1.md` (528 tests).
 - **Phase 3 — complément « comptabilité individuelle et rentabilité » (fait)** : deux catégories de transactions par joueur (« Argent rapporté » / « Argent dépensé »),
   indicateurs exacts (bénéfice net, ratio de rentabilité, cas limites), classement de rentabilité + tris alternatifs + périodes (dont « Aujourd'hui »), tableau de bord financier du clan
   (page `/finances`), rôles Discord réels **Capitaine** `1571924444367028272` et **Officier** `1571926147065847938` (mêmes droits financiers, application explicite vérifiée sur le serveur
@@ -197,6 +199,16 @@ Principes :
   Boutons distincts « Ajouter de l'argent rapporté » / « Ajouter de l'argent dépensé » (`contributions-panel.tsx`).
 - Essai navigateur : `test-support/browser-trial-phase3.cjs` (base fraîche obligatoire) ; le faux Discord utilise les **vrais identifiants** Capitaine/Officier **sans permissions d'office** (le fondateur les applique dans l'essai).
 
+## Conventions de la phase 3.1 (rôle Recrue)
+
+- **Recrue = lecture seule des finances** : `FINANCE_READER_PERMISSIONS` (`permissions/templates.ts`, valeur fixe) = `dashboard.view`, `members.view`, `contributions.view`, `contributions.leaderboard.view`. **Jamais** d'historique détaillé
+  (`contributions.history.view` expose motifs/commentaires/responsables), de détail des membres, d'écriture ni d'administration. Les droits restent **additifs** : un rôle n'est jamais un refus (Recrue + Capitaine = droits du Capitaine).
+- **Identifiants officiels** (jamais de noms) : Capitaine `1571924444367028272`, Officier `1571926147065847938` (`FINANCE_ROLES`, inchangés), Recrue `1571926243769581578` (`RECRUIT_ROLE`, **hors** de `FINANCE_ROLES` : le contrat existant des responsables ne change pas).
+- **Application explicite** : `inspectRecruitRole` / `applyRecruitRole` (`finance-roles/index.ts`) ; `POST /api/admin/recruit-role` exige `admin.access` + `permissions.manage`, `{confirm:true}` (422 sinon), `removeIncompatible` pour retirer les permissions incompatibles
+  (écriture/administration ou consultation sensible hors jeu de la Recrue ; refus `incompatible` sans cette confirmation). Présence du rôle sur le **serveur configuré** vérifiée en direct. Passage obligatoire par `setRolePermissions`. Audit `finance_role.recruit_applied`.
+- `GET /api/admin/finance-roles` renvoie `roles` (responsables) + `recruit` ; le panneau (`finance-roles-admin.tsx`) affiche les trois rôles avec un récapitulatif de confirmation.
+- Essai navigateur : `test-support/browser-trial-phase3-1.cjs` (base fraîche + `psql` du rôle Recrue avec 2 permissions incompatibles, voir l'en-tête du script ; **tuer `next dev` avant de recréer la base**). Le faux Discord porte le rôle Recrue réel (position 2) et les comptes « Pousse » (Recrue) et « Hybride » (Recrue + Capitaine).
+
 ## Commandes
 
 ```bash
@@ -232,7 +244,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
-- État : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
+- État : **528 tests** (phase 3.1 : `phase3-recrue.test.ts`, `recruit-role.test.ts`) ; avant la phase 3.1 : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le

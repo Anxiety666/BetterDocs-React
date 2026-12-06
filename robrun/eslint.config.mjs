@@ -17,6 +17,7 @@ export default tseslint.config(
       'package-lock.json',
       'test-support/browser-trial.cjs',
       'test-support/browser-trial-phase3.cjs',
+      'test-support/browser-trial-phase3-1.cjs',
     ],
   },
 
