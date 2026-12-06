@@ -24,11 +24,14 @@ const ROLES = {
   membre: ['710000000000000002', 'Équipier', 0x3fcf8e],
   auditeur: ['710000000000000003', 'Comptable', 0xe6b53f],
   lieutenant: ['710000000000000004', 'Lieutenant', 0x5865f2],
-  // Phase 3 : hiérarchie Membre (Équipier, 1) < Capitaine (3) < Fondateur (5).
-  capitaine: ['710000000000000005', 'Capitaine', 0xe67e22],
+  // Phase 3 : hiérarchie Membre (Équipier, 1) < Capitaine (3) < Officier (4) < Fondateur (5).
+  // Capitaine et Officier portent les identifiants RÉELS du clan ; aucune permission ne leur est accordée d'office :
+  // le fondateur les applique depuis le panneau « Permissions » (vérification sur le serveur configuré).
+  capitaine: ['1571924444367028272', 'Capitaine', 0xe67e22],
+  officier: ['1571926147065847938', 'Officier', 0xf1c40f],
   fondateur: ['710000000000000006', 'Fondateur', 0x9b59b6],
 } as const;
-const POSITIONS: Record<string, number> = { [ROLES.capitaine[0]]: 3, [ROLES.fondateur[0]]: 5 };
+const POSITIONS: Record<string, number> = { [ROLES.capitaine[0]]: 3, [ROLES.officier[0]]: 4, [ROLES.fondateur[0]]: 5 };
 for (const [id, name, color] of Object.values(ROLES)) {
   fake.addRole(id, name, POSITIONS[id] ?? 1);
   fake.roles.get(id)!.color = color;
@@ -40,6 +43,7 @@ const USERS: Record<string, { id: string; username: string; global_name: string;
   lieutenant: { id: '820000000000000005', username: 'faucon', global_name: 'Faucon', roles: [ROLES.lieutenant[0]] },
   capitaine: { id: '820000000000000006', username: 'corbeau', global_name: 'Corbeau', roles: [ROLES.capitaine[0]] },
   capitaine2: { id: '820000000000000007', username: 'milan', global_name: 'Milan', roles: [ROLES.capitaine[0]] },
+  officier: { id: '820000000000000009', username: 'aquila', global_name: 'Aquila', roles: [ROLES.officier[0]] },
   fondateur: { id: '820000000000000008', username: 'aigle', global_name: 'Aigle', roles: [ROLES.fondateur[0]] },
   sansrole: { id: '820000000000000003', username: 'curieux', global_name: 'Curieux', roles: [] },
   exterieur: { id: '820000000000000004', username: 'passant', global_name: 'Passant', roles: [] },
@@ -122,6 +126,37 @@ async function seedContributions(prisma: ReturnType<typeof getPrisma>): Promise<
   }
 }
 
+/** Dépenses de démonstration : certains joueurs rentables, un équilibré, un déficitaire (outil de test uniquement). */
+async function seedExpenses(prisma: ReturnType<typeof getPrisma>): Promise<void> {
+  if ((await prisma.contribution.count({ where: { kind: 'EXPENSE' } })) > 0) return;
+  const day = 86_400_000;
+  const now = Date.now();
+  const plan: [string, number, number][] = [
+    ['820000000000000002', 1000, 3], // Ombre : dépenses modestes
+    ['830000000000000001', 5000, 1],
+    ['830000000000000002', 9000, 2],
+    ['830000000000000003', 40000, 5],
+    ['830000000000000013', 7000, 0.3], // Recrue 13 : jamais de contribution (déficit, ratio 0)
+  ];
+  let n = 0;
+  for (const [discordId, amount, age] of plan) {
+    await prisma.contribution.create({
+      data: {
+        kind: 'EXPENSE',
+        memberDiscordId: discordId,
+        amount: String(amount),
+        originalAmount: String(amount),
+        contributedAt: new Date(now - age * day),
+        comment: 'Équipement fourni par le clan',
+        idempotencyKey: `seed-expense-${String(++n).padStart(6, '0')}-abcdef`,
+        recordedByDiscordId: '820000000000000006',
+        recordedByName: 'Corbeau',
+        recordedAt: new Date(now - age * day),
+      },
+    });
+  }
+}
+
 async function init(): Promise<void> {
   // Remplit la base comme le ferait le bot (réconciliation via HTTP réel), puis accorde des permissions de départ.
   const prisma = getPrisma();
@@ -157,9 +192,9 @@ async function init(): Promise<void> {
   await grant(ROLES.auditeur[0], 'audit.view');
   // Phase 3 (outil de test uniquement) : modèles par défaut Membre / Capitaine / Fondateur.
   await grant(ROLES.membre[0], ...defaultTemplatePermissions('membre'));
-  await grant(ROLES.capitaine[0], ...defaultTemplatePermissions('capitaine'));
   await grant(ROLES.fondateur[0], ...PERMISSION_KEYS);
   await seedContributions(prisma);
+  await seedExpenses(prisma);
   process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
 }
 

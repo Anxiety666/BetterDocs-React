@@ -24,9 +24,14 @@ export const TEMPLATE_DEFINITIONS: readonly TemplateDefinition[] = [
   {
     key: 'membre',
     label: 'Membre',
-    description: 'Consultation uniquement : espace, membres, annonces, contributions, historique et classement.',
+    description:
+      'Consultation uniquement : espace, membres, annonces, finances des joueurs (argent rapporté et dépensé), historique et classements.',
   },
-  { key: 'capitaine', label: 'Capitaine', description: 'Droits du Membre, plus enregistrement et correction des contributions.' },
+  {
+    key: 'capitaine',
+    label: 'Capitaine',
+    description: 'Droits du Membre, plus enregistrement et correction de l’argent rapporté et dépensé.',
+  },
   { key: 'fondateur', label: 'Fondateur', description: 'Toutes les permissions du catalogue, administration comprise.' },
 ];
 

@@ -10,6 +10,10 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 3 — complément « comptabilité individuelle et rentabilité » (fait)** : deux catégories de transactions par joueur (« Argent rapporté » / « Argent dépensé »),
+  indicateurs exacts (bénéfice net, ratio de rentabilité, cas limites), classement de rentabilité + tris alternatifs + périodes (dont « Aujourd'hui »), tableau de bord financier du clan
+  (page `/finances`), rôles Discord réels **Capitaine** `1571924444367028272` et **Officier** `1571926147065847938` (mêmes droits financiers, application explicite vérifiée sur le serveur
+  configuré). Voir `docs/RAPPORT-PHASE-3.md` §9.
 - **Phase 3 (faite)** : hiérarchie du clan et contributions — 3 modèles de permissions (Membre / Capitaine / Fondateur, personnalisables, appliqués
   explicitement à des rôles Discord existants), suivi des dons en monnaie virtuelle (historique permanent, corrections/annulations tracées,
   doublons impossibles), fiche membre enrichie, page « Classement des dons », 5 permissions `contributions.*`. Voir `docs/RAPPORT-PHASE-3.md`
@@ -172,8 +176,26 @@ Principes :
 - **Audit** (catégorie `SYSTEM`/`PERMISSIONS`, identifiants et noms de champs seulement, jamais montants ni commentaires) : `contribution.created|corrected|cancelled|hierarchy_blocked|self_blocked`,
   `template.updated|applied|escalation_blocked`.
 - **Pas de mesure d'activité** : les dons ne sont jamais présentés comme une mesure exhaustive ; aucune sanction automatique pour faible contribution ; aucune intégration d'argent réel ni d'API ROB RUN.
-- Essai navigateur : `test-support/browser-trial-phase3.cjs` (**réinitialiser la base entre deux passages** : le script applique un modèle à un rôle) ; le faux Discord de test crée Capitaine,
-  Fondateur et des dons de démonstration.
+- Essai navigateur : voir « Conventions du complément de la phase 3 » (**réinitialiser la base entre deux passages**) ; le faux Discord de test crée Capitaine, Officier, Fondateur et des transactions de démonstration.
+
+## Conventions du complément de la phase 3 (comptabilité, rôles financiers réels)
+
+- **Catégorie** : `Contribution.kind` (`CONTRIBUTION` = argent rapporté au clan, `EXPENSE` = argent dépensé/fourni par le clan au joueur ; **jamais une dette contractuelle**). Immuable (trigger
+  `Contribution_guard`), défaut `CONTRIBUTION` (l'API sans `kind` reste compatible). Mêmes 5 permissions `contributions.*` pour les deux catégories ; même hiérarchie, idempotence (une clé rejouée avec
+  une autre catégorie = 409), corrections/annulations (motif obligatoire, original conservé). L'ancien `/api/contributions/leaderboard` ne compte que `CONTRIBUTION`.
+- **Calculs** (`packages/core/src/contributions/finance.ts`, **BigInt exact, jamais de flottant**) : `net = rapporté − dépensé` ; `ratio = rapporté ÷ dépensé` chaîne décimale 4 chiffres (demi-supérieur).
+  Cas limites : rapporté > 0 sans dépense → `ratioKind='infinite'` (affiché « ∞ — aucune dépense ») ; rapporté 0 et dépenses > 0 → ratio 0 ; aucune transaction → `unclassified` (« non classé ») ;
+  montants identiques → ratio 1, `balanced`. Aucune division par zéro. **Seules les transactions ACTIVES comptent** : une correction remplace le montant, une annulation retire la ligne, rien n'est compté deux fois.
+- **Classement** : tri par défaut `ratio` desc (infinis en tête) puis `net` desc ; comparaison **exacte par produits croisés** ; tris `net|earned|spent|count` ; rang calculé **avant** la recherche ; joueurs sans
+  transaction listés à part (`unclassified`, membres présents sur le serveur) ; périodes `today|week|month|all|custom` (Europe/Paris) appliquées aux contributions **et** aux dépenses.
+- **Tableau de bord** (`GET /api/finance/dashboard`, `contributions.view`) : les classements (meilleurs contributeurs, rentabilité) ne sont calculés que si `contributions.leaderboard.view` est aussi détenue.
+  Le bilan net **n'est jamais présenté comme la caisse réelle du clan** (avertissement permanent ; aucune clé « solde/caisse » dans l'API).
+- **Rôles financiers réels** (`packages/core/src/finance-roles/`) : `FINANCE_ROLES` (identifiants uniquement, jamais de nom). `inspectFinanceRoles`/`applyFinanceRoles` (`GET/POST /api/admin/finance-roles`,
+  `admin.access` + `permissions.manage`) exigent la présence du rôle sur le **serveur configuré** (lue en direct ; Discord injoignable = 503), refusent @everyone et les rôles gérés, ajoutent
+  `FINANCE_MANAGER_PERMISSIONS` (= modèle Capitaine, **aucune** permission d'administration) via `setRolePermissions` (hiérarchie, anti-élévation, audit). **Rien n'est appliqué automatiquement.**
+- **UI** : `finance-ui.tsx` (indicateurs, `PeriodBar`, ratio/net/statut), `leaderboard-view.tsx` (`/classement`, rentabilité), `finance-dashboard.tsx` (`/finances`), `finance-roles-admin.tsx` (panneau admin).
+  Boutons distincts « Ajouter de l'argent rapporté » / « Ajouter de l'argent dépensé » (`contributions-panel.tsx`).
+- Essai navigateur : `test-support/browser-trial-phase3.cjs` (base fraîche obligatoire) ; le faux Discord utilise les **vrais identifiants** Capitaine/Officier **sans permissions d'office** (le fondateur les applique dans l'essai).
 
 ## Commandes
 
