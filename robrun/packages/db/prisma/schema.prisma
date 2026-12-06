@@ -1,4 +1,4 @@
-// Schéma de données ROB RUN — Phases 1 à 2 (identité, sessions, RBAC, audit, limitation de débit, profils, annonces, réglages, bot).
+// Schéma de données ROB RUN — Phases 1 à 3 (identité, sessions, RBAC, audit, limitation de débit, profils, annonces, réglages, bot, contributions).
 // Convention : les identifiants Discord (snowflakes) sont stockés en String (jamais en Int/BigInt JS).
 
 generator client {
@@ -14,15 +14,15 @@ datasource db {
 /// Membre Discord connu de la plateforme. Discord reste la source de vérité des rôles :
 /// `roleIds` n'est qu'un cache, rafraîchi par le bot (événements + réconciliation) ou par vérification en direct.
 model User {
-  id              String    @id @default(cuid())
-  discordId       String    @unique
+  id              String         @id @default(cuid())
+  discordId       String         @unique
   username        String
   globalName      String?
   avatar          String?
   /// Vrai uniquement si la présence sur le serveur configuré a été vérifiée.
-  inGuild         Boolean   @default(false)
+  inGuild         Boolean        @default(false)
   /// IDs des rôles Discord détenus (hors @everyone).
-  roleIds         String[]  @default([])
+  roleIds         String[]       @default([])
   /// Dernière vérification faisant foi auprès de Discord (événement, réconciliation ou appel direct).
   rolesVerifiedAt DateTime?
   /// Date d'arrivée sur le serveur Discord (donnée Discord ; absente tant qu'elle n'a pas été observée).
@@ -35,9 +35,10 @@ model User {
   robPseudo       String?
   /// Courte présentation facultative, éditée par le membre lui-même.
   bio             String?
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
   sessions        Session[]
+  contributions   Contribution[]
 
   @@index([inGuild])
 }
@@ -60,26 +61,30 @@ model Session {
 
 /// Rôle Discord du serveur. L'ID est l'unique identifiant ; le nom n'est qu'un libellé d'affichage.
 model DiscordRole {
-  id          String           @id
-  name        String
-  color       Int              @default(0)
-  position    Int              @default(0)
-  managed     Boolean          @default(false)
-  deletedAt   DateTime?
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
-  permissions RolePermission[]
+  id                String           @id
+  name              String
+  color             Int              @default(0)
+  position          Int              @default(0)
+  managed           Boolean          @default(false)
+  deletedAt         DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  permissions       RolePermission[]
+  /// Phase 3 — modèle de permissions (`membre` | `capitaine` | `fondateur`) appliqué EXPLICITEMENT à ce rôle par un administrateur
+  /// (information d'affichage uniquement : les droits réels sont toujours ceux de `permissions`).
+  templateKey       String?
+  templateAppliedAt DateTime?
 }
 
 /// Association rôle Discord -> permission du site. Tout ce qui n'est pas listé ici est refusé.
 model RolePermission {
-  id            String      @id @default(cuid())
-  roleId        String
-  role          DiscordRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  id          String      @id @default(cuid())
+  roleId      String
+  role        DiscordRole @relation(fields: [roleId], references: [id], onDelete: Cascade)
   /// Clé de permission (ex. "dashboard.view"), validée par le catalogue applicatif.
-  permission    String
-  grantedById   String?
-  createdAt     DateTime    @default(now())
+  permission  String
+  grantedById String?
+  createdAt   DateTime    @default(now())
 
   @@unique([roleId, permission])
   @@index([permission])
@@ -182,4 +187,80 @@ model BotHeartbeat {
   lastSyncOkAt     DateTime? @db.Timestamptz(3)
   /// Message d'erreur NETTOYÉ (jamais de jeton, d'URL de connexion ni de secret).
   lastSyncError    String?
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 3 — contributions financières (argent VIRTUEL du jeu ; aucune monnaie réelle, aucune API ROB RUN).
+
+enum ContributionStatus {
+  ACTIVE
+  CANCELLED
+}
+
+enum ContributionRevisionKind {
+  CORRECTED
+  CANCELLED
+}
+
+/// Don d'argent virtuel d'un membre. Historique PERMANENT : une ligne n'est jamais supprimée (trigger + droits du rôle
+/// restreint) ; une erreur se corrige par une révision tracée. Les montants sont des NUMERIC exacts (jamais des flottants).
+model Contribution {
+  id                  String                 @id @default(cuid())
+  memberDiscordId     String
+  member              User                   @relation(fields: [memberDiscordId], references: [discordId], onDelete: Restrict)
+  /// Montant ACTUEL (entier, unité de la monnaie virtuelle). Compté dans les totaux uniquement si `status = ACTIVE`.
+  amount              Decimal                @db.Decimal(24, 0)
+  /// Montant saisi à l'origine (immuable).
+  originalAmount      Decimal                @db.Decimal(24, 0)
+  contributedAt       DateTime               @db.Timestamptz(3)
+  comment             String?
+  status              ContributionStatus     @default(ACTIVE)
+  /// Contrôle de concurrence optimiste : incrémenté à chaque révision.
+  version             Int                    @default(1)
+  /// Clé d'idempotence fournie par le client (un clic = une clé) : empêche les doublons (double clic, requêtes simultanées).
+  idempotencyKey      String
+  recordedByDiscordId String
+  recordedByName      String
+  recordedAt          DateTime               @db.Timestamptz(3)
+  lastModifiedAt      DateTime?              @db.Timestamptz(3)
+  lastModifiedBy      String?
+  revisions           ContributionRevision[]
+
+  @@unique([recordedByDiscordId, idempotencyKey])
+  @@index([memberDiscordId, contributedAt])
+  @@index([status, contributedAt])
+}
+
+/// Révision (correction ou annulation) d'une contribution : valeurs AVANT/APRÈS, motif, auteur, date. En ajout seul (trigger).
+model ContributionRevision {
+  id                    String                   @id @default(cuid())
+  contributionId        String
+  contribution          Contribution             @relation(fields: [contributionId], references: [id], onDelete: Restrict)
+  kind                  ContributionRevisionKind
+  /// Version de la contribution produite par cette révision (1re révision = version 2).
+  version               Int
+  previousAmount        Decimal                  @db.Decimal(24, 0)
+  newAmount             Decimal?                 @db.Decimal(24, 0)
+  previousContributedAt DateTime                 @db.Timestamptz(3)
+  newContributedAt      DateTime?                @db.Timestamptz(3)
+  previousComment       String?
+  newComment            String?
+  reason                String
+  byDiscordId           String
+  byName                String
+  at                    DateTime                 @db.Timestamptz(3)
+
+  @@unique([contributionId, version])
+  @@index([contributionId, at])
+}
+
+/// Modèle de permissions modifiable (`membre` | `capitaine` | `fondateur`). Une ligne n'existe que si l'administrateur a
+/// personnalisé le modèle ; sinon les valeurs par défaut du code s'appliquent. Un modèle n'accorde RIEN par lui-même : il
+/// sert à pré-remplir les permissions d'un rôle Discord, par une action explicite d'un administrateur.
+model PermissionTemplate {
+  key         String   @id
+  permissions String[] @default([])
+  version     Int      @default(1)
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
 }

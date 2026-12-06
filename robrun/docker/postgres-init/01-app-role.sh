@@ -6,6 +6,7 @@
 # aucun autre rôle ; il crée le rôle s'il manque, puis (ré)applique ses mots de passe et ses droits :
 #  - SELECT, INSERT, UPDATE, DELETE sur les tables de l'application (existantes et futures) ;
 #  - journal d'audit (« AuditLog ») : SELECT et INSERT uniquement ;
+#  - contributions (« Contribution ») : jamais de DELETE ; révisions (« ContributionRevision ») : SELECT et INSERT uniquement ;
 #  - historique des migrations (« _prisma_migrations ») : aucun droit ;
 #  - ni création/suppression/modification de tables, ni TRUNCATE.
 # Le propriétaire (POSTGRES_USER) ne sert qu'au service `migrate`.
@@ -55,6 +56,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"owner" IN SCHEMA public GRANT SELECT, INSERT
 --    « hardening » applique les mêmes règles ensuite).
 SELECT format('REVOKE ALL ON TABLE public."AuditLog" FROM %I; GRANT SELECT, INSERT ON TABLE public."AuditLog" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."AuditLog"') IS NOT NULL \gexec
+-- Phase 3 : historique des contributions permanent (jamais de DELETE ; révisions en ajout seul).
+SELECT format('REVOKE ALL ON TABLE public."Contribution" FROM %I; GRANT SELECT, INSERT, UPDATE ON TABLE public."Contribution" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."Contribution"') IS NOT NULL \gexec
+SELECT format('REVOKE ALL ON TABLE public."ContributionRevision" FROM %I; GRANT SELECT, INSERT ON TABLE public."ContributionRevision" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."ContributionRevision"') IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
   WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 

@@ -90,7 +90,7 @@ jobs:
           APP=postgresql://robrun_app:robrun_app_ci@localhost:5432/robrun_approle_test
           psql "$APP" -qc 'SELECT count(*) FROM "User"'
           psql "$APP" -qc "INSERT INTO \"AuditLog\"(id, category, action) VALUES ('ci-1', 'SYSTEM', 'ci')"
-          for sql in 'UPDATE "AuditLog" SET action = action' 'DELETE FROM "AuditLog"' 'TRUNCATE "User"' 'SELECT * FROM _prisma_migrations' 'DROP TABLE "User"' 'CREATE TABLE zz (a int)'; do
+          for sql in 'UPDATE "AuditLog" SET action = action' 'DELETE FROM "AuditLog"' 'DELETE FROM "Contribution"' 'UPDATE "ContributionRevision" SET reason = reason' 'TRUNCATE "User"' 'SELECT * FROM _prisma_migrations' 'DROP TABLE "User"' 'CREATE TABLE zz (a int)'; do
             if psql "$APP" -qc "$sql" 2>/dev/null; then echo "ERREUR : le rôle restreint a pu exécuter : $sql"; exit 1; fi
             echo "refusé comme attendu : $sql"
           done

@@ -134,6 +134,45 @@ export const PERMISSION_DEFINITIONS = [
     description: "Consulter l'état du bot et de la synchronisation Discord (signal de vie, dernière synchronisation, dernière erreur).",
     sensitive: true,
   },
+  {
+    key: 'contributions.view',
+    kind: 'view',
+    label: 'Voir les contributions (totaux)',
+    description:
+      'Voir, pour chaque membre, le montant total donné, le nombre de contributions et la dernière contribution (argent virtuel du jeu). Lecture seule, y compris pour son propre compte.',
+    sensitive: true,
+  },
+  {
+    key: 'contributions.history.view',
+    kind: 'view',
+    label: "Voir l'historique des contributions",
+    description:
+      "Voir l'historique détaillé de chaque membre : montant et date de chaque don, commentaire, auteur de l'enregistrement, annulations et corrections. Lecture seule.",
+    sensitive: true,
+  },
+  {
+    key: 'contributions.leaderboard.view',
+    kind: 'view',
+    label: 'Voir le classement des contributeurs',
+    description: 'Voir le classement général, hebdomadaire, mensuel ou par période, avec le total et le nombre de dons de chaque membre.',
+    sensitive: true,
+  },
+  {
+    key: 'contributions.create',
+    kind: 'create',
+    label: 'Enregistrer des contributions',
+    description:
+      "Enregistrer un don d'un membre moins élevé que soi dans la hiérarchie (jamais pour soi-même, sauf l'administrateur principal).",
+    sensitive: true,
+  },
+  {
+    key: 'contributions.correct',
+    kind: 'update',
+    label: 'Corriger ou annuler des contributions',
+    description:
+      "Corriger ou annuler une contribution avec un motif (jamais supprimée : l'original est conservé). Exige de pouvoir consulter l'historique ; impossible sur ses propres contributions et sur celles d'un membre de rang égal ou supérieur.",
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];
