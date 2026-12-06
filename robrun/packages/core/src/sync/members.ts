@@ -9,6 +9,14 @@ export interface MemberSnapshot {
   globalName?: string | null;
   avatar?: string | null;
   roleIds: string[];
+  /** Date d'arrivée sur le serveur (donnée Discord) ; `undefined` = inconnue, la valeur déjà enregistrée est conservée. */
+  joinedAt?: Date | null;
+}
+
+function parseJoinedAt(value: string | undefined): Date | undefined {
+  if (!value) return undefined;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
 export function snapshotFromMember(member: DiscordMember, fallbackId?: string): MemberSnapshot | null {
@@ -20,6 +28,7 @@ export function snapshotFromMember(member: DiscordMember, fallbackId?: string): 
     globalName: member.user.global_name ?? null,
     avatar: member.user.avatar ?? null,
     roleIds: member.roles,
+    joinedAt: parseJoinedAt(member.joined_at),
   };
 }
 
@@ -48,6 +57,7 @@ export async function applyMemberState(db: Db, snap: MemberSnapshot, opts: Apply
     inGuild: true,
     roleIds,
     rolesVerifiedAt: now,
+    ...(snap.joinedAt ? { joinedGuildAt: snap.joinedAt } : {}),
     ...(opts.isLogin ? { lastLoginAt: now } : {}),
   };
 

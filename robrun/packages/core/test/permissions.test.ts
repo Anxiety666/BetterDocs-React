@@ -21,7 +21,7 @@ describe('catalogue de permissions', () => {
   });
   it('a des clés uniques au format ressource.action', () => {
     expect(new Set(PERMISSION_KEYS).size).toBe(PERMISSION_KEYS.length);
-    for (const d of PERMISSION_DEFINITIONS) expect(d.key).toMatch(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/);
+    for (const d of PERMISSION_DEFINITIONS) expect(d.key).toMatch(/^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*){1,2}$/);
   });
   it('couvre consultation et administration, et regroupe par type', () => {
     const kinds = groupPermissionsByKind().map((g) => g.kind);

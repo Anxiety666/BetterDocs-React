@@ -1,4 +1,4 @@
-// Schéma de données ROB RUN — Phases 1 et 1.1 (identité, sessions, RBAC, audit, limitation de débit partagée).
+// Schéma de données ROB RUN — Phases 1 à 2 (identité, sessions, RBAC, audit, limitation de débit, profils, annonces, réglages, bot).
 // Convention : les identifiants Discord (snowflakes) sont stockés en String (jamais en Int/BigInt JS).
 
 generator client {
@@ -25,8 +25,16 @@ model User {
   roleIds         String[]  @default([])
   /// Dernière vérification faisant foi auprès de Discord (événement, réconciliation ou appel direct).
   rolesVerifiedAt DateTime?
+  /// Date d'arrivée sur le serveur Discord (donnée Discord ; absente tant qu'elle n'a pas été observée).
+  joinedGuildAt   DateTime?
+  /// Première connexion AU SITE (null = membre du serveur qui n'a jamais utilisé le site). Ce n'est pas une présence Discord.
   firstLoginAt    DateTime?
+  /// Dernière connexion AU SITE (jamais la présence en ligne sur Discord).
   lastLoginAt     DateTime?
+  /// Pseudo ROB RUN DÉCLARATIF (non vérifié : aucune intégration officielle du jeu n'existe).
+  robPseudo       String?
+  /// Courte présentation facultative, éditée par le membre lui-même.
+  bio             String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   sessions        Session[]
@@ -104,4 +112,74 @@ model RateLimitBucket {
 
   @@id([key, windowStart])
   @@index([windowStart])
+}
+
+enum AnnouncementImportance {
+  INFO
+  IMPORTANT
+  URGENT
+}
+
+/// Annonce interne du site (jamais envoyée sur Discord automatiquement). Visibilité : rôles ciblés, ou tous les
+/// détenteurs de `announcements.view` si aucun rôle n'est ciblé. `version` : concurrence optimiste.
+model Announcement {
+  id          String                 @id @default(cuid())
+  title       String
+  content     String
+  importance  AnnouncementImportance @default(INFO)
+  pinned      Boolean                @default(false)
+  publishAt   DateTime
+  expiresAt   DateTime?
+  archivedAt  DateTime?
+  version     Int                    @default(1)
+  createdById String
+  createdBy   String
+  updatedBy   String?
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  roles       AnnouncementRole[]
+
+  @@index([archivedAt, publishAt])
+  @@index([pinned, publishAt])
+}
+
+/// Rôle Discord ciblé par une annonce (ID seul : si le rôle disparaît, l'annonce n'est plus visible que des gestionnaires).
+model AnnouncementRole {
+  announcementId String
+  announcement   Announcement @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  roleId         String
+
+  @@id([announcementId, roleId])
+  @@index([roleId])
+}
+
+/// Réglages d'affichage du site (ligne unique `id = 'site'`, contrainte en base). AUCUN secret ni réglage d'infrastructure :
+/// ceux-ci restent dans l'environnement serveur.
+model SiteSettings {
+  id                String   @id @default("site")
+  displayName       String   @default("ROB RUN")
+  primaryColor      String   @default("#c0392b")
+  welcomeMessage    String   @default("")
+  serverDescription String   @default("")
+  /// Logo : image raster validée (PNG/JPEG/WebP, jamais de SVG), stockée en base.
+  logoData          Bytes?
+  logoMime          String?
+  logoVersion       Int      @default(0)
+  version           Int      @default(1)
+  updatedBy         String?
+  updatedAt         DateTime @updatedAt
+}
+
+/// État du bot, écrit par le bot lui-même (ligne unique `id = 'bot'`). `beatAt` est posé par l'horloge de PostgreSQL
+/// (aucun écart d'horloge entre machines) ; un signal périmé n'est JAMAIS interprété comme « connecté ».
+model BotHeartbeat {
+  id               String    @id @default("bot")
+  beatAt           DateTime  @db.Timestamptz(3)
+  startedAt        DateTime  @db.Timestamptz(3)
+  gatewayConnected Boolean   @default(false)
+  version          String
+  lastSyncAt       DateTime? @db.Timestamptz(3)
+  lastSyncOkAt     DateTime? @db.Timestamptz(3)
+  /// Message d'erreur NETTOYÉ (jamais de jeton, d'URL de connexion ni de secret).
+  lastSyncError    String?
 }

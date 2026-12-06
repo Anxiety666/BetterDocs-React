@@ -63,6 +63,77 @@ export const PERMISSION_DEFINITIONS = [
     description: "Consulter l'historique des modifications de permissions et des actions administratives.",
     sensitive: true,
   },
+  {
+    key: 'members.view',
+    kind: 'view',
+    label: 'Voir la liste des membres',
+    description: 'Consulter la liste des membres du serveur (avatar, pseudos, rôles, statut sur le serveur).',
+    sensitive: false,
+  },
+  {
+    key: 'members.details.view',
+    kind: 'view',
+    label: 'Voir le détail des membres',
+    description:
+      'Voir les données personnelles détaillées : identifiant Discord, dates de connexion au site, date d’arrivée, permissions effectives.',
+    sensitive: true,
+  },
+  {
+    key: 'profile.update',
+    kind: 'update',
+    label: 'Modifier son profil',
+    description: 'Renseigner son pseudo ROB RUN (déclaratif) et sa courte présentation.',
+    sensitive: true,
+  },
+  {
+    key: 'announcements.view',
+    kind: 'view',
+    label: 'Voir les annonces',
+    description: 'Lire les annonces internes qui visent ses rôles (ou tout le monde).',
+    sensitive: false,
+  },
+  {
+    key: 'announcements.create',
+    kind: 'create',
+    label: 'Créer des annonces',
+    description: 'Rédiger et publier des annonces internes, ciblées ou non par rôle.',
+    sensitive: true,
+  },
+  {
+    key: 'announcements.update',
+    kind: 'update',
+    label: 'Modifier des annonces',
+    description: 'Modifier les annonces existantes (texte, importance, épinglage, dates, rôles visés) et voir celles de tous les rôles.',
+    sensitive: true,
+  },
+  {
+    key: 'announcements.archive',
+    kind: 'update',
+    label: 'Archiver des annonces',
+    description: 'Archiver ou restaurer des annonces (elles ne sont jamais supprimées).',
+    sensitive: true,
+  },
+  {
+    key: 'settings.view',
+    kind: 'view',
+    label: 'Voir la configuration du site',
+    description: "Consulter les réglages d'affichage du site (nom, logo, couleur, messages).",
+    sensitive: true,
+  },
+  {
+    key: 'settings.manage',
+    kind: 'admin',
+    label: 'Gérer la configuration du site',
+    description: "Modifier le nom, le logo, la couleur principale, le message d'accueil et la description du serveur.",
+    sensitive: true,
+  },
+  {
+    key: 'bot.status.view',
+    kind: 'view',
+    label: "Voir l'état du bot",
+    description: "Consulter l'état du bot et de la synchronisation Discord (signal de vie, dernière synchronisation, dernière erreur).",
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

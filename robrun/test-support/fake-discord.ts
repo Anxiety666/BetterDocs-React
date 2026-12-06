@@ -11,6 +11,8 @@ export interface FakeMember {
   global_name?: string | null;
   avatar?: string | null;
   roles: string[];
+  /** Date d'arrivée (ISO), comme le champ `joined_at` de l'API Discord. */
+  joined_at?: string;
 }
 export interface FakeRole {
   id: string;
@@ -137,7 +139,7 @@ export class FakeDiscord {
       if (!bearer) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const member = this.members.get(bearer);
       if (m[1] !== GUILD_ID || !member) return json({ message: 'Unknown Member', code: 10007 }, 404);
-      return json({ user: this.userOf(member, bearer), roles: member.roles, nick: null });
+      return json({ user: this.userOf(member, bearer), roles: member.roles, nick: null, joined_at: member.joined_at });
     }
 
     const bot = auth?.startsWith('Bot ');
@@ -146,7 +148,7 @@ export class FakeDiscord {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const member = this.members.get(m[2]!);
       if (!member) return json({ message: 'Unknown Member', code: 10007 }, 404);
-      return json({ user: this.userOf(member, member.id), roles: member.roles });
+      return json({ user: this.userOf(member, member.id), roles: member.roles, joined_at: member.joined_at });
     }
     m = /^\/guilds\/(\d+)\/members\?/.exec(path);
     if (m) {
@@ -157,7 +159,7 @@ export class FakeDiscord {
         .filter((x) => BigInt(x.id) > after)
         .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))
         .slice(0, limit);
-      return json(list.map((x) => ({ user: this.userOf(x, x.id), roles: x.roles })));
+      return json(list.map((x) => ({ user: this.userOf(x, x.id), roles: x.roles, joined_at: x.joined_at })));
     }
     m = /^\/guilds\/(\d+)\/roles$/.exec(path);
     if (m) {

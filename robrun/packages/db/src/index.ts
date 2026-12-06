@@ -1,7 +1,18 @@
 import { PrismaClient } from '@prisma/client';
 
 export { Prisma, PrismaClient } from '@prisma/client';
-export type { User, Session, DiscordRole, RolePermission, AuditLog } from '@prisma/client';
+export type { AnnouncementImportance } from '@prisma/client';
+export type {
+  User,
+  Session,
+  DiscordRole,
+  RolePermission,
+  AuditLog,
+  Announcement,
+  AnnouncementRole,
+  SiteSettings,
+  BotHeartbeat,
+} from '@prisma/client';
 
 /** Client Prisma partagé (singleton par processus, y compris en rechargement à chaud). */
 const globalForPrisma = globalThis as unknown as { __robrunPrisma?: PrismaClient };

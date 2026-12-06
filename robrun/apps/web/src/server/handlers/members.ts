@@ -1,0 +1,58 @@
+import 'server-only';
+import {
+  MEMBER_SORTS,
+  MEMBER_STATUSES,
+  MEMBER_USAGES,
+  MAX_PAGE_SIZE,
+  MAX_SEARCH_LENGTH,
+  getMember,
+  isSnowflake,
+  listFilterRoles,
+  listMembers,
+} from '@robrun/core';
+import { z } from 'zod';
+import type { Deps } from '../deps';
+import { apiError, guardApi, jsonResponse } from '../guard';
+import { parseQuery } from './http';
+
+const querySchema = z
+  .object({
+    q: z.string().max(MAX_SEARCH_LENGTH).optional(),
+    role: z.string().refine(isSnowflake).optional(),
+    status: z.enum(MEMBER_STATUSES).default('present'),
+    usage: z.enum(MEMBER_USAGES).default('all'),
+    sort: z.enum(MEMBER_SORTS).default('discord'),
+    dir: z.enum(['asc', 'desc']).default('asc'),
+    page: z.coerce.number().int().min(1).max(100_000).default(1),
+    pageSize: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(25),
+  })
+  .strict();
+
+const LIST = {
+  required: ['members.view'],
+  consider: ['members.details.view'],
+  userLimit: { name: 'members', limit: 120, windowMs: 60_000 },
+} as const;
+
+/** GET /api/members — les champs détaillés ne sont calculés ni renvoyés sans `members.details.view` (vérifié à chaque appel). */
+export async function handleListMembers(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, LIST);
+  if (!g.ok) return g.response;
+  const q = parseQuery(req, querySchema);
+  if (!q.ok) return q.response;
+  const details = g.ctx.permissions.has('members.details.view');
+  const { role, ...rest } = q.data;
+  const [page, roles] = await Promise.all([listMembers(deps.prisma, { ...rest, roleId: role }, details), listFilterRoles(deps.prisma)]);
+  return jsonResponse({ ...page, roles, details });
+}
+
+/** GET /api/members/{id} */
+export async function handleGetMember(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, LIST);
+  if (!g.ok) return g.response;
+  if (!/^[a-z0-9]{20,32}$/.test(id)) return apiError(400, 'requete_invalide', 'Identifiant de membre invalide.');
+  const details = g.ctx.permissions.has('members.details.view');
+  const member = await getMember(deps.prisma, id, { detail: details, ownerDiscordId: deps.config.adminDiscordUserId });
+  if (!member) return apiError(404, 'membre_introuvable', 'Ce membre est introuvable.');
+  return jsonResponse({ member, details });
+}

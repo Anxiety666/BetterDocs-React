@@ -31,6 +31,7 @@ export interface MemberLike {
   guild: { id: string };
   user: { id: string; username: string; globalName: string | null; avatar: string | null };
   roles: { cache: { keys(): IterableIterator<string> } };
+  joinedAt?: Date | null;
 }
 export interface RoleLike {
   id: string;
@@ -71,6 +72,7 @@ export const onMemberUpsert = (ctx: Ctx, m: MemberLike) =>
                 globalName: m.user.globalName,
                 avatar: m.user.avatar,
                 roleIds: [...m.roles.cache.keys()],
+                joinedAt: m.joinedAt ?? undefined,
               },
               { guildId: ctx.guildId },
             ),

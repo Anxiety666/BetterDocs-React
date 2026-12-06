@@ -2,6 +2,7 @@ import { Client, Events, GatewayIntentBits, Options, Partials } from 'discord.js
 import { DiscordClient, createLogger, loadBotConfig } from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { onGatewayResynced, onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx } from './handlers';
+import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
 import { startReconcileLoop } from './reconcile-loop';
 
@@ -26,10 +27,13 @@ const reconciler = startReconcileLoop({
   guildId: config.guildId,
   intervalMinutes: config.reconcileIntervalMinutes,
   logger,
+  secrets: [config.botToken],
 });
+const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady() });
 
 client.once(Events.ClientReady, (c) => {
   logger.info('Bot connecté', { tag: c.user.tag, guilds: c.guilds.cache.size });
+  void heartbeat.beat();
   if (!c.guilds.cache.has(config.guildId)) logger.error("Le bot n'est pas membre du serveur configuré (DISCORD_GUILD_ID)");
   // État complet au démarrage : rien de ce qui est en cache ne fait foi tant que les événements manqués hors ligne ne sont pas rattrapés.
   void onGatewayResynced(ctx, 'démarrage').then(() => reconciler.trigger('démarrage'));
@@ -44,11 +48,14 @@ client.on(Events.GuildRoleUpdate, (_old, r) => void onRoleUpsert(ctx, r));
 client.on(Events.GuildRoleDelete, (r) => void onRoleDelete(ctx, r));
 
 // Après une reconnexion à la passerelle, des événements ont pu être perdus : réconciliation immédiate.
-client.on(
-  Events.ShardResume,
-  () => void onGatewayResynced(ctx, 'reprise de la passerelle').then(() => reconciler.trigger('reprise de la passerelle')),
-);
-client.on(Events.ShardDisconnect, (e, id) => logger.warn('Passerelle déconnectée', { shard: id, code: e.code }));
+client.on(Events.ShardResume, () => {
+  void heartbeat.beat();
+  void onGatewayResynced(ctx, 'reprise de la passerelle').then(() => reconciler.trigger('reprise de la passerelle'));
+});
+client.on(Events.ShardDisconnect, (e, id) => {
+  logger.warn('Passerelle déconnectée', { shard: id, code: e.code });
+  void heartbeat.beat(); // l'état « déconnecté » est publié sans attendre le prochain cycle
+});
 client.on(Events.Error, (error) => logger.error('Erreur du client Discord', { error }));
 client.on(Events.GuildDelete, (g) => {
   if (g.id === config.guildId) logger.warn('Serveur indisponible ou bot retiré du serveur', { unavailable: g.available === false });
@@ -60,6 +67,7 @@ async function shutdown(signal: string) {
   logger.info('Arrêt du bot', { signal });
   reconciler.stop();
   await client.destroy();
+  await heartbeat.stop();
   await prisma.$disconnect();
   process.exit(0);
 }

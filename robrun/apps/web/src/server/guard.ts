@@ -34,7 +34,7 @@ export async function authenticate(
   deps: Deps,
   cookieHeader: string | null,
   required: readonly PermissionKey[],
-  opts: { fresh?: boolean } = {},
+  opts: { fresh?: boolean; anyOf?: readonly PermissionKey[]; consider?: readonly PermissionKey[] } = {},
 ): Promise<AuthOutcome> {
   const token = parseCookies(cookieHeader)[SESSION_COOKIE];
   if (!token) return { status: 'unauthenticated', hadCookie: false };
@@ -53,7 +53,8 @@ export async function authenticate(
     },
     session.userId,
     policyFor(
-      required,
+      // La fraîcheur exigée tient compte de TOUTES les permissions candidates (la plus sensible l'emporte).
+      [...required, ...(opts.anyOf ?? []), ...(opts.consider ?? [])],
       { permissionsMaxAgeSeconds: deps.config.permissionsMaxAgeSeconds, sensitiveMaxAgeSeconds: deps.config.sensitiveMaxAgeSeconds },
       opts,
     ),
@@ -74,7 +75,8 @@ export async function authenticate(
     isOwner: access.isOwner,
     csrfToken: csrfTokenFor(deps.config.sessionSecret, session.id),
   };
-  if (!hasAllPermissions(ctx.permissions, required)) return { status: 'forbidden', reason: 'permission-insuffisante', ctx };
+  const anyOk = !opts.anyOf?.length || opts.anyOf.some((k) => ctx.permissions.has(k));
+  if (!hasAllPermissions(ctx.permissions, required) || !anyOk) return { status: 'forbidden', reason: 'permission-insuffisante', ctx };
   return { status: 'ok', ctx };
 }
 
@@ -93,6 +95,13 @@ export function apiError(status: number, code: string, message: string, headers:
 
 export interface ApiGuardOptions {
   required: readonly PermissionKey[];
+  /** En plus de `required` : au moins UNE de ces permissions est exigée (vide = aucune exigence supplémentaire). */
+  anyOf?: readonly PermissionKey[];
+  /**
+   * Permissions NON exigées mais dont la route tient compte pour filtrer sa réponse (ex. champs détaillés) : leur fraîcheur est
+   * contrôlée comme celle des permissions exigées, pour qu'un rôle retiré ne continue pas à ouvrir des données sensibles.
+   */
+  consider?: readonly PermissionKey[];
   /** Requête modifiante : contrôle d'origine + jeton CSRF obligatoires. */
   mutate?: boolean;
   /** Limite par utilisateur authentifié (en plus de la limite par IP). */
@@ -119,8 +128,8 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
   }
 
   // Action modifiante portant sur du sensible : vérification Discord EN DIRECT juste avant d'agir (pas de cache).
-  const fresh = Boolean(opts.mutate) && opts.required.some(isSensitive);
-  const outcome = await authenticate(deps, req.headers.get('cookie'), opts.required, { fresh });
+  const fresh = Boolean(opts.mutate) && [...opts.required, ...(opts.anyOf ?? [])].some(isSensitive);
+  const outcome = await authenticate(deps, req.headers.get('cookie'), opts.required, { fresh, anyOf: opts.anyOf, consider: opts.consider });
   switch (outcome.status) {
     case 'unauthenticated':
       return { ok: false, response: apiError(401, 'non_authentifie', 'Authentification requise.') };
