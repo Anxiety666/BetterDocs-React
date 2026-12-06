@@ -15,6 +15,8 @@ export interface ContributionActor {
   discordId: string;
   username: string;
   ip?: string | null;
+  /** Canal de l'action quand ce n'est pas le site (tracé dans le journal d'audit). */
+  via?: 'discord';
 }
 
 // ------------------------------------------------------------------------------------------------------------------- DTO
@@ -232,7 +234,7 @@ export async function recordContribution(
         actorName: p.actor.username,
         targetType: 'member',
         targetId: donor.discordId,
-        details: { contributionId: row.id, kind },
+        details: p.actor.via ? { contributionId: row.id, kind, via: p.actor.via } : { contributionId: row.id, kind },
         ip: p.actor.ip ?? null,
       });
       return { ok: true, contribution: toContributionDto({ ...row, revisions: [] }), duplicate: false } as const;

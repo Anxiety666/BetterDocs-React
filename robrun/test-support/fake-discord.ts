@@ -53,6 +53,10 @@ export class FakeDiscord {
   };
   /** Le bot est-il membre du serveur ? */
   botInGuild = true;
+  /** Commandes enregistrées sur le serveur (PUT /applications/{app}/guilds/{guild}/commands). */
+  guildCommands: { id: string; name: string; [k: string]: unknown }[] = [];
+  /** Si défini : refus de l'enregistrement des commandes (ex. 403 « Missing Access », bot invité sans `applications.commands`). */
+  commandsStatus: number | null = null;
 
   addRole(id: string, name: string, position = 1): FakeRole {
     const role = { id, name, color: 0, position, managed: false };
@@ -160,6 +164,16 @@ export class FakeDiscord {
         .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1))
         .slice(0, limit);
       return json(list.map((x) => ({ user: this.userOf(x, x.id), roles: x.roles, joined_at: x.joined_at })));
+    }
+    m = /^\/applications\/(\d+)\/guilds\/(\d+)\/commands$/.exec(path);
+    if (m) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (this.commandsStatus) return json({ message: 'Missing Access', code: 50001 }, this.commandsStatus);
+      if (method === 'PUT') {
+        const list = JSON.parse(bodyText(init) || '[]') as { name: string }[];
+        this.guildCommands = list.map((c, i) => ({ ...c, id: `55000000000000${String(i).padStart(4, '0')}` }));
+      }
+      return json(this.guildCommands);
     }
     m = /^\/guilds\/(\d+)\/roles$/.exec(path);
     if (m) {

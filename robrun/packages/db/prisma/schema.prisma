@@ -275,3 +275,58 @@ model PermissionTemplate {
   updatedBy   String?
   updatedAt   DateTime @updatedAt
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 4 — commandes Discord (/profil, /rapporte, /depense, /classement, /finances, /historique, /site, /aide).
+// Aucune règle métier ici : les commandes réutilisent les services de la phase 3 ; ces tables ne portent que leur
+// configuration, l'état de leur enregistrement sur le serveur et les confirmations d'écriture en attente.
+
+/// Réglage d'UNE commande (clé = nom de la commande). Une ligne n'existe que si l'administrateur a modifié la commande ;
+/// sinon les valeurs par défaut du code s'appliquent (activée, jamais publique). `allowPublic` n'autorise QUE l'option
+/// « publier » sur les commandes dont le contenu peut être partagé ; les données financières restent privées par défaut.
+model DiscordCommandSetting {
+  command     String   @id
+  enabled     Boolean  @default(true)
+  allowPublic Boolean  @default(false)
+  version     Int      @default(1)
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
+}
+
+/// État de l'enregistrement des commandes sur le serveur Discord (ligne unique `id = 'guild'`), écrit par le bot.
+/// `requestedAt` est posé par le site (« réinstaller les commandes ») ou lors d'une modification des réglages ; le bot
+/// réenregistre quand `requestedAt` est plus récent que `registeredAt` ou que la définition du code a changé.
+model DiscordCommandRegistration {
+  id             String    @id @default("guild")
+  requestedAt    DateTime? @db.Timestamptz(3)
+  registeredAt   DateTime? @db.Timestamptz(3)
+  /// Empreinte de la liste de commandes enregistrées (définitions + commandes activées).
+  definitionHash String?
+  commandCount   Int       @default(0)
+  /// never | ok | error
+  status         String    @default("never")
+  /// Message NETTOYÉ (jamais de jeton ni de secret).
+  lastError      String?
+  applicationId  String?
+}
+
+/// Écriture financière demandée par une commande Discord et EN ATTENTE de confirmation (bouton). L'identifiant est celui de
+/// l'interaction d'origine : il sert de clé d'anti-doublon (un seul enregistrement, quel que soit le nombre de clics).
+model DiscordPendingAction {
+  id               String          @id
+  actorDiscordId   String
+  kind             TransactionKind
+  targetDiscordId  String
+  amount           Decimal         @db.Decimal(24, 0)
+  comment          String?
+  contributedAt    DateTime        @db.Timestamptz(3)
+  /// pending | confirmed | cancelled | expired | refused
+  status           String          @default("pending")
+  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
+  expiresAt        DateTime        @db.Timestamptz(3)
+  resolvedAt       DateTime?       @db.Timestamptz(3)
+  contributionId   String?
+
+  @@index([status, expiresAt])
+  @@index([actorDiscordId, createdAt])
+}

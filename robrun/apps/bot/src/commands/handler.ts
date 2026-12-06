@@ -1,0 +1,219 @@
+import {
+  RANKING_SORTS,
+  authorizeCommand,
+  canOpenSite,
+  cancelTransaction,
+  confirmTransaction,
+  financesData,
+  helpData,
+  historyData,
+  isCommandName,
+  leaderboardData,
+  prepareTransaction,
+  profileData,
+  type CommandEnv,
+  type CommandName,
+  type DiscordPeriod,
+  type RankingSort,
+  type Refusal,
+} from '@robrun/core';
+import {
+  CONFIRM_PREFIX,
+  cancelledEmbed,
+  confirmationEmbed,
+  errorEmbed,
+  financesEmbed,
+  helpEmbed,
+  historyEmbed,
+  invalidEmbed,
+  leaderboardEmbed,
+  profileEmbed,
+  publishedEmbed,
+  recordedEmbed,
+  reply,
+  siteEmbed,
+  warningEmbed,
+  type ActionRow,
+  type Embed,
+  type ReplyPayload,
+} from './embeds';
+
+/**
+ * Traitement des interactions Discord. Aucune dépendance à discord.js : les interactions sont décrites par de petites interfaces
+ * (voir `discordjs.ts` pour l'adaptateur réel), ce qui permet de tester toute la logique avec de fausses interactions.
+ *
+ * Règles communes :
+ *  - TOUTE réponse est PRIVÉE (éphémère), erreurs comprises ; une réponse publique n'existe que si la commande est publiable,
+ *    que l'administrateur l'a autorisée ET que l'utilisateur a choisi `publier` — et seulement APRÈS une autorisation réussie ;
+ *  - les droits sont revérifiés à chaque utilisation (`authorizeCommand`) ;
+ *  - aucune écriture sans confirmation (bouton) ; la confirmation revérifie tout.
+ */
+export interface BaseInteractionLike {
+  id: string;
+  guildId: string | null;
+  user: { id: string; bot: boolean };
+}
+
+export interface CommandInteractionLike extends BaseInteractionLike {
+  commandName: string;
+  /** Accusé de réception PRIVÉ (la réponse est toujours éphémère). */
+  deferReply(): Promise<void>;
+  editReply(payload: ReplyPayload): Promise<void>;
+  /** Message PUBLIC dans le salon (utilisé uniquement pour une publication autorisée). */
+  followUp(payload: ReplyPayload): Promise<void>;
+  option: {
+    user(name: string): { id: string; bot: boolean } | null;
+    string(name: string): string | null;
+    integer(name: string): number | null;
+    boolean(name: string): boolean | null;
+  };
+}
+
+export interface ButtonInteractionLike extends BaseInteractionLike {
+  customId: string;
+  deferUpdate(): Promise<void>;
+  /** Remplace le message qui porte le bouton. */
+  editReply(payload: ReplyPayload): Promise<void>;
+  /** Message privé séparé (n'altère pas le message d'origine). */
+  followUpPrivate(payload: ReplyPayload): Promise<void>;
+}
+
+const PERIODS = ['today', 'week', 'month', 'all'] as const satisfies readonly DiscordPeriod[];
+const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
+  allowed.includes(value as T) ? (value as T) : fallback;
+const pageOf = (value: number | null) => (value && Number.isInteger(value) && value >= 1 && value <= 1000 ? value : 1);
+
+const GENERIC_ERROR =
+  'Une erreur est survenue. Aucune modification n’a été enregistrée si vous n’avez pas vu de confirmation. Réessayez dans un instant.';
+const WRONG_GUILD = 'Cette commande ne peut être utilisée que sur le serveur du clan.';
+
+const one = (e: Embed, components: ActionRow[] = []) => reply([e], components);
+
+export async function handleCommandInteraction(env: CommandEnv, i: CommandInteractionLike): Promise<void> {
+  try {
+    await i.deferReply();
+  } catch (error) {
+    env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
+    return;
+  }
+  try {
+    await runCommand(env, i);
+  } catch (error) {
+    env.logger?.error('Erreur dans une commande Discord', { error, command: i.commandName });
+    await i.editReply(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
+  }
+}
+
+async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<void> {
+  if (i.guildId !== env.guildId) return i.editReply(one(errorEmbed(WRONG_GUILD)));
+  const name = i.commandName;
+  if (!isCommandName(name)) return i.editReply(one(errorEmbed('Commande inconnue. Elle a peut-être été retirée : utilisez `/aide`.')));
+
+  const auth = await authorizeCommand(env, name, i.user.id);
+  if (!auth.ok) return i.editReply(one(errorEmbed(auth.message)));
+  const { actor, setting, spec } = auth;
+  const wantsPublic = spec.shareable && setting.allowPublic && i.option.boolean('publier') === true;
+
+  const send = async (payload: ReplyPayload) => {
+    if (!wantsPublic) return i.editReply(payload);
+    await i.followUp(payload);
+    await i.editReply(one(publishedEmbed()));
+  };
+
+  switch (name satisfies CommandName) {
+    case 'profil': {
+      const target = i.option.user('joueur');
+      if (target?.bot) return i.editReply(one(errorEmbed('Les bots n’ont pas de profil financier.', 'Joueur introuvable')));
+      return send(one(profileEmbed(await profileData(env, actor, target?.id ?? i.user.id))));
+    }
+    case 'classement': {
+      const data = await leaderboardData(env, {
+        sort: pick<RankingSort>(i.option.string('tri'), RANKING_SORTS, 'ratio'),
+        period: pick(i.option.string('periode'), PERIODS, 'all'),
+        page: pageOf(i.option.integer('page')),
+      });
+      return send(one(leaderboardEmbed(data)));
+    }
+    case 'finances':
+      return send(one(financesEmbed(await financesData(env, actor, { period: pick(i.option.string('periode'), PERIODS, 'all') }))));
+    case 'historique': {
+      const target = i.option.user('joueur');
+      if (!target || target.bot) return i.editReply(one(errorEmbed('Indiquez un joueur du serveur.', 'Joueur introuvable')));
+      const kind = pick(i.option.string('type'), ['all', 'CONTRIBUTION', 'EXPENSE'] as const, 'all');
+      return i.editReply(
+        one(historyEmbed(await historyData(env, { targetDiscordId: target.id, kind, page: pageOf(i.option.integer('page')) }), kind)),
+      );
+    }
+    case 'site': {
+      const s = siteEmbed(env.siteUrl, canOpenSite(actor));
+      return send(one(s.embed, s.components));
+    }
+    case 'aide': {
+      const h = await helpData(env, actor);
+      return i.editReply(one(helpEmbed(h.entries, h.hiddenCount)));
+    }
+    case 'rapporte':
+    case 'depense': {
+      const target = i.option.user('joueur');
+      if (!target || target.bot) return i.editReply(one(errorEmbed('Indiquez un joueur du serveur.', 'Joueur introuvable')));
+      const preview = await prepareTransaction(env, actor, {
+        interactionId: i.id,
+        kind: name === 'rapporte' ? 'CONTRIBUTION' : 'EXPENSE',
+        targetDiscordId: target.id,
+        amountText: i.option.string('montant') ?? '',
+        comment: i.option.string('commentaire'),
+      });
+      if (!preview.ok) return i.editReply(one(refusalEmbed(preview)));
+      const c = confirmationEmbed(preview);
+      return i.editReply(one(c.embed, c.components));
+    }
+  }
+}
+
+function refusalEmbed(r: Refusal): Embed {
+  if (r.code === 'invalid') return invalidEmbed(r.issues);
+  if (r.code === 'unverifiable') return warningEmbed(r.message, 'Vérification impossible');
+  const title = r.code === 'self' || r.code === 'hierarchy' ? 'Hiérarchie' : 'Action impossible';
+  return errorEmbed(r.message, title);
+}
+
+/** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
+export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
+  const [prefix, action, pendingId] = i.customId.split(':');
+  if (prefix !== CONFIRM_PREFIX || (action !== 'ok' && action !== 'no') || !pendingId || !/^\d{17,20}$/.test(pendingId)) return;
+  try {
+    await i.deferUpdate();
+  } catch (error) {
+    env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
+    return;
+  }
+  try {
+    if (i.guildId !== env.guildId) return await i.editReply(one(errorEmbed(WRONG_GUILD)));
+    if (action === 'no') {
+      const res = await cancelTransaction(env, { pendingId, actorDiscordId: i.user.id });
+      if (!res.ok) return await answerRefusal(i, res);
+      return await i.editReply(
+        one(
+          res.alreadyRecorded
+            ? warningEmbed(
+                'Cette demande a déjà été enregistrée : elle ne peut plus être annulée ici (corrigez ou annulez-la depuis le site).',
+                'Déjà enregistré',
+              )
+            : cancelledEmbed(),
+        ),
+      );
+    }
+    const res = await confirmTransaction(env, { pendingId, actorDiscordId: i.user.id });
+    if (!res.ok) return await answerRefusal(i, res);
+    return await i.editReply(one(recordedEmbed(res)));
+  } catch (error) {
+    env.logger?.error('Erreur dans une confirmation Discord', { error });
+    await i.editReply(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
+  }
+}
+
+async function answerRefusal(i: ButtonInteractionLike, r: Refusal): Promise<void> {
+  // Un autre utilisateur ne doit jamais pouvoir altérer le message de l'auteur : réponse privée séparée.
+  if (r.code === 'not_yours') return i.followUpPrivate(one(errorEmbed(r.message)));
+  return i.editReply(one(refusalEmbed(r)));
+}

@@ -44,12 +44,14 @@ export interface DiscordClientOptions {
 }
 
 interface RequestSpec {
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT';
   path: string;
   /** Clé de seau de débit (route normalisée + ressource principale). */
   bucketKey: string;
   auth?: { type: 'Bot' | 'Bearer'; token: string };
   form?: Record<string, string>;
+  /** Corps JSON. */
+  json?: unknown;
   /** 404 attendu pour ces codes Discord => `null` plutôt qu'une erreur. */
   notFoundCodes?: number[];
 }
@@ -279,6 +281,31 @@ export class DiscordClient {
     }
   }
 
+  // ---------------------------------------------------------------- commandes d'application (phase 4)
+
+  /**
+   * Remplace en bloc les commandes du serveur (`PUT`, idempotent : les commandes absentes de la liste sont supprimées, celles
+   * présentes sont créées ou mises à jour). Ne demande aucun droit de serveur : seul le jeton du bot et l'autorisation
+   * `applications.commands` donnée à l'invitation sont nécessaires.
+   */
+  async overwriteGuildCommands(
+    applicationId: string,
+    guildId: string,
+    commands: readonly unknown[],
+  ): Promise<{ id: string; name: string }[]> {
+    this.assertSnowflake(applicationId);
+    this.assertSnowflake(guildId);
+    const data = await this.request<{ id?: unknown; name?: unknown }[]>({
+      method: 'PUT',
+      path: `/applications/${applicationId}/guilds/${guildId}/commands`,
+      bucketKey: `applications:${applicationId}:guilds:${guildId}:commands`,
+      auth: this.botAuth(),
+      json: commands,
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Réponse des commandes invalide');
+    return data.map((c) => ({ id: String(c.id), name: String(c.name) }));
+  }
+
   // ---------------------------------------------------------------- interne
 
   private botAuth(): { type: 'Bot'; token: string } {
@@ -404,6 +431,9 @@ export class DiscordClient {
     if (spec.form) {
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
       body = new URLSearchParams(spec.form).toString();
+    } else if (spec.json !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(spec.json);
     }
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.opts.timeoutMs);

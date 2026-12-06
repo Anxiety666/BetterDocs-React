@@ -18,6 +18,8 @@ export interface DoctorDb {
   existingTables(): Promise<string[]>;
   hasAuditTrigger(): Promise<boolean>;
   counts(): Promise<{ roles: number; users: number; lastVerifiedAt: Date | null }>;
+  /** État de l'enregistrement des commandes Discord (phase 4) ; absent = non vérifié. */
+  commandRegistration?(): Promise<{ status: string; registeredAt: Date | null; commandCount: number; lastError: string | null } | null>;
 }
 
 export interface DoctorOptions {

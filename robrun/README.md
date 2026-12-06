@@ -35,11 +35,11 @@ Prérequis : un serveur Discord dont vous avez la permission « Gérer le serveu
      Laissez **Presence** et **Message Content** désactivés.
    - Désactivez **Public Bot** (seul vous pouvez inviter le bot). Laissez **Requires OAuth2 Code Grant** désactivé.
 5. **Inviter le bot sur votre serveur** (aucune permission nécessaire — moindre privilège) :
-   `https://discord.com/oauth2/authorize?client_id=<DISCORD_CLIENT_ID>&scope=bot&permissions=0`
+   `https://discord.com/oauth2/authorize?client_id=<DISCORD_CLIENT_ID>&scope=bot%20applications.commands&permissions=0`
 6. Copiez l'identifiant du serveur → `DISCORD_GUILD_ID`, et le vôtre → `ADMIN_DISCORD_USER_ID`
    (clic droit > Copier l'identifiant).
 
-> Le bot n'a besoin d'aucune permission sur le serveur : il lit les rôles et les membres via la passerelle et l'API.
+> Le bot n'a besoin d'aucune permission sur le serveur (jamais « Administrateur ») : il lit les rôles et les membres via la passerelle et l'API, et enregistre ses commandes `/…` grâce à l'autorisation `applications.commands`.
 > Il peut même être placé **sous** tous les rôles.
 
 ## 2. Lancement local

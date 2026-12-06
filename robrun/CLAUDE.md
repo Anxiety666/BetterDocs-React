@@ -10,6 +10,7 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 4 (faite)** : commandes Discord `/profil /rapporte /depense /classement /finances /historique /site /aide`, enregistrées automatiquement sur le serveur configuré, **sans logique métier propre** (services de la phase 3, mêmes droits/hiérarchie/audit que le site, recalculés à chaque utilisation), réponses éphémères par défaut, confirmation + anti-doublon avant toute écriture, configuration depuis l'administration du site. Vérifié avec un **faux Discord** uniquement : **jamais testé sur un vrai Discord** (recette manuelle au §9 du rapport). Voir `docs/RAPPORT-PHASE-4.md` (626 tests).
 - **Phase 3.1 (faite)** : rôle Discord réel **Recrue** `1571926243769581578` (lecture seule des finances : `dashboard.view`, `members.view`, `contributions.view`, `contributions.leaderboard.view`), panneau d'administration à trois rôles avec
   confirmation explicite et retrait confirmé des permissions incompatibles. Voir `docs/RAPPORT-PHASE-3.1.md` (528 tests).
 - **Phase 3 — complément « comptabilité individuelle et rentabilité » (fait)** : deux catégories de transactions par joueur (« Argent rapporté » / « Argent dépensé »),
@@ -209,6 +210,18 @@ Principes :
 - `GET /api/admin/finance-roles` renvoie `roles` (responsables) + `recruit` ; le panneau (`finance-roles-admin.tsx`) affiche les trois rôles avec un récapitulatif de confirmation.
 - Essai navigateur : `test-support/browser-trial-phase3-1.cjs` (base fraîche + `psql` du rôle Recrue avec 2 permissions incompatibles, voir l'en-tête du script ; **tuer `next dev` avant de recréer la base**). Le faux Discord porte le rôle Recrue réel (position 2) et les comptes « Pousse » (Recrue) et « Hybride » (Recrue + Capitaine).
 
+## Conventions de la phase 4 (commandes Discord)
+
+- **Source unique** : `packages/core/src/discord-commands/catalog.ts` (nom, options, droits du SITE exigés, écriture, publiable). Enregistrement, contrôle d'accès, `/aide` et panneau en dépendent. **Aucune nouvelle permission** (le catalogue reste à 20) : l'administration des commandes utilise `admin.access` + `settings.view`/`settings.manage`.
+- **Aucune règle métier dans le bot** : `apps/bot/src/commands/handler.ts` ne dépend pas de discord.js (interfaces) ; il appelle `views.ts` / `transactions.ts` de core, qui appellent les services de la phase 3. La décision d'autorité (hiérarchie, propriétaire, soi-même) est **partagée** (`contributions/authority.ts`), jamais recopiée.
+- **Droits recalculés à chaque utilisation** (`authorizeCommand` → `resolveAccess` + `policyFor`) : lecture sensible ≤ 10 s, écriture **en direct** ; Discord injoignable ⇒ refus. Commande désactivée ⇒ refus, même pour le propriétaire.
+- **Réponses éphémères par défaut ; toute erreur est privée.** Publication seulement pour `profil`, `classement`, `finances`, `site`, SI l'administrateur l'a autorisée (`DiscordCommandSetting.allowPublic`) ET l'utilisateur passe `publier:true`. Jamais pour `historique`, `rapporte`, `depense`, `aide`. Mentions neutralisées (`allowedMentions.parse = []`).
+- **Écriture = aperçu → confirmation** : intention en base (`DiscordPendingAction`, id = id d'interaction, 2 min), réclamation atomique pending→confirmed, seul l'auteur confirme, revérification complète (droits en direct, commande active, hiérarchie, membre présent), clé d'idempotence `dc-<id>`, audit `via: 'discord'`. L'échec transitoire `unverifiable` ne ferme pas l'intention.
+- **Enregistrement** (`syncGuildCommands`) : remplacement en bloc (PUT) sur le serveur configuré uniquement, idempotent par empreinte (`commandsHash`), `requestedAt` pour la réinstallation, statut + dernière erreur **sans jeton**. Lien d'invitation : `bot applications.commands`, `permissions=0`, **jamais Administrateur**.
+- **Code importé par un composant client** : ne jamais importer l'index de `@robrun/core` (il exporte du code Node comme `node:crypto`) ; utiliser un chemin direct (`@robrun/core/src/settings/contrast`). Seul `npm run build` détecte ce défaut (tsc et vitest passent) : **toujours le lancer**.
+- Tests : `apps/web/test/phase4-*.ts` (helpers : faux serveur, personnes, `FakeSlash`/`FakeButton`). Les tests du bot vivent dans `apps/web/test` (le tsconfig du bot n'a pas l'alias `@/`).
+- Base de test avec le rôle restreint : après une nouvelle migration, accorder les droits DML sur les nouvelles tables à `robrun_app` dans la base de test (en production, les privilèges par défaut de `docker/postgres-init/01-app-role.sh` s'en chargent).
+
 ## Commandes
 
 ```bash
@@ -244,7 +257,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
-- État : **528 tests** (phase 3.1 : `phase3-recrue.test.ts`, `recruit-role.test.ts`) ; avant la phase 3.1 : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
+- État : **626 tests** (phase 4 : `phase4-commands-read/write`, `phase4-registration-admin` = 97 ; mutations documentées au rapport §6) ; avant la phase 4 : **528 tests** (phase 3.1 : `phase3-recrue.test.ts`, `recruit-role.test.ts`) ; avant la phase 3.1 : **500 tests** (dont `phase3-audit.test.ts` : audit final, oracle `BigInt` indépendant, matrice acteur × cible, mutations ciblées documentées au rapport §10) — détail : (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts` ; complément : `phase3-finance.test.ts`, `finance.test.ts`, `phase3-finance-migration.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le

@@ -1,10 +1,10 @@
 import 'server-only';
 import {
-  DiscordApiError,
-  DiscordUnavailableError,
+  AUTHORITY_MESSAGES,
   PERIOD_KINDS,
   MAX_LEADERBOARD_PAGE_SIZE,
   cancelContribution,
+  decideContributionAuthority,
   correctContribution,
   evaluateContributionActor,
   findContributionTarget,
@@ -12,8 +12,8 @@ import {
   getLeaderboard,
   getMemberContributionView,
   recordContribution,
+  recordContributionDenial,
   resolvePeriod,
-  writeAudit,
   type ContributionActorDecision,
   type PermissionKey,
   type ReviseResult,
@@ -105,49 +105,24 @@ async function advisoryDecision(
 }
 
 /**
- * Décision de hiérarchie FAISANT FOI pour une écriture : positions des rôles ET rôles du membre concerné lus EN DIRECT sur
- * Discord (les rôles de l'acteur viennent de la vérification en direct déjà faite par `guardApi`). Discord injoignable = refus (503).
+ * Décision de hiérarchie FAISANT FOI pour une écriture (logique partagée avec les commandes Discord : `@robrun/core`).
+ * Discord injoignable = refus (503).
  */
 async function authoritativeDecision(
   deps: Deps,
   ctx: AuthContext,
   target: { discordId: string; roleIds: string[]; inGuild: boolean },
 ): Promise<{ ok: true; decision: ContributionActorDecision } | { ok: false; response: Response }> {
-  try {
-    const liveRoles = await deps.discord.getGuildRoles(deps.config.guildId);
-    let targetRoleIds = target.roleIds;
-    if (target.inGuild) {
-      const live = await deps.discord.getGuildMember(deps.config.guildId, target.discordId);
-      if (live) targetRoleIds = live.roles;
-    }
-    return {
-      ok: true,
-      decision: evaluateContributionActor({
-        actorIsOwner: ctx.isOwner,
-        actorDiscordId: ctx.user.discordId,
-        targetDiscordId: target.discordId,
-        actorRoleIds: ctx.roleIds,
-        targetRoleIds,
-        positions: new Map(liveRoles.map((r) => [r.id, r.position])),
-      }),
-    };
-  } catch (err) {
-    if (err instanceof DiscordUnavailableError || err instanceof DiscordApiError) {
-      deps.logger.warn('Hiérarchie des contributions non vérifiable', { error: err });
-      return {
-        ok: false,
-        response: apiError(
-          503,
-          'verification_impossible',
-          'La hiérarchie des rôles ne peut pas être vérifiée pour le moment. Aucune modification n’a été faite.',
-          {
-            'retry-after': '30',
-          },
-        ),
-      };
-    }
-    throw err;
-  }
+  const result = await decideContributionAuthority(
+    { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, logger: deps.logger },
+    { discordId: ctx.user.discordId, roleIds: ctx.roleIds, isOwner: ctx.isOwner },
+    target,
+  );
+  if (result.ok) return result;
+  return {
+    ok: false,
+    response: apiError(503, 'verification_impossible', AUTHORITY_MESSAGES.unverifiable, { 'retry-after': '30' }),
+  };
 }
 
 async function denyResponse(
@@ -158,27 +133,16 @@ async function denyResponse(
   decision: Extract<ContributionActorDecision, { allowed: false }>,
   verb: string,
 ) {
-  await writeAudit(deps.prisma, {
-    category: 'SYSTEM',
-    action: decision.reason === 'self' ? 'contribution.self_blocked' : 'contribution.hierarchy_blocked',
-    actorDiscordId: ctx.user.discordId,
-    actorName: ctx.user.username,
-    targetType: 'member',
-    targetId: targetDiscordId,
-    details: { attempted: verb },
+  await recordContributionDenial(deps.prisma, {
+    actor: { discordId: ctx.user.discordId, username: ctx.user.username },
+    targetDiscordId,
+    decision,
+    verb,
     ip,
   });
   return decision.reason === 'self'
-    ? apiError(
-        403,
-        'contribution_personnelle',
-        'Vous ne pouvez pas enregistrer ni corriger vos propres contributions : demandez à un membre de rang supérieur.',
-      )
-    : apiError(
-        403,
-        'hierarchie_interdite',
-        'Vous ne pouvez agir que sur les membres dont le rôle le plus élevé est strictement inférieur au vôtre.',
-      );
+    ? apiError(403, 'contribution_personnelle', AUTHORITY_MESSAGES.self)
+    : apiError(403, 'hierarchie_interdite', AUTHORITY_MESSAGES.hierarchy);
 }
 
 function reviseResponse(result: ReviseResult): Response {

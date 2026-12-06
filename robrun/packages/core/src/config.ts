@@ -90,7 +90,19 @@ const webSchema = z.object(webShape).superRefine((v, ctx) => {
   }
 });
 
-const botSchema = z.object(baseShape).superRefine((v, ctx) => {
+/**
+ * Variables FACULTATIVES du bot pour les commandes Discord (phase 4). Sans elles, le bot fonctionne comme avant :
+ *  - ADMIN_DISCORD_USER_ID : administrateur principal (mêmes droits que sur le site) ; absent = personne n'est exempté de la hiérarchie.
+ *  - SITE_URL (ou, à défaut, l'origine de DISCORD_REDIRECT_URI) : lien renvoyé par /site ; absent = /site l'indique.
+ */
+const botShape = {
+  ...baseShape,
+  ADMIN_DISCORD_USER_ID: snowflakeSchema.optional(),
+  SITE_URL: z.string().url().optional(),
+  DISCORD_REDIRECT_URI: z.string().url().optional(),
+};
+
+const botSchema = z.object(botShape).superRefine((v, ctx) => {
   crossChecks(v, ctx);
   if (v.NODE_ENV === 'production' && PLACEHOLDER.test(v.DISCORD_BOT_TOKEN)) {
     ctx.addIssue({ code: 'custom', path: ['DISCORD_BOT_TOKEN'], message: 'Valeur factice détectée' });
@@ -136,7 +148,14 @@ function toWebConfig(v: z.infer<typeof webSchema>) {
 }
 
 function toBotConfig(v: z.infer<typeof botSchema>) {
-  return shared(v);
+  const siteUrl = v.SITE_URL ?? (v.DISCORD_REDIRECT_URI ? new URL(v.DISCORD_REDIRECT_URI).origin : null);
+  return {
+    ...shared(v),
+    /** Administrateur principal ; chaîne vide si non configuré (ne correspond à aucun utilisateur). */
+    ownerDiscordId: v.ADMIN_DISCORD_USER_ID ?? '',
+    /** URL publique du site, sans barre finale ; `null` si non configurée. */
+    siteUrl: siteUrl ? siteUrl.replace(/\/$/, '') : null,
+  };
 }
 
 export class ConfigError extends Error {

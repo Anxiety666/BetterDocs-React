@@ -236,7 +236,7 @@ describe('diagnostic — Discord', () => {
     fake.botInGuild = false;
     const r = find(await run(), 'Bot présent sur le serveur');
     expect(r?.status).toBe('fail');
-    expect(r?.hint).toContain(`client_id=${CLIENT_ID}&scope=bot&permissions=0`);
+    expect(r?.hint).toContain(`client_id=${CLIENT_ID}&scope=bot%20applications.commands&permissions=0`);
   });
 
   it('administrateur principal absent du serveur', async () => {

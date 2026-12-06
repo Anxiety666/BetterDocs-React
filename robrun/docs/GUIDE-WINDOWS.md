@@ -80,10 +80,10 @@ Sur <https://discord.com/developers/applications> (connecté avec votre compte D
    `DISCORD_CLIENT_ID`, puis choisissez votre serveur et **Autoriser** :
 
    ```
-   https://discord.com/oauth2/authorize?client_id=ID_APPLICATION&scope=bot&permissions=0
+   https://discord.com/oauth2/authorize?client_id=ID_APPLICATION&scope=bot%20applications.commands&permissions=0
    ```
 
-   Le bot apparaît dans la liste des membres (hors ligne pour l'instant). Il n'a besoin d'**aucune** permission.
+   Le bot apparaît dans la liste des membres (hors ligne pour l'instant). Il n'a besoin d'**aucune** permission de serveur (jamais « Administrateur ») ; l'autorisation `applications.commands` du lien sert uniquement à enregistrer les commandes `/…` (voir le guide d'installation, §10 bis).
 
 ## Étape 5 — Remplir le fichier `.env`
 

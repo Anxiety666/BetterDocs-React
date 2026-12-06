@@ -1,5 +1,6 @@
 import { ConfigError, loadWebConfig, snowflakeSchema } from '../config';
 import { DiscordApiError, DiscordClient, DiscordUnavailableError } from '../discord/client';
+import { botInviteUrl } from '../discord-commands/invite';
 import type { CheckGroup, CheckResult, DoctorOptions } from './types';
 
 /** Drapeaux de l'application Discord (champ `flags`) : intents privilégiés activés dans le portail. */
@@ -591,7 +592,7 @@ async function checkDiscord(opts: DoctorOptions): Promise<CheckResult[]> {
       status: 'fail',
       detail: `le bot n’est pas membre du serveur ${gid} (ou l’identifiant du serveur est faux)`,
       hint: invite
-        ? `Invitez-le avec ce lien : https://discord.com/oauth2/authorize?client_id=${invite}&scope=bot&permissions=0 — puis vérifiez DISCORD_GUILD_ID.`
+        ? `Invitez-le avec ce lien : ${botInviteUrl(invite)} — puis vérifiez DISCORD_GUILD_ID.`
         : 'Invitez le bot sur le serveur, puis vérifiez DISCORD_GUILD_ID.',
     });
     return out;
@@ -709,6 +710,66 @@ async function checkWeb(opts: DoctorOptions): Promise<CheckResult[]> {
   }
 }
 
+// ------------------------------------------------------------------------------------------------ commandes Discord (phase 4)
+
+/** État de l'enregistrement des commandes Discord (écrit par le bot). Lecture seule ; ignoré si la base n'est pas disponible. */
+async function checkCommands(opts: DoctorOptions): Promise<CheckResult[]> {
+  const group: CheckGroup = 'Discord';
+  const title = 'Commandes Discord';
+  if (!opts.db?.commandRegistration || !present(opts.env, 'DATABASE_URL')) return [];
+  const clientId = present(opts.env, 'DISCORD_CLIENT_ID');
+  const guildId = present(opts.env, 'DISCORD_GUILD_ID');
+  const valid = (id: string | undefined): id is string => id !== undefined && snowflakeSchema.safeParse(id).success;
+  const invite = valid(clientId) ? botInviteUrl(clientId, valid(guildId) ? guildId : undefined) : null;
+  try {
+    const reg = await opts.db.commandRegistration();
+    // Aucune ligne : le bot n'a jamais tourné sur cette base (déjà signalé par « Rôles synchronisés ») : rien à ajouter ici.
+    if (!reg) return [];
+    if (reg.status === 'never') {
+      return [
+        {
+          group,
+          title,
+          status: 'warn',
+          detail: 'pas encore enregistrées sur le serveur',
+          hint: 'Le bot les enregistre tout seul à son démarrage (moins d’une minute) : lancez-le (npm run dev:bot ou docker compose up -d), puis relancez ce diagnostic.',
+        },
+      ];
+    }
+    if (reg.status === 'error') {
+      return [
+        {
+          group,
+          title,
+          status: 'fail',
+          detail: `enregistrement en échec : ${reg.lastError ?? 'cause inconnue'}`,
+          hint: invite
+            ? `Le bot doit être invité avec l’autorisation « applications.commands » (sans permission de serveur) : ouvrez ${invite} — réinviter un bot déjà présent ne change rien d’autre. Le bot réessaie toutes les 5 minutes.`
+            : 'Réinvitez le bot avec les autorisations « bot » et « applications.commands » (permissions = 0).',
+        },
+      ];
+    }
+    return [
+      {
+        group,
+        title,
+        status: 'ok',
+        detail: `${reg.commandCount} commande(s) enregistrée(s) sur le serveur${reg.registeredAt ? ` (${reg.registeredAt.toISOString()})` : ''}`,
+      },
+    ];
+  } catch {
+    return [
+      {
+        group,
+        title,
+        status: 'warn',
+        detail: 'état illisible (migrations de la phase 4 non appliquées ?)',
+        hint: 'Appliquez les migrations : npm run db:migrate:deploy',
+      },
+    ];
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ orchestration
 
 function checkNode(version: string): CheckResult {
@@ -748,6 +809,7 @@ export async function runDoctor(opts: DoctorOptions): Promise<CheckResult[]> {
 
   results.push(...(await checkDatabase(opts)));
   results.push(...(await checkDiscord(opts)));
+  results.push(...(await checkCommands(opts)));
   results.push(...(await checkWeb(opts)));
   return results;
 }

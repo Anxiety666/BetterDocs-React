@@ -1,7 +1,10 @@
 import { Client, Events, GatewayIntentBits, Options, Partials } from 'discord.js';
-import { DiscordClient, createLogger, loadBotConfig } from '@robrun/core';
+import { DiscordClient, createLogger, loadBotConfig, type CommandEnv } from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { onGatewayResynced, onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx } from './handlers';
+import { handleButtonInteraction, handleCommandInteraction } from './commands/handler';
+import { wrapButton, wrapCommand } from './commands/discordjs';
+import { startCommandRegistration } from './commands/register-loop';
 import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
 import { startReconcileLoop } from './reconcile-loop';
@@ -11,8 +14,8 @@ const config = loadBotConfig();
 const prisma = getPrisma();
 const ctx: Ctx = { prisma, guildId: config.guildId, logger, queue: new KeyedQueue() };
 
-// Moindre privilège : aucune permission sur le serveur (invitation avec permissions=0), aucun intent de messages,
-// aucune commande. Seuls `Guilds` (rôles) et `GuildMembers` (intent privilégié : arrivées/départs/changements de rôles).
+// Moindre privilège : aucune permission sur le serveur (invitation avec permissions=0 ; jamais « Administrateur »), aucun intent
+// de messages. Les commandes (phase 4) sont des commandes d'application (`applications.commands`), sans intent. Seuls `Guilds` (rôles) et `GuildMembers` (intent privilégié : arrivées/départs/changements de rôles).
 const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
   partials: [Partials.GuildMember],
@@ -29,6 +32,18 @@ const reconciler = startReconcileLoop({
   logger,
   secrets: [config.botToken],
 });
+// Commandes Discord (phase 4) : mêmes base, mêmes services et même calcul de permissions que le site.
+const commandEnv: CommandEnv = {
+  prisma,
+  discord: rest,
+  guildId: config.guildId,
+  ownerDiscordId: config.ownerDiscordId,
+  access: { permissionsMaxAgeSeconds: config.permissionsMaxAgeSeconds, sensitiveMaxAgeSeconds: config.sensitiveMaxAgeSeconds },
+  siteUrl: config.siteUrl,
+  logger,
+  now: () => new Date(),
+};
+const commands = startCommandRegistration({ env: commandEnv, secrets: [config.botToken], logger });
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady() });
 
 client.once(Events.ClientReady, (c) => {
@@ -37,6 +52,12 @@ client.once(Events.ClientReady, (c) => {
   if (!c.guilds.cache.has(config.guildId)) logger.error("Le bot n'est pas membre du serveur configuré (DISCORD_GUILD_ID)");
   // État complet au démarrage : rien de ce qui est en cache ne fait foi tant que les événements manqués hors ligne ne sont pas rattrapés.
   void onGatewayResynced(ctx, 'démarrage').then(() => reconciler.trigger('démarrage'));
+  void commands.trigger('démarrage');
+});
+
+client.on(Events.InteractionCreate, (interaction) => {
+  if (interaction.isChatInputCommand()) void handleCommandInteraction(commandEnv, wrapCommand(interaction));
+  else if (interaction.isButton()) void handleButtonInteraction(commandEnv, wrapButton(interaction));
 });
 
 // Événements -> base de données
@@ -66,6 +87,7 @@ process.on('unhandledRejection', (error) => logger.error('Promesse rejetée non 
 async function shutdown(signal: string) {
   logger.info('Arrêt du bot', { signal });
   reconciler.stop();
+  commands.stop();
   await client.destroy();
   await heartbeat.stop();
   await prisma.$disconnect();

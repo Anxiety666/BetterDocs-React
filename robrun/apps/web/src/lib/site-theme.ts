@@ -1,4 +1,4 @@
-import { textOn } from '@robrun/core';
+import { textOn } from '@robrun/core/src/settings/contrast';
 
 /** Assombrit une couleur #rrggbb (survol des boutons). */
 export function darken(hex: string, amount = 0.22): string {

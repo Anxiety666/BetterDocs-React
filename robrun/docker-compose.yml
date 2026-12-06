@@ -79,6 +79,13 @@ services:
       DATABASE_URL: postgresql://robrun_app:${POSTGRES_APP_PASSWORD}@postgres:5432/robrun
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
+      # Commandes Discord (phase 4) : administrateur principal (même droits que sur le site) et lien de /site
+      # (origine déduite de l'URI de redirection ; SITE_URL facultative la remplace). Ni secret client ni secret de session.
+      ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:?}
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:?}
+      SITE_URL: ${SITE_URL:-}
+      PERMISSIONS_MAX_AGE_SECONDS: ${PERMISSIONS_MAX_AGE_SECONDS:-60}
+      SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: ${SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS:-10}
       RECONCILE_INTERVAL_MINUTES: ${RECONCILE_INTERVAL_MINUTES:-10}
     depends_on:
       migrate: { condition: service_completed_successfully }

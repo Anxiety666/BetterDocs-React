@@ -18,3 +18,4 @@ export * from './version';
 export * from './contributions';
 export * from './templates';
 export * from './finance-roles';
+export * from './discord-commands';

@@ -143,11 +143,14 @@ Les libellés exacts peuvent légèrement évoluer côté Discord ; ils sont don
 Collez cette adresse dans votre navigateur, **en remplaçant `ID_APPLICATION` par votre `DISCORD_CLIENT_ID`** :
 
 ```
-https://discord.com/oauth2/authorize?client_id=ID_APPLICATION&scope=bot&permissions=0
+https://discord.com/oauth2/authorize?client_id=ID_APPLICATION&scope=bot%20applications.commands&permissions=0
 ```
 
-Choisissez votre serveur, **Autoriser**. `permissions=0` est voulu : le bot n'a besoin d'**aucune** permission, il lit seulement
-les membres et les rôles. Vous devez voir le bot apparaître dans la liste des membres (hors ligne tant qu'il n'est pas lancé).
+Choisissez votre serveur, **Autoriser**. `permissions=0` est voulu : le bot n'a besoin d'**aucune** permission de serveur
+(**jamais « Administrateur »**), il lit seulement les membres et les rôles. L'autorisation `applications.commands` (listée dans le
+texte de la page Discord comme « Créer des commandes ») ne donne aucun droit sur le serveur : elle permet seulement au bot
+d'enregistrer ses commandes `/…` (§10 bis). Si le bot était déjà invité sans elle, **ré-ouvrez simplement ce lien** : rien
+d'autre ne change. `npm run doctor` affiche le lien exact avec votre identifiant de serveur. Vous devez voir le bot apparaître dans la liste des membres (hors ligne tant qu'il n'est pas lancé).
 
 > **Important :** Discord n'affiche les rôles d'un membre qu'aux bots présents sur le serveur ; sans cette invitation, le site
 > ne pourrait pas vérifier les rôles et refuserait tout accès (comportement voulu : en cas de doute, on refuse).
@@ -387,6 +390,66 @@ Pour les rôles Discord **Capitaine** (`1571924444367028272`) et **Officier** (`
 Le panneau vérifie **en direct** que ces deux rôles existent sur le serveur configuré (sinon : « Absent du serveur configuré », rien n'est appliqué), puis **Appliquer les permissions financières** leur ajoute exactement les mêmes droits
 (aucune permission d'administration). Rien ne se fait tout seul. Après l'application, un membre de ces rôles qui avait été refusé doit **se reconnecter**.
 Les pages *Classement de rentabilité* et *Finances du clan* sont en lecture seule pour tous les membres autorisés ; le bilan net n'est **pas** le solde réel de la caisse du clan.
+
+## 10 bis. Les commandes Discord (phase 4)
+
+Le bot enregistre **tout seul**, au démarrage puis dès qu'un réglage change, huit commandes sur **le serveur configuré**
+(`DISCORD_GUILD_ID`) — jamais ailleurs, jamais en message privé :
+
+| Commande | Rôle | Droit du site exigé |
+| --- | --- | --- |
+| `/profil [joueur]` | profil financier (rapporté, dépensé, bénéfice net, ratio, rangs) | `contributions.view` (+ rangs : `contributions.leaderboard.view`) |
+| `/classement [tri] [periode] [page]` | classement de rentabilité (ou net, rapporté, dépensé, transactions) | `contributions.leaderboard.view` |
+| `/finances [periode]` | bilan financier du clan | `contributions.view` (+ classements : `contributions.leaderboard.view`) |
+| `/historique joueur [type] [page]` | transactions détaillées (auteur, commentaire, annulations) | `contributions.history.view` |
+| `/rapporte joueur montant [commentaire]` | enregistre de l'argent **rapporté** (avec confirmation) | `contributions.create` |
+| `/depense joueur montant [commentaire]` | enregistre de l'argent **dépensé** (avec confirmation) | `contributions.create` |
+| `/site` | lien du site | être membre du serveur |
+| `/aide` | commandes accessibles avec vos droits | être membre du serveur |
+
+**Mêmes droits que le site, vérifiés à chaque utilisation.** Une commande ne donne jamais plus que le site : les droits viennent
+des rôles Discord **actuels** (Capitaine et Officier : tout ; Recrue : lecture seule — `/profil`, `/classement`, `/finances` ;
+Capitaine + Recrue : droits du Capitaine). Les droits sensibles sont revérifiés auprès de Discord (10 s au plus, **en direct** pour
+une écriture) ; si Discord est injoignable, la commande est refusée. La hiérarchie (rang strictement inférieur, jamais soi-même,
+administrateur principal hors hiérarchie) et le journal d'audit sont ceux du site (les actions Discord portent `via: discord`).
+
+**Réponses privées.** Toute réponse (données financières, erreurs, confirmations) n'est visible que de l'utilisateur. Une
+réponse ne peut être **publiée** dans le salon que pour `/profil`, `/classement`, `/finances` et `/site`, **uniquement** si un
+administrateur l'a autorisé (page *Configuration du site* → *Commandes Discord* → « Publication autorisée ») **et** que
+l'utilisateur ajoute `publier: oui`. L'historique, les écritures et l'aide ne sont jamais publics.
+
+**Écritures.** `/rapporte` et `/depense` affichent d'abord un récapitulatif avec **Confirmer / Annuler** : rien n'est enregistré
+avant le clic. La confirmation expire après 2 minutes et revérifie tout (droits, commande active, hiérarchie en direct, membre
+présent). Un double clic, un rejeu ou deux boutons n'enregistrent **qu'une seule** transaction.
+
+**Configuration depuis le site** (*Configuration du site* → *Commandes Discord*, droits `admin.access` + `settings.view`, et
+`settings.manage` pour modifier) : activer ou désactiver chaque commande (une commande désactivée est retirée du serveur et
+refusée si elle est invoquée), autoriser la publication, voir l'état de l'enregistrement, **Réinstaller les commandes**
+(le bot les réenregistre en moins d'une minute). Chaque modification est auditée.
+
+### Paramètres Discord nécessaires (récapitulatif)
+
+| Où | Réglage | Valeur |
+| --- | --- | --- |
+| Portail > Bot > Privileged Gateway Intents | Server Members Intent | **activé** (déjà exigé par la synchronisation des rôles) |
+| Portail > Bot > Privileged Gateway Intents | Presence / Message Content | désactivés (aucun intent supplémentaire pour les commandes) |
+| Lien d'invitation | scopes | `bot` + `applications.commands` |
+| Lien d'invitation | permissions | `0` — **ne jamais donner « Administrateur »** ni aucune autre permission |
+| `.env` du bot | `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` | déjà requis |
+| `.env` du bot | `ADMIN_DISCORD_USER_ID` | administrateur principal (même valeur que le site ; sans elle, personne n'est exempté de la hiérarchie) |
+| `.env` du bot | `DISCORD_REDIRECT_URI` ou `SITE_URL` | pour le lien de `/site` (origine déduite de l'URI de redirection ; `SITE_URL` la remplace) |
+
+Aucun rôle n'est créé ni modifié par les commandes, et aucune permission n'est accordée automatiquement. Les canaux où les
+commandes apparaissent se règlent dans Discord (*Paramètres du serveur → Intégrations → ROB RUN*), pas dans l'application.
+
+**Mise à jour d'une installation existante :** appliquer la migration (`npm run db:migrate:deploy`, ou `docker compose run --rm
+migrate`), ajouter `ADMIN_DISCORD_USER_ID` (et au besoin `SITE_URL`) au bot, **ré-inviter le bot avec le lien du §5.4** (une
+seule fois : il ajoute `applications.commands`), puis redémarrer le bot. Vérification : `npm run doctor` (ligne
+« Commandes Discord ») ou la page *Configuration du site*.
+
+> **Honnêteté sur les tests :** le comportement des commandes est vérifié par des tests automatiques avec un faux Discord et
+> de fausses interactions (voir `docs/RAPPORT-PHASE-4.md`). Il n'a **pas** été vérifié avec un vrai serveur Discord : faites la
+> recette du §9 du rapport sur votre serveur avant de vous y fier.
 
 ## 11. Tests manuels de révocation (à faire absolument)
 

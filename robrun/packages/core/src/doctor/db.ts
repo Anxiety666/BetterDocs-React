@@ -19,6 +19,10 @@ export function prismaDoctorDb(prisma: PrismaClient): DoctorDb {
       >`SELECT count(*)::int AS n FROM pg_trigger WHERE tgname = 'AuditLog_append_only' AND NOT tgisinternal`;
       return (rows[0]?.n ?? 0) > 0;
     },
+    async commandRegistration() {
+      const row = await prisma.discordCommandRegistration.findUnique({ where: { id: 'guild' } });
+      return row ? { status: row.status, registeredAt: row.registeredAt, commandCount: row.commandCount, lastError: row.lastError } : null;
+    },
     async counts() {
       const [roles, users, last] = await Promise.all([
         prisma.discordRole.count({ where: { deletedAt: null } }),
