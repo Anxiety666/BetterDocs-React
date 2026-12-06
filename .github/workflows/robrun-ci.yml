@@ -124,15 +124,15 @@ jobs:
           echo "COMPOSE_ENV=$RUNNER_TEMP/compose-ci.env" >> "$GITHUB_ENV"
           COMPOSE_ENV="$RUNNER_TEMP/compose-ci.env"
           cat > "$COMPOSE_ENV" <<'EOF'
-          POSTGRES_PASSWORD=ci_pg_CANARY_7f3a91c2
-          POSTGRES_APP_PASSWORD=ci_app_CANARY_5b8d40e6
-          DISCORD_BOT_TOKEN=ci-bot-token-CANARY-0a1b2c3d4e5f
+          POSTGRES_PASSWORD=ci_pg_RRCNRY9f2c41_7f3a91c2
+          POSTGRES_APP_PASSWORD=ci_app_RRCNRY9f2c41_5b8d40e6
+          DISCORD_BOT_TOKEN=ci-bot-token-RRCNRY9f2c41-0a1b2c3d4e5f
           DISCORD_CLIENT_ID=100000000000000001
-          DISCORD_CLIENT_SECRET=ci-client-secret-CANARY-9e8d7c6b
+          DISCORD_CLIENT_SECRET=ci-client-secret-RRCNRY9f2c41-9e8d7c6b
           DISCORD_GUILD_ID=100000000000000002
           DISCORD_REDIRECT_URI=http://localhost:3000/api/auth/callback
           ADMIN_DISCORD_USER_IDS=100000000000000003,100000000000000004
-          SESSION_SECRET=ci-session-secret-CANARY-0123456789abcdef0123456789abcdef
+          SESSION_SECRET=ci-session-secret-RRCNRY9f2c41-0123456789abcdef0123456789abcdef
           EOF
 
       - name: Docker Compose — configuration valide
@@ -149,11 +149,11 @@ jobs:
           for svc in web bot migrate; do
             img="robrun-ci-$svc"
             docker image inspect "$img" > /dev/null
-            # 1. aucune valeur CANARY (passée seulement à l'exécution) dans les couches ni dans l'historique
+            # 1. aucune valeur RRCNRY9f2c41 (passée seulement à l'exécution) dans les couches ni dans l'historique
             # (comptage complet plutôt que « grep -q » : avec pipefail, une sortie anticipée de grep ferait échouer le tube et masquerait la détection)
-            n="$(docker save "$img" | grep -a -c 'CANARY' || true)"
+            n="$(docker save "$img" | grep -a -c 'RRCNRY9f2c41' || true)"
             if [ "${n:-0}" != 0 ]; then echo "ERREUR : valeur de test trouvée dans l'image $svc"; fail=1; fi
-            n="$(docker history --no-trunc "$img" | grep -a -c 'CANARY' || true)"
+            n="$(docker history --no-trunc "$img" | grep -a -c 'RRCNRY9f2c41' || true)"
             if [ "${n:-0}" != 0 ]; then echo "ERREUR : valeur de test dans l'historique de $svc"; fail=1; fi
             # 2. aucun fichier d'environnement ni clé privée dans l'image (hors dépendances)
             found="$(docker run --rm --entrypoint sh "$img" -c 'find /app -not -path "*/node_modules/*" \( -name ".env" -o -name ".env.*" -o -name "*.pem" -o -name "id_rsa*" \) ! -name ".env.example" 2>/dev/null')"
@@ -181,7 +181,7 @@ jobs:
           applied="$(docker compose --env-file "$COMPOSE_ENV" exec -T postgres psql -U robrun -d robrun -Atc 'SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL')"
           echo "migrations attendues=$expected appliquées=$applied"; [ "$expected" = "$applied" ]
           # le rôle restreint se connecte avec son mot de passe, lit l'application mais n'a aucun droit sur l'historique des migrations
-          pw="ci_app_CANARY_5b8d40e6"
+          pw="ci_app_RRCNRY9f2c41_5b8d40e6"
           app() { docker compose --env-file "$COMPOSE_ENV" exec -T -e PGPASSWORD="$pw" postgres psql -h 127.0.0.1 -U robrun_app -d robrun -Atc "$1"; }
           app 'SELECT count(*) FROM "User"'
           if app 'SELECT * FROM _prisma_migrations' 2>/dev/null; then echo "ERREUR : le rôle restreint lit _prisma_migrations"; exit 1; fi
