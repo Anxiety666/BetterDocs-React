@@ -1,13 +1,13 @@
-# ROB RUN — plateforme privée & bot Discord (Phase 2)
+# ROB RUN — plateforme privée & bot Discord (Phase 3)
 
 Infrastructure, authentification Discord, permissions (RBAC), administration, **gestion des membres, profils, annonces internes,
-tableau de bord dynamique, configuration du site et état du bot** (phase 2). Aucune fonctionnalité de jeu (clans, ressources,
+tableau de bord dynamique, configuration du site et état du bot** (phase 2), **modèles de permissions Membre/Capitaine/Fondateur, suivi des contributions (dons en monnaie virtuelle), classement** (phase 3). Aucune fonctionnalité de jeu (clans, ressources,
 opérations, comptabilité, diplomatie).
 
 - **Première installation, pas à pas (débutants) : [`docs/GUIDE-INSTALLATION.md`](./docs/GUIDE-INSTALLATION.md)**
 - **Windows, instructions exactes de bout en bout : [`docs/GUIDE-WINDOWS.md`](./docs/GUIDE-WINDOWS.md)**
 - Architecture et conventions : [`CLAUDE.md`](./CLAUDE.md)
-- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites) · [`docs/RAPPORT-PHASE-1.2.md`](./docs/RAPPORT-PHASE-1.2.md) (stabilisation) · [`docs/RAPPORT-PHASE-2.md`](./docs/RAPPORT-PHASE-2.md) (membres, annonces, administration)
+- Rapports : [`docs/RAPPORT.md`](./docs/RAPPORT.md) (phase 1) · [`docs/RAPPORT-PHASE-1.1.md`](./docs/RAPPORT-PHASE-1.1.md) (audit, correctifs, limites) · [`docs/RAPPORT-PHASE-1.2.md`](./docs/RAPPORT-PHASE-1.2.md) (stabilisation) · [`docs/RAPPORT-PHASE-2.md`](./docs/RAPPORT-PHASE-2.md) (membres, annonces, administration) · [`docs/RAPPORT-PHASE-3.md`](./docs/RAPPORT-PHASE-3.md) (hiérarchie du clan, contributions, classement)
 
 ```
 apps/web      Next.js 15 (site privé, API)        packages/core  logique partagée (RBAC, Discord, sync)

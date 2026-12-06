@@ -371,6 +371,17 @@ Permissions*), seuls vous (administrateur principal) voyez les nouvelles pages. 
 La page **Administration → Bot et synchronisation** affiche « inconnu » tant que le bot n'a jamais envoyé de signal, et « inconnu »
 (jamais « connecté ») si ce signal date de plus de 90 secondes.
 
+### Phase 3 : contributions, classement et modèles de permissions
+
+Mise à jour : `git pull`, `npm install`, `npm run db:migrate:status` puis `npm run db:migrate:deploy` (migration **additive**, vos données sont conservées), relancer le site **et le bot**.
+
+**Rien n'est accordé automatiquement**, et rien n'est créé sur Discord : les 5 permissions `contributions.*` n'existent que pour les rôles auxquels *vous* les donnez.
+Le plus simple : *Administration → Permissions → Modèles de permissions*, choisir un modèle (**Membre** = consultation seule ; **Capitaine** = Membre + enregistrer/corriger ; **Fondateur** = tout),
+puis l'appliquer à un rôle Discord **existant** (mode *ajout* : conserve les droits actuels ; mode *remplacement* : le rôle prend exactement ceux du modèle). Modifier un modèle ne change aucun rôle déjà configuré.
+Règles : un capitaine ne peut enregistrer/corriger que pour un membre dont le rôle le plus haut est **strictement inférieur** au sien (jamais pour lui-même ni un pair : c'est le fondateur qui le fait) ;
+les rôles sont relus **en direct** sur Discord. Les dons sont des montants **entiers** en monnaie virtuelle, saisis à la main ; ils ne se suppriment jamais (correction ou annulation avec motif).
+Si vous utilisez Docker et le rôle restreint `robrun_app`, la migration lui donne seulement SELECT/INSERT/UPDATE sur les contributions (jamais DELETE) ; rien d'autre à faire.
+
 ## 11. Tests manuels de révocation (à faire absolument)
 
 Ces tests valident **avec un vrai Discord** ce que les tests automatiques ne font que simuler. Il vous faut **un second

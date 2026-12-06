@@ -10,6 +10,10 @@ avant toute nouvelle phase** et le mettre à jour quand une convention change.
 
 - **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
   des permissions, journal d'audit.
+- **Phase 3 (faite)** : hiérarchie du clan et contributions — 3 modèles de permissions (Membre / Capitaine / Fondateur, personnalisables, appliqués
+  explicitement à des rôles Discord existants), suivi des dons en monnaie virtuelle (historique permanent, corrections/annulations tracées,
+  doublons impossibles), fiche membre enrichie, page « Classement des dons », 5 permissions `contributions.*`. Voir `docs/RAPPORT-PHASE-3.md`
+  (limites : jamais testé avec un vrai Discord ; CI de cette phase à confirmer sur GitHub).
 - **Phase 2 (faite)** : gestion des membres et interface d'administration — page Membres, profil, annonces internes ciblées par
   rôle, tableau de bord dynamique, configuration du site (nom, logo, couleur, textes), état du bot par signal de vie, 10 nouvelles
   permissions, thème sombre, script Windows. Voir `docs/RAPPORT-PHASE-2.md` (limites : jamais testé avec un vrai Discord ni sous Windows).
@@ -38,6 +42,7 @@ robrun/
 │     └─ src/ config · logger · audit · permissions/ (catalogue, évaluation, délégation)
 │             discord/ (client REST + limites de débit) · sync/ (rôles, membres, réconciliation) · access/ (fraîcheur)
 │             members/ · profile/ · announcements/ · settings/ (logo, contraste) · bot-status/ (signal de vie, nettoyage) · text · version
+│             contributions/ (montants, périodes, hiérarchie, service) · templates/ (modèles de permissions) · permissions/templates.ts
 ├─ apps/
 │  ├─ web/       @robrun/web  — Next.js : pages, routes API, garde d'autorisation, UI
 │  └─ bot/       @robrun/bot  — discord.js : événements -> base ; boucle de réconciliation
@@ -148,6 +153,28 @@ Principes :
   connu par la synchronisation) ; ne jamais présenter une date de connexion au site comme une présence en ligne.
 - Essai navigateur manuel : `test-support/browser-trial.cjs` (Playwright, faux Discord HTTP, flux OAuth2 complet, **aucun contournement**).
 
+## Conventions de la phase 3 (contributions, modèles de permissions)
+
+- **Permissions** : `contributions.view|history.view|leaderboard.view|create|correct`, toutes sensibles, **jamais accordées automatiquement** (ni migration, ni code, ni modèle appliqué
+  sans action explicite). `setupPhase3()` (`apps/web/test/phase3-helpers.ts`) crée des rôles de test avec les droits des modèles. Total, historique et classement sont **trois droits distincts** ;
+  `getMemberContributionView` ne calcule une section que si l'appelant l'a demandée (le handler l'active selon ses permissions). Corriger/annuler exige `correct` **et** `history.view`.
+- **Montants** : `NUMERIC(24,0)`, **chaîne** dans l'API et les DTO, `BigInt` pour valider (`parseAmount`), sommes/rangs en SQL. **Jamais de `Number` ni de `parseFloat` sur un montant**
+  (le front ne fait que grouper la chaîne, `lib/money.ts`). Bornes : 1..10¹⁵.
+- **Contributions immuables, appliquées par la base** : trigger `Contribution_guard` (pas de DELETE, champs d'origine immuables, annulée = figée, toute modification = `version+1` + révision),
+  `ContributionRevision` en ajout seul, rôle `robrun_app` sans DELETE/UPDATE sur l'historique (`01-app-role.sh` + CI). **Jamais de suppression** : annulation avec motif. Une modification
+  insère la **révision d'abord** puis met à jour (`revise` dans `contributions/service.ts`). Toute nouvelle écriture sur ces tables passe par ce service.
+- **Hiérarchie des contributions** (`contributions/access.ts`) : propriétaire exempté ; pas de don/correction sur soi-même ; rang **strictement supérieur** au plus haut rôle du donateur ;
+  positions et rôles du donateur relus **en direct** sur Discord (`authoritativeDecision`), Discord injoignable = 503. L'affichage (`capabilities`) n'est qu'indicatif.
+- **Idempotence** : toute création porte une `idempotencyKey` (16–64 car.) unique par enregistreur ; même clé + mêmes données = même don (200), autres données = 409.
+- **Périodes** : fuseau du clan `Europe/Paris` (`contributions/period.ts`), semaine = lundi→lundi, fin personnalisée incluse ; classement sur la **date du don**, rang ex æquo (`RANK`).
+- **Modèles** : défauts en code (`permissions/templates.ts`), personnalisation stockée (`PermissionTemplate`, versionnée) ; **Membre = consultation seule** (validé serveur). L'application à un rôle
+  passe par `setRolePermissions` (hiérarchie, anti-élévation, audit) : ne jamais écrire `RolePermission` ailleurs. Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
+- **Audit** (catégorie `SYSTEM`/`PERMISSIONS`, identifiants et noms de champs seulement, jamais montants ni commentaires) : `contribution.created|corrected|cancelled|hierarchy_blocked|self_blocked`,
+  `template.updated|applied|escalation_blocked`.
+- **Pas de mesure d'activité** : les dons ne sont jamais présentés comme une mesure exhaustive ; aucune sanction automatique pour faible contribution ; aucune intégration d'argent réel ni d'API ROB RUN.
+- Essai navigateur : `test-support/browser-trial-phase3.cjs` (**réinitialiser la base entre deux passages** : le script applique un modèle à un rôle) ; le faux Discord de test crée Capitaine,
+  Fondateur et des dons de démonstration.
+
 ## Commandes
 
 ```bash
@@ -183,6 +210,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Technique « mutation » (phases 1 et 1.1) pour valider les tests : désactiver une garde (state, CSRF, origine,
   anti-élévation, hiérarchie, verrou, fraîcheur, limiteur partagé, invalidation par le bot, expiration) et vérifier qu'au
   moins un test échoue.
+- État : **422 tests** (phase 3 : `phase3-*.test.ts` côté web, `packages/core/test/phase3*.test.ts`). Un test dont le résultat dépend de l'horloge (`env.deps.now()` avance en temps réel) doit fixer ses dates.
 - Variables de test facultatives : `TEST_APP_DATABASE_URL` exécute le code applicatif des tests web avec le rôle
   restreint (la préparation reste faite par le propriétaire).
 - **Ne jamais présenter un test simulé comme une validation Discord réelle** : le faux Discord ne prouve pas le
@@ -203,4 +231,6 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - **Phase 2** : l'URL d'avatar contient l'ID Discord (format du CDN) : `members.view` seul permet de déduire l'ID des membres ayant un avatar
   personnalisé (proxifier les avatars si cela compte). Script `scripts/demarrer.ps1` jamais exécuté sous Windows ni analysé par PowerShell.
 - Avatar : si `cdn.discordapp.com` est injoignable, l'image est simplement cassée (pas de repli client).
+- **Phase 3** : montants entiers uniquement (10¹⁵ max) ; libellé « pièces » = placeholder ; un capitaine ne peut pas corriger les dons d'un pair (le fondateur le peut) ; annulation définitive ;
+  l'historique expose commentaires/enregistreurs/motifs à tout détenteur de `history.view` ; jamais testé avec un vrai Discord (hiérarchie en direct vérifiée sur le faux seulement).
 - Non retenu (documenté dans le rapport 1.1) : liaison de session à l'User-Agent, CSP sans `style-src 'unsafe-inline'`.
