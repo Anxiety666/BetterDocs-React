@@ -1,5 +1,7 @@
 # Rapport — Phase 3 : hiérarchie du clan et gestion des contributions
 
+> **Complément « comptabilité individuelle et rentabilité » : voir le §9** (rôles réels Capitaine/Officier, argent rapporté/dépensé, ratio de rentabilité, tableau de bord financier).
+
 Branche `claude/robrun-phase1-infra-auth-ex6u8m` (non fusionnée, aucune PR). Aucune intégration d'argent réel ni d'API (officielle ou non) de ROB RUN ;
 aucune sanction automatique ; aucun rôle créé sur Discord ; aucun privilège accordé automatiquement.
 
@@ -122,3 +124,64 @@ le comportement du serveur était correct ; deux étapes « API directe » étai
 `apps/web/src/server/handlers/{contributions,templates}.ts` · `apps/web/src/app/api/{contributions,admin/templates,admin/roles/[roleId]/template}/**` ·
 `apps/web/src/app/(prive)/classement` · `apps/web/src/components/{contributions-panel,leaderboard-view,templates-admin,permissions-workspace,coin}.tsx` · `docker/postgres-init/01-app-role.sh` ·
 `../.github/workflows/robrun-ci.yml` (2 refus supplémentaires vérifiés) · `test-support/{browser-trial-phase3.cjs,fake-discord-server.ts}` · tests `*/test/phase3*.test.ts` · `docs/captures-phase-3/`.
+
+## 9. Complément — comptabilité individuelle et rentabilité
+
+### 9.1 Ce qui a été livré (par numéro de la demande)
+
+| # | Exigence | Réalisation |
+|---|---|---|
+| 1 | Rôles Discord réels **Capitaine** `1571924444367028272` et **Officier** `1571926147065847938`, mêmes droits financiers, **identifiants uniquement**, vérifiés sur le serveur configuré, **aucune permission d'administration** | `packages/core/src/finance-roles/` : `inspectFinanceRoles` / `applyFinanceRoles`, `GET/POST /api/admin/finance-roles` (`admin.access` + `permissions.manage`), panneau « Gestion financière : Capitaine et Officier » dans *Administration → Permissions* |
+| 2 | Deux catégories : **Argent rapporté** / **Argent dépensé** ; chaque transaction = joueur, type, montant, motif facultatif, date de la transaction, date d'enregistrement, responsable ; l'argent reçu n'est **pas** une dette | colonne `Contribution.kind` (`CONTRIBUTION` / `EXPENSE`), mêmes 5 permissions `contributions.*` |
+| 3 | Calculs automatiques exacts + cas limites | `packages/core/src/contributions/finance.ts` (BigInt, aucune division par zéro) |
+| 4 | Classement de rentabilité (ratio puis bénéfice net), classements alternatifs, non classés à part, filtres de période (Aujourd'hui, semaine, mois, depuis toujours, personnalisée) appliqués aux deux catégories | `GET /api/finance/leaderboard`, page `/classement` |
+| 5 | Fiche : 4 indicateurs (rapporté vert, dépensé rouge, net, ratio), historique chronologique, rang, **deux boutons distincts**, corrections avec motif obligatoire, protection de ses propres transactions | `contributions-panel.tsx`, `finance-ui.tsx` |
+| 6 | Tableau de bord financier du clan, **sans** le présenter comme la caisse réelle | `GET /api/finance/dashboard`, page `/finances`, avertissement permanent |
+| 7 | Sécurité / intégrité | RBAC existant, hiérarchie en direct, idempotence, audit, trigger SQL (catégorie immuable), agrégats sur transactions **actives** seulement |
+| 8 | Tests, rapport, `CLAUDE.md`, push | §9.5–9.6 |
+
+### 9.2 Calculs (exacts, `BigInt`)
+
+- **Bénéfice net** = rapporté − dépensé (peut être négatif). **Ratio** = rapporté ÷ dépensé, chaîne décimale à 4 chiffres arrondie à la demi-unité supérieure, **sans flottant**.
+- Rapporté > 0 et aucune dépense → **ratio infini**, affiché « ∞ — aucune dépense » (`ratioKind: 'infinite'`) · aucune contribution et des dépenses → **ratio 0** · aucune transaction → **« non classé »** ·
+  montants identiques → **ratio 1, équilibré**. Bilan : rentable (net > 0), équilibré (net = 0 avec transactions), déficitaire (net < 0).
+- **Classement** : ratio décroissant (infinis en tête), puis bénéfice net décroissant ; la comparaison des ratios se fait par **produits croisés BigInt** (testée sur des montants où un flottant se tromperait) ;
+  rang ex æquo (1, 1, 3) ; rang calculé **avant** la recherche ; tris alternatifs `net`, `earned`, `spent`, `count`. Les joueurs présents sur le serveur **sans transaction sur la période** sont listés à part (« non classés »).
+- **Aucun double comptage** : seules les lignes `ACTIVE` sont agrégées. Une correction **remplace** le montant de la ligne (l'original est dans `ContributionRevision`), une annulation **retire** la ligne des totaux ; ni l'une ni l'autre n'ajoute de ligne.
+  Correction et annulation simultanées de la même transaction : une seule l'emporte (409 pour l'autre), testé.
+
+### 9.3 Rôles Capitaine / Officier — comportement et interprétations
+
+- **Rien n'est appliqué automatiquement** (contrainte de la phase 3). Le fondateur ouvre *Administration → Permissions* : le panneau relit **en direct** les rôles du serveur Discord configuré et indique, pour chacun,
+  s'il existe et quelles permissions manquent ; le bouton « Appliquer les permissions financières » ajoute (mode *ajout*, rien n'est retiré) les 7 permissions du modèle Capitaine via `setRolePermissions`
+  (hiérarchie, anti-élévation, auto-impact, verrou, audit `finance_role.applied`). Rôle **absent du serveur** → statut « absent », rien d'appliqué ; rôle homonyme avec un autre identifiant → ignoré ; rôle géré par une intégration → refusé ;
+  Discord injoignable → 503 sans modification. Les deux rôles reçoivent **exactement** les mêmes permissions (testé).
+- **Pas de permission d'administration du site** : `admin.access`, `permissions.manage`, `audit.view`, `settings.*`, `bot.status.view` ne sont jamais accordées (testé).
+- Les membres ordinaires (modèle Membre) **consultent tout en lecture seule** ; toute écriture (rapporté, dépensé, correction, annulation) par requête directe est refusée côté serveur (403, testé pour les deux catégories).
+- **Interprétations à valider** : (a) l'application est une **action explicite** du fondateur (vérifiée en direct), pas un démarrage automatique ; (b) les **mêmes 5 permissions** couvrent les deux catégories (pas de permission distincte pour les dépenses) ;
+  (c) la **hiérarchie est inchangée** : un Capitaine ne peut pas agir sur un autre Capitaine ni sur lui-même — un responsable **de rang supérieur** (ici l'Officier si son rôle est placé au-dessus, ou le fondateur) intervient (« un autre responsable autorisé peut intervenir ») ;
+  deux responsables **de même rang** ne peuvent donc pas se corriger entre eux ; (d) le libellé « pièces » reste un placeholder, montants entiers uniquement ; (e) un membre sans aucune permission voit sa session fermée par « accès refusé » (comportement existant) : après l'application,
+  Capitaine et Officier doivent **se reconnecter**.
+
+### 9.4 Migration `20261209090000_phase3_finance`
+
+Additive : type `TransactionKind`, colonne `Contribution.kind NOT NULL DEFAULT 'CONTRIBUTION'`, deux index, fonction du trigger `Contribution_guard` mise à jour (catégorie **immuable**). Les contributions existantes deviennent des « argent rapporté »,
+**aucun montant ni date modifié, aucune permission accordée** (testé sur une base de phase 3 avec données : empreinte identique avant/après, rejeu refusé, trigger et rôle restreint vérifiés). Aucune dérive entre `schema.prisma` et les migrations
+(`prisma migrate diff` : « No difference detected »). Mise à jour : `git pull`, `npm install`, `npm run db:migrate:deploy`, relancer ; puis, en tant que fondateur, **Permissions → Appliquer les permissions financières**.
+
+### 9.5 Tests
+
+RESULTATS_TESTS
+
+### 9.6 Essai navigateur du complément
+
+RESULTATS_NAVIGATEUR
+
+### 9.7 Limitations du complément
+
+1. Le « bilan net » n'est qu'un **reflet des transactions saisies** (jamais le solde réel de la caisse, d'autres dépenses pouvant exister hors système) ; l'argent dépensé pour un joueur n'est **pas** une dette et n'implique aucune sanction ni alerte.
+2. Les rôles **ne sont reconnus que sur le serveur configuré** ; aucun test avec un vrai Discord n'a été fait (identifiants vérifiés contre le faux Discord uniquement).
+3. « Non classés » = membres **présents sur le serveur** sans transaction sur la période (le personnel inclus) ; limité à 100 noms affichés (total indiqué).
+4. Pas de permission séparée pour l'argent dépensé : retirer `contributions.create` retire les deux écritures. La séparation fine est possible plus tard.
+5. Ratio affiché sur 2 à 4 décimales (valeur exacte à 4 décimales dans l'API) ; classement calculé en mémoire sur l'ensemble des joueurs ayant des transactions (adapté à un clan, à revoir pour des milliers de joueurs).
+6. Essais navigateur sous `next dev`, Chromium, faux Discord ; le script PowerShell Windows reste **non exécuté**.

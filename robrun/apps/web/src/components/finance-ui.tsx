@@ -42,12 +42,12 @@ export function RatioValue({ kind, ratio }: { kind: RatioKind; ratio: string | n
   if (kind === 'unclassified') return <span className="text-dim">Non classé</span>;
   if (kind === 'infinite') {
     return (
-      <span title="Aucune dépense : ratio infini">
+      <span title="Aucune dépense : ratio infini" className="block">
         <span aria-hidden="true" className="text-xl leading-none">
           ∞
         </span>
         <span className="sr-only">infini (aucune dépense)</span>
-        <span aria-hidden="true" className="ml-1.5 text-xs font-normal text-dim">
+        <span aria-hidden="true" className="block text-xs font-normal text-dim">
           aucune dépense
         </span>
       </span>
