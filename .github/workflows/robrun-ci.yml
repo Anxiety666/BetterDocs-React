@@ -3,9 +3,9 @@ name: ROB RUN — vérifications
 
 on:
   push:
-    paths: ['robrun/**', '.github/workflows/robrun-ci.yml']
+    paths: ['robrun/**', '.claude/**', '.github/workflows/robrun-ci.yml']
   pull_request:
-    paths: ['robrun/**', '.github/workflows/robrun-ci.yml']
+    paths: ['robrun/**', '.claude/**', '.github/workflows/robrun-ci.yml']
 
 permissions:
   contents: read
@@ -100,3 +100,103 @@ jobs:
 
       - name: Audit des dépendances de production
         run: npm audit --omit=dev --audit-level=high
+
+      - name: Hooks Claude Code (protection des fichiers, formatage)
+        run: node --test ../.claude/hooks/hooks.test.mjs
+
+  docker:
+    # Validation Docker : Compose, construction réelle des trois images, démarrage isolé, migrations, site, secrets.
+    # AUCUN contact avec le vrai Discord : valeurs factices ; le bot n'est PAS démarré (sa passerelle appellerait discord.com).
+    # Le faux Discord (test-support/fake-discord-server.ts) n'est pas utilisable ici : la surcharge DISCORD_API_BASE_URL
+    # est refusée en production, ce qui est voulu ; le site ne contacte pas Discord au démarrage.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: robrun
+    env:
+      COMPOSE_PROJECT_NAME: robrun-ci
+      COMPOSE_ENV: ${{ runner.temp }}/compose-ci.env
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configuration de test isolée (valeurs factices, fichier hors dépôt)
+        run: |
+          cat > "$COMPOSE_ENV" <<'EOF'
+          POSTGRES_PASSWORD=ci_pg_CANARY_7f3a91c2
+          POSTGRES_APP_PASSWORD=ci_app_CANARY_5b8d40e6
+          DISCORD_BOT_TOKEN=ci-bot-token-CANARY-0a1b2c3d4e5f
+          DISCORD_CLIENT_ID=100000000000000001
+          DISCORD_CLIENT_SECRET=ci-client-secret-CANARY-9e8d7c6b
+          DISCORD_GUILD_ID=100000000000000002
+          DISCORD_REDIRECT_URI=http://localhost:3000/api/auth/callback
+          ADMIN_DISCORD_USER_IDS=100000000000000003,100000000000000004
+          SESSION_SECRET=ci-session-secret-CANARY-0123456789abcdef0123456789abcdef
+          EOF
+
+      - name: Docker Compose — configuration valide
+        run: docker compose --env-file "$COMPOSE_ENV" config -q
+
+      - name: Construction réelle des images web, bot et migrate
+        run: docker compose --env-file "$COMPOSE_ENV" build web bot migrate
+
+      - name: Absence de secrets dans les images
+        run: |
+          fail=0
+          for svc in web bot migrate; do
+            img="robrun-ci-$svc"
+            docker image inspect "$img" > /dev/null
+            # 1. aucune valeur CANARY (passée seulement à l'exécution) dans les couches ni dans l'historique
+            if docker save "$img" | grep -a -q 'CANARY'; then echo "ERREUR : valeur de test trouvée dans l'image $svc"; fail=1; fi
+            if docker history --no-trunc "$img" | grep -a -q 'CANARY'; then echo "ERREUR : valeur de test dans l'historique de $svc"; fail=1; fi
+            # 2. aucun fichier d'environnement ni clé privée dans l'image (hors dépendances)
+            found="$(docker run --rm --entrypoint sh "$img" -c 'find /app -not -path "*/node_modules/*" \( -name ".env" -o -name ".env.*" -o -name "*.pem" -o -name "id_rsa*" \) ! -name ".env.example" 2>/dev/null')"
+            if [ -n "$found" ]; then echo "ERREUR : fichier sensible dans $svc : $found"; fail=1; fi
+            # 3. aucune variable d'environnement secrète intégrée à l'image
+            if docker image inspect "$img" --format '{{json .Config.Env}}' | grep -E -q 'TOKEN|SECRET|PASSWORD'; then echo "ERREUR : variable secrète intégrée à $svc"; fail=1; fi
+            # 4. exécution sous l'utilisateur non privilégié
+            user="$(docker image inspect "$img" --format '{{.Config.User}}')"
+            [ "$user" = node ] || { echo "ERREUR : $svc s'exécute sous « $user »"; fail=1; }
+            echo "image $svc contrôlée"
+          done
+          exit $fail
+
+      - name: Démarrage isolé — PostgreSQL, migrations, site (le bot n'est pas démarré)
+        run: |
+          docker compose --env-file "$COMPOSE_ENV" up -d --wait postgres
+          docker compose --env-file "$COMPOSE_ENV" run --rm migrate
+          # `up web` rejoue `migrate` (idempotent) puis démarre le site
+          docker compose --env-file "$COMPOSE_ENV" up -d web
+
+      - name: Migrations appliquées, connexion PostgreSQL et rôle restreint
+        run: |
+          expected="$(ls packages/db/prisma/migrations | grep -v toml | wc -l)"
+          applied="$(docker compose --env-file "$COMPOSE_ENV" exec -T postgres psql -U robrun -d robrun -Atc 'SELECT count(*) FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL')"
+          echo "migrations attendues=$expected appliquées=$applied"; [ "$expected" = "$applied" ]
+          # le rôle restreint se connecte avec son mot de passe, lit l'application mais n'a aucun droit sur l'historique des migrations
+          pw="ci_app_CANARY_5b8d40e6"
+          app() { docker compose --env-file "$COMPOSE_ENV" exec -T -e PGPASSWORD="$pw" postgres psql -h 127.0.0.1 -U robrun_app -d robrun -Atc "$1"; }
+          app 'SELECT count(*) FROM "User"'
+          if app 'SELECT * FROM _prisma_migrations' 2>/dev/null; then echo "ERREUR : le rôle restreint lit _prisma_migrations"; exit 1; fi
+          if app 'DROP TABLE "User"' 2>/dev/null; then echo "ERREUR : le rôle restreint exécute du DDL"; exit 1; fi
+
+      - name: Disponibilité du site (/api/health répond 200 seulement si PostgreSQL répond)
+        run: |
+          code=000
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /tmp/health.json -w '%{http_code}' http://127.0.0.1:3000/api/health || true)"
+            [ "$code" = 200 ] && break; sleep 2
+          done
+          cat /tmp/health.json; echo
+          [ "$code" = 200 ] && grep -q '"status":"ok"' /tmp/health.json
+          # page privée sans session : redirection vers la connexion, jamais de contenu
+          code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/membres)"; echo "GET /membres sans session -> $code"
+          [ "$code" = 307 ] || [ "$code" = 302 ] || [ "$code" = 303 ]
+
+      - name: Journaux (en cas d'échec)
+        if: failure()
+        run: docker compose --env-file "$COMPOSE_ENV" logs --no-color --tail=80 postgres migrate web | sed -E 's/(token|secret|password)=[^ ]+/\1=***/Ig'
+
+      - name: Nettoyage
+        if: always()
+        run: docker compose --env-file "$COMPOSE_ENV" down -v --remove-orphans

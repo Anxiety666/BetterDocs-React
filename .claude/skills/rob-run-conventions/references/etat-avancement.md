@@ -1,0 +1,30 @@
+<!-- Déplacé à l'identique depuis robrun/CLAUDE.md (lignes 9-37 avant allègement). -->
+
+## État d'avancement
+
+- **Phase 5.1 (faite)** : **plusieurs administrateurs principaux** (`ADMIN_DISCORD_USER_IDS`), appartenance au serveur obligatoire, liste non modifiable depuis le site, traçabilité individuelle. Voir `docs/RAPPORT-PHASE-5.1.md` (802 tests).
+- **Phase 5 (faite)** : **banque et trésorerie du clan** — page `/banque` (solde **calculé**, solde initial déclaré, recettes, dépenses, évolution, répartition par catégorie, historique chronologique avec filtres et recherche), initialisation de la caisse par le fondateur à une date précise (les opérations antérieures ne sont **jamais** comptées), synchronisation automatique avec les contributions individuelles (aucune copie : le solde est **dérivé**), recettes/dépenses collectives par catégories personnalisables, rapprochement avec le jeu (régularisation = opération distincte, motif obligatoire, immuable), 5 permissions `treasury.*` indépendantes attribuées **après confirmation explicite** (Recrue jamais élargie), commandes `/banque` `/recette` `/decaissement`. Le site **ne lit pas le jeu** : le solde est un calcul, jamais le solde réel. Vérifié avec un **faux Discord** uniquement. Voir `docs/RAPPORT-PHASE-5.md` (nombre de tests au §Validation).
+- **Phase 1 (faite)** : infrastructure, authentification Discord OAuth2, RBAC, synchronisation des rôles, administration
+  des permissions, journal d'audit.
+- **Phase 4 (faite)** : commandes Discord `/profil /rapporte /depense /classement /finances /historique /site /aide`, enregistrées automatiquement sur le serveur configuré, **sans logique métier propre** (services de la phase 3, mêmes droits/hiérarchie/audit que le site, recalculés à chaque utilisation), réponses éphémères par défaut, confirmation + anti-doublon avant toute écriture, configuration depuis l'administration du site. Vérifié avec un **faux Discord** uniquement : **jamais testé sur un vrai Discord** (recette manuelle au §9 du rapport). Voir `docs/RAPPORT-PHASE-4.md` (626 tests).
+- **Phase 3.1 (faite)** : rôle Discord réel **Recrue** `1571926243769581578` (lecture seule des finances : `dashboard.view`, `members.view`, `contributions.view`, `contributions.leaderboard.view`), panneau d'administration à trois rôles avec
+  confirmation explicite et retrait confirmé des permissions incompatibles. Voir `docs/RAPPORT-PHASE-3.1.md` (528 tests).
+- **Phase 3 — complément « comptabilité individuelle et rentabilité » (fait)** : deux catégories de transactions par joueur (« Argent rapporté » / « Argent dépensé »),
+  indicateurs exacts (bénéfice net, ratio de rentabilité, cas limites), classement de rentabilité + tris alternatifs + périodes (dont « Aujourd'hui »), tableau de bord financier du clan
+  (page `/finances`), rôles Discord réels **Capitaine** `1571924444367028272` et **Officier** `1571926147065847938` (mêmes droits financiers, application explicite vérifiée sur le serveur
+  configuré). Voir `docs/RAPPORT-PHASE-3.md` §9.
+- **Phase 3 (faite)** : hiérarchie du clan et contributions — 3 modèles de permissions (Membre / Capitaine / Fondateur, personnalisables, appliqués
+  explicitement à des rôles Discord existants), suivi des dons en monnaie virtuelle (historique permanent, corrections/annulations tracées,
+  doublons impossibles), fiche membre enrichie, page « Classement des dons », 5 permissions `contributions.*`. Voir `docs/RAPPORT-PHASE-3.md`
+  (limites : jamais testé avec un vrai Discord ; CI GitHub verte sur le dernier commit audité). **Audit final de la phase 3 : `docs/RAPPORT-PHASE-3.md` §10** (500 tests).
+- **Phase 2 (faite)** : gestion des membres et interface d'administration — page Membres, profil, annonces internes ciblées par
+  rôle, tableau de bord dynamique, configuration du site (nom, logo, couleur, textes), état du bot par signal de vie, 10 nouvelles
+  permissions, thème sombre, script Windows. Voir `docs/RAPPORT-PHASE-2.md` (limites : jamais testé avec un vrai Discord ni sous Windows).
+- **Phase 1.2 (faite)** : stabilisation (en-tête `Referrer-Policy` vérifié sur le serveur de production, script du rôle PostgreSQL
+  idempotent, CI revue). Voir `docs/RAPPORT-PHASE-1.2.md`. Prochaine étape : développement fonctionnel ROB RUN.
+- **Phase 1.1 (faite)** : audit de sécurité et correctifs, hiérarchie des rôles, fraîcheur ≤ 60 s sans tolérance, limiteur
+  de débit partagé (PostgreSQL), ESLint/Prettier/CI, `npm run doctor`, guide d'installation. Voir `docs/RAPPORT-PHASE-1.1.md`.
+- **Les fonctionnalités métier du jeu (clans, ressources, opérations, comptabilité, diplomatie) n'existent PAS.** Ne pas en ajouter, ne
+  pas inventer d'API ROB RUN, ne pas interagir avec le processus du jeu, sans demande explicite.
+- Le flux OAuth2 réel n'a **jamais été exécuté avec de vrais identifiants Discord** (voir « Tests »). Ne jamais
+  prétendre le contraire ni ajouter de contournement de connexion (« dev login », « fake user »…).
