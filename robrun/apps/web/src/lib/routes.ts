@@ -13,7 +13,7 @@ export interface RouteDef {
   /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
-  icon: 'dashboard' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
+  icon: 'dashboard' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
 }
 
 export const ROUTES = [
@@ -32,6 +32,14 @@ export const ROUTES = [
     requires: ['members.view'],
     section: 'general',
     icon: 'members',
+  },
+  {
+    href: '/classement',
+    label: 'Classement des dons',
+    description: 'Contributions financières au clan : classement général, hebdomadaire, mensuel ou sur une période.',
+    requires: ['contributions.leaderboard.view'],
+    section: 'general',
+    icon: 'trophy',
   },
   {
     href: '/annonces',

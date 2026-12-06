@@ -16,6 +16,7 @@ export default tseslint.config(
       '**/next-env.d.ts',
       'package-lock.json',
       'test-support/browser-trial.cjs',
+      'test-support/browser-trial-phase3.cjs',
     ],
   },
 

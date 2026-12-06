@@ -123,6 +123,21 @@ describe('contributions — matrice des permissions (côté serveur)', () => {
     expect((await board(boardViewer.session)).status).toBe(200);
   });
 
+  it('corriger ou annuler exige contributions.correct ET contributions.history.view : aucun droit isolé ne suffit (rôles placés au-dessus du donateur)', async () => {
+    const { cap, donor } = await scene();
+    const created = await json<{ contribution: { id: string; version: number } }>(await give(cap.session, donor.id, { amount: '900' }));
+    const id = created.contribution.id;
+    for (const role of [C.HISTORY, C.CORRECT, C.CREATE, C.VIEW, C.BOARD]) {
+      const m = await member(env, `seul-${role.slice(-2)}`, [role]);
+      const body = { expectedVersion: 1, amount: '1', reason: 'erreur de saisie' };
+      expect((await correct(m.session, id, body)).status, `correction avec ${role}`).toBe(403);
+      expect((await cancel(m.session, id, { expectedVersion: 1, reason: 'erreur de saisie' })).status, `annulation avec ${role}`).toBe(403);
+    }
+    expect((await json<Ficher>(await fiche(donor.session, donor.id))).summary?.total).toBe('900');
+    const both = await member(env, 'correcteur', [C.CORRECT_HISTORY]);
+    expect((await correct(both.session, id, { expectedVersion: 1, amount: '1000', reason: 'erreur de saisie' })).status).toBe(200);
+  });
+
   it('le rôle Membre (modèle) consulte tout mais ne peut ni enregistrer, ni corriger, ni annuler : lecture seule, y compris sur son propre historique', async () => {
     const { cap, donor } = await scene();
     const created = await json<{ contribution: { id: string; version: number } }>(await give(cap.session, donor.id, { amount: '700' }));
@@ -344,8 +359,9 @@ describe('contributions — concurrence et doublons', () => {
   it('un double clic (même clé, requêtes SIMULTANÉES) n’enregistre qu’UNE contribution ; toutes les réponses désignent la même', async () => {
     const { cap, donor } = await scene();
     const key = newKey();
+    const contributedAt = iso(daysAgo(1)); // fixe : la même demande renvoyée à l'identique
     const results = await Promise.all(
-      Array.from({ length: 8 }, () => give(cap.session, donor.id, { amount: '4200', idempotencyKey: key })),
+      Array.from({ length: 8 }, () => give(cap.session, donor.id, { amount: '4200', contributedAt, idempotencyKey: key })),
     );
     const bodies = await Promise.all(results.map((r) => json<{ contribution: { id: string }; duplicate: boolean }>(r)));
     expect(results.every((r) => r.status === 200 || r.status === 201)).toBe(true);

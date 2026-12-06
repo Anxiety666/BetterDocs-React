@@ -1,0 +1,24 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { PermissionsAdmin } from './permissions-admin';
+import { TemplatesAdmin } from './templates-admin';
+
+type AdminProps = Parameters<typeof PermissionsAdmin>[0];
+
+/** Permissions par rôle + modèles. Après l'application d'un modèle, les données serveur sont rechargées et la liste des rôles repart de l'état réel. */
+export function PermissionsWorkspace(props: AdminProps) {
+  const router = useRouter();
+  const key = props.initialRoles.map((r) => `${r.id}:${r.permissions.join(',')}`).join('|');
+  return (
+    <div className="space-y-10">
+      <PermissionsAdmin key={key} {...props} />
+      <TemplatesAdmin
+        csrfToken={props.csrfToken}
+        groups={props.groups}
+        roles={props.initialRoles.map((r) => ({ id: r.id, name: r.name, editable: r.editable, position: r.position }))}
+        onApplied={() => router.refresh()}
+      />
+    </div>
+  );
+}

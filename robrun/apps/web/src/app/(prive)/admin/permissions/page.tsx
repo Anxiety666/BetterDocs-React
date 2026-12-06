@@ -1,6 +1,6 @@
 import { groupPermissionsByKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
-import { PermissionsAdmin } from '@/components/permissions-admin';
+import { PermissionsWorkspace } from '@/components/permissions-workspace';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 import { listRolesWithGrants } from '@/server/services/admin';
@@ -24,7 +24,7 @@ export default async function PermissionsPage() {
       title="Permissions"
       subtitle="Associez des permissions du site aux rôles Discord. Discord reste la source de vérité des rôles détenus par chaque membre."
     >
-      <PermissionsAdmin initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
+      <PermissionsWorkspace initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
     </AppShell>
   );
 }

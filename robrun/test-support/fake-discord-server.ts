@@ -4,7 +4,15 @@
  * Usage : DATABASE_URL=... npx tsx test-support/fake-discord-server.ts   (port 4010)
  */
 import http from 'node:http';
-import { DiscordClient, ROBRUN_VERSION, reconcileGuild, recordHeartbeat, recordSyncResult } from '@robrun/core';
+import {
+  DiscordClient,
+  PERMISSION_KEYS,
+  ROBRUN_VERSION,
+  defaultTemplatePermissions,
+  reconcileGuild,
+  recordHeartbeat,
+  recordSyncResult,
+} from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { FakeDiscord, GUILD_ID, OWNER_ID } from './fake-discord';
 
@@ -16,9 +24,13 @@ const ROLES = {
   membre: ['710000000000000002', 'Équipier', 0x3fcf8e],
   auditeur: ['710000000000000003', 'Comptable', 0xe6b53f],
   lieutenant: ['710000000000000004', 'Lieutenant', 0x5865f2],
+  // Phase 3 : hiérarchie Membre (Équipier, 1) < Capitaine (3) < Fondateur (5).
+  capitaine: ['710000000000000005', 'Capitaine', 0xe67e22],
+  fondateur: ['710000000000000006', 'Fondateur', 0x9b59b6],
 } as const;
+const POSITIONS: Record<string, number> = { [ROLES.capitaine[0]]: 3, [ROLES.fondateur[0]]: 5 };
 for (const [id, name, color] of Object.values(ROLES)) {
-  fake.addRole(id, name, 1);
+  fake.addRole(id, name, POSITIONS[id] ?? 1);
   fake.roles.get(id)!.color = color;
 }
 const USERS: Record<string, { id: string; username: string; global_name: string; roles: string[] }> = {
@@ -26,6 +38,9 @@ const USERS: Record<string, { id: string; username: string; global_name: string;
   admin: { id: '820000000000000001', username: 'vipere', global_name: 'Vipère', roles: [ROLES.admin[0]] },
   membre: { id: '820000000000000002', username: 'ombre', global_name: 'Ombre', roles: [ROLES.membre[0], ROLES.auditeur[0]] },
   lieutenant: { id: '820000000000000005', username: 'faucon', global_name: 'Faucon', roles: [ROLES.lieutenant[0]] },
+  capitaine: { id: '820000000000000006', username: 'corbeau', global_name: 'Corbeau', roles: [ROLES.capitaine[0]] },
+  capitaine2: { id: '820000000000000007', username: 'milan', global_name: 'Milan', roles: [ROLES.capitaine[0]] },
+  fondateur: { id: '820000000000000008', username: 'aigle', global_name: 'Aigle', roles: [ROLES.fondateur[0]] },
   sansrole: { id: '820000000000000003', username: 'curieux', global_name: 'Curieux', roles: [] },
   exterieur: { id: '820000000000000004', username: 'passant', global_name: 'Passant', roles: [] },
 };
@@ -79,6 +94,34 @@ const server = http.createServer((req, res) => {
   void handle(req, res);
 });
 
+/** Dons de démonstration (outil de test) : semaine en cours, mois en cours et plus ancien, pour éprouver classement et périodes. */
+async function seedContributions(prisma: ReturnType<typeof getPrisma>): Promise<void> {
+  if ((await prisma.contribution.count()) > 0) return;
+  const donors = ['820000000000000002', ...Array.from({ length: 12 }, (_, i) => `83000000000000${String(i + 1).padStart(4, '0')}`)];
+  const day = 86_400_000;
+  const now = Date.now();
+  let n = 0;
+  for (const [i, discordId] of donors.entries()) {
+    for (let k = 0; k <= i % 4; k++) {
+      const amount = String((13 - i) * 1250 + k * 400 + (i === 3 ? 7 : 0)); // i=2 et i=3 proches ; pas d'ex æquo accidentel
+      const age = [0.4, 2, 9, 20, 55, 120][(i + k) % 6]!;
+      await prisma.contribution.create({
+        data: {
+          memberDiscordId: discordId,
+          amount,
+          originalAmount: amount,
+          contributedAt: new Date(now - age * day),
+          comment: k === 0 && i % 3 === 0 ? 'Cotisation du clan' : null,
+          idempotencyKey: `seed-demo-${String(++n).padStart(6, '0')}-abcdef`,
+          recordedByDiscordId: '820000000000000006',
+          recordedByName: 'Corbeau',
+          recordedAt: new Date(now - age * day),
+        },
+      });
+    }
+  }
+}
+
 async function init(): Promise<void> {
   // Remplit la base comme le ferait le bot (réconciliation via HTTP réel), puis accorde des permissions de départ.
   const prisma = getPrisma();
@@ -112,6 +155,11 @@ async function init(): Promise<void> {
     await recordSyncResult(prisma, { ok: true });
   }
   await grant(ROLES.auditeur[0], 'audit.view');
+  // Phase 3 (outil de test uniquement) : modèles par défaut Membre / Capitaine / Fondateur.
+  await grant(ROLES.membre[0], ...defaultTemplatePermissions('membre'));
+  await grant(ROLES.capitaine[0], ...defaultTemplatePermissions('capitaine'));
+  await grant(ROLES.fondateur[0], ...PERMISSION_KEYS);
+  await seedContributions(prisma);
   process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
 }
 

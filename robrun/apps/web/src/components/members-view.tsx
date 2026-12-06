@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
+import { ContributionsPanel } from './contributions-panel';
 import { Icon } from './icons';
 import { RoleChip } from './role-chip';
 import { Empty, ErrorBox, Loading } from './ui/states';
@@ -78,7 +79,19 @@ function StatusBadges({ m }: { m: MemberRow }) {
   );
 }
 
-function DetailPanel({ id, csrf, labels, onClose }: { id: string; csrf: string; labels: Record<string, string>; onClose: () => void }) {
+function DetailPanel({
+  id,
+  csrf,
+  labels,
+  canContributions,
+  onClose,
+}: {
+  id: string;
+  csrf: string;
+  labels: Record<string, string>;
+  canContributions: boolean;
+  onClose: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const [member, setMember] = useState<MemberRow | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -179,6 +192,7 @@ function DetailPanel({ id, csrf, labels, onClose }: { id: string; csrf: string; 
                 )}
               </div>
             </div>
+            {canContributions && <ContributionsPanel memberId={member.id} memberName={member.displayName} csrf={csrf} />}
             {member.permissions && (
               <div>
                 <h3 className="eyebrow">Permissions effectives sur le site</h3>
@@ -204,7 +218,15 @@ function DetailPanel({ id, csrf, labels, onClose }: { id: string; csrf: string; 
   );
 }
 
-export function MembersView({ csrfToken, permissionLabels }: { csrfToken: string; permissionLabels: Record<string, string> }) {
+export function MembersView({
+  csrfToken,
+  permissionLabels,
+  canContributions,
+}: {
+  csrfToken: string;
+  permissionLabels: Record<string, string>;
+  canContributions: boolean;
+}) {
   const [q, setQ] = useState('');
   const [role, setRole] = useState('');
   const [status, setStatus] = useState<'present' | 'left' | 'all'>('present');
@@ -473,7 +495,15 @@ export function MembersView({ csrfToken, permissionLabels }: { csrfToken: string
         </section>
       )}
 
-      {open && <DetailPanel id={open} csrf={csrfToken} labels={permissionLabels} onClose={() => setOpen(null)} />}
+      {open && (
+        <DetailPanel
+          id={open}
+          csrf={csrfToken}
+          labels={permissionLabels}
+          canContributions={canContributions}
+          onClose={() => setOpen(null)}
+        />
+      )}
     </div>
   );
 }
