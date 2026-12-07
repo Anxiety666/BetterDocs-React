@@ -110,6 +110,8 @@ Garanties : la base locale n'est jamais modifiée ; la cible doit être vide (si
    | `DISCORD_REDIRECT_URI` | `https://${{web.RAILWAY_PUBLIC_DOMAIN}}/api/auth/callback` |
 
    Facultatives : `SITE_URL` (`https://${{web.RAILWAY_PUBLIC_DOMAIN}}` ; sinon déduite de `DISCORD_REDIRECT_URI`), `RECONCILE_INTERVAL_MINUTES` (10), `PERMISSIONS_MAX_AGE_SECONDS`, `SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS`. Le bot n'a **ni** secret client **ni** secret de session.
+
+   Pages légales publiques (service `web`) : `LEGAL_PUBLISHER_NAME` (nom de l'éditeur) et `LEGAL_CONTACT_EMAIL` (adresse de contact des demandes RGPD). URL à renseigner dans le Discord Developer Portal : `https://<domaine>/conditions-utilisation` et `https://<domaine>/confidentialite`.
 3. Dans le portail Discord, vérifiez l'intent privilégié **Server Members** (voir `GUIDE-INSTALLATION.md`).
 
 ### Étape 6 — Vérifier

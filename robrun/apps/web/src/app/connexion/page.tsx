@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { Icon } from '@/components/icons';
 import { Logo } from '@/components/logo';
+import { SiteFooter } from '@/components/site-footer';
 import { LOGIN_ERRORS } from '@/lib/messages';
 import { getDeps } from '@/server/deps';
 import { authenticate } from '@/server/guard';
@@ -60,6 +61,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <Icon name="lock" className="mt-0.5 size-3.5 shrink-0" />
             Nous demandons uniquement votre identité et vos rôles sur le serveur. Aucun mot de passe n&apos;est saisi ici.
           </p>
+          <SiteFooter className="mt-10" />
         </section>
       </div>
     </main>

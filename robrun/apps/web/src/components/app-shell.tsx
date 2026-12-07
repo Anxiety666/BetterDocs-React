@@ -5,6 +5,7 @@ import { visibleRoutes, type RouteDef } from '@/lib/routes';
 import { Avatar } from './avatar';
 import { Icon } from './icons';
 import { Logo } from './logo';
+import { SiteFooter } from './site-footer';
 import { ShellFrame, SidebarToggle } from './shell-frame';
 import { loadPublicSettings } from '@/server/site';
 
@@ -145,6 +146,7 @@ export async function AppShell({
             {subtitle && <p className="mt-2 max-w-2xl text-dim">{subtitle}</p>}
           </div>
           {children}
+          <SiteFooter className="mt-16" />
         </main>
       </div>
     </ShellFrame>

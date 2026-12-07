@@ -10,7 +10,7 @@ Plateforme web privée + bot Discord pour le jeu ROB RUN. Ce fichier ne contient
 
 ## État d'avancement
 
-- **Phases 1 → 5.1 faites** : infrastructure/OAuth2/RBAC (1), membres et annonces (2), contributions et comptabilité individuelle (3, 3.1 rôle Recrue), commandes Discord (4), **banque et trésorerie** (5), **plusieurs administrateurs principaux** (5.1), **annonces publiées sur Discord par le bot** (6, `docs/ANNONCES-DISCORD.md` : confidentialité des annonces ciblées vérifiée à chaque envoi, mentions explicites, migration additive). Rapports : `docs/RAPPORT-PHASE-*.md`. Historique détaillé : skill `rob-run-conventions` → `references/etat-avancement.md`.
+- **Phases 1 → 5.1 faites** : infrastructure/OAuth2/RBAC (1), membres et annonces (2), contributions et comptabilité individuelle (3, 3.1 rôle Recrue), commandes Discord (4), **banque et trésorerie** (5), **plusieurs administrateurs principaux** (5.1), **annonces publiées sur Discord par le bot** (6, `docs/ANNONCES-DISCORD.md` : confidentialité des annonces ciblées vérifiée à chaque envoi, mentions explicites, migration additive), **pages légales publiques** (6.1 : `/conditions-utilisation`, `/confidentialite`, coordonnées via `LEGAL_PUBLISHER_NAME`/`LEGAL_CONTACT_EMAIL`). Rapports : `docs/RAPPORT-PHASE-*.md`. Historique détaillé : skill `rob-run-conventions` → `references/etat-avancement.md`.
 - **Les fonctionnalités métier du jeu (clans, ressources, opérations, diplomatie) n'existent PAS.** Ne pas en ajouter, ne
   pas inventer d'API ROB RUN, ne pas interagir avec le processus du jeu, sans demande explicite.
 - Le flux OAuth2 réel n'a **jamais été exécuté avec de vrais identifiants Discord**. Ne jamais prétendre le contraire ni
