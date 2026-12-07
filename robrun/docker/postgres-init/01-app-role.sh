@@ -133,7 +133,10 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('GameSession', 'SELECT, INSERT, UPDATE', 'SELECT'),
     ('WipeRequest', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 8.1 : historique des ajouts et reprises (ajout seul : jamais d'UPDATE ni de DELETE pour les rôles applicatifs)
-    ('FinancialCorrection', 'SELECT, INSERT', 'SELECT')
+    ('FinancialCorrection', 'SELECT, INSERT', 'SELECT'),
+    -- Phase 8.2 : file des notifications financières Discord (le bot en crée aussi : les commandes Discord écrivent les opérations)
+    ('FinancialNotification', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('FinancialNotificationSettings', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

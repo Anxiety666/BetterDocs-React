@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@robrun/db';
+import { enqueueFinancialNotification } from '../finance-notifications/enqueue';
 import { writeAudit } from '../audit';
 import { parseAmount } from '../contributions/amount';
 import { validateComment, validateContributionDate, validateReason, type Issue } from '../contributions/service';
@@ -174,6 +175,15 @@ export async function recordTreasuryEntry(
         include: { category: true, revisions: true },
       });
       if (p.inTransaction) await p.inTransaction(tx, { id: row.id, sessionId: row.sessionId });
+      // Notification Discord en file DANS la transaction (idempotente ; jamais d'appel à Discord ici).
+      await enqueueFinancialNotification(tx, {
+        sourceType: 'TREASURY',
+        sourceId: row.id,
+        eventKey: `C:${row.id}`,
+        eventKind: 'CREATED',
+        kind: row.kind,
+        sessionId: row.sessionId,
+      });
       await writeAudit(tx, {
         category: 'SYSTEM',
         action: 'treasury.entry_created',
@@ -288,7 +298,7 @@ async function revise(
           } as const;
       }
       const version = row.version + 1;
-      await tx.treasuryEntryRevision.create({
+      const revision = await tx.treasuryEntryRevision.create({
         data: {
           entryId: row.id,
           kind,
@@ -323,6 +333,14 @@ async function revise(
             : { status: 'CANCELLED', version, lastModifiedAt: p.now, lastModifiedBy: p.actor.username.slice(0, 100) },
       });
       if (count !== 1) throw new Rollback();
+      await enqueueFinancialNotification(tx, {
+        sourceType: 'TREASURY',
+        sourceId: row.id,
+        eventKey: `R:${revision.id}`,
+        eventKind: kind,
+        kind: row.kind,
+        sessionId: row.sessionId,
+      });
       await writeAudit(tx, {
         category: 'SYSTEM',
         action: kind === 'CORRECTED' ? 'treasury.entry_corrected' : 'treasury.entry_cancelled',

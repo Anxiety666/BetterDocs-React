@@ -37,3 +37,6 @@ Tables `GameSession`/`WipeRequest`, `sessionId` sur les écritures financières 
 
 ## Phase 8.1 — Corrections financières
 Page `/corrections`, services `packages/core/src/corrections` (réutilisent contributions/trésorerie via un crochet `inTransaction`), table `FinancialCorrection` (ajout seul, reprises uniques), permissions sensibles `corrections.view|apply` (34 permissions, jamais accordées d'office, `apply` n'élargit pas le droit d'écriture habituel). Rapport : `robrun/docs/RAPPORT-PHASE-8.md`.
+
+## Phase 8.2 — Notifications financières Discord
+Tables `FinancialNotification` (file d'identifiants, idempotente, écrite dans la transaction de l'opération) et `FinancialNotificationSettings` (désactivé par défaut, salons choisis par nom, rien en dur) ; `packages/core/src/finance-notifications` ; boucle du bot `finance-notification-loop.ts` ; section dans `/admin/configuration` (permissions `settings.*` existantes). Rapport : `robrun/docs/RAPPORT-PHASE-8.md`.

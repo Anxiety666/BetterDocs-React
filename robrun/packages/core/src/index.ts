@@ -25,3 +25,4 @@ export * from './treasury';
 export * from './privacy';
 export * from './sessions';
 export * from './corrections';
+export * from './finance-notifications';

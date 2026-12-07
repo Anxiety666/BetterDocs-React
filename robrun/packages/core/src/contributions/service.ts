@@ -1,4 +1,5 @@
 import { resolveSessionId } from '../sessions/active';
+import { enqueueFinancialNotification } from '../finance-notifications/enqueue';
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { avatarUrl } from '../discord/snowflake';
@@ -230,6 +231,15 @@ export async function recordContribution(
         },
       });
       if (p.inTransaction) await p.inTransaction(tx, { id: row.id, sessionId: row.sessionId });
+      // Notification Discord en file DANS la transaction (idempotente ; jamais d'appel à Discord ici).
+      await enqueueFinancialNotification(tx, {
+        sourceType: 'CONTRIBUTION',
+        sourceId: row.id,
+        eventKey: `C:${row.id}`,
+        eventKind: 'CREATED',
+        kind,
+        sessionId: row.sessionId,
+      });
       // Journal d'audit : identifiants uniquement (les montants vivent dans l'historique, visible selon les permissions).
       await writeAudit(tx, {
         category: 'SYSTEM',
@@ -337,7 +347,7 @@ async function revise(
       const version = row.version + 1;
       // La révision d'abord (la base refuse toute modification d'une contribution sans révision correspondante) ; la clé unique
       // (contributionId, version) départage deux corrections simultanées de la même version.
-      await tx.contributionRevision.create({
+      const revision = await tx.contributionRevision.create({
         data: {
           contributionId: row.id,
           kind,
@@ -369,6 +379,14 @@ async function revise(
             : { status: 'CANCELLED', version, lastModifiedAt: p.now, lastModifiedBy: p.actor.username.slice(0, 100) },
       });
       if (count !== 1) throw new RollbackConflict();
+      await enqueueFinancialNotification(tx, {
+        sourceType: 'CONTRIBUTION',
+        sourceId: row.id,
+        eventKey: `R:${revision.id}`,
+        eventKind: kind,
+        kind: row.kind,
+        sessionId: row.sessionId,
+      });
 
       await writeAudit(tx, {
         category: 'SYSTEM',

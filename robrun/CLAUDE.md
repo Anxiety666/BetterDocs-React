@@ -205,3 +205,8 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Toute correction passe par les services existants (`contributions/service.ts`, `treasury/*`) via `packages/core/src/corrections` ; jamais d'UPDATE/DELETE direct. Motif 5–300 car. obligatoire, aperçu sans écriture, confirmation, clé d'idempotence.
 - **Une portée à la fois** : joueur (le solde de la banque, dérivé, varie mécaniquement — dit dans l'aperçu) ou banque (ne touche jamais aux contributions). Annulation et reprise : une seule fois (index uniques + déclencheur) ; session archivée = refus (409).
 - `corrections.view|apply` : sensibles, jamais accordées automatiquement ; `apply` exige EN PLUS le droit d'écriture habituel et la hiérarchie (portée joueur). Détails : `docs/RAPPORT-PHASE-8.md`.
+
+## Phase 8.2 — Notifications financières Discord (règles critiques)
+- Désactivées par défaut ; **aucun identifiant de salon codé en dur** (salons choisis dans `/admin/configuration`, droits du bot contrôlés). Permissions `settings.view|manage` existantes, aucune nouvelle.
+- La file (`FinancialNotification`) ne stocke que des identifiants et est écrite **dans la transaction de l'opération** par les services (`enqueueFinancialNotification`) : jamais d'appel à Discord pendant l'opération ; une panne Discord ne doit ni annuler ni dupliquer une opération. Envoi par le bot (nonce stable, verrou), jamais de DELETE ni de rejeu d'un message envoyé.
+- Message construit à l'envoi ; motif seulement si l'option est activée ; `escapeMarkdown` + `allowed_mentions` vide ; aucun identifiant Discord ni montant dans la liste d'administration.

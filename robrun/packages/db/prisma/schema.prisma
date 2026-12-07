@@ -948,3 +948,47 @@ model FinancialCorrection {
   @@index([sessionId, at])
   @@index([memberDiscordId, at])
 }
+
+/// Phase 8.2 — réglages des notifications financières Discord (ligne unique `id = 'financial'`). Désactivées par défaut :
+/// aucun salon n'est codé en dur, rien n'est publié sans configuration explicite.
+model FinancialNotificationSettings {
+  id                   String   @id @default("financial")
+  additionsChannelId   String?
+  withdrawalsChannelId String?
+  additionsEnabled     Boolean  @default(false)
+  withdrawalsEnabled   Boolean  @default(false)
+  /// Publier le motif / commentaire dans le message (faux par défaut : données personnelles limitées).
+  includeReason        Boolean  @default(false)
+  updatedBy            String?
+  updatedAt            DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// File d'envoi persistante des notifications financières. Ne contient que des identifiants : le message est construit à l'envoi
+/// depuis les données réelles. `eventKey` unique = idempotence (une opération ou une révision ne produit qu'une ligne).
+model FinancialNotification {
+  id            String    @id @default(cuid())
+  /// CONTRIBUTION (comptabilité d'un joueur) ou TREASURY (banque du clan).
+  sourceType    String
+  sourceId      String
+  /// `C:<id>` création, `R:<révision>` correction ou annulation.
+  eventKey      String    @unique
+  eventKind     String
+  /// ADDITIONS ou WITHDRAWALS.
+  channelKind   String
+  sessionId     String?
+  /// PENDING, SENT, FAILED (relance manuelle) ou SKIPPED (désactivé ou source introuvable).
+  status        String    @default("PENDING")
+  attempts      Int       @default(0)
+  /// Code d'erreur stable, jamais un message brut de Discord.
+  lastError     String?
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
+  lockedUntil   DateTime? @db.Timestamptz(3)
+  messageId     String?
+  nonce         String    @unique
+  sentAt        DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+  @@index([sourceType, sourceId])
+}
