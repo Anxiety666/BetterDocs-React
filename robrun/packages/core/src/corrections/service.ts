@@ -94,6 +94,7 @@ function prepare(input: CorrectionInput, now: Date): Prep {
   }
   if (input.action !== 'ADD' && input.action !== 'REDO' && !input.targetId)
     issues.push({ field: 'targetId', message: 'Choisissez l’écriture à corriger.' });
+  if (input.action === 'ADD' && input.targetId) issues.push({ field: 'targetId', message: 'Un ajout ne vise aucune écriture existante.' });
   if (input.action === 'ADD' && input.scope === 'MEMBER' && !input.memberDiscordId)
     issues.push({ field: 'memberDiscordId', message: 'Choisissez le membre.' });
   if (input.action === 'REDO' && !input.targetId) issues.push({ field: 'targetId', message: 'Choisissez l’écriture annulée à refaire.' });

@@ -37,7 +37,7 @@ La phase est livrée en trois commits distincts : **8.0 Wipe**, **8.1 correction
 
 **Permissions** (sensibles, **jamais accordées automatiquement**, 34 au catalogue) : `corrections.view` (historique) et `corrections.apply`. `corrections.apply` **ne remplace pas** le droit d'écriture habituel : il faut en plus `contributions.create|correct` (joueur) ou `treasury.create|correct` (banque) ; la hiérarchie des membres s'applique pour la portée joueur ; mutation sensible = vérification Discord en direct. Une écriture d'une session archivée est refusée (409).
 
-**Tests** (`apps/web/test/phase81-corrections.test.ts`, 22) : 401/403/CSRF/origine, droit sous-jacent, aperçu sans écriture, motif/confirmation/montant en chaîne, retrait partiel, double annulation, double reprise concurrente, idempotence, séparation joueur/banque, archive après Wipe (base de test), historique, déclencheurs, RGPD. Rôle restreint : OK.
+**Tests** (`apps/web/test/phase81-corrections.test.ts`, 26) : 401/403/CSRF/origine, droit sous-jacent, aperçu sans écriture, motif/confirmation/montant en chaîne, retrait partiel, double annulation, double reprise concurrente, idempotence, séparation joueur/banque, archive après Wipe (base de test), historique, déclencheurs, RGPD. Rôle restreint : OK.
 
 ## 8.2 — Notifications financières Discord
 
@@ -52,3 +52,12 @@ La phase est livrée en trois commits distincts : **8.0 Wipe**, **8.1 correction
 **Tests** (`apps/web/test/phase82-financial-notifications.test.ts`, 19) : désactivé par défaut et salons non codés en dur, 401/403/CSRF/origine, lecture seule, salon inconnu ou sans droits du bot, 503 Discord, ajout vert / retrait rouge sans croisement, correction/annulation/ajout par correction orange, idempotence et concurrence (opération et envoi), réponse perdue, panne puis reprise sans doublon, droits manquants → échec, liste, relance, un envoi réussi jamais rejoué, salon supprimé, publication désactivée entre-temps, motif optionnel, mentions neutralisées, message de test, déclencheurs. Rôle restreint : OK (droits du bot vérifiés sous `robrun_bot`).
 
 **Limites.** Pas de test avec un vrai Discord (faux Discord de test uniquement). Une notification n'est pas ré-émise si un salon est changé après coup (les lignes en attente partent dans le salon courant). Aucune file n'est remplie rétroactivement à l'activation.
+
+## Revue de sécurité (sous-agent indépendant) et corrections apportées
+
+- **Faille confirmée, corrigée** : un `ADD` portant aussi un `targetId` faisait contrôler la hiérarchie sur le propriétaire de la cible alors que l'écriture allait à un autre membre. Un ajout ne peut plus viser d'écriture (refus 422 à l'aperçu, à l'exécution et dans le service) ; test de non-régression.
+- **Lecture au-delà des droits, corrigée** : la liste des écritures exige aussi `contributions.history.view` / `treasury.history.view`, la recherche de membres `members.view`.
+- **Version de l'écriture obligatoire à l'exécution** (celle de l'aperçu fait foi) ; une version périmée donne 409.
+- **Audit** : chaque correction appliquée est journalisée (`correction.*`, identifiants seulement).
+- **Notifications** : un salon d'annonces diffusable (type 5) est refusé ; l'état d'envoi n'écrase jamais une relance ou une désactivation survenue pendant l'envoi.
+- **Restent connus, non corrigés** : un salon visible de tous les membres n'est qu'un avertissement (choix de l'administrateur) ; `messageId`/`sentAt` d'une notification ne sont pas protégés par le déclencheur (migration 8.2 déjà commitée, donc immuable : à traiter dans une migration future) ; `updatedBy` des réglages de notification n'est pas pseudonymisé à l'effacement RGPD ; l'envoi après plantage entre Discord et la base repose sur le nonce de Discord (non vérifiable sans vrai Discord) ; aucune alerte n'avertit des notifications en échec en dehors de la page de configuration.

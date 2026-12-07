@@ -69,6 +69,13 @@ export async function handlePutFinancialNotifications(deps: Deps, req: Request):
     const loaded = await loadContextOr503(deps);
     if (!loaded.ok) return loaded.response;
     for (const id of changed) {
+      // Un salon d'annonces (type 5) peut être suivi par d'autres serveurs : jamais pour des montants.
+      if (loaded.ctx.channels.find((c) => c.id === id)?.type === 5)
+        return apiError(
+          409,
+          'salon_refuse',
+          'Ce salon d’annonces peut être suivi par d’autres serveurs : choisissez un salon textuel ordinaire.',
+        );
       const check = checkPublishTarget(loaded.ctx, id, { targetRoleIds: [], mentionRoleId: null });
       if (!check.ok) return apiError(409, 'salon_refuse', refusalMessage(check));
     }

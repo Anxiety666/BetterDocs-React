@@ -44,8 +44,23 @@ const opt = (s: LoginResult | null, extra: Record<string, unknown> = {}) => ({
 const post = (h: typeof handleApplyCorrection, s: LoginResult | null, body: unknown, extra: Record<string, unknown> = {}) =>
   h(env.deps, request('/api/corrections', opt(s, { method: 'POST', body, ...extra })));
 const withDate = (b: Record<string, unknown>) => (b.action === 'ADD' || b.action === 'REDO' ? { occurredAt: at(), ...b } : b);
-const apply = (s: LoginResult | null, body: Record<string, unknown>) =>
-  post(handleApplyCorrection, s, { reason: REASON, idempotencyKey: newKey(), confirm: true, ...withDate(body) });
+/** Version actuelle de l'écriture visée (l'écran l'envoie avec l'aperçu ; l'exécution l'exige). */
+const versionOf = async (b: Record<string, unknown>): Promise<number | undefined> => {
+  if (typeof b.targetId !== 'string' || b.action === 'ADD' || b.action === 'REDO') return undefined;
+  const where = { where: { id: b.targetId }, select: { version: true } };
+  const row = b.scope === 'BANK' ? await db().treasuryEntry.findUnique(where) : await db().contribution.findUnique(where);
+  return row?.version;
+};
+const apply = async (s: LoginResult | null, body: Record<string, unknown>) => {
+  const expectedVersion = body.expectedVersion ?? (await versionOf(body));
+  return post(handleApplyCorrection, s, {
+    reason: REASON,
+    idempotencyKey: newKey(),
+    confirm: true,
+    ...(expectedVersion === undefined ? {} : { expectedVersion }),
+    ...withDate(body),
+  });
+};
 const preview = (s: LoginResult | null, body: Record<string, unknown>) =>
   post(handlePreviewCorrection, s, { reason: REASON, ...withDate(body) });
 const at = () => new Date(now().getTime() - 3600_000).toISOString();
@@ -230,7 +245,51 @@ describe('corrections — joueur', () => {
 
   it('un membre inconnu ou une écriture inconnue donnent 404 sans fuite', async () => {
     expect((await apply(owner, { scope: 'MEMBER', action: 'ADD', memberDiscordId: '939999999999999999', amount: '5' })).status).toBe(404);
-    expect((await apply(owner, { scope: 'MEMBER', action: 'CANCEL', targetId: 'inconnue-123' })).status).toBe(404);
+    expect((await apply(owner, { scope: 'MEMBER', action: 'CANCEL', targetId: 'inconnue-123', expectedVersion: 1 })).status).toBe(404);
+  });
+});
+
+describe('corrections — durcissements (revue de sécurité)', () => {
+  it('un ajout ne peut pas viser une écriture existante (contournement de la hiérarchie), à l’aperçu comme à l’exécution', async () => {
+    const c = await contribute('100');
+    const body = {
+      scope: 'MEMBER',
+      action: 'ADD',
+      memberDiscordId: OWNER_ID,
+      targetId: c.id,
+      amount: '5',
+      contributionKind: 'CONTRIBUTION',
+    };
+    expect((await preview(owner, body)).status).toBe(422);
+    expect((await apply(owner, body)).status).toBe(422);
+    expect(await db().contribution.count({ where: { memberDiscordId: OWNER_ID } })).toBe(0);
+  });
+
+  it('la version de l’écriture est exigée à l’exécution (celle de l’aperçu fait foi) et une version périmée est refusée', async () => {
+    const c = await contribute('100');
+    const raw = { scope: 'MEMBER', action: 'CANCEL', targetId: c.id, reason: REASON, idempotencyKey: newKey(), confirm: true };
+    expect((await post(handleApplyCorrection, owner, raw)).status).toBe(422);
+    expect((await post(handleApplyCorrection, owner, { ...raw, expectedVersion: 7 })).status).toBe(409);
+    expect(await db().contribution.count({ where: { id: c.id, status: 'ACTIVE' } })).toBe(1);
+  });
+
+  it('lecture des écritures et recherche de membres : l’historique et members.view sont aussi exigés', async () => {
+    await db().rolePermission.createMany({
+      data: ['corrections.apply', 'contributions.create', 'treasury.create'].map((permission) => ({ roleId: C.VIEW, permission })),
+    });
+    const s = (await member(env, 'limite', [C.VIEW])).session;
+    const t = (path: string) => handleCorrectionTargets(env.deps, request(path, opt(s)));
+    expect((await t(`/api/corrections/targets?scope=MEMBER&member=${PLAYER}`)).status).toBe(403);
+    expect((await t('/api/corrections/targets?scope=BANK')).status).toBe(403);
+    expect((await handleCorrectionMembers(env.deps, request('/api/corrections/members?q=jou', opt(s)))).status).toBe(403);
+  });
+
+  it('une correction appliquée est journalisée (identifiants seulement)', async () => {
+    const c = await contribute('321');
+    await apply(owner, { scope: 'MEMBER', action: 'CANCEL', targetId: c.id });
+    const a = await db().auditLog.findFirstOrThrow({ where: { action: 'correction.cancel' } });
+    expect(a.targetId).toBe(c.id);
+    expect(JSON.stringify(a.details)).not.toContain('321');
   });
 });
 

@@ -30,8 +30,9 @@ async function finish(
   code: NotificationError | null,
   extra: { messageId?: string } = {},
 ) {
-  await env.prisma.financialNotification.update({
-    where: { id },
+  // Conditionné à l'état « en attente » : une relance ou une désactivation survenue pendant l'envoi n'est jamais écrasée.
+  await env.prisma.financialNotification.updateMany({
+    where: { id, status: 'PENDING' },
     data: { status, lastError: code, lockedUntil: null, ...(status === 'SENT' ? { sentAt: env.now(), ...extra } : {}) },
   });
   await writeAudit(env.prisma, {

@@ -6,6 +6,7 @@ import {
   listCorrectionHistory,
   previewCorrection,
   resolveSessionId,
+  writeAudit,
   type CorrectionFailure,
   type CorrectionInput,
   type PermissionKey,
@@ -92,6 +93,10 @@ const toInput = (b: Parsed): CorrectionInput => ({
 
 /** Contrôles communs à l'aperçu et à l'exécution : droit sous-jacent, hiérarchie EN DIRECT sur le membre concerné. */
 async function authorize(deps: Deps, g: { ctx: AuthContext; ip: string }, b: Parsed): Promise<Response | null> {
+  // Un ajout ne vise AUCUNE écriture existante : sinon la hiérarchie serait contrôlée sur le propriétaire de la cible alors que
+  // l'écriture irait à un autre membre.
+  if (b.action === 'ADD' && b.targetId)
+    return validationError([{ field: 'targetId', message: 'Un ajout ne vise aucune écriture existante.' }]);
   const need = underlying(b.scope, b.action);
   if (!g.ctx.permissions.has(need))
     return apiError(403, 'permission_insuffisante', 'Vous n’avez pas la permission d’effectuer cette action.');
@@ -149,7 +154,10 @@ export async function handleCorrectionTargets(deps: Deps, req: Request): Promise
   const scope = q.get('scope');
   const sessionId = await resolveSessionId(deps.prisma);
   if (scope === 'BANK') {
-    if (!g.ctx.permissions.has('treasury.correct') && !g.ctx.permissions.has('treasury.create'))
+    if (
+      !g.ctx.permissions.has('treasury.history.view') ||
+      (!g.ctx.permissions.has('treasury.correct') && !g.ctx.permissions.has('treasury.create'))
+    )
       return apiError(403, 'permission_insuffisante', 'Vous n’avez pas la permission d’effectuer cette action.');
     const rows = await deps.prisma.treasuryEntry.findMany({
       where: { sessionId, kind: { not: 'ADJUSTMENT' } },
@@ -173,7 +181,10 @@ export async function handleCorrectionTargets(deps: Deps, req: Request): Promise
   }
   const member = q.get('member');
   if (scope !== 'MEMBER' || !member || !SNOWFLAKE.test(member)) return apiError(400, 'requete_invalide', 'Paramètres invalides.');
-  if (!g.ctx.permissions.has('contributions.correct') && !g.ctx.permissions.has('contributions.create'))
+  if (
+    !g.ctx.permissions.has('contributions.history.view') ||
+    (!g.ctx.permissions.has('contributions.correct') && !g.ctx.permissions.has('contributions.create'))
+  )
     return apiError(403, 'permission_insuffisante', 'Vous n’avez pas la permission d’effectuer cette action.');
   const rows = await deps.prisma.contribution.findMany({
     where: { sessionId, memberDiscordId: member },
@@ -226,17 +237,34 @@ export async function handleApplyCorrection(deps: Deps, req: Request): Promise<R
   const parsed = await readJson(req, applySchema, MAX_BODY);
   if (!parsed.ok) return parsed.response;
   const { idempotencyKey, ...b } = parsed.data;
+  // La version affichée à l'aperçu fait foi : sans elle, une écriture modifiée entre-temps serait corrigée à l'aveugle.
+  if (b.targetId && b.action !== 'ADD' && b.action !== 'REDO' && b.expectedVersion === undefined)
+    return validationError([{ field: 'expectedVersion', message: 'Relancez l’aperçu : la version de l’écriture est requise.' }]);
   const denied = await authorize(deps, g, b);
   if (denied) return denied;
   const r = await applyCorrection(deps.prisma, { actor: actorOf(g.ctx, g.ip), input: toInput(b), idempotencyKey, now: deps.now() });
-  if (r.ok) return jsonResponse({ ...r }, r.duplicate ? 200 : 201);
+  if (r.ok) {
+    // Journal d'audit : identifiants et nature seulement (jamais de montant ni de motif).
+    if (!r.duplicate)
+      await writeAudit(deps.prisma, {
+        category: 'SYSTEM',
+        action: `correction.${b.action.toLowerCase()}`,
+        actorDiscordId: g.ctx.user.discordId,
+        actorName: g.ctx.user.username,
+        targetType: b.scope === 'MEMBER' ? 'contribution' : 'treasury_entry',
+        targetId: b.targetId ?? (r.scope === 'MEMBER' ? r.contribution.id : r.entry.id),
+        details: { scope: b.scope, action: b.action },
+        ip: g.ip,
+      });
+    return jsonResponse({ ...r }, r.duplicate ? 200 : 201);
+  }
   return r.code === 'invalid' ? validationError(r.issues) : failure(r.code);
 }
 
 /** GET /api/corrections/members?q= — recherche de membres présents (20 au plus) pour choisir le joueur concerné (corrections.apply). */
 export async function handleCorrectionMembers(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, {
-    required: ['corrections.apply'],
+    required: ['corrections.apply', 'members.view'],
     userLimit: { name: 'corrections-members', limit: 90, windowMs: 60_000 },
   });
   if (!g.ok) return g.response;
