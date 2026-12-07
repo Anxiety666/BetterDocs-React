@@ -32,7 +32,7 @@ model User {
   /// Dernière connexion AU SITE (jamais la présence en ligne sur Discord).
   lastLoginAt     DateTime?
   /// Départ du serveur Discord (renseigné au départ ; absent pour les départs antérieurs à la phase 6.2 : on retombe alors sur la dernière vérification).
-  leftGuildAt     DateTime?       @db.Timestamptz(3)
+  leftGuildAt     DateTime?      @db.Timestamptz(3)
   /// Pseudo ROB RUN DÉCLARATIF (non vérifié : aucune intégration officielle du jeu n'existe).
   robPseudo       String?
   /// Courte présentation facultative, éditée par le membre lui-même.
@@ -612,28 +612,28 @@ model PrivacyLog {
 /// Réglages de conservation (ligne unique). Toutes les purges sont DÉSACTIVÉES par défaut. Toute activation ou réduction de durée
 /// exige la confirmation d'un second administrateur (`pending*`).
 model PrivacySettings {
-  id                           String    @id @default("privacy")
-  ipRetentionDays              Int       @default(180)
-  authRetentionDays            Int       @default(365)
-  auditRetentionDays           Int       @default(365)
-  announcementRetentionDays    Int       @default(730)
-  formerMemberRetentionDays    Int       @default(90)
-  coolingOffDays               Int       @default(14)
-  purgeIpEnabled               Boolean   @default(false)
-  purgeAuthEnabled             Boolean   @default(false)
-  purgeAuditEnabled            Boolean   @default(false)
-  purgeAnnouncementsEnabled    Boolean   @default(false)
-  anonymizeFormerEnabled       Boolean   @default(false)
+  id                        String    @id @default("privacy")
+  ipRetentionDays           Int       @default(180)
+  authRetentionDays         Int       @default(365)
+  auditRetentionDays        Int       @default(365)
+  announcementRetentionDays Int       @default(730)
+  formerMemberRetentionDays Int       @default(90)
+  coolingOffDays            Int       @default(14)
+  purgeIpEnabled            Boolean   @default(false)
+  purgeAuthEnabled          Boolean   @default(false)
+  purgeAuditEnabled         Boolean   @default(false)
+  purgeAnnouncementsEnabled Boolean   @default(false)
+  anonymizeFormerEnabled    Boolean   @default(false)
   /// Justification obligatoire d'une durée d'audit supérieure à 365 jours.
-  auditExtensionReason         String?
-  pendingChange                Json?
-  pendingBy                    String?
-  pendingAt                    DateTime? @db.Timestamptz(3)
+  auditExtensionReason      String?
+  pendingChange             Json?
+  pendingBy                 String?
+  pendingAt                 DateTime? @db.Timestamptz(3)
   /// Signature de la confirmation par un second administrateur (vérifiée par la base, jamais conservée).
-  confirmAttestation           String?
-  version                      Int       @default(1)
-  updatedBy                    String?
-  updatedAt                    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  confirmAttestation        String?
+  version                   Int       @default(1)
+  updatedBy                 String?
+  updatedAt                 DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
 /// Liste d'exclusion : identifiants Discord dont les données ne doivent PAS être recréées (effacement exercé). Elle ne contient
@@ -649,4 +649,177 @@ model PrivacyKey {
   id        String   @id
   secret    String
   updatedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// ------------------------------------------------------------------------------------------------ Phase 7 : opérations du clan
+
+enum ClanEventStatus {
+  OPEN
+  CANCELLED
+}
+
+enum EventResponse {
+  PRESENT
+  ABSENT
+  MAYBE
+}
+
+/// Présence RÉELLE, marquée après l'événement par un organisateur (suivi des participations).
+enum EventAttendance {
+  ATTENDED
+  NO_SHOW
+}
+
+enum EventDiscordStatus {
+  PENDING
+  PUBLISHED
+  ERROR
+  DELETED
+}
+
+enum EventJobStatus {
+  PENDING
+  SENT
+  SKIPPED
+  ERROR
+  UNCERTAIN
+}
+
+enum EventNoticeKind {
+  CHANGED
+  CANCELLED
+}
+
+/// Opération / événement du clan. Instants en UTC ; l'affichage (Europe/Paris) est fait à la lecture. `version` : concurrence optimiste.
+/// Jamais d'identifiant de partie du jeu : ce module ne touche pas au jeu. L'organisateur est un identifiant Discord (pseudonymisé à l'effacement).
+model ClanEvent {
+  id              String                   @id @default(cuid())
+  title           String
+  description     String                   @default("")
+  objective       String                   @default("")
+  startsAt        DateTime                 @db.Timestamptz(3)
+  /// Fin calculée par le service (début + durée, 2 h par défaut) : distingue « en cours » de « terminée ».
+  endsAt          DateTime                 @db.Timestamptz(3)
+  durationMinutes Int?
+  capacity        Int?
+  status          ClanEventStatus          @default(OPEN)
+  organizerId     String
+  organizerName   String
+  version         Int                      @default(1)
+  createdById     String
+  createdBy       String
+  updatedBy       String?
+  cancelledAt     DateTime?                @db.Timestamptz(3)
+  createdAt       DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                 @updatedAt @db.Timestamptz(3)
+  roles           ClanEventRole[]
+  participations  ClanEventParticipation[]
+  discord         ClanEventDiscord?
+  reminders       ClanEventReminder[]
+  notices         ClanEventNotice[]
+
+  @@index([startsAt])
+  @@index([status, endsAt])
+}
+
+/// Rôle Discord autorisé à voir et répondre (aucune ligne = tous les détenteurs de `events.view`).
+model ClanEventRole {
+  eventId String
+  event   ClanEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  roleId  String
+
+  @@id([eventId, roleId])
+  @@index([roleId])
+}
+
+/// Réponse d'un membre (une ligne par membre et par événement, modifiable jusqu'au début). Pas de clé étrangère vers User :
+/// l'identifiant est pseudonymisé à l'effacement et la ligne (comptes) est conservée.
+model ClanEventParticipation {
+  eventId         String
+  event           ClanEvent        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  memberDiscordId String
+  response        EventResponse
+  attendance      EventAttendance?
+  respondedAt     DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@id([eventId, memberDiscordId])
+  @@index([memberDiscordId])
+}
+
+/// Publication Discord d'un événement (file lue par le bot). Mêmes principes que `AnnouncementDiscord` ; `desiredVersion` est un
+/// compteur propre (modification OU nouvelle réponse), `syncedVersion` la dernière version envoyée.
+model ClanEventDiscord {
+  eventId         String             @id
+  event           ClanEvent          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  channelId       String
+  status          EventDiscordStatus @default(PENDING)
+  messageId       String?
+  desiredVersion  Int                @default(1)
+  syncedVersion   Int?
+  deleteRequested Boolean            @default(false)
+  nonce           String             @unique
+  attempts        Int                @default(0)
+  lastError       String?
+  nextAttemptAt   DateTime           @default(now()) @db.Timestamptz(3)
+  lockedUntil     DateTime?          @db.Timestamptz(3)
+  publishedAt     DateTime?          @db.Timestamptz(3)
+  requestedBy     String
+  createdAt       DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime           @updatedAt @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+}
+
+/// Rappel avant le début : un seul par (événement, délai). `nonce` stable = anti-doublon Discord ; `sentAt`/`messageId` posés
+/// immédiatement après l'envoi ; `sendStartedAt` permet de ne JAMAIS renvoyer un rappel dont l'issue est incertaine depuis trop longtemps.
+model ClanEventReminder {
+  id            String         @id @default(cuid())
+  eventId       String
+  event         ClanEvent      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  offsetMinutes Int
+  dueAt         DateTime       @db.Timestamptz(3)
+  status        EventJobStatus @default(PENDING)
+  nonce         String         @unique
+  attempts      Int            @default(0)
+  sendStartedAt DateTime?      @db.Timestamptz(3)
+  nextAttemptAt DateTime       @default(now()) @db.Timestamptz(3)
+  lockedUntil   DateTime?      @db.Timestamptz(3)
+  sentAt        DateTime?      @db.Timestamptz(3)
+  messageId     String?
+  lastError     String?
+
+  @@unique([eventId, offsetMinutes])
+  @@index([status, dueAt])
+}
+
+/// Information des participants (modification importante ou annulation) : une ligne par changement, envoyée une seule fois.
+/// `summary` = noms de champs et nouvelles valeurs d'organisation (date, durée, places), jamais de texte libre de membre.
+model ClanEventNotice {
+  id            String          @id @default(cuid())
+  eventId       String
+  event         ClanEvent       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  kind          EventNoticeKind
+  summary       Json
+  status        EventJobStatus  @default(PENDING)
+  nonce         String          @unique
+  attempts      Int             @default(0)
+  sendStartedAt DateTime?       @db.Timestamptz(3)
+  nextAttemptAt DateTime        @default(now()) @db.Timestamptz(3)
+  lockedUntil   DateTime?       @db.Timestamptz(3)
+  sentAt        DateTime?       @db.Timestamptz(3)
+  messageId     String?
+  lastError     String?
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+}
+
+/// Réglages des événements (ligne unique `id = 'events'`) : salon Discord et rappels proposés par défaut.
+model ClanEventSettings {
+  id              String   @id @default("events")
+  channelId       String?
+  reminderOffsets Int[]    @default([1440, 60])
+  updatedBy       String?
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }

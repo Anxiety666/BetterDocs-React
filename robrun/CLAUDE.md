@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 26 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 31 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -167,7 +167,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 ## Tests et limites (résumé)
 
 - Vitest, **PostgreSQL réel** (migrations appliquées par `test-support/global-setup.ts`), base dont le nom contient « test » (elle est vidée) ; faux Discord en mémoire (`test-support/fake-discord.ts`), **jamais présenté comme une validation Discord réelle** (guide §11 de `docs/GUIDE-INSTALLATION.md`).
-- État : **911 tests** (dont phase 6 : annonces Discord). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
+- État : **~960 tests** (dont phase 6 : annonces Discord). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
 - Limites majeures : aucune validation avec un vrai Discord ; images Docker validées par la CI (job `docker`), pas en local. Détail (mutations, variables de test, limites par phase) : skill `rob-run-conventions` → `references/tests-et-limites.md`.
 
 ## Phase 6.2 — RGPD (règles critiques)
@@ -183,3 +183,9 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - **Activation d'une purge** : proposition (admin A) → simulation SQL (`previewPurge`) → confirmation (admin B) avec accusé explicite des nombres (`acknowledged`, sinon HTTP 409 `simulation_a_reconnaitre`). Raccourcir le délai de rétractation exige aussi deux administrateurs.
 - `RolePermission.grantedById` est pseudonymisé à l'effacement ; `resolutionNote` est vidée.
 - Démonstration manuelle (hors CI) : `test-support/e2e-privacy.cjs` sur base dont le nom contient « test » ; captures dans `docs/captures-phase-6-3/`. Détails : `docs/RAPPORT-PHASE-6-3.md`, `docs/GUIDE-RAILWAY.md`.
+
+## Phase 7 — opérations du clan (règles critiques)
+- Tables `ClanEvent*` : droits PostgreSQL EXPLICITES par rôle (migration + `01-app-role.sh`) ; jamais de DELETE sur les opérations ; le bot ne modifie pas une opération. Places garanties par verrou + déclencheur ; clôture des réponses au début.
+- Permissions `events.view|respond|create|update|manage` (jamais accordées automatiquement). Visibilité par rôles ciblés recalculée à chaque requête et clic ; opération invisible = 404 ; salon de publication privé exigé pour une opération ciblée.
+- Heure du clan = Europe/Paris, stockage UTC ; heures inexistantes/ambiguës refusées. Rappels et avis : envoi au plus une fois (nonce + verrou), mentions explicites seulement. Détails : `docs/RAPPORT-PHASE-7.md`.
+

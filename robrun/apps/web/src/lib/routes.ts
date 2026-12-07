@@ -13,7 +13,20 @@ export interface RouteDef {
   /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
-  icon: 'dashboard' | 'coin' | 'bank' | 'trophy' | 'profile' | 'shield' | 'keys' | 'scroll' | 'members' | 'megaphone' | 'cog' | 'bot';
+  icon:
+    | 'dashboard'
+    | 'coin'
+    | 'bank'
+    | 'trophy'
+    | 'profile'
+    | 'shield'
+    | 'keys'
+    | 'scroll'
+    | 'members'
+    | 'megaphone'
+    | 'cog'
+    | 'bot'
+    | 'calendar';
 }
 
 export const ROUTES = [
@@ -68,6 +81,14 @@ export const ROUTES = [
     icon: 'megaphone',
   },
   {
+    href: '/operations',
+    label: 'Opérations',
+    description: 'Calendrier des opérations du clan : s’inscrire, voir les participants, consulter l’historique.',
+    requires: ['events.view'],
+    section: 'general',
+    icon: 'calendar',
+  },
+  {
     href: '/profil',
     label: 'Mon profil',
     description: 'Votre identité Discord, vos rôles et vos accès.',
@@ -90,6 +111,15 @@ export const ROUTES = [
     requires: ['admin.access', 'permissions.manage'],
     section: 'admin',
     icon: 'keys',
+  },
+  {
+    href: '/admin/operations',
+    label: 'Gestion des opérations',
+    description: 'Créer, modifier et annuler les opérations du clan, marquer les présences, régler Discord.',
+    requires: ['admin.access'],
+    anyOf: ['events.create', 'events.update', 'events.manage'],
+    section: 'admin',
+    icon: 'calendar',
   },
   {
     href: '/admin/annonces',

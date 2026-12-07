@@ -120,6 +120,24 @@ describe.skipIf(!canRun)('script de configuration du rôle restreint (installati
       expect(r.out, sql).toMatch(/permission denied|must be owner/);
     }
     expect(psql('postgres', `SELECT rolsuper OR rolcreatedb OR rolcreaterole FROM pg_roles WHERE rolname = '${ROLE}'`).out).toBe('f');
+    // Phase 7 : le script (octroi général + privilèges par défaut) ne doit PAS élargir les droits des tables d'opérations.
+    const priv = (table: string, p: string) => psql(DB_EXISTING, `SELECT has_table_privilege('${ROLE}', 'public."${table}"', '${p}')`).out;
+    for (const t of [
+      'ClanEvent',
+      'ClanEventParticipation',
+      'ClanEventDiscord',
+      'ClanEventReminder',
+      'ClanEventNotice',
+      'ClanEventSettings',
+    ]) {
+      expect(priv(t, 'SELECT'), t).toBe('t');
+      expect(priv(t, 'INSERT'), t).toBe('t');
+      expect(priv(t, 'UPDATE'), t).toBe('t');
+      expect(priv(t, 'DELETE'), `${t} DELETE`).toBe('f');
+      expect(priv(t, 'TRUNCATE'), `${t} TRUNCATE`).toBe('f');
+    }
+    expect(app(`DELETE FROM "ClanEvent"`).out).toMatch(/permission denied/);
+    expect(app(`DELETE FROM "ClanEventParticipation"`).out).toMatch(/permission denied/);
   }, 90_000);
 
   it('un nouveau mot de passe remplace l’ancien (resynchronisation avec .env)', () => {

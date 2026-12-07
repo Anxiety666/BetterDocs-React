@@ -39,6 +39,7 @@ export interface FakeMessage {
   content?: string;
   embeds: unknown[];
   allowed_mentions?: unknown;
+  components?: unknown[];
   edits: number;
 }
 
@@ -58,6 +59,8 @@ export class FakeDiscord {
   /** Réponse HTTP forcée pour toutes les requêtes (ex. 500, 401). */
   forceStatus: number | null = null;
   calls: { method: string; path: string; auth: string | null }[] = [];
+  /** Nombre de PROCHAINES écritures de messages qui sont traitées par Discord mais dont la réponse est perdue (coupure réseau). */
+  loseMessageResponses = 0;
   private seq = 0;
 
   // --- Réglages facultatifs pour la commande de diagnostic (par défaut : tout est accepté, comme avant).
@@ -138,7 +141,16 @@ export class FakeDiscord {
   /** `fetch` injectable : réponse construite en mémoire, panne simulée par une exception réseau. */
   fetch: typeof fetch = (input, init) => {
     try {
-      return Promise.resolve(this.route(input, init));
+      const response = this.route(input, init);
+      if (
+        this.loseMessageResponses > 0 &&
+        (init?.method ?? 'GET') === 'POST' &&
+        /\/channels\/\d+\/messages$/.test(String(typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url))
+      ) {
+        this.loseMessageResponses--;
+        return Promise.reject(new TypeError('fetch failed')); // le message est bien créé côté Discord, mais l'appelant ne le sait pas
+      }
+      return Promise.resolve(response);
     } catch (error) {
       return Promise.reject(error instanceof Error ? error : new Error(String(error)));
     }
@@ -268,6 +280,7 @@ export class FakeDiscord {
           content?: string;
           embeds?: unknown[];
           allowed_mentions?: unknown;
+          components?: unknown[];
           nonce?: string;
           enforce_nonce?: boolean;
         };
@@ -283,6 +296,7 @@ export class FakeDiscord {
           content: body.content,
           embeds: body.embeds ?? [],
           allowed_mentions: body.allowed_mentions,
+          ...(body.components ? { components: body.components } : {}),
           edits: 0,
         });
         return json({ id, channel_id: channelId });
@@ -290,8 +304,14 @@ export class FakeDiscord {
       const msg = m[2] ? this.messages.get(m[2]) : undefined;
       if (msg?.channelId !== channelId) return json({ message: 'Unknown Message', code: 10008 }, 404);
       if (method === 'PATCH') {
-        const body = JSON.parse(bodyText(init) || '{}') as { content?: string; embeds?: unknown[]; allowed_mentions?: unknown };
+        const body = JSON.parse(bodyText(init) || '{}') as {
+          content?: string;
+          embeds?: unknown[];
+          allowed_mentions?: unknown;
+          components?: unknown[];
+        };
         msg.content = body.content ?? msg.content;
+        if (body.components) msg.components = body.components;
         msg.embeds = body.embeds ?? msg.embeds;
         msg.allowed_mentions = body.allowed_mentions ?? msg.allowed_mentions;
         msg.edits++;

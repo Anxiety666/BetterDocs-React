@@ -65,5 +65,7 @@ export interface DiscordChannelData {
 export interface DiscordMessageBody {
   content?: string;
   embeds: unknown[];
-  allowed_mentions: { parse: []; roles: string[] };
+  allowed_mentions: { parse: []; roles: string[]; users?: string[] };
+  /** Rangées de boutons (opérations du clan). */
+  components?: unknown[];
 }

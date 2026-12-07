@@ -8,6 +8,7 @@ import { startCommandRegistration } from './commands/register-loop';
 import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
 import { startAnnouncementSyncLoop } from './announcement-loop';
+import { startEventLoop } from './event-loop';
 import { startReconcileLoop } from './reconcile-loop';
 import { startPrivacyPurgeLoop } from './privacy-loop';
 
@@ -47,6 +48,7 @@ const commandEnv: CommandEnv = {
 };
 const commands = startCommandRegistration({ env: commandEnv, secrets: [config.botToken], logger });
 const announcements = startAnnouncementSyncLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
+const events = startEventLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const privacyPurges = startPrivacyPurgeLoop({ prisma, logger });
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady() });
 
@@ -58,6 +60,7 @@ client.once(Events.ClientReady, (c) => {
   void onGatewayResynced(ctx, 'démarrage').then(() => reconciler.trigger('démarrage'));
   void commands.trigger('démarrage');
   void announcements.trigger();
+  void events.trigger();
 });
 
 client.on(Events.InteractionCreate, (interaction) => {
@@ -95,6 +98,7 @@ async function shutdown(signal: string) {
   reconciler.stop();
   commands.stop();
   announcements.stop();
+  events.stop();
   privacyPurges.stop();
   await client.destroy();
   await heartbeat.stop();

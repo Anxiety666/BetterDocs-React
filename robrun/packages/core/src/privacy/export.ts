@@ -11,36 +11,52 @@ const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
  * conversion numérique : intégrité des montants).
  */
 export async function exportMemberData(db: Db, discordId: string, now: Date) {
-  const [user, sessions, mine, recordedByMe, revisions, treasury, announcements, audit, requests, pending] = await Promise.all([
-    db.user.findUnique({ where: { discordId } }),
-    db.session.findMany({
-      where: { user: { discordId } },
-      select: { createdAt: true, lastSeenAt: true, expiresAt: true, userAgent: true },
-      orderBy: { createdAt: 'desc' },
-    }),
-    db.contribution.findMany({ where: { memberDiscordId: discordId }, orderBy: { contributedAt: 'desc' } }),
-    db.contribution.findMany({
-      where: { recordedByDiscordId: discordId, NOT: { memberDiscordId: discordId } },
-      orderBy: { recordedAt: 'desc' },
-    }),
-    db.contributionRevision.findMany({ where: { contribution: { memberDiscordId: discordId } }, orderBy: { at: 'asc' } }),
-    db.treasuryEntry.findMany({ where: { recordedByDiscordId: discordId }, orderBy: { recordedAt: 'desc' } }),
-    db.announcement.findMany({
-      where: { createdById: discordId },
-      select: { id: true, title: true, content: true, importance: true, publishAt: true, createdAt: true, archivedAt: true },
-    }),
-    db.auditLog.findMany({
-      where: { OR: [{ actorDiscordId: discordId }, { targetId: discordId }] },
-      orderBy: { createdAt: 'desc' },
-      take: 5000,
-      select: { createdAt: true, category: true, action: true, targetType: true, ip: true, actorDiscordId: true },
-    }),
-    db.privacyRequest.findMany({ where: { subjectDiscordId: discordId }, orderBy: { receivedAt: 'desc' } }),
-    db.discordPendingAction.findMany({
-      where: { actorDiscordId: discordId },
-      select: { kind: true, amount: true, status: true, createdAt: true },
-    }),
-  ]);
+  const [user, sessions, mine, recordedByMe, revisions, treasury, announcements, events, participations, audit, requests, pending] =
+    await Promise.all([
+      db.user.findUnique({ where: { discordId } }),
+      db.session.findMany({
+        where: { user: { discordId } },
+        select: { createdAt: true, lastSeenAt: true, expiresAt: true, userAgent: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      db.contribution.findMany({ where: { memberDiscordId: discordId }, orderBy: { contributedAt: 'desc' } }),
+      db.contribution.findMany({
+        where: { recordedByDiscordId: discordId, NOT: { memberDiscordId: discordId } },
+        orderBy: { recordedAt: 'desc' },
+      }),
+      db.contributionRevision.findMany({ where: { contribution: { memberDiscordId: discordId } }, orderBy: { at: 'asc' } }),
+      db.treasuryEntry.findMany({ where: { recordedByDiscordId: discordId }, orderBy: { recordedAt: 'desc' } }),
+      db.announcement.findMany({
+        where: { createdById: discordId },
+        select: { id: true, title: true, content: true, importance: true, publishAt: true, createdAt: true, archivedAt: true },
+      }),
+      db.clanEvent.findMany({
+        where: { OR: [{ organizerId: discordId }, { createdById: discordId }] },
+        select: { id: true, title: true, startsAt: true, status: true, organizerId: true, createdById: true },
+        orderBy: { startsAt: 'desc' },
+      }),
+      db.clanEventParticipation.findMany({
+        where: { memberDiscordId: discordId },
+        select: {
+          response: true,
+          attendance: true,
+          respondedAt: true,
+          event: { select: { id: true, title: true, startsAt: true, status: true } },
+        },
+        orderBy: { respondedAt: 'desc' },
+      }),
+      db.auditLog.findMany({
+        where: { OR: [{ actorDiscordId: discordId }, { targetId: discordId }] },
+        orderBy: { createdAt: 'desc' },
+        take: 5000,
+        select: { createdAt: true, category: true, action: true, targetType: true, ip: true, actorDiscordId: true },
+      }),
+      db.privacyRequest.findMany({ where: { subjectDiscordId: discordId }, orderBy: { receivedAt: 'desc' } }),
+      db.discordPendingAction.findMany({
+        where: { actorDiscordId: discordId },
+        select: { kind: true, amount: true, status: true, createdAt: true },
+      }),
+    ]);
   return {
     format: EXPORT_FORMAT,
     generatedAt: now.toISOString(),
@@ -116,6 +132,25 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
       createdAt: iso(a.createdAt),
       archivedAt: iso(a.archivedAt),
     })),
+    clanOperations: {
+      organizedOrCreatedByMe: events.map((e) => ({
+        id: e.id,
+        title: e.title,
+        startsAt: iso(e.startsAt),
+        status: e.status,
+        organizer: e.organizerId === discordId,
+        creator: e.createdById === discordId,
+      })),
+      myResponses: participations.map((p) => ({
+        eventId: p.event.id,
+        title: p.event.title,
+        startsAt: iso(p.event.startsAt),
+        eventStatus: p.event.status,
+        response: p.response,
+        attendance: p.attendance,
+        respondedAt: iso(p.respondedAt),
+      })),
+    },
     securityJournal: audit.map((a) => ({
       at: iso(a.createdAt),
       category: a.category,

@@ -115,6 +115,20 @@ SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_purge_preview"(t
 SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_key_status"() TO %I', :'app_role')
   WHERE to_regprocedure('public."robrun_privacy_key_status"()') IS NOT NULL \gexec
 \endif
+-- Phase 7 : opérations du clan. Droits EXPLICITES par table (jamais de DELETE sur les opérations, participations, publications, rappels
+-- ni avis ; seule la liste des rôles ciblés peut perdre des lignes). Réapplique ce que la migration a déjà fixé, car l'octroi général
+-- ci-dessus (et les privilèges par défaut) les a élargis. Le bot ne peut ni créer ni modifier une opération.
+SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%I TO %I', t.name, :'app_role', CASE WHEN :'role_kind' = 'bot' THEN t.bot ELSE t.app END, t.name, :'app_role')
+  FROM (VALUES
+    ('ClanEvent', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('ClanEventRole', 'SELECT, INSERT, DELETE', 'SELECT'),
+    ('ClanEventParticipation', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('ClanEventDiscord', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
+    ('ClanEventReminder', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
+    ('ClanEventNotice', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
+    ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT')
+  ) AS t(name, app, bot)
+  WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
   WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 

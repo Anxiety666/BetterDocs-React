@@ -1,0 +1,178 @@
+import { EMBED_LIMITS, neutralizeMentions } from '../announcements/discord-embed';
+import type { DiscordMessageBody } from '../discord/types';
+import type { EventCounts, EventPhase } from './service';
+
+/**
+ * Messages Discord des opérations. Les dates utilisent les horodatages Discord (`<t:…>`) : chacun voit l'heure dans SON fuseau, avec
+ * décompte automatique — rien à recalculer lors du passage heure d'été/hiver. Aucun texte saisi n'est interprété (mentions neutralisées).
+ */
+export const EVENT_BUTTON_PREFIX = 'ev';
+export const EVENT_ACTIONS = { p: 'PRESENT', m: 'MAYBE', a: 'ABSENT', l: 'LIST' } as const;
+export type EventButtonAction = keyof typeof EVENT_ACTIONS;
+
+export const eventButtonId = (eventId: string, action: EventButtonAction) => `${EVENT_BUTTON_PREFIX}:${eventId}:${action}`;
+
+export function parseEventButton(customId: string): { eventId: string; action: EventButtonAction } | null {
+  const [prefix, eventId, action, extra] = customId.split(':');
+  if (prefix !== EVENT_BUTTON_PREFIX || extra !== undefined || !eventId || !/^[a-z0-9]{20,32}$/.test(eventId)) return null;
+  if (action !== 'p' && action !== 'm' && action !== 'a' && action !== 'l') return null;
+  return { eventId, action };
+}
+
+function truncate(text: string, max: number): string {
+  const chars = [...text];
+  return chars.length <= max
+    ? text
+    : `${chars
+        .slice(0, max - 1)
+        .join('')
+        .trimEnd()}…`;
+}
+
+const unix = (d: Date) => Math.floor(d.getTime() / 1000);
+
+export interface EventMessageInput {
+  id: string;
+  title: string;
+  description: string;
+  objective: string;
+  startsAt: Date;
+  durationMinutes: number | null;
+  capacity: number | null;
+  organizerName: string;
+  phase: EventPhase;
+  counts: EventCounts;
+  restricted: boolean;
+  siteName: string;
+  primaryColor: string;
+  siteUrl: string | null;
+}
+
+const PHASE_LABEL: Record<EventPhase, string> = {
+  upcoming: 'Opération',
+  started: 'Opération en cours',
+  past: 'Opération terminée',
+  cancelled: 'Opération annulée',
+};
+
+export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
+  const open = i.phase === 'upcoming';
+  const color =
+    i.phase === 'cancelled' ? 0x7f8c8d : /^#[0-9a-fA-F]{6}$/.test(i.primaryColor) ? parseInt(i.primaryColor.slice(1), 16) : 0xc0392b;
+  const title = `${i.phase === 'cancelled' ? '[Annulée] ' : ''}${neutralizeMentions(i.title)}`;
+  const when = `<t:${unix(i.startsAt)}:F>${open ? ` — <t:${unix(i.startsAt)}:R>` : ''}`;
+  const places =
+    i.capacity === null
+      ? `${i.counts.present} présent${i.counts.present > 1 ? 's' : ''} (places illimitées)`
+      : `${i.counts.present} / ${i.capacity}${i.counts.present >= i.capacity ? ' — complet' : ''}`;
+  const fields: { name: string; value: string; inline: boolean }[] = [
+    { name: 'Début', value: when, inline: false },
+    ...(i.durationMinutes ? [{ name: 'Durée', value: formatDuration(i.durationMinutes), inline: true }] : []),
+    { name: 'Organisateur', value: truncate(neutralizeMentions(i.organizerName), 100), inline: true },
+    ...(i.objective ? [{ name: 'Objectif', value: truncate(neutralizeMentions(i.objective), 400), inline: false }] : []),
+    { name: 'Places', value: places, inline: true },
+    {
+      name: 'Réponses',
+      value: `Présents : ${i.counts.present} · Incertains : ${i.counts.maybe} · Absents : ${i.counts.absent}`,
+      inline: false,
+    },
+  ];
+  const link = i.siteUrl ? `${i.siteUrl}/operations` : null;
+  const embed: Record<string, unknown> = {
+    title: truncate(title, EMBED_LIMITS.title),
+    description: truncate(neutralizeMentions(i.description), 1800),
+    color,
+    author: { name: truncate(neutralizeMentions(`${i.siteName} · ${PHASE_LABEL[i.phase]}${i.restricted ? ' (réservée)' : ''}`), 256) },
+    fields,
+    footer: {
+      text: open ? 'Répondez avec les boutons ci-dessous ; vous pouvez changer d’avis avant le début.' : 'Les réponses sont closes.',
+    },
+    timestamp: i.startsAt.toISOString(),
+  };
+  if (link) embed.url = link;
+  const buttons: unknown[] = open
+    ? [
+        { type: 2, style: 3, label: 'Présent', custom_id: eventButtonId(i.id, 'p') },
+        { type: 2, style: 2, label: 'Incertain', custom_id: eventButtonId(i.id, 'm') },
+        { type: 2, style: 4, label: 'Absent', custom_id: eventButtonId(i.id, 'a') },
+        { type: 2, style: 2, label: 'Qui vient ?', custom_id: eventButtonId(i.id, 'l') },
+      ]
+    : [];
+  if (link) buttons.push({ type: 2, style: 5, label: 'Ouvrir sur le site', url: link });
+  return {
+    content: '',
+    embeds: [embed],
+    allowed_mentions: { parse: [], roles: [] },
+    components: buttons.length ? [{ type: 1, components: buttons }] : [],
+  };
+}
+
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h ? `${h} h${m ? ` ${String(m).padStart(2, '0')}` : ''}` : `${m} min`;
+}
+
+export interface EventNoticeInput {
+  title: string;
+  kind: 'CHANGED' | 'CANCELLED';
+  startsAt: Date;
+  previousStartsAt: Date | null;
+  capacity: number | null;
+  previousCapacity: number | null;
+  changed: string[];
+  durationMinutes: number | null;
+  /** Identifiants Discord à notifier (membres ayant répondu « présent » ou « incertain »), déjà bornés. */
+  userIds: string[];
+  link: string | null;
+}
+
+/** Avis d'une modification importante ou d'une annulation. Mentionne EXPLICITEMENT les participants concernés, jamais @everyone/@here. */
+export function buildEventNotice(i: EventNoticeInput): DiscordMessageBody {
+  const mentions = i.userIds.map((id) => `<@${id}>`).join(' ');
+  const lines: string[] = [];
+  if (i.kind === 'CANCELLED') {
+    lines.push(`**Opération annulée : ${neutralizeMentions(i.title)}**`);
+    if (i.previousStartsAt) lines.push(`Elle devait avoir lieu <t:${unix(i.previousStartsAt)}:F>.`);
+  } else {
+    lines.push(`**Opération modifiée : ${neutralizeMentions(i.title)}**`);
+    if (i.changed.includes('startsAt'))
+      lines.push(
+        `Nouveau début : <t:${unix(i.startsAt)}:F> (<t:${unix(i.startsAt)}:R>)${i.previousStartsAt ? `, au lieu de <t:${unix(i.previousStartsAt)}:F>` : ''}.`,
+      );
+    if (i.changed.includes('durationMinutes'))
+      lines.push(i.durationMinutes ? `Nouvelle durée : ${formatDuration(i.durationMinutes)}.` : 'La durée n’est plus précisée.');
+    if (i.changed.includes('capacity'))
+      lines.push(
+        i.capacity === null
+          ? 'Les places ne sont plus limitées.'
+          : `Nombre de places : ${i.capacity}${i.previousCapacity !== null ? ` (avant : ${i.previousCapacity})` : ''}.`,
+      );
+    lines.push('Vérifiez que votre réponse est toujours valable : vous pouvez la modifier avec les boutons du message de l’opération.');
+  }
+  if (i.link) lines.push(`${i.link}`);
+  return {
+    content: truncate([mentions, ...lines].filter(Boolean).join('\n'), 1900),
+    embeds: [],
+    allowed_mentions: { parse: [], roles: [], users: i.userIds },
+  };
+}
+
+export interface EventReminderInput {
+  title: string;
+  startsAt: Date;
+  userIds: string[];
+  link: string | null;
+}
+
+export function buildEventReminder(i: EventReminderInput): DiscordMessageBody {
+  const mentions = i.userIds.map((id) => `<@${id}>`).join(' ');
+  const text = [
+    mentions,
+    `**Rappel : ${neutralizeMentions(i.title)}** commence <t:${unix(i.startsAt)}:R> (<t:${unix(i.startsAt)}:F>).`,
+    ...(i.link ? [i.link] : []),
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return { content: truncate(text, 1900), embeds: [], allowed_mentions: { parse: [], roles: [], users: i.userIds } };
+}

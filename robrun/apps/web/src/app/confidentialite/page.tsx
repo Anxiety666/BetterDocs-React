@@ -86,6 +86,11 @@ const sections: LegalSection[] = [
                 c="Informer les membres sur le site et, si choisi, sur Discord."
               />
               <Row
+                a="Opérations du clan"
+                b="Titre, objectif, date, organisateur (identifiant et nom), rôles ciblés ; votre réponse (présent, incertain, absent), la date de réponse et, après l’opération, la présence constatée par un organisateur. Les rappels et avis de modification publiés sur Discord mentionnent les personnes présentes ou incertaines."
+                c="Organiser les opérations, savoir sur qui compter et suivre la participation. Seuls les membres autorisés voient la liste des participants."
+              />
+              <Row
                 a="Session"
                 b="Identifiant de session (seule une empreinte HMAC est stockée), dates de création, d’activité et d’expiration, navigateur déclaré (user-agent)."
                 c="Maintenir votre connexion et la sécuriser."
@@ -129,7 +134,8 @@ const sections: LegalSection[] = [
         <p>
           <strong>Bot.</strong> El Zobbot utilise les accès « Guilds » et « Server Members » (intent privilégié) pour tenir à jour la liste
           des membres et de leurs rôles. Il n&apos;utilise <strong>pas</strong> l&apos;accès au contenu des messages et n&apos;enregistre
-          pas les conversations. Il traite les commandes slash que vous lui adressez et publie les annonces dans le salon configuré.
+          pas les conversations. Il traite les commandes slash que vous lui adressez et publie les annonces et les opérations (avec boutons
+          de réponse et rappels) dans les salons configurés.
         </p>
         <p>
           Les identifiants Discord (identifiants de compte, de rôle, de salon, de message) sont conservés comme références techniques ; les

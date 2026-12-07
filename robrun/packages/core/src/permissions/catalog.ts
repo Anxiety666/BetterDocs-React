@@ -222,6 +222,42 @@ export const PERMISSION_DEFINITIONS = [
       'Traiter les demandes RGPD (accès, rectification, effacement…), valider un effacement, simuler les effacements, consulter les statistiques de conservation et configurer les purges. Jamais accordée automatiquement.',
     sensitive: true,
   },
+  {
+    key: 'events.view',
+    kind: 'view',
+    label: 'Voir les opérations du clan',
+    description: 'Consulter le calendrier des opérations qui visent ses rôles (ou tout le monde) et la liste de leurs participants.',
+    sensitive: false,
+  },
+  {
+    key: 'events.respond',
+    kind: 'update',
+    label: 'Répondre aux opérations',
+    description: 'Indiquer sa présence (présent, absent, incertain) et la modifier jusqu’au début de l’opération.',
+    sensitive: true,
+  },
+  {
+    key: 'events.create',
+    kind: 'create',
+    label: 'Créer des opérations',
+    description: 'Créer des opérations (date, heure, objectif, places, rôles autorisés) et choisir leur publication sur Discord.',
+    sensitive: true,
+  },
+  {
+    key: 'events.update',
+    kind: 'update',
+    label: 'Gérer les opérations',
+    description:
+      'Modifier ou annuler une opération (date, heure, places), voir toutes les opérations quel que soit leur ciblage et marquer les présences réelles. Informe automatiquement les participants.',
+    sensitive: true,
+  },
+  {
+    key: 'events.manage',
+    kind: 'admin',
+    label: 'Configurer les opérations',
+    description: 'Choisir le salon Discord de publication des opérations et les rappels proposés par défaut.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

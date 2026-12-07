@@ -1,6 +1,8 @@
 import {
   RANKING_SORTS,
   authorizeCommand,
+  parseEventButton,
+  runEventButton,
   bankData,
   cancelTreasuryEntryRequest,
   categoryChoices,
@@ -25,6 +27,8 @@ import {
 import {
   CONFIRM_PREFIX,
   TREASURY_CONFIRM_PREFIX,
+  COLOR,
+  FOOTER,
   bankEmbed,
   treasuryConfirmationEmbed,
   treasuryRecordedEmbed,
@@ -219,6 +223,8 @@ function refusalEmbed(r: Refusal): Embed {
 
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
 export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
+  const eventButton = parseEventButton(i.customId);
+  if (eventButton) return handleEventButton(env, i, eventButton);
   const [prefix, action, pendingId] = i.customId.split(':');
   const treasury = prefix === TREASURY_CONFIRM_PREFIX;
   if ((prefix !== CONFIRM_PREFIX && !treasury) || (action !== 'ok' && action !== 'no') || !pendingId || !/^\d{17,20}$/.test(pendingId))
@@ -270,6 +276,31 @@ export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteract
   } catch (error) {
     env.logger?.error('Erreur dans une confirmation Discord', { error });
     await i.editReply(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
+  }
+}
+
+/** Boutons des opérations du clan : réponse TOUJOURS privée (le message public n'est jamais modifié par un clic). */
+async function handleEventButton(
+  env: CommandEnv,
+  i: ButtonInteractionLike,
+  b: NonNullable<ReturnType<typeof parseEventButton>>,
+): Promise<void> {
+  try {
+    await i.deferUpdate();
+  } catch (error) {
+    env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
+    return;
+  }
+  try {
+    if (i.guildId !== env.guildId) return await i.followUpPrivate(one(errorEmbed(WRONG_GUILD)));
+    const r = await runEventButton(env, { eventId: b.eventId, action: b.action, discordId: i.user.id });
+    const embed: Embed = r.ok
+      ? { color: COLOR.success, title: r.title, description: r.text, footer: { text: FOOTER } }
+      : errorEmbed(r.text, r.title);
+    await i.followUpPrivate(one(embed));
+  } catch (error) {
+    env.logger?.error('Erreur dans un bouton d’opération', { error });
+    await i.followUpPrivate(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
   }
 }
 
