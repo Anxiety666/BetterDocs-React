@@ -1,14 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import {
-  CORRECTION_LABELS,
-  type CategoryDto,
-  type CorrectionAction,
-  type CorrectionHistoryPage,
-  type CorrectionPreview,
-  type CorrectionScope,
-} from '@robrun/core';
+import type { CategoryDto, CorrectionAction, CorrectionHistoryPage, CorrectionPreview, CorrectionScope } from '@robrun/core';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { formatAmountText, toLocalInput } from '@/lib/money';
@@ -17,6 +10,15 @@ import { useFeedback } from './feedback';
 import { NetAmount } from './finance-ui';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
+
+// Libellés recopiés ici : un composant client ne peut pas importer de VALEUR de @robrun/core (accès à la base).
+const CORRECTION_LABELS: Record<CorrectionAction, string> = {
+  ADD: 'Ajout',
+  REMOVE: 'Retrait',
+  CANCEL: 'Annulation',
+  CORRECT: 'Correction',
+  REDO: 'Reprise',
+};
 
 interface Target {
   id: string;
