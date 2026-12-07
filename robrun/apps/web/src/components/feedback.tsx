@@ -34,7 +34,7 @@ export function useFeedback(): Feedback {
 
 const STYLE: Record<ToastKind, string> = {
   success: 'border-ok/50 text-ok',
-  error: 'border-crimson/60 text-crimson',
+  error: 'border-crimson/60 text-signal',
   info: 'border-gold/50 text-gold',
 };
 const ICON: Record<ToastKind, 'check' | 'alert' | 'info'> = { success: 'check', error: 'alert', info: 'info' };
@@ -114,7 +114,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
           className="card m-auto w-[min(28rem,calc(100vw-2rem))] !bg-panel p-0 text-fg backdrop:bg-black/70"
         >
           <div className="p-6">
-            <h2 id="confirm-title" className="text-lg font-black uppercase tracking-wide">
+            <h2 id="confirm-title" className="text-lg font-display font-medium">
               {pending.opts.title}
             </h2>
             <div className="mt-3 text-sm text-dim">{pending.opts.message}</div>

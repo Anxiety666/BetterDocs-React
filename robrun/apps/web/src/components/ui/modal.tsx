@@ -20,7 +20,7 @@ export function Modal({ title, onClose, children, labelId }: { title: string; on
     >
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 id={labelId} className="text-lg font-black uppercase tracking-wide">
+          <h2 id={labelId} className="text-lg font-display font-medium">
             {title}
           </h2>
           <button type="button" className="btn !p-2" aria-label="Fermer" onClick={() => ref.current?.close()}>

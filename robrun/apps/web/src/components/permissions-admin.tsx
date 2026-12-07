@@ -192,7 +192,7 @@ export function PermissionsAdmin({
             <>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 id="matrice-titre" className="text-xl font-bold">
+                  <h2 id="matrice-titre" className="text-xl font-semibold">
                     {selected.name}
                   </h2>
                   <p className="font-mono text-xs text-dim">Rôle Discord · ID {selected.id}</p>
@@ -230,7 +230,7 @@ export function PermissionsAdmin({
                               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                                 {p.label}
                                 {p.sensitive && (
-                                  <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-[0.65rem] font-bold uppercase tracking-wider text-gold">
+                                  <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-[0.65rem] font-medium text-gold">
                                     Sensible
                                   </span>
                                 )}
@@ -253,7 +253,7 @@ export function PermissionsAdmin({
             <p className="text-dim">Sélectionnez un rôle pour gérer ses permissions.</p>
           )}
           <div aria-live="polite" className="mt-4 min-h-6 text-sm">
-            {notice && <p className={notice.type === 'ok' ? 'text-ok' : 'text-crimson'}>{notice.text}</p>}
+            {notice && <p className={notice.type === 'ok' ? 'text-ok' : 'text-signal'}>{notice.text}</p>}
           </div>
         </section>
       </div>
@@ -294,7 +294,7 @@ function UserInspector({ csrfToken, groups }: { csrfToken: string; groups: Group
 
   return (
     <section className="card p-6" aria-labelledby="inspecteur-titre">
-      <h2 id="inspecteur-titre" className="text-xl font-bold">
+      <h2 id="inspecteur-titre" className="text-xl font-semibold">
         Permissions effectives d&apos;un membre
       </h2>
       <p className="mt-1 text-sm text-dim">Recherchez un membre (pseudo ou identifiant Discord) ayant déjà été vu par la plateforme.</p>
@@ -316,7 +316,7 @@ function UserInspector({ csrfToken, groups }: { csrfToken: string; groups: Group
       </form>
 
       <div aria-live="polite" className="mt-3 text-sm">
-        {error && <p className="text-crimson">{error}</p>}
+        {error && <p className="text-signal">{error}</p>}
       </div>
 
       {hits && (
@@ -326,7 +326,7 @@ function UserInspector({ csrfToken, groups }: { csrfToken: string; groups: Group
             <li key={u.discordId}>
               <button type="button" className="btn !py-1.5" onClick={() => void inspect(u.discordId)}>
                 {u.globalName ?? u.username} <span className="font-mono text-xs text-dim">@{u.username}</span>
-                {!u.inGuild && <span className="rounded bg-crimson/20 px-1.5 text-xs text-crimson">Hors serveur</span>}
+                {!u.inGuild && <span className="rounded bg-crimson/20 px-1.5 text-xs text-signal">Hors serveur</span>}
               </button>
             </li>
           ))}
@@ -336,7 +336,7 @@ function UserInspector({ csrfToken, groups }: { csrfToken: string; groups: Group
       {view && (
         <div className="mt-6 rounded-lg border border-line bg-panel-2 p-5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-lg font-bold">
+            <p className="text-lg font-semibold">
               {view.globalName ?? view.username} <span className="font-mono text-xs font-normal text-dim">ID {view.discordId}</span>
             </p>
             <p className="text-xs text-dim">

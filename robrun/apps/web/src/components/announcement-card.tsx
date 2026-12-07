@@ -6,7 +6,7 @@ export const IMPORTANCE_LABEL = { INFO: 'Information', IMPORTANT: 'Important', U
 export const IMPORTANCE_STYLE = {
   INFO: 'border-line text-dim',
   IMPORTANT: 'border-gold/50 text-gold',
-  URGENT: 'border-crimson/60 text-crimson',
+  URGENT: 'border-crimson/60 text-signal',
 } as const;
 const BAR = { INFO: 'bg-line', IMPORTANT: 'bg-gold', URGENT: 'bg-crimson' } as const;
 
@@ -34,7 +34,7 @@ export function AnnouncementCard({
         <span className="text-dim">· par {a.author}</span>
         {a.expiresAt && <span className="text-dim">· jusqu&apos;au {formatDate(a.expiresAt)}</span>}
       </div>
-      <h2 className="mt-3 text-lg font-bold">{a.title}</h2>
+      <h2 className="mt-3 text-lg font-semibold">{a.title}</h2>
       <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed">{a.content}</p>
     </article>
   );

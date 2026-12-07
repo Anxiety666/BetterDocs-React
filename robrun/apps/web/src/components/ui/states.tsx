@@ -14,7 +14,7 @@ export function Loading({ label = 'Chargement…' }: { label?: string }) {
 export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-crimson/40 bg-crimson/10 p-3 text-sm">
-      <Icon name="alert" className="size-4 shrink-0 text-crimson" />
+      <Icon name="alert" className="size-4 shrink-0 text-signal" />
       <p className="flex-1">{message}</p>
       {onRetry && (
         <button type="button" className="btn !py-1.5" onClick={onRetry}>

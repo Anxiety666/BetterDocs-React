@@ -37,19 +37,19 @@ interface Dashboard {
 }
 
 const BOT_LABEL = { connected: 'Connecté', disconnected: 'Déconnecté', unknown: 'Inconnu' } as const;
-const BOT_STYLE = { connected: 'text-ok', disconnected: 'text-crimson', unknown: 'text-gold' } as const;
+const BOT_STYLE = { connected: 'text-ok', disconnected: 'text-signal', unknown: 'text-gold' } as const;
 const IMPORTANCE = { INFO: 'Information', IMPORTANT: 'Important', URGENT: 'Urgent' } as const;
 const IMPORTANCE_STYLE = {
   INFO: 'border-line text-dim',
   IMPORTANT: 'border-gold/50 text-gold',
-  URGENT: 'border-crimson/60 text-crimson',
+  URGENT: 'border-crimson/60 text-signal',
 } as const;
 
 function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
     <div className="rounded-lg border border-line bg-panel-2 p-4">
       <p className="eyebrow">{label}</p>
-      <p className="mt-2 text-3xl font-black">{value.toLocaleString('fr-FR')}</p>
+      <p className="mt-2 text-3xl font-semibold">{value.toLocaleString('fr-FR')}</p>
       {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
     </div>
   );
@@ -127,7 +127,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
             {data.bot.status === 'unavailable' && <Unavailable what="État du bot" />}
             {data.bot.status === 'ok' && (
               <>
-                <p className={`flex items-center gap-2 text-xl font-black ${BOT_STYLE[data.bot.data.state]}`}>
+                <p className={`flex items-center gap-2 text-xl font-semibold ${BOT_STYLE[data.bot.data.state]}`}>
                   <Icon name="bot" className="size-5" /> {BOT_LABEL[data.bot.data.state]}
                 </p>
                 <p className="text-dim">
@@ -141,7 +141,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
                   Synchronisation Discord :{' '}
                   <strong
                     className={
-                      data.bot.data.syncState === 'error' ? 'text-crimson' : data.bot.data.syncState === 'ok' ? 'text-ok' : 'text-gold'
+                      data.bot.data.syncState === 'error' ? 'text-signal' : data.bot.data.syncState === 'ok' ? 'text-ok' : 'text-gold'
                     }
                   >
                     {data.bot.data.syncState === 'ok' ? 'correcte' : data.bot.data.syncState === 'error' ? 'en erreur' : 'inconnue'}

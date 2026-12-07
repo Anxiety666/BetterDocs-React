@@ -38,7 +38,7 @@ export default async function AdminHome() {
         ].map(([label, value]) => (
           <div key={label as string} className="card p-5">
             <p className="eyebrow">{label}</p>
-            <p className="mt-2 text-4xl font-black">{value}</p>
+            <p className="mt-2 text-4xl font-semibold">{value}</p>
           </div>
         ))}
       </div>
@@ -48,9 +48,9 @@ export default async function AdminHome() {
           {sections.map((r) => (
             <li key={r.href}>
               <Link href={r.href} className="card flex h-full items-start gap-4 p-5 transition-colors hover:border-crimson/50">
-                <Icon name={r.icon} className="mt-1 size-6 text-crimson" />
+                <Icon name={r.icon} className="mt-1 size-6 text-signal" />
                 <span>
-                  <span className="block text-lg font-bold">{r.label}</span>
+                  <span className="block text-lg font-semibold">{r.label}</span>
                   <span className="text-sm text-dim">{r.description}</span>
                 </span>
               </Link>

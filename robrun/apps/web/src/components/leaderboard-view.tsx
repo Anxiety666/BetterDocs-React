@@ -65,7 +65,7 @@ const MEDAL: Record<number, string> = { 1: 'text-gold', 2: 'text-[#c4c7d0]', 3: 
 export function RankBadge({ rank }: { rank: number }) {
   return (
     <span
-      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-sm font-black tabular-nums ${MEDAL[rank] ?? 'text-dim'}`}
+      className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-sm font-semibold tabular-nums ${MEDAL[rank] ?? 'text-dim'}`}
     >
       {rank <= 3 ? <Icon name="trophy" className="size-4" /> : null}
       <span className={rank <= 3 ? 'sr-only' : ''}>{rank}</span>
@@ -104,7 +104,7 @@ export function EntryRow({ e }: { e: Entry }) {
         <div>
           <dt className="text-xs text-dim">Dépensé</dt>
           <dd>
-            <Amount value={e.spent} strong className="text-crimson" />
+            <Amount value={e.spent} strong className="text-signal" />
             <span className="ml-1 text-xs text-dim">({e.expenseCount.toLocaleString('fr-FR')})</span>
           </dd>
         </div>
@@ -116,7 +116,7 @@ export function EntryRow({ e }: { e: Entry }) {
         </div>
         <div>
           <dt className="text-xs text-dim">Ratio</dt>
-          <dd className="font-bold">
+          <dd className="font-semibold">
             <RatioValue kind={e.ratioKind} ratio={e.ratio} />
           </dd>
         </div>

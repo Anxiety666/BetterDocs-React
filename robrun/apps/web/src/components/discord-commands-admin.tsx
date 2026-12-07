@@ -32,7 +32,7 @@ interface Snapshot {
 
 const STATUS: Record<Registration['status'], { text: string; cls: string }> = {
   ok: { text: 'Commandes enregistrées sur le serveur', cls: 'border-ok/40 text-ok' },
-  error: { text: 'Enregistrement en échec', cls: 'border-crimson/50 text-crimson' },
+  error: { text: 'Enregistrement en échec', cls: 'border-crimson/50 text-signal' },
   never: { text: 'Pas encore enregistrées', cls: 'border-gold/40 text-gold' },
 };
 
@@ -130,7 +130,7 @@ export function DiscordCommandsAdmin({ csrfToken }: { csrfToken: string }) {
             )}
           </div>
           {snap.registration.lastError && (
-            <p role="alert" className="rounded-md border border-crimson/50 p-3 text-sm text-crimson">
+            <p role="alert" className="rounded-md border border-crimson/50 p-3 text-sm text-signal">
               {snap.registration.lastError}
             </p>
           )}

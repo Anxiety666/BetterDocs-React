@@ -58,7 +58,7 @@ export function ProfileEditor({ csrfToken, initial }: Props) {
           aria-describedby="p-pseudo-hint"
           autoComplete="off"
         />
-        <p id="p-pseudo-hint" className={fieldErrors.robPseudo ? 'hint !text-crimson' : 'hint'}>
+        <p id="p-pseudo-hint" className={fieldErrors.robPseudo ? 'hint !text-signal' : 'hint'}>
           {fieldErrors.robPseudo ??
             'Déclaratif : le site ne peut pas vérifier ce pseudo tant qu’aucune intégration officielle du jeu n’existe. Laissez vide pour l’effacer.'}
         </p>
@@ -76,7 +76,7 @@ export function ProfileEditor({ csrfToken, initial }: Props) {
           aria-invalid={Boolean(fieldErrors.bio)}
           aria-describedby="p-bio-hint"
         />
-        <p id="p-bio-hint" className={fieldErrors.bio ? 'hint !text-crimson' : 'hint'}>
+        <p id="p-bio-hint" className={fieldErrors.bio ? 'hint !text-signal' : 'hint'}>
           {fieldErrors.bio ?? `${[...bio].length} / 500 caractères. Visible des personnes autorisées à consulter le détail des membres.`}
         </p>
       </div>

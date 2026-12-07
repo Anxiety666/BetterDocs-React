@@ -118,7 +118,7 @@ function DetailPanel({
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
-          <h2 id="membre-titre" className="text-lg font-black uppercase tracking-wide">
+          <h2 id="membre-titre" className="text-lg font-display font-medium">
             Fiche du membre
           </h2>
           <button type="button" className="btn !p-2" aria-label="Fermer la fiche" onClick={() => ref.current?.close()}>
@@ -136,7 +136,7 @@ function DetailPanel({
             <div className="flex items-center gap-4">
               <Avatar src={member.avatarUrl} size={72} />
               <div className="min-w-0">
-                <p className="truncate text-xl font-bold">{member.displayName}</p>
+                <p className="truncate text-xl font-semibold">{member.displayName}</p>
                 <p className="truncate text-sm text-dim">@{member.username}</p>
                 <div className="mt-2">
                   <StatusBadges m={member} />
@@ -382,7 +382,7 @@ export function MembersView({
               <div className="card hidden overflow-x-auto md:block">
                 <table className="w-full text-left text-sm">
                   <caption className="sr-only">Liste des membres du serveur</caption>
-                  <thead className="border-b border-line text-xs uppercase tracking-wider text-dim">
+                  <thead className="border-b border-line text-xs text-dim">
                     <tr>
                       <th scope="col" className="px-4 py-3">
                         Membre

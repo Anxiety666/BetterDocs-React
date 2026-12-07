@@ -21,12 +21,22 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const message = code ? (Object.hasOwn(LOGIN_ERRORS, code) ? LOGIN_ERRORS[code] : LOGIN_ERRORS['echec-connexion']) : null;
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        <div className="hazard mb-0 h-2 rounded-t-xl" aria-hidden="true" />
-        <section className="card rounded-t-none p-8 sm:p-10">
-          <Logo size="lg" site={site} />
-          <h1 className="mt-10 text-2xl font-black uppercase tracking-wide">Accès réservé</h1>
+    <main className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <aside className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-panel p-12 lg:flex">
+        <Logo site={site} />
+        <div className="max-w-md">
+          <p className="font-display text-4xl font-medium leading-tight">Le clan, ses comptes et ses annonces, en un seul endroit.</p>
+          <p className="mt-4 text-dim">Contributions, trésorerie, classement : tout ce qui compte, réservé aux membres.</p>
+        </div>
+        <div className="absolute -bottom-24 -right-16 h-72 w-72 rotate-12 border-l-2 border-crimson/70 bg-ink/60" aria-hidden="true" />
+        <p className="eyebrow">Espace privé · {site.displayName}</p>
+      </aside>
+      <div className="flex items-center justify-center px-4 py-12">
+        <section className="w-full max-w-md p-2 sm:p-6">
+          <div className="lg:hidden">
+            <Logo size="lg" site={site} />
+          </div>
+          <h1 className="mt-10 lg:mt-0 text-2xl font-display font-medium">Accès réservé</h1>
           <p className="mt-3 text-dim">
             Cet espace est réservé aux membres du serveur Discord {site.displayName}. Connectez-vous avec votre compte Discord ; vos rôles
             déterminent vos accès.
@@ -34,7 +44,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
           {message && (
             <div role="alert" className="mt-6 flex items-start gap-3 rounded-lg border border-crimson/40 bg-crimson/10 p-3 text-sm">
-              <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-crimson" />
+              <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-signal" />
               <p>{message}</p>
             </div>
           )}

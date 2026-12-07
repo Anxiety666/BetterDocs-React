@@ -44,7 +44,7 @@ export default async function ProfilePage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card flex flex-col items-center p-8 text-center">
           <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={112} />
-          <p className="mt-4 text-xl font-bold">{name}</p>
+          <p className="mt-4 text-xl font-semibold">{name}</p>
           <p className="text-sm text-dim">@{ctx.user.username}</p>
           {ctx.user.robPseudo && (
             <p className="mt-2 text-sm">
@@ -52,7 +52,7 @@ export default async function ProfilePage() {
             </p>
           )}
           {ctx.isOwner && (
-            <span className="mt-3 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-gold">
+            <span className="mt-3 rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-xs font-medium text-gold">
               Administrateur principal
             </span>
           )}

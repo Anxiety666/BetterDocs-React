@@ -86,7 +86,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="border-b border-line bg-panel-2 text-xs uppercase tracking-wider text-dim">
+            <thead className="border-b border-line bg-panel-2 text-xs text-dim">
               <tr>
                 <th className="px-4 py-3">Date</th>
                 <th className="px-4 py-3">Action</th>

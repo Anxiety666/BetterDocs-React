@@ -108,7 +108,7 @@ export function FinanceRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken:
   return (
     <section aria-labelledby="finroles-titre" className="space-y-4">
       <div>
-        <h2 id="finroles-titre" className="text-lg font-black uppercase tracking-wide">
+        <h2 id="finroles-titre" className="text-lg font-display font-medium">
           Rôles financiers : Capitaine, Officier et Recrue
         </h2>
         <p className="mt-1 text-sm text-dim">
@@ -142,7 +142,7 @@ export function FinanceRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken:
                       </span>
                     )
                   ) : (
-                    <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-crimson">
+                    <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-signal">
                       Absent du serveur configuré
                     </span>
                   )}
@@ -176,7 +176,7 @@ export function FinanceRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken:
                 <span className="rounded-full border border-gold/40 px-2 py-0.5 text-xs text-gold">À configurer</span>
               )
             ) : (
-              <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-crimson">Absent du serveur configuré</span>
+              <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-signal">Absent du serveur configuré</span>
             )}
           </div>
           <p className="mt-1 break-all text-xs text-dim">Identifiant : {recruit.id}</p>
@@ -186,7 +186,7 @@ export function FinanceRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken:
           )}
           {recruit.inGuild && recruit.incompatible.length > 0 && (
             <div role="alert" className="mt-2 rounded-lg border border-crimson/40 p-3 text-xs">
-              <p className="font-semibold text-crimson">Permissions incompatibles avec la lecture seule déjà attribuées à ce rôle :</p>
+              <p className="font-semibold text-signal">Permissions incompatibles avec la lecture seule déjà attribuées à ce rôle :</p>
               <p className="mt-1">{recruit.incompatible.map(label).join(', ')}.</p>
               <label className="mt-2 flex items-start gap-2">
                 <input

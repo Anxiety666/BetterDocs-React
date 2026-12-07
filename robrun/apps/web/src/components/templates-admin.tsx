@@ -92,7 +92,7 @@ function TemplateCard({
     <article className="card space-y-4 p-4 sm:p-5" aria-labelledby={`tpl-${tpl.key}`}>
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 id={`tpl-${tpl.key}`} className="text-base font-black uppercase tracking-wide">
+          <h3 id={`tpl-${tpl.key}`} className="text-base font-display font-medium">
             {tpl.label}
           </h3>
           <p className="mt-1 text-sm text-dim">{tpl.description}</p>
@@ -283,7 +283,7 @@ export function TemplatesAdmin({
   return (
     <section aria-labelledby="modeles-titre" className="space-y-4">
       <div>
-        <h2 id="modeles-titre" className="text-lg font-black uppercase tracking-wide">
+        <h2 id="modeles-titre" className="text-lg font-display font-medium">
           Modèles de permissions
         </h2>
         <p className="mt-1 text-sm text-dim">

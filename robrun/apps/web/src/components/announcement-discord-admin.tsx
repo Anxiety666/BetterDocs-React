@@ -63,7 +63,7 @@ export function AnnouncementDiscordAdmin({ csrfToken }: { csrfToken: string }) {
   return (
     <section className="card space-y-4 p-6" aria-labelledby="ann-discord-titre">
       <div>
-        <h2 id="ann-discord-titre" className="text-lg font-black uppercase tracking-wide">
+        <h2 id="ann-discord-titre" className="text-lg font-display font-medium">
           Annonces sur Discord
         </h2>
         <p className="mt-1 text-sm text-dim">

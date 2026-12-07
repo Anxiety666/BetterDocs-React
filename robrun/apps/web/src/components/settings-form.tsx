@@ -152,7 +152,7 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
               onChange={(e) => set('displayName', e.target.value)}
               aria-invalid={Boolean(errors.displayName)}
             />
-            {errors.displayName && <p className="hint !text-crimson">{errors.displayName}</p>}
+            {errors.displayName && <p className="hint !text-signal">{errors.displayName}</p>}
           </div>
           <div>
             <label htmlFor="s-color" className="label">
@@ -176,7 +176,7 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
                 aria-describedby="s-color-hint"
               />
             </div>
-            <p id="s-color-hint" className={!colorOk || !contrastOk || errors.primaryColor ? 'hint !text-crimson' : 'hint'}>
+            <p id="s-color-hint" className={!colorOk || !contrastOk || errors.primaryColor ? 'hint !text-signal' : 'hint'}>
               {errors.primaryColor ??
                 (!colorOk
                   ? 'Format attendu : #rrggbb.'
@@ -280,10 +280,10 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
           <h2 id="s-preview" className="eyebrow">
             Aperçu
           </h2>
-          <p className="mt-4 text-xl font-black uppercase tracking-widest">{form.displayName || '—'}</p>
+          <p className="mt-4 text-xl font-display font-medium">{form.displayName || '—'}</p>
           <div className="mt-3 flex items-center gap-3">
             <span className="btn btn-primary">Bouton principal</span>
-            <span className="text-sm font-semibold text-crimson">Texte d&apos;accent</span>
+            <span className="text-sm font-semibold text-signal">Texte d&apos;accent</span>
           </div>
         </section>
 

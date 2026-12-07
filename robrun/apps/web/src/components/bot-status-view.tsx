@@ -23,7 +23,7 @@ const STATE = {
   connected: { label: 'Connecté', style: 'text-ok border-ok/40', text: 'Le bot est en ligne et connecté à Discord.' },
   disconnected: {
     label: 'Déconnecté',
-    style: 'text-crimson border-crimson/50',
+    style: 'text-signal border-crimson/50',
     text: 'Le bot est actif mais sa connexion à Discord est coupée, ou il a été arrêté.',
   },
   unknown: { label: 'Inconnu', style: 'text-gold border-gold/50', text: '' },
@@ -79,9 +79,7 @@ export function BotStatusView({ csrfToken }: { csrfToken: string }) {
           <h2 id="b-etat" className="eyebrow">
             Bot Discord
           </h2>
-          <p
-            className={`mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-lg font-black uppercase tracking-wide ${st.style}`}
-          >
+          <p className={`mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-lg font-display font-medium ${st.style}`}>
             <Icon name="bot" className="size-5" /> {st.label}
           </p>
           <p className="mt-3 text-sm text-dim">{s.state === 'unknown' ? unknownText : st.text}</p>
@@ -110,7 +108,7 @@ export function BotStatusView({ csrfToken }: { csrfToken: string }) {
             Synchronisation Discord
           </h2>
           <p
-            className={`mt-4 text-lg font-black ${s.syncState === 'ok' ? 'text-ok' : s.syncState === 'error' ? 'text-crimson' : 'text-gold'}`}
+            className={`mt-4 text-lg font-semibold ${s.syncState === 'ok' ? 'text-ok' : s.syncState === 'error' ? 'text-signal' : 'text-gold'}`}
           >
             {s.syncState === 'ok'
               ? 'Dernière synchronisation réussie'

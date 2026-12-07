@@ -288,7 +288,7 @@ function Editor({
     >
       <form onSubmit={(e) => void save(e)} className="space-y-5 p-6" noValidate>
         <div className="flex items-start justify-between gap-4">
-          <h2 id="ann-edit-titre" className="text-lg font-black uppercase tracking-wide">
+          <h2 id="ann-edit-titre" className="text-lg font-display font-medium">
             {d.id ? "Modifier l'annonce" : 'Nouvelle annonce'}
           </h2>
           <button type="button" className="btn !p-2" aria-label="Fermer" onClick={() => ref.current?.close()}>
@@ -365,7 +365,7 @@ function Editor({
             aria-invalid={Boolean(err('title'))}
             required
           />
-          {err('title') && <p className="hint !text-crimson">{err('title')}</p>}
+          {err('title') && <p className="hint !text-signal">{err('title')}</p>}
         </div>
         <div>
           <label htmlFor="a-content" className="label">
@@ -380,7 +380,7 @@ function Editor({
             aria-invalid={Boolean(err('content'))}
             required
           />
-          <p className={err('content') ? 'hint !text-crimson' : 'hint'}>
+          <p className={err('content') ? 'hint !text-signal' : 'hint'}>
             {err('content') ?? `${[...d.content].length} / 5000 caractères. Texte brut : aucune mise en forme HTML.`}
           </p>
         </div>
@@ -418,7 +418,7 @@ function Editor({
               onChange={(e) => set('publishAt', e.target.value)}
               aria-invalid={Boolean(err('publishAt'))}
             />
-            <p className={err('publishAt') ? 'hint !text-crimson' : 'hint'}>
+            <p className={err('publishAt') ? 'hint !text-signal' : 'hint'}>
               {err('publishAt') ?? 'Vide : publication immédiate. Une date future programme l’annonce.'}
             </p>
           </div>
@@ -434,7 +434,7 @@ function Editor({
               onChange={(e) => set('expiresAt', e.target.value)}
               aria-invalid={Boolean(err('expiresAt'))}
             />
-            <p className={err('expiresAt') ? 'hint !text-crimson' : 'hint'}>{err('expiresAt') ?? "Vide : l'annonce n'expire pas."}</p>
+            <p className={err('expiresAt') ? 'hint !text-signal' : 'hint'}>{err('expiresAt') ?? "Vide : l'annonce n'expire pas."}</p>
           </div>
         </div>
         <fieldset>
@@ -443,7 +443,7 @@ function Editor({
             Aucun rôle coché : visible de tous ceux qui peuvent consulter les annonces. Sinon : uniquement des détenteurs d&apos;au moins un
             rôle coché.
           </p>
-          {err('roleIds') && <p className="hint !text-crimson">{err('roleIds')}</p>}
+          {err('roleIds') && <p className="hint !text-signal">{err('roleIds')}</p>}
           <div className="grid max-h-44 gap-2 overflow-y-auto rounded-lg border border-line bg-ink p-3 sm:grid-cols-2">
             {roles.length === 0 && <p className="text-sm text-dim">Aucun rôle synchronisé.</p>}
             {roles.map((r) => (
@@ -589,7 +589,7 @@ export function AnnouncementsAdmin({ csrfToken, roles }: { csrfToken: string; ro
                   <span
                     className={`rounded-full border px-2 py-0.5 font-semibold ${
                       a.discord.status === 'ERROR'
-                        ? 'border-crimson/60 text-crimson'
+                        ? 'border-crimson/60 text-signal'
                         : a.discord.status === 'PUBLISHED'
                           ? 'border-emerald-500/50 text-emerald-400'
                           : 'border-line text-dim'
@@ -612,7 +612,7 @@ export function AnnouncementsAdmin({ csrfToken, roles }: { csrfToken: string; ro
                   )}
                 </p>
               )}
-              <h3 className="mt-2 font-bold">{a.title}</h3>
+              <h3 className="mt-2 font-semibold">{a.title}</h3>
               <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm text-dim">{a.content}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-dim">
                 <span>Visible par :</span>

@@ -34,7 +34,7 @@ function Tile({ label, hint, tone = 'border-line', children }: { label: string; 
   return (
     <div className={`card border px-4 py-3 ${tone}`}>
       <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-xl font-bold">{children}</dd>
+      <dd className="mt-1 text-xl font-semibold">{children}</dd>
       {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
     </div>
   );
@@ -92,7 +92,7 @@ export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
               tone="!border-crimson/40"
               hint={`${s.expenseCount.toLocaleString('fr-FR')} dépense(s)`}
             >
-              <Amount value={s.spent} strong className="text-crimson" />
+              <Amount value={s.spent} strong className="text-signal" />
             </Tile>
             <Tile label="Bilan financier net" hint="Rapporté − dépensé (transactions saisies)">
               <NetAmount value={s.net} />
@@ -109,7 +109,7 @@ export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
               <span className="tabular-nums text-gold">{s.balanced.toLocaleString('fr-FR')}</span>
             </Tile>
             <Tile label="Joueurs déficitaires">
-              <span className="text-crimson tabular-nums">{s.deficit.toLocaleString('fr-FR')}</span>
+              <span className="text-signal tabular-nums">{s.deficit.toLocaleString('fr-FR')}</span>
             </Tile>
             <Tile label="Non classés (aucune transaction)">
               <span className="tabular-nums text-dim">{s.unclassified.toLocaleString('fr-FR')}</span>

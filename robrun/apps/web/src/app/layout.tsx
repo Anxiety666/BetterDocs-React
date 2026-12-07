@@ -3,6 +3,9 @@ import type { ReactNode } from 'react';
 import { FeedbackProvider } from '@/components/feedback';
 import { themeVars } from '@/lib/site-theme';
 import { loadPublicSettings } from '@/server/site';
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '@fontsource-variable/newsreader';
 import './globals.css';
 
 // L'identité visuelle (nom, couleur, logo) vient de la base : le rendu ne peut donc pas être figé au moment de la construction.
@@ -17,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: '#09090b', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#0a0a0b', colorScheme: 'dark' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const site = await loadPublicSettings();

@@ -84,7 +84,7 @@ export function TreasuryRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken
   return (
     <section aria-labelledby="treroles-titre" className="space-y-4">
       <div>
-        <h2 id="treroles-titre" className="text-lg font-black uppercase tracking-wide">
+        <h2 id="treroles-titre" className="text-lg font-display font-medium">
           Droits de trésorerie (banque du clan)
         </h2>
         <p className="mt-1 text-sm text-dim">
@@ -119,7 +119,7 @@ export function TreasuryRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken
                         </span>
                       )
                     ) : (
-                      <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-crimson">
+                      <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-signal">
                         Absent du serveur configuré
                       </span>
                     )}
@@ -158,7 +158,7 @@ export function TreasuryRolesAdmin({ csrfToken, groups, onApplied }: { csrfToken
             </li>
             {state.recruitHolds.length > 0 && (
               <li className="card border-crimson/40 p-4 text-sm">
-                <p className="font-semibold text-crimson">
+                <p className="font-semibold text-signal">
                   <Icon name="alert" className="mr-1 inline size-4" /> La Recrue porte déjà des droits de trésorerie
                 </p>
                 <p className="mt-1 text-xs text-dim">

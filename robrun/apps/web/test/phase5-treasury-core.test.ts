@@ -115,9 +115,11 @@ describe('calcul exact du solde', () => {
   it('une période n’altère pas le solde actuel ; ouverture et clôture sont cohérentes', async () => {
     await initCaisse(c, '1000', ago(c, 30 * DAY));
     await entry(c, 'INCOME', '500', ago(c, 20 * DAY));
-    await entry(c, 'EXPENSE', '200', ago(c, 2 * DAY));
     const week = resolvePeriod({ kind: 'week', now: now() });
     if (!week.ok) throw new Error('période');
+    // Dépense datée au milieu de la semaine courante (indépendant du jour d'exécution : « il y a 2 jours » sortait de la semaine le lundi/mardi).
+    const mid = new Date((week.period.from!.getTime() + now().getTime()) / 2);
+    await entry(c, 'EXPENSE', '200', mid);
     const s = await getTreasurySummary(db(), { period: week.period, now: now() });
     expect(s.balance).toBe('1300'); // solde ACTUEL, indépendant du filtre
     expect(s.totals.expense).toBe('200');

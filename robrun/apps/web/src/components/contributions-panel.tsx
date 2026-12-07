@@ -78,7 +78,7 @@ const WORDS = {
     done: 'Argent dépensé enregistré.',
     noun: 'cette dépense',
     badge: 'Dépensé',
-    tone: 'border-crimson/40 text-crimson',
+    tone: 'border-crimson/40 text-signal',
   },
 } as const satisfies Record<Kind, Record<string, string>>;
 const newKey = () => crypto.randomUUID();
@@ -169,7 +169,7 @@ function RecordDialog({
             aria-invalid={fieldErrors.amount ? true : undefined}
             aria-describedby="don-montant-aide"
           />
-          <p id="don-montant-aide" className={`hint ${fieldErrors.amount ? 'text-crimson' : ''}`}>
+          <p id="don-montant-aide" className={`hint ${fieldErrors.amount ? 'text-signal' : ''}`}>
             {fieldErrors.amount ??
               (amount.trim() ? `Vous enregistrez : ${formatAmountText(amount.replace(/\s/g, ''))}` : 'Chiffres uniquement, sans décimale.')}
           </p>
@@ -187,7 +187,7 @@ function RecordDialog({
             onChange={(e) => setWhen(e.target.value)}
             aria-invalid={fieldErrors.contributedAt ? true : undefined}
           />
-          {fieldErrors.contributedAt && <p className="hint text-crimson">{fieldErrors.contributedAt}</p>}
+          {fieldErrors.contributedAt && <p className="hint text-signal">{fieldErrors.contributedAt}</p>}
         </div>
         <div>
           <label htmlFor="don-commentaire" className="label">
@@ -201,7 +201,7 @@ function RecordDialog({
             onChange={(e) => setComment(e.target.value)}
             aria-invalid={fieldErrors.comment ? true : undefined}
           />
-          <p className={`hint ${fieldErrors.comment ? 'text-crimson' : ''}`}>
+          <p className={`hint ${fieldErrors.comment ? 'text-signal' : ''}`}>
             {fieldErrors.comment ?? `${comment.length} / ${MAX_COMMENT} caractères`}
           </p>
         </div>
@@ -561,7 +561,7 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
                             <Amount
                               value={c.amount}
                               strong
-                              className={c.status === 'ACTIVE' ? (c.kind === 'EXPENSE' ? 'text-crimson' : 'text-ok') : ''}
+                              className={c.status === 'ACTIVE' ? (c.kind === 'EXPENSE' ? 'text-signal' : 'text-ok') : ''}
                             />
                           </p>
                           <p className="text-xs text-dim">
@@ -570,7 +570,7 @@ export function ContributionsPanel({ memberId, memberName, csrf }: { memberId: s
                         </div>
                         <div className="flex flex-wrap items-center gap-2">
                           {c.status === 'CANCELLED' && (
-                            <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-crimson">Annulé</span>
+                            <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-xs text-signal">Annulé</span>
                           )}
                           {c.revisions.length > 0 && c.status === 'ACTIVE' && (
                             <span className="rounded-full border border-gold/40 px-2 py-0.5 text-xs text-gold">

@@ -14,7 +14,7 @@ export function Amount({
   const f = formatAmount(value);
   if (f === '—') return <span className="text-dim">—</span>;
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums ${strong ? 'font-bold' : ''} ${className}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap tabular-nums ${strong ? 'font-semibold' : ''} ${className}`}>
       <Icon name="coin" className="size-[1.05em] shrink-0 text-gold" />
       <span>{f}</span>
       <span className="sr-only"> {CURRENCY_NAME}</span>

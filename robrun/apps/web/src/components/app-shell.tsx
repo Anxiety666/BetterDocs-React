@@ -32,7 +32,7 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
         if (items.length === 0) return null;
         return (
           <div key={s.key}>
-            <p className="eyebrow mb-2 px-3 group-data-[collapsed=true]/shell:lg:sr-only">{s.title}</p>
+            <p className="eyebrow mb-2 px-3 !text-xs group-data-[collapsed=true]/shell:lg:sr-only">{s.title}</p>
             <ul className="space-y-1">
               {items.map((r) => {
                 const active = r.href === current;
@@ -42,11 +42,13 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
                       href={r.href}
                       aria-current={active ? 'page' : undefined}
                       title={r.label}
-                      className={`flex items-center gap-3 rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'border-crimson/50 bg-crimson/10 text-fg' : 'border-transparent text-dim hover:bg-panel-2 hover:text-fg'
+                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                        active
+                          ? 'bg-panel-2 text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-crimson'
+                          : 'text-dim hover:bg-panel hover:text-fg'
                       }`}
                     >
-                      <Icon name={r.icon} className={`size-[18px] ${active ? 'text-crimson' : ''}`} />
+                      <Icon name={r.icon} className={`size-[18px] ${active ? 'text-signal' : ''}`} />
                       <span className="group-data-[collapsed=true]/shell:lg:sr-only">{r.label}</span>
                     </Link>
                   </li>
@@ -100,12 +102,12 @@ export async function AppShell({
       {/* Barre latérale (≥ lg), repliable */}
       <aside
         id="navigation-principale"
-        className="sticky top-0 hidden h-screen min-w-0 flex-col border-r border-line bg-ink/80 p-5 backdrop-blur lg:flex group-data-[collapsed=true]/shell:lg:px-3"
+        className="sticky top-0 hidden h-screen min-w-0 flex-col border-r border-line bg-panel/60 p-5 lg:flex group-data-[collapsed=true]/shell:lg:px-3"
       >
         <div className="flex items-center justify-between gap-2">
           <Logo site={site} />
         </div>
-        <div className="hazard my-5 h-1.5 rounded-full opacity-80" aria-hidden="true" />
+        <div className="my-6 h-px bg-line" aria-hidden="true" />
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <NavLinks routes={routes} current={current} />
         </div>
@@ -139,7 +141,7 @@ export async function AppShell({
         <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-8 lg:py-12">
           <div className="mb-8">
             <p className="eyebrow">{ctx.isOwner ? 'Administrateur principal' : 'Espace privé'}</p>
-            <h1 className="mt-1 text-3xl font-black uppercase tracking-wide sm:text-4xl">{title}</h1>
+            <h1 className="mt-1 text-3xl font-display font-medium sm:text-4xl">{title}</h1>
             {subtitle && <p className="mt-2 max-w-2xl text-dim">{subtitle}</p>}
           </div>
           {children}

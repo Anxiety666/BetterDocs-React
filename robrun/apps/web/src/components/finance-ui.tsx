@@ -27,7 +27,7 @@ export type PeriodKind = (typeof PERIODS)[number][0];
 export function NetAmount({ value, strong = true }: { value: string; strong?: boolean }) {
   const s = splitSigned(value);
   if (!s) return <span className="text-dim">—</span>;
-  const tone = s.sign === '+' ? 'text-ok' : s.sign === '-' ? 'text-crimson' : 'text-fg';
+  const tone = s.sign === '+' ? 'text-ok' : s.sign === '-' ? 'text-signal' : 'text-fg';
   return (
     <span className={tone}>
       <span aria-hidden="true">{s.sign === '+' ? '+' : s.sign === '-' ? '−' : ''}</span>
@@ -59,7 +59,7 @@ export function RatioValue({ kind, ratio }: { kind: RatioKind; ratio: string | n
 const STATUS_TONE: Record<BalanceStatus, string> = {
   profitable: 'border-ok/40 text-ok',
   balanced: 'border-gold/40 text-gold',
-  deficit: 'border-crimson/40 text-crimson',
+  deficit: 'border-crimson/40 text-signal',
   unclassified: 'border-line text-dim',
 };
 export function StatusBadge({ status }: { status: BalanceStatus }) {
@@ -70,7 +70,7 @@ function Indicator({ label, tone, children, hint }: { label: string; tone: strin
   return (
     <div className={`rounded-lg border bg-panel-2 px-3 py-3 ${tone}`}>
       <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-lg font-bold sm:text-xl">{children}</dd>
+      <dd className="mt-1 text-lg font-semibold sm:text-xl">{children}</dd>
       {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
     </div>
   );
@@ -85,7 +85,7 @@ export function FinanceIndicators({ f }: { f: Figures }) {
         <Amount value={f.earned} strong className="text-ok" />
       </Indicator>
       <Indicator label="Argent dépensé" tone="border-crimson/40" hint={n(f.expenseCount, 'dépense', 'dépenses')}>
-        <Amount value={f.spent} strong className="text-crimson" />
+        <Amount value={f.spent} strong className="text-signal" />
       </Indicator>
       <Indicator label="Bénéfice net" tone="border-line" hint="Rapporté − dépensé">
         <NetAmount value={f.net} />

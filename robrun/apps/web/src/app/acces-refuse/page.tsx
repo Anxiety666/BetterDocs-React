@@ -17,16 +17,16 @@ export default async function AccessDenied({ searchParams }: { searchParams: Pro
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-lg">
-        <div className="hazard h-2 rounded-t-xl" aria-hidden="true" />
-        <section className="card rounded-t-none p-8 text-center sm:p-10">
+        <div className="h-0.5 rounded-t-xl bg-crimson" aria-hidden="true" />
+        <section className="card rounded-t-none border-t-0 p-8 text-center sm:p-10">
           <div className="flex justify-center">
             <Logo site={await loadPublicSettings()} />
           </div>
-          <div className="mx-auto mt-8 flex size-14 items-center justify-center rounded-full border border-crimson/40 bg-crimson/10 text-crimson">
+          <div className="mx-auto mt-8 flex size-14 items-center justify-center rounded-full border border-crimson/40 bg-crimson/10 text-signal">
             <Icon name="lock" className="size-7" />
           </div>
           <p className="eyebrow mt-6">Erreur 403</p>
-          <h1 className="mt-1 text-3xl font-black uppercase tracking-wide">{info.title}</h1>
+          <h1 className="mt-1 text-3xl font-display font-medium">{info.title}</h1>
           <p className="mx-auto mt-3 max-w-sm text-dim">{info.text}</p>
 
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">

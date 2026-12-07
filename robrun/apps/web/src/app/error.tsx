@@ -4,7 +4,7 @@ export default function GlobalError({ reset }: { error: Error; reset: () => void
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-6 px-6 text-center">
       <p className="eyebrow">Erreur</p>
-      <h1 className="text-3xl font-black uppercase">Une erreur est survenue</h1>
+      <h1 className="text-3xl font-display font-medium">Une erreur est survenue</h1>
       <p className="text-dim">Le problème a été enregistré. Aucune information sensible n&apos;est affichée.</p>
       <button onClick={reset} className="btn btn-primary">
         Réessayer

@@ -100,7 +100,7 @@ export function EntryDialog({
               </option>
             ))}
           </select>
-          {errors.categoryId && <p className="hint text-crimson">{errors.categoryId}</p>}
+          {errors.categoryId && <p className="hint text-signal">{errors.categoryId}</p>}
         </div>
         <div>
           <label htmlFor="op-montant" className="label">
@@ -119,7 +119,7 @@ export function EntryDialog({
             aria-invalid={errors.amount ? true : undefined}
             aria-describedby="op-montant-aide"
           />
-          <p id="op-montant-aide" className={`hint ${errors.amount ? 'text-crimson' : ''}`}>
+          <p id="op-montant-aide" className={`hint ${errors.amount ? 'text-signal' : ''}`}>
             {errors.amount ??
               (amount.trim() ? `Vous enregistrez : ${formatAmountText(amount.replace(/\s/g, ''))}` : 'Chiffres uniquement, sans décimale.')}
           </p>
@@ -129,7 +129,7 @@ export function EntryDialog({
             Date de l’opération
           </label>
           <input id="op-date" type="datetime-local" className="input" required value={when} onChange={(e) => setWhen(e.target.value)} />
-          {errors.occurredAt && <p className="hint text-crimson">{errors.occurredAt}</p>}
+          {errors.occurredAt && <p className="hint text-signal">{errors.occurredAt}</p>}
         </div>
         <div>
           <label htmlFor="op-commentaire" className="label">
@@ -142,7 +142,7 @@ export function EntryDialog({
             value={comment}
             onChange={(e) => setComment(e.target.value)}
           />
-          <p className={`hint ${errors.comment ? 'text-crimson' : ''}`}>
+          <p className={`hint ${errors.comment ? 'text-signal' : ''}`}>
             {errors.comment ?? `${comment.length} / ${MAX_COMMENT} caractères`}
           </p>
         </div>
@@ -238,7 +238,7 @@ export function ReviseDialog({
                   </option>
                 ))}
               </select>
-              {errors.categoryId && <p className="hint text-crimson">{errors.categoryId}</p>}
+              {errors.categoryId && <p className="hint text-signal">{errors.categoryId}</p>}
             </div>
             <div>
               <label htmlFor="rev-montant" className="label">
@@ -252,14 +252,14 @@ export function ReviseDialog({
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
-              {errors.amount && <p className="hint text-crimson">{errors.amount}</p>}
+              {errors.amount && <p className="hint text-signal">{errors.amount}</p>}
             </div>
             <div>
               <label htmlFor="rev-date" className="label">
                 Date de l’opération
               </label>
               <input id="rev-date" type="datetime-local" className="input" value={when} onChange={(e) => setWhen(e.target.value)} />
-              {errors.occurredAt && <p className="hint text-crimson">{errors.occurredAt}</p>}
+              {errors.occurredAt && <p className="hint text-signal">{errors.occurredAt}</p>}
             </div>
             <div>
               <label htmlFor="rev-commentaire" className="label">
@@ -288,7 +288,7 @@ export function ReviseDialog({
             onChange={(e) => setReason(e.target.value)}
             aria-invalid={errors.reason ? true : undefined}
           />
-          <p className={`hint ${errors.reason ? 'text-crimson' : ''}`}>
+          <p className={`hint ${errors.reason ? 'text-signal' : ''}`}>
             {errors.reason ?? '5 à 300 caractères : il sera conservé dans l’historique.'}
           </p>
         </div>

@@ -34,7 +34,7 @@ function Tile({
   return (
     <div className={`card border px-4 py-3 ${tone} ${className}`}>
       <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-xl font-bold">{children}</dd>
+      <dd className="mt-1 text-xl font-semibold">{children}</dd>
       {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
     </div>
   );
@@ -125,7 +125,7 @@ export function BankView({ csrfToken }: { csrfToken: string }) {
 
           {!s.initialized ? (
             <div className="card border-gold/40 p-5">
-              <h2 className="text-lg font-bold">La caisse n’est pas encore initialisée</h2>
+              <h2 className="text-lg font-semibold">La caisse n’est pas encore initialisée</h2>
               <p className="mt-2 text-sm text-dim">
                 Aucun solde ne peut être calculé tant que le fondateur n’a pas indiqué le montant réellement disponible en jeu à une date
                 précise.
@@ -166,7 +166,7 @@ export function BankView({ csrfToken }: { csrfToken: string }) {
                   tone="!border-crimson/40"
                   hint={`${s.totals.expenseCount.toLocaleString('fr-FR')} opération(s) sur la période`}
                 >
-                  <Amount value={s.totals.expense} strong className="text-crimson" />
+                  <Amount value={s.totals.expense} strong className="text-signal" />
                 </Tile>
                 <Tile
                   label="Régularisations"
@@ -483,7 +483,7 @@ function LedgerRow({
     <li className={`card flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:p-4 ${dim ? 'opacity-75' : ''}`}>
       <div className="min-w-0 space-y-1">
         <p className="break-words font-semibold">
-          <span className={l.direction === 'IN' ? 'text-ok' : 'text-crimson'} aria-hidden="true">
+          <span className={l.direction === 'IN' ? 'text-ok' : 'text-signal'} aria-hidden="true">
             {l.direction === 'IN' ? '▲ ' : '▼ '}
           </span>
           <span className="sr-only">{l.direction === 'IN' ? 'Entrée : ' : 'Sortie : '}</span>
@@ -501,7 +501,7 @@ function LedgerRow({
             <span className="rounded-full border border-line px-2 py-0.5 text-dim">Finances des joueurs</span>
           )}
           {l.kind === 'adjustment' && <span className="rounded-full border border-gold/40 px-2 py-0.5 text-gold">Régularisation</span>}
-          {l.status === 'CANCELLED' && <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-crimson">Annulée</span>}
+          {l.status === 'CANCELLED' && <span className="rounded-full border border-crimson/40 px-2 py-0.5 text-signal">Annulée</span>}
           {l.status === 'ACTIVE' && !l.counted && (
             <span className="rounded-full border border-gold/40 px-2 py-0.5 text-gold">Avant l’initialisation : non comptée</span>
           )}

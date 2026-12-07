@@ -133,7 +133,7 @@ function InitPanel({ csrf, data, initialized, onChanged }: { csrf: string; data:
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
               />
-              <p className={`hint ${errors.amount ? 'text-crimson' : ''}`}>
+              <p className={`hint ${errors.amount ? 'text-signal' : ''}`}>
                 {errors.amount ??
                   (amount.trim()
                     ? `Vous déclarez : ${formatAmountText(amount.replace(/\s/g, ''))}`
@@ -152,7 +152,7 @@ function InitPanel({ csrf, data, initialized, onChanged }: { csrf: string; data:
                 value={when}
                 onChange={(e) => setWhen(e.target.value)}
               />
-              {errors.effectiveAt && <p className="hint text-crimson">{errors.effectiveAt}</p>}
+              {errors.effectiveAt && <p className="hint text-signal">{errors.effectiveAt}</p>}
             </div>
           </div>
           <div>
@@ -167,7 +167,7 @@ function InitPanel({ csrf, data, initialized, onChanged }: { csrf: string; data:
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
-            <p className={`hint ${errors.note ? 'text-crimson' : ''}`}>
+            <p className={`hint ${errors.note ? 'text-signal' : ''}`}>
               {errors.note ?? 'Ex. « Inventaire du coffre du clan en jeu, relevé par le fondateur ». 5 à 300 caractères.'}
             </p>
           </div>
@@ -309,7 +309,7 @@ function ReconcilePanel({ csrf, history, onChanged }: { csrf: string; history: R
               value={declared}
               onChange={(e) => setDeclared(e.target.value)}
             />
-            {errors.declaredAmount && <p className="hint text-crimson">{errors.declaredAmount}</p>}
+            {errors.declaredAmount && <p className="hint text-signal">{errors.declaredAmount}</p>}
           </div>
           <button type="submit" className="btn" disabled={busy || declared.trim() === ''}>
             Comparer
@@ -321,19 +321,19 @@ function ReconcilePanel({ csrf, history, onChanged }: { csrf: string; history: R
             <dl className="grid gap-3 sm:grid-cols-3">
               <div>
                 <dt className="text-xs text-dim">Solde calculé par le site</dt>
-                <dd className="font-bold">
+                <dd className="font-semibold">
                   <NetAmount value={preview.computed} />
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-dim">Montant déclaré en jeu</dt>
-                <dd className="font-bold">
+                <dd className="font-semibold">
                   <Amount value={preview.declared} strong />
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-dim">Écart (jeu − site)</dt>
-                <dd className="font-bold">
+                <dd className="font-semibold">
                   <NetAmount value={preview.gap} />
                 </dd>
               </div>
@@ -372,7 +372,7 @@ function ReconcilePanel({ csrf, history, onChanged }: { csrf: string; history: R
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
                     />
-                    <p className={`hint ${errors.reason ? 'text-crimson' : ''}`}>
+                    <p className={`hint ${errors.reason ? 'text-signal' : ''}`}>
                       {errors.reason ?? '5 à 300 caractères. Une régularisation est immuable.'}
                     </p>
                   </div>
@@ -479,7 +479,7 @@ function CategoriesPanel({ csrf, onChanged }: { csrf: string; onChanged: () => v
 
   const section = (dir: 'IN' | 'OUT', title: string) => (
     <div>
-      <h4 className="text-xs font-semibold uppercase tracking-wide text-dim">{title}</h4>
+      <h4 className="text-sm font-medium text-dim">{title}</h4>
       <ul className="mt-2 space-y-1">
         {(cats ?? [])
           .filter((c) => c.direction === dir)
