@@ -109,6 +109,14 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/confidentialite',
+    label: 'Confidentialité et RGPD',
+    description: 'Demandes des personnes, échéances légales, simulations d’effacement, conservation et purges.',
+    requires: ['admin.access', 'privacy.manage'],
+    section: 'admin',
+    icon: 'shield',
+  },
+  {
     href: '/admin/bot',
     label: 'Bot et synchronisation',
     description: 'État du bot Discord et de la dernière synchronisation.',

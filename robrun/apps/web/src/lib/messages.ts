@@ -17,6 +17,10 @@ export const DENIED_REASONS: Record<string, { title: string; text: string }> = {
     title: 'Aucun accès accordé',
     text: "Vous êtes bien membre du serveur, mais aucun de vos rôles ne donne accès à l'espace privé. Contactez un administrateur.",
   },
+  'donnees-effacees': {
+    title: 'Données effacées',
+    text: "Vos données ont été effacées à votre demande : l'accès au site est désactivé pour ce compte. Pour le réactiver, contactez l'éditeur (voir la politique de confidentialité).",
+  },
   'permission-insuffisante': {
     title: 'Permission insuffisante',
     text: "Vos rôles actuels ne vous permettent pas d'accéder à cette page.",

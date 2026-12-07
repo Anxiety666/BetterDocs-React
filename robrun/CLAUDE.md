@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 25 permissions ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 26 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -169,3 +169,9 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Vitest, **PostgreSQL réel** (migrations appliquées par `test-support/global-setup.ts`), base dont le nom contient « test » (elle est vidée) ; faux Discord en mémoire (`test-support/fake-discord.ts`), **jamais présenté comme une validation Discord réelle** (guide §11 de `docs/GUIDE-INSTALLATION.md`).
 - État : **874 tests** (dont phase 6 : annonces Discord). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
 - Limites majeures : aucune validation avec un vrai Discord ; images Docker validées par la CI (job `docker`), pas en local. Détail (mutations, variables de test, limites par phase) : skill `rob-run-conventions` → `references/tests-et-limites.md`.
+
+## Phase 6.2 — RGPD (règles critiques)
+- Rôle PostgreSQL `robrun_privacy` (NOLOGIN) propriétaire des fonctions SECURITY DEFINER `robrun_privacy_erase_member` / `robrun_privacy_purge` (EXECUTE accordé au rôle applicatif, PUBLIC révoqué) ; `anonymize` est interne. Les déclencheurs d'immuabilité autorisent ce rôle à ne modifier QUE identité et texte libre (jamais montant, date, statut, version, clé).
+- Effacement : demande APPROUVÉE, délai de rétractation (14 j), deux validateurs distincts (ou un validateur justifié après 20 j), contrôlés en base ; dates de demande imposées par la base ; exclusion (`PrivacyExclusion`) pour que sync/connexion ne recréent rien.
+- Purges désactivées par défaut ; activer/raccourcir une durée exige une proposition + confirmation d'un AUTRE administrateur (déclencheur base). Sauvegardes : aucune durée inventée.
+- Limites connues : un accès SQL complet au rôle applicatif peut encore forger des validateurs (membres connus) ; ré-identification possible dans un petit clan ; `RolePermission.grantedById` non pseudonymisé. Détails : `docs/RAPPORT-PHASE-6-2.md`.

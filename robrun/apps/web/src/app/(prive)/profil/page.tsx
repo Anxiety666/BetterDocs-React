@@ -1,6 +1,7 @@
-import { PERMISSION_DEFINITIONS } from '@robrun/core';
+import { PERMISSION_DEFINITIONS, exportMemberData, listOwnRequests } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { Avatar } from '@/components/avatar';
+import { PrivacyMyData } from '@/components/privacy-my-data';
 import { ProfileEditor } from '@/components/profile-editor';
 import { RoleChip } from '@/components/role-chip';
 import { formatDate } from '@/lib/format';
@@ -32,6 +33,11 @@ export default async function ProfilePage() {
   const name = ctx.user.globalName ?? ctx.user.username;
   const order = new Map(PERMISSION_DEFINITIONS.map((p, i) => [p.key as string, i]));
   const perms = [...ctx.permissions].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+  const [data, myRequests] = await Promise.all([
+    exportMemberData(deps.prisma, ctx.user.discordId, deps.now()),
+    listOwnRequests(deps.prisma, ctx.user.discordId, deps.now()),
+  ]);
+  const vr = data.virtualResources;
   const canEdit = ctx.permissions.has('profile.update');
 
   return (
@@ -127,6 +133,21 @@ export default async function ProfilePage() {
             ))}
           </ul>
         </section>
+
+        <PrivacyMyData
+          csrfToken={ctx.csrfToken}
+          initial={myRequests}
+          summary={{
+            username: ctx.user.globalName ?? ctx.user.username,
+            robPseudo: ctx.user.robPseudo,
+            hasBio: Boolean(ctx.user.bio),
+            sessions: data.sessions.length,
+            entriesAboutMe: vr.entriesAboutMe.length,
+            entriesRecorded: vr.entriesIRecordedForOthers.length + vr.treasuryEntriesIRecorded.length,
+            announcementsAuthored: data.announcementsIAuthored.length,
+            securityEvents: data.securityJournal.length,
+          }}
+        />
       </div>
     </AppShell>
   );

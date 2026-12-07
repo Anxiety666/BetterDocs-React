@@ -12,8 +12,9 @@ export function testPrisma(): PrismaClient {
 
 export async function resetDb(): Promise<void> {
   await testPrisma().$executeRawUnsafe(
-    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","AnnouncementDiscord","AnnouncementDiscordSettings","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction","TreasuryEntryRevision","TreasuryReconciliation","TreasuryEntry","TreasuryInitialization","TreasuryCategory","DiscordTreasuryPending" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","AnnouncementDiscord","AnnouncementDiscordSettings","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction","TreasuryEntryRevision","TreasuryReconciliation","TreasuryEntry","TreasuryInitialization","TreasuryCategory","DiscordTreasuryPending","PrivacyRequestApproval","PrivacyRequest","PrivacyLog","PrivacyExclusion","PrivacySettings" RESTART IDENTITY CASCADE',
   );
   // Comme en production (la migration insère les catégories par défaut) : les catégories proposées existent dans toute base de test vide.
   await ensureDefaultCategories(testPrisma());
+  await testPrisma().$executeRawUnsafe(`INSERT INTO "PrivacySettings" ("id") VALUES ('privacy') ON CONFLICT DO NOTHING`);
 }

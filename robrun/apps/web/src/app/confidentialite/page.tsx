@@ -201,15 +201,35 @@ const sections: LegalSection[] = [
             <strong>Limitation de débit</strong> et <strong>actions en attente</strong> : purgées automatiquement (minutes à 7 jours).
           </li>
           <li>
-            <strong>Fiche membre</strong> (identité Discord, rôles, profil) : conservée tant que le service est exploité. Un membre qui
-            quitte le serveur perd tout accès et est marqué absent ; sa fiche n&apos;est pas supprimée automatiquement.
+            <strong>Fiche membre</strong> (identité Discord, rôles, profil) : conservée tant que vous êtes membre. Après votre départ du
+            serveur, vos données personnelles sont anonymisées ou supprimées au bout de <strong>90 jours</strong>.
           </li>
           <li>
-            <strong>Historique des ressources virtuelles</strong> et <strong>journal d&apos;audit</strong> : conservés tant que le service
-            est exploité, car tenus en ajout seul pour garantir l&apos;intégrité des comptes. Il n&apos;existe pas aujourd&apos;hui de purge
-            automatique.
+            <strong>Adresses IP</strong> (journal d&apos;audit) : <strong>6 mois</strong>, puis effacées.
+          </li>
+          <li>
+            <strong>Événements de connexion</strong> : <strong>12 mois</strong>.
+          </li>
+          <li>
+            <strong>Journal d&apos;audit administratif</strong> : <strong>12 mois</strong> par défaut ; une durée plus longue n&apos;est
+            possible que sur justification consignée.
+          </li>
+          <li>
+            <strong>Annonces archivées</strong> : <strong>24 mois</strong>.
+          </li>
+          <li>
+            <strong>Historique des ressources virtuelles</strong> : les montants, dates et totaux sont conservés pour l&apos;exactitude des
+            comptes du clan (tenue en ajout seul), mais sans lien avec une personne identifiable une fois la personne anonymisée (voir « Vos
+            droits »).
           </li>
         </ul>
+        <p>
+          Ces durées sont appliquées par des purges automatiques. Elles sont désactivées par défaut et ne s&apos;exécutent qu&apos;après
+          activation confirmée par deux administrateurs distincts : tant qu&apos;une purge n&apos;est pas activée, la catégorie
+          correspondante n&apos;est pas effacée automatiquement. Les <strong>sauvegardes</strong> éventuelles de l&apos;hébergeur ne sont
+          pas modifiées par ces opérations ; leur durée de conservation dépend de la configuration de l&apos;hébergement et n&apos;est pas
+          fixée par le site.
+        </p>
         <p>À l&apos;arrêt définitif du service, les données sont supprimées avec la base de données.</p>
       </>
     ),
@@ -230,9 +250,18 @@ const sections: LegalSection[] = [
             nom et votre avatar proviennent de Discord et se mettent à jour à la connexion et par le bot ; modifiez-les dans Discord.
           </li>
           <li>
-            <strong>Accès, effacement, limitation, opposition, portabilité</strong> : écrivez au contact de l&apos;éditeur (voir «
-            Responsable du traitement ») en indiquant votre identifiant ou nom Discord. Nous pouvons vous demander de prouver votre
-            identité, par exemple depuis votre compte Discord, et répondons dans un délai d&apos;un mois.
+            <strong>Depuis le site</strong> : la rubrique « Mes données personnelles » de « Mon profil » vous permet de consulter vos
+            données, de <strong>télécharger un export JSON</strong>, de déposer une demande (rectification, effacement, limitation,
+            opposition, portabilité) et d&apos;en suivre l&apos;état. Aucune sortie du serveur Discord n&apos;est exigée pour exercer vos
+            droits.
+          </li>
+          <li>
+            <strong>Délai</strong> : une réponse vous est apportée dans un délai d&apos;<strong>un mois</strong>. Nous pouvons vous demander
+            de prouver votre identité ; votre demande déposée depuis votre session Discord est rattachée à votre compte.
+          </li>
+          <li>
+            <strong>Sans accès au site</strong> : écrivez au contact de l&apos;éditeur (voir « Responsable du traitement ») en indiquant
+            votre identifiant ou nom Discord.
           </li>
           <li>
             <strong>Retirer l&apos;accès</strong> : vous pouvez à tout moment révoquer l&apos;application dans les paramètres Discord
@@ -240,11 +269,19 @@ const sections: LegalSection[] = [
           </li>
         </ul>
         <p>
-          <strong>Limite liée à l&apos;intégrité des comptes.</strong> Les écritures de l&apos;historique des ressources virtuelles et du
-          journal d&apos;audit sont immuables par conception. Elles ne concernent pas de monnaie réelle, mais restent rattachées à votre
-          identifiant Discord. En cas de demande d&apos;effacement, nous supprimons ou effaçons les données qui peuvent l&apos;être
-          (présentation, pseudo déclaratif, sessions) et examinons au cas par cas le traitement de l&apos;historique, dans la limite de ce
-          que le droit applicable et l&apos;exactitude des comptes du clan permettent.
+          <strong>Effacement : ce qui est fait.</strong> L&apos;effacement est validé par deux administrateurs distincts (ou une validation
+          justifiée si l&apos;échéance légale approche) et précédé d&apos;un délai de rétractation de 14 jours pendant lequel vous pouvez
+          annuler. Il supprime votre fiche et vos sessions, remplace votre identité dans l&apos;historique et le journal par un pseudonyme
+          aléatoire sans table de correspondance, et efface les commentaires libres vous concernant. Les messages d&apos;annonce publiés par
+          le bot sont corrigés sur Discord. Vous êtes ensuite inscrit sur une liste d&apos;exclusion (votre identifiant Discord seul) pour
+          que la synchronisation ne recrée pas vos données ; vous pouvez demander à la lever.
+        </p>
+        <p>
+          <strong>Limites.</strong> Les montants et dates de l&apos;historique des ressources virtuelles, qui ne concernent pas de monnaie
+          réelle, sont conservés sans votre identité, car l&apos;exactitude des comptes du clan l&apos;exige. Dans un petit clan, des
+          recoupements (montant, date, contexte) pourraient permettre de deviner une personne : ces données sont dites pseudonymisées et non
+          strictement anonymes. Les sauvegardes de l&apos;hébergeur et les messages Discord déjà lus ou copiés par des tiers ne peuvent pas
+          être modifiés par le site.
         </p>
         <p>
           Vous pouvez introduire une réclamation auprès de l&apos;autorité de contrôle compétente, en France la{' '}

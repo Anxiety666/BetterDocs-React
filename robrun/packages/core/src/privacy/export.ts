@@ -1,0 +1,144 @@
+import type { Db } from '@robrun/db';
+
+export const EXPORT_FORMAT = 'robrun-export-v1';
+
+const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
+
+/**
+ * Export des données personnelles d'UN membre (portabilité et accès), au format JSON structuré. L'identité vient de l'appelant
+ * (session ou demande instruite) : aucun identifiant arbitraire n'est accepté ici. Les données d'AUTRES personnes sont exclues :
+ * les auteurs ou bénéficiaires tiers apparaissent sous forme générique (« autre membre »). Les montants sont des CHAÎNES (aucune
+ * conversion numérique : intégrité des montants).
+ */
+export async function exportMemberData(db: Db, discordId: string, now: Date) {
+  const [user, sessions, mine, recordedByMe, revisions, treasury, announcements, audit, requests, pending] = await Promise.all([
+    db.user.findUnique({ where: { discordId } }),
+    db.session.findMany({
+      where: { user: { discordId } },
+      select: { createdAt: true, lastSeenAt: true, expiresAt: true, userAgent: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    db.contribution.findMany({ where: { memberDiscordId: discordId }, orderBy: { contributedAt: 'desc' } }),
+    db.contribution.findMany({
+      where: { recordedByDiscordId: discordId, NOT: { memberDiscordId: discordId } },
+      orderBy: { recordedAt: 'desc' },
+    }),
+    db.contributionRevision.findMany({ where: { contribution: { memberDiscordId: discordId } }, orderBy: { at: 'asc' } }),
+    db.treasuryEntry.findMany({ where: { recordedByDiscordId: discordId }, orderBy: { recordedAt: 'desc' } }),
+    db.announcement.findMany({
+      where: { createdById: discordId },
+      select: { id: true, title: true, content: true, importance: true, publishAt: true, createdAt: true, archivedAt: true },
+    }),
+    db.auditLog.findMany({
+      where: { OR: [{ actorDiscordId: discordId }, { targetId: discordId }] },
+      orderBy: { createdAt: 'desc' },
+      take: 5000,
+      select: { createdAt: true, category: true, action: true, targetType: true, ip: true, actorDiscordId: true },
+    }),
+    db.privacyRequest.findMany({ where: { subjectDiscordId: discordId }, orderBy: { receivedAt: 'desc' } }),
+    db.discordPendingAction.findMany({
+      where: { actorDiscordId: discordId },
+      select: { kind: true, amount: true, status: true, createdAt: true },
+    }),
+  ]);
+  return {
+    format: EXPORT_FORMAT,
+    generatedAt: now.toISOString(),
+    note: 'Export de vos données personnelles. Les ressources virtuelles du clan ne représentent aucune monnaie réelle. Les données d’autres membres ne sont pas incluses.',
+    profile: user && {
+      discordId: user.discordId,
+      username: user.username,
+      globalName: user.globalName,
+      avatarHash: user.avatar,
+      inGuild: user.inGuild,
+      roleIds: user.roleIds,
+      joinedGuildAt: iso(user.joinedGuildAt),
+      leftGuildAt: iso(user.leftGuildAt),
+      firstLoginAt: iso(user.firstLoginAt),
+      lastLoginAt: iso(user.lastLoginAt),
+      robPseudo: user.robPseudo,
+      bio: user.bio,
+      createdAt: iso(user.createdAt),
+      updatedAt: iso(user.updatedAt),
+    },
+    sessions: sessions.map((s) => ({
+      createdAt: iso(s.createdAt),
+      lastSeenAt: iso(s.lastSeenAt),
+      expiresAt: iso(s.expiresAt),
+      userAgent: s.userAgent,
+    })),
+    virtualResources: {
+      entriesAboutMe: mine.map((c) => ({
+        id: c.id,
+        kind: c.kind,
+        amount: c.amount.toString(),
+        originalAmount: c.originalAmount.toString(),
+        date: iso(c.contributedAt),
+        comment: c.comment,
+        status: c.status,
+        recordedAt: iso(c.recordedAt),
+        recordedBy: c.recordedByDiscordId === discordId ? 'moi' : 'autre membre',
+        lastModifiedAt: iso(c.lastModifiedAt),
+      })),
+      revisions: revisions.map((r) => ({
+        contributionId: r.contributionId,
+        version: r.version,
+        kind: r.kind,
+        previousAmount: r.previousAmount.toString(),
+        newAmount: r.newAmount?.toString() ?? null,
+        reason: r.reason,
+        by: r.byDiscordId === discordId ? 'moi' : 'autre membre',
+        at: iso(r.at),
+      })),
+      entriesIRecordedForOthers: recordedByMe.map((c) => ({
+        id: c.id,
+        kind: c.kind,
+        amount: c.amount.toString(),
+        date: iso(c.contributedAt),
+        comment: c.comment,
+        status: c.status,
+        beneficiary: 'autre membre',
+      })),
+      treasuryEntriesIRecorded: treasury.map((e) => ({
+        id: e.id,
+        kind: e.kind,
+        direction: e.direction,
+        amount: e.amount.toString(),
+        date: iso(e.occurredAt),
+        comment: e.comment,
+        status: e.status,
+        source: e.source,
+      })),
+    },
+    announcementsIAuthored: announcements.map((a) => ({
+      ...a,
+      publishAt: iso(a.publishAt),
+      createdAt: iso(a.createdAt),
+      archivedAt: iso(a.archivedAt),
+    })),
+    securityJournal: audit.map((a) => ({
+      at: iso(a.createdAt),
+      category: a.category,
+      action: a.action,
+      targetType: a.targetType,
+      role: a.actorDiscordId === discordId ? 'acteur' : 'concerné',
+      ip: a.actorDiscordId === discordId ? a.ip : null,
+    })),
+    pendingDiscordActions: pending.map((p) => ({
+      kind: p.kind,
+      amount: p.amount.toString(),
+      status: p.status,
+      createdAt: iso(p.createdAt),
+    })),
+    privacyRequests: requests.map((r) => ({
+      id: r.id,
+      type: r.type,
+      status: r.status,
+      message: r.message,
+      receivedAt: iso(r.receivedAt),
+      dueAt: iso(r.dueAt),
+      resolvedAt: iso(r.resolvedAt),
+      resolutionNote: r.resolutionNote,
+    })),
+  };
+}

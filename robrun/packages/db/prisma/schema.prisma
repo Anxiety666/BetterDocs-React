@@ -31,6 +31,8 @@ model User {
   firstLoginAt    DateTime?
   /// Dernière connexion AU SITE (jamais la présence en ligne sur Discord).
   lastLoginAt     DateTime?
+  /// Départ du serveur Discord (renseigné au départ ; absent pour les départs antérieurs à la phase 6.2 : on retombe alors sur la dernière vérification).
+  leftGuildAt     DateTime?       @db.Timestamptz(3)
   /// Pseudo ROB RUN DÉCLARATIF (non vérifié : aucune intégration officielle du jeu n'existe).
   robPseudo       String?
   /// Courte présentation facultative, éditée par le membre lui-même.
@@ -528,4 +530,112 @@ model DiscordTreasuryPending {
 
   @@index([status, expiresAt])
   @@index([actorDiscordId, createdAt])
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 6.2 — protection des données personnelles (RGPD). Demandes des personnes, journal des traitements, réglages de
+// conservation (purges DÉSACTIVÉES par défaut) et liste d'exclusion (effacement honoré malgré la présence sur le serveur).
+// L'anonymisation et les purges passent EXCLUSIVEMENT par des fonctions PostgreSQL dédiées (voir la migration).
+// ---------------------------------------------------------------------------------------------------------------------
+
+enum PrivacyRequestType {
+  ACCESS
+  RECTIFICATION
+  ERASURE
+  RESTRICTION
+  OBJECTION
+  PORTABILITY
+}
+
+enum PrivacyRequestStatus {
+  RECEIVED
+  IN_PROGRESS
+  APPROVED
+  COMPLETED
+  REJECTED
+  CANCELLED
+}
+
+/// Demande d'exercice d'un droit. Échéance légale = réception + 30 jours. Transitions contrôlées par un déclencheur ;
+/// une demande d'effacement ne passe à COMPLETED que par la fonction d'effacement.
+model PrivacyRequest {
+  id               String                   @id @default(cuid())
+  /// Identifiant Discord du demandeur (remplacé par un pseudonyme après effacement).
+  subjectDiscordId String
+  type             PrivacyRequestType
+  status           PrivacyRequestStatus     @default(RECEIVED)
+  /// Précisions saisies par la personne (effacées avec la demande d'effacement exécutée).
+  message          String?
+  receivedAt       DateTime                 @default(now()) @db.Timestamptz(3)
+  dueAt            DateTime                 @db.Timestamptz(3)
+  /// Effacement : date avant laquelle l'exécution est impossible (délai de rétractation).
+  executeAfter     DateTime?                @db.Timestamptz(3)
+  acknowledgedAt   DateTime?                @db.Timestamptz(3)
+  resolvedAt       DateTime?                @db.Timestamptz(3)
+  /// Réponse visible par la personne. Jamais de donnée personnelle de tiers.
+  resolutionNote   String?
+  handledBy        String?
+  version          Int                      @default(1)
+  approvals        PrivacyRequestApproval[]
+
+  @@index([status, dueAt])
+  @@index([subjectDiscordId, receivedAt])
+}
+
+/// Validation d'un effacement par un administrateur (deux validations distinctes, ou une seule justifiée après 20 jours).
+model PrivacyRequestApproval {
+  id                String         @id @default(cuid())
+  requestId         String
+  request           PrivacyRequest @relation(fields: [requestId], references: [id], onDelete: Restrict)
+  approverDiscordId String
+  at                DateTime       @default(now()) @db.Timestamptz(3)
+  /// Obligatoire pour une validation unique après 20 jours (exception de délai légal).
+  justification     String?
+
+  @@unique([requestId, approverDiscordId])
+}
+
+/// Historique des traitements : ajout seul, sans donnée personnelle (pseudonymes, compteurs, nature de l'opération).
+model PrivacyLog {
+  id        String   @id @default(cuid())
+  at        DateTime @default(now()) @db.Timestamptz(3)
+  kind      String
+  requestId String?
+  actor     String?
+  details   Json?
+
+  @@index([at])
+}
+
+/// Réglages de conservation (ligne unique). Toutes les purges sont DÉSACTIVÉES par défaut. Toute activation ou réduction de durée
+/// exige la confirmation d'un second administrateur (`pending*`).
+model PrivacySettings {
+  id                           String    @id @default("privacy")
+  ipRetentionDays              Int       @default(180)
+  authRetentionDays            Int       @default(365)
+  auditRetentionDays           Int       @default(365)
+  announcementRetentionDays    Int       @default(730)
+  formerMemberRetentionDays    Int       @default(90)
+  coolingOffDays               Int       @default(14)
+  purgeIpEnabled               Boolean   @default(false)
+  purgeAuthEnabled             Boolean   @default(false)
+  purgeAuditEnabled            Boolean   @default(false)
+  purgeAnnouncementsEnabled    Boolean   @default(false)
+  anonymizeFormerEnabled       Boolean   @default(false)
+  /// Justification obligatoire d'une durée d'audit supérieure à 365 jours.
+  auditExtensionReason         String?
+  pendingChange                Json?
+  pendingBy                    String?
+  pendingAt                    DateTime? @db.Timestamptz(3)
+  version                      Int       @default(1)
+  updatedBy                    String?
+  updatedAt                    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Liste d'exclusion : identifiants Discord dont les données ne doivent PAS être recréées (effacement exercé). Elle ne contient
+/// aucun lien avec l'historique anonymisé (pseudonymes aléatoires, sans table de correspondance).
+model PrivacyExclusion {
+  discordId String   @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  requestId String?
 }

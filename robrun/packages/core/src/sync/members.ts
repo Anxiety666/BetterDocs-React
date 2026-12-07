@@ -62,6 +62,8 @@ export async function applyMemberState(db: Db, snap: MemberSnapshot, opts: Apply
 
 async function writeMemberState(db: Db, snap: MemberSnapshot, opts: ApplyOptions): Promise<User | null> {
   const now = opts.now ?? new Date();
+  // Droit à l'effacement exercé : on ne recrée JAMAIS les données d'un identifiant de la liste d'exclusion (même s'il est sur le serveur).
+  if (await db.privacyExclusion.findUnique({ where: { discordId: snap.discordId }, select: { discordId: true } })) return null;
   const roleIds = [...new Set(snap.roleIds.filter((r) => r !== opts.guildId))];
   const profile = { username: snap.username, globalName: snap.globalName ?? null, avatar: snap.avatar ?? null };
   const data = {
@@ -69,6 +71,7 @@ async function writeMemberState(db: Db, snap: MemberSnapshot, opts: ApplyOptions
     inGuild: true,
     roleIds,
     rolesVerifiedAt: now,
+    leftGuildAt: null,
     ...(snap.joinedAt ? { joinedGuildAt: snap.joinedAt } : {}),
     ...(opts.isLogin ? { lastLoginAt: now } : {}),
   };
@@ -116,7 +119,10 @@ export async function markMemberLeft(prisma: PrismaClient, discordId: string, re
     if (!user) return;
     await tx.session.deleteMany({ where: { userId: user.id } });
     if (user.inGuild || user.roleIds.length > 0) {
-      await tx.user.update({ where: { id: user.id }, data: { inGuild: false, roleIds: [], rolesVerifiedAt: new Date() } });
+      await tx.user.update({
+        where: { id: user.id },
+        data: { inGuild: false, roleIds: [], rolesVerifiedAt: new Date(), ...(user.inGuild ? { leftGuildAt: new Date() } : {}) },
+      });
       await writeAudit(tx, { category: 'SYNC', action: 'member.left', targetType: 'user', targetId: discordId, details: { reason } });
     }
   });

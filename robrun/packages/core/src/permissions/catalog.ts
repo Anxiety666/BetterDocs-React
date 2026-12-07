@@ -214,6 +214,14 @@ export const PERMISSION_DEFINITIONS = [
       "Autorité sur la caisse : initialiser la caisse avec le montant réellement disponible en jeu, comparer le solde calculé au montant réel, enregistrer une régularisation (motif obligatoire) et gérer les catégories d'opérations. Réservé au fondateur par défaut.",
     sensitive: true,
   },
+  {
+    key: 'privacy.manage',
+    kind: 'admin',
+    label: 'Gérer la confidentialité et le RGPD',
+    description:
+      'Traiter les demandes RGPD (accès, rectification, effacement…), valider un effacement, simuler les effacements, consulter les statistiques de conservation et configurer les purges. Jamais accordée automatiquement.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   applyMemberState,
+  isExcluded,
   computeEffectivePermissions,
   isPrincipalAdmin,
   snapshotFromMember,
@@ -109,6 +110,9 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
         .catch(() => undefined);
     }
 
+    // Droit à l'effacement exercé : aucune donnée n'est recréée ni journalisée (ni identité, ni IP) pour cet identifiant.
+    if (await isExcluded(deps.prisma, user.id)) return redirect(deps, '/acces-refuse?raison=donnees-effacees', [clearState]);
+
     if (!member) {
       await writeAudit(deps.prisma, {
         category: 'AUTH',
@@ -119,7 +123,11 @@ export async function handleCallback(deps: Deps, req: Request): Promise<Response
         ip,
       });
       // Un ancien membre ne doit conserver ni droits ni sessions.
-      await deps.prisma.user.updateMany({ where: { discordId: user.id }, data: { inGuild: false, roleIds: [] } });
+      await deps.prisma.user.updateMany({
+        where: { discordId: user.id, inGuild: true },
+        data: { inGuild: false, roleIds: [], leftGuildAt: deps.now() },
+      });
+      await deps.prisma.user.updateMany({ where: { discordId: user.id, inGuild: false }, data: { roleIds: [] } });
       await deps.prisma.session.deleteMany({ where: { user: { discordId: user.id } } });
       return redirect(deps, '/acces-refuse?raison=hors-serveur', [clearState]);
     }
