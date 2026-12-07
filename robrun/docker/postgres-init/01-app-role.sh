@@ -20,17 +20,29 @@
 #       docker compose up -d
 #     Le mot de passe du rôle est celui de POSTGRES_APP_PASSWORD (variable du conteneur, jamais passée en argument).
 #
-# Variable facultative : APP_ROLE (défaut `robrun_app`) — réservée aux tests automatiques.
+# Phase 6.3 — séparation des privilèges :
+#  - `robrun_app` (site) : effacement gardé, simulation des purges ; AUCUNE exécution de purge ;
+#  - `robrun_bot` (bot, FACULTATIF : défini seulement si POSTGRES_BOT_PASSWORD l'est) : mêmes droits de base, mais aucun droit sur les
+#    demandes, validations et réglages RGPD ; seul rôle autorisé à exécuter les purges ;
+#  - `robrun_privacy` (NOLOGIN, créé par la migration) : propriétaire des fonctions gardées ;
+#  - PRIVACY_ATTEST_KEY (facultative, 32 à 64 caractères) : clé d'attestation des validations, copiée dans la base (jamais lisible
+#    par un rôle applicatif). Sans elle, aucune validation d'effacement ni confirmation de réglage n'est possible.
+#
+# Variables facultatives : APP_ROLE (défaut `robrun_app`), BOT_ROLE (défaut `robrun_bot`) — réservées aux tests automatiques.
 set -eu
 : "${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD est requis (voir .env)}"
 : "${POSTGRES_USER:?POSTGRES_USER est requis}"
 : "${POSTGRES_DB:?POSTGRES_DB est requis}"
 APP_ROLE="${APP_ROLE:-robrun_app}"
-export APP_ROLE
+BOT_ROLE="${BOT_ROLE:-robrun_bot}"
 
-psql -v ON_ERROR_STOP=1 --no-psqlrc --quiet --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
-\getenv app_password POSTGRES_APP_PASSWORD
-\getenv app_role APP_ROLE
+configure_role() {
+  ROLE_NAME="$1" ROLE_PASSWORD="$2" ROLE_KIND="$3" psql -v ON_ERROR_STOP=1 --no-psqlrc --quiet --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+
+\getenv app_password ROLE_PASSWORD
+\getenv app_role ROLE_NAME
+\getenv role_kind ROLE_KIND
+SELECT (:'role_kind' = 'bot') AS is_bot \gset
 \getenv owner POSTGRES_USER
 \getenv dbname POSTGRES_DB
 
@@ -72,7 +84,18 @@ SELECT format('REVOKE ALL ON TABLE public."TreasuryInitialization" FROM %I; GRAN
   WHERE to_regclass('public."TreasuryInitialization"') IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."TreasuryReconciliation" FROM %I; GRANT SELECT, INSERT ON TABLE public."TreasuryReconciliation" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."TreasuryReconciliation"') IS NOT NULL \gexec
--- Phase 6.2 : données personnelles. Historiques en ajout seul ; l'effacement et les purges ne passent QUE par des fonctions gardées.
+-- Phase 6.2/6.3 : données personnelles. Historiques en ajout seul ; l'effacement et les purges ne passent QUE par des fonctions gardées.
+-- La clé d'attestation n'est lisible par aucun rôle applicatif.
+SELECT format('REVOKE ALL ON TABLE public."PrivacyKey" FROM %I', :'app_role') WHERE to_regclass('public."PrivacyKey"') IS NOT NULL \gexec
+\if :is_bot
+-- BOT : aucune écriture sur les demandes, validations, réglages, historique ; lecture des réglages et des exclusions (synchronisation).
+SELECT format('REVOKE ALL ON TABLE public."PrivacyRequest", public."PrivacyRequestApproval", public."PrivacyLog", public."PrivacySettings", public."PrivacyExclusion" FROM %I', :'app_role')
+  WHERE to_regclass('public."PrivacyRequest"') IS NOT NULL \gexec
+SELECT format('GRANT SELECT ON TABLE public."PrivacySettings", public."PrivacyExclusion" TO %I', :'app_role')
+  WHERE to_regclass('public."PrivacyRequest"') IS NOT NULL \gexec
+SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_purge"(text) TO %I', :'app_role')
+  WHERE to_regprocedure('public."robrun_privacy_purge"(text)') IS NOT NULL \gexec
+\else
 SELECT format('REVOKE ALL ON TABLE public."PrivacyRequest" FROM %I; GRANT SELECT, INSERT, UPDATE ON TABLE public."PrivacyRequest" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."PrivacyRequest"') IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."PrivacyRequestApproval" FROM %I; GRANT SELECT, INSERT ON TABLE public."PrivacyRequestApproval" TO %I', :'app_role', :'app_role')
@@ -85,10 +108,36 @@ SELECT format('REVOKE ALL ON TABLE public."PrivacyExclusion" FROM %I; GRANT SELE
   WHERE to_regclass('public."PrivacyExclusion"') IS NOT NULL \gexec
 SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_erase_member"(text, boolean) TO %I', :'app_role')
   WHERE to_regprocedure('public."robrun_privacy_erase_member"(text, boolean)') IS NOT NULL \gexec
-SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_purge"(text) TO %I', :'app_role')
+SELECT format('REVOKE EXECUTE ON FUNCTION public."robrun_privacy_purge"(text) FROM %I', :'app_role')
   WHERE to_regprocedure('public."robrun_privacy_purge"(text)') IS NOT NULL \gexec
+SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_purge_preview"(text, integer) TO %I', :'app_role')
+  WHERE to_regprocedure('public."robrun_privacy_purge_preview"(text, integer)') IS NOT NULL \gexec
+SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_key_status"() TO %I', :'app_role')
+  WHERE to_regprocedure('public."robrun_privacy_key_status"()') IS NOT NULL \gexec
+\endif
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
   WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 
 \echo Rôle PostgreSQL restreint configuré : :app_role (base :dbname). Aucune donnée modifiée.
 SQL
+}
+
+configure_role "$APP_ROLE" "$POSTGRES_APP_PASSWORD" app
+if [ -n "${POSTGRES_BOT_PASSWORD:-}" ]; then
+  configure_role "$BOT_ROLE" "$POSTGRES_BOT_PASSWORD" bot
+else
+  echo "POSTGRES_BOT_PASSWORD absent : pas de rôle dédié au bot (les purges RGPD ne pourront pas s'exécuter tant qu'il n'existe pas)."
+fi
+
+# Clé d'attestation des validations RGPD : copiée dans la base par l'opérateur (jamais par le site).
+if [ -n "${PRIVACY_ATTEST_KEY:-}" ]; then
+  PRIVACY_ATTEST_KEY="$PRIVACY_ATTEST_KEY" psql -v ON_ERROR_STOP=1 --no-psqlrc --quiet --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+\getenv attest_key PRIVACY_ATTEST_KEY
+\o /dev/null
+SELECT public."robrun_privacy_set_key"(:'attest_key') WHERE to_regprocedure('public."robrun_privacy_set_key"(text)') IS NOT NULL;
+\o
+\echo Cle d attestation RGPD : transmise a la base (si la fonction existe deja ; sinon elle sera posee par le service migrate).
+SQL
+else
+  echo "PRIVACY_ATTEST_KEY absente : les validations d'effacement resteront impossibles tant qu'elle n'est pas fournie."
+fi

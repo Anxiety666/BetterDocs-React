@@ -142,9 +142,22 @@ describe('administration : permission dédiée', () => {
     );
     expect(own.status).toBe(403);
     expect((await s()).purgeIpEnabled).toBe(false);
-    const ok = await handleResolveSettings(
+    // Sans reconnaître la simulation : refusé, avec le nombre exact d'éléments concernés.
+    const noAck = await handleResolveSettings(
       env.deps,
       request('/api/admin/privacy/settings', { method: 'POST', ...call(p2.session), body: { action: 'confirm' } }),
+    );
+    expect(noAck.status).toBe(409);
+    const sim = await json<{ previews: Record<string, number> }>(noAck);
+    expect(sim.previews).toEqual({ ip: 0 });
+    expect((await s()).purgeIpEnabled).toBe(false);
+    const ok = await handleResolveSettings(
+      env.deps,
+      request('/api/admin/privacy/settings', {
+        method: 'POST',
+        ...call(p2.session),
+        body: { action: 'confirm', acknowledged: sim.previews },
+      }),
     );
     expect(ok.status).toBe(200);
     expect((await s()).purgeIpEnabled).toBe(true);

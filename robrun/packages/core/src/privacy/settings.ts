@@ -1,5 +1,8 @@
 import { Prisma, type Db, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
+import { attestSettingsConfirmation } from './attest';
+import { PURGE_DAYS, PURGE_FLAG, previewPurge } from './purge';
+import { PURGE_KINDS, type PurgeKind } from './constants';
 
 export interface PrivacyActor {
   discordId: string;
@@ -106,7 +109,8 @@ function onlyChanged(current: PrivacySettingsDto, change: PrivacySettingsChange)
 
 export type PrivacySettingsResult =
   | { ok: true; status: 'applied' | 'pending' }
-  | { ok: false; code: 'invalid' | 'no_change' | 'nothing_pending' | 'same_person' | 'stale'; message: string };
+  | { ok: false; code: 'invalid' | 'no_change' | 'nothing_pending' | 'same_person' | 'stale'; message: string }
+  | { ok: false; code: 'ack_required'; message: string; previews: Record<string, number> };
 
 const logKind = async (db: Db, kind: string, actor: PrivacyActor, details: object) =>
   db.privacyLog.create({ data: { kind, actor: actor.discordId, details: details } });
@@ -159,11 +163,31 @@ export async function changePrivacySettings(
 }
 
 /** Confirmation (par un administrateur différent du proposant) ou annulation de la proposition en attente. */
+/** Catégories de purge dont la confirmation a un effet destructeur : activation, ou durée raccourcie sur une purge déjà active. */
+export function destructiveKinds(current: PrivacySettingsDto, change: PrivacySettingsChange): PurgeKind[] {
+  return PURGE_KINDS.filter((k) => {
+    const flag = PURGE_FLAG[k];
+    const days = PURGE_DAYS[k];
+    const enabling = change[flag] === true && !current[flag];
+    const shortening = (change[flag] ?? current[flag]) === true && change[days] !== undefined && change[days] < current[days];
+    return enabling || shortening;
+  });
+}
+
+/** Simulation de ce qu'une proposition supprimerait, avec les durées PROPOSÉES (lecture seule). */
+export async function simulateChange(db: Db, current: PrivacySettingsDto, change: PrivacySettingsChange): Promise<Record<string, number>> {
+  const out: Record<string, number> = {};
+  for (const k of destructiveKinds(current, change))
+    out[k] = (await previewPurge(db, k, change[PURGE_DAYS[k]] ?? current[PURGE_DAYS[k]])).count;
+  return out;
+}
+
 export async function resolvePendingSettings(
   prisma: PrismaClient,
   actor: PrivacyActor,
   action: 'confirm' | 'cancel',
   now: Date,
+  opts: { attestKey: string | null; acknowledged?: Record<string, number> } = { attestKey: null },
 ): Promise<PrivacySettingsResult> {
   void now;
   return prisma.$transaction(async (tx) => {
@@ -182,10 +206,23 @@ export async function resolvePendingSettings(
       return { ok: false, code: 'same_person', message: 'La confirmation doit venir d’un autre administrateur que le proposant.' };
     const invalid = validateSettingsChange(current, current.pendingChange);
     if (invalid) return { ok: false, code: 'invalid', message: invalid };
+    if (!opts.attestKey)
+      return { ok: false, code: 'invalid', message: 'Clé d’attestation non configurée (PRIVACY_ATTEST_KEY) : confirmation impossible.' };
+    // Confirmation explicite après SIMULATION : l'administrateur doit avoir vu (et reconnaître) le nombre exact d'éléments concernés.
+    const previews = await simulateChange(tx, current, current.pendingChange);
+    for (const [k, n] of Object.entries(previews))
+      if (opts.acknowledged?.[k] !== n)
+        return {
+          ok: false,
+          code: 'ack_required',
+          message: 'Reconnaissez le nombre d’éléments concernés par la simulation avant de confirmer.',
+          previews,
+        };
     const fields = Object.keys(current.pendingChange);
     await tx.privacySettings.update({
       where: { id: 'privacy' },
       data: {
+        confirmAttestation: attestSettingsConfirmation(opts.attestKey, current.pendingBy, actor.discordId, current.pendingChange),
         ...current.pendingChange,
         pendingChange: Prisma.DbNull,
         pendingBy: null,

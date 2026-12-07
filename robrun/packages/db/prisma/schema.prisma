@@ -591,6 +591,8 @@ model PrivacyRequestApproval {
   at                DateTime       @default(now()) @db.Timestamptz(3)
   /// Obligatoire pour une validation unique après 20 jours (exception de délai légal).
   justification     String?
+  /// HMAC de la validation, signé par le site et vérifié par la base (le rôle applicatif seul ne peut pas forger une validation).
+  attestation       String?
 
   @@unique([requestId, approverDiscordId])
 }
@@ -627,6 +629,8 @@ model PrivacySettings {
   pendingChange                Json?
   pendingBy                    String?
   pendingAt                    DateTime? @db.Timestamptz(3)
+  /// Signature de la confirmation par un second administrateur (vérifiée par la base, jamais conservée).
+  confirmAttestation           String?
   version                      Int       @default(1)
   updatedBy                    String?
   updatedAt                    DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
@@ -638,4 +642,11 @@ model PrivacyExclusion {
   discordId String   @id
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   requestId String?
+}
+
+/// Clé d'attestation des validations (inaccessible au rôle applicatif ; renseignée par l'opérateur via `robrun_privacy_set_key`).
+model PrivacyKey {
+  id        String   @id
+  secret    String
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
 }

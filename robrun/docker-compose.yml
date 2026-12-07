@@ -24,6 +24,9 @@ services:
       # Mot de passe du rôle restreint `robrun_app` (site et bot). Créé à la PREMIÈRE initialisation du volume par
       # docker/postgres-init/01-app-role.sh ; pour un volume EXISTANT, rejouer ce script (idempotent) : voir docs/GUIDE-INSTALLATION.md §12.
       POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD est requis}
+      # Phase 6.3 (facultatives) : rôle dédié du bot (seul à exécuter les purges RGPD) et clé d'attestation des validations (copiée dans la base).
+      POSTGRES_BOT_PASSWORD: ${POSTGRES_BOT_PASSWORD:-}
+      PRIVACY_ATTEST_KEY: ${PRIVACY_ATTEST_KEY:-}
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
@@ -62,6 +65,8 @@ services:
       ADMIN_DISCORD_USER_IDS: ${ADMIN_DISCORD_USER_IDS:-}
       ADMIN_DISCORD_USER_ID: ${ADMIN_DISCORD_USER_ID:-}
       SESSION_SECRET: ${SESSION_SECRET:?}
+      # Clé d'attestation des validations RGPD (la même que celle copiée dans la base ; 32 à 64 caractères). Absente : aucune validation possible.
+      PRIVACY_ATTEST_KEY: ${PRIVACY_ATTEST_KEY:-}
       SESSION_MAX_AGE_HOURS: ${SESSION_MAX_AGE_HOURS:-24}
       # Coordonnées affichées sur les pages légales publiques (facultatives ; sinon la page l'indique).
       LEGAL_PUBLISHER_NAME: ${LEGAL_PUBLISHER_NAME:-}
@@ -85,6 +90,8 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://robrun_app:${POSTGRES_APP_PASSWORD}@postgres:5432/robrun
+      # Rôle dédié du bot (purges RGPD) si POSTGRES_BOT_PASSWORD est défini ; sinon vide = DATABASE_URL.
+      BOT_DATABASE_URL: ${POSTGRES_BOT_PASSWORD:+postgresql://robrun_bot:${POSTGRES_BOT_PASSWORD}@postgres:5432/robrun}
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:?}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:?}
       # Commandes Discord (phase 4) : administrateur principal (même droits que sur le site) et lien de /site

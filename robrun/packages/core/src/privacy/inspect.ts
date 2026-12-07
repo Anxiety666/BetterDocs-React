@@ -1,5 +1,6 @@
 import type { Db } from '@robrun/db';
 import { OPEN_STATUSES } from './constants';
+import { previewAllPurges, previewPurge, type PurgePreview } from './purge';
 import { getPrivacySettings } from './settings';
 
 const DAY = 24 * 3_600_000;
@@ -158,7 +159,7 @@ export async function getRetentionStats(db: Db, now: Date): Promise<RetentionSta
     db.auditLog.count({ where: { ip: { not: null } } }),
     db.auditLog.count({ where: { ip: { not: null }, createdAt: { lt: ago(now, s.ipRetentionDays) } } }),
     db.auditLog.count({ where: { category: 'AUTH', createdAt: { lt: ago(now, s.authRetentionDays) } } }),
-    db.auditLog.count({ where: { category: { not: 'AUTH' }, createdAt: { lt: ago(now, s.auditRetentionDays) } } }),
+    previewPurge(db, 'audit').then((p) => p.count),
     db.announcement.count({ where: { archivedAt: { not: null } } }),
     db.announcement.count({
       where: {
@@ -208,3 +209,12 @@ export async function listPrivacyLog(db: Db, take = 100): Promise<PrivacyLogDto[
   const rows = await db.privacyLog.findMany({ orderBy: { at: 'desc' }, take: Math.min(Math.max(take, 1), 200) });
   return rows.map((r) => ({ id: r.id, at: r.at.toISOString(), kind: r.kind, requestId: r.requestId, details: r.details }));
 }
+
+/** La clé d'attestation est-elle provisionnée côté base ? (sans elle, aucune validation d'effacement ni confirmation de réglage). */
+export async function isAttestationConfigured(db: Db): Promise<boolean> {
+  const rows = await db.$queryRaw<{ ok: boolean }[]>`SELECT public."robrun_privacy_key_status"() AS ok`;
+  return rows[0]?.ok === true;
+}
+
+export { previewAllPurges };
+export type { PurgePreview };

@@ -10,6 +10,9 @@ import {
   exportMemberData,
   getPrivacySettings,
   getRetentionStats,
+  isAttestationConfigured,
+  previewAllPurges,
+  simulateChange,
   liftExclusion,
   listOwnRequests,
   listPrivacyLog,
@@ -94,13 +97,25 @@ export async function handleAdminOverview(deps: Deps, req: Request): Promise<Res
   const g = await guardApi(deps, req, { required: ADMIN, userLimit: { name: 'privacy-admin', limit: 60, windowMs: 60_000 } });
   if (!g.ok) return g.response;
   const now = deps.now();
-  const [requests, stats, settings, log] = await Promise.all([
+  const [requests, stats, settings, log, previews, attestation] = await Promise.all([
     listRequests(deps.prisma, now),
     getRetentionStats(deps.prisma, now),
     getPrivacySettings(deps.prisma),
     listPrivacyLog(deps.prisma, 100),
+    previewAllPurges(deps.prisma),
+    isAttestationConfigured(deps.prisma),
   ]);
-  return jsonResponse({ requests, stats, settings, log, me: g.ctx.user.discordId });
+  const proposed = settings.pendingChange ? await simulateChange(deps.prisma, settings, settings.pendingChange) : {};
+  return jsonResponse({
+    requests,
+    stats,
+    settings,
+    log,
+    previews,
+    proposed,
+    attestation: { database: attestation, site: deps.config.privacyAttestKey !== null },
+    me: g.ctx.user.discordId,
+  });
 }
 
 const statusQuery = z
@@ -157,7 +172,7 @@ export async function handleAdminAction(deps: Deps, req: Request, id: string): P
         : apiError(r.code === 'not_found' ? 404 : r.code === 'invalid' ? 422 : 409, 'traitement_impossible', r.message);
     }
     case 'approve': {
-      const r = await approveErasure(deps.prisma, actor, id, { justification: b.justification ?? null }, now);
+      const r = await approveErasure(deps.prisma, actor, id, { justification: b.justification ?? null }, now, deps.config.privacyAttestKey);
       if (!r.ok)
         return apiError(
           r.code === 'not_found' ? 404 : r.code === 'invalid' ? 422 : r.code === 'forbidden' ? 403 : 409,
@@ -240,7 +255,13 @@ export async function handlePutSettings(deps: Deps, req: Request): Promise<Respo
   return jsonResponse({ ok: true, status: r.status });
 }
 
-const pendingSchema = z.object({ action: z.enum(['confirm', 'cancel']) }).strict();
+const pendingSchema = z
+  .object({
+    action: z.enum(['confirm', 'cancel']),
+    /** Nombre d'éléments concernés, reconnu après simulation (par catégorie de purge). */
+    acknowledged: z.record(z.string(), z.number().int().min(0)).optional(),
+  })
+  .strict();
 
 /** POST /api/admin/privacy/settings — confirme (par un AUTRE administrateur) ou annule la proposition en attente. */
 export async function handleResolveSettings(deps: Deps, req: Request): Promise<Response> {
@@ -252,7 +273,14 @@ export async function handleResolveSettings(deps: Deps, req: Request): Promise<R
   if (!g.ok) return g.response;
   const body = await readJson(req, pendingSchema, 1024);
   if (!body.ok) return body.response;
-  const r = await resolvePendingSettings(deps.prisma, actorOf(g), body.data.action, deps.now());
-  if (!r.ok) return apiError(r.code === 'same_person' ? 403 : r.code === 'invalid' ? 422 : 409, 'confirmation_impossible', r.message);
+  const r = await resolvePendingSettings(deps.prisma, actorOf(g), body.data.action, deps.now(), {
+    attestKey: deps.config.privacyAttestKey,
+    acknowledged: body.data.acknowledged,
+  });
+  if (!r.ok) {
+    if (r.code === 'ack_required')
+      return jsonResponse({ erreur: 'simulation_a_reconnaitre', message: r.message, previews: r.previews }, 409);
+    return apiError(r.code === 'same_person' ? 403 : r.code === 'invalid' ? 422 : 409, 'confirmation_impossible', r.message);
+  }
   return jsonResponse({ ok: true });
 }

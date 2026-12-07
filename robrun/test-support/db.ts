@@ -1,6 +1,9 @@
 import { ensureDefaultCategories } from '@robrun/core';
 import { createPrisma, type PrismaClient } from '@robrun/db';
 
+/** Clé d'attestation des tests (la base de test en reçoit la même copie à chaque remise à zéro). */
+export const TEST_ATTEST_KEY = 'test-attestation-key-0123456789abcdef';
+
 let prisma: PrismaClient | undefined;
 
 export function testPrisma(): PrismaClient {
@@ -16,5 +19,6 @@ export async function resetDb(): Promise<void> {
   );
   // Comme en production (la migration insère les catégories par défaut) : les catégories proposées existent dans toute base de test vide.
   await ensureDefaultCategories(testPrisma());
+  await testPrisma().$executeRawUnsafe(`SELECT public.robrun_privacy_set_key('${TEST_ATTEST_KEY}')`);
   await testPrisma().$executeRawUnsafe(`INSERT INTO "PrivacySettings" ("id") VALUES ('privacy') ON CONFLICT DO NOTHING`);
 }

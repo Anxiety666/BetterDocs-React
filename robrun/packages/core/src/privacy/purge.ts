@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@robrun/db';
+import type { Db, PrismaClient } from '@robrun/db';
 import { PURGE_KINDS, type PurgeKind } from './constants';
 
 export interface PurgeOutcome {
@@ -27,4 +27,43 @@ export async function runPrivacyPurges(prisma: PrismaClient, onError?: (e: unkno
     }
   }
   return out;
+}
+
+export const PURGE_FLAG: Record<
+  PurgeKind,
+  'purgeIpEnabled' | 'purgeAuthEnabled' | 'purgeAuditEnabled' | 'purgeAnnouncementsEnabled' | 'anonymizeFormerEnabled'
+> = {
+  ip: 'purgeIpEnabled',
+  auth: 'purgeAuthEnabled',
+  audit: 'purgeAuditEnabled',
+  announcements: 'purgeAnnouncementsEnabled',
+  former_members: 'anonymizeFormerEnabled',
+};
+export const PURGE_DAYS: Record<
+  PurgeKind,
+  'ipRetentionDays' | 'authRetentionDays' | 'auditRetentionDays' | 'announcementRetentionDays' | 'formerMemberRetentionDays'
+> = {
+  ip: 'ipRetentionDays',
+  auth: 'authRetentionDays',
+  audit: 'auditRetentionDays',
+  announcements: 'announcementRetentionDays',
+  former_members: 'formerMemberRetentionDays',
+};
+
+export interface PurgePreview {
+  kind: PurgeKind;
+  count: number;
+  days: number | null;
+}
+
+/** SIMULATION (lecture seule, calculée par la base) : nombre d'éléments qu'une purge concernerait, avec la durée enregistrée ou proposée. */
+export async function previewPurge(db: Db, kind: PurgeKind, days?: number): Promise<PurgePreview> {
+  const rows = await db.$queryRaw<{ r: { count: number | string; days: number | null } }[]>`
+    SELECT public."robrun_privacy_purge_preview"(${kind}, ${days ?? null}::integer) AS r`;
+  const r = rows[0]?.r;
+  return { kind, count: Number(r?.count ?? 0), days: r?.days ?? null };
+}
+
+export async function previewAllPurges(db: Db): Promise<PurgePreview[]> {
+  return Promise.all(PURGE_KINDS.map((k) => previewPurge(db, k)));
 }

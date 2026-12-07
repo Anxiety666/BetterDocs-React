@@ -27,6 +27,11 @@ interface Initial {
   stats: RetentionStats;
   settings: PrivacySettingsDto;
   log: PrivacyLogDto[];
+  /** Simulation par catégorie de purge (durées enregistrées). */
+  previews: Record<string, number>;
+  /** Simulation de la proposition en attente (durées proposées). */
+  proposed: Record<string, number>;
+  attestation: { database: boolean; site: boolean };
 }
 
 type Dialog =
@@ -98,7 +103,9 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
   const [scrub, setScrub] = useState(false);
   const [draft, setDraft] = useState<PrivacySettingsDto>(initial.settings);
   const [reason, setReason] = useState(initial.settings.auditExtensionReason ?? '');
-  const { requests, stats, settings, log } = initial;
+  const { requests, stats, settings, log, proposed, attestation } = initial;
+  const [ack, setAck] = useState(false);
+  const proposedTotal = Object.values(proposed).reduce((a, b) => a + b, 0);
   const pending = settings.pendingChange;
 
   function close() {
@@ -146,7 +153,7 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
   const settle = (action: 'confirm' | 'cancel') =>
     call(
       '/api/admin/privacy/settings',
-      { method: 'POST', json: { action } },
+      { method: 'POST', json: action === 'confirm' ? { action, acknowledged: proposed } : { action } },
       action === 'confirm' ? 'Proposition confirmée.' : 'Proposition annulée.',
     );
 
@@ -279,7 +286,7 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
           <Stat label="Entrées avec adresse IP" value={stats.audit.withIp} />
           <Stat label="Adresses IP au-delà de la durée" value={stats.audit.ipOlderThanRetention} warn />
           <Stat label="Connexions au-delà de la durée" value={stats.audit.authOlderThanRetention} warn />
-          <Stat label="Audit administratif au-delà de la durée" value={stats.audit.adminOlderThanRetention} warn />
+          <Stat label="Audit purgeable au-delà de la durée" value={stats.audit.adminOlderThanRetention} warn />
           <Stat label="Annonces archivées" value={stats.announcements.archived} />
           <Stat label="Annonces au-delà de la durée" value={stats.announcements.olderThanRetention} warn />
           <Stat label="Demandes en cours" value={stats.requests.open} />
@@ -298,8 +305,15 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
         <h2 id="pa-purges" className="eyebrow">
           Purges automatiques
         </h2>
+        {(!attestation.site || !attestation.database) && (
+          <p role="alert" className="mt-3 rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm">
+            La clé d’attestation n’est pas configurée ({!attestation.site ? 'côté site : PRIVACY_ATTEST_KEY' : 'côté base de données'}) :
+            aucune validation d’effacement ni confirmation de réglage n’est possible tant qu’elle ne l’est pas.
+          </p>
+        )}
         <p className="mt-2 max-w-3xl text-sm text-dim">
-          Toutes les purges sont désactivées par défaut. Activer une purge ou réduire une durée crée une proposition qu’un autre
+          Les permissions, les opérations financières et le RGPD ne sont jamais purgés du journal d’audit : seules les catégories techniques
+          le sont. Toutes les purges sont désactivées par défaut. Activer une purge ou réduire une durée crée une proposition qu’un autre
           administrateur doit confirmer.
         </p>
         {pending && (
@@ -312,11 +326,42 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
                 </li>
               ))}
             </ul>
+            <div className="mt-3 rounded-md border border-line bg-panel-2 p-3">
+              <p className="font-medium">Simulation (rien n’a encore été supprimé)</p>
+              {Object.keys(proposed).length === 0 ? (
+                <p className="hint mt-1">Cette proposition ne supprime ni n’anonymise aucune donnée existante.</p>
+              ) : (
+                <>
+                  <ul className="mt-1 list-disc pl-5">
+                    {Object.entries(proposed).map(([k, n]) => (
+                      <li key={k}>
+                        {PURGE_LABELS[k as keyof typeof PURGE_LABELS]} : <strong>{n}</strong> élément{n > 1 ? 's' : ''} concerné
+                        {n > 1 ? 's' : ''}
+                      </li>
+                    ))}
+                  </ul>
+                  <label className="mt-2 flex items-start gap-2">
+                    <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
+                    <span>
+                      Je confirme explicitement : {proposedTotal} élément
+                      {proposedTotal > 1 ? 's seront supprimés ou anonymisés' : ' sera supprimé ou anonymisé'} dès la prochaine exécution du
+                      bot, puis la purge s’appliquera automatiquement.
+                    </span>
+                  </label>
+                </>
+              )}
+            </div>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
                 type="button"
                 className="btn btn-primary !py-1.5"
-                disabled={busy || settings.pendingBy === me}
+                disabled={
+                  busy ||
+                  settings.pendingBy === me ||
+                  (Object.keys(proposed).length > 0 && !ack) ||
+                  !attestation.site ||
+                  !attestation.database
+                }
                 onClick={() => void settle('confirm')}
               >
                 Confirmer

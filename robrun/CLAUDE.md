@@ -167,11 +167,19 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 ## Tests et limites (résumé)
 
 - Vitest, **PostgreSQL réel** (migrations appliquées par `test-support/global-setup.ts`), base dont le nom contient « test » (elle est vidée) ; faux Discord en mémoire (`test-support/fake-discord.ts`), **jamais présenté comme une validation Discord réelle** (guide §11 de `docs/GUIDE-INSTALLATION.md`).
-- État : **874 tests** (dont phase 6 : annonces Discord). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
+- État : **911 tests** (dont phase 6 : annonces Discord). Toute nouvelle route protégée : tests 401, 403, CSRF/origine, validation d'entrée et, si sensible, 503 Discord indisponible + rôle retiré en cours de session. Un test dépendant de l'horloge fixe ses dates.
 - Limites majeures : aucune validation avec un vrai Discord ; images Docker validées par la CI (job `docker`), pas en local. Détail (mutations, variables de test, limites par phase) : skill `rob-run-conventions` → `references/tests-et-limites.md`.
 
 ## Phase 6.2 — RGPD (règles critiques)
 - Rôle PostgreSQL `robrun_privacy` (NOLOGIN) propriétaire des fonctions SECURITY DEFINER `robrun_privacy_erase_member` / `robrun_privacy_purge` (EXECUTE accordé au rôle applicatif, PUBLIC révoqué) ; `anonymize` est interne. Les déclencheurs d'immuabilité autorisent ce rôle à ne modifier QUE identité et texte libre (jamais montant, date, statut, version, clé).
 - Effacement : demande APPROUVÉE, délai de rétractation (14 j), deux validateurs distincts (ou un validateur justifié après 20 j), contrôlés en base ; dates de demande imposées par la base ; exclusion (`PrivacyExclusion`) pour que sync/connexion ne recréent rien.
 - Purges désactivées par défaut ; activer/raccourcir une durée exige une proposition + confirmation d'un AUTRE administrateur (déclencheur base). Sauvegardes : aucune durée inventée.
-- Limites connues : un accès SQL complet au rôle applicatif peut encore forger des validateurs (membres connus) ; ré-identification possible dans un petit clan ; `RolePermission.grantedById` non pseudonymisé. Détails : `docs/RAPPORT-PHASE-6-2.md`.
+- Limites connues : ré-identification possible dans un petit clan ; sauvegardes hors périmètre. Détails : `docs/RAPPORT-PHASE-6-2.md`.
+
+## Phase 6.3 — stabilisation RGPD (règles critiques)
+- **Validations signées** : une approbation d'effacement et une confirmation de réglage portent une attestation HMAC-SHA256 calculée par le site avec `PRIVACY_ATTEST_KEY` (32–64 car., service `web` ET `migrate`) ; la base la vérifie via `robrun_privacy_hmac` avec la clé stockée dans `PrivacyKey`, illisible par `robrun_app`/`robrun_bot`. Sans clé : échec sûr (aucune validation possible). Le SQL seul du rôle applicatif ne peut donc plus forger de validation.
+- **Trois rôles** : `robrun_app` (site : effacement gardé, simulation, validations signées ; PAS de purge), `robrun_bot` facultatif (`POSTGRES_BOT_PASSWORD`, `BOT_DATABASE_URL` : exécute les purges uniquement), `robrun_privacy` (NOLOGIN, propriétaire des fonctions). Sans rôle bot, aucune purge ne s'exécute.
+- **Purge d'audit par allowlist** (`robrun_privacy_audit_purgeable`) : seulement SYNC et SYSTEM (annonces, commandes, profil, réglages, membres, réconciliation, rôles) ; permissions, finances et RGPD ne sont jamais purgés.
+- **Activation d'une purge** : proposition (admin A) → simulation SQL (`previewPurge`) → confirmation (admin B) avec accusé explicite des nombres (`acknowledged`, sinon HTTP 409 `simulation_a_reconnaitre`). Raccourcir le délai de rétractation exige aussi deux administrateurs.
+- `RolePermission.grantedById` est pseudonymisé à l'effacement ; `resolutionNote` est vidée.
+- Démonstration manuelle (hors CI) : `test-support/e2e-privacy.cjs` sur base dont le nom contient « test » ; captures dans `docs/captures-phase-6-3/`. Détails : `docs/RAPPORT-PHASE-6-3.md`, `docs/GUIDE-RAILWAY.md`.

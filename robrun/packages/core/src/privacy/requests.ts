@@ -1,5 +1,6 @@
 import type { Db, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
+import { attestApproval } from './attest';
 import {
   LEGAL_DEADLINE_DAYS,
   MESSAGE_MAX,
@@ -240,7 +241,10 @@ export async function approveErasure(
   id: string,
   input: { justification?: string | null },
   now: Date,
+  attestKey: string | null,
 ): Promise<ApproveResult> {
+  if (!attestKey)
+    return { ok: false, code: 'invalid', message: 'Clé d’attestation non configurée (PRIVACY_ATTEST_KEY) : validation impossible.' };
   const justification = cleanPrivacyText(input.justification, 500);
   return prisma.$transaction(async (tx) => {
     const r = await tx.privacyRequest.findUnique({ where: { id } });
@@ -252,9 +256,23 @@ export async function approveErasure(
     if (justification !== null && justification.length < 10)
       return { ok: false, code: 'invalid', message: 'La justification doit comporter 10 caractères au moins.' } as const;
     try {
-      await tx.privacyRequestApproval.create({ data: { requestId: id, approverDiscordId: actor.discordId, at: now, justification } });
-    } catch {
-      return { ok: false, code: 'duplicate', message: 'Vous avez déjà validé cette demande.' } as const;
+      await tx.privacyRequestApproval.create({
+        data: {
+          requestId: id,
+          approverDiscordId: actor.discordId,
+          at: now,
+          justification,
+          attestation: attestApproval(attestKey, id, actor.discordId, justification),
+        },
+      });
+    } catch (e) {
+      const code = typeof e === 'object' && e !== null && 'code' in e ? String(e.code) : '';
+      if (code === 'P2002') return { ok: false, code: 'duplicate', message: 'Vous avez déjà validé cette demande.' } as const;
+      return {
+        ok: false,
+        code: 'forbidden',
+        message: 'Validation refusée par la base (clé d’attestation absente ou différente).',
+      } as const;
     }
     const approvals = await tx.privacyRequestApproval.findMany({
       where: { requestId: id, approverDiscordId: { not: r.subjectDiscordId } },

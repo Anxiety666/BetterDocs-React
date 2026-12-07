@@ -103,7 +103,7 @@ function checkAdmins(
   }
 }
 
-const webSchema = z.object(webShape).superRefine((v, ctx) => {
+const webSchema = z.object({ ...webShape, PRIVACY_ATTEST_KEY: z.string().min(32).max(64).optional() }).superRefine((v, ctx) => {
   crossChecks(v, ctx);
   checkAdmins(v, ctx, true);
   if (v.NODE_ENV === 'production') {
@@ -129,6 +129,8 @@ const botShape = {
   ADMIN_DISCORD_USER_ID: snowflakeSchema.optional(),
   SITE_URL: z.string().url().optional(),
   DISCORD_REDIRECT_URI: z.string().url().optional(),
+  /** Rôle PostgreSQL DÉDIÉ au bot (seul autorisé à exécuter les purges RGPD) ; à défaut, DATABASE_URL. */
+  BOT_DATABASE_URL: z.string().url().optional(),
 };
 
 const botSchema = z.object(botShape).superRefine((v, ctx) => {
@@ -175,6 +177,8 @@ function toWebConfig(v: z.infer<typeof webSchema>) {
     sessionMaxAgeMs: v.SESSION_MAX_AGE_HOURS * 3_600_000,
     sessionIdleMs: v.SESSION_IDLE_MINUTES * 60_000,
     trustProxy: v.TRUST_PROXY,
+    /** Clé d'attestation des validations RGPD (la base en détient la même copie, illisible par le rôle applicatif). `null` = non configurée : aucune validation possible. */
+    privacyAttestKey: v.PRIVACY_ATTEST_KEY ?? null,
   };
 }
 
@@ -182,6 +186,7 @@ function toBotConfig(v: z.infer<typeof botSchema>) {
   const siteUrl = v.SITE_URL ?? (v.DISCORD_REDIRECT_URI ? new URL(v.DISCORD_REDIRECT_URI).origin : null);
   return {
     ...shared(v),
+    databaseUrl: v.BOT_DATABASE_URL ?? v.DATABASE_URL,
     /** Administrateurs principaux ; liste vide si non configurés (ne correspond à aucun utilisateur). */
     ownerDiscordIds: resolvePrincipalAdmins(v).ids as readonly string[],
     /** @deprecated Compatibilité : premier administrateur principal, chaîne vide si aucun. Le code utilise `ownerDiscordIds`. */

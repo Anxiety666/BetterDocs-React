@@ -30,6 +30,7 @@ export function webEnv(over: Record<string, string> = {}): Record<string, string
     DISCORD_REDIRECT_URI: `${APP}/api/auth/callback`,
     ADMIN_DISCORD_USER_ID: OWNER_ID,
     SESSION_SECRET: 's'.repeat(48),
+    PRIVACY_ATTEST_KEY: 'test-attestation-key-0123456789abcdef',
     ...over,
   };
 }

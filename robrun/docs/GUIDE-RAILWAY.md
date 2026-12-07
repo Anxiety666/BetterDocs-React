@@ -156,3 +156,19 @@ Chaque push sur la branche suivie reconstruit les services concernés (`watchPat
 - Rien n'a changé pour **Docker Compose** : `Dockerfile`, `docker-compose.yml`, `docker/postgres-init/` et `scripts/demarrer.ps1` restent la référence pour un VPS (ou Windows en local). Les fichiers Railway sont isolés dans `robrun/railway/`.
 - Le script de transfert est en Node.js : même commande sous Windows (PowerShell), Linux et macOS. Pour migrer plus tard de Railway vers le VPS, utilisez-le dans l'autre sens (source = `DATABASE_PUBLIC_URL` de Railway, cible = base vide du VPS).
 - Sur un VPS, le rôle restreint est créé automatiquement à la première initialisation du volume PostgreSQL (voir `GUIDE-INSTALLATION.md` §12) ; sur Railway, c'est `migrate.sh` qui l'applique (même script).
+
+## Phase 6.3 — rôles PostgreSQL RGPD (Railway et VPS Contabo)
+
+Trois rôles distincts, appliqués par le **même** script `docker/postgres-init/01-app-role.sh` (Compose/VPS) ou `railway/migrate.sh` (Railway) :
+
+| Rôle | Utilisé par | Peut | Ne peut pas |
+| --- | --- | --- | --- |
+| `robrun_app` | site | effacement gardé, simulation des purges, écrire les validations (signées) | exécuter une purge, lire la clé d'attestation |
+| `robrun_bot` *(facultatif)* | bot | exécuter les purges | écrire demandes, validations, réglages RGPD ; effacer |
+| `robrun_privacy` *(NOLOGIN)* | — | propriétaire des fonctions gardées | se connecter |
+
+Variables à ajouter (service `migrate` pour Railway, fichier d'environnement pour Compose) :
+- `POSTGRES_BOT_PASSWORD` : lettres/chiffres/`_`/`-`, 24 caractères minimum, différent de `POSTGRES_APP_PASSWORD` ; le service `bot` reçoit `BOT_DATABASE_URL` = `postgresql://robrun_bot:${{migrate.POSTGRES_BOT_PASSWORD}}@…` (Compose le déduit tout seul).
+- `PRIVACY_ATTEST_KEY` : 32 à 64 caractères (`openssl rand -hex 24`), à renseigner dans `migrate` **et** `web` (même valeur). Sans elle, aucune validation d'effacement ni confirmation de réglage n'est possible (échec sûr). Rotation : changer la valeur dans `migrate` puis `web` et redéployer `migrate` (les validations déjà enregistrées restent valables).
+
+Compatibilité : la migration crée un rôle (`CREATE ROLE robrun_privacy`) : le propriétaire de la base doit être **superutilisateur** (cas de l'utilisateur `postgres` de Railway et de l'image PostgreSQL officielle sur Contabo) ou avoir `CREATEROLE`. Aucune extension PostgreSQL n'est requise (HMAC construit sur `sha256` natif, PostgreSQL ≥ 11). Les purges restent **désactivées** tant que deux administrateurs ne les activent pas.
