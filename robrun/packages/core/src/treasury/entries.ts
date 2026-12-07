@@ -118,6 +118,8 @@ export async function recordTreasuryEntry(
     input: { amount: unknown; occurredAt: Date; comment?: string | null | undefined };
     idempotencyKey: string;
     now: Date;
+    /** Exécuté DANS la transaction, juste après la création (ex. trace d'un ajout ou d'une reprise) : tout échec annule l'écriture. */
+    inTransaction?: (tx: Prisma.TransactionClient, row: { id: string; sessionId: string | null }) => Promise<void>;
   },
 ): Promise<RecordEntryResult> {
   const issues: Issue[] = [];
@@ -171,6 +173,7 @@ export async function recordTreasuryEntry(
         },
         include: { category: true, revisions: true },
       });
+      if (p.inTransaction) await p.inTransaction(tx, { id: row.id, sessionId: row.sessionId });
       await writeAudit(tx, {
         category: 'SYSTEM',
         action: 'treasury.entry_created',

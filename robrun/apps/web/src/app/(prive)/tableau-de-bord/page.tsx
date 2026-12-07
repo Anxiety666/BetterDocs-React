@@ -17,6 +17,7 @@ const SHORT: Record<string, string> = {
   '/sessions': 'Les serveurs successifs du clan et leurs archives.',
   '/admin/wipe': 'Changer de serveur et repartir de zéro (deux administrateurs).',
   '/classement': 'Voir qui rapporte le plus au clan.',
+  '/corrections': 'Corriger une erreur de saisie avec motif et historique.',
   '/finances': 'Le bilan de ce qui a été rapporté et dépensé.',
   '/banque': 'Les recettes, les décaissements et le solde de la caisse.',
   '/membres': 'Retrouver un membre, son rôle et son pseudo.',

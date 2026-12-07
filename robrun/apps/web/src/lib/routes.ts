@@ -87,6 +87,17 @@ export const ROUTES = [
     icon: 'bank',
   },
   {
+    href: '/corrections',
+    label: 'Corrections financières',
+    description: 'Ajouter, retirer, corriger, annuler ou refaire une écriture financière, avec aperçu, motif et historique.',
+    requires: [],
+    anyOf: ['corrections.view', 'corrections.apply'],
+    section: 'general',
+    group: 'money',
+    navLabel: 'Corrections financières',
+    icon: 'scroll',
+  },
+  {
     href: '/sessions',
     label: 'Sessions de jeu',
     description: 'Sessions de jeu successives du clan (un serveur = une session) : archives en lecture seule, statistiques et comparaison.',

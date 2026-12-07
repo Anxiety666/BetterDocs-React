@@ -24,3 +24,4 @@ export * from './discord-commands';
 export * from './treasury';
 export * from './privacy';
 export * from './sessions';
+export * from './corrections';

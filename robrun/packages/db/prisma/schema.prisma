@@ -283,6 +283,8 @@ model Contribution {
   sessionId           String?
   session             GameSession?           @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   revisions           ContributionRevision[]
+  correctionCreated   FinancialCorrection?   @relation("CorrectionCreatedContribution")
+  correctionRedoneBy  FinancialCorrection?   @relation("CorrectionRedoOfContribution")
 
   @@unique([recordedByDiscordId, idempotencyKey])
   @@index([sessionId, status, kind])
@@ -469,6 +471,8 @@ model TreasuryEntry {
   session             GameSession?            @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   revisions           TreasuryEntryRevision[]
   reconciliation      TreasuryReconciliation?
+  correctionCreated   FinancialCorrection?    @relation("CorrectionCreatedEntry")
+  correctionRedoneBy  FinancialCorrection?    @relation("CorrectionRedoOfEntry")
 
   @@unique([recordedByDiscordId, idempotencyKey])
   @@index([sessionId, status])
@@ -884,6 +888,7 @@ model GameSession {
   initializations TreasuryInitialization[]
   reconciliations TreasuryReconciliation[]
   wipeRequests    WipeRequest[]            @relation("WipeClosedSession")
+  corrections     FinancialCorrection[]
 
   @@index([status])
 }
@@ -914,4 +919,32 @@ model WipeRequest {
 
   @@index([status, expiresAt])
   @@index([sessionId])
+}
+
+/// Ajout ou reprise (après annulation) d'une écriture financière. Corriger / retirer / annuler passent par les révisions existantes.
+/// Ajout seul (déclencheur) ; une écriture annulée ne peut être refaite qu'UNE fois (index unique).
+model FinancialCorrection {
+  id                   String         @id @default(cuid())
+  sessionId            String?
+  session              GameSession?   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  /// MEMBER (comptabilité individuelle) ou BANK (banque du clan) : jamais les deux.
+  scope                String
+  /// ADD ou REDO.
+  action               String
+  memberDiscordId      String?
+  contributionId       String?        @unique
+  contribution         Contribution?  @relation("CorrectionCreatedContribution", fields: [contributionId], references: [id], onDelete: Restrict)
+  entryId              String?        @unique
+  entry                TreasuryEntry? @relation("CorrectionCreatedEntry", fields: [entryId], references: [id], onDelete: Restrict)
+  redoOfContributionId String?        @unique
+  redoOfContribution   Contribution?  @relation("CorrectionRedoOfContribution", fields: [redoOfContributionId], references: [id], onDelete: Restrict)
+  redoOfEntryId        String?        @unique
+  redoOfEntry          TreasuryEntry? @relation("CorrectionRedoOfEntry", fields: [redoOfEntryId], references: [id], onDelete: Restrict)
+  reason               String
+  byDiscordId          String
+  byName               String
+  at                   DateTime       @db.Timestamptz(3)
+
+  @@index([sessionId, at])
+  @@index([memberDiscordId, at])
 }

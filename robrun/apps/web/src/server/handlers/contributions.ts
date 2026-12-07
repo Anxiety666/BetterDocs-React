@@ -108,7 +108,7 @@ async function advisoryDecision(
  * Décision de hiérarchie FAISANT FOI pour une écriture (logique partagée avec les commandes Discord : `@robrun/core`).
  * Discord injoignable = refus (503).
  */
-async function authoritativeDecision(
+export async function authoritativeDecision(
   deps: Deps,
   ctx: AuthContext,
   target: { discordId: string; roleIds: string[]; inGuild: boolean },
@@ -125,7 +125,7 @@ async function authoritativeDecision(
   };
 }
 
-async function denyResponse(
+export async function denyResponse(
   deps: Deps,
   ctx: AuthContext,
   ip: string,

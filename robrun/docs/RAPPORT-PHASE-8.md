@@ -22,3 +22,19 @@ La phase est livrée en trois commits distincts : **8.0 Wipe**, **8.1 correction
 **Tests** (`apps/web/test/phase80-wipe.test.ts`, 18) : rattachement, flux complet, deux administrateurs (application et base), mot WIPE/motif, empreinte, demande unique, expiration, demandes/validations simultanées, écritures concurrentes pendant un Wipe, confirmations Discord refusées, audit sans montant, archives en lecture seule, droits 401/403/CSRF/validation, menu.
 
 **Limites.** Aucun Wipe réel n'a été lancé : uniquement des bases de test et de démonstration fictives. Le jeu n'est pas lu : le nom/identifiant du serveur est saisi à la main.
+
+## 8.1 — Corrections financières
+
+**Principe.** Un seul écran `/corrections` pour corriger une erreur **sans rien effacer**, en réutilisant les mécanismes existants : `recordContribution`/`correctContribution`/`cancelContribution` (comptabilité d'un joueur) et `recordTreasuryEntry`/`correctTreasuryEntry`/`cancelTreasuryEntry` (banque du clan). Aucune règle de calcul n'est dupliquée ; la révision, l'audit, l'idempotence et le verrou de la banque sont ceux des phases 3 et 5.
+
+**Actions.** Ajouter un montant (nouvelle écriture), retirer un montant (baisse partielle d'une écriture existante, strictement inférieure au montant actuel, sinon annuler), corriger (montant, date, commentaire), annuler une écriture erronée (définitif, une seule fois), refaire une écriture annulée (une seule fois). Motif **obligatoire** (5 à 300 caractères), **aperçu sans écriture** (avant/après, solde de la banque), case de confirmation, clé d'idempotence.
+
+**Joueur ou banque, jamais les deux.** Une correction porte sur UNE comptabilité. Règle métier explicite : le solde de la banque est *dérivé* des contributions (phase 5), donc une correction « joueur » le fait varier mécaniquement — l'aperçu l'annonce. Une correction « banque » ne touche jamais aux contributions individuelles.
+
+**Base de données (migration additive `20261217090000_phase81_corrections`).** Table `FinancialCorrection` (ajouts et reprises : session, portée, action, membre, écriture créée, écriture refaite, motif, auteur, date) en **ajout seul** (seule l'identité et le texte libre peuvent être pseudonymisés par `robrun_privacy`) ; `sessionId` rempli par la base ; index uniques sur `redoOfContributionId`/`redoOfEntryId` (une reprise par écriture annulée, même en concurrence) ; déclencheur `FinancialCorrection_session_check` (reprise = écriture annulée, même session, même membre). Les corrections/retraits/annulations vivent déjà dans les révisions existantes (anciens montants conservés). RGPD : enveloppe de `robrun_privacy_anonymize`. Droits : `robrun_app` SELECT/INSERT, `robrun_bot` SELECT.
+
+**Historique.** `GET /api/corrections` réunit révisions de contributions, révisions de banque et `FinancialCorrection`, par session (archives en lecture seule), filtrable.
+
+**Permissions** (sensibles, **jamais accordées automatiquement**, 34 au catalogue) : `corrections.view` (historique) et `corrections.apply`. `corrections.apply` **ne remplace pas** le droit d'écriture habituel : il faut en plus `contributions.create|correct` (joueur) ou `treasury.create|correct` (banque) ; la hiérarchie des membres s'applique pour la portée joueur ; mutation sensible = vérification Discord en direct. Une écriture d'une session archivée est refusée (409).
+
+**Tests** (`apps/web/test/phase81-corrections.test.ts`, 22) : 401/403/CSRF/origine, droit sous-jacent, aperçu sans écriture, motif/confirmation/montant en chaîne, retrait partiel, double annulation, double reprise concurrente, idempotence, séparation joueur/banque, archive après Wipe (base de test), historique, déclencheurs, RGPD. Rôle restreint : OK.

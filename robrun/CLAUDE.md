@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 32 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 34 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -200,3 +200,8 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Toute écriture financière porte un `sessionId` rempli par la base (session ACTIVE, verrou `FOR SHARE`). Banque, finances, classement, tableau de bord lisent la session active par défaut (`resolveSessionId`) ; une archive se consulte par identifiant.
 - **Wipe** (`packages/core/src/sessions/wipe.ts`) : administrateurs principaux uniquement (`ctx.isOwner`), motif ≥ 10 car., mot `WIPE`, aperçu + empreinte, **second administrateur distinct** (règle aussi dans les déclencheurs), un seul Wipe en attente, expiration 24 h. Ordre des verrous : `lockTreasury` puis `FOR UPDATE` sur la session active. Jamais de DELETE ; session archivée en lecture seule pour tous les rôles ; confirmations Discord financières en attente refusées. **Ne jamais lancer de Wipe réel pendant le développement.**
 - Permission `sessions.view` (sensible, jamais accordée automatiquement) : consultation seule. Détails : `docs/RAPPORT-PHASE-8.md`.
+
+## Phase 8.1 — Corrections financières (règles critiques)
+- Toute correction passe par les services existants (`contributions/service.ts`, `treasury/*`) via `packages/core/src/corrections` ; jamais d'UPDATE/DELETE direct. Motif 5–300 car. obligatoire, aperçu sans écriture, confirmation, clé d'idempotence.
+- **Une portée à la fois** : joueur (le solde de la banque, dérivé, varie mécaniquement — dit dans l'aperçu) ou banque (ne touche jamais aux contributions). Annulation et reprise : une seule fois (index uniques + déclencheur) ; session archivée = refus (409).
+- `corrections.view|apply` : sensibles, jamais accordées automatiquement ; `apply` exige EN PLUS le droit d'écriture habituel et la hiérarchie (portée joueur). Détails : `docs/RAPPORT-PHASE-8.md`.

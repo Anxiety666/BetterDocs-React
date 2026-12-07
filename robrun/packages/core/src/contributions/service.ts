@@ -181,6 +181,8 @@ export async function recordContribution(
     kind?: TransactionKindName;
     idempotencyKey: string;
     now: Date;
+    /** Exécuté DANS la transaction, juste après la création (ex. trace d'un ajout ou d'une reprise) : tout échec annule l'écriture. */
+    inTransaction?: (tx: Prisma.TransactionClient, row: { id: string; sessionId: string | null }) => Promise<void>;
   },
 ): Promise<RecordResult> {
   const issues: Issue[] = [];
@@ -227,6 +229,7 @@ export async function recordContribution(
           recordedAt: p.now,
         },
       });
+      if (p.inTransaction) await p.inTransaction(tx, { id: row.id, sessionId: row.sessionId });
       // Journal d'audit : identifiants uniquement (les montants vivent dans l'historique, visible selon les permissions).
       await writeAudit(tx, {
         category: 'SYSTEM',

@@ -131,7 +131,9 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 8 : sessions de jeu et Wipe (jamais de DELETE ; les déclencheurs bornent les mises à jour ; le bot ne fait que lire les sessions)
     ('GameSession', 'SELECT, INSERT, UPDATE', 'SELECT'),
-    ('WipeRequest', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('WipeRequest', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 8.1 : historique des ajouts et reprises (ajout seul : jamais d'UPDATE ni de DELETE pour les rôles applicatifs)
+    ('FinancialCorrection', 'SELECT, INSERT', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

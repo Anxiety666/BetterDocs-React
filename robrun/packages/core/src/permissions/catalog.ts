@@ -266,6 +266,22 @@ export const PERMISSION_DEFINITIONS = [
       'Voir la liste des sessions de jeu (serveurs successifs du clan), leurs statistiques financières figées, les archives en lecture seule et la comparaison entre sessions. Ne permet aucun Wipe : celui-ci est réservé aux administrateurs principaux.',
     sensitive: true,
   },
+  {
+    key: 'corrections.view',
+    kind: 'view',
+    label: 'Consulter l’historique des corrections financières',
+    description:
+      'Voir, pour la session de jeu, les ajouts, retraits, corrections, annulations et reprises d’écritures (montants avant/après, motif, auteur) et les écritures corrigeables. Lecture seule.',
+    sensitive: true,
+  },
+  {
+    key: 'corrections.apply',
+    kind: 'update',
+    label: 'Appliquer des corrections financières',
+    description:
+      'Ajouter ou retirer un montant, corriger, annuler ou refaire une écriture, avec aperçu, motif obligatoire et confirmation. S’ajoute aux droits d’écriture habituels (contributions ou banque) et à la hiérarchie : ne remplace aucun d’eux.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

@@ -31,3 +31,9 @@
 
 ## Phase 7.1 — UX et simplification
 Menu par groupes (`lib/routes.ts`), page `/aide`, guide d'accueil (localStorage), `FinanceGuide`, tableau de bord orienté actions, sélecteur d'organisateur (`GET /api/events/organizers`), 404 uniforme pour les opérations non visibles, `escapeMarkdown`. Aucune migration, 31 permissions. Rapport : `robrun/docs/RAPPORT-PHASE-7-1.md`.
+
+## Phase 8.0 — Sessions de jeu et Wipe
+Tables `GameSession`/`WipeRequest`, `sessionId` sur les écritures financières (rempli par la base), Wipe à deux administrateurs (règle aussi en déclencheurs), archives en lecture seule, permission `sessions.view` (32 permissions), pages `/sessions` et `/admin/wipe`. Aucun Wipe réel en développement. Rapport : `robrun/docs/RAPPORT-PHASE-8.md`.
+
+## Phase 8.1 — Corrections financières
+Page `/corrections`, services `packages/core/src/corrections` (réutilisent contributions/trésorerie via un crochet `inTransaction`), table `FinancialCorrection` (ajout seul, reprises uniques), permissions sensibles `corrections.view|apply` (34 permissions, jamais accordées d'office, `apply` n'élargit pas le droit d'écriture habituel). Rapport : `robrun/docs/RAPPORT-PHASE-8.md`.
