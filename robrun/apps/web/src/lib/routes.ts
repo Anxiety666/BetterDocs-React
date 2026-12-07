@@ -87,6 +87,16 @@ export const ROUTES = [
     icon: 'bank',
   },
   {
+    href: '/sessions',
+    label: 'Sessions de jeu',
+    description: 'Sessions de jeu successives du clan (un serveur = une session) : archives en lecture seule, statistiques et comparaison.',
+    requires: ['sessions.view'],
+    section: 'general',
+    group: 'money',
+    navLabel: 'Sessions et archives',
+    icon: 'scroll',
+  },
+  {
     href: '/annonces',
     label: 'Annonces',
     description: 'Annonces internes qui vous concernent.',
@@ -170,6 +180,16 @@ export const ROUTES = [
     group: 'admin-site',
     navLabel: 'Réglages du site',
     icon: 'cog',
+  },
+  {
+    href: '/admin/wipe',
+    label: 'Wipe (changement de serveur)',
+    description: 'Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.',
+    requires: ['admin.access', 'sessions.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Wipe (nouveau serveur)',
+    icon: 'shield',
   },
   {
     href: '/admin/confidentialite',

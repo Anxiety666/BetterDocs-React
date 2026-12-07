@@ -279,9 +279,13 @@ model Contribution {
   recordedAt          DateTime               @db.Timestamptz(3)
   lastModifiedAt      DateTime?              @db.Timestamptz(3)
   lastModifiedBy      String?
+  /// Session de jeu (renseignée par la base à la création : session ACTIVE ; immuable ensuite).
+  sessionId           String?
+  session             GameSession?           @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   revisions           ContributionRevision[]
 
   @@unique([recordedByDiscordId, idempotencyKey])
+  @@index([sessionId, status, kind])
   @@index([memberDiscordId, contributedAt])
   @@index([status, contributedAt])
   @@index([memberDiscordId, kind, status])
@@ -420,16 +424,20 @@ model TreasuryCategory {
 /// Initialisation de la caisse par le fondateur : montant RÉELLEMENT disponible en jeu à une date précise. Ajout seul ; la plus
 /// récente (par date d'enregistrement) fait foi. Les transactions antérieures à `effectiveAt` ne sont JAMAIS comptées.
 model TreasuryInitialization {
-  id                 String   @id @default(cuid())
-  amount             Decimal  @db.Decimal(24, 0)
-  effectiveAt        DateTime @db.Timestamptz(3)
+  id                 String       @id @default(cuid())
+  amount             Decimal      @db.Decimal(24, 0)
+  effectiveAt        DateTime     @db.Timestamptz(3)
   note               String
   idempotencyKey     String
   createdByDiscordId String
   createdByName      String
-  createdAt          DateTime @db.Timestamptz(3)
+  createdAt          DateTime     @db.Timestamptz(3)
+  /// Session de jeu : chaque session a sa propre initialisation de caisse (remise à zéro par le Wipe).
+  sessionId          String?
+  session            GameSession? @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 
   @@unique([createdByDiscordId, idempotencyKey])
+  @@index([sessionId, createdAt])
   @@index([createdAt])
 }
 
@@ -456,10 +464,14 @@ model TreasuryEntry {
   lastModifiedBy      String?
   /// Canal d'enregistrement : `site` ou `discord`.
   source              String                  @default("site")
+  /// Session de jeu (renseignée par la base à la création : session ACTIVE ; immuable ensuite).
+  sessionId           String?
+  session             GameSession?            @relation(fields: [sessionId], references: [id], onDelete: Restrict)
   revisions           TreasuryEntryRevision[]
   reconciliation      TreasuryReconciliation?
 
   @@unique([recordedByDiscordId, idempotencyKey])
+  @@index([sessionId, status])
   @@index([status, occurredAt])
   @@index([occurredAt])
   @@index([categoryId, status])
@@ -506,8 +518,11 @@ model TreasuryReconciliation {
   createdByDiscordId String
   createdByName      String
   createdAt          DateTime       @db.Timestamptz(3)
+  sessionId          String?
+  session            GameSession?   @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 
   @@unique([createdByDiscordId, idempotencyKey])
+  @@index([sessionId, createdAt])
   @@index([createdAt])
 }
 
@@ -822,4 +837,81 @@ model ClanEventSettings {
   reminderOffsets Int[]    @default([1440, 60])
   updatedBy       String?
   updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 8.0 — sessions de jeu et Wipe. Une session = une période sur un serveur du jeu ; le Wipe clôture la session active et en
+// ouvre une nouvelle (remise à zéro FINANCIÈRE seulement : rien n'est supprimé, profils/grades/permissions/audit sont conservés).
+// Les écritures financières portent `sessionId` (posé par la base) ; les archives sont en lecture seule (déclencheurs).
+// ---------------------------------------------------------------------------------------------------------------------
+
+enum GameSessionStatus {
+  ACTIVE
+  ARCHIVED
+}
+
+enum WipeRequestStatus {
+  PENDING
+  EXECUTED
+  CANCELLED
+  REFUSED
+  EXPIRED
+}
+
+/// Session de jeu. Une seule ACTIVE à la fois (index unique partiel). Jamais supprimée.
+model GameSession {
+  id            String            @id @default(cuid())
+  /// Numéro d'ordre (1, 2, 3…), unique.
+  number        Int               @unique
+  name          String
+  /// Nom du serveur du jeu (ex. « EU-12 ») et identifiant éventuel donné par le jeu.
+  serverName    String
+  serverId      String?
+  status        GameSessionStatus @default(ACTIVE)
+  startedAt     DateTime          @db.Timestamptz(3)
+  endedAt       DateTime?         @db.Timestamptz(3)
+  createdById   String?
+  createdByName String?
+  endedById     String?
+  endedByName   String?
+  /// Statistiques figées à la clôture (chaînes décimales) : preuve de l'état de l'archive.
+  summary       Json?
+  wipeRequestId String?           @unique
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+
+  contributions   Contribution[]
+  treasuryEntries TreasuryEntry[]
+  initializations TreasuryInitialization[]
+  reconciliations TreasuryReconciliation[]
+  wipeRequests    WipeRequest[]            @relation("WipeClosedSession")
+
+  @@index([status])
+}
+
+/// Demande de Wipe : proposée par un administrateur (liste d'environnement), EXÉCUTÉE à la validation d'un SECOND administrateur distinct.
+model WipeRequest {
+  id              String            @id @default(cuid())
+  /// Session à clôturer au moment de la demande (le Wipe est refusé si ce n'est plus la session active).
+  sessionId       String
+  session         GameSession       @relation("WipeClosedSession", fields: [sessionId], references: [id], onDelete: Restrict)
+  reason          String
+  newName         String
+  newServerName   String
+  newServerId     String?
+  status          WipeRequestStatus @default(PENDING)
+  /// Aperçu des conséquences au moment de la demande + empreinte (chaînes uniquement).
+  preview         Json
+  fingerprint     String
+  requestedById   String
+  requestedByName String
+  requestedAt     DateTime          @db.Timestamptz(3)
+  expiresAt       DateTime          @db.Timestamptz(3)
+  resolvedById    String?
+  resolvedByName  String?
+  resolvedAt      DateTime?         @db.Timestamptz(3)
+  resolutionNote  String?
+  newSessionId    String?           @unique
+
+  @@index([status, expiresAt])
+  @@index([sessionId])
 }

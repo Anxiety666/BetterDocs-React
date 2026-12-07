@@ -92,7 +92,7 @@ describe('définition des commandes', () => {
   it('les droits exigés sont ceux du catalogue du site ; la phase 4 n’a ajouté AUCUNE permission (20 + 5 treasury.* de la phase 5)', () => {
     const known = new Set<string>(PERMISSION_KEYS);
     for (const spec of COMMANDS) for (const k of [...spec.required, ...spec.considered]) expect(known.has(k)).toBe(true);
-    expect(PERMISSION_KEYS).toHaveLength(31);
+    expect(PERMISSION_KEYS).toHaveLength(32);
     expect(COMMANDS.find((x) => x.name === 'rapporte')!.required).toEqual(['contributions.create']);
     expect(COMMANDS.find((x) => x.name === 'depense')!.required).toEqual(['contributions.create']);
     expect(COMMANDS.find((x) => x.name === 'historique')!.required).toEqual(['contributions.history.view']);

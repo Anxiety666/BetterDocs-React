@@ -285,6 +285,8 @@ function reviseResponse(r: ReviseEntryResult): Response {
       return apiError(404, 'operation_introuvable', 'Cette opération est introuvable.');
     case 'cancelled':
       return apiError(409, 'operation_annulee', 'Cette opération est annulée : elle ne peut plus être modifiée.');
+    case 'archived':
+      return apiError(409, 'session_archivee', 'Cette opération appartient à une session de jeu archivée : elle est en lecture seule.');
     case 'adjustment_immutable':
       return apiError(
         409,

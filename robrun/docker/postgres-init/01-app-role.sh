@@ -108,6 +108,8 @@ SELECT format('REVOKE ALL ON TABLE public."PrivacyExclusion" FROM %I; GRANT SELE
   WHERE to_regclass('public."PrivacyExclusion"') IS NOT NULL \gexec
 SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_erase_member"(text, boolean) TO %I', :'app_role')
   WHERE to_regprocedure('public."robrun_privacy_erase_member"(text, boolean)') IS NOT NULL \gexec
+SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_session_lock_active"(text) TO %I', :'app_role')
+  WHERE to_regprocedure('public."robrun_session_lock_active"(text)') IS NOT NULL \gexec
 SELECT format('REVOKE EXECUTE ON FUNCTION public."robrun_privacy_purge"(text) FROM %I', :'app_role')
   WHERE to_regprocedure('public."robrun_privacy_purge"(text)') IS NOT NULL \gexec
 SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_purge_preview"(text, integer) TO %I', :'app_role')
@@ -126,7 +128,10 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('ClanEventDiscord', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
     ('ClanEventReminder', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
     ('ClanEventNotice', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
-    ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 8 : sessions de jeu et Wipe (jamais de DELETE ; les déclencheurs bornent les mises à jour ; le bot ne fait que lire les sessions)
+    ('GameSession', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('WipeRequest', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

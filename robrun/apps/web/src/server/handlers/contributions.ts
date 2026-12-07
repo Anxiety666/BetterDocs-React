@@ -152,6 +152,8 @@ function reviseResponse(result: ReviseResult): Response {
       return apiError(404, 'contribution_introuvable', 'Cette contribution est introuvable.');
     case 'cancelled':
       return apiError(409, 'contribution_annulee', 'Cette contribution est annulée : elle ne peut plus être modifiée.');
+    case 'archived':
+      return apiError(409, 'session_archivee', 'Cette écriture appartient à une session de jeu archivée : elle est en lecture seule.');
     case 'conflict':
       return jsonResponse(
         {

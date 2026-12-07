@@ -1,3 +1,4 @@
+import { resolveSessionId } from '../sessions/active';
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { avatarUrl } from '../discord/snowflake';
@@ -251,7 +252,7 @@ export async function recordContribution(
 
 export type ReviseResult =
   | { ok: true; contribution: ContributionDto }
-  | { ok: false; code: 'not_found' | 'cancelled' }
+  | { ok: false; code: 'not_found' | 'cancelled' | 'archived' }
   | { ok: false; code: 'conflict'; current: ContributionDto | null }
   | { ok: false; code: 'invalid'; issues: Issue[] };
 
@@ -303,6 +304,12 @@ async function revise(
       const row = await tx.contribution.findUnique({ where: { id: p.contributionId } });
       if (!row) return { ok: false, code: 'not_found' } as const;
       if (row.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
+      // Archives en lecture seule (la base les protège aussi : déclencheur de session).
+      if (
+        !row.sessionId ||
+        (await tx.gameSession.findUnique({ where: { id: row.sessionId }, select: { status: true } }))?.status !== 'ACTIVE'
+      )
+        return { ok: false, code: 'archived' } as const;
       if (row.version !== p.expectedVersion) throw new RollbackConflict();
 
       const next = {
@@ -416,11 +423,11 @@ export interface ContributionSummaryDto {
   lastExpense: { amount: string; contributedAt: string } | null;
 }
 
-async function rankOf(prisma: PrismaClient, discordId: string): Promise<number | null> {
+async function rankOf(prisma: PrismaClient, discordId: string, sessionId: string): Promise<number | null> {
   const rows = await prisma.$queryRaw<{ rank: bigint }[]>(Prisma.sql`
     SELECT t.rank FROM (
       SELECT c."memberDiscordId" AS did, RANK() OVER (ORDER BY SUM(c."amount") DESC) AS rank
-      FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' GROUP BY c."memberDiscordId"
+      FROM "Contribution" c WHERE c."sessionId" = ${sessionId} AND c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' GROUP BY c."memberDiscordId"
     ) t WHERE t.did = ${discordId}`);
   const first = rows[0];
   return first ? Number(first.rank) : null;
@@ -446,20 +453,22 @@ export async function getMemberContributionView(
     rank: boolean;
     history: { page: number; pageSize: number; kind?: 'all' | TransactionKindName } | false;
   },
+  sessionId?: string,
 ): Promise<MemberContributionView> {
   const out: MemberContributionView = {};
+  const sid = await resolveSessionId(prisma, sessionId);
   const all = resolvePeriod({ kind: 'all', now: new Date() });
   const allPeriod = all.ok ? all.period : { kind: 'all' as const, from: null, to: null };
-  const fin = sections.summary || sections.rank ? await getMemberFinance(prisma, discordId, allPeriod) : null;
+  const fin = sections.summary || sections.rank ? await getMemberFinance(prisma, discordId, allPeriod, sid) : null;
   if (sections.summary && fin) {
     const [agg, last] = await Promise.all([
       prisma.contribution.aggregate({
-        where: { memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
+        where: { sessionId: sid, memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
         _sum: { amount: true },
         _count: { _all: true },
       }),
       prisma.contribution.findFirst({
-        where: { memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
+        where: { sessionId: sid, memberDiscordId: discordId, status: 'ACTIVE', kind: 'CONTRIBUTION' },
         orderBy: [{ contributedAt: 'desc' }, { id: 'desc' }],
         select: { amount: true, contributedAt: true },
       }),
@@ -473,13 +482,14 @@ export async function getMemberContributionView(
     };
   }
   if (sections.rank && fin) {
-    out.rank = await rankOf(prisma, discordId);
+    out.rank = await rankOf(prisma, discordId, sid);
     out.profitRank = fin.ranks.ratio;
     out.ranks = fin.ranks;
   }
   if (sections.history) {
     const { page, pageSize } = sections.history;
     const where = {
+      sessionId: sid,
       memberDiscordId: discordId,
       ...(sections.history.kind && sections.history.kind !== 'all' ? { kind: sections.history.kind } : {}),
     };
@@ -559,9 +569,10 @@ interface LeaderboardRow {
  */
 export async function getLeaderboard(
   prisma: PrismaClient,
-  p: { period: ResolvedPeriod; q?: string | undefined; page: number; pageSize: number },
+  p: { period: ResolvedPeriod; q?: string | undefined; page: number; pageSize: number; sessionId?: string },
 ): Promise<LeaderboardPage> {
   const { from, to } = p.period;
+  const sid = await resolveSessionId(prisma, p.sessionId);
   const range = Prisma.sql`${from ? Prisma.sql`AND c."contributedAt" >= ${from}` : Prisma.empty} ${to ? Prisma.sql`AND c."contributedAt" < ${to}` : Prisma.empty}`;
   const q = p.q?.trim();
   const search = q
@@ -573,7 +584,7 @@ export async function getLeaderboard(
     prisma.$queryRaw<LeaderboardRow[]>(Prisma.sql`
       WITH agg AS (
         SELECT c."memberDiscordId" AS did, SUM(c."amount") AS total, COUNT(*)::int AS cnt, MAX(c."contributedAt") AS last
-        FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range} GROUP BY c."memberDiscordId"
+        FROM "Contribution" c WHERE c."sessionId" = ${sid} AND c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range} GROUP BY c."memberDiscordId"
       ), ranked AS (
         SELECT agg.*, RANK() OVER (ORDER BY agg.total DESC) AS rank FROM agg
       )
@@ -585,7 +596,7 @@ export async function getLeaderboard(
       LIMIT ${p.pageSize} OFFSET ${offset}`),
     prisma.$queryRaw<{ total: string | null; contributors: bigint; cnt: bigint }[]>(Prisma.sql`
       SELECT COALESCE(SUM(c."amount"), 0)::text AS total, COUNT(DISTINCT c."memberDiscordId") AS contributors, COUNT(*) AS cnt
-      FROM "Contribution" c WHERE c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range}`),
+      FROM "Contribution" c WHERE c."sessionId" = ${sid} AND c."status" = 'ACTIVE' AND c."kind" = 'CONTRIBUTION' ${range}`),
   ]);
   const t = totals[0];
   const total = Number(rows[0]?.rows ?? 0);

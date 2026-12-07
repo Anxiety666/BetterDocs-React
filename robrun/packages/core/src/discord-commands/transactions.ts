@@ -7,6 +7,7 @@ import {
   type ContributionDto,
   type TransactionKindName,
 } from '../contributions/service';
+import { getActiveSession } from '../sessions/active';
 import { authorizeCommand, type CommandActor, type CommandEnv } from './authorize';
 import type { CommandName } from './catalog';
 import { findPlayer, type PlayerIdentity } from './views';
@@ -149,6 +150,7 @@ async function resultFor(env: CommandEnv, pendingId: string, duplicate: boolean)
   return { ok: true, duplicate, kind: row.kind, player, contribution: toContributionDto(c) };
 }
 
+const SESSION_CHANGED_MESSAGE = 'Cette demande date d’une session de jeu précédente : rien n’a été enregistré. Relancez la commande.';
 const FINAL_MESSAGES = {
   expired: 'Cette confirmation a expiré. Relancez la commande.',
   cancelled: 'Cette demande a été annulée : rien n’a été enregistré.',
@@ -172,6 +174,16 @@ export async function confirmTransaction(env: CommandEnv, p: { pendingId: string
       data: { status: 'expired', resolvedAt: now },
     });
     return refuse('expired', FINAL_MESSAGES.expired);
+  }
+
+  // Une confirmation créée avant le début de la session de jeu active (Wipe intervenu entre-temps) n'est plus valable.
+  const activeSession = await getActiveSession(env.prisma);
+  if (row.status === 'pending' && activeSession && row.createdAt.getTime() < new Date(activeSession.startedAt).getTime()) {
+    await env.prisma.discordPendingAction.updateMany({
+      where: { id: row.id, status: 'pending' },
+      data: { status: 'refused', resolvedAt: now },
+    });
+    return refuse('refused', SESSION_CHANGED_MESSAGE);
   }
 
   // Revérification COMPLÈTE au moment de confirmer : droits en direct, commande active, hiérarchie en direct, membre toujours présent.

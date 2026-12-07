@@ -4,6 +4,7 @@ import { MAX_CONTRIBUTION_AMOUNT } from '../contributions/amount';
 import { validateComment, validateReason, type Issue } from '../contributions/service';
 import { parseDeclaredAmount } from './amount';
 import type { TreasuryActor } from './categories';
+import { resolveSessionId } from '../sessions/active';
 import { getCurrentInitialization } from './initialization';
 import { lockTreasury } from './lock';
 import { computeBalance } from './summary';
@@ -75,8 +76,9 @@ const toDto = (r: Row): ReconciliationDto => ({
   recordedBy: r.createdByName,
 });
 
-export async function listReconciliations(prisma: PrismaClient, limit = 20): Promise<ReconciliationDto[]> {
+export async function listReconciliations(prisma: PrismaClient, limit = 20, sessionId?: string): Promise<ReconciliationDto[]> {
   const rows = await prisma.treasuryReconciliation.findMany({
+    where: { sessionId: await resolveSessionId(prisma, sessionId) },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: Math.min(Math.max(limit, 1), 100),
     include: { adjustmentEntry: { select: { comment: true } } },

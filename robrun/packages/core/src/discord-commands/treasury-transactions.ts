@@ -5,6 +5,7 @@ import { listCategories, type CategoryDto } from '../treasury/categories';
 import { getCurrentInitialization } from '../treasury/initialization';
 import { getTreasuryEntry, recordTreasuryEntry, type TreasuryEntryDto } from '../treasury/entries';
 import { computeBalance } from '../treasury/summary';
+import { getActiveSession } from '../sessions/active';
 import { authorizeCommand, type CommandActor, type CommandEnv } from './authorize';
 import type { CommandName } from './catalog';
 import { CONFIRMATION_TTL_MS, refuse, type Refusal } from './transactions';
@@ -24,6 +25,7 @@ const NOT_INITIALIZED =
   'La caisse du clan n’est pas encore initialisée : le fondateur doit d’abord déclarer le montant disponible depuis la page Banque du site.';
 const CATEGORY_INVALID =
   'Cette catégorie est introuvable, inactive, ou ne correspond pas au sens de l’opération. Choisissez une catégorie dans la liste proposée.';
+const SESSION_CHANGED_MESSAGE = 'Cette demande date d’une session de jeu précédente : rien n’a été enregistré. Relancez la commande.';
 const FINAL_MESSAGES = {
   expired: 'Cette confirmation a expiré. Relancez la commande.',
   cancelled: 'Cette demande a été annulée : rien n’a été enregistré.',
@@ -128,6 +130,16 @@ export async function confirmTreasuryEntry(
       data: { status: 'expired', resolvedAt: now },
     });
     return refuse('expired', FINAL_MESSAGES.expired);
+  }
+
+  // Une confirmation créée avant le début de la session de jeu active (Wipe intervenu entre-temps) n'est plus valable.
+  const activeSession = await getActiveSession(env.prisma);
+  if (row.status === 'pending' && activeSession && row.createdAt.getTime() < new Date(activeSession.startedAt).getTime()) {
+    await env.prisma.discordTreasuryPending.updateMany({
+      where: { id: row.id, status: 'pending' },
+      data: { status: 'refused', resolvedAt: now },
+    });
+    return refuse('refused', SESSION_CHANGED_MESSAGE);
   }
 
   // Revérification COMPLÈTE : droits en direct, commande active, caisse initialisée, catégorie toujours valable.

@@ -1,4 +1,5 @@
-import { listUpcomingEvents } from '@robrun/core';
+import { getActiveSession, listUpcomingEvents } from '@robrun/core';
+import { formatDate } from '@/lib/format';
 import { AppShell } from '@/components/app-shell';
 import { DashboardHome, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { DashboardView } from '@/components/dashboard-view';
@@ -13,6 +14,8 @@ export const metadata = { title: 'Tableau de bord' };
 const SHORT: Record<string, string> = {
   '/operations': 'Voir les rendez-vous du clan et dire si vous venez.',
   '/annonces': 'Lire les dernières informations du staff.',
+  '/sessions': 'Les serveurs successifs du clan et leurs archives.',
+  '/admin/wipe': 'Changer de serveur et repartir de zéro (deux administrateurs).',
   '/classement': 'Voir qui rapporte le plus au clan.',
   '/finances': 'Le bilan de ce qui a été rapporté et dépensé.',
   '/banque': 'Les recettes, les décaissements et le solde de la caisse.',
@@ -31,6 +34,7 @@ export default async function DashboardPage() {
   const deps = getDeps();
   const name = ctx.user.globalName ?? ctx.user.username;
   const now = deps.now();
+  const session = await getActiveSession(deps.prisma);
 
   let next: NextEvent[] = [];
   if (ctx.permissions.has('events.view')) {
@@ -82,6 +86,16 @@ export default async function DashboardPage() {
       subtitle="Votre point de départ : la prochaine opération, vos raccourcis et l’état du clan."
     >
       <div className="space-y-10">
+        {session && (
+          <p className="card flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm" aria-label="Session de jeu active">
+            <span className="rounded-full border border-ok/40 px-2 py-0.5 text-xs text-ok">Session active</span>
+            <strong>{session.name}</strong>
+            <span className="text-dim">
+              Serveur {session.serverName} · depuis le {formatDate(session.startedAt)} — les chiffres du clan ci-dessous ne comptent que
+              cette session.
+            </span>
+          </p>
+        )}
         <DashboardHome
           next={next}
           canSeeEvents={ctx.permissions.has('events.view')}

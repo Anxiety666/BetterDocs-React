@@ -1,3 +1,4 @@
+import { resolveSessionId } from '../sessions/active';
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { avatarUrl } from '../discord/snowflake';
 import type { ResolvedPeriod } from './period';
@@ -154,7 +155,7 @@ function rangeSql(period: ResolvedPeriod) {
 }
 
 /** Une requête : agrégats EXACTS (NUMERIC) par joueur, transactions ACTIVES dont la DATE est dans la période (corrections déjà appliquées : jamais comptées deux fois). */
-async function loadAggregates(prisma: PrismaClient, period: ResolvedPeriod): Promise<Player[]> {
+async function loadAggregates(prisma: PrismaClient, period: ResolvedPeriod, sessionId: string): Promise<Player[]> {
   const rows = await prisma.$queryRaw<AggRow[]>(Prisma.sql`
     SELECT c."memberDiscordId" AS did,
            COALESCE(SUM(c."amount") FILTER (WHERE c."kind" = 'CONTRIBUTION'), 0)::text AS earned,
@@ -163,7 +164,7 @@ async function loadAggregates(prisma: PrismaClient, period: ResolvedPeriod): Pro
            (COUNT(*) FILTER (WHERE c."kind" = 'EXPENSE'))::int AS ec,
            MAX(c."contributedAt") AS last
     FROM "Contribution" c
-    WHERE c."status" = 'ACTIVE' ${rangeSql(period)}
+    WHERE c."sessionId" = ${sessionId} AND c."status" = 'ACTIVE' ${rangeSql(period)}
     GROUP BY c."memberDiscordId"`);
   return rows.map((r) => {
     const raw: Raw = { earned: BigInt(r.earned), spent: BigInt(r.spent), contributionCount: r.cc, expenseCount: r.ec };
@@ -178,19 +179,21 @@ export async function getMemberFinance(
   prisma: PrismaClient,
   discordId: string,
   period: ResolvedPeriod,
+  sessionId?: string,
 ): Promise<{
   figures: FinanceFigures;
   ranks: Record<RankingSort, number | null>;
   lastExpense: { amount: string; contributedAt: string } | null;
 }> {
-  const all = await loadAggregates(prisma, period);
+  const sid = await resolveSessionId(prisma, sessionId);
+  const all = await loadAggregates(prisma, period, sid);
   const mine = all.find((p) => p.did === discordId);
   const ranks = Object.fromEntries(
     RANKING_SORTS.map((s) => [s, mine ? (rankPlayers(all, s).find((r) => r.player.did === discordId)?.rank ?? null) : null]),
   ) as Record<RankingSort, number | null>;
   const lastExp = mine?.raw.expenseCount
     ? await prisma.contribution.findFirst({
-        where: { memberDiscordId: discordId, kind: 'EXPENSE', status: 'ACTIVE' },
+        where: { sessionId: sid, memberDiscordId: discordId, kind: 'EXPENSE', status: 'ACTIVE' },
         orderBy: [{ contributedAt: 'desc' }, { id: 'desc' }],
         select: { amount: true, contributedAt: true },
       })
@@ -293,9 +296,9 @@ function summarize(players: Player[], unclassified: number): ClanFinanceSummary 
  */
 export async function getFinanceLeaderboard(
   prisma: PrismaClient,
-  p: { period: ResolvedPeriod; sort: RankingSort; q?: string | undefined; page: number; pageSize: number },
+  p: { period: ResolvedPeriod; sort: RankingSort; q?: string | undefined; page: number; pageSize: number; sessionId?: string },
 ): Promise<FinanceLeaderboardPage> {
-  const players = await loadAggregates(prisma, p.period);
+  const players = await loadAggregates(prisma, p.period, await resolveSessionId(prisma, p.sessionId));
   const dids = players.map((x) => x.did);
   const users = await prisma.user.findMany({
     where: { OR: [{ inGuild: true }, { discordId: { in: dids } }] },
@@ -367,9 +370,9 @@ export const DASHBOARD_TOP = 5;
 /** Tableau de bord financier du clan. Les classements (meilleurs contributeurs, rentabilité) ne sont calculés que si `withRankings`. */
 export async function getClanFinanceDashboard(
   prisma: PrismaClient,
-  p: { period: ResolvedPeriod; withRankings: boolean },
+  p: { period: ResolvedPeriod; withRankings: boolean; sessionId?: string },
 ): Promise<ClanFinanceDashboard> {
-  const base = { period: p.period, q: undefined, page: 1, pageSize: DASHBOARD_TOP };
+  const base = { period: p.period, q: undefined, page: 1, pageSize: DASHBOARD_TOP, sessionId: await resolveSessionId(prisma, p.sessionId) };
   const profit = await getFinanceLeaderboard(prisma, { ...base, sort: 'ratio' });
   if (!p.withRankings) return { summary: profit.summary, topContributors: null, topProfitability: null, period: profit.period };
   const earned = await getFinanceLeaderboard(prisma, { ...base, sort: 'earned' });

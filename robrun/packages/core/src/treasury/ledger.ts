@@ -1,5 +1,6 @@
 import { type Prisma, type PrismaClient } from '@robrun/db';
 import type { ResolvedPeriod } from '../contributions/period';
+import { resolveSessionId } from '../sessions/active';
 import { getCurrentInitialization } from './initialization';
 
 /**
@@ -59,6 +60,8 @@ export interface LedgerQuery {
   page: number;
   pageSize: number;
   viewer: LedgerViewer;
+  /** Session lue (active par défaut ; une archive reste consultable en lecture seule). */
+  sessionId?: string | undefined;
 }
 
 export interface LedgerPage {
@@ -75,7 +78,8 @@ export interface LedgerPage {
 const nonEmpty = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
 
 export async function listTreasuryLedger(prisma: PrismaClient, p: LedgerQuery): Promise<LedgerPage> {
-  const init = await getCurrentInitialization(prisma);
+  const sid = await resolveSessionId(prisma, p.sessionId);
+  const init = await getCurrentInitialization(prisma, sid);
   const take = Math.min(p.page * p.pageSize, MAX_LEDGER_WINDOW);
   const q = p.q?.trim() ? p.q.trim().slice(0, 64) : undefined;
   const range = (field: 'contributedAt' | 'occurredAt') => ({
@@ -96,6 +100,7 @@ export async function listTreasuryLedger(prisma: PrismaClient, p: LedgerQuery): 
   }
   // Recherche demandée mais aucun champ des finances individuelles n'est visible : aucune contribution ne peut correspondre.
   const contribWhere: Prisma.ContributionWhereInput = {
+    sessionId: sid,
     ...range('contributedAt'),
     ...status,
     ...(p.direction ? { kind: p.direction === 'IN' ? 'CONTRIBUTION' : 'EXPENSE' } : {}),
@@ -106,6 +111,7 @@ export async function listTreasuryLedger(prisma: PrismaClient, p: LedgerQuery): 
   // --- opérations collectives
   const wantEntries = p.source !== 'contributions';
   const entryWhere: Prisma.TreasuryEntryWhereInput = {
+    sessionId: sid,
     ...range('occurredAt'),
     ...status,
     ...(p.direction ? { direction: p.direction } : {}),

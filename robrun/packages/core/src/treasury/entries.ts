@@ -196,7 +196,7 @@ export async function recordTreasuryEntry(
 
 export type ReviseEntryResult =
   | { ok: true; entry: TreasuryEntryDto }
-  | { ok: false; code: 'not_found' | 'cancelled' | 'adjustment_immutable' | 'category_invalid' }
+  | { ok: false; code: 'not_found' | 'cancelled' | 'adjustment_immutable' | 'category_invalid' | 'archived' }
   | { ok: false; code: 'conflict'; current: TreasuryEntryDto | null }
   | { ok: false; code: 'invalid'; issues: Issue[] };
 
@@ -253,6 +253,11 @@ async function revise(
       if (!row) return { ok: false, code: 'not_found' } as const;
       if (row.kind === 'ADJUSTMENT') return { ok: false, code: 'adjustment_immutable' } as const;
       if (row.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
+      if (
+        !row.sessionId ||
+        (await tx.gameSession.findUnique({ where: { id: row.sessionId }, select: { status: true } }))?.status !== 'ACTIVE'
+      )
+        return { ok: false, code: 'archived' } as const;
       if (row.version !== p.expectedVersion) throw new Rollback();
 
       let nextCategoryId = row.categoryId;

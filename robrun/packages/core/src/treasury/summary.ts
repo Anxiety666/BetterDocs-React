@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { CLAN_TIMEZONE, type ResolvedPeriod } from '../contributions/period';
+import { resolveSessionId } from '../sessions/active';
 import { getCurrentInitialization, toInitializationDto, type InitializationDto } from './initialization';
 
 /**
@@ -16,7 +17,10 @@ import { getCurrentInitialization, toInitializationDto, type InitializationDto }
  * AVANT l'initialisation ne sont jamais comptées (le montant déclaré les contient déjà).
  */
 
-type Db = Pick<PrismaClient, 'contribution' | 'treasuryEntry' | 'treasuryCategory' | 'treasuryInitialization' | '$queryRaw'>;
+type Db = Pick<
+  PrismaClient,
+  'contribution' | 'treasuryEntry' | 'treasuryCategory' | 'treasuryInitialization' | 'gameSession' | '$queryRaw'
+>;
 
 export interface Flows {
   contribIn: bigint;
@@ -38,17 +42,18 @@ const big = (d: Prisma.Decimal | null | undefined): bigint => (d ? BigInt(d.toFi
 const dateRange = (from: Date, to: Date | null) => ({ gte: from, ...(to ? { lt: to } : {}) });
 
 /** Mouvements comptés sur [from, to[ (to = null : sans borne haute). `from` est supposé déjà ≥ date d'initialisation. */
-export async function computeFlows(db: Db, from: Date, to: Date | null): Promise<Flows> {
+export async function computeFlows(db: Db, from: Date, to: Date | null, sessionId?: string): Promise<Flows> {
+  const sid = await resolveSessionId(db, sessionId);
   const [contribs, entries] = await Promise.all([
     db.contribution.groupBy({
       by: ['kind'],
-      where: { status: 'ACTIVE', contributedAt: dateRange(from, to) },
+      where: { sessionId: sid, status: 'ACTIVE', contributedAt: dateRange(from, to) },
       _sum: { amount: true },
       _count: { _all: true },
     }),
     db.treasuryEntry.groupBy({
       by: ['kind', 'direction'],
-      where: { status: 'ACTIVE', occurredAt: dateRange(from, to) },
+      where: { sessionId: sid, status: 'ACTIVE', occurredAt: dateRange(from, to) },
       _sum: { amount: true },
       _count: { _all: true },
     }),
@@ -85,12 +90,14 @@ export const netOf = (f: Flows): bigint => incomeOf(f) - expenseOf(f) + adjustme
 export async function computeBalance(
   db: Db,
   at: Date | null = null,
+  sessionId?: string,
 ): Promise<{ balance: bigint; initialization: InitializationDto } | null> {
-  const init = await getCurrentInitialization(db);
+  const sid = await resolveSessionId(db, sessionId);
+  const init = await getCurrentInitialization(db, sid);
   if (!init) return null;
   if (at && at.getTime() <= init.effectiveAt.getTime())
     return { balance: BigInt(init.amount.toFixed(0)), initialization: toInitializationDto(init) };
-  const flows = await computeFlows(db, init.effectiveAt, at);
+  const flows = await computeFlows(db, init.effectiveAt, at, sid);
   return { balance: BigInt(init.amount.toFixed(0)) + netOf(flows), initialization: toInitializationDto(init) };
 }
 
@@ -186,11 +193,11 @@ function shares(
     }));
 }
 
-async function byCategory(db: Db, from: Date, to: Date | null, kind: 'INCOME' | 'EXPENSE') {
+async function byCategory(db: Db, sid: string, from: Date, to: Date | null, kind: 'INCOME' | 'EXPENSE') {
   const [groups, cats] = await Promise.all([
     db.treasuryEntry.groupBy({
       by: ['categoryId'],
-      where: { status: 'ACTIVE', kind, occurredAt: dateRange(from, to) },
+      where: { sessionId: sid, status: 'ACTIVE', kind, occurredAt: dateRange(from, to) },
       _sum: { amount: true },
       _count: { _all: true },
     }),
@@ -207,25 +214,26 @@ async function byCategory(db: Db, from: Date, to: Date | null, kind: 'INCOME' | 
 }
 
 /** Mouvements quotidiens comptés sur [from, to[ (somme des entrées et des sorties par jour du fuseau du clan). */
-async function dailyMovements(db: Db, from: Date, to: Date | null): Promise<{ day: string; inc: bigint; out: bigint }[]> {
+async function dailyMovements(db: Db, sid: string, from: Date, to: Date | null): Promise<{ day: string; inc: bigint; out: bigint }[]> {
   const hi = to ?? FAR_FUTURE;
   const rows = await db.$queryRaw<{ day: string; inc: string; outv: string }[]>(Prisma.sql`
     SELECT day, SUM(inc)::text AS inc, SUM(outv)::text AS outv FROM (
       SELECT to_char("contributedAt" AT TIME ZONE ${CLAN_TIMEZONE}, 'YYYY-MM-DD') AS day,
              CASE WHEN "kind" = 'CONTRIBUTION' THEN "amount" ELSE 0 END AS inc,
              CASE WHEN "kind" = 'EXPENSE' THEN "amount" ELSE 0 END AS outv
-        FROM "Contribution" WHERE "status" = 'ACTIVE' AND "contributedAt" >= ${from} AND "contributedAt" < ${hi}
+        FROM "Contribution" WHERE "sessionId" = ${sid} AND "status" = 'ACTIVE' AND "contributedAt" >= ${from} AND "contributedAt" < ${hi}
       UNION ALL
       SELECT to_char("occurredAt" AT TIME ZONE ${CLAN_TIMEZONE}, 'YYYY-MM-DD') AS day,
              CASE WHEN "direction" = 'IN' THEN "amount" ELSE 0 END AS inc,
              CASE WHEN "direction" = 'OUT' THEN "amount" ELSE 0 END AS outv
-        FROM "TreasuryEntry" WHERE "status" = 'ACTIVE' AND "occurredAt" >= ${from} AND "occurredAt" < ${hi}
+        FROM "TreasuryEntry" WHERE "sessionId" = ${sid} AND "status" = 'ACTIVE' AND "occurredAt" >= ${from} AND "occurredAt" < ${hi}
     ) m GROUP BY day ORDER BY day`);
   return rows.map((r) => ({ day: r.day, inc: BigInt(r.inc), out: BigInt(r.outv) }));
 }
 
-export async function getTreasurySummary(db: Db, p: { period: ResolvedPeriod; now: Date }): Promise<TreasurySummary> {
-  const init = await getCurrentInitialization(db);
+export async function getTreasurySummary(db: Db, p: { period: ResolvedPeriod; now: Date; sessionId?: string }): Promise<TreasurySummary> {
+  const sid = await resolveSessionId(db, p.sessionId);
+  const init = await getCurrentInitialization(db, sid);
   const empty: TreasurySummary = {
     initialized: false,
     initialization: null,
@@ -254,10 +262,10 @@ export async function getTreasurySummary(db: Db, p: { period: ResolvedPeriod; no
   const initAmount = BigInt(init.amount.toFixed(0));
   const initAt = init.effectiveAt;
   const excluded = {
-    contributions: await db.contribution.count({ where: { status: 'ACTIVE', contributedAt: { lt: initAt } } }),
-    entries: await db.treasuryEntry.count({ where: { status: 'ACTIVE', occurredAt: { lt: initAt } } }),
+    contributions: await db.contribution.count({ where: { sessionId: sid, status: 'ACTIVE', contributedAt: { lt: initAt } } }),
+    entries: await db.treasuryEntry.count({ where: { sessionId: sid, status: 'ACTIVE', occurredAt: { lt: initAt } } }),
   };
-  const current = initAmount + netOf(await computeFlows(db, initAt, null));
+  const current = initAmount + netOf(await computeFlows(db, initAt, null, sid));
   const base: TreasurySummary = {
     ...empty,
     initialized: true,
@@ -271,12 +279,14 @@ export async function getTreasurySummary(db: Db, p: { period: ResolvedPeriod; no
   if (to && to.getTime() <= initAt.getTime()) return base; // période antérieure à l'initialisation : rien n'est compté
 
   const [flows, opening, closing, expCats, incCats, daily] = await Promise.all([
-    computeFlows(db, from, to),
-    from.getTime() === initAt.getTime() ? Promise.resolve(initAmount) : computeFlows(db, initAt, from).then((f) => initAmount + netOf(f)),
-    to ? computeFlows(db, initAt, to).then((f) => initAmount + netOf(f)) : Promise.resolve(current),
-    byCategory(db, from, to, 'EXPENSE'),
-    byCategory(db, from, to, 'INCOME'),
-    dailyMovements(db, from, to),
+    computeFlows(db, from, to, sid),
+    from.getTime() === initAt.getTime()
+      ? Promise.resolve(initAmount)
+      : computeFlows(db, initAt, from, sid).then((f) => initAmount + netOf(f)),
+    to ? computeFlows(db, initAt, to, sid).then((f) => initAmount + netOf(f)) : Promise.resolve(current),
+    byCategory(db, sid, from, to, 'EXPENSE'),
+    byCategory(db, sid, from, to, 'INCOME'),
+    dailyMovements(db, sid, from, to),
   ]);
 
   const rangeEnd = to ?? p.now;

@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 31 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 32 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -191,6 +191,12 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 
 
 ## Phase 7.1 — UX (règles critiques)
-- Menu par groupes dans `routes.ts` (même table pour menu et gardes) ; `/aide` ouverte à tout membre connecté, ne donne aucun droit. Aucune règle métier ni permission modifiée (31 permissions).
+- Menu par groupes dans `routes.ts` (même table pour menu et gardes) ; `/aide` ouverte à tout membre connecté, ne donne aucun droit. Aucune règle métier ni permission modifiée à cette phase.
 - Une opération non visible/non gérable répond **404, jamais 403** ; DTO réduit hors gestionnaires ; tout nom affiché dans Discord passe par `escapeMarkdown`. Sélecteur d'organisateur : `events.update` + `members.view`.
 - Guide d'accueil : `localStorage` (`robrun.guide.v1`), par navigateur. Détails : `docs/RAPPORT-PHASE-7-1.md`.
+
+
+## Phase 8.0 — Sessions de jeu et Wipe (règles critiques)
+- Toute écriture financière porte un `sessionId` rempli par la base (session ACTIVE, verrou `FOR SHARE`). Banque, finances, classement, tableau de bord lisent la session active par défaut (`resolveSessionId`) ; une archive se consulte par identifiant.
+- **Wipe** (`packages/core/src/sessions/wipe.ts`) : administrateurs principaux uniquement (`ctx.isOwner`), motif ≥ 10 car., mot `WIPE`, aperçu + empreinte, **second administrateur distinct** (règle aussi dans les déclencheurs), un seul Wipe en attente, expiration 24 h. Ordre des verrous : `lockTreasury` puis `FOR UPDATE` sur la session active. Jamais de DELETE ; session archivée en lecture seule pour tous les rôles ; confirmations Discord financières en attente refusées. **Ne jamais lancer de Wipe réel pendant le développement.**
+- Permission `sessions.view` (sensible, jamais accordée automatiquement) : consultation seule. Détails : `docs/RAPPORT-PHASE-8.md`.

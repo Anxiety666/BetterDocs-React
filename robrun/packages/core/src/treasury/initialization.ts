@@ -4,6 +4,7 @@ import { validateContributionDate, validateReason, type Issue } from '../contrib
 import { parseDeclaredAmount } from './amount';
 import type { TreasuryActor } from './categories';
 import { lockTreasury } from './lock';
+import { resolveSessionId } from '../sessions/active';
 
 export interface InitializationDto {
   id: string;
@@ -26,13 +27,23 @@ export const toInitializationDto = (r: Row): InitializationDto => ({
   recordedBy: r.createdByName,
 });
 
-/** L'initialisation qui fait foi : la plus récente (les précédentes restent consultables, jamais effacées). */
-export async function getCurrentInitialization(prisma: Pick<PrismaClient, 'treasuryInitialization'>): Promise<Row | null> {
-  return prisma.treasuryInitialization.findFirst({ orderBy: [{ createdAt: 'desc' }, { id: 'desc' }] });
+/** L'initialisation qui fait foi DANS LA SESSION (active par défaut) : la plus récente (les précédentes restent consultables, jamais effacées). */
+export async function getCurrentInitialization(
+  prisma: Pick<PrismaClient, 'treasuryInitialization' | 'gameSession'>,
+  sessionId?: string,
+): Promise<Row | null> {
+  return prisma.treasuryInitialization.findFirst({
+    where: { sessionId: await resolveSessionId(prisma, sessionId) },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+  });
 }
 
-export async function listInitializations(prisma: PrismaClient): Promise<InitializationDto[]> {
-  const rows = await prisma.treasuryInitialization.findMany({ orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 50 });
+export async function listInitializations(prisma: PrismaClient, sessionId?: string): Promise<InitializationDto[]> {
+  const rows = await prisma.treasuryInitialization.findMany({
+    where: { sessionId: await resolveSessionId(prisma, sessionId) },
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: 50,
+  });
   return rows.map(toInitializationDto);
 }
 

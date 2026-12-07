@@ -258,6 +258,14 @@ export const PERMISSION_DEFINITIONS = [
     description: 'Choisir le salon Discord de publication des opérations et les rappels proposés par défaut.',
     sensitive: true,
   },
+  {
+    key: 'sessions.view',
+    kind: 'view',
+    label: 'Consulter les sessions de jeu et leurs archives',
+    description:
+      'Voir la liste des sessions de jeu (serveurs successifs du clan), leurs statistiques financières figées, les archives en lecture seule et la comparaison entre sessions. Ne permet aucun Wipe : celui-ci est réservé aux administrateurs principaux.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];
