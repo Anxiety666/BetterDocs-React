@@ -4,7 +4,7 @@ import type { CommandEnv } from '../discord-commands/authorize';
 import { rateLimit } from '../rate-limit';
 import { refreshMemberFromDiscord } from '../sync/members';
 import { RESPONSE_LABELS, type EventResponseValue } from './constants';
-import { EVENT_ACTIONS, type EventButtonAction } from './embed';
+import { EVENT_ACTIONS, escapeMarkdown, type EventButtonAction } from './embed';
 import { getEvent, listParticipants, respondToEvent, type Viewer } from './service';
 import { formatParis } from './time';
 
@@ -62,7 +62,7 @@ export async function runEventButton(
     const group = (r: EventResponseValue) => people.filter((x) => x.response === r).map((x) => x.name);
     const line = (r: EventResponseValue) => {
       const names = group(r);
-      return `**${RESPONSE_LABELS[r]} (${names.length})** : ${names.length ? names.join(', ') : '—'}`;
+      return `**${RESPONSE_LABELS[r]} (${names.length})** : ${names.length ? names.map(escapeMarkdown).join(', ') : '—'}`;
     };
     return { ok: true, title: ev.title, text: [line('PRESENT'), line('MAYBE'), line('ABSENT')].join('\n').slice(0, 3800) };
   }

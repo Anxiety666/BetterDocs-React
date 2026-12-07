@@ -133,7 +133,7 @@ describe('opérations : gestion et confidentialité', () => {
     const ev = await created(await create(org1.session, base()));
     const patch = (s: LoginResult, body: unknown) => handleUpdateEvent(env.deps, R(`/api/events/${ev.id}`, s, 'PATCH', body), ev.id);
     const refused = await patch(org2.session, { expectedVersion: ev.version, capacity: 5 });
-    expect([403, 404]).toContain(refused.status);
+    expect(refused.status).toBe(404); // jamais 403 : n'indique pas l'existence
     const ok = await patch(org1.session, { expectedVersion: ev.version, capacity: 5 });
     expect(ok.status).toBe(200);
     const stale = await patch(org1.session, { expectedVersion: ev.version, capacity: 6 });
@@ -155,7 +155,7 @@ describe('opérations : gestion et confidentialité', () => {
     expect((await handleGetEvent(env.deps, R(`/api/events/${ev.id}`, other.session), ev.id)).status).toBe(404);
     const cancel = (s: LoginResult) =>
       handleCancelEvent(env.deps, R(`/api/events/${ev.id}/cancel`, s, 'POST', { expectedVersion: ev.version }), ev.id);
-    expect((await cancel(other.session)).status).toBe(403);
+    expect((await cancel(other.session)).status).toBe(403); // permission requise, indépendante de l'opération
     expect((await cancel(org.session)).status).toBe(200);
     expect((await respond(target.session, ev.id, 'PRESENT')).status).toBe(409);
   });

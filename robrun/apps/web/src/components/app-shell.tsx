@@ -8,6 +8,7 @@ import { Logo } from './logo';
 import { SiteFooter } from './site-footer';
 import { ShellFrame, SidebarToggle } from './shell-frame';
 import { loadPublicSettings } from '@/server/site';
+import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
 
 function LogoutForm({ csrf }: { csrf: string }) {
   return (
@@ -15,42 +16,53 @@ function LogoutForm({ csrf }: { csrf: string }) {
       <input type="hidden" name="csrf" value={csrf} />
       <button type="submit" className="btn w-full justify-start" title="Se déconnecter">
         <Icon name="logout" className="size-4" />
-        <span className="group-data-[collapsed=true]/shell:lg:sr-only">Se déconnecter</span>
+        <span className="group-data-[collapsed=true]/shell:lg:sr-only">Déconnexion</span>
       </button>
     </form>
   );
 }
 
+const GROUPS: { id: RouteDef['group']; title: string; admin?: boolean }[] = [
+  { id: 'home', title: 'Accueil' },
+  { id: 'money', title: 'Argent du clan' },
+  { id: 'people', title: 'Communauté' },
+  { id: 'admin-content', title: 'Gérer le contenu', admin: true },
+  { id: 'admin-access', title: 'Accès et sécurité', admin: true },
+  { id: 'admin-site', title: 'Site et bot', admin: true },
+];
+
 function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
-  const sections: { key: RouteDef['section']; title: string }[] = [
-    { key: 'general', title: 'Espace' },
-    { key: 'admin', title: 'Administration' },
-  ];
+  const firstAdminId = GROUPS.find((g) => g.admin && routes.some((r) => r.group === g.id))?.id;
   return (
-    <nav aria-label="Navigation principale" className="space-y-6">
-      {sections.map((s) => {
-        const items = routes.filter((r) => r.section === s.key);
+    <nav aria-label="Navigation principale" className="space-y-4">
+      {GROUPS.map((g) => {
+        const items = routes.filter((r) => r.group === g.id);
         if (items.length === 0) return null;
+        const firstAdmin = g.id === firstAdminId;
         return (
-          <div key={s.key}>
-            <p className="eyebrow mb-2 px-3 !text-xs group-data-[collapsed=true]/shell:lg:sr-only">{s.title}</p>
-            <ul className="space-y-1">
+          <div key={g.id} className={firstAdmin ? 'border-t border-line pt-4' : undefined}>
+            {firstAdmin && (
+              <p className="mb-3 px-3 text-xs font-medium text-signal group-data-[collapsed=true]/shell:lg:sr-only">Administration</p>
+            )}
+            {!g.admin && <p className="eyebrow mb-1.5 px-3 !text-xs group-data-[collapsed=true]/shell:lg:sr-only">{g.title}</p>}
+            <ul className="space-y-0.5">
               {items.map((r) => {
                 const active = r.href === current;
+                const label = r.navLabel ?? r.label;
                 return (
                   <li key={r.href}>
                     <Link
                       href={r.href}
                       aria-current={active ? 'page' : undefined}
-                      title={r.label}
-                      className={`relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 ${
+                      title={r.description}
+                      className={`relative flex items-center gap-3 rounded-lg px-3 py-1 text-sm font-medium transition-colors duration-150 ${
                         active
                           ? 'bg-panel-2 text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-crimson'
                           : 'text-dim hover:bg-panel hover:text-fg'
                       }`}
                     >
                       <Icon name={r.icon} className={`size-[18px] ${active ? 'text-signal' : ''}`} />
-                      <span className="group-data-[collapsed=true]/shell:lg:sr-only">{r.label}</span>
+                      <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
                     </Link>
                   </li>
                 );
@@ -77,6 +89,59 @@ function UserBadge({ ctx }: { ctx: AuthContext }) {
 }
 
 /** Coquille des pages privées. La navigation est calculée depuis les permissions effectives de la requête en cours. */
+/** Étapes du guide de bienvenue, limitées à ce que les permissions ACTUELLES du membre lui ouvrent. */
+function guideSteps(ctx: AuthContext, routes: RouteDef[]): GuideStep[] {
+  const has = (href: string) => routes.some((r) => r.href === href);
+  const steps: GuideStep[] = [
+    {
+      title: 'Bienvenue sur ROB RUN',
+      body: 'Cet espace est réservé aux membres du clan. Vos rôles Discord décident de ce que vous voyez : si une page manque, c’est que vos rôles actuels n’y donnent pas accès. Ce guide dure moins d’une minute.',
+    },
+  ];
+  if (has('/operations'))
+    steps.push({
+      title: 'Les opérations',
+      body: 'Ce sont les rendez-vous du clan. Chaque opération affiche un compte à rebours. Répondez « Présent », « Incertain » ou « Absent » : vous pouvez changer d’avis jusqu’au début.',
+      href: '/operations',
+      cta: 'Voir les opérations',
+    });
+  if (has('/annonces'))
+    steps.push({
+      title: 'Les annonces',
+      body: 'Le staff y publie les informations importantes. Les plus urgentes sont en haut.',
+      href: '/annonces',
+      cta: 'Lire les annonces',
+    });
+  if (has('/finances') || has('/classement') || has('/banque'))
+    steps.push({
+      title: 'L’argent du clan',
+      body: 'Trois pages, trois questions : le Classement dit qui rapporte le plus, les Finances montrent le bilan de ce qui a été saisi, la Banque suit la caisse commune. Tout est en argent virtuel du jeu, jamais de l’argent réel.',
+      href: '/aide',
+      cta: 'Voir l’explication complète',
+    });
+  if (has('/profil'))
+    steps.push({
+      title: 'Votre profil',
+      body: 'Renseignez votre pseudo en jeu et une courte présentation. Vous pouvez aussi y demander l’accès ou l’effacement de vos données.',
+      href: '/profil',
+      cta: 'Ouvrir mon profil',
+    });
+  if (ctx.permissions.has('admin.access'))
+    steps.push({
+      title: 'Administration',
+      body: 'Vos rôles vous donnent accès à des réglages. Les actions sensibles (permissions, données personnelles) sont toujours journalisées. Les actions dangereuses sont clairement signalées et demandent une confirmation.',
+      href: '/admin',
+      cta: 'Ouvrir l’administration',
+    });
+  steps.push({
+    title: 'Besoin d’aide ?',
+    body: 'La page « Aide et guide » explique chaque page et les mots employés. Sur Discord, tapez /aide pour voir les commandes du bot. Vous pouvez relancer ce guide à tout moment.',
+    href: '/aide',
+    cta: 'Ouvrir l’aide',
+  });
+  return steps;
+}
+
 export async function AppShell({
   ctx,
   current,
@@ -92,8 +157,10 @@ export async function AppShell({
 }) {
   const routes = visibleRoutes(ctx.permissions);
   const site = await loadPublicSettings();
+  const steps = guideSteps(ctx, routes);
   return (
     <ShellFrame>
+      <WelcomeGuide steps={steps} />
       <a
         href="#contenu"
         className="sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
@@ -114,8 +181,15 @@ export async function AppShell({
         </div>
         <div className="space-y-3 border-t border-line pt-4">
           <UserBadge ctx={ctx} />
-          <LogoutForm csrf={ctx.csrfToken} />
-          <SidebarToggle />
+          <div className="flex items-center gap-2 group-data-[collapsed=true]/shell:lg:flex-col">
+            <div className="min-w-0 flex-1 group-data-[collapsed=true]/shell:lg:w-full">
+              <LogoutForm csrf={ctx.csrfToken} />
+            </div>
+            <GuideButton className="btn !p-2.5" label="Revoir le guide de bienvenue">
+              <Icon name="info" className="size-4" />
+            </GuideButton>
+            <SidebarToggle />
+          </div>
         </div>
       </aside>
 
@@ -133,7 +207,14 @@ export async function AppShell({
               <NavLinks routes={routes} current={current} />
               <div className="space-y-3 border-t border-line pt-4">
                 <UserBadge ctx={ctx} />
-                <LogoutForm csrf={ctx.csrfToken} />
+                <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1">
+                    <LogoutForm csrf={ctx.csrfToken} />
+                  </div>
+                  <GuideButton className="btn !p-2.5" label="Revoir le guide de bienvenue">
+                    <Icon name="info" className="size-4" />
+                  </GuideButton>
+                </div>
               </div>
             </div>
           </details>

@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/app-shell';
+import { FinanceGuide } from '@/components/finance-guide';
 import { LeaderboardView } from '@/components/leaderboard-view';
 import { requireRoute } from '@/server/page-guard';
 
@@ -12,9 +13,12 @@ export default async function LeaderboardPage() {
       ctx={ctx}
       current="/classement"
       title="Classement de rentabilité"
-      subtitle="Argent rapporté et dépensé par joueur : rentabilité, bénéfice net, contributions. Aujourd’hui, semaine, mois, depuis toujours ou période libre."
+      subtitle="Qui rapporte le plus au clan par rapport à ce qu’il coûte. Choisissez une période pour comparer."
     >
-      <LeaderboardView csrfToken={ctx.csrfToken} canOpenMembers={ctx.permissions.has('members.view')} />
+      <div className="space-y-6">
+        <FinanceGuide current="ranking" compact />
+        <LeaderboardView csrfToken={ctx.csrfToken} canOpenMembers={ctx.permissions.has('members.view')} />
+      </div>
     </AppShell>
   );
 }

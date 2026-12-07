@@ -319,11 +319,11 @@ describe('modification, annulation, avis aux participants', () => {
     const stale = await updateEvent(prisma, actor(ORG), ev.id, 1, { capacity: 9 }, NOW, ctxOrg);
     expect(!stale.ok && stale.code).toBe('conflict');
     const denied = await updateEvent(prisma, actor(M1), ev.id, 2, { capacity: 9 }, NOW, { perms: MEMBER, guildId: GUILD_ID });
-    expect(!denied.ok && denied.code).toBe('forbidden');
+    expect(!denied.ok && denied.code).toBe('not_found');
     const other = await createEvent(prisma, actor(ADM), input({ title: 'Autre' }), NOW, { perms: ADMIN, guildId: GUILD_ID });
     if (!other.ok) throw new Error('x');
     const notMine = await updateEvent(prisma, actor(ORG), other.event.id, 1, { capacity: 9 }, NOW, ctxOrg);
-    expect(!notMine.ok && notMine.code).toBe('forbidden');
+    expect(!notMine.ok && notMine.code).toBe('not_found');
     const admin = await updateEvent(prisma, actor(ADM), ev.id, 2, { capacity: 9 }, NOW, { perms: ADMIN, guildId: GUILD_ID });
     expect(admin.ok).toBe(true);
   });
@@ -385,7 +385,7 @@ describe('modification, annulation, avis aux participants', () => {
     expect(!early.ok && early.code).toBe('not_started');
     const after = new Date(START.getTime() + 3 * 3600_000);
     const denied = await markAttendance(prisma, actor(M3), ev.id, [{ memberId: M1, attendance: 'ATTENDED' }], after, MEMBER);
-    expect(!denied.ok && denied.code).toBe('forbidden');
+    expect(!denied.ok && denied.code).toBe('not_found');
     const ok = await markAttendance(
       prisma,
       actor(ORG),

@@ -135,7 +135,7 @@ export function validateEventInput(
     else v.title = t;
   } else if (!opts.partial) issues.push({ field: 'title', message: 'Le titre est obligatoire.' });
   if (raw.description !== undefined) {
-    const t = raw.description.trim();
+    const t = cleanText(raw.description, { multiline: true });
     if ([...t].length > EVENT_DESCRIPTION_MAX)
       issues.push({ field: 'description', message: `La description est limitée à ${EVENT_DESCRIPTION_MAX} caractères.` });
     else v.description = t;
@@ -237,7 +237,7 @@ function toDto(
     phase,
     organizerName: row.organizerName,
     version: row.version,
-    roleIds: roles,
+    roleIds: canManageEvent(c.perms, c.viewerId, row) ? roles : [],
     counts: c.counts,
     myResponse: c.mine?.response ?? null,
     myAttendance: c.mine?.attendance ?? null,
@@ -247,16 +247,17 @@ function toDto(
       .filter((r) => r.status !== 'SKIPPED' || r.sentAt === null)
       .map((r) => r.offsetMinutes)
       .sort((a, b) => b - a),
-    discord: row.discord
-      ? {
-          status: row.discord.status,
-          lastError: row.discord.lastError,
-          messageUrl:
-            row.discord.messageId && row.discord.status !== 'DELETED' && c.guildId
-              ? `https://discord.com/channels/${c.guildId}/${row.discord.channelId}/${row.discord.messageId}`
-              : null,
-        }
-      : null,
+    discord:
+      row.discord && canManageEvent(c.perms, c.viewerId, row)
+        ? {
+            status: row.discord.status,
+            lastError: row.discord.lastError,
+            messageUrl:
+              row.discord.messageId && row.discord.status !== 'DELETED' && c.guildId
+                ? `https://discord.com/channels/${c.guildId}/${row.discord.channelId}/${row.discord.messageId}`
+                : null,
+          }
+        : null,
   };
 }
 
@@ -495,7 +496,7 @@ export async function updateEvent(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
     const cur = await tx.clanEvent.findUnique({ where: { id }, include: INCLUDE });
     if (!cur) return { ok: false, code: 'not_found' } as const;
-    if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'forbidden' } as const;
+    if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'not_found' } as const; // jamais 403 : n'indique pas l'existence
     if (cur.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
     if (cur.startsAt <= now) return { ok: false, code: 'started' } as const;
     if (cur.version !== expectedVersion) return { ok: false, code: 'conflict' } as const;
@@ -618,7 +619,7 @@ export async function cancelEvent(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
     const cur = await tx.clanEvent.findUnique({ where: { id }, include: { discord: true } });
     if (!cur) return { ok: false, code: 'not_found' } as const;
-    if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'forbidden' } as const;
+    if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'not_found' } as const; // jamais 403 : n'indique pas l'existence
     if (cur.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
     if (cur.startsAt <= now) return { ok: false, code: 'started' } as const;
     if (cur.version !== expectedVersion) return { ok: false, code: 'conflict' } as const;
@@ -729,7 +730,7 @@ export async function markAttendance(
   return prisma.$transaction(async (tx) => {
     const ev = await tx.clanEvent.findUnique({ where: { id } });
     if (!ev) return { ok: false, code: 'not_found' } as const;
-    if (!canManageEvent(perms, actor.discordId, ev)) return { ok: false, code: 'forbidden' } as const;
+    if (!canManageEvent(perms, actor.discordId, ev)) return { ok: false, code: 'not_found' } as const; // jamais 403 : n'indique pas l'existence
     if (ev.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
     if (ev.startsAt > now) return { ok: false, code: 'not_started' } as const;
     let updated = 0;

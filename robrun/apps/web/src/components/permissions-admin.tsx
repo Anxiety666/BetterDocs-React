@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Hint } from './hint';
 import { Icon } from './icons';
 
 interface PermissionDef {
@@ -233,6 +234,13 @@ export function PermissionsAdmin({
                                   <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-[0.65rem] font-medium text-gold">
                                     Sensible
                                   </span>
+                                )}
+                                {p.sensitive && (
+                                  <Hint label="permission sensible">
+                                    Cette permission permet d’écrire, d’administrer ou de voir des données d’autres membres. Elle n’est
+                                    jamais accordée automatiquement, elle est vérifiée en direct auprès de Discord à chaque action et chaque
+                                    changement est journalisé. Ne l’accordez qu’aux rôles de confiance.
+                                  </Hint>
                                 )}
                               </span>
                               <span className="block text-sm text-dim">{p.description}</span>

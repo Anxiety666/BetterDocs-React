@@ -123,7 +123,7 @@ export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
             <>
               <section aria-labelledby="fd-top">
                 <h2 id="fd-top" className="eyebrow">
-                  Meilleurs contributeurs
+                  Ceux qui ont le plus rapporté (montant total)
                 </h2>
                 {data.topContributors.length === 0 ? (
                   <p className="mt-2 text-sm text-dim">Aucun argent rapporté sur cette période.</p>
@@ -137,7 +137,7 @@ export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
               </section>
               <section aria-labelledby="fd-rent">
                 <h2 id="fd-rent" className="eyebrow">
-                  Classement de rentabilité (meilleurs joueurs)
+                  Les plus rentables (rapporté ÷ dépensé)
                 </h2>
                 {data.topProfitability && data.topProfitability.length > 0 ? (
                   <ol className="mt-3 space-y-2">

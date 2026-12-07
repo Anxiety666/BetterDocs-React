@@ -28,3 +28,6 @@
   pas inventer d'API ROB RUN, ne pas interagir avec le processus du jeu, sans demande explicite.
 - Le flux OAuth2 réel n'a **jamais été exécuté avec de vrais identifiants Discord** (voir « Tests »). Ne jamais
   prétendre le contraire ni ajouter de contournement de connexion (« dev login », « fake user »…).
+
+## Phase 7.1 — UX et simplification
+Menu par groupes (`lib/routes.ts`), page `/aide`, guide d'accueil (localStorage), `FinanceGuide`, tableau de bord orienté actions, sélecteur d'organisateur (`GET /api/events/organizers`), 404 uniforme pour les opérations non visibles, `escapeMarkdown`. Aucune migration, 31 permissions. Rapport : `robrun/docs/RAPPORT-PHASE-7-1.md`.

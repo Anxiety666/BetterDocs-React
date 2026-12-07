@@ -12,13 +12,18 @@ const BASE = process.env.CAPTURE_BASE ?? 'http://localhost:3000';
 const OUT = path.resolve(process.argv[2] ?? path.join(__dirname, '..', 'docs', 'captures-phase-6'));
 fs.mkdirSync(OUT, { recursive: true });
 
-const PAGES = [
+// CAPTURE_USER : clé du compte du faux Discord (proprio, membre, recrue, capitaine, officier…) ; CAPTURE_ONLY : liste de pages séparées par des virgules.
+const ONLY = process.env.CAPTURE_ONLY?.split(',');
+const ALL_PAGES = [
   ['tableau-de-bord', '/tableau-de-bord'],
   ['membres', '/membres'],
   ['classement', '/classement?period=all'],
   ['finances', '/finances?period=all'],
   ['banque', '/banque'],
   ['annonces', '/annonces'],
+  ['operations', '/operations'],
+  ['admin-operations', '/admin/operations'],
+  ['aide', '/aide'],
   ['profil', '/profil'],
   ['admin', '/admin'],
   ['admin-permissions', '/admin/permissions'],
@@ -28,11 +33,15 @@ const PAGES = [
   ['admin-audit', '/admin/audit'],
 ];
 
+const PAGES = ONLY ? ALL_PAGES.filter(([n]) => ONLY.includes(n)) : ALL_PAGES;
+
 async function login(page) {
   await page.goto(`${BASE}/connexion`);
   await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
-  await page.locator('#as-proprio').click();
-  await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
+  await page.locator(`#as-${process.env.CAPTURE_USER ?? 'proprio'}`).click();
+  await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|operations|annonces|aide|acces-refuse)/, {
+    timeout: 30000,
+  });
 }
 
 (async () => {
@@ -67,6 +76,8 @@ async function login(page) {
   ];
   for (const [label, opts, pages] of viewports) {
     const ctx = await browser.newContext({ ...opts, deviceScaleFactor: 1 });
+    // Le guide de bienvenue s'ouvre à la première visite : on le marque « vu » sauf pour la capture dédiée (CAPTURE_GUIDE=1).
+    if (process.env.CAPTURE_GUIDE !== '1') await ctx.addInitScript(() => localStorage.setItem('robrun.guide.v1', 'done'));
     const page = await ctx.newPage();
     page.setDefaultTimeout(30000);
     watch(page, label);

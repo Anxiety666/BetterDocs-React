@@ -6,6 +6,19 @@ import type { EventCounts, EventPhase } from './service';
  * Messages Discord des opérations. Les dates utilisent les horodatages Discord (`<t:…>`) : chacun voit l'heure dans SON fuseau, avec
  * décompte automatique — rien à recalculer lors du passage heure d'été/hiver. Aucun texte saisi n'est interprété (mentions neutralisées).
  */
+/**
+ * Texte libre rédigé par un organisateur (description, objectif, titre) : le gras/italique restent permis, mais les liens
+ * masqués `[texte](url)` sont neutralisés (la destination réelle ne doit jamais être cachée) ; une URL nue reste visible telle quelle.
+ */
+export function neutralizeLinks(text: string): string {
+  return neutralizeMentions(text).replace(/[[\]]/g, (c) => `\\${c}`);
+}
+
+/** Neutralise le Markdown (liens masqués, gras, citations…) dans un texte libre affiché tel quel : noms de membres, titres. */
+export function escapeMarkdown(text: string): string {
+  return neutralizeMentions(text).replace(/[\\*_~`|>[\]()#<]/g, (c) => `\\${c}`);
+}
+
 export const EVENT_BUTTON_PREFIX = 'ev';
 export const EVENT_ACTIONS = { p: 'PRESENT', m: 'MAYBE', a: 'ABSENT', l: 'LIST' } as const;
 export type EventButtonAction = keyof typeof EVENT_ACTIONS;
@@ -59,7 +72,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
   const open = i.phase === 'upcoming';
   const color =
     i.phase === 'cancelled' ? 0x7f8c8d : /^#[0-9a-fA-F]{6}$/.test(i.primaryColor) ? parseInt(i.primaryColor.slice(1), 16) : 0xc0392b;
-  const title = `${i.phase === 'cancelled' ? '[Annulée] ' : ''}${neutralizeMentions(i.title)}`;
+  const title = `${i.phase === 'cancelled' ? '[Annulée] ' : ''}${neutralizeLinks(i.title)}`;
   const when = `<t:${unix(i.startsAt)}:F>${open ? ` — <t:${unix(i.startsAt)}:R>` : ''}`;
   const places =
     i.capacity === null
@@ -68,8 +81,8 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
   const fields: { name: string; value: string; inline: boolean }[] = [
     { name: 'Début', value: when, inline: false },
     ...(i.durationMinutes ? [{ name: 'Durée', value: formatDuration(i.durationMinutes), inline: true }] : []),
-    { name: 'Organisateur', value: truncate(neutralizeMentions(i.organizerName), 100), inline: true },
-    ...(i.objective ? [{ name: 'Objectif', value: truncate(neutralizeMentions(i.objective), 400), inline: false }] : []),
+    { name: 'Organisateur', value: truncate(escapeMarkdown(i.organizerName), 100), inline: true },
+    ...(i.objective ? [{ name: 'Objectif', value: truncate(neutralizeLinks(i.objective), 400), inline: false }] : []),
     { name: 'Places', value: places, inline: true },
     {
       name: 'Réponses',
@@ -80,7 +93,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
   const link = i.siteUrl ? `${i.siteUrl}/operations` : null;
   const embed: Record<string, unknown> = {
     title: truncate(title, EMBED_LIMITS.title),
-    description: truncate(neutralizeMentions(i.description), 1800),
+    description: truncate(neutralizeLinks(i.description), 1800),
     color,
     author: { name: truncate(neutralizeMentions(`${i.siteName} · ${PHASE_LABEL[i.phase]}${i.restricted ? ' (réservée)' : ''}`), 256) },
     fields,
@@ -132,10 +145,10 @@ export function buildEventNotice(i: EventNoticeInput): DiscordMessageBody {
   const mentions = i.userIds.map((id) => `<@${id}>`).join(' ');
   const lines: string[] = [];
   if (i.kind === 'CANCELLED') {
-    lines.push(`**Opération annulée : ${neutralizeMentions(i.title)}**`);
+    lines.push(`**Opération annulée : ${escapeMarkdown(i.title)}**`);
     if (i.previousStartsAt) lines.push(`Elle devait avoir lieu <t:${unix(i.previousStartsAt)}:F>.`);
   } else {
-    lines.push(`**Opération modifiée : ${neutralizeMentions(i.title)}**`);
+    lines.push(`**Opération modifiée : ${escapeMarkdown(i.title)}**`);
     if (i.changed.includes('startsAt'))
       lines.push(
         `Nouveau début : <t:${unix(i.startsAt)}:F> (<t:${unix(i.startsAt)}:R>)${i.previousStartsAt ? `, au lieu de <t:${unix(i.previousStartsAt)}:F>` : ''}.`,
@@ -169,7 +182,7 @@ export function buildEventReminder(i: EventReminderInput): DiscordMessageBody {
   const mentions = i.userIds.map((id) => `<@${id}>`).join(' ');
   const text = [
     mentions,
-    `**Rappel : ${neutralizeMentions(i.title)}** commence <t:${unix(i.startsAt)}:R> (<t:${unix(i.startsAt)}:F>).`,
+    `**Rappel : ${escapeMarkdown(i.title)}** commence <t:${unix(i.startsAt)}:R> (<t:${unix(i.startsAt)}:F>).`,
     ...(i.link ? [i.link] : []),
   ]
     .filter(Boolean)

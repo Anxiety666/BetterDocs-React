@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/app-shell';
+import { FinanceGuide } from '@/components/finance-guide';
 import { FinanceDashboard } from '@/components/finance-dashboard';
 import { requireRoute } from '@/server/page-guard';
 
@@ -12,9 +13,12 @@ export default async function FinancesPage() {
       ctx={ctx}
       current="/finances"
       title="Finances du clan"
-      subtitle="Argent virtuel rapporté par les membres et dépensé pour eux : bilan, ratio de rentabilité, meilleurs contributeurs."
+      subtitle="Le bilan de ce que les joueurs ont rapporté au clan et de ce qui a été dépensé pour eux. Ce n’est pas la caisse du clan."
     >
-      <FinanceDashboard csrfToken={ctx.csrfToken} />
+      <div className="space-y-6">
+        <FinanceGuide current="finances" compact />
+        <FinanceDashboard csrfToken={ctx.csrfToken} />
+      </div>
     </AppShell>
   );
 }

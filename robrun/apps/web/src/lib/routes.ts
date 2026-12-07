@@ -13,6 +13,10 @@ export interface RouteDef {
   /** Si présent : au moins UNE de ces permissions est exigée en plus de `requires`. */
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
+  /** Catégorie d'affichage dans le menu (compréhensible par un nouveau membre). */
+  group: 'home' | 'money' | 'people' | 'help' | 'admin-content' | 'admin-access' | 'admin-site';
+  /** Libellé court du menu, si différent du titre de la page. */
+  navLabel?: string;
   icon:
     | 'dashboard'
     | 'coin'
@@ -26,7 +30,8 @@ export interface RouteDef {
     | 'megaphone'
     | 'cog'
     | 'bot'
-    | 'calendar';
+    | 'calendar'
+    | 'info';
 }
 
 export const ROUTES = [
@@ -36,6 +41,7 @@ export const ROUTES = [
     description: "Vue d'ensemble de votre espace privé.",
     requires: ['dashboard.view'],
     section: 'general',
+    group: 'home',
     icon: 'dashboard',
   },
   {
@@ -44,6 +50,8 @@ export const ROUTES = [
     description: 'Annuaire des membres du serveur : rôles, pseudos, statut.',
     requires: ['members.view'],
     section: 'general',
+    group: 'people',
+    navLabel: 'Annuaire des membres',
     icon: 'members',
   },
   {
@@ -53,6 +61,8 @@ export const ROUTES = [
       'Classement des joueurs par rentabilité (rapporté ÷ dépensé), bénéfice net, argent rapporté ou dépensé, sur la période choisie.',
     requires: ['contributions.leaderboard.view'],
     section: 'general',
+    group: 'money',
+    navLabel: 'Classement des joueurs',
     icon: 'trophy',
   },
   {
@@ -61,6 +71,8 @@ export const ROUTES = [
     description: 'Bilan financier du clan : argent rapporté, argent dépensé, ratio global, meilleurs contributeurs.',
     requires: ['contributions.view'],
     section: 'general',
+    group: 'money',
+    navLabel: 'Finances du clan',
     icon: 'coin',
   },
   {
@@ -70,6 +82,8 @@ export const ROUTES = [
       'Trésorerie du clan : solde calculé, solde initial déclaré, recettes, dépenses, évolution, répartition par catégorie et historique.',
     requires: ['treasury.view'],
     section: 'general',
+    group: 'money',
+    navLabel: 'Banque et trésorerie',
     icon: 'bank',
   },
   {
@@ -78,6 +92,7 @@ export const ROUTES = [
     description: 'Annonces internes qui vous concernent.',
     requires: ['announcements.view'],
     section: 'general',
+    group: 'home',
     icon: 'megaphone',
   },
   {
@@ -86,7 +101,17 @@ export const ROUTES = [
     description: 'Calendrier des opérations du clan : s’inscrire, voir les participants, consulter l’historique.',
     requires: ['events.view'],
     section: 'general',
+    group: 'home',
     icon: 'calendar',
+  },
+  {
+    href: '/aide',
+    label: 'Aide et guide',
+    description: 'Comprendre le site : à quoi sert chaque page, les mots employés, les questions fréquentes.',
+    requires: [],
+    section: 'general',
+    group: 'home',
+    icon: 'info',
   },
   {
     href: '/profil',
@@ -94,6 +119,7 @@ export const ROUTES = [
     description: 'Votre identité Discord, vos rôles et vos accès.',
     requires: ['profile.view'],
     section: 'general',
+    group: 'people',
     icon: 'profile',
   },
   {
@@ -102,6 +128,8 @@ export const ROUTES = [
     description: 'Espace réservé aux administrateurs.',
     requires: ['admin.access'],
     section: 'admin',
+    group: 'admin-content',
+    navLabel: 'Centre d’administration',
     icon: 'shield',
   },
   {
@@ -110,6 +138,7 @@ export const ROUTES = [
     description: 'Associer des permissions aux rôles Discord.',
     requires: ['admin.access', 'permissions.manage'],
     section: 'admin',
+    group: 'admin-access',
     icon: 'keys',
   },
   {
@@ -119,6 +148,7 @@ export const ROUTES = [
     requires: ['admin.access'],
     anyOf: ['events.create', 'events.update', 'events.manage'],
     section: 'admin',
+    group: 'admin-content',
     icon: 'calendar',
   },
   {
@@ -128,6 +158,7 @@ export const ROUTES = [
     requires: ['admin.access'],
     anyOf: ['announcements.create', 'announcements.update', 'announcements.archive'],
     section: 'admin',
+    group: 'admin-content',
     icon: 'megaphone',
   },
   {
@@ -136,6 +167,8 @@ export const ROUTES = [
     description: "Nom, logo, couleur principale, message d'accueil.",
     requires: ['admin.access', 'settings.view'],
     section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Réglages du site',
     icon: 'cog',
   },
   {
@@ -144,6 +177,8 @@ export const ROUTES = [
     description: 'Demandes des personnes, échéances légales, simulations d’effacement, conservation et purges.',
     requires: ['admin.access', 'privacy.manage'],
     section: 'admin',
+    group: 'admin-access',
+    navLabel: 'Données personnelles (RGPD)',
     icon: 'shield',
   },
   {
@@ -152,6 +187,8 @@ export const ROUTES = [
     description: 'État du bot Discord et de la dernière synchronisation.',
     requires: ['admin.access', 'bot.status.view'],
     section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Bot Discord',
     icon: 'bot',
   },
   {
@@ -160,6 +197,8 @@ export const ROUTES = [
     description: 'Historique des modifications de permissions.',
     requires: ['admin.access', 'audit.view'],
     section: 'admin',
+    group: 'admin-access',
+    navLabel: 'Journal d’audit',
     icon: 'scroll',
   },
 ] as const satisfies readonly RouteDef[];
@@ -180,5 +219,5 @@ export function visibleRoutes(perms: ReadonlySet<PermissionKey>): RouteDef[] {
 
 /** Première page accessible (cible de la page d'accueil après connexion). */
 export function firstAccessibleRoute(perms: ReadonlySet<PermissionKey>): string | null {
-  return visibleRoutes(perms)[0]?.href ?? null;
+  return visibleRoutes(perms).find((r) => r.href !== '/aide')?.href ?? null; // l'aide seule n'est pas une destination
 }

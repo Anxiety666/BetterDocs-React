@@ -207,7 +207,10 @@ export function OperationsView({ csrfToken, canRespond, canHistory }: { csrfToke
         (!up ? (
           !error && <Loading />
         ) : up.events.length === 0 ? (
-          <Empty>Aucune opération n’est prévue pour le moment.</Empty>
+          <Empty>
+            Aucune opération n’est prévue pour le moment. Quand un organisateur en créera une, elle apparaîtra ici et sur Discord, avec un
+            compte à rebours.
+          </Empty>
         ) : (
           <div className="space-y-4">
             {up.events.map((e, i) => (

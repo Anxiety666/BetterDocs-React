@@ -8,9 +8,12 @@ import {
   DiscordClient,
   PERMISSION_KEYS,
   ROBRUN_VERSION,
+  FINANCE_READER_PERMISSIONS,
   defaultTemplatePermissions,
   reconcileGuild,
   createAnnouncement,
+  createEvent,
+  respondToEvent,
   processAnnouncementDiscordQueue,
   initializeTreasury,
   recordHeartbeat,
@@ -180,6 +183,48 @@ async function seedExpenses(prisma: ReturnType<typeof getPrisma>): Promise<void>
   }
 }
 
+/** Opérations de démonstration (outil de test uniquement) : une prochaine, une réservée à un rôle, une passée. */
+async function seedEvents(prisma: ReturnType<typeof getPrisma>): Promise<void> {
+  if ((await prisma.clanEvent.count()) > 0) return;
+  const now = new Date();
+  const h = 3_600_000;
+  const org = { discordId: '820000000000000008', username: 'Aigle' };
+  const mk = async (title: string, objective: string, inH: number, capacity: number | null, roleIds: string[]) => {
+    const r = await createEvent(
+      prisma,
+      org,
+      {
+        title,
+        description: 'Rendez-vous sur le canal vocal 10 minutes avant le départ.',
+        objective,
+        startsAt: new Date(now.getTime() + inH * h),
+        durationMinutes: 120,
+        capacity,
+        roleIds,
+        reminderOffsets: [1440, 60],
+      },
+      now,
+      { perms: new Set(['events.create', 'events.update']), guildId: GUILD_ID, discordChannelId: null },
+    );
+    if (!r.ok) throw new Error(`seed opérations: ${JSON.stringify(r)}`);
+    return r.event.id;
+  };
+  const a = await mk('Convoi du vendredi', 'Escorter le convoi jusqu’au point de livraison', 52, 6, []);
+  await mk('Réunion des capitaines', 'Préparer la prochaine saison', 120, null, [ROLES.capitaine[0]]);
+  const members = [USERS.membre, USERS.capitaine, USERS.officier];
+  for (const [i, m] of members.entries()) {
+    if (!m) continue;
+    await respondToEvent(
+      prisma,
+      { discordId: m.id, username: m.username, roleIds: m.roles, permissions: new Set(['events.view', 'events.respond']) },
+      a,
+      i === 2 ? 'MAYBE' : 'PRESENT',
+      now,
+      GUILD_ID,
+    );
+  }
+}
+
 /** Trésorerie et annonces de démonstration (E2E_SEED_DEMO=1, outil de test uniquement) : alimente les captures d'écran. */
 async function seedDemo(prisma: ReturnType<typeof getPrisma>): Promise<void> {
   if ((await prisma.treasuryInitialization.count()) > 0) return;
@@ -317,11 +362,16 @@ async function init(): Promise<void> {
   }
   await grant(ROLES.auditeur[0], 'audit.view');
   // Phase 3 (outil de test uniquement) : modèles par défaut Membre / Capitaine / Fondateur.
-  await grant(ROLES.membre[0], ...defaultTemplatePermissions('membre'));
+  await grant(ROLES.membre[0], ...defaultTemplatePermissions('membre'), 'events.view', 'events.respond');
+  await grant(ROLES.capitaine[0], ...defaultTemplatePermissions('capitaine'), 'events.view', 'events.respond', 'events.create');
+  await grant(ROLES.recrue[0], ...FINANCE_READER_PERMISSIONS); // modèle Recrue : lecture seule des finances
   await grant(ROLES.fondateur[0], ...PERMISSION_KEYS);
   await seedContributions(prisma);
   await seedExpenses(prisma);
-  if (process.env.E2E_SEED_DEMO === '1') await seedDemo(prisma);
+  if (process.env.E2E_SEED_DEMO === '1') {
+    await seedDemo(prisma);
+    await seedEvents(prisma);
+  }
   process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
 }
 

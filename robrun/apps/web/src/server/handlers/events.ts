@@ -113,9 +113,9 @@ function respond(r: EventResult, status = 200): Response {
   if (r.ok) return jsonResponse({ event: r.event, ...(r.overCapacity ? { overCapacity: r.overCapacity } : {}) }, status);
   switch (r.code) {
     case 'not_found':
-      return apiError(404, 'operation_introuvable', 'Cette opération est introuvable.');
+      return apiError(404, 'operation_introuvable', 'Cette opération est introuvable ou vous ne pouvez pas la modifier.');
     case 'forbidden':
-      return apiError(403, 'permission_insuffisante', 'Vous ne pouvez pas modifier cette opération.');
+      return apiError(403, 'permission_insuffisante', 'Vous ne pouvez pas choisir cet organisateur.');
     case 'cancelled':
       return apiError(409, 'operation_annulee', 'Cette opération est annulée.');
     case 'started':
@@ -164,6 +164,33 @@ export async function handleListEvents(deps: Deps, req: Request): Promise<Respon
     serverNow: now.toISOString(),
     events: await listUpcomingEvents(deps.prisma, viewerOf(g.ctx, deps), now),
   });
+}
+
+/**
+ * GET /api/events/organizers — membres du serveur proposés comme organisateur. Réservé à `events.update` ET `members.view`
+ * (même exposition que l'annuaire) : sans l'un des deux, 403 et le sélecteur n'est pas affiché.
+ */
+export async function handleEventOrganizers(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.update', 'members.view'],
+    userLimit: { name: 'events-organizers', limit: 60, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const q = parseQuery(req, z.object({ q: z.string().trim().max(40).optional() }).strict());
+  if (!q.ok) return q.response;
+  const users = await deps.prisma.user.findMany({
+    where: {
+      inGuild: true,
+      NOT: { discordId: { startsWith: 'anon_' } },
+      ...(q.data.q
+        ? { OR: [{ username: { contains: q.data.q, mode: 'insensitive' } }, { globalName: { contains: q.data.q, mode: 'insensitive' } }] }
+        : {}),
+    },
+    orderBy: [{ globalName: 'asc' }, { username: 'asc' }],
+    take: 100,
+    select: { discordId: true, username: true, globalName: true },
+  });
+  return jsonResponse({ organizers: users.map((u) => ({ id: u.discordId, name: u.globalName ?? u.username })) });
 }
 
 /** GET /api/events/history — opérations terminées ou annulées + mon suivi (+ suivi par membre pour les gestionnaires). */
@@ -367,7 +394,7 @@ export async function handleAttendance(deps: Deps, req: Request, id: string): Pr
   if (r.ok) return jsonResponse({ updated: r.updated });
   switch (r.code) {
     case 'not_found':
-      return apiError(404, 'operation_introuvable', 'Cette opération est introuvable.');
+      return apiError(404, 'operation_introuvable', 'Cette opération est introuvable ou vous ne pouvez pas la gérer.');
     case 'forbidden':
       return apiError(403, 'permission_insuffisante', 'Vous ne pouvez pas gérer cette opération.');
     case 'cancelled':

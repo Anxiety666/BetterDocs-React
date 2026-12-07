@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
+import { auditLabel } from '@/lib/audit-labels';
 import { formatDate } from '@/lib/format';
 import { Icon } from './icons';
 import { RoleChip } from './role-chip';
@@ -87,7 +88,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
       {data.members && (
         <section className="card p-6 lg:col-span-2" aria-labelledby="d-membres">
           <h2 id="d-membres" className="eyebrow">
-            Membres du serveur
+            Le clan en chiffres
           </h2>
           <div className="mt-4">
             {data.members.status === 'unavailable' && <Unavailable what="Membres" />}
@@ -121,7 +122,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
       {data.bot && (
         <section className="card p-6" aria-labelledby="d-bot">
           <h2 id="d-bot" className="eyebrow">
-            Bot et synchronisation
+            Bot Discord
           </h2>
           <div className="mt-4 space-y-3 text-sm">
             {data.bot.status === 'unavailable' && <Unavailable what="État du bot" />}
@@ -162,7 +163,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
       {data.roles && (
         <section className="card p-6 lg:col-span-2" aria-labelledby="d-roles">
           <h2 id="d-roles" className="eyebrow">
-            Répartition par rôle
+            Qui a quel rôle
           </h2>
           <div className="mt-4">
             {data.roles.status === 'unavailable' && <Unavailable what="Répartition des rôles" />}
@@ -226,7 +227,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
         <section className="card p-6 lg:col-span-3" aria-labelledby="d-events">
           <div className="flex items-center justify-between">
             <h2 id="d-events" className="eyebrow">
-              Derniers événements
+              Activité récente
             </h2>
             <Link href="/admin/audit" className="text-xs text-dim underline hover:text-fg">
               Journal d&apos;audit
@@ -240,7 +241,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
                 {data.events.data.map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span>
-                      <span className="font-mono text-xs text-dim">{e.action}</span>
+                      <span title={e.action}>{auditLabel(e.action)}</span>
                       {e.actorName && <span className="text-dim"> · {e.actorName}</span>}
                     </span>
                     <time className="text-xs text-dim" dateTime={e.createdAt}>

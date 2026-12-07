@@ -125,7 +125,9 @@ describe('rôle Recrue — identifiant, permissions et lecture seule stricte', (
 
   it('pages visibles : tableau de bord, membres, classement, finances — ni annonces, ni profil, ni administration', () => {
     const pages = visibleRoutes(new Set(FINANCE_READER_PERMISSIONS)).map((r) => r.href);
-    expect(pages).toEqual(['/tableau-de-bord', '/membres', '/classement', '/finances']);
+    // '/aide' (phase 7.1) est ouverte à tout membre connecté et ne donne aucun droit.
+    expect(pages.filter((p) => p !== '/aide')).toEqual(['/tableau-de-bord', '/membres', '/classement', '/finances']);
+    expect(pages).toContain('/aide');
   });
 });
 

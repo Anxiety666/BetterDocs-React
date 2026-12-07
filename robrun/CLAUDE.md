@@ -189,3 +189,8 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Permissions `events.view|respond|create|update|manage` (jamais accordées automatiquement). Visibilité par rôles ciblés recalculée à chaque requête et clic ; opération invisible = 404 ; salon de publication privé exigé pour une opération ciblée.
 - Heure du clan = Europe/Paris, stockage UTC ; heures inexistantes/ambiguës refusées. Rappels et avis : envoi au plus une fois (nonce + verrou), mentions explicites seulement. Détails : `docs/RAPPORT-PHASE-7.md`.
 
+
+## Phase 7.1 — UX (règles critiques)
+- Menu par groupes dans `routes.ts` (même table pour menu et gardes) ; `/aide` ouverte à tout membre connecté, ne donne aucun droit. Aucune règle métier ni permission modifiée (31 permissions).
+- Une opération non visible/non gérable répond **404, jamais 403** ; DTO réduit hors gestionnaires ; tout nom affiché dans Discord passe par `escapeMarkdown`. Sélecteur d'organisateur : `events.update` + `members.view`.
+- Guide d'accueil : `localStorage` (`robrun.guide.v1`), par navigateur. Détails : `docs/RAPPORT-PHASE-7-1.md`.

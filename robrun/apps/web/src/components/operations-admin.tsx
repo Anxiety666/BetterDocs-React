@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
+import { Hint } from './hint';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
 import { REMINDER_LABEL, REMINDER_OFFSETS, formatDuration, formatParis, type EventView, type ParticipantView } from './event-shared';
@@ -30,6 +31,7 @@ interface Draft {
   roleIds: string[];
   reminderOffsets: number[];
   publish: boolean;
+  organizerId: string;
 }
 const blank = (offsets: number[]): Draft => ({
   id: null,
@@ -44,6 +46,7 @@ const blank = (offsets: number[]): Draft => ({
   roleIds: [],
   reminderOffsets: offsets,
   publish: false,
+  organizerId: '',
 });
 /** Heure de Paris d'un instant, au format des champs date et heure. */
 function parisParts(iso: string): { date: string; time: string } {
@@ -69,6 +72,7 @@ function Editor({
   csrf,
   settings,
   canPublish,
+  organizers,
   onClose,
   onSaved,
 }: {
@@ -77,6 +81,7 @@ function Editor({
   csrf: string;
   settings: Settings | null;
   canPublish: boolean;
+  organizers: { id: string; name: string }[] | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -102,6 +107,7 @@ function Editor({
       capacity: d.capacity ? Number(d.capacity) : null,
       roleIds: d.roleIds,
       reminderOffsets: d.reminderOffsets,
+      ...(d.organizerId ? { organizerId: d.organizerId } : {}),
     };
     const r = d.id
       ? await api(`/api/events/${d.id}`, csrf, { method: 'PATCH', json: { expectedVersion: d.version, ...common } })
@@ -203,9 +209,29 @@ function Editor({
             {err('durationMinutes')}
           </div>
         </div>
+        {organizers && (
+          <div>
+            <label htmlFor="o-org" className="label">
+              Organisateur
+            </label>
+            <select id="o-org" className="input" value={d.organizerId} onChange={(e) => set('organizerId', e.target.value)}>
+              <option value="">{d.id ? 'Inchangé' : 'Moi'}</option>
+              {organizers.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+            <p className="hint">La personne qui anime l’opération. Elle pourra la modifier et l’annuler.</p>
+          </div>
+        )}
         <div className="max-w-48">
           <label htmlFor="o-cap" className="label">
             Nombre de places
+            <Hint label="nombre de places">
+              Limite les réponses « Présent ». Quand c’est complet, personne d’autre ne peut s’inscrire (pas de liste d’attente). Vous
+              pouvez augmenter le nombre de places plus tard : les participants sont prévenus sur Discord.
+            </Hint>
           </label>
           <input
             id="o-cap"
@@ -221,7 +247,13 @@ function Editor({
           {err('capacity')}
         </div>
         <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
-          <legend className="label px-1">Qui peut voir l’opération</legend>
+          <legend className="label px-1">
+            Qui peut voir l’opération
+            <Hint label="visibilité">
+              Sans rôle coché, tous les membres autorisés à voir les opérations la voient. Avec des rôles cochés, seuls les détenteurs de
+              ces rôles la voient, et elle ne peut être publiée que dans un salon Discord réservé aux mêmes personnes.
+            </Hint>
+          </legend>
           <p className="hint mb-2">Sans rôle coché : tous les membres autorisés. Avec des rôles : seulement les détenteurs de ces rôles.</p>
           <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
             {roles.map((r) => (
@@ -239,7 +271,13 @@ function Editor({
           {err('roleIds')}
         </fieldset>
         <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
-          <legend className="label px-1">Rappels sur Discord</legend>
+          <legend className="label px-1">
+            Rappels sur Discord
+            <Hint label="rappels">
+              Un message est envoyé dans le salon de l’opération avant le départ, avec une mention des personnes présentes ou incertaines.
+              Il n’est envoyé que si l’opération est publiée sur Discord.
+            </Hint>
+          </legend>
           <div className="flex flex-wrap gap-4">
             {REMINDER_OFFSETS.map((o) => (
               <label key={o} className="flex items-center gap-1.5 text-sm">
@@ -418,6 +456,7 @@ export function OperationsAdmin({
   const [draft, setDraft] = useState<Draft | null>(null);
   const [marking, setMarking] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
+  const [organizers, setOrganizers] = useState<{ id: string; name: string }[] | null>(null);
   const load = useCallback(async () => {
     const [up, past] = await Promise.all([
       api<{ events: EventView[] }>('/api/events', csrfToken),
@@ -432,6 +471,13 @@ export function OperationsAdmin({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  useEffect(() => {
+    // Sélecteur proposé seulement si le serveur l'autorise (events.update + members.view) ; sinon 403 et rien n'est affiché.
+    void api<{ organizers: { id: string; name: string }[] }>('/api/events/organizers', csrfToken).then((r) =>
+      setOrganizers(r.ok ? r.data.organizers : null),
+    );
+  }, [csrfToken]);
 
   const edit = (e: EventView) => {
     const p = parisParts(e.startsAt);
@@ -448,6 +494,7 @@ export function OperationsAdmin({
       roleIds: e.roleIds,
       reminderOffsets: e.reminderOffsets,
       publish: false,
+      organizerId: '',
     });
   };
   async function cancel(e: EventView) {
@@ -479,7 +526,10 @@ export function OperationsAdmin({
       {!events ? (
         !error && <Loading />
       ) : events.length === 0 ? (
-        <Empty>Aucune opération à gérer pour le moment.</Empty>
+        <Empty>
+          Aucune opération à gérer pour le moment. Cliquez sur « Nouvelle opération » pour créer la première : choisissez une date, un
+          objectif et, si besoin, un nombre de places.
+        </Empty>
       ) : (
         <ul className="space-y-3">
           {events.map((e) => (
@@ -536,6 +586,7 @@ export function OperationsAdmin({
           roles={roles}
           csrf={csrfToken}
           settings={settings}
+          organizers={organizers}
           canPublish={can.create}
           onClose={() => setDraft(null)}
           onSaved={() => void load()}
