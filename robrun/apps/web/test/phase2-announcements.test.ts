@@ -226,8 +226,8 @@ describe('annonces — calendrier, archivage, concurrence', () => {
   });
 });
 
-describe('annonces — jamais envoyées sur Discord, journalisées', () => {
-  it('créer, modifier et archiver ne déclenchent AUCUNE écriture vers Discord', async () => {
+describe('annonces du site uniquement — aucune écriture vers Discord, journalisées', () => {
+  it('créer, modifier et archiver (sans demande Discord) ne déclenchent AUCUNE écriture vers Discord', async () => {
     const m = await member(env, 'gestionnaire', [R.ANN_MANAGE]);
     const before = env.fake.calls.length;
     const a = await mk(m.session);

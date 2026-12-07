@@ -7,6 +7,7 @@ import { wrapAutocomplete, wrapButton, wrapCommand } from './commands/discordjs'
 import { startCommandRegistration } from './commands/register-loop';
 import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
+import { startAnnouncementSyncLoop } from './announcement-loop';
 import { startReconcileLoop } from './reconcile-loop';
 
 const logger = createLogger('bot');
@@ -44,6 +45,7 @@ const commandEnv: CommandEnv = {
   now: () => new Date(),
 };
 const commands = startCommandRegistration({ env: commandEnv, secrets: [config.botToken], logger });
+const announcements = startAnnouncementSyncLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady() });
 
 client.once(Events.ClientReady, (c) => {
@@ -53,6 +55,7 @@ client.once(Events.ClientReady, (c) => {
   // État complet au démarrage : rien de ce qui est en cache ne fait foi tant que les événements manqués hors ligne ne sont pas rattrapés.
   void onGatewayResynced(ctx, 'démarrage').then(() => reconciler.trigger('démarrage'));
   void commands.trigger('démarrage');
+  void announcements.trigger();
 });
 
 client.on(Events.InteractionCreate, (interaction) => {
@@ -89,6 +92,7 @@ async function shutdown(signal: string) {
   logger.info('Arrêt du bot', { signal });
   reconciler.stop();
   commands.stop();
+  announcements.stop();
   await client.destroy();
   await heartbeat.stop();
   await prisma.$disconnect();

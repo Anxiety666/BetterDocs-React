@@ -19,6 +19,11 @@ export interface DiscordRoleData {
   color: number;
   position: number;
   managed: boolean;
+  /** Masque de bits des permissions (décimal en chaîne, comme l'API Discord). */
+  permissions?: string;
+  mentionable?: boolean;
+  /** Rôle propre à un bot (`tags.bot_id`). Les autres rôles « gérés » (Booster, abonnements…) sont portés par de vrais membres. */
+  botRole?: boolean;
 }
 
 export interface OAuthTokenResponse {
@@ -37,4 +42,28 @@ export interface DiscordApplicationInfo {
   botRequireCodeGrant: boolean | null;
   /** `null` si Discord ne les expose pas pour cette application. */
   redirectUris: string[] | null;
+}
+
+export interface DiscordChannelOverwrite {
+  id: string;
+  type: 'role' | 'member';
+  allow: string;
+  deny: string;
+}
+
+/** Salon textuel (0) ou d'annonces (5) du serveur. */
+export interface DiscordChannelData {
+  id: string;
+  name: string;
+  type: 0 | 5;
+  position: number;
+  parentId: string | null;
+  overwrites: DiscordChannelOverwrite[];
+}
+
+/** Corps d'un message envoyé par le bot : jamais de mention hors `allowed_mentions`. */
+export interface DiscordMessageBody {
+  content?: string;
+  embeds: unknown[];
+  allowed_mentions: { parse: []; roles: string[] };
 }

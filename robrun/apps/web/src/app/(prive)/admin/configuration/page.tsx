@@ -1,4 +1,5 @@
 import { getSiteSettings } from '@robrun/core';
+import { AnnouncementDiscordAdmin } from '@/components/announcement-discord-admin';
 import { AppShell } from '@/components/app-shell';
 import { DiscordCommandsAdmin } from '@/components/discord-commands-admin';
 import { SettingsForm } from '@/components/settings-form';
@@ -19,6 +20,7 @@ export default async function SettingsPage() {
       subtitle="Identité visuelle, messages et commandes Discord. Chaque modification est journalisée."
     >
       <SettingsForm initial={settings} canManage={ctx.permissions.has('settings.manage')} csrfToken={ctx.csrfToken} />
+      <AnnouncementDiscordAdmin csrfToken={ctx.csrfToken} />
       <DiscordCommandsAdmin csrfToken={ctx.csrfToken} />
     </AppShell>
   );

@@ -1,6 +1,13 @@
 import type { AnnouncementImportance, Prisma, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { isSnowflake } from '../discord/snowflake';
+import {
+  queueDiscordOnArchive,
+  queueDiscordOnCreate,
+  queueDiscordOnUpdate,
+  toDiscordDto,
+  type AnnouncementDiscordDto,
+} from './discord-sync';
 import { cleanText, hasForbiddenChars } from '../text';
 
 export const IMPORTANCES = ['INFO', 'IMPORTANT', 'URGENT'] as const satisfies readonly AnnouncementImportance[];
@@ -27,12 +34,18 @@ export interface ManagedAnnouncementDto extends AnnouncementDto {
   version: number;
   /** Rôles visés (vide = tous les détenteurs de `announcements.view`). `missing` : rôle supprimé du serveur. */
   roles: { id: string; name: string; missing: boolean }[];
+  /** Publication Discord : `null` = annonce du site uniquement. */
+  discord: AnnouncementDiscordDto | null;
   updatedBy: string | null;
   createdAt: string;
   updatedAt: string;
 }
 
-type Row = Prisma.AnnouncementGetPayload<{ include: { roles: true } }>;
+type Row = Prisma.AnnouncementGetPayload<{ include: { roles: true; discord: true } }>;
+const INCLUDE = { roles: true, discord: true } as const;
+
+/** Publication Discord demandée avec l'annonce. Le SALON n'en fait pas partie : il vient du réglage serveur. */
+export type DiscordPublishRequest = { publish: false } | { publish: true; channelId: string; mentionRoleId: string | null };
 
 export interface AnnouncementInput {
   title: string;
@@ -108,7 +121,7 @@ const toDto = (r: Row): AnnouncementDto => ({
   author: r.createdBy,
 });
 
-async function toManaged(prisma: PrismaClient, rows: Row[], now: Date): Promise<ManagedAnnouncementDto[]> {
+async function toManaged(prisma: PrismaClient, rows: Row[], now: Date, guildId: string | null = null): Promise<ManagedAnnouncementDto[]> {
   const ids = [...new Set(rows.flatMap((r) => r.roles.map((x) => x.roleId)))];
   const known = ids.length
     ? await prisma.discordRole.findMany({ where: { id: { in: ids }, deletedAt: null }, select: { id: true, name: true } })
@@ -120,6 +133,7 @@ async function toManaged(prisma: PrismaClient, rows: Row[], now: Date): Promise<
     archivedAt: r.archivedAt?.toISOString() ?? null,
     version: r.version,
     roles: r.roles.map((x) => ({ id: x.roleId, name: names.get(x.roleId) ?? 'Rôle supprimé', missing: !names.has(x.roleId) })),
+    discord: toDiscordDto(r.discord, guildId),
     updatedBy: r.updatedBy,
     createdAt: r.createdAt.toISOString(),
     updatedAt: r.updatedAt.toISOString(),
@@ -143,7 +157,7 @@ export async function listVisibleAnnouncements(
         { OR: [{ roles: { none: {} } }, ...(p.roleIds.length ? [{ roles: { some: { roleId: { in: [...p.roleIds] } } } }] : [])] },
       ],
     },
-    include: { roles: true },
+    include: INCLUDE,
     orderBy: [{ pinned: 'desc' }, { publishAt: 'desc' }, { id: 'asc' }],
     take: Math.min(p.limit ?? 50, 100),
   });
@@ -153,7 +167,7 @@ export async function listVisibleAnnouncements(
 /** Vue de GESTION : toutes les annonces, quel que soit leur état ou leur ciblage. Réservée aux gestionnaires (contrôlé par l'appelant). */
 export async function listManagedAnnouncements(
   prisma: PrismaClient,
-  p: { status: AnnouncementStatus; now: Date; page: number; pageSize: number },
+  p: { status: AnnouncementStatus; now: Date; page: number; pageSize: number; guildId?: string | null },
 ): Promise<{ announcements: ManagedAnnouncementDto[]; total: number; page: number; pageSize: number; pageCount: number }> {
   const { now } = p;
   const where: Prisma.AnnouncementWhereInput =
@@ -172,13 +186,19 @@ export async function listManagedAnnouncements(
     prisma.announcement.count({ where }),
     prisma.announcement.findMany({
       where,
-      include: { roles: true },
+      include: INCLUDE,
       orderBy: [{ pinned: 'desc' }, { publishAt: 'desc' }, { id: 'asc' }],
       skip: (page - 1) * pageSize,
       take: pageSize,
     }),
   ]);
-  return { announcements: await toManaged(prisma, rows, now), total, page, pageSize, pageCount: Math.max(1, Math.ceil(total / pageSize)) };
+  return {
+    announcements: await toManaged(prisma, rows, now, p.guildId ?? null),
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export interface AnnouncementActor {
@@ -201,11 +221,36 @@ async function unknownRoles(tx: Prisma.TransactionClient, roleIds: readonly stri
   return roleIds.filter((r) => !ok.has(r));
 }
 
+export interface AnnouncementWriteOptions {
+  discord?: DiscordPublishRequest;
+  /** Serveur Discord (pour construire le lien du message dans la réponse). */
+  guildId?: string | null;
+}
+
+const MENTION_ISSUE: AnnouncementIssue = {
+  field: 'discord.mentionRoleId',
+  message: "Le rôle à mentionner doit exister et, si l'annonce est ciblée, faire partie des rôles visés.",
+};
+
+/** Contrôle de cohérence (base de données) du rôle à mentionner. Les droits Discord réels sont vérifiés par l'appelant (aperçu/worker). */
+async function mentionIssue(
+  tx: Prisma.TransactionClient,
+  discord: DiscordPublishRequest | undefined,
+  targetRoleIds: readonly string[],
+): Promise<AnnouncementIssue | null> {
+  if (!discord?.publish || !discord.mentionRoleId) return null;
+  if (!isSnowflake(discord.mentionRoleId)) return MENTION_ISSUE;
+  if ((await unknownRoles(tx, [discord.mentionRoleId])).length) return MENTION_ISSUE;
+  if (targetRoleIds.length > 0 && !targetRoleIds.includes(discord.mentionRoleId)) return MENTION_ISSUE;
+  return null;
+}
+
 export async function createAnnouncement(
   prisma: PrismaClient,
   actor: AnnouncementActor,
   input: AnnouncementInput,
   now: Date,
+  opts: AnnouncementWriteOptions = {},
 ): Promise<AnnouncementResult> {
   const publishAt = input.publishAt ?? now;
   if (input.expiresAt && input.expiresAt <= publishAt)
@@ -222,6 +267,8 @@ export async function createAnnouncement(
         code: 'invalid' as const,
         issues: [{ field: 'roleIds', message: 'Un des rôles visés n’existe pas (ou plus) sur le serveur.' }],
       };
+    const mention = await mentionIssue(tx, opts.discord, input.roleIds);
+    if (mention) return { ok: false as const, code: 'invalid' as const, issues: [mention] };
     const row = await tx.announcement.create({
       data: {
         title: input.title,
@@ -234,7 +281,7 @@ export async function createAnnouncement(
         createdBy: actor.username.slice(0, 100),
         roles: { create: input.roleIds.map((roleId) => ({ roleId })) },
       },
-      include: { roles: true },
+      include: INCLUDE,
     });
     await writeAudit(tx, {
       category: 'SYSTEM',
@@ -243,16 +290,25 @@ export async function createAnnouncement(
       actorName: actor.username,
       targetType: 'announcement',
       targetId: row.id,
-      details: { importance: row.importance, pinned: row.pinned, roles: input.roleIds.length },
+      details: { importance: row.importance, pinned: row.pinned, roles: input.roleIds.length, discord: Boolean(opts.discord?.publish) },
       ip: actor.ip ?? null,
     });
-    return { ok: true as const, announcement: (await toManaged(prisma, [row], now))[0]! };
+    if (opts.discord?.publish)
+      await queueDiscordOnCreate(tx, {
+        announcementId: row.id,
+        channelId: opts.discord.channelId,
+        mentionRoleId: opts.discord.mentionRoleId,
+        version: row.version,
+        requestedBy: actor.username.slice(0, 100),
+      });
+    const fresh = (await tx.announcement.findUnique({ where: { id: row.id }, include: INCLUDE }))!;
+    return { ok: true as const, announcement: (await toManaged(prisma, [fresh], now, opts.guildId ?? null))[0]! };
   });
 }
 
-async function loadManaged(prisma: PrismaClient, id: string, now: Date): Promise<ManagedAnnouncementDto | null> {
-  const row = await prisma.announcement.findUnique({ where: { id }, include: { roles: true } });
-  return row ? (await toManaged(prisma, [row], now))[0]! : null;
+async function loadManaged(prisma: PrismaClient, id: string, now: Date, guildId: string | null): Promise<ManagedAnnouncementDto | null> {
+  const row = await prisma.announcement.findUnique({ where: { id }, include: INCLUDE });
+  return row ? (await toManaged(prisma, [row], now, guildId))[0]! : null;
 }
 
 /** Modification avec concurrence optimiste (`expectedVersion`). Une annonce archivée doit d'abord être restaurée. */
@@ -263,9 +319,11 @@ export async function updateAnnouncement(
   expectedVersion: number,
   patch: Partial<AnnouncementInput>,
   now: Date,
+  opts: AnnouncementWriteOptions = {},
 ): Promise<AnnouncementResult> {
+  const guildId = opts.guildId ?? null;
   const result = await prisma.$transaction(async (tx): Promise<AnnouncementResult | 'retry-read'> => {
-    const current = await tx.announcement.findUnique({ where: { id }, include: { roles: true } });
+    const current = await tx.announcement.findUnique({ where: { id }, include: INCLUDE });
     if (!current) return { ok: false, code: 'not_found' };
     if (current.archivedAt) return { ok: false, code: 'archived' };
     if (patch.roleIds) {
@@ -277,6 +335,8 @@ export async function updateAnnouncement(
           issues: [{ field: 'roleIds', message: 'Un des rôles visés n’existe pas (ou plus) sur le serveur.' }],
         };
     }
+    const mention = await mentionIssue(tx, opts.discord, patch.roleIds ?? current.roles.map((r) => r.roleId));
+    if (mention) return { ok: false, code: 'invalid', issues: [mention] };
     const publishAt = patch.publishAt ?? current.publishAt;
     const expiresAt = patch.expiresAt === undefined ? current.expiresAt : patch.expiresAt;
     if (expiresAt && expiresAt <= publishAt)
@@ -311,13 +371,19 @@ export async function updateAnnouncement(
       actorName: actor.username,
       targetType: 'announcement',
       targetId: id,
-      details: { fields: Object.keys(patch) },
+      details: { fields: Object.keys(patch), ...(opts.discord ? { discord: opts.discord.publish ? 'publish' : 'unpublish' } : {}) },
       ip: actor.ip ?? null,
     });
-    return { ok: true, announcement: (await loadManaged(tx as unknown as PrismaClient, id, now))! };
+    await queueDiscordOnUpdate(tx, {
+      announcementId: id,
+      version: expectedVersion + 1,
+      requestedBy: actor.username.slice(0, 100),
+      request: opts.discord,
+    });
+    return { ok: true, announcement: (await loadManaged(tx as unknown as PrismaClient, id, now, guildId))! };
   });
   if (result !== 'retry-read') return result;
-  const latest = await loadManaged(prisma, id, now);
+  const latest = await loadManaged(prisma, id, now, guildId);
   if (!latest) return { ok: false, code: 'not_found' };
   if (latest.archivedAt) return { ok: false, code: 'archived' };
   return { ok: false, code: 'conflict', current: latest };
@@ -331,6 +397,7 @@ export async function setAnnouncementArchived(
   expectedVersion: number,
   archived: boolean,
   now: Date,
+  opts: Pick<AnnouncementWriteOptions, 'guildId'> = {},
 ): Promise<AnnouncementResult> {
   const done = await prisma.$transaction(async (tx) => {
     const { count } = await tx.announcement.updateMany({
@@ -347,9 +414,10 @@ export async function setAnnouncementArchived(
       targetId: id,
       ip: actor.ip ?? null,
     });
+    await queueDiscordOnArchive(tx, { announcementId: id, version: expectedVersion + 1, archived });
     return true;
   });
-  const latest = await loadManaged(prisma, id, now);
+  const latest = await loadManaged(prisma, id, now, opts.guildId ?? null);
   if (!latest) return { ok: false, code: 'not_found' };
   return done ? { ok: true, announcement: latest } : { ok: false, code: 'conflict', current: latest };
 }

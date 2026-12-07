@@ -18,7 +18,7 @@ export default async function AnnouncementsAdminPage() {
       ctx={ctx}
       current="/admin/annonces"
       title="Gestion des annonces"
-      subtitle="Créez, programmez, ciblez par rôle et archivez les annonces internes. Rien n'est jamais envoyé sur Discord."
+      subtitle="Créez, programmez, ciblez par rôle et archivez les annonces. Publication sur Discord facultative, par le bot, dans le salon configuré."
     >
       <AnnouncementsAdmin csrfToken={ctx.csrfToken} roles={roles} />
     </AppShell>

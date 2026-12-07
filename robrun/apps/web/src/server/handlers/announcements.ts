@@ -3,6 +3,7 @@ import {
   ANNOUNCEMENT_STATUSES,
   IMPORTANCES,
   createAnnouncement,
+  getAnnouncementChannelId,
   listManagedAnnouncements,
   listVisibleAnnouncements,
   setAnnouncementArchived,
@@ -10,12 +11,14 @@ import {
   validateAnnouncementInput,
   type AnnouncementInput,
   type AnnouncementResult,
+  type DiscordPublishRequest,
   type PermissionKey,
 } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
 import { parseQuery, readJson, validationError } from './http';
+import { discordRequestSchema, resolveDiscordTarget } from './announcement-discord';
 
 const MAX_BODY = 16 * 1024;
 const MANAGE_ANY = ['announcements.create', 'announcements.update', 'announcements.archive'] as const satisfies readonly PermissionKey[];
@@ -33,6 +36,7 @@ const createSchema = z
     publishAt: date.nullable().optional(),
     expiresAt: date.nullable().optional(),
     roleIds: roleIds.optional(),
+    discord: discordRequestSchema.optional(),
   })
   .strict();
 
@@ -46,6 +50,7 @@ const updateSchema = z
     publishAt: date.nullable().optional(),
     expiresAt: date.nullable().optional(),
     roleIds: roleIds.optional(),
+    discord: discordRequestSchema.optional(),
   })
   .strict();
 
@@ -97,7 +102,8 @@ export async function handleListManaged(deps: Deps, req: Request): Promise<Respo
   const q = parseQuery(req, manageQuery);
   if (!q.ok) return q.response;
   return jsonResponse({
-    ...(await listManagedAnnouncements(deps.prisma, { ...q.data, now: deps.now() })),
+    ...(await listManagedAnnouncements(deps.prisma, { ...q.data, now: deps.now(), guildId: deps.config.guildId })),
+    discordConfigured: (await getAnnouncementChannelId(deps.prisma)) !== null,
     can: {
       create: g.ctx.permissions.has('announcements.create'),
       update: g.ctx.permissions.has('announcements.update'),
@@ -106,7 +112,7 @@ export async function handleListManaged(deps: Deps, req: Request): Promise<Respo
   });
 }
 
-/** POST /api/announcements/manage — crée l'annonce DANS LE SITE uniquement (aucun envoi vers Discord). */
+/** POST /api/announcements/manage — crée l'annonce dans le site ; `discord.publish` la publie aussi sur Discord (salon configuré, contrôles de confidentialité). */
 export async function handleCreateAnnouncement(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: ['announcements.create'],
@@ -116,8 +122,9 @@ export async function handleCreateAnnouncement(deps: Deps, req: Request): Promis
   if (!g.ok) return g.response;
   const body = await readJson(req, createSchema, MAX_BODY);
   if (!body.ok) return body.response;
+  const { discord: wantDiscord, ...fields } = body.data;
   const now = deps.now();
-  const checked = validateAnnouncementInput(body.data, now, { partial: false });
+  const checked = validateAnnouncementInput(fields, now, { partial: false });
   if (!checked.ok) return validationError(checked.issues);
   const v = checked.value;
   const input: AnnouncementInput = {
@@ -129,7 +136,13 @@ export async function handleCreateAnnouncement(deps: Deps, req: Request): Promis
     expiresAt: v.expiresAt ?? null,
     roleIds: v.roleIds ?? [],
   };
-  return respond(await createAnnouncement(deps.prisma, actorOf(g.ctx, g.ip), input, now), 201);
+  let discord: DiscordPublishRequest | undefined;
+  if (wantDiscord?.publish) {
+    const target = await resolveDiscordTarget(deps, { targetRoleIds: input.roleIds, mentionRoleId: wantDiscord.mentionRoleId ?? null });
+    if (!target.ok) return target.response;
+    discord = target.request;
+  }
+  return respond(await createAnnouncement(deps.prisma, actorOf(g.ctx, g.ip), input, now, { discord, guildId: deps.config.guildId }), 201);
 }
 
 /** PATCH /api/announcements/manage/{id} */
@@ -143,12 +156,26 @@ export async function handleUpdateAnnouncement(deps: Deps, req: Request, id: str
   if (!ID.test(id)) return apiError(400, 'requete_invalide', "Identifiant d'annonce invalide.");
   const body = await readJson(req, updateSchema, MAX_BODY);
   if (!body.ok) return body.response;
-  const { expectedVersion, ...patch } = body.data;
-  if (Object.keys(patch).length === 0) return apiError(400, 'requete_invalide', 'Aucune modification demandée.');
+  const { expectedVersion, discord: wantDiscord, ...patch } = body.data;
+  if (Object.keys(patch).length === 0 && !wantDiscord) return apiError(400, 'requete_invalide', 'Aucune modification demandée.');
   const now = deps.now();
   const checked = validateAnnouncementInput(patch, now, { partial: true });
   if (!checked.ok) return validationError(checked.issues);
-  return respond(await updateAnnouncement(deps.prisma, actorOf(g.ctx, g.ip), id, expectedVersion, checked.value, now));
+  let discord: DiscordPublishRequest | undefined;
+  if (wantDiscord?.publish) {
+    const targetRoleIds =
+      checked.value.roleIds ??
+      (await deps.prisma.announcementRole.findMany({ where: { announcementId: id }, select: { roleId: true } })).map((r) => r.roleId);
+    const target = await resolveDiscordTarget(deps, { targetRoleIds, mentionRoleId: wantDiscord.mentionRoleId ?? null });
+    if (!target.ok) return target.response;
+    discord = target.request;
+  } else if (wantDiscord) discord = { publish: false };
+  return respond(
+    await updateAnnouncement(deps.prisma, actorOf(g.ctx, g.ip), id, expectedVersion, checked.value, now, {
+      discord,
+      guildId: deps.config.guildId,
+    }),
+  );
 }
 
 /** POST /api/announcements/manage/{id}/archive — archive ou restaure (jamais de suppression). */
@@ -163,6 +190,8 @@ export async function handleArchiveAnnouncement(deps: Deps, req: Request, id: st
   const body = await readJson(req, archiveSchema, 1024);
   if (!body.ok) return body.response;
   return respond(
-    await setAnnouncementArchived(deps.prisma, actorOf(g.ctx, g.ip), id, body.data.expectedVersion, body.data.archived, deps.now()),
+    await setAnnouncementArchived(deps.prisma, actorOf(g.ctx, g.ip), id, body.data.expectedVersion, body.data.archived, deps.now(), {
+      guildId: deps.config.guildId,
+    }),
   );
 }

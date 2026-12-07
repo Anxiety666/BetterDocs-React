@@ -143,6 +143,7 @@ model Announcement {
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
   roles       AnnouncementRole[]
+  discord     AnnouncementDiscord?
 
   @@index([archivedAt, publishAt])
   @@index([pinned, publishAt])
@@ -156,6 +157,49 @@ model AnnouncementRole {
 
   @@id([announcementId, roleId])
   @@index([roleId])
+}
+
+enum AnnouncementDiscordStatus {
+  PENDING
+  PUBLISHED
+  ERROR
+  DELETED
+}
+
+/// Publication Discord d'une annonce (facultative : sans ligne, l'annonce reste sur le site). File de synchronisation lue par le bot :
+/// création, modification et suppression du message. `desiredVersion` = version de l'annonce à refléter ; `syncedVersion` = dernière
+/// version envoyée. `lockedUntil` : verrou de traitement (un seul exécutant). `nonce` : anti-doublon côté Discord (enforce_nonce).
+/// Jamais de contenu d'annonce ni de secret ici : seules des métadonnées techniques.
+model AnnouncementDiscord {
+  announcementId  String                    @id
+  announcement    Announcement              @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+  channelId       String
+  mentionRoleId   String?
+  status          AnnouncementDiscordStatus @default(PENDING)
+  messageId       String?
+  desiredVersion  Int
+  syncedVersion   Int?
+  deleteRequested Boolean                   @default(false)
+  nonce           String                    @unique
+  attempts        Int                       @default(0)
+  /// Code d'erreur stable (ex. `missing_permissions`), jamais un message brut de Discord.
+  lastError       String?
+  nextAttemptAt   DateTime                  @default(now()) @db.Timestamptz(3)
+  lockedUntil     DateTime?                 @db.Timestamptz(3)
+  publishedAt     DateTime?                 @db.Timestamptz(3)
+  requestedBy     String
+  createdAt       DateTime                  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime                  @updatedAt @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+}
+
+/// Salon Discord de destination des annonces (ligne unique `id = 'announcements'`).
+model AnnouncementDiscordSettings {
+  id        String   @id @default("announcements")
+  channelId String?
+  updatedBy String?
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
 /// Réglages d'affichage du site (ligne unique `id = 'site'`, contrainte en base). AUCUN secret ni réglage d'infrastructure :
@@ -313,19 +357,19 @@ model DiscordCommandRegistration {
 /// Écriture financière demandée par une commande Discord et EN ATTENTE de confirmation (bouton). L'identifiant est celui de
 /// l'interaction d'origine : il sert de clé d'anti-doublon (un seul enregistrement, quel que soit le nombre de clics).
 model DiscordPendingAction {
-  id               String          @id
-  actorDiscordId   String
-  kind             TransactionKind
-  targetDiscordId  String
-  amount           Decimal         @db.Decimal(24, 0)
-  comment          String?
-  contributedAt    DateTime        @db.Timestamptz(3)
+  id              String          @id
+  actorDiscordId  String
+  kind            TransactionKind
+  targetDiscordId String
+  amount          Decimal         @db.Decimal(24, 0)
+  comment         String?
+  contributedAt   DateTime        @db.Timestamptz(3)
   /// pending | confirmed | cancelled | expired | refused
-  status           String          @default("pending")
-  createdAt        DateTime        @default(now()) @db.Timestamptz(3)
-  expiresAt        DateTime        @db.Timestamptz(3)
-  resolvedAt       DateTime?       @db.Timestamptz(3)
-  contributionId   String?
+  status          String          @default("pending")
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime        @db.Timestamptz(3)
+  resolvedAt      DateTime?       @db.Timestamptz(3)
+  contributionId  String?
 
   @@index([status, expiresAt])
   @@index([actorDiscordId, createdAt])
@@ -374,14 +418,14 @@ model TreasuryCategory {
 /// Initialisation de la caisse par le fondateur : montant RÉELLEMENT disponible en jeu à une date précise. Ajout seul ; la plus
 /// récente (par date d'enregistrement) fait foi. Les transactions antérieures à `effectiveAt` ne sont JAMAIS comptées.
 model TreasuryInitialization {
-  id             String   @id @default(cuid())
-  amount         Decimal  @db.Decimal(24, 0)
-  effectiveAt    DateTime @db.Timestamptz(3)
-  note           String
-  idempotencyKey String
+  id                 String   @id @default(cuid())
+  amount             Decimal  @db.Decimal(24, 0)
+  effectiveAt        DateTime @db.Timestamptz(3)
+  note               String
+  idempotencyKey     String
   createdByDiscordId String
-  createdByName  String
-  createdAt      DateTime @db.Timestamptz(3)
+  createdByName      String
+  createdAt          DateTime @db.Timestamptz(3)
 
   @@unique([createdByDiscordId, idempotencyKey])
   @@index([createdAt])
@@ -390,26 +434,26 @@ model TreasuryInitialization {
 /// Opération collective, indépendante des finances individuelles des joueurs. `ADJUSTMENT` = régularisation issue d'un
 /// rapprochement (motif obligatoire, jamais modifiable : on la compense par une nouvelle régularisation).
 model TreasuryEntry {
-  id                  String                 @id @default(cuid())
+  id                  String                  @id @default(cuid())
   kind                TreasuryEntryKind
   direction           TreasuryDirection
   categoryId          String?
-  category            TreasuryCategory?      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  amount              Decimal                @db.Decimal(24, 0)
-  originalAmount      Decimal                @db.Decimal(24, 0)
-  occurredAt          DateTime               @db.Timestamptz(3)
+  category            TreasuryCategory?       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  amount              Decimal                 @db.Decimal(24, 0)
+  originalAmount      Decimal                 @db.Decimal(24, 0)
+  occurredAt          DateTime                @db.Timestamptz(3)
   /// Description (recette/dépense : facultative) ou MOTIF (régularisation : obligatoire).
   comment             String?
-  status              ContributionStatus     @default(ACTIVE)
-  version             Int                    @default(1)
+  status              ContributionStatus      @default(ACTIVE)
+  version             Int                     @default(1)
   idempotencyKey      String
   recordedByDiscordId String
   recordedByName      String
-  recordedAt          DateTime               @db.Timestamptz(3)
-  lastModifiedAt      DateTime?              @db.Timestamptz(3)
+  recordedAt          DateTime                @db.Timestamptz(3)
+  lastModifiedAt      DateTime?               @db.Timestamptz(3)
   lastModifiedBy      String?
   /// Canal d'enregistrement : `site` ou `discord`.
-  source              String                 @default("site")
+  source              String                  @default("site")
   revisions           TreasuryEntryRevision[]
   reconciliation      TreasuryReconciliation?
 
@@ -420,23 +464,23 @@ model TreasuryEntry {
 }
 
 model TreasuryEntryRevision {
-  id                    String                   @id @default(cuid())
-  entryId               String
-  entry                 TreasuryEntry            @relation(fields: [entryId], references: [id], onDelete: Restrict)
-  kind                  ContributionRevisionKind
-  version               Int
-  previousAmount        Decimal                  @db.Decimal(24, 0)
-  newAmount             Decimal?                 @db.Decimal(24, 0)
-  previousOccurredAt    DateTime                 @db.Timestamptz(3)
-  newOccurredAt         DateTime?                @db.Timestamptz(3)
-  previousComment       String?
-  newComment            String?
-  previousCategoryId    String?
-  newCategoryId         String?
-  reason                String
-  byDiscordId           String
-  byName                String
-  at                    DateTime                 @db.Timestamptz(3)
+  id                 String                   @id @default(cuid())
+  entryId            String
+  entry              TreasuryEntry            @relation(fields: [entryId], references: [id], onDelete: Restrict)
+  kind               ContributionRevisionKind
+  version            Int
+  previousAmount     Decimal                  @db.Decimal(24, 0)
+  newAmount          Decimal?                 @db.Decimal(24, 0)
+  previousOccurredAt DateTime                 @db.Timestamptz(3)
+  newOccurredAt      DateTime?                @db.Timestamptz(3)
+  previousComment    String?
+  newComment         String?
+  previousCategoryId String?
+  newCategoryId      String?
+  reason             String
+  byDiscordId        String
+  byName             String
+  at                 DateTime                 @db.Timestamptz(3)
 
   @@unique([entryId, version])
   @@index([entryId, at])

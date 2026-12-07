@@ -1,5 +1,13 @@
 import { isSnowflake } from './snowflake';
-import type { DiscordApplicationInfo, DiscordMember, DiscordRoleData, DiscordUser, OAuthTokenResponse } from './types';
+import type {
+  DiscordApplicationInfo,
+  DiscordChannelData,
+  DiscordMember,
+  DiscordMessageBody,
+  DiscordRoleData,
+  DiscordUser,
+  OAuthTokenResponse,
+} from './types';
 
 /** Erreur « métier » renvoyée par Discord (4xx hors limites de débit) : la requête a été comprise et refusée. */
 export class DiscordApiError extends Error {
@@ -44,7 +52,7 @@ export interface DiscordClientOptions {
 }
 
 interface RequestSpec {
-  method: 'GET' | 'POST' | 'PUT';
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   /** Clé de seau de débit (route normalisée + ressource principale). */
   bucketKey: string;
@@ -59,6 +67,8 @@ interface RequestSpec {
 const UNKNOWN_MEMBER = 10007;
 const UNKNOWN_GUILD = 10004;
 const UNKNOWN_USER = 10013;
+const UNKNOWN_CHANNEL = 10003;
+const UNKNOWN_MESSAGE = 10008;
 
 /**
  * Client REST Discord minimal avec respect des limites de débit :
@@ -181,7 +191,7 @@ export class DiscordClient {
 
   async getGuildRoles(guildId: string): Promise<DiscordRoleData[]> {
     this.assertSnowflake(guildId);
-    const data = await this.request<(Partial<DiscordRoleData> | null)[]>({
+    const data = await this.request<((Partial<DiscordRoleData> & { tags?: { bot_id?: unknown } }) | null)[]>({
       method: 'GET',
       path: `/guilds/${guildId}/roles`,
       bucketKey: `guilds:${guildId}:roles`,
@@ -190,7 +200,98 @@ export class DiscordClient {
     if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de rôles invalide');
     return data.map((r) => {
       if (typeof r?.id !== 'string' || !isSnowflake(r.id) || typeof r.name !== 'string') throw new DiscordUnavailableError('Rôle invalide');
-      return { id: r.id, name: r.name, color: Number(r.color) || 0, position: Number(r.position) || 0, managed: Boolean(r.managed) };
+      return {
+        id: r.id,
+        name: r.name,
+        color: Number(r.color) || 0,
+        position: Number(r.position) || 0,
+        managed: Boolean(r.managed),
+        permissions: typeof r.permissions === 'string' && /^\d{1,20}$/.test(r.permissions) ? r.permissions : '0',
+        mentionable: Boolean(r.mentionable),
+        botRole: typeof r.tags?.bot_id === 'string',
+      };
+    });
+  }
+
+  // ---------------------------------------------------------------- salons et messages (annonces, phase 6)
+
+  /** Salons textuels (texte et annonces) avec leurs surcharges de permissions. Les autres types (vocal, forum, catégorie…) sont ignorés. */
+  async listGuildTextChannels(guildId: string): Promise<DiscordChannelData[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<unknown[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/channels`,
+      bucketKey: `guilds:${guildId}:channels`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de salons invalide');
+    const out: DiscordChannelData[] = [];
+    for (const raw of data) {
+      const c = raw as Record<string, unknown> | null;
+      if (typeof c?.id !== 'string' || !isSnowflake(c.id) || typeof c.name !== 'string')
+        throw new DiscordUnavailableError('Salon invalide');
+      if (c.type !== 0 && c.type !== 5) continue;
+      const overwrites = Array.isArray(c.permission_overwrites) ? c.permission_overwrites : [];
+      out.push({
+        id: c.id,
+        name: c.name,
+        type: c.type,
+        position: Number(c.position) || 0,
+        parentId: typeof c.parent_id === 'string' ? c.parent_id : null,
+        overwrites: overwrites.map((o) => {
+          const w = o as Record<string, unknown>;
+          if (typeof w.id !== 'string' || !isSnowflake(w.id) || (w.type !== 0 && w.type !== 1))
+            throw new DiscordUnavailableError('Surcharge de permission invalide');
+          const bits = (v: unknown) => (typeof v === 'string' && /^\d{1,20}$/.test(v) ? v : '0');
+          return { id: w.id, type: w.type === 0 ? ('role' as const) : ('member' as const), allow: bits(w.allow), deny: bits(w.deny) };
+        }),
+      });
+    }
+    return out;
+  }
+
+  /**
+   * Publie un message. `nonce` + `enforce_nonce` : Discord refuse un doublon récent portant le même nonce (relance après
+   * coupure). Les mentions sont toujours bornées par `allowed_mentions` fourni par l'appelant.
+   */
+  async createMessage(channelId: string, body: DiscordMessageBody, nonce: string): Promise<{ id: string }> {
+    this.assertSnowflake(channelId);
+    const data = await this.request<{ id?: unknown }>({
+      method: 'POST',
+      path: `/channels/${channelId}/messages`,
+      bucketKey: `channels:${channelId}:messages`,
+      auth: this.botAuth(),
+      json: { ...body, nonce, enforce_nonce: true },
+    });
+    if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse message invalide');
+    return { id: data.id };
+  }
+
+  /** `null` si le message (ou le salon) n'existe plus. */
+  async editMessage(channelId: string, messageId: string, body: DiscordMessageBody): Promise<{ id: string } | null> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(messageId);
+    const data = await this.request<{ id?: unknown }>({
+      method: 'PATCH',
+      path: `/channels/${channelId}/messages/${messageId}`,
+      bucketKey: `channels:${channelId}:messages:edit`,
+      auth: this.botAuth(),
+      json: body,
+      notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
+    });
+    return data === null ? null : { id: messageId };
+  }
+
+  /** Suppression idempotente : un message déjà absent n'est pas une erreur. */
+  async deleteMessage(channelId: string, messageId: string): Promise<void> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(messageId);
+    await this.request({
+      method: 'DELETE',
+      path: `/channels/${channelId}/messages/${messageId}`,
+      bucketKey: `channels:${channelId}:messages:delete`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
     });
   }
 

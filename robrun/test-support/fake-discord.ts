@@ -20,7 +20,30 @@ export interface FakeRole {
   color: number;
   position: number;
   managed: boolean;
+  /** Masque de permissions (décimal, comme l'API). */
+  permissions?: string;
+  mentionable?: boolean;
+  tags?: { bot_id?: string };
 }
+export interface FakeChannel {
+  id: string;
+  name: string;
+  type: 0 | 5 | 2;
+  position: number;
+  overwrites: { id: string; type: 0 | 1; allow: string; deny: string }[];
+}
+export interface FakeMessage {
+  id: string;
+  channelId: string;
+  nonce: string | null;
+  content?: string;
+  embeds: unknown[];
+  allowed_mentions?: unknown;
+  edits: number;
+}
+
+/** Permissions de base de @everyone dans le faux serveur : voir les salons, écrire, intégrer des liens, lire l'historique. */
+export const DEFAULT_EVERYONE_PERMISSIONS = String((1n << 10n) | (1n << 11n) | (1n << 14n) | (1n << 16n));
 
 export class FakeDiscord {
   members = new Map<string, FakeMember>();
@@ -58,10 +81,36 @@ export class FakeDiscord {
   /** Si défini : refus de l'enregistrement des commandes (ex. 403 « Missing Access », bot invité sans `applications.commands`). */
   commandsStatus: number | null = null;
 
-  addRole(id: string, name: string, position = 1): FakeRole {
-    const role = { id, name, color: 0, position, managed: false };
+  // --- Salons et messages (publication des annonces, phase 6).
+  channels = new Map<string, FakeChannel>();
+  messages = new Map<string, FakeMessage>();
+  /** Permissions de @everyone (rôle dont l'identifiant est celui du serveur). */
+  everyonePermissions = DEFAULT_EVERYONE_PERMISSIONS;
+  /** Rôles détenus par le bot sur le serveur. */
+  botRoles: string[] = [];
+  /** Réponse HTTP forcée pour les écritures de messages d'un salon (ex. 403 / code 50013 : droits manquants). */
+  channelWriteErrors = new Map<string, { status: number; code: number }>();
+  private msgSeq = 0;
+
+  addRole(
+    id: string,
+    name: string,
+    position = 1,
+    extra: { permissions?: string; mentionable?: boolean; managed?: boolean; tags?: { bot_id?: string } } = {},
+  ): FakeRole {
+    const role: FakeRole = { id, name, color: 0, position, managed: false, permissions: '0', mentionable: false, ...extra };
     this.roles.set(id, role);
     return role;
+  }
+
+  addChannel(id: string, name: string, overwrites: FakeChannel['overwrites'] = [], type: FakeChannel['type'] = 0): FakeChannel {
+    const channel: FakeChannel = { id, name, type, position: this.channels.size, overwrites };
+    this.channels.set(id, channel);
+    return channel;
+  }
+
+  messagesIn(channelId: string): FakeMessage[] {
+    return [...this.messages.values()].filter((m) => m.channelId === channelId);
   }
 
   addMember(m: Partial<FakeMember> & { id: string }): FakeMember {
@@ -150,6 +199,8 @@ export class FakeDiscord {
     m = /^\/guilds\/(\d+)\/members\/(\d+)$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (m[2] === this.application.id && !this.members.has(m[2]))
+        return json({ user: { id: m[2], username: 'rob-run-bot', bot: true }, roles: this.botRoles });
       const member = this.members.get(m[2]!);
       if (!member) return json({ message: 'Unknown Member', code: 10007 }, 404);
       return json({ user: this.userOf(member, member.id), roles: member.roles, joined_at: member.joined_at });
@@ -178,7 +229,78 @@ export class FakeDiscord {
     m = /^\/guilds\/(\d+)\/roles$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
-      return json([{ id: GUILD_ID, name: '@everyone', color: 0, position: 0, managed: false }, ...this.roles.values()]);
+      return json([
+        {
+          id: GUILD_ID,
+          name: '@everyone',
+          color: 0,
+          position: 0,
+          managed: false,
+          permissions: this.everyonePermissions,
+          mentionable: false,
+        },
+        ...this.roles.values(),
+      ]);
+    }
+    m = /^\/guilds\/(\d+)\/channels$/.exec(path);
+    if (m && method === 'GET') {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      return json(
+        [...this.channels.values()].map((c) => ({
+          id: c.id,
+          name: c.name,
+          type: c.type,
+          position: c.position,
+          parent_id: null,
+          permission_overwrites: c.overwrites,
+        })),
+      );
+    }
+    m = /^\/channels\/(\d+)\/messages(?:\/(\d+))?$/.exec(path);
+    if (m) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      const channelId = m[1]!;
+      if (!this.channels.has(channelId)) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+      const forced = this.channelWriteErrors.get(channelId);
+      if (forced) return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
+      if (method === 'POST' && !m[2]) {
+        const body = JSON.parse(bodyText(init) || '{}') as {
+          content?: string;
+          embeds?: unknown[];
+          allowed_mentions?: unknown;
+          nonce?: string;
+          enforce_nonce?: boolean;
+        };
+        if (body.nonce && body.enforce_nonce) {
+          const dup = this.messagesIn(channelId).find((x) => x.nonce === body.nonce);
+          if (dup) return json({ id: dup.id, channel_id: channelId });
+        }
+        const id = String(700000000000000000n + BigInt(++this.msgSeq));
+        this.messages.set(id, {
+          id,
+          channelId,
+          nonce: body.nonce ?? null,
+          content: body.content,
+          embeds: body.embeds ?? [],
+          allowed_mentions: body.allowed_mentions,
+          edits: 0,
+        });
+        return json({ id, channel_id: channelId });
+      }
+      const msg = m[2] ? this.messages.get(m[2]) : undefined;
+      if (msg?.channelId !== channelId) return json({ message: 'Unknown Message', code: 10008 }, 404);
+      if (method === 'PATCH') {
+        const body = JSON.parse(bodyText(init) || '{}') as { content?: string; embeds?: unknown[]; allowed_mentions?: unknown };
+        msg.content = body.content ?? msg.content;
+        msg.embeds = body.embeds ?? msg.embeds;
+        msg.allowed_mentions = body.allowed_mentions ?? msg.allowed_mentions;
+        msg.edits++;
+        return json({ id: msg.id, channel_id: channelId });
+      }
+      if (method === 'DELETE') {
+        this.messages.delete(msg.id);
+        return new Response(null, { status: 204 });
+      }
     }
     return json({ message: 'Not Found', code: 0 }, 404);
   };

@@ -37,7 +37,8 @@ const all = readdirSync(MIGRATIONS)
   .filter((d) => /^\d{14}_/.test(d))
   .sort();
 const phase2 = all.find((d) => d.endsWith('_phase2_members_announcements'));
-const before = all.filter((d) => d !== phase2);
+// Seules les migrations ANTÉRIEURES à la phase 2 existent sur une installation « avant phase 2 » (les suivantes peuvent référencer ses tables).
+const before = all.filter((d) => phase2 !== undefined && d < phase2);
 
 let canRun = hasPsql && phase2 !== undefined;
 if (canRun) {

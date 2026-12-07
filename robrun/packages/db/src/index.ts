@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 
 export { Prisma, PrismaClient } from '@prisma/client';
-export type { AnnouncementImportance } from '@prisma/client';
+export type { AnnouncementImportance, AnnouncementDiscordStatus } from '@prisma/client';
 export type {
   User,
   Session,
@@ -10,6 +10,7 @@ export type {
   AuditLog,
   Announcement,
   AnnouncementRole,
+  AnnouncementDiscord,
   SiteSettings,
   BotHeartbeat,
 } from '@prisma/client';

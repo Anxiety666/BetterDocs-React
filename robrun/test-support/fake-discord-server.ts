@@ -10,8 +10,12 @@ import {
   ROBRUN_VERSION,
   defaultTemplatePermissions,
   reconcileGuild,
+  createAnnouncement,
+  processAnnouncementDiscordQueue,
+  initializeTreasury,
   recordHeartbeat,
   recordSyncResult,
+  recordTreasuryEntry,
 } from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { FakeDiscord, GUILD_ID, OWNER_ID } from './fake-discord';
@@ -43,6 +47,16 @@ for (const [id, name, color] of Object.values(ROLES)) {
   fake.addRole(id, name, POSITIONS[id] ?? 1);
   fake.roles.get(id)!.color = color;
 }
+// Salons (publication des annonces, phase 6) : un salon public et un salon réservé aux Capitaines ; le bot y voit via une surcharge.
+const V = String(1n << 10n);
+const CH_ANNONCES = '810000000000000100';
+const CH_ETAT_MAJOR = '810000000000000101';
+fake.addChannel(CH_ANNONCES, 'annonces');
+fake.addChannel(CH_ETAT_MAJOR, 'etat-major', [
+  { id: GUILD_ID, type: 0, allow: '0', deny: V },
+  { id: ROLES.capitaine[0], type: 0, allow: V, deny: '0' },
+  { id: fake.application.id, type: 1, allow: V, deny: '0' },
+]);
 const USERS: Record<string, { id: string; username: string; global_name: string; roles: string[] }> = {
   proprio: { id: OWNER_ID, username: 'le_patron', global_name: 'Le Patron', roles: [] },
   admin: { id: '820000000000000001', username: 'vipere', global_name: 'Vipère', roles: [ROLES.admin[0]] },
@@ -166,6 +180,109 @@ async function seedExpenses(prisma: ReturnType<typeof getPrisma>): Promise<void>
   }
 }
 
+/** Trésorerie et annonces de démonstration (E2E_SEED_DEMO=1, outil de test uniquement) : alimente les captures d'écran. */
+async function seedDemo(prisma: ReturnType<typeof getPrisma>): Promise<void> {
+  if ((await prisma.treasuryInitialization.count()) > 0) return;
+  const day = 86_400_000;
+  const now = new Date();
+  const actor = { discordId: '820000000000000008', username: 'Aigle' };
+  const ago = (d: number) => new Date(now.getTime() - d * day);
+  const init = await initializeTreasury(prisma, {
+    actor,
+    amount: '2500000',
+    effectiveAt: ago(75),
+    note: 'Solde constaté en jeu',
+    idempotencyKey: 'demo-init-0000000001',
+    now,
+  });
+  if (!init.ok) throw new Error('seed trésorerie');
+  const cats = await prisma.treasuryCategory.findMany({ where: { active: true } });
+  const pick = (dir: 'IN' | 'OUT', i: number) =>
+    cats.filter((c) => c.direction === dir)[i % cats.filter((c) => c.direction === dir).length]!;
+  const plan: ['INCOME' | 'EXPENSE', number, number][] = [
+    ['INCOME', 420000, 70],
+    ['EXPENSE', 150000, 64],
+    ['INCOME', 310000, 58],
+    ['EXPENSE', 90000, 51],
+    ['INCOME', 560000, 44],
+    ['EXPENSE', 240000, 37],
+    ['INCOME', 180000, 30],
+    ['EXPENSE', 120000, 22],
+    ['INCOME', 640000, 15],
+    ['EXPENSE', 75000, 9],
+    ['INCOME', 260000, 4],
+    ['EXPENSE', 310000, 2],
+  ];
+  let n = 0;
+  for (const [kind, amount, age] of plan) {
+    const r = await recordTreasuryEntry(prisma, {
+      actor,
+      kind,
+      categoryId: pick(kind === 'INCOME' ? 'IN' : 'OUT', n).id,
+      input: { amount: String(amount), occurredAt: ago(age), comment: kind === 'INCOME' ? 'Vente groupée' : 'Achat matériel' },
+      idempotencyKey: `demo-entry-${String(++n).padStart(10, '0')}`,
+      now,
+    });
+    if (!r.ok) throw new Error(`seed opération ${n}`);
+  }
+  const ann = (
+    title: string,
+    content: string,
+    importance: 'INFO' | 'IMPORTANT' | 'URGENT',
+    pinned: boolean,
+    roleIds: string[] = [],
+    opts: Parameters<typeof createAnnouncement>[4] = {},
+  ) =>
+    createAnnouncement(
+      prisma,
+      { discordId: actor.discordId, username: actor.username },
+      { title, content, importance, pinned, publishAt: null, expiresAt: null, roleIds },
+      now,
+      opts,
+    );
+  await prisma.announcementDiscordSettings.upsert({
+    where: { id: 'announcements' },
+    create: { id: 'announcements', channelId: CH_ANNONCES },
+    update: { channelId: CH_ANNONCES },
+  });
+  const toDiscord = { discord: { publish: true as const, channelId: CH_ANNONCES, mentionRoleId: null } };
+  await ann(
+    'Opération de samedi : rassemblement à 20 h',
+    'Tous les équipiers se retrouvent au point habituel. Apportez votre matériel et respectez les consignes des capitaines.',
+    'IMPORTANT',
+    true,
+    [],
+    toDiscord,
+  );
+  await ann(
+    'Nouvelle règle de répartition',
+    'La répartition des gains est désormais calculée sur la semaine complète, du lundi au lundi.',
+    'INFO',
+    false,
+  );
+  // Annonce ciblée envoyée (volontairement) vers le salon PUBLIC : le bot la refuse (confidentialité) -> statut « en erreur ».
+  await ann(
+    'Réunion des capitaines',
+    'Point trimestriel réservé aux capitaines : budget, recrutement, calendrier.',
+    'URGENT',
+    false,
+    [ROLES.capitaine[0]],
+    toDiscord,
+  );
+  const inProcess = new DiscordClient({
+    apiBase: 'http://fake.local/api/v10',
+    botToken: 'bot-test-token-0123456789-0123456789',
+    fetch: fake.fetch,
+  });
+  await processAnnouncementDiscordQueue({
+    prisma,
+    discord: inProcess,
+    guildId: GUILD_ID,
+    siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+    now: () => new Date(),
+  });
+}
+
 async function init(): Promise<void> {
   // Remplit la base comme le ferait le bot (réconciliation via HTTP réel), puis accorde des permissions de départ.
   const prisma = getPrisma();
@@ -204,6 +321,7 @@ async function init(): Promise<void> {
   await grant(ROLES.fondateur[0], ...PERMISSION_KEYS);
   await seedContributions(prisma);
   await seedExpenses(prisma);
+  if (process.env.E2E_SEED_DEMO === '1') await seedDemo(prisma);
   process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
 }
 

@@ -19,3 +19,9 @@
 - **« Jamais connecté » ≠ présence Discord** : `firstLoginAt` n'est fixé qu'à une vraie connexion au site (y compris pour un membre déjà
   connu par la synchronisation) ; ne jamais présenter une date de connexion au site comme une présence en ligne.
 - Essai navigateur manuel : `test-support/browser-trial.cjs` (Playwright, faux Discord HTTP, flux OAuth2 complet, **aucun contournement**).
+
+## Annonces → Discord (phase 6)
+- File en base `AnnouncementDiscord` (une ligne par annonce publiée sur Discord) exécutée par le **bot** (`apps/bot/src/announcement-loop.ts` → `processAnnouncementDiscordQueue`) ; le site n'écrit jamais sur Discord. Salon = réglage serveur `AnnouncementDiscordSettings` (jamais choisi par le client).
+- Règle unique `checkPublishTarget` (aperçu, demande web ET worker) : droits du bot (voir/écrire/intégrer), **confidentialité** d'une annonce ciblée (`evaluateChannelPrivacy`, fermé par défaut, relu à chaque envoi/modification ; salon devenu non sûr → message supprimé), mention explicite d'un seul rôle autorisé.
+- Embed : `buildDiscordAnnouncement` (aperçu = envoi), `@` neutralisé, `allowed_mentions` explicite. Statuts `PENDING|PUBLISHED|ERROR|DELETED`, codes d'erreur stables (`DISCORD_ERROR_CODES`), jamais de contenu dans l'audit.
+- `createAnnouncement/updateAnnouncement/setAnnouncementArchived` acceptent `opts.discord` ; le DTO de gestion expose `discord`. Tests : `packages/core/test/announcement-discord.test.ts`, `apps/web/test/phase6-announcement-discord.test.ts`, `phase6-migration.test.ts` (migrations additives uniquement : la CI Railway déploie la branche).
