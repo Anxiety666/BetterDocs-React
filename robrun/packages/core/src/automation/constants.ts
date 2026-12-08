@@ -3,7 +3,7 @@
  * Toutes sont DÉSACTIVÉES par défaut ; chaque paramètre a une valeur par défaut prudente et des bornes strictes.
  * Aucune automatisation n'écrit de donnée financière, ne modifie un rôle ni ne sanctionne quiconque : elles LISENT et PUBLIENT.
  */
-export type AutomationGroup = 'finance' | 'members' | 'events' | 'tech';
+export type AutomationGroup = 'finance' | 'members' | 'events' | 'game' | 'tech';
 export type ScheduleKind = 'daily' | 'weekly' | 'interval';
 export type ParamType = 'time' | 'weekday' | 'int' | 'amount' | 'bool' | 'select';
 
@@ -298,6 +298,91 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     audience: { perms: ['events.update'] },
     graceMinutes: 360,
   },
+  // ------------------------------------------------------------------------------------------------ renseignements sur le jeu (phase 10)
+  {
+    key: 'game_server_opened',
+    group: 'game',
+    label: 'Nouveau serveur ouvert',
+    description: 'Annonce les serveurs de jeu qui viennent d’ouvrir (liste publique MetaForge), une seule fois par serveur.',
+    schedule: 'interval',
+    params: [
+      every(10, 5),
+      int('maxAgeHours', 'Serveurs démarrés depuis moins de (heures)', 6, 1, 48),
+      int('maxServers', 'Serveurs par message', 5, 1, 10),
+      {
+        name: 'type',
+        label: 'Type de serveur',
+        type: 'select',
+        options: [
+          { value: 'all', label: 'Tous' },
+          { value: 'first-timers', label: 'Nouveaux joueurs (first-timers)' },
+          { value: 'veterans', label: 'Vétérans' },
+        ],
+        default: 'all',
+      },
+    ],
+    roles: 'none',
+    audience: { perms: ['intel.view'] },
+    graceMinutes: 60,
+  },
+  {
+    key: 'game_wipe_estimate',
+    group: 'game',
+    label: 'Alerte avant le Wipe estimé',
+    description:
+      'Prévient avant la fin PROBABLE du serveur du clan. C’est une estimation (durée de vie observée des serveurs déjà fermés), pas une date annoncée.',
+    schedule: 'interval',
+    params: [every(30, 10), int('hoursBefore', 'Prévenir à moins de (heures) de l’estimation', 24, 1, 72)],
+    roles: 'none',
+    audience: { perms: ['intel.view'] },
+    graceMinutes: 240,
+  },
+  {
+    key: 'game_clan_server_closed',
+    group: 'game',
+    label: 'Fermeture du serveur du clan',
+    description:
+      'Prévient les responsables quand le serveur actuel du clan est constaté fermé. Aucun Wipe ni remise à zéro financière n’est lancé : c’est une décision humaine.',
+    schedule: 'interval',
+    params: [every(5, 5)],
+    roles: 'none',
+    audience: { perms: ['intel.manage'] },
+    graceMinutes: 120,
+  },
+  {
+    key: 'game_news',
+    group: 'game',
+    label: 'Nouvelles mises à jour du jeu',
+    description: 'Publie les nouvelles actualités et notes de mise à jour Steam du jeu, avec le lien vers la publication originale.',
+    schedule: 'interval',
+    params: [every(15, 10), { name: 'onlyUpdates', label: 'Seulement les mises à jour', type: 'bool', default: false }],
+    roles: 'none',
+    audience: { perms: ['intel.view'] },
+    graceMinutes: 240,
+  },
+  {
+    key: 'game_summary',
+    group: 'game',
+    label: 'Récapitulatif de l’état du jeu',
+    description: 'Chaque jour : joueurs connectés sur Steam, tendance sur 24 h, serveurs ouverts et serveur du clan.',
+    schedule: 'daily',
+    params: [time('19:00')],
+    roles: 'none',
+    audience: { perms: ['intel.view'] },
+    graceMinutes: 180,
+  },
+  {
+    key: 'game_providers',
+    group: 'game',
+    label: 'Fournisseurs de données indisponibles',
+    description:
+      'Signale quand MetaForge ou Steam ne répondent plus depuis un certain temps (les informations affichées deviennent périmées).',
+    schedule: 'interval',
+    params: [every(10, 5), int('downMinutes', 'Indisponible depuis (minutes)', 30, 10, 1440)],
+    roles: 'none',
+    audience: { perms: ['bot.status.view'] },
+    graceMinutes: 60,
+  },
   // ------------------------------------------------------------------------------------------------ technique
   {
     key: 'tech_bot',
@@ -343,6 +428,7 @@ export const GROUP_LABELS: Record<AutomationGroup, string> = {
   finance: 'Finances',
   members: 'Membres',
   events: 'Opérations',
+  game: 'Renseignements sur le jeu',
   tech: 'Surveillance technique',
 };
 

@@ -13,9 +13,22 @@ export function testPrisma(): PrismaClient {
   return prisma;
 }
 
+/**
+ * Connexion du rôle PostgreSQL du BOT (`robrun_bot`) quand `TEST_BOT_DATABASE_URL` est défini ; sinon le propriétaire de test.
+ * Sert à exécuter le moteur d'automatisation avec les VRAIS privilèges du bot.
+ */
+let botClient: PrismaClient | undefined;
+export function botPrisma(): PrismaClient {
+  const url = process.env.TEST_BOT_DATABASE_URL;
+  if (!url) return testPrisma();
+  if (!/test/i.test(new URL(url).pathname)) throw new Error('TEST_BOT_DATABASE_URL invalide');
+  botClient ??= createPrisma(url);
+  return botClient;
+}
+
 export async function resetDb(): Promise<void> {
   await testPrisma().$executeRawUnsafe(
-    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","AnnouncementDiscord","AnnouncementDiscordSettings","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction","TreasuryEntryRevision","TreasuryReconciliation","TreasuryEntry","TreasuryInitialization","TreasuryCategory","DiscordTreasuryPending","PrivacyRequestApproval","PrivacyRequest","PrivacyLog","PrivacyExclusion","PrivacySettings","ClanEvent","ClanEventRole","ClanEventParticipation","ClanEventDiscord","ClanEventReminder","ClanEventNotice","ClanEventSettings","WipeRequest","GameSession","FinancialNotification","FinancialNotificationSettings","AutomationConfig","AutomationRun","AutomationItemMark","TechnicalIncident","ContributionGoal" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "AuditLog","ContributionRevision","Contribution","PermissionTemplate","RateLimitBucket","RolePermission","DiscordRole","Session","User","Announcement","AnnouncementRole","AnnouncementDiscord","AnnouncementDiscordSettings","SiteSettings","BotHeartbeat","DiscordCommandSetting","DiscordCommandRegistration","DiscordPendingAction","TreasuryEntryRevision","TreasuryReconciliation","TreasuryEntry","TreasuryInitialization","TreasuryCategory","DiscordTreasuryPending","PrivacyRequestApproval","PrivacyRequest","PrivacyLog","PrivacyExclusion","PrivacySettings","ClanEvent","ClanEventRole","ClanEventParticipation","ClanEventDiscord","ClanEventReminder","ClanEventNotice","ClanEventSettings","WipeRequest","GameSession","FinancialNotification","FinancialNotificationSettings","AutomationConfig","AutomationRun","AutomationItemMark","TechnicalIncident","ContributionGoal","IntelCache","IntelSample","IntelServer","ClanServer" RESTART IDENTITY CASCADE',
   );
   // Comme en production (la migration insère les catégories par défaut) : les catégories proposées existent dans toute base de test vide.
   await ensureDefaultCategories(testPrisma());

@@ -19,6 +19,11 @@ export const COMMAND_NAMES = [
   'banque',
   'recette',
   'decaissement',
+  // Phase 10 : renseignements sur le jeu (lecture seule, données publiques MetaForge et Steam)
+  'serveurs',
+  'wipe',
+  'joueurs',
+  'actualites',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -243,6 +248,68 @@ export const COMMANDS: readonly CommandSpec[] = [
     writes: true,
     shareable: false,
     options: [amount, category, comment],
+  },
+  // Phase 10 : renseignements sur le jeu. Lecture seule, données publiques (MetaForge, Steam), source et date d'actualisation affichées.
+  {
+    name: 'serveurs',
+    description: 'Serveurs de jeu ouverts (MetaForge) : nombre par région et derniers serveurs ouverts',
+    usage: '`/serveurs [region] [type]` — serveurs de jeu ouverts, derniers ouverts et serveur du clan.',
+    required: ['intel.view'],
+    considered: [],
+    writes: false,
+    shareable: true,
+    options: [
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'region',
+        description: 'Région (toutes par défaut)',
+        choices: [
+          { name: 'Europe', value: 'eu' },
+          { name: 'Amérique du Nord', value: 'na' },
+        ],
+      },
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'type',
+        description: 'Type de serveur (tous par défaut)',
+        choices: [
+          { name: 'Nouveaux joueurs', value: 'first-timers' },
+          { name: 'Vétérans', value: 'veterans' },
+        ],
+      },
+    ],
+  },
+  {
+    name: 'wipe',
+    description: 'Serveur du clan et Wipe ESTIMÉ (estimation, jamais une date annoncée)',
+    usage: '`/wipe` — serveur actuel du clan et estimation de sa fin. Aucun Wipe n’est lancé par cette commande.',
+    required: ['intel.view'],
+    considered: [],
+    writes: false,
+    shareable: true,
+    options: [],
+  },
+  {
+    name: 'joueurs',
+    description: 'Joueurs connectés sur Steam et tendance sur 24 heures',
+    usage: '`/joueurs` — nombre de joueurs connectés sur Steam, tendance et pic sur 24 h.',
+    required: ['intel.view'],
+    considered: [],
+    writes: false,
+    shareable: true,
+    options: [],
+  },
+  {
+    name: 'actualites',
+    description: 'Dernières actualités et mises à jour du jeu (Steam)',
+    usage: '`/actualites [nombre]` — dernières actualités du jeu avec le lien vers la publication originale.',
+    required: ['intel.view'],
+    considered: [],
+    writes: false,
+    shareable: true,
+    options: [
+      { type: OPTION_TYPE.INTEGER, name: 'nombre', description: 'Nombre d’articles (1 à 5, défaut 3)', min_value: 1, max_value: 5 },
+    ],
   },
 ];
 

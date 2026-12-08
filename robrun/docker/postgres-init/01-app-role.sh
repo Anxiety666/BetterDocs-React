@@ -142,7 +142,12 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('AutomationRun', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE, DELETE'),
     ('AutomationItemMark', 'SELECT, INSERT', 'SELECT, INSERT, DELETE'),
     ('TechnicalIncident', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE, DELETE'),
-    ('ContributionGoal', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('ContributionGoal', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 10 : renseignements sur le jeu (cache partagé, mesures de fréquentation, serveurs vus, serveur du clan)
+    ('IntelCache', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('IntelSample', 'SELECT, INSERT', 'SELECT, INSERT, DELETE'),
+    ('IntelServer', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE, DELETE'),
+    ('ClanServer', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

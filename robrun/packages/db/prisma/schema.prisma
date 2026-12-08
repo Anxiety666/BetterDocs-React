@@ -889,6 +889,7 @@ model GameSession {
   reconciliations TreasuryReconciliation[]
   wipeRequests    WipeRequest[]            @relation("WipeClosedSession")
   corrections     FinancialCorrection[]
+  clanServers     ClanServer[]
 
   @@index([status])
 }
@@ -1052,17 +1053,17 @@ model AutomationItemMark {
 
 /// Incident technique détecté (bot, synchronisation, notifications). Un seul incident OUVERT par nature (index partiel).
 model TechnicalIncident {
-  id           String    @id @default(cuid())
-  kind         String
+  id          String    @id @default(cuid())
+  kind        String
   /// OPEN ou RESOLVED.
-  status       String    @default("OPEN")
-  openedAt     DateTime  @default(now()) @db.Timestamptz(3)
-  lastSeenAt   DateTime  @default(now()) @db.Timestamptz(3)
-  resolvedAt   DateTime? @db.Timestamptz(3)
-  occurrences  Int       @default(1)
+  status      String    @default("OPEN")
+  openedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt  DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt  DateTime? @db.Timestamptz(3)
+  occurrences Int       @default(1)
   /// Code et mesure sans donnée personnelle (ex. « gap_minutes:12 »).
-  detail       String?
-  announcedAt  DateTime? @db.Timestamptz(3)
+  detail      String?
+  announcedAt DateTime? @db.Timestamptz(3)
 
   @@index([kind, status])
   @@index([openedAt])
@@ -1085,4 +1086,66 @@ model ContributionGoal {
   updatedAt    DateTime @updatedAt @db.Timestamptz(3)
 
   @@index([active])
+}
+
+// ------------------------------------------------------------------------------------------------------------------- Phase 10 : renseignements sur le jeu
+/// Cache PARTAGÉ (site + bot) des réponses des fournisseurs de données publics (MetaForge, Steam). Aucune donnée de membre.
+model IntelCache {
+  key        String    @id
+  provider   String
+  payload    Json
+  /// Dernière réussite (c'est la « date d'actualisation » affichée).
+  fetchedAt  DateTime  @db.Timestamptz(3)
+  attemptAt  DateTime? @db.Timestamptz(3)
+  failures   Int       @default(0)
+  /// Code d'erreur stable (jamais un corps de réponse brut).
+  lastError  String?
+  /// Pas de nouvelle tentative avant cette date (429, erreurs répétées).
+  retryAfter DateTime? @db.Timestamptz(3)
+}
+
+/// Mesures de fréquentation échantillonnées par NOS soins (le fournisseur ne publie pas d'historique) : une ligne par source et par seau de 10 minutes.
+model IntelSample {
+  id      String   @id @default(cuid())
+  source  String
+  takenAt DateTime @db.Timestamptz(3)
+  players Int
+
+  @@unique([source, takenAt])
+}
+
+/// Serveurs de jeu vus dans la liste MetaForge : sert à détecter ouvertures et fermetures. Aucune donnée de membre.
+model IntelServer {
+  region      String
+  serverId    Int
+  name        String
+  type        String
+  startedAt   DateTime? @db.Timestamptz(3)
+  firstSeenAt DateTime  @db.Timestamptz(3)
+  lastSeenAt  DateTime  @db.Timestamptz(3)
+  closedAt    DateTime? @db.Timestamptz(3)
+  peak        Int       @default(0)
+  /// Niveau d'affluence tel que publié (échelle MetaForge), nombre de Wipes publié et drapeau « planifié » publié.
+  occupancy   Int       @default(0)
+  wipes       Int       @default(0)
+  scheduled   Boolean   @default(false)
+
+  @@id([region, serverId])
+  @@index([closedAt])
+}
+
+/// Serveur de jeu actuel du clan (une seule ligne), associé à la session de jeu ACTIVE. Aucune identité de membre (l'auteur est dans l'audit).
+model ClanServer {
+  id               String    @id @default("clan")
+  region           String
+  serverId         Int
+  serverName       String
+  type             String?
+  startedAt        DateTime? @db.Timestamptz(3)
+  sessionId        String
+  selectedAt       DateTime  @db.Timestamptz(3)
+  /// Renseigné par le bot quand la fermeture du serveur est constatée (information : aucun Wipe ni remise à zéro n'en découle).
+  closedDetectedAt DateTime? @db.Timestamptz(3)
+
+  session GameSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
 }

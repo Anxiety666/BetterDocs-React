@@ -1,8 +1,9 @@
-import { getActiveSession, listUpcomingEvents } from '@robrun/core';
+import { buildOverview, getActiveSession, listUpcomingEvents, type Overview } from '@robrun/core';
 import { formatDate } from '@/lib/format';
 import { AppShell } from '@/components/app-shell';
 import { DashboardHome, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { DashboardView } from '@/components/dashboard-view';
+import { IntelSummary } from '@/components/intel-summary';
 import { visibleRoutes } from '@/lib/routes';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -22,6 +23,7 @@ const SHORT: Record<string, string> = {
   '/banque': 'Les recettes, les décaissements et le solde de la caisse.',
   '/membres': 'Retrouver un membre, son rôle et son pseudo.',
   '/profil': 'Votre pseudo ROB RUN et vos données personnelles.',
+  '/renseignements': 'Joueurs connectés, serveurs, Wipe estimé et actualités du jeu.',
   '/aide': 'Comprendre les pages et les mots employés.',
   '/admin/operations': 'Créer, modifier ou annuler une opération.',
   '/admin/annonces': 'Publier ou programmer une annonce.',
@@ -66,6 +68,12 @@ export default async function DashboardPage() {
       }));
   }
 
+  let intel: Overview | null = null;
+  if (ctx.permissions.has('intel.view')) {
+    // Lecture du cache seule : le tableau de bord n'appelle jamais un fournisseur externe et ne doit jamais échouer à cause d'eux.
+    intel = await buildOverview({ prisma: deps.prisma, now: deps.now }, { live: false, newsCount: 1 }).catch(() => null);
+  }
+
   const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/tableau-de-bord' && r.href !== '/admin');
   const toShortcut = (r: (typeof routes)[number]): Shortcut => ({
     href: r.href,
@@ -104,6 +112,7 @@ export default async function DashboardPage() {
           shortcuts={shortcuts}
           adminShortcuts={adminShortcuts}
         />
+        {intel && <IntelSummary o={intel} now={now} />}
         <section aria-labelledby="dh-etat" className="space-y-3">
           <h2 id="dh-etat" className="text-lg font-display font-medium">
             L’état du clan

@@ -172,3 +172,6 @@ Variables à ajouter (service `migrate` pour Railway, fichier d'environnement po
 - `PRIVACY_ATTEST_KEY` : 32 à 64 caractères (`openssl rand -hex 24`), à renseigner dans `migrate` **et** `web` (même valeur). Sans elle, aucune validation d'effacement ni confirmation de réglage n'est possible (échec sûr). Rotation : changer la valeur dans `migrate` puis `web` et redéployer `migrate` (les validations déjà enregistrées restent valables).
 
 Compatibilité : la migration crée un rôle (`CREATE ROLE robrun_privacy`) : le propriétaire de la base doit être **superutilisateur** (cas de l'utilisateur `postgres` de Railway et de l'image PostgreSQL officielle sur Contabo) ou avoir `CREATEROLE`. Aucune extension PostgreSQL n'est requise (HMAC construit sur `sha256` natif, PostgreSQL ≥ 11). Les purges restent **désactivées** tant que deux administrateurs ne les activent pas.
+
+## Phase 10 — renseignements sur le jeu
+Aucune nouvelle variable. Les services `web` et `bot` doivent pouvoir joindre en HTTPS `metaforge.app` et `api.steampowered.com` ; le bot (rôle `robrun_bot`) relève fréquentation, actualités et serveurs et alimente le cache partagé. Sans bot, la page reste lisible mais les données vieillissent (signalées comme périmées).

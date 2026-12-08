@@ -27,7 +27,7 @@ import {
   handlePutGoal,
   handleTestAutomation,
 } from '@/server/handlers/automation';
-import { testPrisma } from '../../../test-support/db';
+import { botPrisma, testPrisma } from '../../../test-support/db';
 import { GUILD_ID, OWNER_ID, request, setup, type Env, type LoginResult } from './helpers';
 import { member } from './phase2-helpers';
 import { newKey } from './phase3-helpers';
@@ -58,6 +58,7 @@ let env: Env;
 let all: LoginResult;
 let viewer: LoginResult;
 const db = () => testPrisma();
+const bot = () => botPrisma();
 const prisma = () => env.deps.prisma;
 const opt = (s: LoginResult, extra: Record<string, unknown> = {}) => ({ cookie: s.cookie!, csrf: s.csrf!, ...extra });
 const reservedTo = (role: string) => [
@@ -70,7 +71,7 @@ const setOverwrites = (id: string, o: ReturnType<typeof reservedTo>) => {
 };
 const put = (key: string, body: unknown, s: LoginResult = all) =>
   handlePutAutomation(env.deps, request(`/api/admin/automation/${key}`, opt(s, { method: 'PUT', body })), key);
-const botEnv = (at: Date): AutomationEnv => ({ prisma: db(), discord: env.deps.discord, guildId: GUILD_ID, now: () => at });
+const botEnv = (at: Date): AutomationEnv => ({ prisma: bot(), discord: env.deps.discord, guildId: GUILD_ID, now: () => at });
 const plan = (at: Date) => planAutomationRuns(botEnv(at));
 const process_ = (at: Date) => processAutomationRuns(botEnv(at));
 const runs = () => db().automationRun.findMany({ orderBy: { createdAt: 'asc' } });
@@ -443,7 +444,7 @@ describe('9 — exécution : idempotence, reprise, garde-fous', () => {
     await contribute(PLAYER, '1000', at);
     const build = async () => {
       const cfg = (await listAutomationConfigs(db())).find((c) => c.key === 'finance_daily')!;
-      const r = await BUILDERS.finance_daily!({ db: db(), now: at, occurrence: occ, cfg, siteName: 'ROB RUN' });
+      const r = await BUILDERS.finance_daily!({ db: bot(), now: at, occurrence: occ, cfg, siteName: 'ROB RUN' });
       if (r.kind !== 'send') throw new Error(r.code);
       return JSON.stringify(r.body.embeds[0]);
     };
@@ -489,7 +490,7 @@ describe('9 — rappels d’objectif : confidentialité, mentions, un rappel par
     expect(m.allowed_mentions).toMatchObject({ parse: [], roles: [], users: [PLAYER] });
     expect(JSON.stringify(msgs[0])).not.toContain('100');
     const cfg = (await listAutomationConfigs(db())).find((c) => c.key === 'goals_reminders')!;
-    const again = await BUILDERS.goals_reminders!({ db: db(), now: at, occurrence: occ, cfg, siteName: 'x' });
+    const again = await BUILDERS.goals_reminders!({ db: bot(), now: at, occurrence: occ, cfg, siteName: 'x' });
     expect(again).toEqual({ kind: 'skip', code: 'nothing_to_report' });
   });
 
@@ -516,14 +517,14 @@ describe('9 — surveillance technique : incidents', () => {
     expect((await put('tech_bot', { enabled: true, channelId: STAFF_CH })).status).toBe(200);
     await beat(false);
     const now = new Date();
-    await detectTechnicalIncidents(db(), now);
-    await detectTechnicalIncidents(db(), now);
+    await detectTechnicalIncidents(bot(), now);
+    await detectTechnicalIncidents(bot(), now);
     expect(await db().technicalIncident.count({ where: { kind: 'bot_gateway', status: 'OPEN' } })).toBe(1);
     await expect(
       db().technicalIncident.create({ data: { kind: 'bot_gateway', status: 'OPEN', openedAt: now, lastSeenAt: now } }),
     ).rejects.toThrow();
     await beat(true);
-    await detectTechnicalIncidents(db(), now);
+    await detectTechnicalIncidents(bot(), now);
     const inc = await db().technicalIncident.findFirstOrThrow({ where: { kind: 'bot_gateway' } });
     expect(inc.status).toBe('RESOLVED');
     await expect(db().$executeRawUnsafe(`UPDATE "TechnicalIncident" SET status = 'OPEN' WHERE id = '${inc.id}'`)).rejects.toThrow();
@@ -542,9 +543,9 @@ describe('9 — surveillance technique : incidents', () => {
 
   it('redémarrage après une interruption : constaté a posteriori ; un battement récent ne crée rien', async () => {
     const now = new Date();
-    expect(await recordBootGap(db(), null, now)).toBe(false);
-    expect(await recordBootGap(db(), new Date(now.getTime() - MIN), now)).toBe(false);
-    expect(await recordBootGap(db(), new Date(now.getTime() - 30 * MIN), now)).toBe(true);
+    expect(await recordBootGap(bot(), null, now)).toBe(false);
+    expect(await recordBootGap(bot(), new Date(now.getTime() - MIN), now)).toBe(false);
+    expect(await recordBootGap(bot(), new Date(now.getTime() - 30 * MIN), now)).toBe(true);
     expect(await db().technicalIncident.findMany({ where: { kind: 'bot_gap' } })).toHaveLength(1);
   });
 });
@@ -575,7 +576,7 @@ describe('9 — membres et opérations (lecture seule, une fois par élément)',
       data: { lastLoginAt: new Date(env.deps.now().getTime() - 60 * DAY), firstLoginAt: new Date(env.deps.now().getTime() - 90 * DAY) },
     });
     const cfg = (await listAutomationConfigs(db())).find((c) => c.key === 'members_inactivity')!;
-    const r = await BUILDERS.members_inactivity!({ db: db(), now: future(0), occurrence: future(0), cfg, siteName: 'x' });
+    const r = await BUILDERS.members_inactivity!({ db: bot(), now: future(0), occurrence: future(0), cfg, siteName: 'x' });
     if (r.kind !== 'send') throw new Error(r.code);
     const text = JSON.stringify(r.body.embeds[0]);
     expect(text).toContain('joueur-un');
@@ -611,7 +612,7 @@ describe('9 — membres et opérations (lecture seule, une fois par élément)',
     const cfgs = await listAutomationConfigs(db());
     const get = (k: string) => cfgs.find((c) => c.key === k)!;
     const digest = await BUILDERS.events_digest!({
-      db: db(),
+      db: bot(),
       now: env.deps.now(),
       occurrence: env.deps.now(),
       cfg: get('events_digest'),
@@ -682,7 +683,7 @@ describe('9 — RGPD, garde-fous de base, conservation', () => {
     });
     await db().automationItemMark.create({ data: { automationKey: 'x_mark', itemKey: 'old', createdAt: old } });
     await db().technicalIncident.create({ data: { kind: 'bot_gap', status: 'RESOLVED', openedAt: old, lastSeenAt: old, resolvedAt: old } });
-    const r = await purgeAutomationHistory(db(), new Date());
+    const r = await purgeAutomationHistory(bot(), new Date());
     expect(r).toEqual({ runs: 1, marks: 1, incidents: 1 });
     expect((await runs()).map((x) => x.runKey)).toEqual(['new']);
   });

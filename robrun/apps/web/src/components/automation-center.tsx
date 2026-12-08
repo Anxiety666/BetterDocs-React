@@ -494,10 +494,10 @@ function History({ snap, csrfToken }: { snap: Snapshot; csrfToken: string }) {
         <h2 id="historique-titre" className="text-lg font-display font-medium">
           Historique des exécutions
         </h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap gap-2">
           <select
             aria-label="Filtrer par automatisation"
-            className="input !w-auto"
+            className="input !w-auto max-w-full"
             value={key}
             onChange={(e) => {
               setKey(e.target.value);
@@ -513,7 +513,7 @@ function History({ snap, csrfToken }: { snap: Snapshot; csrfToken: string }) {
           </select>
           <select
             aria-label="Filtrer par état"
-            className="input !w-auto"
+            className="input !w-auto max-w-full"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);

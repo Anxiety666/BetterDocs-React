@@ -11,6 +11,7 @@ import type { AutomationError } from './constants';
 import { buildEmbedMessage, AUTOMATION_COLORS, safe } from './message';
 import { MS } from './schedule';
 import type { DiscordMessageBody } from '../discord/types';
+import { GAME_BUILDERS } from './game-reports';
 
 /**
  * Constructeurs de messages : LECTURE SEULE. Chaque constructeur relit les données réelles AU MOMENT de l'envoi (jamais de copie
@@ -643,6 +644,7 @@ const eventsAttendanceSummary: Builder = async (env) => {
 /** Types d'incidents annoncés par chaque automatisation technique. */
 export const INCIDENT_KINDS: Record<string, string[]> = {
   tech_bot: ['bot_gateway', 'bot_gap'],
+  game_providers: ['intel_metaforge', 'intel_steam'],
   tech_sync: ['sync_failure'],
   tech_finance_failures: ['finance_notification_failed'],
 };
@@ -652,6 +654,8 @@ export const INCIDENT_LABELS: Record<string, string> = {
   bot_gap: 'Bot interrompu puis redémarré',
   sync_failure: 'Synchronisation Discord en échec',
   finance_notification_failed: 'Notifications financières non publiées',
+  intel_metaforge: 'MetaForge indisponible : serveurs et fiches du jeu périmés',
+  intel_steam: 'Steam indisponible : joueurs et actualités périmés',
   automation_failed: 'Automatisation en échec',
 };
 
@@ -698,6 +702,8 @@ export const BUILDERS: Record<string, Builder> = {
   events_signup_reminder: eventsSignupReminder,
   events_low_participation: eventsLowParticipation,
   events_attendance_summary: eventsAttendanceSummary,
+  ...GAME_BUILDERS,
+  game_providers: technical('game_providers'),
   tech_bot: technical('tech_bot'),
   tech_sync: technical('tech_sync'),
   tech_finance_failures: technical('tech_finance_failures'),

@@ -153,6 +153,38 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
     color: AUTOMATION_COLORS.alert,
     description: '2 notifications financières n’ont pas pu être publiées. Les opérations restent enregistrées.',
   },
+  game_server_opened: {
+    color: AUTOMATION_COLORS.good,
+    description:
+      '• **Rocky Campos** — Europe, nouveaux joueurs, ouvert il y a 2 h\n• **Frosty Laguna** — Amérique du Nord, vétérans, ouvert il y a 1 h',
+  },
+  game_wipe_estimate: {
+    color: AUTOMATION_COLORS.warn,
+    description:
+      'Le serveur du clan (Lone Springs) devrait fermer vers samedi 18:00 : ESTIMATION d’après la durée de vie des serveurs déjà fermés, pas une date annoncée.',
+  },
+  game_clan_server_closed: {
+    color: AUTOMATION_COLORS.alert,
+    description:
+      'Le serveur du clan (Lone Springs) est constaté fermé. Aucune remise à zéro financière n’a été lancée : un administrateur principal doit décider.',
+  },
+  game_news: {
+    color: AUTOMATION_COLORS.info,
+    description: '**Mise à jour 1.2** — Correctifs et équilibrage des armes.\nPublication originale : lien dans le message.',
+  },
+  game_summary: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Joueurs sur Steam', '234 000'],
+      ['Sur 24 h', '+3,2 %'],
+      ['Serveurs ouverts', '467'],
+      ['Serveur du clan', 'Lone Springs'],
+    ],
+  },
+  game_providers: {
+    color: AUTOMATION_COLORS.alert,
+    description: 'MetaForge ne répond plus depuis 45 minutes : les informations affichées sont périmées.',
+  },
 };
 
 /**
@@ -185,7 +217,7 @@ export function previewOf(
   return { title: embed.title, description: embed.description ?? '', fields: embed.fields ?? [] };
 }
 
-export const GROUPS_IN_ORDER = (['finance', 'members', 'events', 'tech'] as const).map((g) => ({
+export const GROUPS_IN_ORDER = (['finance', 'members', 'events', 'game', 'tech'] as const).map((g) => ({
   group: g,
   label: GROUP_LABELS[g],
   automations: AUTOMATIONS.filter((a) => a.group === g).map((a) => a.key),

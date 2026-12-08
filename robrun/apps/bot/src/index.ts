@@ -11,6 +11,7 @@ import { startAnnouncementSyncLoop } from './announcement-loop';
 import { startFinanceNotificationLoop } from './finance-notification-loop';
 import { startEventLoop } from './event-loop';
 import { startAutomationLoop } from './automation-loop';
+import { startIntelLoop } from './intel-loop';
 import { startReconcileLoop } from './reconcile-loop';
 import { startPrivacyPurgeLoop } from './privacy-loop';
 
@@ -60,6 +61,7 @@ const financeNotifications = startFinanceNotificationLoop({
 const events = startEventLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const privacyPurges = startPrivacyPurgeLoop({ prisma, logger });
 const automation = startAutomationLoop({ prisma, client: rest, guildId: config.guildId, logger });
+const intel = startIntelLoop({ prisma, logger });
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady(), startAfter: automation.ready });
 
 client.once(Events.ClientReady, (c) => {
@@ -73,6 +75,7 @@ client.once(Events.ClientReady, (c) => {
   void financeNotifications.trigger();
   void events.trigger();
   void automation.trigger();
+  void intel.trigger();
 });
 
 client.on(Events.InteractionCreate, (interaction) => {
@@ -113,6 +116,7 @@ async function shutdown(signal: string) {
   financeNotifications.stop();
   events.stop();
   automation.stop();
+  intel.stop();
   privacyPurges.stop();
   await client.destroy();
   await heartbeat.stop();

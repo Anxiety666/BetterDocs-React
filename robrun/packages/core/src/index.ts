@@ -27,3 +27,4 @@ export * from './sessions';
 export * from './corrections';
 export * from './finance-notifications';
 export * from './automation';
+export * from './intel';

@@ -40,6 +40,24 @@ const paramOf = async (prisma: PrismaClient, automationKey: string, name: string
   return Number(typeof stored === 'number' ? stored : fallback);
 };
 
+/**
+ * Fournisseurs de données (MetaForge, Steam) : incident ouvert quand aucune actualisation n'a réussi depuis `downMinutes` ALORS QUE des tentatives
+ * échouent ; rétabli dès qu'une actualisation réussit. Une table de cache vide (fonctionnalité jamais utilisée) n'ouvre aucun incident.
+ */
+async function detectProviderIncidents(prisma: PrismaClient, now: Date): Promise<void> {
+  const downMs = (await paramOf(prisma, 'game_providers', 'downMinutes')) * 60_000;
+  const rows = await prisma.$queryRaw<{ provider: string; lastOk: Date | null; failing: boolean }[]>`
+    SELECT "provider", MAX(CASE WHEN "fetchedAt" > 'epoch' THEN "fetchedAt" END) AS "lastOk", BOOL_OR("lastError" IS NOT NULL) AS "failing"
+    FROM "IntelCache" GROUP BY "provider"`;
+  for (const provider of ['metaforge', 'steam']) {
+    const row = rows.find((r) => r.provider === provider);
+    const kind = `intel_${provider}`;
+    if (row?.failing && (!row.lastOk || now.getTime() - row.lastOk.getTime() >= downMs)) {
+      await openIncident(prisma, kind, row.lastOk ? 'Aucune actualisation réussie récente' : 'Aucune donnée obtenue', now);
+    } else if (row?.lastOk && now.getTime() - row.lastOk.getTime() < downMs) await resolveIncident(prisma, kind, now);
+  }
+}
+
 /** Une passe de détection (appelée par la boucle du bot). Lecture de l'état réel, aucune action corrective. */
 export async function detectTechnicalIncidents(prisma: PrismaClient, now: Date): Promise<void> {
   const rows = await prisma.$queryRaw<
@@ -60,6 +78,7 @@ export async function detectTechnicalIncidents(prisma: PrismaClient, now: Date):
   if (failedNotifications >= (await paramOf(prisma, 'tech_finance_failures', 'threshold')) && failedNotifications > 0)
     await openIncident(prisma, 'finance_notification_failed', `${failedNotifications} notification(s) en échec`, now);
   else if (failedNotifications === 0) await resolveIncident(prisma, 'finance_notification_failed', now);
+  await detectProviderIncidents(prisma, now);
   const failedRuns = await prisma.automationRun.count({
     where: { status: 'FAILED', kind: 'SCHEDULED', updatedAt: { gt: new Date(now.getTime() - 6 * 3_600_000) } },
   });

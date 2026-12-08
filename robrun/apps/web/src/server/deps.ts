@@ -1,5 +1,5 @@
 import 'server-only';
-import { DiscordClient, createLogger, loadWebConfig, type Logger, type WebConfig } from '@robrun/core';
+import { DiscordClient, createLogger, loadWebConfig, type FetchLike, type Logger, type WebConfig } from '@robrun/core';
 import { getPrisma, type PrismaClient } from '@robrun/db';
 
 export interface Deps {
@@ -8,6 +8,8 @@ export interface Deps {
   discord: DiscordClient;
   logger: Logger;
   now: () => Date;
+  /** Réservé aux tests : remplace `fetch` pour les fournisseurs de renseignements (MetaForge, Steam). */
+  intelFetch?: FetchLike;
 }
 
 const g = globalThis as unknown as { __robrunDeps?: Deps; __robrunDepsOverride?: Deps };

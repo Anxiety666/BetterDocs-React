@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 37 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 39 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -220,3 +220,8 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Moteur dans `packages/core/src/automation` (catalogue `constants.ts`, constructeurs `reports.ts`, exécuteur `runner.ts`) ; boucle du bot `apps/bot/src/automation-loop.ts`. Exécution idempotente (`runKey` unique, nonce, repère de pied), jamais rattrapée avant l'activation, « manquée » au-delà de la tolérance.
 - Confidentialité du salon revérifiée **à chaque envoi** (`audience.ts`) ; mentions explicites seulement ; anti-spam 10 messages/salon/heure ; aperçu et test = valeurs fictives.
 - Lecture seule : aucun Wipe, retrait, sanction, promotion ni changement de rôle automatique. Statistiques = session active. Détails : `docs/RAPPORT-PHASE-9.md`.
+
+## Phase 10 — Renseignements (règles critiques)
+- Seuls MetaForge (`metaforge.app`) et Steam (`api.steampowered.com`) sont joignables, via `packages/core/src/intel/http.ts` (liste d'hôtes exacte, https, pas de redirection ni d'identifiants). Cache partagé site/bot (`IntelCache`), quotas par fournisseur, données périmées/indisponibles toujours signalées avec source et date. Aucune donnée de membre envoyée.
+- Permissions `intel.view` (ordinaire) et `intel.manage` (sensible, jamais accordée automatiquement). Serveur du clan = table `ClanServer` liée à la session ACTIVE ; la détection de Wipe/fermeture **avertit seulement** : jamais de Wipe ni de remise à zéro automatique. Wipe estimé = estimation étiquetée.
+- 6 automatisations « game_* » désactivées par défaut ; commandes `/serveurs /wipe /joueurs /actualites` en lecture seule. Détails : `docs/RAPPORT-PHASE-10.md`.

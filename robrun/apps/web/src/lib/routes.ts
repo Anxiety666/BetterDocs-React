@@ -126,6 +126,17 @@ export const ROUTES = [
     icon: 'calendar',
   },
   {
+    href: '/renseignements',
+    label: 'Renseignements',
+    description:
+      'Le jeu en un coup d’œil : joueurs connectés, serveurs, serveur du clan, Wipe estimé, actualités et fiches du jeu (données publiques MetaForge et Steam).',
+    requires: ['intel.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'Renseignements',
+    icon: 'info',
+  },
+  {
     href: '/aide',
     label: 'Aide et guide',
     description: 'Comprendre le site : à quoi sert chaque page, les mots employés, les questions fréquentes.',

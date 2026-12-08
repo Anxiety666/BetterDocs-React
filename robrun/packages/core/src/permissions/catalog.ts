@@ -306,6 +306,22 @@ export const PERMISSION_DEFINITIONS = [
       'Créer, modifier ou désactiver les objectifs de contribution par rôle et l’objectif collectif du clan. Les objectifs servent aux rapports et rappels automatiques ; ils ne modifient aucun montant.',
     sensitive: true,
   },
+  {
+    key: 'intel.view',
+    kind: 'view',
+    label: 'Consulter les renseignements du jeu',
+    description:
+      'Voir la page Renseignements : joueurs en ligne, serveurs, Wipe estimé, actualités et fiches du jeu. Données publiques de MetaForge et Steam, sources et date d’actualisation affichées.',
+    sensitive: false,
+  },
+  {
+    key: 'intel.manage',
+    kind: 'update',
+    label: 'Choisir le serveur du clan',
+    description:
+      'Choisir le serveur de jeu actuel du clan dans la liste et l’associer à la session active, et voir les alertes de fermeture de serveur. Ne déclenche jamais de Wipe ni de remise à zéro financière.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

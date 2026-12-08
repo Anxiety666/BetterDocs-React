@@ -50,6 +50,7 @@ import {
   type Embed,
   type ReplyPayload,
 } from './embeds';
+import { newsEmbed, playersEmbed, serversEmbed, wipeEmbed } from './intel-embeds';
 
 /**
  * Traitement des interactions Discord. Aucune dépendance à discord.js : les interactions sont décrites par de petites interfaces
@@ -101,6 +102,8 @@ export interface AutocompleteInteractionLike extends BaseInteractionLike {
 const PERIODS = ['today', 'week', 'month', 'all'] as const satisfies readonly DiscordPeriod[];
 const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
   allowed.includes(value as T) ? (value as T) : fallback;
+const oneOf = (value: string | null, allowed: readonly string[]): string | null =>
+  value !== null && allowed.includes(value) ? value : null;
 const pageOf = (value: number | null) => (value && Number.isInteger(value) && value >= 1 && value <= 1000 ? value : 1);
 
 const GENERIC_ERROR =
@@ -188,6 +191,23 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
       if (!preview.ok) return i.editReply(one(refusalEmbed(preview)));
       const c = treasuryConfirmationEmbed(preview);
       return i.editReply(one(c.embed, c.components));
+    }
+    case 'serveurs':
+      return send(
+        one(
+          await serversEmbed(env, {
+            region: oneOf(i.option.string('region'), ['eu', 'na']),
+            type: oneOf(i.option.string('type'), ['first-timers', 'veterans']),
+          }),
+        ),
+      );
+    case 'wipe':
+      return send(one(await wipeEmbed(env)));
+    case 'joueurs':
+      return send(one(await playersEmbed(env)));
+    case 'actualites': {
+      const n = i.option.integer('nombre');
+      return send(one(await newsEmbed(env, n && n >= 1 && n <= 5 ? n : 3)));
     }
     case 'rapporte':
     case 'depense': {

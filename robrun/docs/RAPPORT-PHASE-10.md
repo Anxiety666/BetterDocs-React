@@ -1,0 +1,42 @@
+# Rapport — Phase 10 « Centre de renseignement ROB RUN »
+
+## Contrôle de la phase 9
+- Moteur d'automatisation rejoué sous le **vrai rôle PostgreSQL `robrun_bot`** : 32/32 tests (puis 39/39 pour la phase 10) ; le rôle bot a bien accès à `RateLimitBucket`.
+- Essai navigateur ordinateur + téléphone (`test-support/browser-trial-phase10.cjs`, faux Discord, données fictives, captures `docs/captures-phase-10/`) : 11/11 étapes, aucune erreur console. Défaut trouvé et corrigé : un filtre de l'historique du centre d'automatisation débordait de 12 px sur téléphone (`automation-center.tsx`).
+
+## Fournisseurs (APIs publiques réellement atteintes)
+| Fournisseur | Endpoint | Usage |
+| --- | --- | --- |
+| MetaForge | `GET https://metaforge.app/api/rob-run/servers` (+ `/servers/history`) | liste, régions, types, ouverture, affluence, serveurs fermés, historique |
+| MetaForge | `/api/rob-run/items`, `/weapons`, `/heists` | base de connaissances, comparateur d'armes, braquages |
+| Steam | `ISteamUserStats/GetNumberOfCurrentPlayers/v1` et `ISteamNews/GetNewsForApp/v2` (AppID 4262460) | joueurs connectés, actualités et mises à jour avec lien vers la publication |
+
+Non utilisés (atteignables mais hors besoin) : `/api/rob-run/players`, `/realm`, `/shipments`. Aucun endpoint inventé : les formes ont été relevées en direct puis validées par Zod.
+
+## Architecture
+- `packages/core/src/intel` : client HTTP restreint (https, hôtes exacts `metaforge.app` et `api.steampowered.com`, ni port ni identifiants, pas de redirection, 8 s, 2 Mo, JSON exigé, en-têtes génériques), schémas Zod bornés, cache **partagé site/bot** en base (`IntelCache` : TTL, réservation atomique 15 s anti-rafale, recul exponentiel, `Retry-After` sur 429, quota par fournisseur 12/min MetaForge et 30/min Steam via `RateLimitBucket`), états `fresh | stale | unavailable` toujours affichés avec source et date.
+- Tables : `IntelCache`, `IntelSample` (fréquentation, relevé toutes les 10 min), `IntelServer` (serveurs vus par le bot), `ClanServer` (une ligne, FK vers la session ACTIVE, aucune identité de membre). `GameSession` non modifiée. Migration additive `20261221090000_phase10_intel`, droits explicites par rôle (migration + `01-app-role.sh`).
+- Aucune donnée de membre n'est envoyée aux fournisseurs (testé).
+
+## Fonctionnalités
+- Page `/renseignements` (permission `intel.view`) : aperçu, explorateur de serveurs (recherche, région, type, état, affluence, pagination), actualités, base de connaissances (objets, armes + comparateur, braquages), courbes (joueurs Steam, historique d'un serveur), attribution MetaForge/Steam. Résumé sur le tableau de bord (cache seul).
+- **Wipe estimé** : début du serveur + médiane de durée de vie des ≤60 derniers serveurs fermés de la même région (≥5 requis, fourchette p10–p90), toujours étiqueté « estimation ».
+- Serveur du clan : choix par `intel.manage` (sensible, jamais accordée automatiquement) avec confirmation ; associé à la session ACTIVE ; audit individuel. La détection de fermeture ou de changement de session **avertit seulement** ; aucun Wipe ni écriture financière automatique ; le Wipe manuel sécurisé est inchangé.
+- Automatisations (groupe « Renseignements sur le jeu », toutes désactivées) : nouveau serveur ouvert, alerte avant le Wipe estimé, fermeture du serveur du clan, nouvelles mises à jour, récapitulatif quotidien, fournisseurs indisponibles. Salon choisi par nom, audience revérifiée à chaque envoi, anti-doublon.
+- Commandes `/serveurs`, `/wipe`, `/joueurs`, `/actualites` (lecture seule, `intel.view`), les 11 commandes existantes intactes (leurs tests de comptage ont été mis à jour : 15 commandes).
+
+## Revue de sécurité (security-reviewer) : 0 faille confirmée, 4 risques traités
+1. Quota débité avant la réservation → réservation d'abord, quota ensuite (clé libérée si refus).
+2. Lien Markdown des actualités → parenthèses, chevrons et espaces encodés.
+3. Course avec un Wipe pendant le choix du serveur → session relue dans la transaction.
+4. Caractères bidirectionnels dans les noms externes → retirés par le schéma.
+
+## Limites
+- MetaForge n'a pas de paramètre de recherche documenté : la recherche porte sur les serveurs déjà relevés par le bot (exploration progressive, 3 requêtes/min max).
+- `affluence`, `planifié` et prochaine ouverture sont les valeurs de MetaForge, affichées « selon MetaForge ».
+- Le Wipe estimé est statistique. Steam ne publie pas d'historique : la courbe se construit par nos relevés. Courbe d'un serveur disponible seulement s'il est suivi par MetaForge.
+- Palier gratuit MetaForge : usage personnel/communautaire (20 req/min) ; un usage commercial exige leur offre dédiée.
+- Ni Discord réel ni Railway validés ici ; l'explorateur dépend du bot.
+
+## Configuration Railway
+Autoriser les sorties HTTPS vers `metaforge.app` et `api.steampowered.com` ; le service `bot` doit tourner (relevés) avec `BOT_DATABASE_URL`/`POSTGRES_BOT_PASSWORD` (rôle `robrun_bot`). Aucune nouvelle variable. Appliquer ensuite la migration (service `migrate`), puis accorder `intel.view`/`intel.manage` aux rôles voulus depuis « Permissions ».
