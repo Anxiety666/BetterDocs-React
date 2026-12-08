@@ -5,11 +5,13 @@ import type { PrismaClient } from '@robrun/db';
  * Signal de vie persistant (table `BotHeartbeat`, horloge de PostgreSQL). Un échec d'écriture n'arrête jamais le bot : il est
  * journalisé, et le site interprétera naturellement l'absence de signal comme un état « inconnu » (jamais « connecté »).
  */
-export function startHeartbeat(p: { prisma: PrismaClient; logger: Logger; isConnected: () => boolean }) {
+export function startHeartbeat(p: { prisma: PrismaClient; logger: Logger; isConnected: () => boolean; startAfter?: Promise<unknown> }) {
   const startedAt = new Date();
   let stopped = false;
 
+  const ready = p.startAfter ?? Promise.resolve();
   const beat = async (): Promise<void> => {
+    await ready; // le dernier signal du démarrage précédent doit avoir été lu avant d'être écrasé
     if (stopped) return;
     try {
       await recordHeartbeat(p.prisma, { version: ROBRUN_VERSION, startedAt, gatewayConnected: p.isConnected() });

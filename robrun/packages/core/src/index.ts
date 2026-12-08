@@ -26,3 +26,4 @@ export * from './privacy';
 export * from './sessions';
 export * from './corrections';
 export * from './finance-notifications';
+export * from './automation';

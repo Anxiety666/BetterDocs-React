@@ -992,3 +992,97 @@ model FinancialNotification {
   @@index([status, nextAttemptAt])
   @@index([sourceType, sourceId])
 }
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 9 — centre d'automatisation. Tout est DÉSACTIVÉ par défaut (aucune ligne de configuration = automatisation éteinte).
+// Les exécutions sont persistantes et idempotentes (`runKey` unique) ; aucune donnée financière ni personnelle n'est stockée dans
+// les exécutions (compteurs seulement). Aucune automatisation n'écrit de donnée financière, de rôle ni de sanction.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// Réglage d'UNE automatisation (clé du catalogue applicatif). `params` = fréquence, horaires et seuils validés par le catalogue.
+model AutomationConfig {
+  key          String    @id
+  enabled      Boolean   @default(false)
+  /// Moment où l'automatisation a été activée : aucune occurrence antérieure n'est rattrapée.
+  enabledSince DateTime? @db.Timestamptz(3)
+  channelId    String?
+  roleIds      String[]  @default([])
+  params       Json      @default("{}")
+  updatedBy    String?
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+/// Une exécution (planifiée ou test). `runKey` unique = au plus une exécution par occurrence, quel que soit le nombre de bots.
+model AutomationRun {
+  id            String    @id @default(cuid())
+  automationKey String
+  runKey        String    @unique
+  /// SCHEDULED ou TEST.
+  kind          String    @default("SCHEDULED")
+  scheduledFor  DateTime  @db.Timestamptz(3)
+  /// PENDING, SENT, SKIPPED (désactivée, rien à signaler, occurrence manquée) ou FAILED (relance manuelle).
+  status        String    @default("PENDING")
+  attempts      Int       @default(0)
+  /// Code stable, jamais un message brut de Discord.
+  lastError     String?
+  nextAttemptAt DateTime  @default(now()) @db.Timestamptz(3)
+  lockedUntil   DateTime? @db.Timestamptz(3)
+  messageId     String?
+  nonce         String    @unique
+  /// Compteurs seulement (jamais de nom, de montant ni d'identifiant de membre).
+  summary       Json?
+  sentAt        DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+  @@index([automationKey, createdAt])
+}
+
+/// Éléments déjà signalés par une automatisation (ex. recrue déjà rappelée, opération déjà bilanée) : évite de répéter un rappel.
+/// Ajout seul ; purge à 180 jours ; les clés contenant un identifiant de membre sont supprimées à l'effacement RGPD.
+model AutomationItemMark {
+  automationKey String
+  itemKey       String
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([automationKey, itemKey])
+  @@index([createdAt])
+}
+
+/// Incident technique détecté (bot, synchronisation, notifications). Un seul incident OUVERT par nature (index partiel).
+model TechnicalIncident {
+  id           String    @id @default(cuid())
+  kind         String
+  /// OPEN ou RESOLVED.
+  status       String    @default("OPEN")
+  openedAt     DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt   DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt   DateTime? @db.Timestamptz(3)
+  occurrences  Int       @default(1)
+  /// Code et mesure sans donnée personnelle (ex. « gap_minutes:12 »).
+  detail       String?
+  announcedAt  DateTime? @db.Timestamptz(3)
+
+  @@index([kind, status])
+  @@index([openedAt])
+}
+
+/// Objectif de contribution (argent RAPPORTÉ) : individuel pour chaque membre d'un rôle, ou collectif pour tout le clan, sur une période.
+/// Jamais supprimé (désactivé). Les statistiques tiennent compte de la session de jeu active.
+model ContributionGoal {
+  id           String   @id @default(cuid())
+  /// ROLE ou COLLECTIVE.
+  scope        String
+  roleId       String?
+  /// WEEK, MONTH ou SESSION.
+  period       String
+  targetAmount Decimal  @db.Decimal(24, 0)
+  active       Boolean  @default(true)
+  createdBy    String?
+  updatedBy    String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([active])
+}

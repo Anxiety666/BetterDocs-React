@@ -1,0 +1,192 @@
+import type { DiscordMessageBody } from '../discord/types';
+import { escapeMarkdown } from '../events/embed';
+import { AUTOMATIONS, getAutomation, GROUP_LABELS, type AutomationDef } from './constants';
+
+/** Pied de message qui identifie une exécution : une reprise après coupure reconnaît un message déjà publié (aucun doublon). */
+export const AUTOMATION_MARKER_PREFIX = 'Automatisation n° ';
+
+export const AUTOMATION_COLORS = { info: 0x3498db, good: 0x2ecc71, warn: 0xe67e22, alert: 0xe74c3c, neutral: 0x95a5a6 } as const;
+
+export const clip = (text: string, max: number): string => {
+  const chars = [...text];
+  return chars.length <= max ? text : `${chars.slice(0, max - 1).join('')}…`;
+};
+/** Texte libre → une ligne, Markdown et liens neutralisés, longueur bornée. */
+// Caractères de contrôle et de direction du texte (bidi) retirés : un pseudo ne doit pas inverser l'affichage d'un message.
+const isInvisible = (code: number) =>
+  code < 0x20 ||
+  (code >= 0x7f && code <= 0x9f) ||
+  (code >= 0x200b && code <= 0x200f) ||
+  (code >= 0x202a && code <= 0x202e) ||
+  (code >= 0x2066 && code <= 0x2069) ||
+  code === 0xfeff;
+const stripInvisible = (text: string) => [...text].map((c) => (isInvisible(c.codePointAt(0)!) ? ' ' : c)).join('');
+export const safe = (text: string, max = 80): string => clip(escapeMarkdown(stripInvisible(text).replace(/\s+/g, ' ').trim()), max);
+
+export interface EmbedInput {
+  title: string;
+  color: number;
+  siteName: string;
+  description?: string;
+  fields?: { name: string; value: string; inline?: boolean }[];
+  /** Identifiants Discord à mentionner (les seuls qui seront notifiés). */
+  mentionUserIds?: string[];
+  at?: Date;
+}
+
+export function buildEmbedMessage(i: EmbedInput): DiscordMessageBody {
+  let budget = 5500 - (i.title.length + (i.description ? Math.min(i.description.length, 3000) : 0));
+  const fields = (i.fields ?? [])
+    .slice(0, 12)
+    .map((f) => ({ name: clip(f.name, 256), value: clip(f.value || '—', 700), inline: f.inline ?? false }))
+    // Discord refuse un embed de plus de 6000 caractères au total : on s'arrête avant (la description reste prioritaire).
+    .filter((f) => (budget -= f.name.length + f.value.length) >= 0);
+  const embed: Record<string, unknown> = {
+    title: clip(i.title, 256),
+    color: i.color,
+    author: { name: safe(`${i.siteName} · Automatisation`, 256) },
+    ...(i.description ? { description: clip(i.description, 3000) } : {}),
+    ...(fields.length ? { fields } : {}),
+    timestamp: (i.at ?? new Date()).toISOString(),
+  };
+  const users = [...new Set(i.mentionUserIds ?? [])].slice(0, 25);
+  return {
+    ...(users.length ? { content: users.map((id) => `<@${id}>`).join(' ') } : {}),
+    embeds: [embed],
+    // Mentions EXPLICITES uniquement : jamais @everyone, jamais un rôle.
+    allowed_mentions: { parse: [], roles: [], ...(users.length ? { users } : {}) },
+  };
+}
+
+/** Ajoute le repère d'exécution en pied du premier embed. */
+export function withMarker(body: DiscordMessageBody, marker: string): DiscordMessageBody {
+  const [first, ...rest] = body.embeds as Record<string, unknown>[];
+  const clean = marker.replace(/[^a-f0-9]/gi, '').slice(0, 12);
+  return { ...body, embeds: [{ ...first, footer: { text: `${AUTOMATION_MARKER_PREFIX}${clean}` } }, ...rest] };
+}
+
+const SAMPLE_LINES: Record<string, { color: number; description?: string; fields?: [string, string][] }> = {
+  finance_daily: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Rapporté', '120 000 pièces'],
+      ['Dépensé', '45 000 pièces'],
+      ['Variation', '+75 000 pièces'],
+      ['Solde de la banque', '1 250 000 pièces'],
+    ],
+  },
+  finance_weekly: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['7 derniers jours', '+410 000 pièces'],
+      ['7 jours précédents', '+380 000 pièces'],
+      ['Évolution', '+7,9 %'],
+    ],
+  },
+  treasury_trend: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Début de période', '1 000 000 pièces'],
+      ['Fin de période', '1 250 000 pièces'],
+      ['Variation', '+250 000 pièces'],
+    ],
+  },
+  top_contributors: {
+    color: AUTOMATION_COLORS.good,
+    description: '1. Joueur A — 210 000 pièces\n2. Joueur B — 180 000 pièces\n3. Joueur C — 95 000 pièces',
+  },
+  goals_report: {
+    color: AUTOMATION_COLORS.info,
+    description:
+      'Objectif collectif : 640 000 / 1 000 000 pièces (64 %)\nRôle <@&000000000000000000> : 7 membres sur 10 ont atteint l’objectif',
+  },
+  goals_reminders: {
+    color: AUTOMATION_COLORS.warn,
+    description: 'Il reste du temps pour atteindre l’objectif de la semaine. Consultez votre fiche sur le site.',
+  },
+  finance_alerts: {
+    color: AUTOMATION_COLORS.alert,
+    fields: [
+      ['Retrait', '500 000 pièces'],
+      ['Pourquoi', 'Au-dessus du seuil fixé'],
+      ['Référence', '`ab12cd34ef`'],
+    ],
+  },
+  members_never_logged: {
+    color: AUTOMATION_COLORS.info,
+    description: '3 membres ne se sont jamais connectés au site.\n• Joueur D\n• Joueur E\n• Joueur F',
+  },
+  recruits_followup: {
+    color: AUTOMATION_COLORS.info,
+    description: 'Joueur G est recrue depuis 14 jours : à évaluer par l’état-major. Aucun changement de rôle n’est fait automatiquement.',
+  },
+  members_inactivity: {
+    color: AUTOMATION_COLORS.warn,
+    description: '2 membres ne se sont pas connectés au site depuis 30 jours (ce n’est pas l’activité en jeu).',
+  },
+  staff_report: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Effectif', '42 membres'],
+      ['Recrues à évaluer', '2'],
+      ['Jamais connectés', '3'],
+      ['Inactifs sur le site', '4'],
+      ['Prochaines opérations', '2'],
+    ],
+  },
+  events_digest: {
+    color: AUTOMATION_COLORS.info,
+    description: '• samedi 12 décembre à 20:30 — Raid (6 présents sur 10)\n• dimanche 13 décembre à 18:00 — Escorte (3 présents)',
+  },
+  events_signup_reminder: {
+    color: AUTOMATION_COLORS.warn,
+    description: 'L’opération « Raid » commence demain à 20:30. Pensez à répondre sur le site ou dans le salon de l’opération.',
+  },
+  events_low_participation: {
+    color: AUTOMATION_COLORS.warn,
+    description: '« Raid » commence dans 10 h avec 1 présent annoncé (minimum souhaité : 3).',
+  },
+  events_attendance_summary: { color: AUTOMATION_COLORS.good, description: '« Raid » : 6 présents, 1 absent sans prévenir.' },
+  tech_bot: { color: AUTOMATION_COLORS.alert, description: 'Le bot a été interrompu pendant 12 minutes puis redémarré.' },
+  tech_sync: { color: AUTOMATION_COLORS.alert, description: 'La synchronisation Discord échoue depuis 20 minutes.' },
+  tech_finance_failures: {
+    color: AUTOMATION_COLORS.alert,
+    description: '2 notifications financières n’ont pas pu être publiées. Les opérations restent enregistrées.',
+  },
+};
+
+/**
+ * Aperçu et test : message d'EXEMPLE aux valeurs fictives, jamais de donnée réelle. Quiconque a le droit de configurer l'automatisation
+ * peut donc l'afficher sans que cela expose des finances ou des membres à qui n'y a pas droit.
+ */
+export function buildSampleMessage(def: AutomationDef, siteName: string): DiscordMessageBody {
+  const sample = SAMPLE_LINES[def.key] ?? { color: AUTOMATION_COLORS.neutral };
+  return buildEmbedMessage({
+    title: `Exemple — ${def.label}`,
+    color: sample.color,
+    siteName,
+    description: [sample.description, 'Message d’exemple : les valeurs sont fictives.'].filter(Boolean).join('\n\n'),
+    ...(sample.fields ? { fields: sample.fields.map(([name, value]) => ({ name, value, inline: true })) } : {}),
+  });
+}
+
+/** Aperçu lisible par le site (texte), sans appel à Discord. */
+export function previewOf(
+  automationKey: string,
+  siteName: string,
+): { title: string; description: string; fields: { name: string; value: string }[] } | null {
+  const def = getAutomation(automationKey);
+  if (!def) return null;
+  const embed = buildSampleMessage(def, siteName).embeds[0] as {
+    title: string;
+    description?: string;
+    fields?: { name: string; value: string }[];
+  };
+  return { title: embed.title, description: embed.description ?? '', fields: embed.fields ?? [] };
+}
+
+export const GROUPS_IN_ORDER = (['finance', 'members', 'events', 'tech'] as const).map((g) => ({
+  group: g,
+  label: GROUP_LABELS[g],
+  automations: AUTOMATIONS.filter((a) => a.group === g).map((a) => a.key),
+}));

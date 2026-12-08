@@ -21,7 +21,7 @@ interface Parts {
   weekday: number; // 0 = dimanche … 6 = samedi
 }
 
-function zonedParts(at: Date, tz: string): Parts {
+export function zonedParts(at: Date, tz: string): Parts {
   const f = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' });
   const get = (type: string) => f.formatToParts(at).find((p) => p.type === type)?.value ?? '';
   const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

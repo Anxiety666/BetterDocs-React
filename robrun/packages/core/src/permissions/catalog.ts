@@ -282,6 +282,30 @@ export const PERMISSION_DEFINITIONS = [
       'Ajouter ou retirer un montant, corriger, annuler ou refaire une écriture, avec aperçu, motif obligatoire et confirmation. S’ajoute aux droits d’écriture habituels (contributions ou banque) et à la hiérarchie : ne remplace aucun d’eux.',
     sensitive: true,
   },
+  {
+    key: 'automation.view',
+    kind: 'view',
+    label: 'Consulter le centre d’automatisation',
+    description:
+      'Voir les automatisations (état, salon, horaires, seuils), leurs dernières et prochaines exécutions, l’historique, les erreurs et les incidents techniques. Lecture seule.',
+    sensitive: true,
+  },
+  {
+    key: 'automation.manage',
+    kind: 'update',
+    label: 'Configurer les automatisations',
+    description:
+      'Activer ou désactiver une automatisation, choisir son salon, ses rôles, ses horaires et ses seuils, prévisualiser, envoyer un test et relancer un envoi en échec. Les messages peuvent contenir des données financières ou de membres : le salon est vérifié à chaque envoi.',
+    sensitive: true,
+  },
+  {
+    key: 'automation.goals',
+    kind: 'update',
+    label: 'Gérer les objectifs de contribution',
+    description:
+      'Créer, modifier ou désactiver les objectifs de contribution par rôle et l’objectif collectif du clan. Les objectifs servent aux rapports et rappels automatiques ; ils ne modifient aucun montant.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

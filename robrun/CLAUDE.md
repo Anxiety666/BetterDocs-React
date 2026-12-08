@@ -101,7 +101,7 @@ Principes :
 ## Règles critiques (résumé ; détail et justification dans le skill `rob-run-conventions`)
 
 **Permissions**
-- Le catalogue compte 34 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
+- Le catalogue compte 37 permissions (dont `privacy.manage`, sensible : RGPD) ; toute permission ajoutée est **sensible** si elle écrit/administre/expose des données d'autres membres, et n'est **jamais accordée automatiquement** (ni migration, ni code, ni modèle appliqué sans action explicite et confirmation). Les droits sont additifs ; la **Recrue** n'est jamais élargie (lecture seule des finances, pas de banque).
 - Toute écriture de `RolePermission` passe par `setRolePermissions` (hiérarchie, anti-élévation, verrou, audit). Ne jamais créer de rôle Discord ni attribuer de rôle à un membre.
 - Droits **recalculés à chaque requête/commande** ; sur le site, `guardApi`/`requirePage`/`requireRoute` partout ; au bot, `authorizeCommand`. Discord injoignable ⇒ refus (503), jamais de privilège par défaut.
 - **Administrateurs principaux** : liste **uniquement** dans l'environnement (`ADMIN_DISCORD_USER_IDS`, la liste prime sur `ADMIN_DISCORD_USER_ID`, un élément invalide invalide tout), appartenance au serveur **obligatoire**, jamais lisible/modifiable depuis le site ou Discord, **traçabilité individuelle** (jamais d'acteur anonyme).
@@ -214,3 +214,9 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 ## Phase 8.3 — stabilisation des finances (règles critiques)
 - Notifications : le salon doit être **réservé aux rôles détenant l'historique** (contributions/banque), contrôlé à la configuration ET à chaque envoi (`audience.ts`, fermé par défaut) ; échec `audience_not_allowed` sinon. File : `sessionId`/`messageId`/`sentAt` protégés par la base ; reprise par repère « Notification n° … » dans le pied du message (aucun doublon après plantage). Alerte visible dans la coquille (`admin.access` + `settings.view`).
 - RGPD : `FinancialNotificationSettings.updatedBy` couvert par la chaîne `robrun_privacy_anonymize` (`_p81`). Une migration commitée reste immuable : toute évolution = nouvelle migration. Détails : `docs/RAPPORT-PHASE-8.md`.
+
+## Phase 9 — Centre d'automatisation (règles critiques)
+- Tout est **désactivé par défaut** ; salons/rôles choisis dans `/admin/automatisation` (aucun identifiant codé en dur). Permissions `automation.view|manage|goals` (sensibles, jamais accordées automatiquement).
+- Moteur dans `packages/core/src/automation` (catalogue `constants.ts`, constructeurs `reports.ts`, exécuteur `runner.ts`) ; boucle du bot `apps/bot/src/automation-loop.ts`. Exécution idempotente (`runKey` unique, nonce, repère de pied), jamais rattrapée avant l'activation, « manquée » au-delà de la tolérance.
+- Confidentialité du salon revérifiée **à chaque envoi** (`audience.ts`) ; mentions explicites seulement ; anti-spam 10 messages/salon/heure ; aperçu et test = valeurs fictives.
+- Lecture seule : aucun Wipe, retrait, sanction, promotion ni changement de rôle automatique. Statistiques = session active. Détails : `docs/RAPPORT-PHASE-9.md`.

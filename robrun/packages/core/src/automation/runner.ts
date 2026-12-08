@@ -1,0 +1,360 @@
+import { randomBytes } from 'node:crypto';
+import type { PrismaClient } from '@robrun/db';
+import { loadChannelContext, type ChannelContext } from '../announcements/discord-sync';
+import { writeAudit } from '../audit';
+import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
+import type { Logger } from '../logger';
+import { automationTargetVerdict } from './audience';
+import { getAutomationConfig, listAutomationConfigs, type AutomationConfigView } from './config';
+import {
+  AUTOMATIONS,
+  getAutomation,
+  MAX_ATTEMPTS,
+  MAX_MESSAGES_PER_CHANNEL_PER_HOUR,
+  type AutomationDef,
+  type AutomationError,
+} from './constants';
+import { AUTOMATION_MARKER_PREFIX, buildSampleMessage, withMarker } from './message';
+import { BUILDERS, type BuildResult } from './reports';
+import { latestOccurrence, MS, runKeyFor } from './schedule';
+
+export interface AutomationEnv {
+  prisma: PrismaClient;
+  discord: DiscordClient;
+  guildId: string;
+  now: () => Date;
+  logger?: Pick<Logger, 'info' | 'warn' | 'error'>;
+  /** Créneaux déjà évalués (automatisations « à intervalle ») : évite de relire la base à chaque tour pour rien. */
+  evaluatedSlots?: Map<string, number>;
+}
+
+const LOCK_MS = 120_000;
+const backoffMs = (attempts: number) => Math.min(30_000 * 2 ** Math.max(0, attempts - 1), 15 * 60_000);
+
+async function siteName(prisma: PrismaClient): Promise<string> {
+  const site = await prisma.siteSettings.findUnique({ where: { id: 'site' }, select: { displayName: true } });
+  return site?.displayName ?? 'ROB RUN';
+}
+
+// ------------------------------------------------------------------------------------------------------------ planification
+
+/**
+ * Crée les exécutions dues. Idempotent et reprenable : la clé d'exécution (automatisation + instant planifié) est unique en base,
+ * un redémarrage ou deux instances ne produisent jamais deux exécutions. Une occurrence antérieure à l'activation n'est jamais
+ * rattrapée ; une occurrence plus ancienne que le retard toléré est enregistrée « manquée » et n'envoie rien.
+ */
+export async function planAutomationRuns(env: AutomationEnv): Promise<{ planned: number }> {
+  const now = env.now();
+  const configs = await listAutomationConfigs(env.prisma);
+  let planned = 0;
+  for (const cfg of configs) {
+    const def = getAutomation(cfg.key);
+    if (!def || !cfg.enabled || !cfg.channelId || !cfg.enabledSince) continue;
+    const occurrence = latestOccurrence(def.schedule, cfg.params, now);
+    if (!occurrence || occurrence.getTime() < cfg.enabledSince.getTime()) continue;
+    const runKey = runKeyFor(cfg.key, occurrence);
+    if (def.schedule === 'interval') {
+      // Une exécution n'est enregistrée que s'il y a quelque chose à publier : sinon le créneau est simplement noté en mémoire.
+      if (env.evaluatedSlots?.get(cfg.key) === occurrence.getTime()) continue;
+      env.evaluatedSlots?.set(cfg.key, occurrence.getTime());
+      if (await env.prisma.automationRun.findUnique({ where: { runKey }, select: { id: true } })) continue;
+      const probe = await BUILDERS[cfg.key]!({ db: env.prisma, now, occurrence, cfg, siteName: await siteName(env.prisma) });
+      if (probe.kind === 'skip') continue;
+    }
+    const late = now.getTime() - occurrence.getTime() > def.graceMinutes * MS.MIN;
+    const created = await env.prisma.automationRun.createMany({
+      data: [
+        {
+          automationKey: cfg.key,
+          runKey,
+          kind: 'SCHEDULED',
+          scheduledFor: occurrence,
+          status: late ? 'SKIPPED' : 'PENDING',
+          lastError: late ? 'missed' : null,
+          nextAttemptAt: now,
+          nonce: randomBytes(16).toString('hex'),
+        },
+      ],
+      skipDuplicates: true,
+    });
+    planned += created.count;
+  }
+  return { planned };
+}
+
+// ------------------------------------------------------------------------------------------------------------ exécution
+
+type Row = NonNullable<Awaited<ReturnType<PrismaClient['automationRun']['findFirst']>>>;
+
+async function finish(
+  env: AutomationEnv,
+  row: Row,
+  status: 'SENT' | 'FAILED' | 'SKIPPED',
+  code: AutomationError | null,
+  extra: { messageId?: string; summary?: Record<string, string | number | boolean>; marks?: string[]; incidentIds?: string[] } = {},
+) {
+  const now = env.now();
+  await env.prisma.$transaction(async (tx) => {
+    // Conditionné à l'état « en attente » : une exécution déjà terminée n'est jamais écrasée.
+    const updated = await tx.automationRun.updateMany({
+      where: { id: row.id, status: 'PENDING' },
+      data: {
+        status,
+        lastError: code,
+        lockedUntil: null,
+        ...(extra.summary ? { summary: extra.summary } : {}),
+        ...(status === 'SENT' ? { sentAt: now, messageId: extra.messageId ?? null } : {}),
+      },
+    });
+    if (updated.count !== 1) return;
+    if (status === 'SENT') {
+      if (extra.marks?.length)
+        await tx.automationItemMark.createMany({
+          data: extra.marks.map((itemKey) => ({ automationKey: row.automationKey, itemKey })),
+          skipDuplicates: true,
+        });
+      if (extra.incidentIds?.length)
+        await tx.technicalIncident.updateMany({ where: { id: { in: extra.incidentIds }, announcedAt: null }, data: { announcedAt: now } });
+    }
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: `automation.run_${status.toLowerCase()}`,
+      targetType: 'automation',
+      targetId: row.automationKey,
+      details: code ? { code } : {},
+    });
+  });
+}
+
+async function transient(env: AutomationEnv, row: Row) {
+  const next = row.attempts + 1;
+  if (next >= MAX_ATTEMPTS) return finish(env, row, 'FAILED', 'discord_unavailable');
+  await env.prisma.automationRun.update({
+    where: { id: row.id },
+    data: {
+      attempts: next,
+      lockedUntil: null,
+      lastError: 'discord_unavailable',
+      nextAttemptAt: new Date(env.now().getTime() + backoffMs(next)),
+    },
+  });
+}
+
+/** Traite au plus `limit` exécutions dues. Une panne d'une automatisation n'affecte jamais les autres ni les données du clan. */
+export async function processAutomationRuns(env: AutomationEnv, limit = 5): Promise<{ processed: number }> {
+  let processed = 0;
+  let ctx: ChannelContext | null = null;
+  let ctxError: Error | null = null;
+  const getCtx = async (): Promise<ChannelContext> => {
+    if (ctx) return ctx;
+    if (ctxError) throw ctxError;
+    try {
+      ctx = await loadChannelContext(env.discord, env.guildId);
+      return ctx;
+    } catch (error) {
+      ctxError = error instanceof Error ? error : new DiscordUnavailableError('Contexte Discord indisponible', error);
+      throw ctxError;
+    }
+  };
+  for (let i = 0; i < limit; i++) {
+    const now = env.now();
+    const candidate = await env.prisma.automationRun.findFirst({
+      where: {
+        kind: 'SCHEDULED',
+        status: 'PENDING',
+        nextAttemptAt: { lte: now },
+        OR: [{ lockedUntil: null }, { lockedUntil: { lt: now } }],
+      },
+      orderBy: { nextAttemptAt: 'asc' },
+    });
+    if (!candidate) break;
+    const claim = await env.prisma.automationRun.updateMany({
+      where: { id: candidate.id, status: 'PENDING', OR: [{ lockedUntil: null }, { lockedUntil: { lt: now } }] },
+      data: { lockedUntil: new Date(now.getTime() + LOCK_MS) },
+    });
+    if (claim.count !== 1) continue;
+    processed++;
+    try {
+      await processOne(env, candidate, getCtx);
+    } catch (error) {
+      env.logger?.error('Automatisation : erreur inattendue', { error });
+      await finish(env, candidate, 'FAILED', 'unknown').catch(() => undefined);
+    }
+  }
+  return { processed };
+}
+
+async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<ChannelContext>): Promise<void> {
+  const def = getAutomation(row.automationKey);
+  const cfg = await getAutomationConfig(env.prisma, row.automationKey);
+  const builder = BUILDERS[row.automationKey];
+  if (!def || !cfg || !builder) return finish(env, row, 'FAILED', 'unknown');
+  // Désactivée entre-temps, ou salon retiré : rien n'est envoyé.
+  if (!cfg.enabled) return finish(env, row, 'SKIPPED', 'disabled');
+  if (!cfg.channelId) return finish(env, row, 'FAILED', 'not_configured');
+  try {
+    const c = await getCtx();
+    // Confidentialité du salon et des destinataires, relue MAINTENANT (rôles et surcharges Discord, droits du site).
+    const verdict = await automationTargetVerdict(env.prisma, c, def, cfg);
+    if (!verdict.ok) return await finish(env, row, 'FAILED', verdict.code);
+    // Anti-spam : au plus N messages par salon et par heure ; au-delà, l'envoi est différé sans consommer d'essai.
+    const sentLastHour = await env.prisma.automationRun.count({
+      where: {
+        status: 'SENT',
+        sentAt: { gt: new Date(env.now().getTime() - 3_600_000) },
+        summary: { path: ['channelId'], equals: cfg.channelId },
+      },
+    });
+    if (sentLastHour >= MAX_MESSAGES_PER_CHANNEL_PER_HOUR) {
+      await env.prisma.automationRun.update({
+        where: { id: row.id },
+        data: { lockedUntil: null, lastError: 'rate_limited', nextAttemptAt: new Date(env.now().getTime() + 10 * MS.MIN) },
+      });
+      return;
+    }
+    const built: BuildResult = await builder({
+      db: env.prisma,
+      now: env.now(),
+      occurrence: row.scheduledFor,
+      cfg,
+      siteName: await siteName(env.prisma),
+    });
+    if (built.kind === 'skip') return await finish(env, row, 'SKIPPED', built.code);
+    const body = withMarker(built.body, row.nonce.slice(0, 12));
+    // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
+    const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));
+    const messageId = already ?? (await env.discord.createMessage(cfg.channelId, body, row.nonce)).id;
+    await finish(env, row, 'SENT', null, {
+      messageId,
+      summary: { ...built.summary, channelId: cfg.channelId },
+      marks: built.marks,
+      incidentIds: built.incidentIds,
+    });
+  } catch (error) {
+    if (error instanceof DiscordUnavailableError) return transient(env, row);
+    if (error instanceof DiscordApiError) {
+      if (error.status === 403 || error.status === 401) return finish(env, row, 'FAILED', 'missing_permissions');
+      if (error.status === 404) return finish(env, row, 'FAILED', 'channel_not_found');
+      return finish(env, row, 'FAILED', 'rejected');
+    }
+    throw error;
+  }
+}
+
+async function findAlreadyPublished(env: AutomationEnv, channelId: string, botId: string, marker: string): Promise<string | null> {
+  try {
+    const recent = await env.discord.listRecentMessages(channelId, 50);
+    return recent.find((m) => m.authorId === botId && m.footers.some((f) => f === `${AUTOMATION_MARKER_PREFIX}${marker}`))?.id ?? null;
+  } catch (error) {
+    if (error instanceof DiscordApiError && (error.status === 403 || error.status === 404)) return null;
+    throw error;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------------ test et relance
+
+export type AutomationTestResult = { ok: true } | { ok: false; code: AutomationError };
+
+/**
+ * Message de TEST : exemple aux valeurs fictives, envoyé dans le salon enregistré, après les MÊMES contrôles qu'un envoi réel
+ * (existence, droits du bot, confidentialité). Un test n'écrit ni marque ni donnée du clan ; il est tracé dans l'historique.
+ */
+export async function sendAutomationTest(
+  env: Omit<AutomationEnv, 'now'> & { now?: () => Date },
+  actor: { discordId: string; username: string; ip?: string | null },
+  automationKey: string,
+  candidate?: { channelId?: string | null; roleIds?: string[] },
+): Promise<AutomationTestResult> {
+  const def = getAutomation(automationKey);
+  const cfg = await getAutomationConfig(env.prisma, automationKey);
+  if (!def || !cfg) return { ok: false, code: 'unknown' };
+  const now = env.now?.() ?? new Date();
+  const target: Pick<AutomationConfigView, 'channelId' | 'roleIds'> = {
+    channelId: candidate?.channelId !== undefined ? candidate.channelId : cfg.channelId,
+    roleIds: candidate?.roleIds ?? cfg.roleIds,
+  };
+  const recentTests = await env.prisma.automationRun.count({
+    where: { automationKey, kind: 'TEST', createdAt: { gt: new Date(now.getTime() - 10 * MS.MIN) } },
+  });
+  if (recentTests >= 3) return { ok: false, code: 'rate_limited' };
+  const record = (status: 'SENT' | 'FAILED', code: AutomationError | null, messageId: string | null) =>
+    env.prisma.$transaction(async (tx) => {
+      // Une exécution naît sans message ni date d'envoi (garde-fou de la base) : « envoyé » s'écrit en second.
+      const created = await tx.automationRun.create({
+        data: {
+          automationKey,
+          runKey: `test:${automationKey}:${randomBytes(8).toString('hex')}`,
+          kind: 'TEST',
+          scheduledFor: now,
+          status: status === 'SENT' ? 'PENDING' : status,
+          lastError: code,
+          nonce: randomBytes(16).toString('hex'),
+          summary: { channelId: target.channelId ?? '' },
+        },
+      });
+      if (status === 'SENT') await tx.automationRun.update({ where: { id: created.id }, data: { status, sentAt: now, messageId } });
+      await writeAudit(tx, {
+        category: 'SYSTEM',
+        action: 'automation.test',
+        actorDiscordId: actor.discordId,
+        actorName: actor.username,
+        targetType: 'automation',
+        targetId: automationKey,
+        details: { ok: status === 'SENT', ...(code ? { code } : {}) },
+        ip: actor.ip ?? null,
+      });
+    });
+  try {
+    const ctx = await loadChannelContext(env.discord, env.guildId);
+    const verdict = await automationTargetVerdict(env.prisma, ctx, def, target);
+    if (!verdict.ok) {
+      await record('FAILED', verdict.code, null);
+      return { ok: false, code: verdict.code };
+    }
+    const created = await env.discord.createMessage(
+      target.channelId!,
+      buildSampleMessage(def, await siteName(env.prisma)),
+      randomBytes(12).toString('hex'),
+    );
+    await record('SENT', null, created.id);
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof DiscordUnavailableError) return { ok: false, code: 'discord_unavailable' };
+    if (error instanceof DiscordApiError) {
+      const code: AutomationError =
+        error.status === 404 ? 'channel_not_found' : error.status === 403 || error.status === 401 ? 'missing_permissions' : 'rejected';
+      await record('FAILED', code, null);
+      return { ok: false, code };
+    }
+    throw error;
+  }
+}
+
+/** Relance les exécutions en échec d'une automatisation (une nouvelle tentative ; un message envoyé n'est jamais renvoyé). */
+export async function retryFailedRuns(
+  prisma: PrismaClient,
+  actor: { discordId: string; username: string; ip?: string | null },
+  automationKey: string,
+  now: Date,
+): Promise<{ retried: number }> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.automationRun.updateMany({
+      where: { automationKey, kind: 'SCHEDULED', status: 'FAILED', scheduledFor: { gt: new Date(now.getTime() - 24 * 3_600_000) } },
+      data: { status: 'PENDING', attempts: 0, lastError: null, lockedUntil: null, nextAttemptAt: now },
+    });
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: 'automation.retry',
+      actorDiscordId: actor.discordId,
+      actorName: actor.username,
+      targetType: 'automation',
+      targetId: automationKey,
+      details: { retried: count },
+      ip: actor.ip ?? null,
+    });
+    return { retried: count };
+  });
+}
+
+export { AUTOMATIONS };
+export type { AutomationDef };

@@ -1,0 +1,85 @@
+import {
+  detectTechnicalIncidents,
+  planAutomationRuns,
+  processAutomationRuns,
+  purgeAutomationHistory,
+  recordBootGap,
+  type DiscordClient,
+  type Logger,
+} from '@robrun/core';
+import type { PrismaClient } from '@robrun/db';
+
+/**
+ * Centre d'automatisation (phase 9) : une seule boucle, non réentrante, qui (1) crée les exécutions dues (clé unique : jamais de
+ * doublon, reprise après redémarrage), (2) les envoie, (3) tient l'historique des incidents techniques, (4) applique la conservation.
+ * Un échec d'une automatisation n'arrête ni la boucle ni les autres automatisations ; rien ici n'écrit de donnée financière.
+ *
+ * `previousBeat` : dernier signal de vie lu AVANT que le bot batte à nouveau (le battement attend cette lecture) ; un écart supérieur
+ * au seuil est enregistré comme une interruption du bot (un bot arrêté ne peut pas s'alerter lui-même : constat a posteriori).
+ */
+export function startAutomationLoop(p: {
+  prisma: PrismaClient;
+  client: DiscordClient;
+  guildId: string;
+  logger: Logger;
+  intervalSeconds?: number;
+}) {
+  let running = false;
+  let stopped = false;
+  let timer: NodeJS.Timeout | undefined;
+  let lastPurge = 0;
+  const evaluatedSlots = new Map<string, number>();
+
+  const previousBeat: Promise<Date | null> = p.prisma.botHeartbeat
+    .findUnique({ where: { id: 'bot' }, select: { beatAt: true } })
+    .then((row) => row?.beatAt ?? null)
+    .catch((error: unknown) => {
+      p.logger.warn('Dernier signal de vie illisible : interruption éventuelle non constatée', { error });
+      return null;
+    });
+  const gapChecked = previousBeat.then(async (at) => {
+    try {
+      if (await recordBootGap(p.prisma, at, new Date())) p.logger.warn('Interruption du bot constatée au démarrage');
+    } catch (error) {
+      p.logger.warn('Interruption du bot non enregistrée', { error });
+    }
+  });
+
+  const run = async (): Promise<void> => {
+    if (running || stopped) return;
+    running = true;
+    try {
+      await gapChecked;
+      const env = { prisma: p.prisma, discord: p.client, guildId: p.guildId, now: () => new Date(), logger: p.logger, evaluatedSlots };
+      await planAutomationRuns(env);
+      const { processed } = await processAutomationRuns(env);
+      if (processed > 0) p.logger.info('Automatisations traitées', { processed });
+      await detectTechnicalIncidents(p.prisma, new Date());
+      if (Date.now() - lastPurge > 6 * 3_600_000) {
+        lastPurge = Date.now();
+        const purged = await purgeAutomationHistory(p.prisma, new Date());
+        if (purged.runs + purged.marks + purged.incidents > 0) p.logger.info('Historique d’automatisation purgé', purged);
+      }
+    } catch (error) {
+      p.logger.error('Cycle d’automatisation échoué', { error });
+    } finally {
+      running = false;
+    }
+  };
+
+  const schedule = () => {
+    if (stopped) return;
+    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 60) * 1000);
+    timer.unref();
+  };
+  schedule();
+  return {
+    /** Résolu quand le dernier signal de vie précédent a été lu : le premier battement du bot doit attendre. */
+    ready: previousBeat.then(() => undefined),
+    trigger: run,
+    stop: () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+    },
+  };
+}

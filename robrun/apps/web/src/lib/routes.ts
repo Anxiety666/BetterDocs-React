@@ -193,6 +193,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/automatisation',
+    label: 'Centre d’automatisation',
+    description:
+      'Bilans, rapports, rappels et alertes automatiques sur Discord : activation, horaires, seuils, salons, test et historique.',
+    requires: ['admin.access', 'automation.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Automatisations',
+    icon: 'cog',
+  },
+  {
     href: '/admin/wipe',
     label: 'Wipe (changement de serveur)',
     description: 'Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.',
