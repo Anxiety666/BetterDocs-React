@@ -35,6 +35,8 @@ const PLAYER = '940000000000000001';
 const CAP = { discordId: '830000000000555501', username: 'capitaine' };
 const DAY = 86_400_000;
 const VIEW = 1n << 10n;
+const BOT_BITS = String(VIEW | (1n << 11n) | (1n << 14n));
+const ROLE_FIN = '710000000000000040'; // contributions.history.view + treasury.history.view : seuls autorisés à voir les montants
 
 let env: Env;
 let owner: LoginResult;
@@ -126,8 +128,19 @@ beforeEach(async () => {
     await db().discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 20 } });
     await db().rolePermission.createMany({ data: perms.map((permission) => ({ roleId: id, permission })) });
   }
-  env.fake.addChannel(ADD_CH, 'ajouts-clan');
-  env.fake.addChannel(OUT_CH, 'retraits-clan');
+  env.fake.addRole(ROLE_FIN, 'Finances', 20);
+  await db().discordRole.create({ data: { id: ROLE_FIN, name: 'Finances', position: 20 } });
+  await db().rolePermission.createMany({
+    data: ['contributions.history.view', 'treasury.history.view'].map((permission) => ({ roleId: ROLE_FIN, permission })),
+  });
+  // Salons RÉSERVÉS : @everyone ne les voit pas, seul le rôle « Finances » (et le bot) y accède.
+  const reserved = [
+    { id: GUILD_ID, type: 0 as const, allow: '0', deny: String(VIEW) },
+    { id: ROLE_FIN, type: 0 as const, allow: String(VIEW), deny: '0' },
+    { id: env.fake.application.id, type: 1 as const, allow: BOT_BITS, deny: '0' },
+  ];
+  env.fake.addChannel(ADD_CH, 'ajouts-clan', reserved);
+  env.fake.addChannel(OUT_CH, 'retraits-clan', reserved);
   // Salon où le bot ne voit rien : @everyone n'a pas « voir le salon » (le bot n'a pas de surcharge).
   env.fake.addChannel(NO_PERM_CH, 'secret', [{ id: GUILD_ID, type: 0, allow: '0', deny: String(VIEW) }]);
   owner = await login(env, OWNER_ID);

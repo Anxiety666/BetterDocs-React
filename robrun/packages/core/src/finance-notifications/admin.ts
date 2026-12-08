@@ -23,6 +23,11 @@ export interface NotificationPage {
   counts: Record<NotificationStatus, number>;
 }
 
+/** Nombre de notifications en échec (à relancer) : alimente l'alerte d'administration. Aucune donnée financière. */
+export async function countFailedFinancialNotifications(prisma: PrismaClient): Promise<number> {
+  return prisma.financialNotification.count({ where: { status: 'FAILED' } });
+}
+
 /** File d'envoi : états, erreurs (codes stables) et références. Aucune donnée financière ni personnelle. */
 export async function listFinancialNotifications(
   prisma: PrismaClient,

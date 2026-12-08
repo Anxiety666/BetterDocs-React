@@ -268,13 +268,22 @@ export class FakeDiscord {
         })),
       );
     }
-    m = /^\/channels\/(\d+)\/messages(?:\/(\d+))?$/.exec(path);
+    m = /^\/channels\/(\d+)\/messages(?:\/(\d+))?(?:\?.*)?$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const channelId = m[1]!;
       if (!this.channels.has(channelId)) return json({ message: 'Unknown Channel', code: 10003 }, 404);
       const forced = this.channelWriteErrors.get(channelId);
       if (forced) return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
+      if (method === 'GET' && !m[2]) {
+        const botId = this.application.id;
+        return json(
+          this.messagesIn(channelId)
+            .slice(-50)
+            .reverse()
+            .map((x) => ({ id: x.id, channel_id: channelId, author: { id: botId, bot: true }, embeds: x.embeds })),
+        );
+      }
       if (method === 'POST' && !m[2]) {
         const body = JSON.parse(bodyText(init) || '{}') as {
           content?: string;

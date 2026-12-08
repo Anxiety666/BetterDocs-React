@@ -6,7 +6,8 @@ import { writeAudit } from '../audit';
 import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
 import type { Logger } from '../logger';
 import type { NotificationError } from './constants';
-import { buildFinancialMessage, buildTestMessage, loadFinancialMessage } from './message';
+import { authorizedRoleIds, channelAudienceVerdict } from './audience';
+import { MARKER_PREFIX, buildFinancialMessage, buildTestMessage, loadFinancialMessage } from './message';
 import { channelOf, getFinancialNotificationSettings } from './settings';
 import type { ChannelKind } from './constants';
 
@@ -116,6 +117,13 @@ async function processOne(
     if (!found) return await finish(env, row.id, 'FAILED', 'channel_not_found');
     if (missingBotPermissions(c.perm, found, { id: c.botId, roleIds: c.botRoleIds }).length > 0)
       return await finish(env, row.id, 'FAILED', 'missing_permissions');
+    // Données financières : le salon doit être réservé aux détenteurs de l'historique, vérifié MAINTENANT (rôles et surcharges relus).
+    const audience = channelAudienceVerdict(
+      c,
+      channel.channelId,
+      await authorizedRoleIds(env.prisma, row.sourceType as 'CONTRIBUTION' | 'TREASURY'),
+    );
+    if (!audience.ok) return await finish(env, row.id, 'FAILED', 'audience_not_allowed');
     const site = await env.prisma.siteSettings.findUnique({ where: { id: 'site' }, select: { displayName: true } });
     const input = await loadFinancialMessage(
       env.prisma,
@@ -130,7 +138,12 @@ async function processOne(
       { includeReason: settings.includeReason, siteName: site?.displayName ?? 'ROB RUN', siteUrl: env.siteUrl },
     );
     if (!input) return await finish(env, row.id, 'SKIPPED', 'source_missing');
-    const created = await env.discord.createMessage(channel.channelId, buildFinancialMessage(input), row.nonce);
+    const marker = row.nonce.slice(0, 12);
+    // Reprise sûre : si un envoi précédent a abouti sans que la base le sache (coupure, réponse perdue, délai de Discord dépassé),
+    // le message existe déjà dans le salon : on l'adopte au lieu d'en publier un second.
+    const already = await findAlreadyPublished(env, channel.channelId, c.botId, marker);
+    if (already) return await finish(env, row.id, 'SENT', null, { messageId: already });
+    const created = await env.discord.createMessage(channel.channelId, buildFinancialMessage({ ...input, marker }), row.nonce);
     await finish(env, row.id, 'SENT', null, { messageId: created.id });
   } catch (error) {
     if (error instanceof DiscordUnavailableError) return transient(env, row.id, row.attempts);
@@ -138,6 +151,22 @@ async function processOne(
       if (error.status === 403 || error.status === 401) return finish(env, row.id, 'FAILED', 'missing_permissions');
       if (error.status === 404) return finish(env, row.id, 'FAILED', 'channel_not_found');
       return finish(env, row.id, 'FAILED', 'rejected');
+    }
+    throw error;
+  }
+}
+
+/** Cherche, parmi les derniers messages du bot dans le salon, celui qui porte le repère de cette notification. */
+async function findAlreadyPublished(env: NotifyEnv, channelId: string, botId: string, marker: string): Promise<string | null> {
+  try {
+    const recent = await env.discord.listRecentMessages(channelId, 50);
+    const hit = recent.find((m) => m.authorId === botId && m.footers.some((f) => f === `${MARKER_PREFIX}${marker}`));
+    return hit?.id ?? null;
+  } catch (error) {
+    // Historique illisible (droit manquant) : on publie quand même, le nonce de Discord protège les doublons récents.
+    if (error instanceof DiscordApiError && (error.status === 403 || error.status === 404)) {
+      env.logger?.warn('Notification financière : historique du salon illisible, contrôle de doublon limité au nonce');
+      return null;
     }
     throw error;
   }

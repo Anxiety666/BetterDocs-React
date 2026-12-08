@@ -21,6 +21,7 @@ export default tseslint.config(
       'test-support/browser-trial-phase3.cjs',
       'test-support/browser-trial-phase3-1.cjs',
       'test-support/browser-trial-phase5.cjs',
+      'test-support/browser-trial-phase8.cjs',
     ],
   },
 

@@ -61,3 +61,25 @@ La phase est livrée en trois commits distincts : **8.0 Wipe**, **8.1 correction
 - **Audit** : chaque correction appliquée est journalisée (`correction.*`, identifiants seulement).
 - **Notifications** : un salon d'annonces diffusable (type 5) est refusé ; l'état d'envoi n'écrase jamais une relance ou une désactivation survenue pendant l'envoi.
 - **Restent connus, non corrigés** : un salon visible de tous les membres n'est qu'un avertissement (choix de l'administrateur) ; `messageId`/`sentAt` d'une notification ne sont pas protégés par le déclencheur (migration 8.2 déjà commitée, donc immuable : à traiter dans une migration future) ; `updatedBy` des réglages de notification n'est pas pseudonymisé à l'effacement RGPD ; l'envoi après plantage entre Discord et la base repose sur le nonce de Discord (non vérifiable sans vrai Discord) ; aucune alerte n'avertit des notifications en échec en dehors de la page de configuration.
+
+## Phase 8.3 — stabilisation finale des finances
+
+**Migration `20261219090000_phase83_stabilisation`** (additive ; aucune ligne financière n'est touchée, la 8.2 n'est pas modifiée) :
+- Le déclencheur de la file protège désormais `sessionId` (figé), `messageId` et `sentAt` (écrits une seule fois, ensemble, uniquement avec l'état envoyé, puis définitifs) ; une ligne ne naît ni envoyée ni avec un message.
+- RGPD : `FinancialNotificationSettings.updatedBy` est remplacé par « Ancien membre #xxxx » à l'effacement (nouvelle couche de la chaîne `robrun_privacy_anonymize`, anciennes couches conservées sous `_p81`).
+
+**Audience du salon, vérifiée à la configuration ET à chaque envoi** (`finance-notifications/audience.ts`) : un salon n'est accepté que s'il est réservé aux rôles qui détiennent l'historique correspondant (`contributions.history.view` pour les contributions, `treasury.history.view` pour la banque ; les ajouts exigent les deux). @everyone, tout autre rôle (sauf bots et Administrateur), toute surcharge de membre (hors bot) ou un salon d'annonces diffusable → refus (409 à la configuration ; échec `audience_not_allowed` à l'envoi, rien n'est publié, relançable une fois le salon réparé). Fermé par défaut : sans rôle autorisé, tout salon visible est refusé. La liste des salons indique, par nature, s'il est réservé.
+
+**Alerte** : bandeau visible sur toutes les pages privées pour qui détient `admin.access` + `settings.view` dès qu'une notification est en échec, avec lien vers la file (et relance).
+
+**Reprise sans doublon** : avant d'envoyer, le worker relit les 50 derniers messages du salon et adopte le message du bot qui porte le repère de cette notification (pied « Notification n° <12 hex> », sans donnée personnelle) au lieu d'en publier un second. Couvre : réponse perdue, plantage entre l'envoi et l'écriture, nonce Discord expiré, échec définitif puis relance manuelle. Si l'historique du salon est illisible (droit « Voir les anciens messages » absent), l'envoi reste protégé par le seul nonce de Discord.
+
+**Soldes inchangés** : base de démonstration (36 contributions, 12 écritures de banque, 1 initialisation, 1 session) migrée vers la 8.2 puis vers la 8.3 : empreintes md5 du contenu de toutes les tables financières, totaux (337 778 contribué, 3 355 000 en banque) et journal d'audit identiques avant/après (diff vide). Test automatique : la migration ne contient aucune écriture sur les tables financières.
+
+**Essai navigateur** (`test-support/browser-trial-phase8.cjs`, faux Discord, données fictives, ordinateur 1440 px et iPhone 13, 17 étapes OK, 0 erreur console, captures `docs/captures-phase-8/`) : configuration (salon public grisé, salon réservé accepté, test), correction avec aperçu/confirmation/historique/annulation, pas de double annulation, publication vert/orange, alerte d'échec et relance, sessions, **interface du Wipe (affichage et garde-fous seulement : bouton désactivé sans motif ni mot WIPE, rien soumis, aucune demande en base)**, rôles Recrue et Capitaine sans accès, pas de défilement horizontal sur téléphone.
+
+**Tests** : `apps/web/test/phase83-finance-stabilisation.test.ts` (14), 8.2 adapté aux salons réservés.
+
+**Risques résiduels de doublon** : (1) historique du salon illisible ET nonce expiré ET réponse perdue → un doublon possible (le message porte alors le même repère) ; (2) message supprimé à la main dans le salon avant la reprise → republié (le bot ne peut pas savoir qu'il a existé) ; (3) plus de 50 messages publiés par d'autres entre l'envoi et la reprise → le message n'est plus retrouvé. Aucune validation avec un vrai Discord.
+
+**Limites** : une surcharge de membre autorisant la vue est toujours refusée (même pour un membre autorisé) ; les rôles « Administrateur » voient tout salon et sont exclus du contrôle.

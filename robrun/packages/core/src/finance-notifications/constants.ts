@@ -14,6 +14,7 @@ export type NotificationStatus = (typeof NOTIFICATION_STATUSES)[number];
 export const NOTIFICATION_ERRORS = [
   'channel_not_found',
   'missing_permissions',
+  'audience_not_allowed',
   'discord_unavailable',
   'rejected',
   'disabled',
@@ -25,6 +26,7 @@ export type NotificationError = (typeof NOTIFICATION_ERRORS)[number];
 export const ERROR_LABELS: Record<NotificationError, string> = {
   channel_not_found: 'Salon introuvable (supprimé ou invisible pour le bot)',
   missing_permissions: 'Le bot n’a pas les droits nécessaires dans ce salon',
+  audience_not_allowed: 'Salon visible par des membres non autorisés à consulter les finances',
   discord_unavailable: 'Discord injoignable',
   rejected: 'Message refusé par Discord',
   disabled: 'Publication désactivée au moment de l’envoi',

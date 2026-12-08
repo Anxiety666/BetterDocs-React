@@ -12,6 +12,8 @@ interface Channel {
   botCanPost: boolean;
   missing: string[];
   publicToEveryone: boolean;
+  /** Réservé aux rôles qui ont le droit de consulter ces montants (sinon le bot refuse d'y publier). */
+  restricted: { ADDITIONS: boolean; WITHDRAWALS: boolean };
 }
 interface ChannelSetting {
   enabled: boolean;
@@ -62,6 +64,7 @@ function ChannelSelect({
   value,
   channels,
   disabled,
+  kind,
   onChange,
 }: {
   id: string;
@@ -70,6 +73,7 @@ function ChannelSelect({
   value: string;
   channels: Channel[];
   disabled: boolean;
+  kind: 'ADDITIONS' | 'WITHDRAWALS';
   onChange: (v: string) => void;
 }) {
   const selected = channels.find((c) => c.id === value);
@@ -81,16 +85,16 @@ function ChannelSelect({
       <select id={id} className="input" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         <option value="">Aucun salon</option>
         {channels.map((c) => (
-          <option key={c.id} value={c.id} disabled={!c.botCanPost}>
+          <option key={c.id} value={c.id} disabled={!c.botCanPost || !c.restricted[kind]}>
             #{c.name}
-            {c.botCanPost ? '' : ' — droits du bot manquants'}
+            {!c.botCanPost ? ' — droits du bot manquants' : !c.restricted[kind] ? ' — visible par des membres non autorisés' : ''}
           </option>
         ))}
       </select>
       <p className="hint">{help}</p>
-      {selected?.publicToEveryone && (
-        <p className="hint !text-gold">
-          Ce salon est visible de tous les membres du serveur : seuls ceux qui y ont accès verront ces montants.
+      {selected && !selected.restricted[kind] && (
+        <p className="hint !text-gold" role="alert">
+          Ce salon est visible par des membres qui n’ont pas le droit de consulter ces montants : le bot n’y publiera rien.
         </p>
       )}
     </div>
@@ -175,7 +179,7 @@ export function FinancialNotificationsAdmin({ csrfToken }: { csrfToken: string }
 
   const pages = queue ? Math.max(1, Math.ceil(queue.total / queue.pageSize)) : 1;
   return (
-    <section className="card space-y-5 p-6" aria-labelledby="fin-notif-titre">
+    <section id="notifications-financieres" className="card space-y-5 p-6" aria-labelledby="fin-notif-titre">
       <div>
         <h2 id="fin-notif-titre" className="text-lg font-display font-medium">
           Notifications financières Discord
@@ -201,6 +205,7 @@ export function FinancialNotificationsAdmin({ csrfToken }: { csrfToken: string }
             value={draft[k].channelId ?? ''}
             channels={snap.channels}
             disabled={!can || busy}
+            kind={k === 'additions' ? 'ADDITIONS' : 'WITHDRAWALS'}
             onChange={(v) => set(k, { channelId: v || null })}
           />
           <label className="flex items-center gap-2 text-sm">

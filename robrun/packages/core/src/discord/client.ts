@@ -267,6 +267,33 @@ export class DiscordClient {
     return { id: data.id };
   }
 
+  /**
+   * Derniers messages d'un salon (au plus 50), réduits à ce qui sert à reconnaître un message déjà publié par le bot après une
+   * coupure : auteur et texte de pied d'embed. Nécessite « Voir les anciens messages ».
+   */
+  async listRecentMessages(channelId: string, limit = 50): Promise<{ id: string; authorId: string; footers: string[] }[]> {
+    this.assertSnowflake(channelId);
+    const data = await this.request<unknown>({
+      method: 'GET',
+      path: `/channels/${channelId}/messages?limit=${Math.min(Math.max(limit, 1), 50)}`,
+      bucketKey: `channels:${channelId}:messages:list`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de messages invalide');
+    const out: { id: string; authorId: string; footers: string[] }[] = [];
+    for (const raw of data as Record<string, unknown>[]) {
+      const author = raw.author as { id?: unknown } | undefined;
+      if (typeof raw.id !== 'string' || !isSnowflake(raw.id) || typeof author?.id !== 'string') continue;
+      const embeds = Array.isArray(raw.embeds) ? (raw.embeds as { footer?: { text?: unknown } }[]) : [];
+      out.push({
+        id: raw.id,
+        authorId: author.id,
+        footers: embeds.map((e) => e.footer?.text).filter((t): t is string => typeof t === 'string'),
+      });
+    }
+    return out;
+  }
+
   /** `null` si le message (ou le salon) n'existe plus. */
   async editMessage(channelId: string, messageId: string, body: DiscordMessageBody): Promise<{ id: string } | null> {
     this.assertSnowflake(channelId);

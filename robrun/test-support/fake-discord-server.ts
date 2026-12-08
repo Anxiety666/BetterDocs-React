@@ -60,6 +60,12 @@ fake.addChannel(CH_ETAT_MAJOR, 'etat-major', [
   { id: ROLES.capitaine[0], type: 0, allow: V, deny: '0' },
   { id: fake.application.id, type: 1, allow: V, deny: '0' },
 ]);
+// Phase 8.3 : un salon réservé au rôle qui détient les historiques (Fondateur) où le bot peut publier (voir, écrire, intégrer des liens), pour les notifications financières.
+fake.addChannel('810000000000000102', 'finances-clan', [
+  { id: GUILD_ID, type: 0, allow: '0', deny: V },
+  { id: ROLES.fondateur[0], type: 0, allow: V, deny: '0' },
+  { id: fake.application.id, type: 1, allow: String((1n << 10n) | (1n << 11n) | (1n << 14n)), deny: '0' },
+]);
 const USERS: Record<string, { id: string; username: string; global_name: string; roles: string[] }> = {
   proprio: { id: OWNER_ID, username: 'le_patron', global_name: 'Le Patron', roles: [] },
   admin: { id: '820000000000000001', username: 'vipere', global_name: 'Vipère', roles: [ROLES.admin[0]] },
@@ -105,6 +111,12 @@ async function handle(req: http.IncomingMessage, res: http.ServerResponse): Prom
   }
   if (url.pathname === '/__state') {
     res.end(JSON.stringify({ calls: fake.calls.length }));
+    return;
+  }
+  if (url.pathname === '/__fake/messages') {
+    // Outil d'essai : messages publiés par le bot dans le FAUX serveur (jamais un vrai Discord).
+    res.setHeader('content-type', 'application/json');
+    res.end(JSON.stringify([...fake.messages.values()]));
     return;
   }
   const chunks: Buffer[] = [];

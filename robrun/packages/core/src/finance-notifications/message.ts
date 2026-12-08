@@ -33,7 +33,12 @@ export interface FinancialMessageInput {
   reason: string | null;
   siteName: string;
   siteUrl: string | null;
+  /** Repère court (début du nonce) écrit en pied de message : permet de reconnaître un envoi déjà fait après une coupure. */
+  marker?: string | null;
 }
+
+/** Début du pied de message qui identifie une notification (jamais de donnée financière ni personnelle). */
+export const MARKER_PREFIX = 'Notification n° ';
 
 const clip = (text: string, max: number) => {
   const chars = [...text];
@@ -80,6 +85,7 @@ export function buildFinancialMessage(i: FinancialMessageInput): DiscordMessageB
     fields,
     timestamp: i.at.toISOString(),
   };
+  if (i.marker) embed.footer = { text: `${MARKER_PREFIX}${i.marker.replace(/[^a-f0-9]/gi, '').slice(0, 12)}` };
   if (i.siteUrl) embed.url = `${i.siteUrl}/${i.scope === 'MEMBER' ? 'finances' : 'banque'}`;
   return { embeds: [embed], allowed_mentions: { parse: [], roles: [] } };
 }

@@ -7,6 +7,8 @@ import { Icon } from './icons';
 import { Logo } from './logo';
 import { SiteFooter } from './site-footer';
 import { ShellFrame, SidebarToggle } from './shell-frame';
+import { countFailedFinancialNotifications } from '@robrun/core';
+import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
 
@@ -158,6 +160,11 @@ export async function AppShell({
   const routes = visibleRoutes(ctx.permissions);
   const site = await loadPublicSettings();
   const steps = guideSteps(ctx, routes);
+  // Alerte visible pour qui peut administrer : des notifications financières n'ont pas pu être publiées sur Discord.
+  const failedNotifications =
+    ctx.permissions.has('admin.access') && ctx.permissions.has('settings.view')
+      ? await countFailedFinancialNotifications(getDeps().prisma).catch(() => 0)
+      : 0;
   return (
     <ShellFrame>
       <WelcomeGuide steps={steps} />
@@ -226,6 +233,23 @@ export async function AppShell({
             <h1 className="mt-1 text-3xl font-display font-medium sm:text-4xl">{title}</h1>
             {subtitle && <p className="mt-2 max-w-2xl text-dim">{subtitle}</p>}
           </div>
+          {failedNotifications > 0 && (
+            <Link
+              href="/admin/configuration#notifications-financieres"
+              role="alert"
+              className="mb-6 flex items-start gap-3 rounded-lg border border-signal/40 bg-signal/10 px-4 py-3 text-sm"
+            >
+              <Icon name="alert" className="mt-0.5 size-4 shrink-0 text-signal" />
+              <span>
+                <strong className="font-medium">
+                  {failedNotifications} notification{failedNotifications > 1 ? 's' : ''} financière{failedNotifications > 1 ? 's' : ''} non
+                  publiée
+                  {failedNotifications > 1 ? 's' : ''} sur Discord.
+                </strong>{' '}
+                Les opérations sont bien enregistrées. Ouvrir la configuration pour voir la cause et relancer l’envoi.
+              </span>
+            </Link>
+          )}
           {children}
           <SiteFooter className="mt-16" />
         </main>

@@ -40,3 +40,6 @@ Page `/corrections`, services `packages/core/src/corrections` (réutilisent cont
 
 ## Phase 8.2 — Notifications financières Discord
 Tables `FinancialNotification` (file d'identifiants, idempotente, écrite dans la transaction de l'opération) et `FinancialNotificationSettings` (désactivé par défaut, salons choisis par nom, rien en dur) ; `packages/core/src/finance-notifications` ; boucle du bot `finance-notification-loop.ts` ; section dans `/admin/configuration` (permissions `settings.*` existantes). Rapport : `robrun/docs/RAPPORT-PHASE-8.md`.
+
+## Phase 8.3 — Stabilisation des finances
+Migration `phase83_stabilisation` (garde `messageId`/`sentAt`/`sessionId`, RGPD `updatedBy`), audience du salon vérifiée à la configuration et à l'envoi (`finance-notifications/audience.ts`), alerte d'échec dans `AppShell`, reprise sans doublon par repère de pied de message (`listRecentMessages`), soldes vérifiés inchangés. Essai navigateur `test-support/browser-trial-phase8.cjs` (captures `docs/captures-phase-8/`). Tests : `phase83-finance-stabilisation.test.ts`. Détails : `docs/RAPPORT-PHASE-8.md`.

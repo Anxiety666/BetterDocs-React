@@ -1,6 +1,7 @@
 import 'server-only';
 import {
   CHANNEL_KINDS,
+  channelAudienceForKind,
   ERROR_LABELS,
   NOTIFICATION_STATUSES,
   checkPublishTarget,
@@ -39,10 +40,21 @@ export async function handleGetFinancialNotifications(deps: Deps, req: Request):
     canManage: g.ctx.permissions.has('settings.manage'),
     settings: await getFinancialNotificationSettings(deps.prisma),
     available: loaded.ok,
-    channels: loaded.ok ? describeChannels(loaded.ctx) : [],
+    channels: loaded.ok ? await describeWithAudience(deps, loaded.ctx) : [],
     botRequirements: ['Voir le salon', 'Envoyer des messages', 'Intégrer des liens'],
     errorLabels: ERROR_LABELS,
   });
+}
+
+/** Salons du serveur, avec pour chaque nature (ajouts / retraits) la réponse à : ce salon est-il réservé aux membres qui ont le droit de consulter ? */
+async function describeWithAudience(deps: Deps, ctx: Parameters<typeof describeChannels>[0]) {
+  const out = [];
+  for (const c of describeChannels(ctx)) {
+    const restricted = { ADDITIONS: false, WITHDRAWALS: false };
+    for (const kind of CHANNEL_KINDS) restricted[kind] = (await channelAudienceForKind(deps.prisma, ctx, c.id, kind)).ok;
+    out.push({ ...c, restricted });
+  }
+  return out;
 }
 
 const channelSchema = z.object({ enabled: z.boolean(), channelId: z.string().regex(SNOWFLAKE).nullable() }).strict();
@@ -60,15 +72,22 @@ export async function handlePutFinancialNotifications(deps: Deps, req: Request):
   if (!body.ok) return body.response;
   const current = await getFinancialNotificationSettings(deps.prisma);
   const toCheck = [
-    [body.data.additions.channelId, current.additions.channelId],
-    [body.data.withdrawals.channelId, current.withdrawals.channelId],
+    ['ADDITIONS', body.data.additions.channelId, current.additions.channelId],
+    ['WITHDRAWALS', body.data.withdrawals.channelId, current.withdrawals.channelId],
   ] as const;
-  // Seul un salon NOUVEAU est revérifié sur Discord (les droits du bot dans ce salon).
-  const changed = toCheck.filter(([next, prev]) => next !== null && next !== prev).map(([next]) => next!);
+  // Un salon NOUVEAU est revérifié sur Discord (droits du bot, public autorisé). Un salon ACTIVÉ l'est aussi : activer une publication
+  // dans un salon devenu visible de tous doit être refusé, pas seulement le choix d'un nouveau salon.
+  const enabledNow = [body.data.additions, body.data.withdrawals];
+  const changed = toCheck
+    .map(([kind, next, prev], i) => ({ kind, id: next, fresh: next !== prev, enabled: enabledNow[i]!.enabled }))
+    .filter(
+      (x): x is { kind: (typeof CHANNEL_KINDS)[number]; id: string; fresh: boolean; enabled: boolean } =>
+        x.id !== null && (x.fresh || x.enabled),
+    );
   if (changed.length > 0) {
     const loaded = await loadContextOr503(deps);
     if (!loaded.ok) return loaded.response;
-    for (const id of changed) {
+    for (const { id, kind } of changed) {
       // Un salon d'annonces (type 5) peut être suivi par d'autres serveurs : jamais pour des montants.
       if (loaded.ctx.channels.find((c) => c.id === id)?.type === 5)
         return apiError(
@@ -78,6 +97,13 @@ export async function handlePutFinancialNotifications(deps: Deps, req: Request):
         );
       const check = checkPublishTarget(loaded.ctx, id, { targetRoleIds: [], mentionRoleId: null });
       if (!check.ok) return apiError(409, 'salon_refuse', refusalMessage(check));
+      const audience = await channelAudienceForKind(deps.prisma, loaded.ctx, id, kind);
+      if (!audience.ok)
+        return apiError(
+          409,
+          'salon_refuse',
+          `Ce salon est visible par des membres qui n’ont pas le droit de consulter ces montants${audience.leaks.length ? ` (${audience.leaks.slice(0, 5).join(', ')})` : ''}. Choisissez un salon réservé aux rôles autorisés.`,
+        );
     }
   }
   const r = await setFinancialNotificationSettings(deps.prisma, actorOf(g), body.data, deps.now());
