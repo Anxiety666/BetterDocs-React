@@ -8,7 +8,10 @@ node_modules
 .git
 docs
 test-support
-**/test
+# Tests : UNIQUEMENT les vrais répertoires de tests, jamais « **/test » (qui retirait aussi les routes API Next.js
+# nommées « test », ex. api/admin/automation/[key]/test : 404 en production, correctif 10.7).
+apps/*/test
+packages/*/test
 coverage
 *.log
 *.dump

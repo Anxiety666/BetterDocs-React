@@ -143,6 +143,13 @@ jobs:
       - name: Construction réelle des images web, bot et migrate
         run: docker compose --env-file "$COMPOSE_ENV" build web bot migrate
 
+      - name: Routes et sources présentes dans les images construites (non-régression .dockerignore, correctif 10.7)
+        run: |
+          # Compare le code source à l'IMAGE réellement construite (et non au seul dépôt) : une règle .dockerignore trop large
+          # (ex. « **/test » retirait api/admin/automation/[key]/test) donnerait un 404 en production sans faire échouer les tests.
+          sh scripts/check-image-routes.sh robrun-ci-web
+          sh scripts/check-image-sources.sh robrun-ci-bot
+
       - name: Absence de secrets dans les images
         run: |
           fail=0
@@ -215,6 +222,8 @@ jobs:
             docker run --rm --entrypoint sh "rr-$s" -c 'test ! -e /app/railway/migrate.sh && test ! -e /app/docker/postgres-init && ! command -v psql' || { echo "ERREUR : rr-$s contient des outils du propriétaire"; fail=1; }
           done
           [ "$fail" = 0 ]
+          # routes du site et sources du bot présentes dans les images Railway (même contrôle que ci-dessus, correctif 10.7)
+          sh scripts/check-image-routes.sh rr-web && sh scripts/check-image-sources.sh rr-bot
           # migrate : base VIERGE (autre base du même serveur), propriétaire via DATABASE_URL, mot de passe du rôle restreint distinct
           docker compose --env-file "$COMPOSE_ENV" exec -T postgres psql -U robrun -d postgres -qc 'CREATE DATABASE railway_test'
           owner_pw="$(grep '^POSTGRES_PASSWORD=' "$COMPOSE_ENV" | cut -d= -f2)"
