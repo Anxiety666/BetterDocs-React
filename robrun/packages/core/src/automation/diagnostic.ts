@@ -19,6 +19,7 @@ const DISCORD_CODES: Record<number, string> = {
   10013: 'utilisateur inconnu',
   50001: 'accès manquant',
   50013: 'permissions manquantes',
+  50035: 'corps de requête invalide',
 };
 
 export interface DiscordFailure {
@@ -65,10 +66,12 @@ export function classifyDiscordFailure(error: unknown, step: DiagStep): DiscordF
     error.status === 404 && error.discordCode === undefined
       ? ' Réponse 404 SANS code Discord : elle ne vient probablement pas de l’API Discord (adresse DISCORD_API_BASE_URL, proxy).'
       : '';
+  const fields = clean(error.details.join(' ; '), 400);
   const detail =
     `Étape « ${STEP_LABELS[step]} » : ${route} → HTTP ${error.status}` +
     (error.discordCode === undefined ? '' : `, code Discord ${error.discordCode}${named ? ` (${named})` : ''}`) +
     (error.message ? `, « ${clean(error.message)} »` : '') +
+    (fields ? ` — champs refusés : ${fields}` : '') +
     `.${source}`;
   return {
     code,
@@ -80,6 +83,7 @@ export function classifyDiscordFailure(error: unknown, step: DiagStep): DiscordF
       // `code` serait masqué par le journal : clé volontairement différente.
       apiError: error.discordCode ?? null,
       apiMessage: clean(error.message),
+      ...(fields ? { apiDetails: fields } : {}),
     },
   };
 }

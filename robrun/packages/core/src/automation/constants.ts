@@ -505,4 +505,6 @@ export const RETENTION = { runsDays: 90, marksDays: 180, incidentsDays: 180 } as
 /** Anti-spam : au plus N messages d'automatisation par salon et par heure ; au-delà, l'envoi est différé. */
 export const MAX_MESSAGES_PER_CHANNEL_PER_HOUR = 10;
 export const MAX_MENTIONS = 25;
+/** Fenêtre anti-double-clic de « Exécuter maintenant » (une exécution manuelle par automatisation et par fenêtre). */
+export const MANUAL_WINDOW_MS = 30_000;
 export const MAX_ATTEMPTS = 6;

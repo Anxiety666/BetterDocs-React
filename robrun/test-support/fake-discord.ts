@@ -292,7 +292,9 @@ export class FakeDiscord {
           components?: unknown[];
           nonce?: string;
           enforce_nonce?: boolean;
-        };
+        } & Record<string, unknown>;
+        const invalid = validateCreateMessage(body);
+        if (invalid) return json(invalid, 400);
         if (body.nonce && body.enforce_nonce) {
           const dup = this.messagesIn(channelId).find((x) => x.nonce === body.nonce);
           if (dup) return json({ id: dup.id, channel_id: channelId });
@@ -342,4 +344,63 @@ function json(body: unknown, status = 200, headers: Record<string, string> = {})
 function bodyText(init: RequestInit | undefined): string {
   const body = init?.body;
   return typeof body === 'string' ? body : body instanceof URLSearchParams ? body.toString() : '';
+}
+
+/**
+ * Contraintes de « Create Message » de l'API Discord réelle (https://docs.discord.com/developers/resources/message#create-message) :
+ * un dépassement renvoie HTTP 400, code 50035 « Invalid Form Body » et l'arbre `errors` (chemin → `_errors`). Écrit indépendamment
+ * du code de production : le faux Discord doit refuser ce que Discord refuserait.
+ */
+function validateCreateMessage(body: Record<string, unknown>): { code: number; message: string; errors: Record<string, unknown> } | null {
+  const errors: Record<string, unknown> = {};
+  const put = (path: string[], code: string, message: string) => {
+    let node = errors;
+    for (const key of path) node = (node[key] ??= {}) as Record<string, unknown>;
+    ((node._errors ??= []) as unknown[]).push({ code, message });
+  };
+  const len = (v: unknown) => (typeof v === 'string' ? Array.from(v).length : 0);
+  const max = (path: string[], v: unknown, n: number) => {
+    if (len(v) > n) put(path, 'BASE_TYPE_MAX_LENGTH', `Must be ${n} or fewer in length.`);
+  };
+  const nonce = body.nonce;
+  if (typeof nonce === 'string' && nonce.length > 25) put(['nonce'], 'BASE_TYPE_MAX_LENGTH', 'Must be 25 or fewer in length.');
+  max(['content'], body.content, 2000);
+  const embeds = Array.isArray(body.embeds) ? (body.embeds as Record<string, unknown>[]) : [];
+  if (embeds.length > 10) put(['embeds'], 'BASE_TYPE_MAX_LENGTH', 'Must be 10 or fewer in length.');
+  if (body.content === undefined && embeds.length === 0 && !Array.isArray(body.components)) {
+    put(['content'], 'BASE_TYPE_REQUIRED', 'Cannot send an empty message');
+  }
+  let total = 0;
+  embeds.forEach((e, i) => {
+    const at = (...p: string[]) => ['embeds', String(i), ...p];
+    max(at('title'), e.title, 256);
+    max(at('description'), e.description, 4096);
+    total += len(e.title) + len(e.description);
+    const footer = e.footer as { text?: unknown } | undefined;
+    const author = e.author as { name?: unknown } | undefined;
+    if (footer) {
+      max(at('footer', 'text'), footer.text, 2048);
+      total += len(footer.text);
+    }
+    if (author) {
+      max(at('author', 'name'), author.name, 256);
+      total += len(author.name);
+    }
+    const fields = Array.isArray(e.fields) ? (e.fields as { name?: unknown; value?: unknown }[]) : [];
+    if (fields.length > 25) put(at('fields'), 'BASE_TYPE_MAX_LENGTH', 'Must be 25 or fewer in length.');
+    fields.forEach((f, j) => {
+      if (len(f.name) === 0) put(at('fields', String(j), 'name'), 'BASE_TYPE_REQUIRED', 'This field is required');
+      if (len(f.value) === 0) put(at('fields', String(j), 'value'), 'BASE_TYPE_REQUIRED', 'This field is required');
+      max(at('fields', String(j), 'name'), f.name, 256);
+      max(at('fields', String(j), 'value'), f.value, 1024);
+      total += len(f.name) + len(f.value);
+    });
+  });
+  if (total > 6000) put(['embeds'], 'MAX_EMBED_SIZE_EXCEEDED', 'Embed size exceeds maximum size of 6000');
+  const mentions = body.allowed_mentions as { roles?: unknown[]; users?: unknown[] } | undefined;
+  if (mentions?.roles && mentions.roles.length > 100)
+    put(['allowed_mentions', 'roles'], 'BASE_TYPE_MAX_LENGTH', 'Must be 100 or fewer in length.');
+  if (mentions?.users && mentions.users.length > 100)
+    put(['allowed_mentions', 'users'], 'BASE_TYPE_MAX_LENGTH', 'Must be 100 or fewer in length.');
+  return Object.keys(errors).length ? { code: 50035, message: 'Invalid Form Body', errors } : null;
 }

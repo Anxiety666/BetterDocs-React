@@ -11,6 +11,7 @@ import { getAutomationConfig, listAutomationConfigs, type AutomationConfigView }
 import {
   AUTOMATIONS,
   getAutomation,
+  MANUAL_WINDOW_MS,
   MAX_ATTEMPTS,
   MAX_MESSAGES_PER_CHANNEL_PER_HOUR,
   type AutomationDef,
@@ -77,7 +78,7 @@ export async function planAutomationRuns(env: AutomationEnv): Promise<{ planned:
           status: late ? 'SKIPPED' : 'PENDING',
           lastError: late ? 'missed' : null,
           nextAttemptAt: now,
-          nonce: randomBytes(16).toString('hex'),
+          nonce: randomBytes(12).toString('hex'), // 24 caractères : Discord n'accepte pas plus de 25
         },
       ],
       skipDuplicates: true,
@@ -189,13 +190,13 @@ export async function processAutomationRuns(env: AutomationEnv, limit = 5): Prom
   return { processed };
 }
 
-async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<ChannelContext>): Promise<void> {
+async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<ChannelContext>, manual = false): Promise<void> {
   const def = getAutomation(row.automationKey);
   const cfg = await getAutomationConfig(env.prisma, row.automationKey);
   const builder = BUILDERS[row.automationKey];
   if (!def || !cfg || !builder) return finish(env, row, 'FAILED', 'unknown');
-  // Désactivée entre-temps, ou salon retiré : rien n'est envoyé.
-  if (!cfg.enabled) return finish(env, row, 'SKIPPED', 'disabled');
+  // Désactivée entre-temps, ou salon retiré : rien n'est envoyé. Une exécution MANUELLE se fait même programmation désactivée.
+  if (!cfg.enabled && !manual) return finish(env, row, 'SKIPPED', 'disabled');
   if (!cfg.channelId) return finish(env, row, 'FAILED', 'not_configured');
   let step: DiagStep = 'context';
   try {
@@ -212,6 +213,8 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       },
     });
     if (sentLastHour >= MAX_MESSAGES_PER_CHANNEL_PER_HOUR) {
+      // Manuel : l'administrateur attend une réponse, pas un envoi différé à son insu.
+      if (manual) return await finish(env, row, 'FAILED', 'rate_limited');
       await env.prisma.automationRun.update({
         where: { id: row.id },
         data: { lockedUntil: null, lastError: 'rate_limited', nextAttemptAt: new Date(env.now().getTime() + 10 * MS.MIN) },
@@ -221,7 +224,8 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
     const built: BuildResult = await builder({
       db: env.prisma,
       now: env.now(),
-      occurrence: row.scheduledFor,
+      // Manuel : la dernière occurrence prévue donne sa période naturelle au message (jamais d'événement inventé).
+      occurrence: manual ? (latestOccurrence(def.schedule, cfg.params, env.now()) ?? env.now()) : row.scheduledFor,
       cfg,
       siteName: await siteName(env.prisma),
     });
@@ -252,7 +256,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       incidentIds: built.incidentIds,
     });
   } catch (error) {
-    if (error instanceof DiscordUnavailableError) return transient(env, row);
+    if (error instanceof DiscordUnavailableError && !manual) return transient(env, row);
     const failure = classifyDiscordFailure(error, step);
     if (failure) {
       // Journal exploitable (Railway) : quel appel, quel statut, quel code Discord — jamais de jeton ni de contenu de message.
@@ -317,7 +321,7 @@ export async function sendAutomationTest(
           scheduledFor: now,
           status: status === 'SENT' ? 'PENDING' : status,
           lastError: code,
-          nonce: randomBytes(16).toString('hex'),
+          nonce: randomBytes(12).toString('hex'), // 24 caractères : Discord n'accepte pas plus de 25
           summary: { channelId: target.channelId ?? '', ...(diagnostic ? { diagnostic } : {}) },
         },
       });
@@ -375,6 +379,92 @@ export async function sendAutomationTest(
     }
     throw error;
   }
+}
+
+export type RunNowResult =
+  | { ok: true; outcome: 'sent'; runId: string; messageId: string }
+  /** Aucun événement réel à annoncer : rien n'est envoyé (jamais d'événement inventé). */
+  | { ok: true; outcome: 'nothing'; runId: string; reason: AutomationError }
+  | { ok: false; code: AutomationError | 'already_running'; runId?: string; detail?: string };
+
+/**
+ * « Exécuter maintenant » : produit le VRAI message de l'automatisation (données réelles disponibles), tout de suite, même si sa
+ * programmation est désactivée. Mêmes contrôles qu'un envoi planifié (salon, droits du bot, confidentialité / autorisation,
+ * anti-spam) ; salon, rôles, mentions et personnalisation viennent de la configuration enregistrée. L'exécution (`MANUAL`) a sa
+ * propre clé : le planificateur, les occurrences prévues et la prochaine exécution programmée ne sont pas touchés. Doubles clics :
+ * une seule exécution manuelle par automatisation et par fenêtre de 30 secondes (clé unique en base).
+ */
+class ManualBusyError extends Error {}
+
+export async function runAutomationNow(
+  env: AutomationEnv,
+  actor: { discordId: string; username: string; ip?: string | null },
+  automationKey: string,
+): Promise<RunNowResult> {
+  const def = getAutomation(automationKey);
+  const cfg = await getAutomationConfig(env.prisma, automationKey);
+  if (!def || !cfg || !BUILDERS[automationKey]) return { ok: false, code: 'unknown' };
+  if (!cfg.channelId) return { ok: false, code: 'not_configured' };
+  const now = env.now();
+  // Une exécution manuelle restée « en attente » (plantage) est close : elle ne bloque pas la suivante.
+  await env.prisma.automationRun.updateMany({
+    where: { automationKey, kind: 'MANUAL', status: 'PENDING', createdAt: { lt: new Date(now.getTime() - 10 * MS.MIN) } },
+    data: { status: 'FAILED', lastError: 'unknown', lockedUntil: null },
+  });
+  let row: Row;
+  try {
+    row = await env.prisma.$transaction(async (tx) => {
+      // Verrou par automatisation : le contrôle « récent » et la création sont atomiques (pas de double envoi à la frontière de fenêtre).
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation-manual:' + automationKey}, 0))`;
+      const recent = await tx.automationRun.count({
+        where: { automationKey, kind: 'MANUAL', createdAt: { gt: new Date(now.getTime() - MANUAL_WINDOW_MS) } },
+      });
+      if (recent > 0) throw new ManualBusyError();
+      const created = await tx.automationRun.create({
+        data: {
+          automationKey,
+          runKey: `manual:${automationKey}:${Math.floor(now.getTime() / MANUAL_WINDOW_MS)}`,
+          kind: 'MANUAL',
+          scheduledFor: now,
+          status: 'PENDING',
+          nonce: randomBytes(12).toString('hex'), // 24 caractères : Discord n'accepte pas plus de 25
+          // Verrou : jamais repris par le planificateur du bot (qui ne traite que les exécutions planifiées).
+          lockedUntil: new Date(now.getTime() + LOCK_MS),
+          summary: { channelId: cfg.channelId ?? '' },
+        },
+      });
+      await writeAudit(tx, {
+        category: 'SYSTEM',
+        action: 'automation.run_manual',
+        actorDiscordId: actor.discordId,
+        actorName: actor.username,
+        targetType: 'automation',
+        targetId: automationKey,
+        details: { runId: created.id, enabled: cfg.enabled },
+        ip: actor.ip ?? null,
+      });
+      return created;
+    });
+  } catch (error) {
+    // Clé d'exécution déjà prise : un double clic (ou un autre administrateur) vient de lancer cette automatisation.
+    if (error instanceof ManualBusyError) return { ok: false, code: 'already_running' };
+    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002')
+      return { ok: false, code: 'already_running' };
+    throw error;
+  }
+  let ctx: ChannelContext | null = null;
+  try {
+    await processOne(env, row, async () => (ctx ??= await loadChannelContext(env.discord, env.guildId)), true);
+  } catch (error) {
+    env.logger?.error('Exécution manuelle : erreur inattendue', { error });
+    await finish(env, row, 'FAILED', 'unknown').catch(() => undefined);
+  }
+  const done = await env.prisma.automationRun.findUniqueOrThrow({ where: { id: row.id } });
+  if (done.status === 'SENT' && done.messageId) return { ok: true, outcome: 'sent', runId: done.id, messageId: done.messageId };
+  const code = (done.lastError ?? 'unknown') as AutomationError;
+  if (done.status === 'SKIPPED') return { ok: true, outcome: 'nothing', runId: done.id, reason: code };
+  const diagnostic = (done.summary as { diagnostic?: unknown } | null)?.diagnostic;
+  return { ok: false, code, runId: done.id, ...(typeof diagnostic === 'string' ? { detail: diagnostic } : {}) };
 }
 
 /** Relance les exécutions en échec d'une automatisation (une nouvelle tentative ; un message envoyé n'est jamais renvoyé). */

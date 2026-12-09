@@ -1051,7 +1051,7 @@ model AutomationRun {
   id            String    @id @default(cuid())
   automationKey String
   runKey        String    @unique
-  /// SCHEDULED ou TEST.
+  /// SCHEDULED, TEST ou MANUAL (« Exécuter maintenant », 10.8).
   kind          String    @default("SCHEDULED")
   scheduledFor  DateTime  @db.Timestamptz(3)
   /// PENDING, SENT, SKIPPED (désactivée, rien à signaler, occurrence manquée) ou FAILED (relance manuelle).

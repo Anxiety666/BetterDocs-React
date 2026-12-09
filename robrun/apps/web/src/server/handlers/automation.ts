@@ -28,6 +28,7 @@ import {
   listGoals,
   listTechnicalIncidents,
   retryFailedRuns,
+  runAutomationNow,
   rolesHoldingAll,
   saveAutomationConfig,
   saveGoal,
@@ -421,6 +422,45 @@ export async function handleAutomationDiagnostic(deps: Deps, req: Request): Prom
     automationsInError: result.automations.filter((a) => a.status === 'error').map((a) => a.key),
   });
   return jsonResponse(result);
+}
+
+/**
+ * POST — « Exécuter maintenant » : envoie le VRAI message (données réelles) dans le salon enregistré, sans attendre l'horaire et même
+ * si la programmation est désactivée. Mêmes contrôles qu'un envoi planifié ; tracé dans l'historique et l'audit (acteur nommé).
+ */
+export async function handleRunAutomationNow(deps: Deps, req: Request, key: string): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: MANAGE,
+    mutate: true,
+    userLimit: { name: 'automation-run-now', limit: 6, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  if (!KEY.test(key) || !getAutomation(key)) return unknownAutomation();
+  const r = await runAutomationNow(
+    { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, now: deps.now, logger: deps.logger },
+    actorOf(g),
+    key,
+  );
+  if (r.ok && r.outcome === 'sent') return jsonResponse({ ok: true, outcome: 'sent', runId: r.runId });
+  if (r.ok)
+    return jsonResponse({ ok: true, outcome: 'nothing', runId: r.runId, message: 'Rien à signaler : aucun message n’a été envoyé.' });
+  if (r.code === 'already_running')
+    return apiError(
+      409,
+      'execution_en_cours',
+      'Une exécution vient d’être lancée pour cette automatisation : patientez quelques secondes.',
+    );
+  if (r.code === 'not_configured') return apiError(409, 'salon_non_configure', 'Choisissez d’abord un salon.');
+  if (r.code === 'unknown' && !r.runId) return unknownAutomation();
+  const why = r.detail ? ` ${r.detail}` : '';
+  if (r.code === 'discord_unavailable') return apiError(503, 'discord_indisponible', `Discord est injoignable pour le moment.${why}`);
+  if (r.code === 'rate_limited')
+    return apiError(
+      429,
+      'trop_de_messages',
+      `${AUTOMATION_ERROR_LABELS.rate_limited.replace(' : envoi différé', '')} : patientez avant de relancer.`,
+    );
+  return apiError(409, 'execution_refusee', `${AUTOMATION_ERROR_LABELS[r.code]}.${why}`);
 }
 
 /** POST — relance les exécutions en échec des dernières 24 h (un message déjà envoyé n'est jamais renvoyé). */

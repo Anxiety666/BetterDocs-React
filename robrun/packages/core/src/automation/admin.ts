@@ -20,7 +20,7 @@ export interface RunItem {
   id: string;
   automationKey: string;
   label: string;
-  kind: 'SCHEDULED' | 'TEST';
+  kind: 'SCHEDULED' | 'TEST' | 'MANUAL';
   status: 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED';
   scheduledFor: string;
   sentAt: string | null;

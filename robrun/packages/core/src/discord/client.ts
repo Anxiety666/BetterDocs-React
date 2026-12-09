@@ -1,3 +1,4 @@
+import { discordNonce, fitMessageBody } from './message-limits';
 import { isSnowflake } from './snowflake';
 import type {
   DiscordApplicationInfo,
@@ -17,6 +18,8 @@ export class DiscordApiError extends Error {
     message: string,
     /** Appel concerné (« POST /channels/123/messages ») : méthode et chemin, sans paramètre ni secret. */
     public readonly route?: string,
+    /** Détail structuré d'un 400 / 50035 (« champ : raison »), jamais de contenu de message. */
+    public readonly details: readonly string[] = [],
   ) {
     super(message);
     this.name = 'DiscordApiError';
@@ -263,7 +266,8 @@ export class DiscordClient {
       path: `/channels/${channelId}/messages`,
       bucketKey: `channels:${channelId}:messages`,
       auth: this.botAuth(),
-      json: { ...body, nonce, enforce_nonce: true },
+      // Nonce réduit à 25 caractères (limite de Discord) de façon déterministe ; message borné aux limites de l'API.
+      json: { ...fitMessageBody(body), nonce: discordNonce(nonce), enforce_nonce: true },
     });
     if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse message invalide');
     return { id: data.id };
@@ -526,6 +530,7 @@ export class DiscordClient {
         message?: string;
         error?: string;
         error_description?: string;
+        errors?: unknown;
       };
       if (response.status === 404 && spec.notFoundCodes && (body.code === undefined || spec.notFoundCodes.includes(body.code))) {
         return null;
@@ -535,6 +540,7 @@ export class DiscordClient {
         body.code,
         body.message ?? body.error_description ?? body.error ?? `Erreur Discord ${response.status}`,
         `${spec.method} ${spec.path.split('?')[0]}`,
+        body.code === 50035 ? flattenFormErrors(body.errors) : [],
       );
     }
   }
@@ -580,4 +586,26 @@ export class DiscordClient {
       clearTimeout(timer);
     }
   }
+}
+
+/**
+ * Détail d'une erreur 50035 « Invalid Form Body » : l'arbre `errors` de Discord est aplati en « chemin : raison »
+ * (ex. « nonce : Must be 25 or fewer in length. »). Seuls les chemins et les messages de Discord sont conservés.
+ */
+export function flattenFormErrors(errors: unknown, path = '', out: string[] = []): string[] {
+  if (out.length >= 10 || typeof errors !== 'object' || errors === null) return out;
+  const node = errors as Record<string, unknown>;
+  if (Array.isArray(node._errors)) {
+    for (const e of node._errors) {
+      const msg = typeof e === 'object' && e !== null ? (e as { message?: unknown }).message : undefined;
+      if (typeof msg === 'string')
+        out.push(
+          `${path || 'corps'} : ${Array.from(msg, (ch) => (/\p{C}/u.test(ch) ? ' ' : ch))
+            .join('')
+            .slice(0, 160)}`,
+        );
+    }
+  }
+  for (const [key, value] of Object.entries(node)) if (key !== '_errors') flattenFormErrors(value, path ? `${path}.${key}` : key, out);
+  return out;
 }

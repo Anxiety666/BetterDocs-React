@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
@@ -20,7 +20,7 @@ interface RunItem {
   id: string;
   automationKey: string;
   label: string;
-  kind: 'SCHEDULED' | 'TEST';
+  kind: 'SCHEDULED' | 'TEST' | 'MANUAL';
   status: 'PENDING' | 'SENT' | 'SKIPPED' | 'FAILED';
   scheduledFor: string;
   sentAt: string | null;
@@ -205,6 +205,9 @@ const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const fromHex = (h: string) => parseInt(h.slice(1), 16);
 const DEFAULT_COLOR = 0xc0392b;
 
+/** Dernier résultat de « Exécuter maintenant » par automatisation : conservé quand la liste se recharge après l'exécution. */
+const lastRunResults = new Map<string, { ok: boolean; text: string }>();
+
 function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
   const fb = useFeedback();
   const [enabled, setEnabled] = useState(card.enabled);
@@ -222,6 +225,15 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
   const [windowEnd, setWindowEnd] = useState(card.windowEnd ?? '');
   const [busy, setBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  // « Exécuter maintenant » : confirmation en deux temps (jamais un envoi réel par accident) et résultat affiché sur la carte.
+  const [confirmRun, setConfirmRun] = useState(false);
+  const [runResult, setRunResultState] = useState<{ ok: boolean; text: string } | null>(lastRunResults.get(card.key) ?? null);
+  const setRunResult = (value: { ok: boolean; text: string } | null) => {
+    if (value) lastRunResults.set(card.key, value);
+    else lastRunResults.delete(card.key);
+    setRunResultState(value);
+  };
+  const runningRef = useRef(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   // Confirmation UNIQUE de l'envoi complet vers un salon non réservé, demandée à l'enregistrement.
   const [pendingConfirm, setConfirmFull] = useState<{ preview: Preview; sig: string } | null>(null);
@@ -345,6 +357,30 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
     if (r.ok) fb.success('Message de test envoyé (valeurs fictives, aucune mention).');
     else fb.error(r.message);
   }
+  /** Envoie le VRAI message (configuration enregistrée) tout de suite, même programmation désactivée. Un seul envoi à la fois. */
+  async function runNow() {
+    if (runningRef.current) return;
+    runningRef.current = true;
+    setConfirmRun(false);
+    setRunResult(null);
+    setBusy(true);
+    const r = await api<{ outcome: 'sent' | 'nothing'; message?: string }>(`/api/admin/automation/${card.key}/run`, csrfToken, {
+      method: 'POST',
+      json: {},
+    });
+    setBusy(false);
+    runningRef.current = false;
+    if (r.ok) {
+      setRunResult({
+        ok: true,
+        text:
+          r.data.outcome === 'sent'
+            ? 'Message envoyé avec les données réelles.'
+            : (r.data.message ?? 'Rien à signaler : aucun message envoyé.'),
+      });
+    } else setRunResult({ ok: false, text: r.message });
+    onChanged();
+  }
   async function retry() {
     setBusy(true);
     const r = await api<{ retried: number }>(`/api/admin/automation/${card.key}/retry`, csrfToken, { method: 'POST', json: {} });
@@ -355,7 +391,7 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
   }
 
   return (
-    <details className="rounded-lg border border-line" open={card.lastError !== null || undefined}>
+    <details className="rounded-lg border border-line" open={card.lastError !== null || runResult !== null || undefined}>
       <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
         <span className="font-medium">{card.label}</span>
         <span className={card.enabled ? 'text-sm text-fg' : 'text-sm text-dim'}>{card.enabled ? 'Activée' : 'Désactivée'}</span>
@@ -761,11 +797,50 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             salon sont conservés). Confirmer ?
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-end gap-2">
+        <dl className="grid gap-x-4 gap-y-1 text-xs text-dim sm:grid-cols-2" aria-label="Rôle de chaque bouton">
+          <div>
+            <dt className="inline text-fg">Prévisualiser</dt> <dd className="inline">rendu du message, rien n’est envoyé.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Envoyer un test</dt> <dd className="inline">message d’exemple, données fictives.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Exécuter maintenant</dt> <dd className="inline">message réel, données réelles disponibles.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Enregistrer</dt> <dd className="inline">sauvegarde la configuration.</dd>
+          </div>
+        </dl>
+        {confirmRun && (
+          <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" role="alert">
+            <p>
+              Envoyer maintenant le message réel dans le salon enregistré ? Il ne change ni l’état ni la prochaine exécution programmée. Une
+              deuxième exécution manuelle ne sera possible qu’après quelques secondes.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-primary !py-1" disabled={busy} onClick={() => void runNow()}>
+                Oui, exécuter maintenant
+              </button>
+              <button type="button" className="btn !py-1" disabled={busy} onClick={() => setConfirmRun(false)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+        {runResult && (
+          <p
+            className={runResult.ok ? 'text-sm text-fg' : 'text-sm text-signal'}
+            role={runResult.ok ? 'status' : 'alert'}
+            data-testid="run-result"
+          >
+            {runResult.text}
+          </p>
+        )}
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
           {canAdv && (
             <button
               type="button"
-              className="btn !py-1 mr-auto"
+              className="btn !py-1 sm:mr-auto"
               disabled={busy}
               onClick={() => (confirmReset ? void reset() : setConfirmReset(true))}
             >
@@ -778,6 +853,21 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
           {can && (
             <button type="button" className="btn !py-1" disabled={busy || !channelId} onClick={() => void test()}>
               Envoyer un test
+            </button>
+          )}
+          {can && (
+            <button
+              type="button"
+              className="btn !py-1"
+              disabled={busy || !card.channelId || dirty || confirmRun}
+              title={
+                dirty
+                  ? 'Enregistrez d’abord : l’exécution utilise la configuration enregistrée.'
+                  : 'Envoie le message réel dans le salon enregistré, même si la programmation est désactivée.'
+              }
+              onClick={() => setConfirmRun(true)}
+            >
+              Exécuter maintenant
             </button>
           )}
           {can && card.lastError && (
@@ -1000,6 +1090,7 @@ function History({ snap, csrfToken }: { snap: Snapshot; csrfToken: string }) {
             <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line px-3 py-2 text-sm">
               <span className="font-medium">{r.label}</span>
               {r.kind === 'TEST' && <span className="text-dim">Test</span>}
+              {r.kind === 'MANUAL' && <span className="text-dim">Manuelle</span>}
               <span className={r.status === 'FAILED' ? 'text-signal' : r.status === 'SENT' ? 'text-fg' : 'text-dim'}>
                 {STATUS[r.status]}
               </span>
