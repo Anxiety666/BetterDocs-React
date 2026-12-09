@@ -26,6 +26,7 @@ interface RunItem {
   sentAt: string | null;
   attempts: number;
   error: { code: string; label: string } | null;
+  detail: string | null;
 }
 interface Card {
   key: string;
@@ -674,6 +675,7 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
           <p className="text-xs text-dim">
             Dernière exécution : {STATUS[card.lastRun.status]} — {formatDate(card.lastRun.sentAt ?? card.lastRun.scheduledFor)}
             {card.lastRun.error ? ` — ${card.lastRun.error.label}` : ''}
+            {card.lastRun.detail && <span className="mt-1 block break-words text-signal">{card.lastRun.detail}</span>}
           </p>
         )}
         {preview && (
@@ -1003,6 +1005,7 @@ function History({ snap, csrfToken }: { snap: Snapshot; csrfToken: string }) {
               </span>
               {r.error && <span className="text-signal">{r.error.label}</span>}
               <span className="ml-auto text-xs text-dim">{formatDate(r.sentAt ?? r.scheduledFor)}</span>
+              {r.detail && <span className="basis-full break-words text-xs text-dim">{r.detail}</span>}
             </li>
           ))}
         </ul>
@@ -1028,6 +1031,90 @@ function History({ snap, csrfToken }: { snap: Snapshot; csrfToken: string }) {
  * Centre d'automatisation : tout est désactivé par défaut. Salons et rôles se choisissent par leur NOM ; chaque message se prévisualise
  * (valeurs fictives) et s'essaie par un envoi de test. Aucune automatisation n'effectue de Wipe, de retrait, de sanction ni de changement de rôle.
  */
+interface Diagnostic {
+  guildId: string;
+  webVersion: string;
+  botVersion: string | null;
+  botSeenAt: string | null;
+  steps: { id: string; label: string; ok: boolean; detail: string }[];
+  automations: {
+    key: string;
+    label: string;
+    enabled: boolean;
+    channelId: string | null;
+    channelName: string | null;
+    status: 'ok' | 'warning' | 'error' | 'idle';
+    detail: string;
+  }[];
+}
+
+/** Diagnostic Discord en lecture seule : dit précisément ce qui répond (ou refuse) côté Discord, serveur, salons et chaque automatisation. */
+function DiagnosticPanel({ csrfToken }: { csrfToken: string }) {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<Diagnostic | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function run() {
+    setBusy(true);
+    setError(null);
+    const r = await api<Diagnostic>('/api/admin/automation/diagnostic', csrfToken);
+    setBusy(false);
+    if (r.ok) setResult(r.data);
+    else setError(r.message);
+  }
+  const mark = { ok: 'OK', warning: 'À surveiller', error: 'Refus', idle: 'Sans salon' } as const;
+  return (
+    <details className="card p-6">
+      <summary className="cursor-pointer text-lg font-display font-medium">Diagnostic Discord</summary>
+      <div className="mt-3 space-y-3 text-sm">
+        <p className="text-dim">
+          Vérifie, sans rien envoyer, le jeton du bot, le serveur, les rôles, les salons et, pour chaque automatisation, si un envoi serait
+          accepté — et sinon pourquoi (appel, statut HTTP, code Discord).
+        </p>
+        <button type="button" className="btn btn-primary !py-1" disabled={busy} onClick={() => void run()}>
+          {busy ? 'Vérification…' : 'Lancer le diagnostic'}
+        </button>
+        {error && (
+          <p role="alert" className="break-words text-signal">
+            {error}
+          </p>
+        )}
+        {result && (
+          <div className="space-y-3">
+            <p className="break-words text-xs text-dim">
+              Serveur configuré : {result.guildId} · site v{result.webVersion} · bot{' '}
+              {result.botVersion ? `v${result.botVersion}` : 'jamais vu'}
+              {result.botSeenAt ? ` (dernier signal : ${formatDate(result.botSeenAt)})` : ''}
+            </p>
+            <ul className="space-y-1">
+              {result.steps.map((st) => (
+                <li key={st.id} className="break-words">
+                  <span className={st.ok ? 'text-fg' : 'text-signal'}>{st.ok ? 'OK' : 'Échec'}</span> — {st.label} :{' '}
+                  <span className="text-dim">{st.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <ul className="space-y-1">
+              {result.automations
+                .filter((a) => a.status !== 'idle')
+                .map((a) => (
+                  <li key={a.key} className="break-words rounded-md border border-line px-3 py-2">
+                    <span className="font-medium">{a.label}</span> —{' '}
+                    <span className={a.status === 'error' ? 'text-signal' : a.status === 'warning' ? 'text-gold' : 'text-fg'}>
+                      {mark[a.status]}
+                    </span>
+                    {a.channelName ? ` · #${a.channelName}` : ''}
+                    <span className="block text-xs text-dim">{a.detail}</span>
+                  </li>
+                ))}
+            </ul>
+            {result.automations.every((a) => a.status === 'idle') && <p className="text-dim">Aucune automatisation n’a encore de salon.</p>}
+          </div>
+        )}
+      </div>
+    </details>
+  );
+}
+
 export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -1050,6 +1137,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const groups = [...new Map(snap.cards.map((c) => [c.group, c.groupLabel])).entries()];
   return (
     <div className="space-y-6">
+      {snap.canManage && <DiagnosticPanel csrfToken={csrfToken} />}
       {(snap.failures > 0 || snap.incidents.open > 0) && (
         <div role="alert" className="rounded-lg border border-signal px-4 py-3 text-sm">
           {snap.failures > 0 && (

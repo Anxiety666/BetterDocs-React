@@ -18,6 +18,7 @@ import {
   countRecentAutomationFailures,
   deactivateGoal,
   describeChannels,
+  diagnoseAutomations,
   getAutomation,
   getAutomationOverview,
   GOAL_PERIODS,
@@ -390,17 +391,36 @@ export async function handleTestAutomation(deps: Deps, req: Request, key: string
   if (touchesAdvanced(body.data) && !g.ctx.permissions.has('automation.advanced'))
     return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
   const r = await sendAutomationTest(
-    { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, now: deps.now },
+    { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, now: deps.now, logger: deps.logger },
     actorOf(g),
     key,
     body.data,
   );
   if (r.ok) return jsonResponse({ ok: true });
-  if (r.code === 'discord_unavailable') return apiError(503, 'discord_indisponible', 'Discord est injoignable pour le moment.');
+  // Cause précise (appel, statut HTTP, code Discord) : jamais un simple code.
+  const why = r.code === 'rate_limited' || !r.detail ? '' : ` ${r.detail}`;
+  if (r.code === 'discord_unavailable') return apiError(503, 'discord_indisponible', `Discord est injoignable pour le moment.${why}`);
   if (r.code === 'not_configured') return apiError(409, 'salon_non_configure', 'Choisissez d’abord un salon.');
   if (r.code === 'rate_limited')
     return apiError(429, 'trop_de_tests', 'Trop de tests récents pour cette automatisation : patientez quelques minutes.');
-  return apiError(409, 'test_refuse', AUTOMATION_ERROR_LABELS[r.code]);
+  return apiError(409, 'test_refuse', `${AUTOMATION_ERROR_LABELS[r.code]}.${why}`);
+}
+
+/**
+ * GET — diagnostic Discord en LECTURE SEULE (aucun envoi) : jeton, serveur, rôles, salons, puis, pour chaque automatisation, si un envoi
+ * serait accepté et sinon pourquoi. Administrateurs de l'automatisation uniquement ; limité en fréquence (appels à Discord).
+ */
+export async function handleAutomationDiagnostic(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: MANAGE, userLimit: { name: 'automation-diagnostic', limit: 6, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const result = await diagnoseAutomations({ prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, now: deps.now });
+  const failed = result.steps.filter((s) => !s.ok).map((s) => s.id);
+  deps.logger.info('Diagnostic des automatisations', {
+    guildId: result.guildId,
+    failedSteps: failed,
+    automationsInError: result.automations.filter((a) => a.status === 'error').map((a) => a.key),
+  });
+  return jsonResponse(result);
 }
 
 /** POST — relance les exécutions en échec des dernières 24 h (un message déjà envoyé n'est jamais renvoyé). */

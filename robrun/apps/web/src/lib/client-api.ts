@@ -16,7 +16,14 @@ export async function api<T>(url: string, csrf: string, init?: Omit<RequestInit,
         ok: false,
         status: res.status,
         code: typeof body.erreur === 'string' ? body.erreur : null,
-        message: typeof body.message === 'string' ? body.message : `Erreur ${res.status}`,
+        // Pas de message JSON de notre API : la réponse ne vient pas de nos routes (route absente d'un site déployé plus ancien,
+        // proxy…). On l'écrit clairement plutôt qu'un simple code.
+        message:
+          typeof body.message === 'string'
+            ? body.message
+            : `Erreur ${res.status} renvoyée par le serveur web (${new URL(url, 'http://x').pathname}), pas par Discord : ${
+                res.status === 404 ? 'cette adresse n’existe pas dans la version déployée du site' : 'réponse sans détail'
+              }.`,
         body,
       };
     }

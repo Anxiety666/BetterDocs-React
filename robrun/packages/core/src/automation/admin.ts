@@ -26,6 +26,8 @@ export interface RunItem {
   sentAt: string | null;
   attempts: number;
   error: { code: string; label: string } | null;
+  /** Cause précise de l'échec (appel, statut HTTP, code Discord) : aucun secret ni contenu de message. */
+  detail: string | null;
 }
 
 export interface AutomationCard {
@@ -73,6 +75,7 @@ function toRun(r: {
   sentAt: Date | null;
   attempts: number;
   lastError: string | null;
+  summary: unknown;
 }): RunItem {
   return {
     id: r.id,
@@ -84,7 +87,14 @@ function toRun(r: {
     sentAt: r.sentAt?.toISOString() ?? null,
     attempts: r.attempts,
     error: errorLabel(r.lastError),
+    detail: diagnosticOf(r.summary),
   };
+}
+
+function diagnosticOf(summary: unknown): string | null {
+  if (typeof summary !== 'object' || summary === null) return null;
+  const d = (summary as Record<string, unknown>).diagnostic;
+  return typeof d === 'string' && d !== '' ? d.slice(0, 500) : null;
 }
 
 /** Une carte par automatisation : état, réglages, prochaine et dernière exécution. Aucune donnée du clan. */

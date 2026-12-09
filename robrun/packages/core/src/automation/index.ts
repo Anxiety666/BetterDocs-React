@@ -11,3 +11,5 @@ export * from './admin';
 export * from './template';
 export * from './customize';
 export * from './waivers';
+export * from './diagnostic';
+export * from './health';

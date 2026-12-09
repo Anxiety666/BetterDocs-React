@@ -15,6 +15,8 @@ export class DiscordApiError extends Error {
     public readonly status: number,
     public readonly discordCode: number | undefined,
     message: string,
+    /** Appel concerné (« POST /channels/123/messages ») : méthode et chemin, sans paramètre ni secret. */
+    public readonly route?: string,
   ) {
     super(message);
     this.name = 'DiscordApiError';
@@ -532,6 +534,7 @@ export class DiscordClient {
         response.status,
         body.code,
         body.message ?? body.error_description ?? body.error ?? `Erreur Discord ${response.status}`,
+        `${spec.method} ${spec.path.split('?')[0]}`,
       );
     }
   }

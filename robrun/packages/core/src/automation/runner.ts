@@ -16,6 +16,7 @@ import {
   type AutomationDef,
   type AutomationError,
 } from './constants';
+import { classifyDiscordFailure, type DiagStep } from './diagnostic';
 import { AUTOMATION_MARKER_PREFIX, withMarker } from './message';
 import { BUILDERS, type BuildResult } from './reports';
 import { latestOccurrence, MS, runKeyFor } from './schedule';
@@ -196,6 +197,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
   // Désactivée entre-temps, ou salon retiré : rien n'est envoyé.
   if (!cfg.enabled) return finish(env, row, 'SKIPPED', 'disabled');
   if (!cfg.channelId) return finish(env, row, 'FAILED', 'not_configured');
+  let step: DiagStep = 'context';
   try {
     const c = await getCtx();
     // Confidentialité du salon et des destinataires, relue MAINTENANT (rôles et surcharges Discord, droits du site).
@@ -234,7 +236,9 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
     );
     const body = withMarker(custom, row.nonce.slice(0, 12));
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
+    step = 'adopt';
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));
+    step = 'publish';
     const messageId = already ?? (await env.discord.createMessage(cfg.channelId, body, row.nonce)).id;
     await finish(env, row, 'SENT', null, {
       messageId,
@@ -249,10 +253,11 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
     });
   } catch (error) {
     if (error instanceof DiscordUnavailableError) return transient(env, row);
-    if (error instanceof DiscordApiError) {
-      if (error.status === 403 || error.status === 401) return finish(env, row, 'FAILED', 'missing_permissions');
-      if (error.status === 404) return finish(env, row, 'FAILED', 'channel_not_found');
-      return finish(env, row, 'FAILED', 'rejected');
+    const failure = classifyDiscordFailure(error, step);
+    if (failure) {
+      // Journal exploitable (Railway) : quel appel, quel statut, quel code Discord — jamais de jeton ni de contenu de message.
+      env.logger?.warn('Automatisation : refus de Discord', { automation: row.automationKey, channelId: cfg.channelId, ...failure.log });
+      return finish(env, row, 'FAILED', failure.code, { summary: { diagnostic: failure.detail, channelId: cfg.channelId } });
     }
     throw error;
   }
@@ -270,7 +275,7 @@ async function findAlreadyPublished(env: AutomationEnv, channelId: string, botId
 
 // ------------------------------------------------------------------------------------------------------------ test et relance
 
-export type AutomationTestResult = { ok: true } | { ok: false; code: AutomationError };
+export type AutomationTestResult = { ok: true } | { ok: false; code: AutomationError; detail?: string };
 
 /**
  * Message de TEST : exemple aux valeurs fictives, envoyé dans le salon enregistré, après les MÊMES contrôles qu'un envoi réel
@@ -301,7 +306,7 @@ export async function sendAutomationTest(
     where: { automationKey, kind: 'TEST', createdAt: { gt: new Date(now.getTime() - 10 * MS.MIN) } },
   });
   if (recentTests >= 3) return { ok: false, code: 'rate_limited' };
-  const record = (status: 'SENT' | 'FAILED', code: AutomationError | null, messageId: string | null) =>
+  const record = (status: 'SENT' | 'FAILED', code: AutomationError | null, messageId: string | null, diagnostic?: string) =>
     env.prisma.$transaction(async (tx) => {
       // Une exécution naît sans message ni date d'envoi (garde-fou de la base) : « envoyé » s'écrit en second.
       const created = await tx.automationRun.create({
@@ -313,7 +318,7 @@ export async function sendAutomationTest(
           status: status === 'SENT' ? 'PENDING' : status,
           lastError: code,
           nonce: randomBytes(16).toString('hex'),
-          summary: { channelId: target.channelId ?? '' },
+          summary: { channelId: target.channelId ?? '', ...(diagnostic ? { diagnostic } : {}) },
         },
       });
       if (status === 'SENT') await tx.automationRun.update({ where: { id: created.id }, data: { status, sentAt: now, messageId } });
@@ -328,6 +333,7 @@ export async function sendAutomationTest(
         ip: actor.ip ?? null,
       });
     });
+  let step: DiagStep = 'context';
   try {
     const ctx = await loadChannelContext(env.discord, env.guildId);
     // Mêmes contrôles qu'un envoi réel pour le salon et les droits du bot.
@@ -347,6 +353,7 @@ export async function sendAutomationTest(
       return { ok: false, code: verdict.code };
     }
     if (verdict.ok) custom.delivery = verdict.delivery;
+    step = 'publish';
     const created = await env.discord.createMessage(
       target.channelId!,
       buildCustomSample(def, await siteName(env.prisma), custom, now),
@@ -355,12 +362,16 @@ export async function sendAutomationTest(
     await record('SENT', null, created.id);
     return { ok: true };
   } catch (error) {
-    if (error instanceof DiscordUnavailableError) return { ok: false, code: 'discord_unavailable' };
-    if (error instanceof DiscordApiError) {
-      const code: AutomationError =
-        error.status === 404 ? 'channel_not_found' : error.status === 403 || error.status === 401 ? 'missing_permissions' : 'rejected';
-      await record('FAILED', code, null);
-      return { ok: false, code };
+    const failure = classifyDiscordFailure(error, step);
+    if (failure) {
+      env.logger?.warn('Test d’automatisation : refus de Discord', {
+        automation: automationKey,
+        channelId: target.channelId,
+        ...failure.log,
+      });
+      if (failure.code === 'discord_unavailable') return { ok: false, code: failure.code, detail: failure.detail };
+      await record('FAILED', failure.code, null, failure.detail);
+      return { ok: false, code: failure.code, detail: failure.detail };
     }
     throw error;
   }

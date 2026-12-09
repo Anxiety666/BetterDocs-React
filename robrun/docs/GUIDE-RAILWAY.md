@@ -175,3 +175,6 @@ Compatibilité : la migration crée un rôle (`CREATE ROLE robrun_privacy`) : le
 
 ## Phase 10 — renseignements sur le jeu
 Aucune nouvelle variable. Les services `web` et `bot` doivent pouvoir joindre en HTTPS `metaforge.app` et `api.steampowered.com` ; le bot (rôle `robrun_bot`) relève fréquentation, actualités et serveurs et alimente le cache partagé. Sans bot, la page reste lisible mais les données vieillissent (signalées comme périmées).
+
+## Lire les erreurs des automatisations (404, refus Discord)
+Dans Railway, ouvrez les journaux du service **bot** (envois planifiés) et du service **web** (tests, diagnostic) et filtrez sur `refus de Discord` ou `Diagnostic des automatisations`. Chaque ligne JSON donne `automation`, `channelId`, `step`, `route`, `status`, `apiError` (code Discord) et `apiMessage` ; aucun secret n'y figure. Dans le centre d'automatisation, « Lancer le diagnostic » vérifie serveur, salons et droits du bot (lecture seule). Vérifiez que `DISCORD_GUILD_ID` est identique sur web et bot et que `DISCORD_API_BASE_URL` est absent ou égal à `https://discord.com/api/v10`.
