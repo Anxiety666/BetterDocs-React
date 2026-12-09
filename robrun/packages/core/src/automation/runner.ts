@@ -228,7 +228,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
     const custom = applyCustomization(
       built.body,
       def,
-      { ...cfg, delivery: verdict.delivery },
+      { ...cfg, delivery: verdict.delivery, mentionRoleIds: cfg.mentionRoleIds.filter((id) => id !== env.guildId) },
       { siteName: site, now: env.now(), count: built.summary.count },
       { mentions: true },
     );

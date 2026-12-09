@@ -34,6 +34,17 @@ export interface RouteDef {
     | 'info';
 }
 
+/** Catégories du menu, dans l'ordre d'affichage. Chaque `group` de ROUTES doit y figurer (test) : sinon la page n'apparaît pas dans le menu. */
+export const NAV_GROUPS: readonly { id: RouteDef['group']; title: string; admin?: boolean }[] = [
+  { id: 'home', title: 'Accueil' },
+  { id: 'money', title: 'Argent du clan' },
+  { id: 'people', title: 'Communauté' },
+  { id: 'help', title: 'Le jeu et l’aide' },
+  { id: 'admin-content', title: 'Gérer le contenu', admin: true },
+  { id: 'admin-access', title: 'Accès et sécurité', admin: true },
+  { id: 'admin-site', title: 'Site et bot', admin: true },
+];
+
 export const ROUTES = [
   {
     href: '/tableau-de-bord',
@@ -142,7 +153,7 @@ export const ROUTES = [
     description: 'Comprendre le site : à quoi sert chaque page, les mots employés, les questions fréquentes.',
     requires: [],
     section: 'general',
-    group: 'home',
+    group: 'help',
     icon: 'info',
   },
   {

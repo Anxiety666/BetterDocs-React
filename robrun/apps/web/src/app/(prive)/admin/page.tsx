@@ -27,16 +27,21 @@ export default async function AdminHome() {
     },
     {
       title: 'Site et bot',
-      text: 'Apparence du site et santé du bot Discord.',
-      tools: pick(['/admin/configuration', '/admin/bot']),
+      text: 'Automatisations Discord, apparence du site et santé du bot.',
+      tools: pick(['/admin/automatisation', '/admin/configuration', '/admin/bot']),
     },
     {
       title: 'Accès et sécurité',
       text: 'Ce qui décide de qui peut voir et faire quoi, et ce qui touche aux données personnelles. Chaque action est journalisée ; les plus sensibles demandent une confirmation.',
-      tools: pick(['/admin/permissions', '/admin/confidentialite', '/admin/audit']),
+      tools: pick(['/admin/permissions', '/admin/confidentialite', '/admin/audit', '/admin/wipe']),
       careful: true,
     },
-  ].filter((g) => g.tools.length > 0);
+  ];
+  // Filet de sécurité : tout outil d'administration autorisé mais non rangé ci-dessus apparaît quand même ici.
+  const placed = new Set(sections.flatMap((s) => s.tools.map((t) => t.href)));
+  const others = visible.filter((r) => r.section === 'admin' && r.href !== '/admin' && !placed.has(r.href));
+  if (others.length) sections.push({ title: 'Autres outils', text: 'Autres outils autorisés pour votre rôle.', tools: others });
+  const shown = sections.filter((g) => g.tools.length > 0);
 
   return (
     <AppShell
@@ -57,9 +62,9 @@ export default async function AdminHome() {
           </div>
         ))}
       </div>
-      {sections.length ? (
+      {shown.length ? (
         <div className="mt-10 space-y-10">
-          {sections.map((g) => (
+          {shown.map((g) => (
             <section key={g.title} aria-labelledby={`g-${g.title}`}>
               <h2 id={`g-${g.title}`} className="text-lg font-display font-medium">
                 {g.title}

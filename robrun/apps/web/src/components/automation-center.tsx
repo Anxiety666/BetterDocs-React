@@ -107,13 +107,9 @@ interface WaiverItem {
   id: string;
   automationKey: string;
   channelId: string;
-  status: 'PROPOSED' | 'ACTIVE';
   current: boolean;
-  fingerprint: string;
-  proposedAt: string;
-  expiresAt: string;
-  proposedByMe: boolean;
-  confirmedByMe: boolean;
+  grantedAt: string | null;
+  grantedByMe: boolean;
 }
 interface Preview {
   title: string;
@@ -208,99 +204,74 @@ const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const fromHex = (h: string) => parseInt(h.slice(1), 16);
 const DEFAULT_COLOR = 0xc0392b;
 
-function WaiverPanel({
-  card,
-  snap,
-  csrfToken,
-  onChanged,
-  preview,
-}: {
-  card: Card;
-  snap: Snapshot;
-  csrfToken: string;
-  onChanged: () => void;
-  preview: Preview | null;
-}) {
+function WaiverPanel({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
   const fb = useFeedback();
   const [busy, setBusy] = useState(false);
-  const [print, setPrint] = useState('');
-  const waiver = snap.waivers.find((w) => w.automationKey === card.key) ?? null;
-  async function act(action: 'propose' | 'confirm' | 'revoke') {
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const waiver = snap.waivers.find((w) => w.automationKey === card.key && w.channelId === card.channelId) ?? null;
+  const active = waiver?.current === true;
+  // L'aperçu des réglages ENREGISTRÉS (contenu, destinataires) s'affiche tout de suite : une seule action reste à faire.
+  useEffect(() => {
+    if (active) return;
+    let alive = true;
+    void api<Preview>(`/api/admin/automation/${card.key}/preview`, csrfToken, { method: 'POST', json: {} }).then((r) => {
+      if (alive && r.ok) setPreview(r.data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [active, card.key, csrfToken, card.channelId]);
+  async function act(action: 'grant' | 'revoke') {
     setBusy(true);
-    const path = action === 'propose' || !waiver ? 'waiver' : `waiver/${waiver.id}`;
+    const path = action === 'grant' || !waiver ? 'waiver' : `waiver/${waiver.id}`;
     const r = await api(`/api/admin/automation/${card.key}/${path}`, csrfToken, {
       method: 'POST',
-      json: { action, ...(action === 'confirm' ? { fingerprint: print.trim().toLowerCase() } : {}) },
+      json: { action, ...(action === 'grant' && preview ? { preview: preview.fingerprint } : {}) },
     });
     setBusy(false);
     if (r.ok) {
-      fb.success(
-        action === 'propose' ? 'Dérogation proposée : un autre administrateur principal doit la confirmer.' : 'Dérogation mise à jour.',
-      );
-      setPrint('');
+      fb.success(action === 'grant' ? 'Envoi complet autorisé dans ce salon.' : 'Autorisation révoquée.');
       onChanged();
     } else fb.error(r.message);
   }
   return (
-    <div className="space-y-2 rounded-md border border-line p-3 text-sm" aria-label="Dérogation de diffusion">
-      <p className="font-medium">Dérogation de diffusion (deux administrateurs principaux)</p>
-      <p className="text-dim">
-        Autorise l’envoi du message COMPLET dans ce salon malgré les avertissements. Elle est liée au salon et au contenu actuels : toute
-        modification du salon, des rôles, du texte ou de la couleur l’invalide. Elle expire au bout de 30 jours et se révoque à tout moment.
-      </p>
-      {!waiver && (
+    <div className="space-y-2 rounded-md border border-line p-3 text-sm" aria-label="Autorisation d’envoi complet">
+      <p className="font-medium">Envoi complet dans un salon non réservé</p>
+      {active ? (
         <>
-          <p className="text-dim">Aucune dérogation. Prévisualisez le message et ses destinataires, puis proposez-la.</p>
-          {snap.isOwner && (
-            <button type="button" className="btn !py-1" disabled={busy} onClick={() => void act('propose')}>
-              Proposer une dérogation
-            </button>
-          )}
-        </>
-      )}
-      {waiver && (
-        <>
-          <p>
-            {waiver.status === 'ACTIVE' ? 'Active' : 'Proposée, en attente de confirmation'}
-            {waiver.current ? '' : ' — sans effet : les réglages ont changé depuis'} · empreinte{' '}
-            <code className="font-mono">{waiver.fingerprint}</code> · expire le {formatDate(waiver.expiresAt)}
+          <p className="text-dim">
+            Autorisé{waiver.grantedAt ? ` le ${formatDate(waiver.grantedAt)}` : ''}, sans échéance. Elle ne vaut que pour ce salon et ce
+            contenu : toute modification la rend sans effet.
           </p>
-          {snap.isOwner && waiver.status === 'PROPOSED' && !waiver.proposedByMe && waiver.current && (
-            <div className="space-y-2">
-              <p className="text-dim">
-                Confirmez uniquement après avoir lu l’aperçu et les destinataires ci-dessus
-                {preview ? ` (empreinte de l’aperçu : ${preview.fingerprint})` : ' (cliquez sur « Prévisualiser »)'} : recopiez l’empreinte.
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  className="input !w-44"
-                  aria-label="Empreinte à recopier"
-                  value={print}
-                  maxLength={12}
-                  onChange={(e) => setPrint(e.target.value)}
-                />
-                <button
-                  type="button"
-                  className="btn btn-primary !py-1"
-                  disabled={busy || print.trim().length !== 12}
-                  onClick={() => void act('confirm')}
-                >
-                  Confirmer la dérogation
-                </button>
-              </div>
-            </div>
-          )}
-          {waiver.status === 'PROPOSED' && waiver.proposedByMe && (
-            <p className="text-dim">Vous l’avez proposée : un AUTRE administrateur principal doit confirmer.</p>
-          )}
           {snap.isOwner && (
             <button type="button" className="btn !py-1" disabled={busy} onClick={() => void act('revoke')}>
-              Révoquer
+              Révoquer l’autorisation
             </button>
           )}
         </>
+      ) : snap.isOwner ? (
+        <>
+          <p className="text-gold">
+            Ce message contient des informations confidentielles du clan : des membres non autorisés pourront le lire dans ce salon.
+          </p>
+          {preview ? (
+            <div className="space-y-1 rounded-md border border-line bg-raised p-2">
+              <p className="font-medium">{preview.title}</p>
+              <p className="text-xs text-dim">
+                Sera publié dans {preview.recipients.channelName ? `#${preview.recipients.channelName}` : 'le salon choisi'}
+                {preview.recipients.mentionedRoles.length > 0 && `, avec mention de : ${preview.recipients.mentionedRoles.join(', ')}`}.
+              </p>
+            </div>
+          ) : (
+            <p className="text-dim">Chargement de l’aperçu…</p>
+          )}
+          <button type="button" className="btn btn-primary !py-1" disabled={busy || !preview} onClick={() => void act('grant')}>
+            Autoriser l’envoi complet
+          </button>
+        </>
+      ) : (
+        <p className="text-dim">Seul un administrateur principal peut autoriser l’envoi complet (ou choisissez le mode anonymisé).</p>
       )}
-      {!snap.isOwner && <p className="text-dim">Seuls les administrateurs principaux peuvent proposer, confirmer ou révoquer.</p>}
     </div>
   );
 }
@@ -525,11 +496,14 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             </ul>
             {assess.needsWaiver && (
               <p className="text-dim">
-                Pour publier le message complet ici : une dérogation validée par deux administrateurs principaux (voir « Avancé »). Sans
-                elle, l’envoi est refusé. Le mode « anonymisé » reste possible : aucune donnée, une simple invitation à consulter le site.
+                Pour publier le message complet ici : un administrateur principal doit l’autoriser (ci-dessous). Sans cela, l’envoi est
+                refusé. Le mode « anonymisé » reste possible : aucune donnée, une simple invitation à consulter le site.
               </p>
             )}
           </div>
+        )}
+        {assess?.needsWaiver && delivery === 'full' && card.channelId === channelId && card.delivery === 'full' && (
+          <WaiverPanel card={card} snap={snap} csrfToken={csrfToken} onChanged={onChanged} />
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           {card.params.map((spec) => (
@@ -688,18 +662,15 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
               </div>
               <p className="hint">Les tests et aperçus ne notifient jamais ces rôles.</p>
             </fieldset>
-            {assess?.needsWaiver && delivery === 'full' && card.channelId === channelId && (
-              <WaiverPanel card={card} snap={snap} csrfToken={csrfToken} onChanged={onChanged} preview={preview} />
-            )}
             <div className="text-sm text-dim">
               <p className="font-medium text-fg">Ce qui reste restreint</p>
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  Le salon doit exister et le bot doit pouvoir y voir, écrire et joindre des embeds : aucune dérogation n’y change rien.
+                  Le salon doit exister et le bot doit pouvoir y voir, écrire et joindre des embeds : aucune autorisation n’y change rien.
                 </li>
                 <li>
-                  Contenu complet sensible dans un salon non réservé : dérogation de deux administrateurs principaux distincts, valable 30
-                  jours, invalidée à toute modification.
+                  Contenu complet sensible dans un salon non réservé : autorisation d’un administrateur principal, sans échéance, révocable
+                  à tout moment, sans effet dès que le salon ou le contenu change.
                 </li>
                 <li>
                   Aucun secret ni mention brute dans les textes ; variables limitées à la liste ci-dessus ; jamais @everyone ni @here ;
@@ -754,7 +725,7 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
               <p className="text-xs text-gold">
                 {preview.sendAllowed
                   ? 'Envoi autorisé malgré les avertissements.'
-                  : 'Envoi refusé en l’état (dérogation ou mode anonyme requis).'}
+                  : 'Envoi refusé en l’état (autorisation ou mode anonyme requis).'}
               </p>
             )}
             <p className="text-xs text-dim">Valeurs d’exemple fictives ; aucune mention réelle dans l’aperçu.</p>

@@ -6,12 +6,11 @@ import {
   automationTargetVerdictFor,
   buildCustomSample,
   configHashOf,
-  confirmWaiver,
+  grantWaiver,
   DELIVERIES,
   DELIVERY_LABELS,
   listOpenWaivers,
   previewOf,
-  proposeWaiver,
   resolveAutomationTarget,
   revokeWaiver,
   TEMPLATE_VARIABLES,
@@ -95,11 +94,7 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
     }
   }
   const waivers = g.ctx.permissions.has('automation.manage')
-    ? (await listOpenWaivers(deps.prisma, now)).map(({ proposedBy, confirmedBy, ...w }) => ({
-        ...w,
-        proposedByMe: proposedBy === g.ctx.user.discordId,
-        confirmedByMe: confirmedBy === g.ctx.user.discordId,
-      }))
+    ? (await listOpenWaivers(deps.prisma)).map(({ grantedBy, ...w }) => ({ ...w, grantedByMe: grantedBy === g.ctx.user.discordId }))
     : [];
   return jsonResponse({
     canManage: g.ctx.permissions.has('automation.manage'),
@@ -167,6 +162,8 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
   const advanced = validateAdvanced(def, body.data);
   if (!advanced.ok) return apiError(422, 'donnees_invalides', `Réglage avancé invalide : ${advanced.field}.`);
+  if (body.data.mentionRoleIds?.length && !(await mentionableRoles(deps, body.data.mentionRoleIds)))
+    return apiError(422, 'donnees_invalides', 'Réglage avancé invalide : rôle à mentionner inconnu.');
   const configs = await listAutomationConfigs(deps.prisma);
   const current = configs.find((c) => c.key === key)!;
   const reset = body.data.reset === true;
@@ -203,6 +200,13 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
   return apiError(422, 'donnees_invalides', messages[r.code]);
 }
 
+/** Rôles à mentionner : tous présents sur le serveur ; l'identifiant du serveur (= @everyone) est toujours refusé. */
+async function mentionableRoles(deps: Deps, ids: string[]): Promise<boolean> {
+  if (ids.includes(deps.config.guildId)) return false;
+  const found = await deps.prisma.discordRole.count({ where: { id: { in: ids }, deletedAt: null } });
+  return found === new Set(ids).size;
+}
+
 /**
  * Salon et destinataires revérifiés sur Discord (si on active, change de salon ou de contenu). `null` = accepté.
  * Blocages absolus : salon introuvable, droits du bot. Salon non réservé : mode anonyme, ou dérogation valide pour ce contenu précis.
@@ -231,7 +235,7 @@ async function verifyTarget(
     return apiError(
       409,
       'derogation_requise',
-      'Ce salon n’est pas réservé aux rôles autorisés : choisissez le mode anonyme, ou faites valider une dérogation par deux administrateurs principaux.',
+      'Ce salon n’est pas réservé aux rôles autorisés : choisissez le mode anonyme ou autorisez l’envoi complet (administrateur principal).',
     );
   return apiError(409, 'salon_refuse', `${AUTOMATION_ERROR_LABELS[verdict.code]}.`);
 }
@@ -326,8 +330,9 @@ const testSchema = z
 
 const waiverSchema = z
   .object({
-    action: z.enum(['propose', 'confirm', 'revoke']),
-    fingerprint: z
+    action: z.enum(['grant', 'revoke']),
+    /** Empreinte du message prévisualisé : l'autorisation ne vaut que pour CE contenu et CES destinataires. */
+    preview: z
       .string()
       .regex(/^[a-f0-9]{12}$/)
       .optional(),
@@ -336,42 +341,36 @@ const waiverSchema = z
 const WAIVER_MESSAGES = {
   unknown: 'Automatisation introuvable.',
   not_needed: 'Une dérogation ne concerne que le message complet.',
-  no_channel: 'Choisissez et enregistrez d’abord un salon.',
-  already_open: 'Une dérogation valide existe déjà pour ces réglages.',
+  no_channel: 'Enregistrez d’abord un salon.',
+  already_open: 'Cet envoi est déjà autorisé.',
   not_found: 'Dérogation introuvable.',
-  same_admin: 'La confirmation doit venir d’un AUTRE administrateur principal que le proposant.',
-  expired: 'Cette proposition a expiré : refaites-la.',
-  changed: 'Les réglages ont changé depuis la proposition : refaites-la.',
-  wrong_state: 'Cette dérogation n’est plus dans un état qui le permet.',
+  wrong_state: 'Cette dérogation est déjà révoquée.',
+  stale_preview: 'Les réglages ont changé : relisez l’aperçu avant d’autoriser.',
 } as const;
 
-/** POST — propose, confirme ou révoque une dérogation. Administrateurs principaux uniquement ; confirmation par un autre que le proposant. */
+/** POST — autorise (après aperçu) ou révoque, à tout moment, l'envoi complet vers un salon non réservé. Administrateurs principaux ; un seul suffit. */
 export async function handleWaiverAction(deps: Deps, req: Request, key: string, waiverId: string | null): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: MANAGE,
     mutate: true,
-    userLimit: { name: 'automation-waiver', limit: 10, windowMs: 60_000 },
+    userLimit: { name: 'automation-waiver', limit: 20, windowMs: 60_000 },
   });
   if (!g.ok) return g.response;
-  if (!g.ctx.isOwner) return apiError(403, 'acces_refuse', 'Seuls les administrateurs principaux gèrent les dérogations.');
+  if (!g.ctx.isOwner) return apiError(403, 'acces_refuse', 'Réservé aux administrateurs principaux.');
   if (!KEY.test(key) || !getAutomation(key)) return unknownAutomation();
   const body = await readJson(req, waiverSchema, 512);
   if (!body.ok) return body.response;
   const actor = actorOf(g);
   const now = deps.now();
-  let r: Awaited<ReturnType<typeof proposeWaiver>>;
-  if (body.data.action === 'propose') {
-    r = await proposeWaiver(deps.prisma, actor, key, now);
+  let r: Awaited<ReturnType<typeof grantWaiver>>;
+  if (body.data.action === 'grant') {
+    if (!body.data.preview) return apiError(409, 'apercu_perime', 'Relisez l’aperçu avant d’autoriser.');
+    r = await grantWaiver(deps.prisma, actor, key, now, body.data.preview);
   } else {
     if (!waiverId || !/^[a-z0-9]{20,32}$/.test(waiverId)) return apiError(404, 'introuvable', 'Dérogation introuvable.');
-    const w = await deps.prisma.automationWaiver.findUnique({ where: { id: waiverId }, select: { automationKey: true, configHash: true } });
+    const w = await deps.prisma.automationWaiver.findUnique({ where: { id: waiverId }, select: { automationKey: true } });
     if (w?.automationKey !== key) return apiError(404, 'introuvable', 'Dérogation introuvable.');
-    if (body.data.action === 'confirm') {
-      // L'administrateur recopie l'empreinte affichée avec l'aperçu : il a validé CE contenu pour CES destinataires.
-      if (body.data.fingerprint !== w.configHash.slice(0, 12))
-        return apiError(409, 'empreinte_differente', 'Recopiez l’empreinte affichée avec l’aperçu pour confirmer.');
-      r = await confirmWaiver(deps.prisma, actor, waiverId, now);
-    } else r = await revokeWaiver(deps.prisma, actor, waiverId, now);
+    r = await revokeWaiver(deps.prisma, actor, waiverId, now);
   }
   if (r.ok) return jsonResponse({ ok: true, id: r.id });
   return apiError(r.code === 'not_found' ? 404 : 409, 'derogation_refusee', WAIVER_MESSAGES[r.code]);

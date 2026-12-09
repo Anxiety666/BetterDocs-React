@@ -66,7 +66,7 @@ export interface TargetAssessment {
   /** Blocage ABSOLU (salon absent, droits du bot) : aucune dérogation ne le lève. */
   blocked: AutomationError | null;
   warnings: TargetWarning[];
-  /** Le contenu complet exige une dérogation validée par deux administrateurs principaux. */
+  /** Le contenu complet exige une dérogation accordée par un administrateur principal. */
   needsWaiver: boolean;
 }
 
@@ -74,7 +74,7 @@ const ANNOUNCE_LEAK = "salon d'annonces (diffusable)";
 
 /**
  * Évaluation « souple » : les blocages de visibilité deviennent des AVERTISSEMENTS explicites. Restent absolus : salon choisi,
- * salon existant, droits du bot. Le contenu complet d'une donnée sensible vers un salon non réservé exige une dérogation (waivers.ts) ;
+ * salon existant, droits du bot. Le contenu complet d'une donnée sensible vers un salon non réservé exige une dérogation d'un administrateur principal (waivers.ts) ;
  * le mode anonyme (aucune donnée) reste possible, avec l'avertissement.
  */
 export function assessAutomationTarget(
@@ -117,7 +117,7 @@ export type ResolvedTarget =
 
 /**
  * Décision d'envoi, relue à CHAQUE envoi : salon réservé → contenu complet (ou anonyme si choisi) ; salon non réservé → anonyme si
- * choisi, sinon uniquement avec une dérogation ACTIVE valide (deux administrateurs, non expirée, empreinte de réglages identique).
+ * choisi, sinon uniquement avec une dérogation ACTIVE (accordée par un administrateur principal, empreinte de réglages identique).
  */
 export async function resolveAutomationTarget(
   db: Pick<Db, 'rolePermission' | 'automationWaiver'>,
@@ -139,7 +139,7 @@ export async function resolveAutomationTarget(
       channelId: cfg.channelId!,
       delivery: 'full',
       configHash: hash,
-      expiresAt: { gt: now },
+      OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
     },
     select: { id: true },
   });

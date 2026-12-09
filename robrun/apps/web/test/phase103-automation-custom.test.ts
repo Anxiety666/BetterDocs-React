@@ -293,7 +293,7 @@ describe('10.3 — message personnalisé, aperçu et test', () => {
   });
 });
 
-describe('10.3 — mode anonyme et dérogation', () => {
+describe('10.3/10.4 — mode anonyme et autorisation d’un administrateur principal', () => {
   it('anonymisé : salon public accepté, aucune donnée ni nom ni montant ni mention de membre', async () => {
     const { occ, at } = slot();
     await seedFinance(at);
@@ -309,87 +309,146 @@ describe('10.3 — mode anonyme et dérogation', () => {
     expect((msgs[0]!.embeds[0] as { title: string }).title).toBe('Rapport du jour');
   });
 
-  it('contenu complet dans un salon ouvert : refusé sans dérogation, puis flux à deux administrateurs', async () => {
+  it('contenu complet dans un salon ouvert : refusé sans autorisation ; un seul administrateur principal autorise après aperçu', async () => {
     const { occ, at } = slot();
     await seedFinance(at);
-    expect((await put('finance_daily', { channelId: PUB_CH, enabled: true })).status).toBe(409); // dérogation requise
+    expect((await put('finance_daily', { channelId: PUB_CH, enabled: true })).status).toBe(409); // autorisation requise
     expect((await put('finance_daily', { channelId: PUB_CH, title: 'Rapport clan' })).status).toBe(200); // enregistré, désactivé
-    // Proposition : administrateurs principaux seulement.
-    expect((await waiver('finance_daily', null, { action: 'propose' }, advanced)).status).toBe(403);
-    const proposed = await waiver('finance_daily', null, { action: 'propose' }, founder);
-    expect(proposed.status).toBe(200);
-    const { id } = (await proposed.json()) as { id: string };
-    expect((await waiver('finance_daily', null, { action: 'propose' }, founder)).status).toBe(409); // déjà ouverte
-    // Le proposant ne peut pas confirmer ; l'empreinte est exigée ; un non-principal ne le peut pas.
-    const row = await db().automationWaiver.findUniqueOrThrow({ where: { id } });
-    const fingerprint = row.configHash.slice(0, 12);
-    expect((await waiver('finance_daily', id, { action: 'confirm', fingerprint }, founder)).status).toBe(409);
-    expect((await waiver('finance_daily', id, { action: 'confirm', fingerprint }, advanced)).status).toBe(403);
-    expect((await waiver('finance_daily', id, { action: 'confirm', fingerprint: '000000000000' }, founder2)).status).toBe(409);
-    // Activer sans dérogation confirmée : toujours refusé.
+    const fingerprint = async () =>
+      (
+        (await (
+          await handlePreviewCustomAutomation(
+            env.deps,
+            request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
+            'finance_daily',
+          )
+        ).json()) as { fingerprint: string }
+      ).fingerprint;
+    const fp = await fingerprint();
+    // Réservé aux administrateurs principaux ; l'aperçu consulté est exigé et doit correspondre aux réglages actuels.
+    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, advanced)).status).toBe(403);
+    expect((await waiver('finance_daily', null, { action: 'grant' }, founder)).status).toBe(409);
+    expect((await waiver('finance_daily', null, { action: 'grant', preview: '000000000000' }, founder)).status).toBe(409);
     expect((await put('finance_daily', { enabled: true })).status).toBe(409);
-    expect((await waiver('finance_daily', id, { action: 'confirm', fingerprint }, founder2)).status).toBe(200);
+    // UN SEUL administrateur suffit : pas de second validateur, pas d'empreinte à saisir.
+    const granted = await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder);
+    expect(granted.status).toBe(200);
+    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder)).status).toBe(409); // déjà autorisé
+    const row = await db().automationWaiver.findFirstOrThrow();
+    expect(row).toMatchObject({ status: 'ACTIVE', expiresAt: null, proposedBy: OWNER_ID, confirmedBy: OWNER_ID });
     expect((await put('finance_daily', { enabled: true })).status).toBe(200);
     await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { enabledSince: new Date(occ.getTime() - DAY) } });
     await planAutomationRuns(botEnv(at));
     await processAutomationRuns(botEnv(at));
     expect(env.fake.messagesIn(PUB_CH)).toHaveLength(1);
     expect((await runs())[0]).toMatchObject({ status: 'SENT' });
-    // Toute modification de contenu invalide la dérogation : refus d'enregistrer ET d'envoyer.
+    // Sans échéance : toujours valable bien plus tard.
+    const later = slot(60);
+    await seedFinance(later.at);
+    await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { enabledSince: new Date(later.occ.getTime() - DAY) } });
+    await planAutomationRuns(botEnv(later.at));
+    await processAutomationRuns(botEnv(later.at));
+    expect(env.fake.messagesIn(PUB_CH)).toHaveLength(2);
+    // Toute modification du contenu rend l'autorisation sans effet : refus d'enregistrer ET d'envoyer.
     expect((await put('finance_daily', { title: 'Autre titre' })).status).toBe(409);
-    const cfg = await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_daily' } });
     await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { title: 'Titre changé hors API' } });
-    expect(cfg.title).toBe('Rapport clan');
-    const next = slot(10);
+    const next = slot(61);
     await seedFinance(next.at);
+    await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { enabledSince: new Date(next.occ.getTime() - DAY) } });
     await planAutomationRuns(botEnv(next.at));
     await processAutomationRuns(botEnv(next.at));
-    expect(env.fake.messagesIn(PUB_CH)).toHaveLength(1);
+    expect(env.fake.messagesIn(PUB_CH)).toHaveLength(2);
     expect((await runs()).at(-1)).toMatchObject({ status: 'FAILED', lastError: 'audience_not_allowed' });
-    // Audit : proposition et confirmation tracées avec les deux identités, sans contenu.
+    // Audit : l'octroi est tracé avec l'identité de l'administrateur, sans le contenu.
     const audits = await db().auditLog.findMany({ where: { action: { startsWith: 'automation.waiver' } }, orderBy: { createdAt: 'asc' } });
-    expect(audits.map((a) => [a.action, a.actorDiscordId])).toEqual([
-      ['automation.waiver_proposed', OWNER_ID],
-      ['automation.waiver_confirmed', ADMIN2],
-    ]);
+    expect(audits.map((a) => [a.action, a.actorDiscordId])).toEqual([['automation.waiver_granted', OWNER_ID]]);
     expect(JSON.stringify(audits.map((a) => a.details))).not.toMatch(/Rapport clan/);
   });
 
-  it('proposition expirée ou réglages changés : confirmation refusée ; révocation immédiate', async () => {
+  it('révocation à tout moment (par n’importe quel administrateur principal), tracée ; nouvelle autorisation remplace une caduque', async () => {
     expect((await put('finance_daily', { channelId: PUB_CH })).status).toBe(200);
-    const a = (await (await waiver('finance_daily', null, { action: 'propose' }, founder)).json()) as { id: string };
+    const fp = async () =>
+      (
+        (await (
+          await handlePreviewCustomAutomation(
+            env.deps,
+            request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
+            'finance_daily',
+          )
+        ).json()) as { fingerprint: string }
+      ).fingerprint;
+    const a = (await (await waiver('finance_daily', null, { action: 'grant', preview: await fp() }, founder)).json()) as { id: string };
+    // Réglages modifiés : l'ancienne autorisation est sans effet et une nouvelle la remplace.
     await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { body: 'modifié' } });
-    const row = await db().automationWaiver.findUniqueOrThrow({ where: { id: a.id } });
-    const confirm = () => waiver('finance_daily', a.id, { action: 'confirm', fingerprint: row.configHash.slice(0, 12) }, founder2);
-    expect((await confirm()).status).toBe(409); // les réglages ont changé
-    // Une nouvelle proposition remplace la proposition périmée.
-    const b = (await (await waiver('finance_daily', null, { action: 'propose' }, founder)).json()) as { id: string };
-    expect(b.id).not.toBe(a.id);
+    expect((await waiver('finance_daily', null, { action: 'grant', preview: await fp() }, founder)).status).toBe(200);
     expect((await db().automationWaiver.findUniqueOrThrow({ where: { id: a.id } })).status).toBe('REVOKED');
-    const rb = await db().automationWaiver.findUniqueOrThrow({ where: { id: b.id } });
-    await db().automationWaiver.update({ where: { id: b.id }, data: { expiresAt: new Date(Date.now() - 1000) } });
-    expect((await waiver('finance_daily', b.id, { action: 'confirm', fingerprint: rb.configHash.slice(0, 12) }, founder2)).status).toBe(
-      409,
-    );
-    expect((await waiver('finance_daily', b.id, { action: 'revoke' }, founder2)).status).toBe(200);
-    expect((await waiver('finance_daily', b.id, { action: 'revoke' }, founder2)).status).toBe(409);
+    const open = await db().automationWaiver.findFirstOrThrow({ where: { status: 'ACTIVE' } });
+    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, advanced)).status).toBe(403);
+    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, founder2)).status).toBe(200);
+    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, founder2)).status).toBe(409);
+    expect((await waiver('autre_inconnue', open.id, { action: 'revoke' }, founder2)).status).toBe(404);
+    const audits = await db().auditLog.findMany({ where: { action: 'automation.waiver_revoked' } });
+    expect(audits.map((x) => x.actorDiscordId)).toContain(ADMIN2);
   });
 
-  it('la base impose la règle des deux personnes et une seule dérogation ouverte par automatisation', async () => {
+  it('la base : une autorisation active porte son auteur et sa date ; une seule ouverte par automatisation ; plus de règle à deux personnes', async () => {
     const base = {
       automationKey: 'finance_daily',
       channelId: PUB_CH,
       delivery: 'full',
       configHash: 'x'.repeat(64),
       proposedBy: OWNER_ID,
-      expiresAt: future(1),
+      expiresAt: null,
     };
+    await expect(db().automationWaiver.create({ data: { ...base, status: 'ACTIVE' } })).rejects.toThrow(); // auteur obligatoire
+    await db().automationWaiver.create({ data: { ...base, status: 'ACTIVE', confirmedBy: OWNER_ID, confirmedAt: new Date() } });
     await expect(
-      db().automationWaiver.create({ data: { ...base, status: 'ACTIVE', confirmedBy: OWNER_ID, confirmedAt: new Date() } }),
+      db().automationWaiver.create({ data: { ...base, status: 'ACTIVE', confirmedBy: ADMIN2, confirmedAt: new Date() } }),
     ).rejects.toThrow();
-    await expect(db().automationWaiver.create({ data: { ...base, status: 'ACTIVE' } })).rejects.toThrow();
-    await db().automationWaiver.create({ data: { ...base, status: 'ACTIVE', confirmedBy: ADMIN2, confirmedAt: new Date() } });
-    await expect(db().automationWaiver.create({ data: base })).rejects.toThrow();
+  });
+
+  it('garde en base : une autorisation ne change ni salon ni empreinte ni auteur ; seule la révocation est permise, et elle est définitive', async () => {
+    const w = await db().automationWaiver.create({
+      data: {
+        automationKey: 'finance_daily',
+        channelId: PUB_CH,
+        delivery: 'full',
+        configHash: 'z'.repeat(64),
+        proposedBy: OWNER_ID,
+        status: 'ACTIVE',
+        confirmedBy: OWNER_ID,
+        confirmedAt: new Date(),
+      },
+    });
+    const upd = (data: Record<string, unknown>) => db().automationWaiver.update({ where: { id: w.id }, data });
+    await expect(upd({ channelId: FIN_CH })).rejects.toThrow();
+    await expect(upd({ configHash: 'a'.repeat(64) })).rejects.toThrow();
+    await expect(upd({ confirmedBy: ADMIN2 })).rejects.toThrow();
+    await expect(upd({ expiresAt: future(1) })).rejects.toThrow();
+    await upd({ status: 'REVOKED', revokedBy: ADMIN2, revokedAt: new Date() });
+    await expect(upd({ status: 'ACTIVE' })).rejects.toThrow();
+  });
+
+  it('aperçu périmé : l’autorisation est refusée si les réglages changent entre l’aperçu et l’octroi', async () => {
+    expect((await put('finance_daily', { channelId: PUB_CH })).status).toBe(200);
+    const fp = (
+      (await (
+        await handlePreviewCustomAutomation(
+          env.deps,
+          request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
+          'finance_daily',
+        )
+      ).json()) as { fingerprint: string }
+    ).fingerprint;
+    expect((await put('finance_daily', { title: 'Changé après l’aperçu' })).status).toBe(200);
+    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder)).status).toBe(409);
+    expect(await db().automationWaiver.count()).toBe(0);
+  });
+
+  it('rôles mentionnés : l’identifiant du serveur (@everyone) et les rôles inconnus sont refusés', async () => {
+    expect((await put('finance_daily', { mentionRoleIds: [GUILD_ID] })).status).toBe(422);
+    expect((await put('finance_daily', { mentionRoleIds: ['720000000000009999'] })).status).toBe(422);
+    expect((await put('finance_daily', { mentionRoleIds: [R_PING] })).status).toBe(200);
   });
 
   it('données publiques du jeu : toujours acceptées sans dérogation (10.2 inchangé)', async () => {

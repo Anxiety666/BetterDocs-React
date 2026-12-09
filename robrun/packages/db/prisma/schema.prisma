@@ -1024,7 +1024,7 @@ model AutomationConfig {
 }
 
 /// Dérogation de diffusion : autorise UNE automatisation sensible à publier dans un salon qui ne respecte pas la règle de confidentialité.
-/// Proposée par un premier administrateur, confirmée par un AUTRE après aperçu (règle aussi imposée par la base). L'empreinte `configHash`
+/// Accordée par un seul administrateur après aperçu du contenu et des destinataires, sans échéance, révocable à tout moment. L'empreinte `configHash`
 /// lie la dérogation au salon, au mode et au contenu : toute modification la rend caduque.
 model AutomationWaiver {
   id            String    @id @default(cuid())
@@ -1036,7 +1036,8 @@ model AutomationWaiver {
   status        String    @default("PROPOSED")
   proposedBy    String
   proposedAt    DateTime  @default(now()) @db.Timestamptz(3)
-  expiresAt     DateTime  @db.Timestamptz(3)
+  /// Sans échéance depuis la phase 10.4 (NULL) ; révocable à tout moment.
+  expiresAt     DateTime? @db.Timestamptz(3)
   confirmedBy   String?
   confirmedAt   DateTime? @db.Timestamptz(3)
   revokedBy     String?

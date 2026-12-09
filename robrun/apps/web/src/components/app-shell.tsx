@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
-import { visibleRoutes, type RouteDef } from '@/lib/routes';
+import { NAV_GROUPS, visibleRoutes, type RouteDef } from '@/lib/routes';
 import { Avatar } from './avatar';
 import { Icon } from './icons';
 import { Logo } from './logo';
@@ -24,20 +24,11 @@ function LogoutForm({ csrf }: { csrf: string }) {
   );
 }
 
-const GROUPS: { id: RouteDef['group']; title: string; admin?: boolean }[] = [
-  { id: 'home', title: 'Accueil' },
-  { id: 'money', title: 'Argent du clan' },
-  { id: 'people', title: 'Communauté' },
-  { id: 'admin-content', title: 'Gérer le contenu', admin: true },
-  { id: 'admin-access', title: 'Accès et sécurité', admin: true },
-  { id: 'admin-site', title: 'Site et bot', admin: true },
-];
-
 function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
-  const firstAdminId = GROUPS.find((g) => g.admin && routes.some((r) => r.group === g.id))?.id;
+  const firstAdminId = NAV_GROUPS.find((g) => g.admin && routes.some((r) => r.group === g.id))?.id;
   return (
     <nav aria-label="Navigation principale" className="space-y-4">
-      {GROUPS.map((g) => {
+      {NAV_GROUPS.map((g) => {
         const items = routes.filter((r) => r.group === g.id);
         if (items.length === 0) return null;
         const firstAdmin = g.id === firstAdminId;
@@ -210,7 +201,7 @@ export async function AppShell({
                 <Icon name="menu" />
               </span>
             </summary>
-            <div className="space-y-5 border-t border-line p-4">
+            <div className="max-h-[calc(100dvh-4.5rem)] space-y-5 overflow-y-auto overscroll-contain border-t border-line p-4">
               <NavLinks routes={routes} current={current} />
               <div className="space-y-3 border-t border-line pt-4">
                 <UserBadge ctx={ctx} />

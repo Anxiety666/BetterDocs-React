@@ -485,7 +485,7 @@ export const AUTOMATION_ERROR_LABELS: Record<AutomationError, string> = {
   not_configured: 'Aucun salon choisi',
   channel_not_found: 'Salon introuvable (supprimé ou invisible pour le bot)',
   missing_permissions: 'Le bot n’a pas les droits nécessaires dans ce salon',
-  audience_not_allowed: 'Salon visible par des membres non autorisés : dérogation validée par deux administrateurs ou mode anonyme requis',
+  audience_not_allowed: 'Salon visible par des membres non autorisés : mode anonyme ou dérogation d’un administrateur principal requis',
   targets_cannot_see: 'Les rôles concernés ne voient pas le salon',
   discord_unavailable: 'Discord injoignable',
   rejected: 'Message refusé par Discord',
