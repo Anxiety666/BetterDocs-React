@@ -1005,7 +1005,7 @@ function Switch({
       title={title}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'border-crimson bg-crimson-deep' : 'border-line-strong bg-panel-3'}`}
+      className={`relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'border-crimson bg-crimson-deep' : 'border-line-strong bg-panel-3'}`}
     >
       <span className={`inline-block size-5 rounded-full bg-fg transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
     </button>

@@ -175,7 +175,8 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
     }
     case 'aide': {
       const h = await helpData(env, actor);
-      return i.editReply(one(helpEmbed(h.entries, h.hiddenCount)));
+      const help = helpEmbed(h.entries, h.hiddenCount, env.siteUrl);
+      return i.editReply(one(help.embed, help.components));
     }
     case 'banque': {
       const periodKind = pick(i.option.string('periode'), PERIODS, 'all');

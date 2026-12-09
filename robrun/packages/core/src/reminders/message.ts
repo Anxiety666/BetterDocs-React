@@ -1,8 +1,8 @@
 import { escapeMarkdown } from '../events/embed';
 import type { DiscordMessageBody } from '../discord/types';
 
-/** Rouge profond EL ZOBIUM (identité visuelle commune au site et au bot). */
-export const BRAND_RED = 0x8b1e2d;
+/** Rouge EL ZOBIUM : même teinte que le site (`--color-crimson`) et les autres embeds du bot. */
+export const BRAND_RED = 0xc0392b;
 export const REMINDER_OPTOUT_ID = 'rem:stop';
 export const REMINDER_MAX_CUSTOM = 1200;
 

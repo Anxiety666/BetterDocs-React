@@ -248,22 +248,68 @@ export function historyEmbed(data: HistoryData, kind: string): Embed {
   };
 }
 
-export function helpEmbed(entries: HelpEntry[], hiddenCount: number): Embed {
-  return {
-    ...base(COLOR.info),
-    title: 'Commandes disponibles',
-    description: entries.map((e) => e.spec.usage).join('\n') || 'Aucune commande n’est disponible avec vos droits actuels.',
-    ...(hiddenCount > 0
+/** Regroupement des commandes dans /aide (présentation seulement : les droits restent ceux du catalogue). */
+const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
+  { title: '👤 Profil et finances des joueurs', names: ['profil', 'finances', 'classement', 'historique', 'rapporte', 'depense'] },
+  { title: '🏦 Banque du clan', names: ['banque', 'recette', 'decaissement'] },
+  { title: '🌐 Renseignements sur le jeu', names: ['serveurs', 'wipe', 'joueurs', 'actualites'] },
+  { title: '🔗 Pratique', names: ['site', 'aide'] },
+];
+/** Pages du site proposées en boutons, selon les commandes disponibles (aucun droit nouveau : le site revérifie tout). */
+const HELP_LINKS: { command: string; label: string; path: string }[] = [
+  { command: 'finances', label: 'Finances', path: '/finances' },
+  { command: 'banque', label: 'Banque', path: '/banque' },
+  { command: 'serveurs', label: 'Renseignements', path: '/renseignements' },
+];
+
+export function helpEmbed(
+  entries: HelpEntry[],
+  hiddenCount: number,
+  siteUrl: string | null = null,
+): { embed: Embed; components: ActionRow[] } {
+  const fields = HELP_GROUPS.map((g) => ({
+    name: g.title,
+    value: entries
+      .filter((e) => g.names.includes(e.spec.name))
+      .map((e) => e.spec.usage)
+      .join('\n'),
+  })).filter((f) => f.value !== '');
+  const embed: Embed = {
+    ...base(COLOR.brand),
+    title: 'El Zobbot — aide',
+    description:
+      entries.length === 0
+        ? 'Aucune commande n’est disponible avec vos droits actuels.'
+        : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.',
+    ...(fields.length > 0 || hiddenCount > 0
       ? {
           fields: [
-            {
-              name: 'Droits insuffisants',
-              value: `${count(hiddenCount, 'autre commande n’est', 'autres commandes ne sont')} pas accessible${hiddenCount > 1 ? 's' : ''} avec vos rôles actuels.`,
-            },
+            ...fields,
+            ...(hiddenCount > 0
+              ? [
+                  {
+                    name: 'Droits insuffisants',
+                    value: `${count(hiddenCount, 'autre commande n’est', 'autres commandes ne sont')} pas accessible${hiddenCount > 1 ? 's' : ''} avec vos rôles actuels.`,
+                  },
+                ]
+              : []),
           ],
         }
       : {}),
   };
+  const available = new Set(entries.map((e) => e.spec.name as string));
+  const buttons: Button[] = siteUrl
+    ? [
+        { type: 2, style: 5, label: 'Ouvrir le site', url: siteUrl },
+        ...HELP_LINKS.filter((l) => available.has(l.command)).map((l) => ({
+          type: 2 as const,
+          style: 5 as const,
+          label: l.label,
+          url: `${siteUrl}${l.path}`,
+        })),
+      ]
+    : [];
+  return { embed, components: buttons.length > 0 ? [{ type: 1, components: buttons }] : [] };
 }
 
 export function siteEmbed(url: string | null, canOpen: boolean): { embed: Embed; components: ActionRow[] } {
