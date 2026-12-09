@@ -299,6 +299,14 @@ export const PERMISSION_DEFINITIONS = [
     sensitive: true,
   },
   {
+    key: 'automation.advanced',
+    kind: 'update',
+    label: 'Réglages avancés des automatisations',
+    description:
+      'Personnaliser le titre, le texte, la couleur, les rôles mentionnés, les jours et plages horaires, le mode de diffusion (complet ou anonymisé), et restaurer les valeurs par défaut. Les dérogations de diffusion restent réservées aux administrateurs principaux.',
+    sensitive: true,
+  },
+  {
     key: 'automation.goals',
     kind: 'update',
     label: 'Gérer les objectifs de contribution',

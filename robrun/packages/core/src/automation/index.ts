@@ -8,3 +8,6 @@ export * from './runner';
 export * from './incidents';
 export * from './goals';
 export * from './admin';
+export * from './template';
+export * from './customize';
+export * from './waivers';

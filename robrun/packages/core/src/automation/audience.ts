@@ -54,3 +54,95 @@ export async function automationTargetVerdict(
   const holders = def.audience.privateToRoles ? [] : await rolesHoldingAll(db, def.audience.perms);
   return automationTargetVerdictFor(ctx, def, cfg, holders);
 }
+
+export type TargetWarningCode = 'announcement_channel' | 'visible_to_others' | 'targets_cannot_see';
+export interface TargetWarning {
+  code: TargetWarningCode;
+  message: string;
+  /** Noms des rôles / membres qui verraient le salon sans y avoir droit (aucun identifiant). */
+  leaks: string[];
+}
+export interface TargetAssessment {
+  /** Blocage ABSOLU (salon absent, droits du bot) : aucune dérogation ne le lève. */
+  blocked: AutomationError | null;
+  warnings: TargetWarning[];
+  /** Le contenu complet exige une dérogation validée par deux administrateurs principaux. */
+  needsWaiver: boolean;
+}
+
+const ANNOUNCE_LEAK = "salon d'annonces (diffusable)";
+
+/**
+ * Évaluation « souple » : les blocages de visibilité deviennent des AVERTISSEMENTS explicites. Restent absolus : salon choisi,
+ * salon existant, droits du bot. Le contenu complet d'une donnée sensible vers un salon non réservé exige une dérogation (waivers.ts) ;
+ * le mode anonyme (aucune donnée) reste possible, avec l'avertissement.
+ */
+export function assessAutomationTarget(
+  ctx: ChannelContext,
+  def: AutomationDef,
+  cfg: { channelId: string | null; roleIds: readonly string[] },
+  holdersOfAllPerms: readonly string[],
+): TargetAssessment {
+  const strict = automationTargetVerdictFor(ctx, def, cfg, holdersOfAllPerms);
+  if (strict.ok) return { blocked: null, warnings: [], needsWaiver: false };
+  if (strict.code !== 'audience_not_allowed' && strict.code !== 'targets_cannot_see')
+    return { blocked: strict.code, warnings: [], needsWaiver: false };
+  const channel = ctx.channels.find((c) => c.id === cfg.channelId);
+  const warnings: TargetWarning[] = [];
+  if (channel?.type === 5)
+    warnings.push({
+      code: 'announcement_channel',
+      message:
+        'Salon d’annonces : Discord permet de le diffuser vers d’autres serveurs (le bot ne le fait jamais, mais un membre le pourrait).',
+      leaks: [],
+    });
+  const others = strict.leaks.filter((l) => l !== ANNOUNCE_LEAK);
+  if (strict.code === 'audience_not_allowed' && others.length > 0)
+    warnings.push({
+      code: 'visible_to_others',
+      message: 'Des rôles ou membres sans droit sur ces informations peuvent voir ce salon.',
+      leaks: others,
+    });
+  if (strict.code === 'targets_cannot_see')
+    warnings.push({
+      code: 'targets_cannot_see',
+      message: 'Les rôles concernés ne voient pas ce salon : le rappel risque de ne servir à personne.',
+      leaks: [],
+    });
+  return { blocked: null, warnings, needsWaiver: true };
+}
+
+export type ResolvedTarget =
+  { ok: true; delivery: 'full' | 'anonymous'; waiverId: string | null; warnings: TargetWarning[] } | { ok: false; code: AutomationError };
+
+/**
+ * Décision d'envoi, relue à CHAQUE envoi : salon réservé → contenu complet (ou anonyme si choisi) ; salon non réservé → anonyme si
+ * choisi, sinon uniquement avec une dérogation ACTIVE valide (deux administrateurs, non expirée, empreinte de réglages identique).
+ */
+export async function resolveAutomationTarget(
+  db: Pick<Db, 'rolePermission' | 'automationWaiver'>,
+  ctx: ChannelContext,
+  def: AutomationDef,
+  cfg: { channelId: string | null; roleIds: readonly string[]; delivery: 'full' | 'anonymous' },
+  hash: string,
+  now: Date,
+): Promise<ResolvedTarget> {
+  const holders = def.audience.privateToRoles ? [] : await rolesHoldingAll(db, def.audience.perms);
+  const a = assessAutomationTarget(ctx, def, cfg, holders);
+  if (a.blocked) return { ok: false, code: a.blocked };
+  if (!a.needsWaiver) return { ok: true, delivery: cfg.delivery, waiverId: null, warnings: [] };
+  if (cfg.delivery === 'anonymous') return { ok: true, delivery: 'anonymous', waiverId: null, warnings: a.warnings };
+  const waiver = await db.automationWaiver.findFirst({
+    where: {
+      automationKey: def.key,
+      status: 'ACTIVE',
+      channelId: cfg.channelId!,
+      delivery: 'full',
+      configHash: hash,
+      expiresAt: { gt: now },
+    },
+    select: { id: true },
+  });
+  if (!waiver) return { ok: false, code: 'audience_not_allowed' };
+  return { ok: true, delivery: 'full', waiverId: waiver.id, warnings: a.warnings };
+}

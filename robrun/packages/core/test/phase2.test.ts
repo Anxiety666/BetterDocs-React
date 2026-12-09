@@ -43,8 +43,8 @@ describe('catalogue RBAC — permissions de la phase 2', () => {
     for (const k of ['dashboard.view', 'profile.view', 'admin.access', 'permissions.manage', 'audit.view'])
       expect(PERMISSION_KEYS).toContain(k);
     // Les 15 permissions des phases 1 et 2 sont intactes ; la phase 3 en ajoute 5 (contributions.*), la phase 5 en ajoute 5 (treasury.*), jamais plus sans test dédié.
-    expect(PERMISSION_KEYS).toHaveLength(39);
-    expect(new Set(PERMISSION_KEYS).size).toBe(39);
+    expect(PERMISSION_KEYS).toHaveLength(40);
+    expect(new Set(PERMISSION_KEYS).size).toBe(40);
     expect(PERMISSION_KEYS.slice(0, 15)).toEqual(expect.arrayContaining([...NEW_KEYS]));
   });
   it('applique la convention : tout ce qui écrit ou expose des données personnelles/d’administration est sensible', () => {

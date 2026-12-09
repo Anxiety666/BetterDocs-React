@@ -9,7 +9,7 @@ import {
   type AutomationGroup,
 } from './constants';
 import { listAutomationConfigs, type Params } from './config';
-import { nextOccurrence } from './schedule';
+import { nextAllowedOccurrence } from './customize';
 
 export const RUNS_PAGE_SIZE = 20;
 
@@ -47,6 +47,17 @@ export interface AutomationCard {
   channelId: string | null;
   roleIds: string[];
   values: Params;
+  /** Réglages avancés (10.3). */
+  title: string | null;
+  body: string | null;
+  color: number | null;
+  mentionRoleIds: string[];
+  delivery: 'full' | 'anonymous';
+  days: number[];
+  windowStart: string | null;
+  windowEnd: string | null;
+  /** Une personnalisation est active (sinon : comportement d'origine). */
+  customized: boolean;
   nextRunAt: string | null;
   lastRun: RunItem | null;
   /** Dernière erreur persistante (échec non résolu), pour l'alerte visible. */
@@ -106,7 +117,23 @@ export async function getAutomationOverview(prisma: PrismaClient, now: Date): Pr
       channelId: cfg.channelId,
       roleIds: cfg.roleIds,
       values: cfg.params,
-      nextRunAt: cfg.enabled ? (nextOccurrence(def.schedule, cfg.params, now)?.toISOString() ?? null) : null,
+      title: cfg.title,
+      body: cfg.body,
+      color: cfg.color,
+      mentionRoleIds: cfg.mentionRoleIds,
+      delivery: cfg.delivery,
+      days: cfg.days,
+      windowStart: cfg.windowStart,
+      windowEnd: cfg.windowEnd,
+      customized:
+        cfg.title !== null ||
+        cfg.body !== null ||
+        cfg.color !== null ||
+        cfg.mentionRoleIds.length > 0 ||
+        cfg.delivery !== 'full' ||
+        cfg.days.length > 0 ||
+        cfg.windowStart !== null,
+      nextRunAt: cfg.enabled ? (nextAllowedOccurrence(def.schedule, cfg, now)?.toISOString() ?? null) : null,
       lastRun: lastRun ? toRun(lastRun) : null,
       lastError: lastRun?.status === 'FAILED' ? errorLabel(lastRun.lastError) : null,
     };

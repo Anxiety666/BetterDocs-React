@@ -2,7 +2,21 @@ import 'server-only';
 import {
   AUTOMATION_ERROR_LABELS,
   AUTOMATIONS,
+  assessAutomationTarget,
   automationTargetVerdictFor,
+  buildCustomSample,
+  configHashOf,
+  confirmWaiver,
+  DELIVERIES,
+  DELIVERY_LABELS,
+  listOpenWaivers,
+  previewOf,
+  proposeWaiver,
+  resolveAutomationTarget,
+  revokeWaiver,
+  TEMPLATE_VARIABLES,
+  touchesAdvanced,
+  validateAdvanced,
   countRecentAutomationFailures,
   deactivateGoal,
   describeChannels,
@@ -14,14 +28,12 @@ import {
   listAutomationRuns,
   listGoals,
   listTechnicalIncidents,
-  previewOf,
   retryFailedRuns,
   rolesHoldingAll,
   saveAutomationConfig,
   saveGoal,
   sendAutomationTest,
   type AutomationDef,
-  type TargetVerdict,
 } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
@@ -40,9 +52,6 @@ const actorOf = (g: { ctx: { user: { discordId: string; username: string } }; ip
   username: g.ctx.user.username,
   ip: g.ip,
 });
-
-const verdictMessage = (v: Extract<TargetVerdict, { ok: false }>): string =>
-  `${AUTOMATION_ERROR_LABELS[v.code]}${v.leaks.length ? ` (${v.leaks.slice(0, 5).join(', ')})` : ''}.`;
 
 /**
  * GET — tout ce qu'il faut à la page : une carte par automatisation, les salons et rôles AU NOM, pour chaque automatisation les salons
@@ -66,6 +75,8 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
   ]);
   const channels = loaded.ok ? describeChannels(loaded.ctx) : [];
   const suitable: Record<string, string[]> = {};
+  // Évaluation par salon (avertissements, dérogation requise) pour les salons qui ne sont pas « réservés » : jamais un blocage muet.
+  const assessments: Record<string, Record<string, ReturnType<typeof assessAutomationTarget>>> = {};
   if (loaded.ok) {
     const holders = new Map<string, string[]>();
     for (const def of AUTOMATIONS) {
@@ -75,15 +86,34 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
       suitable[def.key] = channels
         .filter((c) => automationTargetVerdictFor(loaded.ctx, def, { channelId: c.id, roleIds: cfg.roleIds }, holders.get(signature)!).ok)
         .map((c) => c.id);
+      const perDef: Record<string, ReturnType<typeof assessAutomationTarget>> = {};
+      for (const c of channels) {
+        const a = assessAutomationTarget(loaded.ctx, def, { channelId: c.id, roleIds: cfg.roleIds }, holders.get(signature)!);
+        if (a.blocked || a.warnings.length > 0) perDef[c.id] = a;
+      }
+      assessments[def.key] = perDef;
     }
   }
+  const waivers = g.ctx.permissions.has('automation.manage')
+    ? (await listOpenWaivers(deps.prisma, now)).map(({ proposedBy, confirmedBy, ...w }) => ({
+        ...w,
+        proposedByMe: proposedBy === g.ctx.user.discordId,
+        confirmedByMe: confirmedBy === g.ctx.user.discordId,
+      }))
+    : [];
   return jsonResponse({
     canManage: g.ctx.permissions.has('automation.manage'),
     canGoals: g.ctx.permissions.has('automation.goals'),
+    canAdvanced: g.ctx.permissions.has('automation.advanced'),
+    isOwner: g.ctx.isOwner,
     available: loaded.ok,
     cards,
     channels: channels.map((c) => ({ id: c.id, name: c.name, botCanPost: c.botCanPost })),
     suitable,
+    assessments,
+    waivers,
+    variables: TEMPLATE_VARIABLES,
+    deliveryLabels: DELIVERY_LABELS,
     roles,
     goals,
     incidents,
@@ -92,12 +122,26 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
   });
 }
 
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+const advancedShape = {
+  title: z.string().max(100).nullable().optional(),
+  body: z.string().max(800).nullable().optional(),
+  color: z.number().int().min(0).max(0xffffff).nullable().optional(),
+  mentionRoleIds: z.array(z.string().regex(SNOWFLAKE)).max(5).optional(),
+  delivery: z.enum(DELIVERIES).optional(),
+  days: z.array(z.number().int().min(1).max(7)).max(7).optional(),
+  windowStart: z.string().regex(HHMM).nullable().optional(),
+  windowEnd: z.string().regex(HHMM).nullable().optional(),
+};
+
 const putSchema = z
   .object({
     enabled: z.boolean().optional(),
     channelId: z.string().regex(SNOWFLAKE).nullable().optional(),
     roleIds: z.array(z.string().regex(SNOWFLAKE)).max(25).optional(),
     params: z.record(z.string().max(40), z.union([z.string().max(40), z.number(), z.boolean()])).optional(),
+    ...advancedShape,
+    reset: z.boolean().optional(),
   })
   .strict();
 
@@ -116,20 +160,33 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
   if (!g.ok) return g.response;
   const def = KEY.test(key) ? getAutomation(key) : undefined;
   if (!def) return unknownAutomation();
-  const body = await readJson(req, putSchema, 4096);
+  const body = await readJson(req, putSchema, 8192);
   if (!body.ok) return body.response;
+  // Réglages avancés : droit dédié (sensible), vérifié côté serveur à chaque requête.
+  if (touchesAdvanced(body.data) && !g.ctx.permissions.has('automation.advanced'))
+    return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
+  const advanced = validateAdvanced(def, body.data);
+  if (!advanced.ok) return apiError(422, 'donnees_invalides', `Réglage avancé invalide : ${advanced.field}.`);
   const configs = await listAutomationConfigs(deps.prisma);
   const current = configs.find((c) => c.key === key)!;
+  const reset = body.data.reset === true;
   const next = {
     enabled: body.data.enabled ?? current.enabled,
     channelId: body.data.channelId === undefined ? current.channelId : body.data.channelId,
-    roleIds: body.data.roleIds ?? current.roleIds,
+    roleIds: reset ? [] : (body.data.roleIds ?? current.roleIds),
+    mentionRoleIds: reset ? [] : (body.data.mentionRoleIds ?? current.mentionRoleIds),
+    delivery: reset ? ('full' as const) : (body.data.delivery ?? current.delivery),
+    title: reset ? null : body.data.title === undefined ? current.title : body.data.title,
+    body: reset ? null : body.data.body === undefined ? current.body : body.data.body,
+    color: reset ? null : body.data.color === undefined ? current.color : body.data.color,
   };
   const check = await verifyTarget(
     deps,
     def,
     next,
-    body.data.enabled === true || (body.data.channelId !== undefined && body.data.channelId !== current.channelId),
+    body.data.enabled === true ||
+      (body.data.channelId !== undefined && body.data.channelId !== current.channelId) ||
+      configHashOf(key, next) !== configHashOf(key, current),
   );
   if (check) return check;
   const r = await saveAutomationConfig(deps.prisma, actorOf(g), key, body.data, deps.now());
@@ -138,6 +195,7 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     unknown_automation: 'Automatisation introuvable.',
     invalid_channel: 'Identifiant de salon invalide.',
     invalid_roles: 'Rôles invalides pour cette automatisation.',
+    invalid_advanced: `Réglage avancé invalide${r.field ? ` : ${r.field}` : ''}.`,
     invalid_params: `Réglage invalide${r.field ? ` : ${r.field}` : ''}.`,
     channel_required: 'Choisissez un salon avant d’activer cette automatisation.',
     roles_required: 'Choisissez au moins un rôle concerné avant d’activer cette automatisation.',
@@ -145,19 +203,37 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
   return apiError(422, 'donnees_invalides', messages[r.code]);
 }
 
-/** Salon et destinataires revérifiés sur Discord (seulement si on active ou change de salon). `null` = accepté. */
+/**
+ * Salon et destinataires revérifiés sur Discord (si on active, change de salon ou de contenu). `null` = accepté.
+ * Blocages absolus : salon introuvable, droits du bot. Salon non réservé : mode anonyme, ou dérogation valide pour ce contenu précis.
+ */
 async function verifyTarget(
   deps: Deps,
   def: AutomationDef,
-  next: { enabled: boolean; channelId: string | null; roleIds: string[] },
+  next: {
+    enabled: boolean;
+    channelId: string | null;
+    roleIds: string[];
+    mentionRoleIds: string[];
+    delivery: 'full' | 'anonymous';
+    title: string | null;
+    body: string | null;
+    color: number | null;
+  },
   needed: boolean,
 ): Promise<Response | null> {
   if (!needed || !next.enabled || !next.channelId) return null;
   const loaded = await loadContextOr503(deps);
   if (!loaded.ok) return loaded.response;
-  const holders = await rolesHoldingAll(deps.prisma, def.audience.perms);
-  const verdict = automationTargetVerdictFor(loaded.ctx, def, next, holders);
-  return verdict.ok ? null : apiError(409, 'salon_refuse', verdictMessage(verdict));
+  const verdict = await resolveAutomationTarget(deps.prisma, loaded.ctx, def, next, configHashOf(def.key, next), deps.now());
+  if (verdict.ok) return null;
+  if (verdict.code === 'audience_not_allowed')
+    return apiError(
+      409,
+      'derogation_requise',
+      'Ce salon n’est pas réservé aux rôles autorisés : choisissez le mode anonyme, ou faites valider une dérogation par deux administrateurs principaux.',
+    );
+  return apiError(409, 'salon_refuse', `${AUTOMATION_ERROR_LABELS[verdict.code]}.`);
 }
 
 /** GET — aperçu du message : exemple aux valeurs fictives (jamais de donnée réelle). */
@@ -169,12 +245,137 @@ export async function handlePreviewAutomation(deps: Deps, req: Request, key: str
   return preview ? jsonResponse(preview) : unknownAutomation();
 }
 
+const previewSchema = z
+  .object({
+    channelId: z.string().regex(SNOWFLAKE).nullable().optional(),
+    roleIds: z.array(z.string().regex(SNOWFLAKE)).max(25).optional(),
+    ...advancedShape,
+  })
+  .strict();
+
+/**
+ * POST — aperçu COMPLET avant enregistrement : message tel qu'il serait publié avec les réglages proposés (valeurs fictives, aucune mention
+ * réelle), destinataires en clair, avertissements du salon et état de la dérogation. Les champs absents reprennent les réglages enregistrés.
+ */
+export async function handlePreviewCustomAutomation(deps: Deps, req: Request, key: string): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: VIEW,
+    mutate: true,
+    userLimit: { name: 'automation-preview', limit: 60, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const def = KEY.test(key) ? getAutomation(key) : undefined;
+  if (!def) return unknownAutomation();
+  const body = await readJson(req, previewSchema, 8192);
+  if (!body.ok) return body.response;
+  const valid = validateAdvanced(def, body.data);
+  if (!valid.ok) return apiError(422, 'donnees_invalides', `Réglage avancé invalide : ${valid.field}.`);
+  const configs = await listAutomationConfigs(deps.prisma);
+  const current = configs.find((c) => c.key === key)!;
+  const d = body.data;
+  const next = {
+    channelId: d.channelId === undefined ? current.channelId : d.channelId,
+    roleIds: d.roleIds ?? current.roleIds,
+    mentionRoleIds: d.mentionRoleIds ?? current.mentionRoleIds,
+    delivery: d.delivery ?? current.delivery,
+    title: d.title === undefined ? current.title : d.title,
+    body: d.body === undefined ? current.body : d.body,
+    color: d.color === undefined ? current.color : d.color,
+  };
+  const now = deps.now();
+  const site = await deps.prisma.siteSettings.findUnique({ where: { id: 'site' }, select: { displayName: true } });
+  const message = buildCustomSample(def, site?.displayName ?? 'ROB RUN', next, now);
+  const embed = message.embeds[0] as { title: string; description?: string; color: number; fields?: { name: string; value: string }[] };
+  const hash = configHashOf(key, next);
+  const nameOf = new Map((await deps.prisma.discordRole.findMany({ select: { id: true, name: true } })).map((r) => [r.id, r.name]));
+  const loaded = await loadContextOr503(deps);
+  let assessment: ReturnType<typeof assessAutomationTarget> | null = null;
+  let verdict: Awaited<ReturnType<typeof resolveAutomationTarget>> | null = null;
+  let channelName: string | null = null;
+  if (loaded.ok && next.channelId) {
+    const holders = def.audience.privateToRoles ? [] : await rolesHoldingAll(deps.prisma, def.audience.perms);
+    assessment = assessAutomationTarget(loaded.ctx, def, next, holders);
+    verdict = await resolveAutomationTarget(deps.prisma, loaded.ctx, def, next, hash, now);
+    channelName = describeChannels(loaded.ctx).find((c) => c.id === next.channelId)?.name ?? null;
+  }
+  return jsonResponse({
+    title: embed.title,
+    description: embed.description ?? '',
+    fields: embed.fields ?? [],
+    color: embed.color,
+    delivery: next.delivery,
+    recipients: {
+      channelName,
+      concernedRoles: next.roleIds.map((id) => nameOf.get(id) ?? 'Rôle supprimé'),
+      mentionedRoles: [...new Set([...next.mentionRoleIds])].map((id) => nameOf.get(id) ?? 'Rôle supprimé'),
+    },
+    assessment,
+    sendAllowed: verdict ? verdict.ok : null,
+    fingerprint: hash.slice(0, 12),
+    discordAvailable: loaded.ok,
+  });
+}
+
 const testSchema = z
   .object({
     channelId: z.string().regex(SNOWFLAKE).nullable().optional(),
     roleIds: z.array(z.string().regex(SNOWFLAKE)).max(25).optional(),
+    ...advancedShape,
   })
   .strict();
+
+const waiverSchema = z
+  .object({
+    action: z.enum(['propose', 'confirm', 'revoke']),
+    fingerprint: z
+      .string()
+      .regex(/^[a-f0-9]{12}$/)
+      .optional(),
+  })
+  .strict();
+const WAIVER_MESSAGES = {
+  unknown: 'Automatisation introuvable.',
+  not_needed: 'Une dérogation ne concerne que le message complet.',
+  no_channel: 'Choisissez et enregistrez d’abord un salon.',
+  already_open: 'Une dérogation valide existe déjà pour ces réglages.',
+  not_found: 'Dérogation introuvable.',
+  same_admin: 'La confirmation doit venir d’un AUTRE administrateur principal que le proposant.',
+  expired: 'Cette proposition a expiré : refaites-la.',
+  changed: 'Les réglages ont changé depuis la proposition : refaites-la.',
+  wrong_state: 'Cette dérogation n’est plus dans un état qui le permet.',
+} as const;
+
+/** POST — propose, confirme ou révoque une dérogation. Administrateurs principaux uniquement ; confirmation par un autre que le proposant. */
+export async function handleWaiverAction(deps: Deps, req: Request, key: string, waiverId: string | null): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: MANAGE,
+    mutate: true,
+    userLimit: { name: 'automation-waiver', limit: 10, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  if (!g.ctx.isOwner) return apiError(403, 'acces_refuse', 'Seuls les administrateurs principaux gèrent les dérogations.');
+  if (!KEY.test(key) || !getAutomation(key)) return unknownAutomation();
+  const body = await readJson(req, waiverSchema, 512);
+  if (!body.ok) return body.response;
+  const actor = actorOf(g);
+  const now = deps.now();
+  let r: Awaited<ReturnType<typeof proposeWaiver>>;
+  if (body.data.action === 'propose') {
+    r = await proposeWaiver(deps.prisma, actor, key, now);
+  } else {
+    if (!waiverId || !/^[a-z0-9]{20,32}$/.test(waiverId)) return apiError(404, 'introuvable', 'Dérogation introuvable.');
+    const w = await deps.prisma.automationWaiver.findUnique({ where: { id: waiverId }, select: { automationKey: true, configHash: true } });
+    if (w?.automationKey !== key) return apiError(404, 'introuvable', 'Dérogation introuvable.');
+    if (body.data.action === 'confirm') {
+      // L'administrateur recopie l'empreinte affichée avec l'aperçu : il a validé CE contenu pour CES destinataires.
+      if (body.data.fingerprint !== w.configHash.slice(0, 12))
+        return apiError(409, 'empreinte_differente', 'Recopiez l’empreinte affichée avec l’aperçu pour confirmer.');
+      r = await confirmWaiver(deps.prisma, actor, waiverId, now);
+    } else r = await revokeWaiver(deps.prisma, actor, waiverId, now);
+  }
+  if (r.ok) return jsonResponse({ ok: true, id: r.id });
+  return apiError(r.code === 'not_found' ? 404 : 409, 'derogation_refusee', WAIVER_MESSAGES[r.code]);
+}
 
 /** POST — envoie le message d'exemple dans le salon (enregistré, ou choisi dans le formulaire), après les contrôles d'un envoi réel. */
 export async function handleTestAutomation(deps: Deps, req: Request, key: string): Promise<Response> {

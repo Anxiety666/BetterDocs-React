@@ -1009,8 +1009,40 @@ model AutomationConfig {
   channelId    String?
   roleIds      String[]  @default([])
   params       Json      @default("{}")
+  /// Phase 10.3 — personnalisation (réglages avancés) : titre, texte à variables sûres, couleur, rôles mentionnés, mode de diffusion, jours et plage horaire.
+  title          String?
+  body           String?
+  color          Int?
+  mentionRoleIds String[]  @default([])
+  /// `full` (message complet) ou `anonymous` (aucune donnée : simple invitation à consulter le site).
+  delivery       String    @default("full")
+  days           Int[]     @default([])
+  windowStart    String?
+  windowEnd      String?
   updatedBy    String?
   updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+/// Dérogation de diffusion : autorise UNE automatisation sensible à publier dans un salon qui ne respecte pas la règle de confidentialité.
+/// Proposée par un premier administrateur, confirmée par un AUTRE après aperçu (règle aussi imposée par la base). L'empreinte `configHash`
+/// lie la dérogation au salon, au mode et au contenu : toute modification la rend caduque.
+model AutomationWaiver {
+  id            String    @id @default(cuid())
+  automationKey String
+  channelId     String
+  delivery      String
+  configHash    String
+  /// PROPOSED | ACTIVE | REVOKED
+  status        String    @default("PROPOSED")
+  proposedBy    String
+  proposedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt     DateTime  @db.Timestamptz(3)
+  confirmedBy   String?
+  confirmedAt   DateTime? @db.Timestamptz(3)
+  revokedBy     String?
+  revokedAt     DateTime? @db.Timestamptz(3)
+
+  @@index([automationKey, status])
 }
 
 /// Une exécution (planifiée ou test). `runKey` unique = au plus une exécution par occurrence, quel que soit le nombre de bots.

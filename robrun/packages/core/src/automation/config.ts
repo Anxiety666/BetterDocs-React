@@ -3,6 +3,7 @@ import { writeAudit } from '../audit';
 import { isSnowflake } from '../discord/snowflake';
 import { AUTOMATIONS, getAutomation, type AutomationDef, type ParamSpec } from './constants';
 import { parseTime } from './schedule';
+import { checkTemplate } from './template';
 
 export type ParamValue = string | number | boolean;
 export type Params = Record<string, ParamValue>;
@@ -14,9 +15,25 @@ export interface AutomationConfigView {
   channelId: string | null;
   roleIds: string[];
   params: Params;
+  /** Réglages avancés (phase 10.3) : tous facultatifs, valeurs par défaut = comportement d'origine. */
+  title: string | null;
+  body: string | null;
+  color: number | null;
+  mentionRoleIds: string[];
+  delivery: Delivery;
+  days: number[];
+  windowStart: string | null;
+  windowEnd: string | null;
   updatedBy: string | null;
   updatedAt: Date | null;
 }
+
+export const DELIVERIES = ['full', 'anonymous'] as const;
+export type Delivery = (typeof DELIVERIES)[number];
+export const DELIVERY_LABELS: Record<Delivery, string> = {
+  full: 'Message complet',
+  anonymous: 'Anonymisé (aucune donnée, simple invitation à consulter le site)',
+};
 
 export const defaultParams = (def: AutomationDef): Params => Object.fromEntries(def.params.map((p) => [p.name, p.default]));
 
@@ -73,6 +90,14 @@ function view(automationKey: string, def: AutomationDef, row: Row): AutomationCo
     roleIds: row?.roleIds ?? [],
     // Un paramètre stocké devenu invalide (catalogue modifié) retombe sur les valeurs par défaut plutôt que de planter le bot.
     params: merged.ok ? merged.params : defaultParams(def),
+    title: row?.title ?? null,
+    body: row?.body ?? null,
+    color: row?.color ?? null,
+    mentionRoleIds: row?.mentionRoleIds ?? [],
+    delivery: row?.delivery === 'anonymous' ? 'anonymous' : 'full',
+    days: row?.days ?? [],
+    windowStart: row?.windowStart ?? null,
+    windowEnd: row?.windowEnd ?? null,
     updatedBy: row?.updatedBy ?? null,
     updatedAt: row?.updatedAt ?? null,
   };
@@ -95,13 +120,78 @@ export interface ConfigPatch {
   channelId?: string | null | undefined;
   roleIds?: string[] | undefined;
   params?: unknown;
+  title?: string | null | undefined;
+  body?: string | null | undefined;
+  color?: number | null | undefined;
+  mentionRoleIds?: string[] | undefined;
+  delivery?: Delivery | undefined;
+  days?: number[] | undefined;
+  windowStart?: string | null | undefined;
+  windowEnd?: string | null | undefined;
+  /** Restaure les valeurs par défaut (paramètres, textes, rôles, jours, plage, diffusion) ; l'état et le salon sont conservés. */
+  reset?: boolean | undefined;
+}
+
+/** Champs de ConfigPatch réservés aux réglages avancés (permission `automation.advanced`). */
+export const ADVANCED_FIELDS = [
+  'title',
+  'body',
+  'color',
+  'mentionRoleIds',
+  'delivery',
+  'days',
+  'windowStart',
+  'windowEnd',
+  'reset',
+] as const;
+export const touchesAdvanced = (patch: ConfigPatch): boolean => ADVANCED_FIELDS.some((f) => patch[f] !== undefined);
+
+/** Valide les réglages avancés ; renvoie le champ fautif. */
+export function validateAdvanced(def: AutomationDef, patch: ConfigPatch): { ok: true } | { ok: false; field: string } {
+  if (patch.title !== undefined && patch.title !== null) {
+    if (patch.title.length > 100 || patch.title.trim() === '' || !checkTemplate(patch.title).ok) return { ok: false, field: 'title' };
+  }
+  if (patch.body !== undefined && patch.body !== null) {
+    if (patch.body.length > 800 || patch.body.trim() === '' || !checkTemplate(patch.body).ok) return { ok: false, field: 'body' };
+  }
+  if (patch.color !== undefined && patch.color !== null && !(Number.isInteger(patch.color) && patch.color >= 0 && patch.color <= 0xffffff))
+    return { ok: false, field: 'color' };
+  if (patch.mentionRoleIds !== undefined) {
+    const u = new Set(patch.mentionRoleIds);
+    if (u.size !== patch.mentionRoleIds.length || u.size > 5 || !patch.mentionRoleIds.every(isSnowflake))
+      return { ok: false, field: 'mentionRoleIds' };
+  }
+  if (patch.delivery !== undefined && !(DELIVERIES as readonly string[]).includes(patch.delivery)) return { ok: false, field: 'delivery' };
+  if (patch.days !== undefined) {
+    const u = new Set(patch.days);
+    if (u.size !== patch.days.length || !patch.days.every((d) => Number.isInteger(d) && d >= 1 && d <= 7))
+      return { ok: false, field: 'days' };
+  }
+  const ws = patch.windowStart;
+  const we = patch.windowEnd;
+  if (ws !== undefined || we !== undefined) {
+    const a = ws === undefined ? undefined : ws;
+    const b = we === undefined ? undefined : we;
+    const bothNull = a === null && b === null;
+    const bothSet = typeof a === 'string' && typeof b === 'string' && parseTime(a) !== null && parseTime(b) !== null && a !== b;
+    if (!bothNull && !bothSet) return { ok: false, field: 'windowStart' };
+  }
+  void def;
+  return { ok: true };
 }
 
 export type SaveConfigResult =
   | { ok: true; config: AutomationConfigView }
   | {
       ok: false;
-      code: 'unknown_automation' | 'invalid_channel' | 'invalid_roles' | 'invalid_params' | 'channel_required' | 'roles_required';
+      code:
+        | 'unknown_automation'
+        | 'invalid_channel'
+        | 'invalid_roles'
+        | 'invalid_params'
+        | 'invalid_advanced'
+        | 'channel_required'
+        | 'roles_required';
       field?: string;
     };
 
@@ -129,18 +219,30 @@ export async function saveAutomationConfig(
         : unique.size !== patch.roleIds.length || unique.size > (def.mentionRole ? 1 : 25) || !patch.roleIds.every(isSnowflake);
     if (bad) return { ok: false, code: 'invalid_roles' };
   }
+  const adv = validateAdvanced(def, patch);
+  if (!adv.ok) return { ok: false, code: 'invalid_advanced', field: adv.field };
   return prisma.$transaction(async (tx) => {
     const current = view(automationKey, def, await tx.automationConfig.findUnique({ where: { key: automationKey } }));
     let params = current.params;
+    if (patch.reset === true) params = defaultParams(def);
     if (patch.params !== undefined) {
       const checked = normalizeParams(def, patch.params);
       if (!checked.ok) return { ok: false as const, code: 'invalid_params' as const, field: checked.field };
       params = checked.params;
     }
+    const reset = patch.reset === true;
     const next = {
       enabled: patch.enabled ?? current.enabled,
       channelId: patch.channelId === undefined ? current.channelId : patch.channelId,
-      roleIds: patch.roleIds ?? current.roleIds,
+      roleIds: reset ? [] : (patch.roleIds ?? current.roleIds),
+      title: reset ? null : patch.title === undefined ? current.title : patch.title,
+      body: reset ? null : patch.body === undefined ? current.body : patch.body,
+      color: reset ? null : patch.color === undefined ? current.color : patch.color,
+      mentionRoleIds: reset ? [] : (patch.mentionRoleIds ?? current.mentionRoleIds),
+      delivery: reset ? ('full' as const) : (patch.delivery ?? current.delivery),
+      days: reset ? [] : (patch.days ?? current.days),
+      windowStart: reset ? null : patch.windowStart === undefined ? current.windowStart : patch.windowStart,
+      windowEnd: reset ? null : patch.windowEnd === undefined ? current.windowEnd : patch.windowEnd,
     };
     if (next.enabled && !next.channelId) return { ok: false as const, code: 'channel_required' as const };
     if (next.enabled && def.roles === 'required' && next.roleIds.length === 0)
@@ -152,6 +254,14 @@ export async function saveAutomationConfig(
       channelId: next.channelId,
       roleIds: next.roleIds,
       params: params as Prisma.InputJsonValue,
+      title: next.title,
+      body: next.body,
+      color: next.color,
+      mentionRoleIds: next.mentionRoleIds,
+      delivery: next.delivery,
+      days: [...next.days].sort(),
+      windowStart: next.windowStart,
+      windowEnd: next.windowEnd,
       updatedBy: actor.discordId,
     };
     const row = await tx.automationConfig.upsert({ where: { key: automationKey }, create: { key: automationKey, ...data }, update: data });
@@ -161,6 +271,14 @@ export async function saveAutomationConfig(
       next.channelId !== current.channelId && 'channelId',
       next.roleIds.join() !== current.roleIds.join() && 'roleIds',
       JSON.stringify(params) !== JSON.stringify(current.params) && 'params',
+      next.title !== current.title && 'title',
+      next.body !== current.body && 'body',
+      next.color !== current.color && 'color',
+      next.mentionRoleIds.join() !== current.mentionRoleIds.join() && 'mentionRoleIds',
+      next.delivery !== current.delivery && 'delivery',
+      [...next.days].sort().join() !== current.days.join() && 'days',
+      (next.windowStart !== current.windowStart || next.windowEnd !== current.windowEnd) && 'window',
+      reset && 'reset',
     ].filter(Boolean) as string[];
     await writeAudit(tx, {
       category: 'SYSTEM',
@@ -169,7 +287,7 @@ export async function saveAutomationConfig(
       actorName: actor.username,
       targetType: 'automation',
       targetId: automationKey,
-      details: { changed, enabled: next.enabled },
+      details: { changed, enabled: next.enabled, delivery: next.delivery },
       ip: actor.ip ?? null,
     });
     return { ok: true as const, config: view(automationKey, def, row) };

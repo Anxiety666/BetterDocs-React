@@ -45,6 +45,15 @@ interface Card {
   channelId: string | null;
   roleIds: string[];
   values: Record<string, ParamValue>;
+  title: string | null;
+  body: string | null;
+  color: number | null;
+  mentionRoleIds: string[];
+  delivery: 'full' | 'anonymous';
+  days: number[];
+  windowStart: string | null;
+  windowEnd: string | null;
+  customized: boolean;
   nextRunAt: string | null;
   lastRun: RunItem | null;
   lastError: { code: string; label: string } | null;
@@ -68,6 +77,12 @@ interface Incident {
 interface Snapshot {
   canManage: boolean;
   canGoals: boolean;
+  canAdvanced: boolean;
+  isOwner: boolean;
+  assessments: Record<string, Record<string, Assessment>>;
+  waivers: WaiverItem[];
+  variables: Record<string, string>;
+  deliveryLabels: Record<'full' | 'anonymous', string>;
   available: boolean;
   cards: Card[];
   channels: { id: string; name: string; botCanPost: boolean }[];
@@ -83,10 +98,33 @@ interface RunPage {
   page: number;
   pageSize: number;
 }
+interface Assessment {
+  blocked: string | null;
+  warnings: { code: string; message: string; leaks: string[] }[];
+  needsWaiver: boolean;
+}
+interface WaiverItem {
+  id: string;
+  automationKey: string;
+  channelId: string;
+  status: 'PROPOSED' | 'ACTIVE';
+  current: boolean;
+  fingerprint: string;
+  proposedAt: string;
+  expiresAt: string;
+  proposedByMe: boolean;
+  confirmedByMe: boolean;
+}
 interface Preview {
   title: string;
   description: string;
   fields: { name: string; value: string }[];
+  color: number;
+  delivery: 'full' | 'anonymous';
+  recipients: { channelName: string | null; concernedRoles: string[]; mentionedRoles: string[] };
+  assessment: Assessment | null;
+  sendAllowed: boolean | null;
+  fingerprint: string;
 }
 
 const WEEKDAYS = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
@@ -166,28 +204,178 @@ function ParamField({
   );
 }
 
+const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+const fromHex = (h: string) => parseInt(h.slice(1), 16);
+const DEFAULT_COLOR = 0xc0392b;
+
+function WaiverPanel({
+  card,
+  snap,
+  csrfToken,
+  onChanged,
+  preview,
+}: {
+  card: Card;
+  snap: Snapshot;
+  csrfToken: string;
+  onChanged: () => void;
+  preview: Preview | null;
+}) {
+  const fb = useFeedback();
+  const [busy, setBusy] = useState(false);
+  const [print, setPrint] = useState('');
+  const waiver = snap.waivers.find((w) => w.automationKey === card.key) ?? null;
+  async function act(action: 'propose' | 'confirm' | 'revoke') {
+    setBusy(true);
+    const path = action === 'propose' || !waiver ? 'waiver' : `waiver/${waiver.id}`;
+    const r = await api(`/api/admin/automation/${card.key}/${path}`, csrfToken, {
+      method: 'POST',
+      json: { action, ...(action === 'confirm' ? { fingerprint: print.trim().toLowerCase() } : {}) },
+    });
+    setBusy(false);
+    if (r.ok) {
+      fb.success(
+        action === 'propose' ? 'Dérogation proposée : un autre administrateur principal doit la confirmer.' : 'Dérogation mise à jour.',
+      );
+      setPrint('');
+      onChanged();
+    } else fb.error(r.message);
+  }
+  return (
+    <div className="space-y-2 rounded-md border border-line p-3 text-sm" aria-label="Dérogation de diffusion">
+      <p className="font-medium">Dérogation de diffusion (deux administrateurs principaux)</p>
+      <p className="text-dim">
+        Autorise l’envoi du message COMPLET dans ce salon malgré les avertissements. Elle est liée au salon et au contenu actuels : toute
+        modification du salon, des rôles, du texte ou de la couleur l’invalide. Elle expire au bout de 30 jours et se révoque à tout moment.
+      </p>
+      {!waiver && (
+        <>
+          <p className="text-dim">Aucune dérogation. Prévisualisez le message et ses destinataires, puis proposez-la.</p>
+          {snap.isOwner && (
+            <button type="button" className="btn !py-1" disabled={busy} onClick={() => void act('propose')}>
+              Proposer une dérogation
+            </button>
+          )}
+        </>
+      )}
+      {waiver && (
+        <>
+          <p>
+            {waiver.status === 'ACTIVE' ? 'Active' : 'Proposée, en attente de confirmation'}
+            {waiver.current ? '' : ' — sans effet : les réglages ont changé depuis'} · empreinte{' '}
+            <code className="font-mono">{waiver.fingerprint}</code> · expire le {formatDate(waiver.expiresAt)}
+          </p>
+          {snap.isOwner && waiver.status === 'PROPOSED' && !waiver.proposedByMe && waiver.current && (
+            <div className="space-y-2">
+              <p className="text-dim">
+                Confirmez uniquement après avoir lu l’aperçu et les destinataires ci-dessus
+                {preview ? ` (empreinte de l’aperçu : ${preview.fingerprint})` : ' (cliquez sur « Prévisualiser »)'} : recopiez l’empreinte.
+              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  className="input !w-44"
+                  aria-label="Empreinte à recopier"
+                  value={print}
+                  maxLength={12}
+                  onChange={(e) => setPrint(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-primary !py-1"
+                  disabled={busy || print.trim().length !== 12}
+                  onClick={() => void act('confirm')}
+                >
+                  Confirmer la dérogation
+                </button>
+              </div>
+            </div>
+          )}
+          {waiver.status === 'PROPOSED' && waiver.proposedByMe && (
+            <p className="text-dim">Vous l’avez proposée : un AUTRE administrateur principal doit confirmer.</p>
+          )}
+          {snap.isOwner && (
+            <button type="button" className="btn !py-1" disabled={busy} onClick={() => void act('revoke')}>
+              Révoquer
+            </button>
+          )}
+        </>
+      )}
+      {!snap.isOwner && <p className="text-dim">Seuls les administrateurs principaux peuvent proposer, confirmer ou révoquer.</p>}
+    </div>
+  );
+}
+
 function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
   const fb = useFeedback();
   const [enabled, setEnabled] = useState(card.enabled);
   const [channelId, setChannelId] = useState(card.channelId ?? '');
   const [roleIds, setRoleIds] = useState<string[]>(card.roleIds);
   const [values, setValues] = useState<Record<string, ParamValue>>(card.values);
+  const [advanced, setAdvanced] = useState(card.customized);
+  const [title, setTitle] = useState(card.title ?? '');
+  const [body, setBody] = useState(card.body ?? '');
+  const [color, setColor] = useState<string | null>(card.color === null ? null : toHex(card.color));
+  const [mentionRoleIds, setMentionRoleIds] = useState<string[]>(card.mentionRoleIds);
+  const [delivery, setDelivery] = useState<'full' | 'anonymous'>(card.delivery);
+  const [days, setDays] = useState<number[]>(card.days);
+  const [windowStart, setWindowStart] = useState(card.windowStart ?? '');
+  const [windowEnd, setWindowEnd] = useState(card.windowEnd ?? '');
   const [busy, setBusy] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewedSig, setPreviewedSig] = useState('');
   const can = snap.canManage;
-  const suitable = new Set(snap.suitable[card.key] ?? []);
+  const canAdv = snap.canAdvanced && can;
+  const assess = channelId ? snap.assessments[card.key]?.[channelId] : undefined;
+  const advancedFields = {
+    title: title.trim() === '' ? null : title,
+    body: body.trim() === '' ? null : body,
+    color: color === null ? null : fromHex(color),
+    mentionRoleIds,
+    delivery,
+    days: [...days].sort(),
+    windowStart: windowStart === '' || windowEnd === '' ? null : windowStart,
+    windowEnd: windowStart === '' || windowEnd === '' ? null : windowEnd,
+  };
+  const savedAdvanced = JSON.stringify({
+    title: card.title,
+    body: card.body,
+    color: card.color,
+    mentionRoleIds: card.mentionRoleIds,
+    delivery: card.delivery,
+    days: card.days,
+    windowStart: card.windowStart,
+    windowEnd: card.windowEnd,
+  });
+  const advancedDirty = JSON.stringify(advancedFields) !== savedAdvanced;
+  const sig = JSON.stringify({ channelId, roleIds, advancedFields });
   const dirty =
     enabled !== card.enabled ||
     channelId !== (card.channelId ?? '') ||
     roleIds.join() !== card.roleIds.join() ||
-    JSON.stringify(values) !== JSON.stringify(card.values);
+    JSON.stringify(values) !== JSON.stringify(card.values) ||
+    advancedDirty;
   const needsRoles = card.roles === 'required';
+  const half = (windowStart === '') !== (windowEnd === '');
+  // Un contenu personnalisé doit avoir été prévisualisé tel qu'il sera enregistré.
+  const mustPreview = advancedDirty && previewedSig !== sig;
+  const candidate = () => ({
+    channelId: channelId || null,
+    ...(card.roles !== 'none' ? { roleIds } : {}),
+    ...(canAdv ? advancedFields : {}),
+  });
 
   async function save() {
     setBusy(true);
     const r = await api(`/api/admin/automation/${card.key}`, csrfToken, {
       method: 'PUT',
-      json: { enabled, channelId: channelId || null, ...(card.roles !== 'none' ? { roleIds } : {}), params: values },
+      json: {
+        enabled,
+        channelId: channelId || null,
+        ...(card.roles !== 'none' ? { roleIds } : {}),
+        params: values,
+        ...(canAdv && advancedDirty ? advancedFields : {}),
+      },
     });
     setBusy(false);
     if (r.ok) {
@@ -195,19 +383,31 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
       onChanged();
     } else fb.error(r.message);
   }
+  async function reset() {
+    setBusy(true);
+    const r = await api(`/api/admin/automation/${card.key}`, csrfToken, { method: 'PUT', json: { reset: true } });
+    setBusy(false);
+    setConfirmReset(false);
+    if (r.ok) {
+      fb.success('Valeurs par défaut restaurées (l’état et le salon sont conservés).');
+      onChanged();
+    } else fb.error(r.message);
+  }
   async function showPreview() {
-    const r = await api<Preview>(`/api/admin/automation/${card.key}/preview`, csrfToken);
-    if (r.ok) setPreview(r.data);
-    else fb.error(r.message);
+    const r = await api<Preview>(`/api/admin/automation/${card.key}/preview`, csrfToken, {
+      method: 'POST',
+      json: canAdv ? candidate() : { channelId: channelId || null, ...(card.roles !== 'none' ? { roleIds } : {}) },
+    });
+    if (r.ok) {
+      setPreview(r.data);
+      setPreviewedSig(sig);
+    } else fb.error(r.message);
   }
   async function test() {
     setBusy(true);
-    const r = await api(`/api/admin/automation/${card.key}/test`, csrfToken, {
-      method: 'POST',
-      json: { channelId: channelId || null, ...(card.roles !== 'none' ? { roleIds } : {}) },
-    });
+    const r = await api(`/api/admin/automation/${card.key}/test`, csrfToken, { method: 'POST', json: candidate() });
     setBusy(false);
-    if (r.ok) fb.success('Message de test envoyé.');
+    if (r.ok) fb.success('Message de test envoyé (valeurs fictives, aucune mention).');
     else fb.error(r.message);
   }
   async function retry() {
@@ -224,11 +424,34 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
       <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
         <span className="font-medium">{card.label}</span>
         <span className={card.enabled ? 'text-sm text-fg' : 'text-sm text-dim'}>{card.enabled ? 'Activée' : 'Désactivée'}</span>
+        {card.customized && <span className="text-sm text-dim">Personnalisée</span>}
         {card.lastError && <span className="text-sm text-signal">{card.lastError.label}</span>}
         {card.nextRunAt && <span className="ml-auto text-xs text-dim">Prochaine : {formatDate(card.nextRunAt)}</span>}
       </summary>
       <div className="space-y-4 border-t border-line px-4 py-4">
-        <p className="text-sm text-dim">{card.description}</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <p className="min-w-0 max-w-full text-sm text-dim">{card.description}</p>
+          {canAdv && (
+            <div className="flex gap-1 text-sm" role="group" aria-label="Mode de réglage">
+              <button
+                type="button"
+                className={advanced ? 'btn !py-1' : 'btn btn-primary !py-1'}
+                aria-pressed={!advanced}
+                onClick={() => setAdvanced(false)}
+              >
+                Simple
+              </button>
+              <button
+                type="button"
+                className={advanced ? 'btn btn-primary !py-1' : 'btn !py-1'}
+                aria-pressed={advanced}
+                onClick={() => setAdvanced(true)}
+              >
+                Avancé
+              </button>
+            </div>
+          )}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor={`ch-${card.key}`} className="label">
@@ -242,19 +465,23 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
               onChange={(e) => setChannelId(e.target.value)}
             >
               <option value="">Aucun salon</option>
-              {snap.channels.map((c) => (
-                <option key={c.id} value={c.id} disabled={!suitable.has(c.id) && c.id !== channelId}>
-                  #{c.name}
-                  {!c.botCanPost ? ' — droits du bot manquants' : !suitable.has(c.id) ? ' — ne convient pas (visibilité)' : ''}
-                </option>
-              ))}
+              {snap.channels.map((c) => {
+                const a = snap.assessments[card.key]?.[c.id];
+                const blocked = !c.botCanPost || (a?.blocked ?? null) !== null;
+                return (
+                  <option key={c.id} value={c.id} disabled={blocked && c.id !== channelId}>
+                    #{c.name}
+                    {blocked ? ' — droits du bot manquants' : a ? ' — attention : non réservé' : ''}
+                  </option>
+                );
+              })}
             </select>
             <p className="hint">
               {card.publicData
-                ? 'Informations publiques du jeu uniquement (aucune donnée du clan) : salon public, privé ou d’annonces, dès que le bot peut y publier. Rien n’est republié automatiquement vers d’autres serveurs.'
+                ? 'Informations publiques du jeu uniquement (aucune donnée du clan) : tout salon où le bot peut publier, y compris public ou d’annonces. Rien n’est republié automatiquement vers d’autres serveurs.'
                 : card.privateToRoles
-                  ? 'Le salon doit être visible des seuls rôles rappelés.'
-                  : 'Le salon doit être visible des seuls rôles autorisés à consulter ces informations ; le bot le revérifie à chaque envoi.'}
+                  ? 'Salon idéal : visible des seuls rôles rappelés.'
+                  : 'Salon idéal : visible des seuls rôles autorisés à consulter ces informations. Le bot revérifie le salon à chaque envoi.'}
             </p>
             {!snap.available && <p className="hint !text-gold">Discord injoignable : la liste des salons est incomplète.</p>}
           </div>
@@ -285,6 +512,25 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             </fieldset>
           )}
         </div>
+        {assess && assess.warnings.length > 0 && (
+          <div className="space-y-1 rounded-md border border-gold/40 p-3 text-sm" role="note" aria-label="Avertissements sur le salon">
+            <p className="font-medium text-gold">Avertissements sur ce salon</p>
+            <ul className="list-disc space-y-1 pl-5">
+              {assess.warnings.map((w) => (
+                <li key={w.code}>
+                  {w.message}
+                  {w.leaks.length > 0 && <span className="text-dim"> Visible notamment par : {w.leaks.slice(0, 6).join(', ')}.</span>}
+                </li>
+              ))}
+            </ul>
+            {assess.needsWaiver && (
+              <p className="text-dim">
+                Pour publier le message complet ici : une dérogation validée par deux administrateurs principaux (voir « Avancé »). Sans
+                elle, l’envoi est refusé. Le mode « anonymisé » reste possible : aucune donnée, une simple invitation à consulter le site.
+              </p>
+            )}
+          </div>
+        )}
         <div className="grid gap-4 sm:grid-cols-2">
           {card.params.map((spec) => (
             <ParamField
@@ -296,6 +542,177 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             />
           ))}
         </div>
+        {advanced && canAdv && (
+          <div className="space-y-4 rounded-md border border-line p-3" aria-label="Réglages avancés">
+            <p className="text-sm font-medium">Réglages avancés</p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor={`dl-${card.key}`} className="label">
+                  Mode de diffusion
+                </label>
+                <select
+                  id={`dl-${card.key}`}
+                  className="input"
+                  disabled={busy}
+                  value={delivery}
+                  onChange={(e) => setDelivery(e.target.value === 'anonymous' ? 'anonymous' : 'full')}
+                >
+                  {(Object.keys(snap.deliveryLabels) as ('full' | 'anonymous')[]).map((d) => (
+                    <option key={d} value={d}>
+                      {snap.deliveryLabels[d]}
+                    </option>
+                  ))}
+                </select>
+                <p className="hint">Anonymisé : ni nom, ni montant, ni mention de membre ; permis dans n’importe quel salon.</p>
+              </div>
+              <div>
+                <label htmlFor={`ti-${card.key}`} className="label">
+                  Titre du message
+                </label>
+                <input
+                  id={`ti-${card.key}`}
+                  className="input"
+                  maxLength={100}
+                  disabled={busy}
+                  value={title}
+                  placeholder="Titre d’origine"
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+            </div>
+            <div>
+              <label htmlFor={`bo-${card.key}`} className="label">
+                Texte d’introduction
+              </label>
+              <textarea
+                id={`bo-${card.key}`}
+                className="input min-h-20"
+                maxLength={800}
+                disabled={busy}
+                value={body}
+                placeholder="Ajouté avant le contenu du message"
+                onChange={(e) => setBody(e.target.value)}
+              />
+              <p className="hint">
+                Variables sûres :{' '}
+                {Object.entries(snap.variables).map(([name, label], i) => (
+                  <span key={name}>
+                    {i > 0 && ', '}
+                    <code className="font-mono">{`{${name}}`}</code> ({label})
+                  </span>
+                ))}
+                . Aucune donnée de membre ni montant ; les mentions et les secrets sont refusés.
+              </p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    disabled={busy}
+                    checked={color !== null}
+                    onChange={(e) => setColor(e.target.checked ? toHex(DEFAULT_COLOR) : null)}
+                  />
+                  Couleur personnalisée
+                </label>
+                {color !== null && (
+                  <input
+                    type="color"
+                    aria-label="Couleur de l’embed"
+                    className="mt-2 h-9 w-20"
+                    disabled={busy}
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                  />
+                )}
+              </div>
+              <fieldset>
+                <legend className="label">Jours d’envoi (tous si aucun coché)</legend>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                  {WEEKDAYS.slice(1).map((l, i) => (
+                    <label key={l} className="flex items-center gap-1">
+                      <input
+                        type="checkbox"
+                        disabled={busy}
+                        checked={days.includes(i + 1)}
+                        onChange={(e) => setDays(e.target.checked ? [...days, i + 1] : days.filter((d) => d !== i + 1))}
+                      />
+                      {l.slice(0, 3)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div>
+                <p className="label">Plage horaire (heure de Paris)</p>
+                <div className="flex items-center gap-2">
+                  <input
+                    className="input"
+                    type="time"
+                    aria-label="Début de plage"
+                    disabled={busy}
+                    value={windowStart}
+                    onChange={(e) => setWindowStart(e.target.value)}
+                  />
+                  <span className="text-dim">à</span>
+                  <input
+                    className="input"
+                    type="time"
+                    aria-label="Fin de plage"
+                    disabled={busy}
+                    value={windowEnd}
+                    onChange={(e) => setWindowEnd(e.target.value)}
+                  />
+                </div>
+                <p className="hint">
+                  {half ? 'Renseignez le début ET la fin (ou videz les deux). ' : ''}Hors de la plage, rien n’est envoyé ; une plage qui
+                  passe minuit est permise.
+                </p>
+              </div>
+            </div>
+            <fieldset>
+              <legend className="label">Rôles à mentionner (5 au plus, jamais @everyone)</legend>
+              <div className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-line p-2">
+                {snap.roles.map((r) => (
+                  <label key={r.id} className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      disabled={busy || (!mentionRoleIds.includes(r.id) && mentionRoleIds.length >= 5)}
+                      checked={mentionRoleIds.includes(r.id)}
+                      onChange={(e) =>
+                        setMentionRoleIds(e.target.checked ? [...mentionRoleIds, r.id] : mentionRoleIds.filter((x) => x !== r.id))
+                      }
+                    />
+                    {r.name}
+                  </label>
+                ))}
+              </div>
+              <p className="hint">Les tests et aperçus ne notifient jamais ces rôles.</p>
+            </fieldset>
+            {assess?.needsWaiver && delivery === 'full' && card.channelId === channelId && (
+              <WaiverPanel card={card} snap={snap} csrfToken={csrfToken} onChanged={onChanged} preview={preview} />
+            )}
+            <div className="text-sm text-dim">
+              <p className="font-medium text-fg">Ce qui reste restreint</p>
+              <ul className="list-disc space-y-1 pl-5">
+                <li>
+                  Le salon doit exister et le bot doit pouvoir y voir, écrire et joindre des embeds : aucune dérogation n’y change rien.
+                </li>
+                <li>
+                  Contenu complet sensible dans un salon non réservé : dérogation de deux administrateurs principaux distincts, valable 30
+                  jours, invalidée à toute modification.
+                </li>
+                <li>
+                  Aucun secret ni mention brute dans les textes ; variables limitées à la liste ci-dessus ; jamais @everyone ni @here ;
+                  anti-spam de 10 messages par salon et par heure.
+                </li>
+                <li>
+                  Aucun montant ni donnée de membre dans les variables ; les protections RGPD et l’intégrité financière ne sont pas
+                  modifiables ici.
+                </li>
+              </ul>
+            </div>
+          </div>
+        )}
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
@@ -315,18 +732,51 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
           </p>
         )}
         {preview && (
-          <div className="space-y-1 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Aperçu du message">
-            <p className="font-medium">{preview.title}</p>
-            {preview.description && <p className="whitespace-pre-line text-dim">{preview.description}</p>}
-            {preview.fields.map((f) => (
-              <p key={f.name}>
-                <span className="text-dim">{f.name} : </span>
-                {f.value}
+          <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Aperçu du message">
+            <div className="space-y-1 border-l-4 pl-3" style={{ borderColor: toHex(preview.color) }}>
+              <p className="font-medium">{preview.title}</p>
+              {preview.description && <p className="whitespace-pre-line text-dim">{preview.description}</p>}
+              {preview.fields.map((f) => (
+                <p key={f.name}>
+                  <span className="text-dim">{f.name} : </span>
+                  {f.value}
+                </p>
+              ))}
+            </div>
+            <p className="text-xs text-dim">
+              Destinataires : {preview.recipients.channelName ? `#${preview.recipients.channelName}` : 'aucun salon choisi'}
+              {preview.recipients.concernedRoles.length > 0 && ` · rôles concernés : ${preview.recipients.concernedRoles.join(', ')}`}
+              {preview.recipients.mentionedRoles.length > 0 &&
+                ` · rôles mentionnés à l’envoi : ${preview.recipients.mentionedRoles.join(', ')}`}{' '}
+              · mode {preview.delivery === 'anonymous' ? 'anonymisé' : 'complet'} · empreinte {preview.fingerprint}
+            </p>
+            {preview.assessment && preview.assessment.warnings.length > 0 && (
+              <p className="text-xs text-gold">
+                {preview.sendAllowed
+                  ? 'Envoi autorisé malgré les avertissements.'
+                  : 'Envoi refusé en l’état (dérogation ou mode anonyme requis).'}
               </p>
-            ))}
+            )}
+            <p className="text-xs text-dim">Valeurs d’exemple fictives ; aucune mention réelle dans l’aperçu.</p>
           </div>
         )}
+        {confirmReset && (
+          <p className="text-sm text-gold" role="alert">
+            Restaurer les valeurs par défaut efface textes, couleur, rôles, jours, plage et seuils de CETTE automatisation (l’état et le
+            salon sont conservés). Confirmer ?
+          </p>
+        )}
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {canAdv && (
+            <button
+              type="button"
+              className="btn !py-1 mr-auto"
+              disabled={busy}
+              onClick={() => (confirmReset ? void reset() : setConfirmReset(true))}
+            >
+              {confirmReset ? 'Oui, restaurer' : 'Restaurer les valeurs par défaut'}
+            </button>
+          )}
           <button type="button" className="btn !py-1" onClick={() => void showPreview()}>
             Prévisualiser
           </button>
@@ -341,8 +791,14 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             </button>
           )}
           {can && (
-            <button type="button" className="btn btn-primary" disabled={busy || !dirty} onClick={() => void save()}>
-              {busy ? 'Enregistrement…' : 'Enregistrer'}
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={busy || !dirty || half || mustPreview}
+              title={mustPreview ? 'Prévisualisez le message avant d’enregistrer' : undefined}
+              onClick={() => void save()}
+            >
+              {busy ? 'Enregistrement…' : mustPreview ? 'Prévisualiser pour enregistrer' : 'Enregistrer'}
             </button>
           )}
         </div>

@@ -4,7 +4,9 @@ import { loadChannelContext, type ChannelContext } from '../announcements/discor
 import { writeAudit } from '../audit';
 import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
 import type { Logger } from '../logger';
-import { automationTargetVerdict } from './audience';
+import { resolveAutomationTarget } from './audience';
+import { applyCustomization, buildCustomSample, occurrenceAllowed } from './customize';
+import { configHashOf, hashOfConfig } from './waivers';
 import { getAutomationConfig, listAutomationConfigs, type AutomationConfigView } from './config';
 import {
   AUTOMATIONS,
@@ -14,7 +16,7 @@ import {
   type AutomationDef,
   type AutomationError,
 } from './constants';
-import { AUTOMATION_MARKER_PREFIX, buildSampleMessage, withMarker } from './message';
+import { AUTOMATION_MARKER_PREFIX, withMarker } from './message';
 import { BUILDERS, type BuildResult } from './reports';
 import { latestOccurrence, MS, runKeyFor } from './schedule';
 
@@ -52,6 +54,8 @@ export async function planAutomationRuns(env: AutomationEnv): Promise<{ planned:
     if (!def || !cfg.enabled || !cfg.channelId || !cfg.enabledSince) continue;
     const occurrence = latestOccurrence(def.schedule, cfg.params, now);
     if (!occurrence || occurrence.getTime() < cfg.enabledSince.getTime()) continue;
+    // Jours et plage horaire choisis (heure de Paris) : hors plage, aucune exécution n'est créée.
+    if (!occurrenceAllowed(cfg, occurrence)) continue;
     const runKey = runKeyFor(cfg.key, occurrence);
     if (def.schedule === 'interval') {
       // Une exécution n'est enregistrée que s'il y a quelque chose à publier : sinon le créneau est simplement noté en mémoire.
@@ -195,7 +199,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
   try {
     const c = await getCtx();
     // Confidentialité du salon et des destinataires, relue MAINTENANT (rôles et surcharges Discord, droits du site).
-    const verdict = await automationTargetVerdict(env.prisma, c, def, cfg);
+    const verdict = await resolveAutomationTarget(env.prisma, c, def, cfg, hashOfConfig(cfg), env.now());
     if (!verdict.ok) return await finish(env, row, 'FAILED', verdict.code);
     // Anti-spam : au plus N messages par salon et par heure ; au-delà, l'envoi est différé sans consommer d'essai.
     const sentLastHour = await env.prisma.automationRun.count({
@@ -220,13 +224,26 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       siteName: await siteName(env.prisma),
     });
     if (built.kind === 'skip') return await finish(env, row, 'SKIPPED', built.code);
-    const body = withMarker(built.body, row.nonce.slice(0, 12));
+    const site = await siteName(env.prisma);
+    const custom = applyCustomization(
+      built.body,
+      def,
+      { ...cfg, delivery: verdict.delivery },
+      { siteName: site, now: env.now(), count: built.summary.count },
+      { mentions: true },
+    );
+    const body = withMarker(custom, row.nonce.slice(0, 12));
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));
     const messageId = already ?? (await env.discord.createMessage(cfg.channelId, body, row.nonce)).id;
     await finish(env, row, 'SENT', null, {
       messageId,
-      summary: { ...built.summary, channelId: cfg.channelId },
+      summary: {
+        ...built.summary,
+        channelId: cfg.channelId,
+        delivery: verdict.delivery,
+        ...(verdict.waiverId ? { waiverId: verdict.waiverId } : {}),
+      },
       marks: built.marks,
       incidentIds: built.incidentIds,
     });
@@ -263,7 +280,14 @@ export async function sendAutomationTest(
   env: Omit<AutomationEnv, 'now'> & { now?: () => Date },
   actor: { discordId: string; username: string; ip?: string | null },
   automationKey: string,
-  candidate?: { channelId?: string | null; roleIds?: string[] },
+  candidate?: {
+    channelId?: string | null;
+    roleIds?: string[];
+    title?: string | null;
+    body?: string | null;
+    color?: number | null;
+    delivery?: 'full' | 'anonymous';
+  },
 ): Promise<AutomationTestResult> {
   const def = getAutomation(automationKey);
   const cfg = await getAutomationConfig(env.prisma, automationKey);
@@ -306,14 +330,25 @@ export async function sendAutomationTest(
     });
   try {
     const ctx = await loadChannelContext(env.discord, env.guildId);
-    const verdict = await automationTargetVerdict(env.prisma, ctx, def, target);
+    // Mêmes contrôles qu'un envoi réel : salon, droits du bot, et — hors salon réservé — mode anonyme ou dérogation valide pour CE contenu.
+    // Le message de test ne contient que des valeurs fictives et ne notifie personne.
+    const custom = {
+      title: candidate?.title !== undefined ? candidate.title : cfg.title,
+      body: candidate?.body !== undefined ? candidate.body : cfg.body,
+      color: candidate?.color !== undefined ? candidate.color : cfg.color,
+      mentionRoleIds: cfg.mentionRoleIds,
+      delivery: candidate?.delivery ?? cfg.delivery,
+    };
+    const hash = configHashOf(automationKey, { ...target, ...custom });
+    const verdict = await resolveAutomationTarget(env.prisma, ctx, def, { ...target, delivery: custom.delivery }, hash, now);
     if (!verdict.ok) {
       await record('FAILED', verdict.code, null);
       return { ok: false, code: verdict.code };
     }
+    custom.delivery = verdict.delivery;
     const created = await env.discord.createMessage(
       target.channelId!,
-      buildSampleMessage(def, await siteName(env.prisma)),
+      buildCustomSample(def, await siteName(env.prisma), custom, now),
       randomBytes(12).toString('hex'),
     );
     await record('SENT', null, created.id);
