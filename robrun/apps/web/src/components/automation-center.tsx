@@ -38,6 +38,7 @@ interface Card {
   roles: 'none' | 'optional' | 'required';
   rolesLabel: string | null;
   mentionRole: boolean;
+  publicData: boolean;
   mentions: boolean;
   privateToRoles: boolean;
   enabled: boolean;
@@ -249,9 +250,11 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
               ))}
             </select>
             <p className="hint">
-              {card.privateToRoles
-                ? 'Le salon doit être visible des seuls rôles rappelés.'
-                : 'Le salon doit être visible des seuls rôles autorisés à consulter ces informations ; le bot le revérifie à chaque envoi.'}
+              {card.publicData
+                ? 'Informations publiques du jeu uniquement (aucune donnée du clan) : salon public, privé ou d’annonces, dès que le bot peut y publier. Rien n’est republié automatiquement vers d’autres serveurs.'
+                : card.privateToRoles
+                  ? 'Le salon doit être visible des seuls rôles rappelés.'
+                  : 'Le salon doit être visible des seuls rôles autorisés à consulter ces informations ; le bot le revérifie à chaque envoi.'}
             </p>
             {!snap.available && <p className="hint !text-gold">Discord injoignable : la liste des salons est incomplète.</p>}
           </div>

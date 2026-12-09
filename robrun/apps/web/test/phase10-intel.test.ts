@@ -5,8 +5,11 @@ import {
   ProviderError,
   approveWipe,
   assertAllowedUrl,
+  automationTargetVerdictFor,
   detectClanServerClosure,
+  loadChannelContext,
   refreshIntel,
+  rolesHoldingAll,
   detectTechnicalIncidents,
   estimateWipe,
   fetchServersPage,
@@ -540,7 +543,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
     expect(env.fake.messages.size).toBe(0);
   });
 
-  it('salon public ou visible par des rôles sans le droit = refusé à l’envoi (audience_not_allowed)', async () => {
+  it('actualités (données publiques) : un salon visible de tous, ou par des rôles sans le droit, reçoit le message', async () => {
     env.fake.channels.get(VIEW_CH)!.overwrites = [...reservedTo(R_VIEW), { id: R_FIN, type: 0, allow: String(VIEW), deny: '0' }];
     await enable('game_news', VIEW_CH);
     await seedCache('steam:news', 'steam', [
@@ -557,9 +560,58 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
       },
     ]);
     await runAt(at());
-    expect(env.fake.messagesIn(VIEW_CH)).toHaveLength(0);
-    const run = await db().automationRun.findFirst({ orderBy: { createdAt: 'desc' } });
-    expect(run?.lastError).toBe('audience_not_allowed');
+    expect(env.fake.messagesIn(VIEW_CH)).toHaveLength(1);
+  });
+
+  it('visibilité du salon : les données publiques passent partout où le bot publie ; tout ce qui touche au clan reste restreint', async () => {
+    const PUB_CH = '850000000000000010';
+    const NEWS_CH = '850000000000000011';
+    const NOBOT_CH = '850000000000000012';
+    env.fake.addChannel(PUB_CH, 'general', []); // visible de @everyone
+    env.fake.addChannel(NEWS_CH, 'annonces-jeu', [], 5); // salon d'annonces (diffusable)
+    env.fake.addChannel(NOBOT_CH, 'sans-bot', [{ id: GUILD_ID, type: 0, allow: '0', deny: String(VIEW) }]); // bot sans droit de lecture
+    const ctx = await loadChannelContext(env.deps.discord, GUILD_ID);
+    const keyOf = ({ key: k }: { key: string }) => k;
+    const verdict = async (name: string, ch: string) => {
+      const def = AUTOMATIONS.find((d) => keyOf(d) === name)!;
+      const holders = await rolesHoldingAll(db(), def.audience.perms);
+      return automationTargetVerdictFor(ctx, def, { channelId: ch, roleIds: [] }, holders);
+    };
+    const PUBLIC = ['game_opening_soon', 'game_server_opened', 'game_news', 'game_summary'];
+    const RESTRICTED = AUTOMATIONS.filter((d) => !PUBLIC.includes(keyOf(d))).map((d) => keyOf(d));
+    expect(
+      AUTOMATIONS.filter((d) => d.audience.public)
+        .map((d) => keyOf(d))
+        .sort(),
+    ).toEqual([...PUBLIC].sort());
+    for (const k of PUBLIC) {
+      expect((await verdict(k, PUB_CH)).ok, `${k} salon public`).toBe(true);
+      expect((await verdict(k, VIEW_CH)).ok, `${k} salon privé`).toBe(true);
+      expect((await verdict(k, NEWS_CH)).ok, `${k} salon d'annonces`).toBe(true);
+      expect(await verdict(k, NOBOT_CH), `${k} sans droit du bot`).toMatchObject({ ok: false, code: 'missing_permissions' });
+    }
+    // Finances, membres, opérations, techniques, clan : salon public ou d'annonces TOUJOURS refusé.
+    for (const k of RESTRICTED) {
+      expect(await verdict(k, PUB_CH), `${k} salon public`).toMatchObject({ ok: false, code: 'audience_not_allowed' });
+      expect(await verdict(k, NEWS_CH), `${k} salon d'annonces`).toMatchObject({ ok: false, code: 'audience_not_allowed' });
+    }
+    expect(RESTRICTED).toEqual(
+      expect.arrayContaining(['finance_daily', 'game_wipe_estimate', 'game_clan_server_closed', 'game_providers']),
+    );
+  });
+
+  it('salon d’annonces : récapitulatif public publié sans aucune publication croisée ; le serveur du clan n’y figure pas', async () => {
+    const NEWS_CH = '850000000000000011';
+    env.fake.addChannel(NEWS_CH, 'annonces-jeu', [], 5);
+    const t = at();
+    await record(pageBody({ servers: [srv(100, 'Lone Springs')] }), t);
+    await selectClanServer({ prisma: env.deps.prisma, now: () => t }, actor, { region: 'eu', serverId: 100 });
+    await seedCache('steam:players', 'steam', { count: 3480 }, 0);
+    await enable('game_summary', NEWS_CH, { time: '00:00' });
+    await runAt(new Date(t.getTime() + 25 * HOUR));
+    const text = JSON.stringify(env.fake.messagesIn(NEWS_CH));
+    expect(text).not.toContain('Lone Springs');
+    expect(text).not.toContain('Serveur du clan');
   });
 
   it('nouveau serveur : annoncé une seule fois, jamais ceux vus avant l’activation, noms neutralisés', async () => {
@@ -670,7 +722,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
     expect(soonCount()).toBe(2);
   });
 
-  it('ouverture imminente : un seul rôle, identifiant valide ; salon visible de tous refusé à l’envoi', async () => {
+  it('ouverture imminente : un seul rôle, identifiant valide ; salon visible de tous accepté (données publiques)', async () => {
     const two = await saveAutomationConfig(
       db(),
       actor,
@@ -686,7 +738,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
     await enableSoon();
     await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 3 * MIN, null);
     await runAt(t);
-    expect(soonCount()).toBe(0);
+    expect(soonCount()).toBe(1);
   });
 
   it('ouverture imminente : relevé de la page 1 rafraîchi chaque minute seulement quand une ouverture approche (quota préservé)', async () => {

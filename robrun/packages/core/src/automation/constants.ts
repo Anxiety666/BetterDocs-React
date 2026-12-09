@@ -30,9 +30,11 @@ export interface AutomationDef {
   rolesLabel?: string;
   /**
    * Confidentialité du salon, revérifiée À CHAQUE ENVOI : `perms` = le salon ne doit être visible que des rôles qui détiennent
-   * chacune de ces permissions ; `privateToRoles` = le salon ne doit être visible que des rôles choisis (rappels nominatifs).
+   * chacune de ces permissions ; `privateToRoles` = le salon ne doit être visible que des rôles choisis (rappels nominatifs) ;
+   * `public` = le message ne contient QUE des données publiques du jeu (MetaForge, Steam), jamais d'information du clan : tout salon
+   * où le bot peut publier convient (public, privé ou d'annonces), sans publication croisée automatique.
    */
-  audience: { perms: string[]; privateToRoles?: boolean };
+  audience: { perms: string[]; privateToRoles?: boolean; public?: boolean };
   /** Retard toléré (minutes) : une occurrence plus ancienne est marquée « manquée » au lieu d'être envoyée en retard. */
   graceMinutes: number;
   /** Peut mentionner des membres (mentions explicites uniquement, jamais @everyone ni rôle). */
@@ -324,7 +326,7 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
       },
     ],
     roles: 'none',
-    audience: { perms: ['intel.view'] },
+    audience: { perms: ['intel.view'], public: true },
     graceMinutes: 60,
   },
   {
@@ -351,7 +353,7 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     roles: 'optional',
     rolesLabel: 'Rôle à mentionner (facultatif, un seul)',
     mentionRole: true,
-    audience: { perms: ['intel.view'] },
+    audience: { perms: ['intel.view'], public: true },
     graceMinutes: 3,
   },
   {
@@ -386,7 +388,7 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     schedule: 'interval',
     params: [every(15, 10), { name: 'onlyUpdates', label: 'Seulement les mises à jour', type: 'bool', default: false }],
     roles: 'none',
-    audience: { perms: ['intel.view'] },
+    audience: { perms: ['intel.view'], public: true },
     graceMinutes: 240,
   },
   {
@@ -397,7 +399,7 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     schedule: 'daily',
     params: [time('19:00')],
     roles: 'none',
-    audience: { perms: ['intel.view'] },
+    audience: { perms: ['intel.view'], public: true },
     graceMinutes: 180,
   },
   {

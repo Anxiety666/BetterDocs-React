@@ -48,3 +48,9 @@ Autoriser les sorties HTTPS vers `metaforge.app` et `api.steampowered.com` ; le 
 - Fréquence : vérification chaque minute (réglable 1–5), sans appel réseau ; le bot ne rafraîchit la page 1 chaque minute (au lieu de 3 min) que lorsqu'une ouverture a lieu dans les 20 prochaines minutes : au plus 1 requête/min, sous le quota MetaForge (12/min). L'annonce des serveurs déjà ouverts (`game_server_opened`) est inchangée.
 - Limite : le rôle doit être mentionnable (ou le bot autorisé à le mentionner) ; l'horaire reste celui de MetaForge et peut changer.
 
+## Correctif 10.2 — visibilité des automatisations publiques
+- Nouveau drapeau `audience.public` sur quatre automatisations qui ne diffusent que des données publiques du jeu : ouverture imminente, nouveau serveur ouvert, actualités et mises à jour, récapitulatif (statistiques publiques). Pour celles-ci, tout salon convient dès que le bot peut y voir, écrire et intégrer des liens (public, privé ou salon d'annonces) ; le contrôle reste refait à chaque envoi.
+- Le récapitulatif ne mentionne plus le serveur du clan (information interne), puisqu'il peut maintenant partir dans un salon public.
+- Restent restreintes aux rôles autorisés, et refusent toujours un salon public ou d'annonces : finances, membres, opérations, alerte avant Wipe estimé, fermeture du serveur du clan, alertes techniques et fournisseurs.
+- Salons d'annonces : le bot publie un message ordinaire ; il n'appelle jamais la publication vers les serveurs abonnés. Diffuser reste une action manuelle d'un modérateur Discord.
+

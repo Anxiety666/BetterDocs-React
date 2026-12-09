@@ -18,6 +18,7 @@ export type TargetVerdict = { ok: true } | { ok: false; code: AutomationError; l
  * Le salon peut-il recevoir cette automatisation, MAINTENANT ? Fermé par défaut :
  *  - le salon existe et le bot peut y publier ;
  *  - données sensibles (finances, membres, opérations) : le salon n'est visible QUE des rôles qui ont le droit de les consulter ;
+ *  - données publiques du jeu (`audience.public`) : tout salon où le bot peut publier ;
  *  - rappels nominatifs : le salon n'est visible QUE des rôles concernés et ceux-ci le voient (sinon le rappel ne servirait à rien).
  * Appelé à la configuration, à l'aperçu/test ET à chaque envoi (rôles et surcharges relus).
  */
@@ -30,9 +31,13 @@ export function automationTargetVerdictFor(
   if (!cfg.channelId) return { ok: false, code: 'not_configured', leaks: [] };
   const channel = ctx.channels.find((c) => c.id === cfg.channelId);
   if (!channel) return { ok: false, code: 'channel_not_found', leaks: [] };
-  if (channel.type === 5) return { ok: false, code: 'audience_not_allowed', leaks: ["salon d'annonces (diffusable)"] };
+  // Salon d'annonces (diffusable vers d'autres serveurs) : refusé pour tout contenu non public.
+  if (channel.type === 5 && !def.audience.public)
+    return { ok: false, code: 'audience_not_allowed', leaks: ["salon d'annonces (diffusable)"] };
   if (missingBotPermissions(ctx.perm, channel, { id: ctx.botId, roleIds: ctx.botRoleIds }).length > 0)
     return { ok: false, code: 'missing_permissions', leaks: [] };
+  // Données exclusivement publiques : la visibilité du salon importe peu (le bot publie ; aucune publication croisée automatique).
+  if (def.audience.public) return { ok: true };
   const authorized = def.audience.privateToRoles ? [...cfg.roleIds] : [...holdersOfAllPerms];
   const verdict = evaluateChannelPrivacy(ctx.perm, channel, authorized, { ignoreMemberIds: [ctx.botId] });
   if (!verdict.private) return { ok: false, code: 'audience_not_allowed', leaks: verdict.leaks.map((l) => l.name) };

@@ -189,15 +189,6 @@ const summary: Builder = async (env) => {
           },
         ]
       : []),
-    ...(o.clan && !o.clan.sessionChanged
-      ? [
-          {
-            name: 'Serveur du clan',
-            value: o.clan.closed ? `${safe(o.clan.serverName, 40)} — fermé` : safe(o.clan.serverName, 40),
-            inline: true,
-          },
-        ]
-      : []),
   ];
   const stale = o.players.source.status !== 'fresh' || o.servers.source.status !== 'fresh';
   return send(
