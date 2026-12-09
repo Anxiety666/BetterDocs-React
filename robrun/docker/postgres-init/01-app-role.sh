@@ -149,7 +149,11 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('IntelServer', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE, DELETE'),
     ('ClanServer', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
     -- Phase 10.3 : dérogations de diffusion des automatisations (le site propose/confirme/révoque ; le bot lit seulement)
-    ('AutomationWaiver', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('AutomationWaiver', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 11 : rappels privés (le bot ne modifie jamais les réglages ; un refus est conservé : INSERT seul, jamais de DELETE)
+    ('ReminderSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('ReminderDelivery', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('ReminderOptOut', 'SELECT, INSERT', 'SELECT, INSERT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

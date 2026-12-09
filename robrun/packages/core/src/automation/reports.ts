@@ -376,6 +376,7 @@ const neverLogged: Builder = async (env) => {
   const users = await env.db.user.findMany({
     where: {
       inGuild: true,
+      isBot: false,
       firstLoginAt: null,
       ...inRoles(env.cfg),
       OR: [{ joinedGuildAt: { lt: before } }, { joinedGuildAt: null, createdAt: { lt: before } }],
@@ -455,7 +456,12 @@ const staffReport: Builder = async (env) => {
     env.db.user.count({ where: { inGuild: true } }),
     env.db.user.count({ where: { inGuild: true, roleIds: { has: RECRUIT_ROLE.id } } }),
     env.db.user.count({
-      where: { inGuild: true, firstLoginAt: null, OR: [{ joinedGuildAt: { lt: week } }, { joinedGuildAt: null, createdAt: { lt: week } }] },
+      where: {
+        inGuild: true,
+        isBot: false,
+        firstLoginAt: null,
+        OR: [{ joinedGuildAt: { lt: week } }, { joinedGuildAt: null, createdAt: { lt: week } }],
+      },
     }),
     env.db.user.count({ where: { inGuild: true, lastLoginAt: { lt: before } } }),
     env.db.clanEvent.count({ where: { status: 'OPEN', startsAt: { gte: env.now, lt: new Date(env.now.getTime() + 7 * MS.DAY) } } }),

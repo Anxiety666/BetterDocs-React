@@ -359,7 +359,10 @@ async function handleReminderOptOut(env: CommandEnv, i: ButtonInteractionLike): 
     return;
   }
   try {
-    await optOutOfReminders(env.prisma, i.user.id);
+    if (!(await optOutOfReminders(env.prisma, i.user.id))) {
+      await i.editReply(one(errorEmbed('Ton compte n’est pas encore connu du clan : aucun rappel ne t’est destiné pour le moment.')));
+      return;
+    }
     await i.editReply(
       reply([
         {

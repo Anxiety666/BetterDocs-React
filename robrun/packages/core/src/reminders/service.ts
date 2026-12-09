@@ -116,7 +116,8 @@ async function statsFor(prisma: PrismaClient, userIds: string[]): Promise<Map<st
       s.lastSentAt = r.sentAt;
       s.closed = false;
     }
-    if (r.status === 'FAILED' && r.errorCode === 'dm_closed') s.closed = true;
+    if (r.status === 'FAILED' && (r.errorCode === 'dm_closed' || r.errorCode === 'user_not_found' || r.errorCode === 'rejected'))
+      s.closed = true;
     if (r.status === 'PENDING' || r.status === 'SENDING') s.open = true;
     out.set(r.userId, s);
   }
@@ -204,10 +205,18 @@ async function enqueue(
   kind: 'MANUAL' | 'AUTO',
   actorUserId: string | null,
   userIds: string[],
-): Promise<{ batchId: string; queued: number; skipped: number }> {
+  trace: { discordId: string | null; username: string | null; ip: string | null },
+  dailyMax: number,
+): Promise<{ batchId: string; queued: number; skipped: number } | 'daily_limit'> {
   const batchId = randomBytes(8).toString('hex');
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('reminders-queue', 0))`;
+    if (kind === 'MANUAL') {
+      const today = await tx.reminderDelivery.count({
+        where: { kind, createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
+      });
+      if (today + userIds.length > dailyMax) return 'daily_limit' as const;
+    }
     const settings = toDto(await tx.reminderSettings.findUnique({ where: { id: 'default' } }));
     const optOuts = new Set(
       (await tx.reminderOptOut.findMany({ where: { userId: { in: userIds } }, select: { userId: true } })).map((o) => o.userId),
@@ -229,6 +238,9 @@ async function enqueue(
       targetType: 'reminders',
       targetId: batchId,
       details: { requested: userIds.length, queued },
+      ...(trace.discordId ? { actorDiscordId: trace.discordId } : {}),
+      ...(trace.username ? { actorName: trace.username } : {}),
+      ip: trace.ip,
     });
     return { batchId, queued, skipped: userIds.length - queued };
   });
@@ -250,7 +262,16 @@ export async function enqueueReminders(
     where: { kind: 'MANUAL', createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
   });
   if (today + ids.length > MAX_MANUAL_PER_DAY) return { ok: false, code: 'daily_limit' };
-  const r = await enqueue(env.prisma, now, 'MANUAL', actor.userId, ids);
+  const r = await enqueue(
+    env.prisma,
+    now,
+    'MANUAL',
+    actor.userId,
+    ids,
+    { discordId: actor.discordId, username: actor.username, ip: actor.ip ?? null },
+    MAX_MANUAL_PER_DAY,
+  );
+  if (r === 'daily_limit') return { ok: false, code: 'daily_limit' };
   return { ok: true, ...r };
 }
 
@@ -259,6 +280,11 @@ export async function planAutoReminders(env: Pick<ReminderEnv, 'prisma' | 'now'>
   const row = await getReminderSettings(env.prisma);
   if (!row?.autoEnabled || !row.autoEnabledById) return 0;
   const now = env.now();
+  // Si l'administrateur qui a activé l'envoi automatique n'a plus le droit, on n'en re-crée pas à chaque cycle : il faut réenregistrer les réglages.
+  const refused = await env.prisma.reminderDelivery.count({
+    where: { kind: 'AUTO', status: 'CANCELLED', errorCode: 'actor_not_authorized', createdAt: { gt: row.updatedAt } },
+  });
+  if (refused > 0) return 0;
   const today = await env.prisma.reminderDelivery.count({
     where: { kind: 'AUTO', createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
   });
@@ -270,7 +296,17 @@ export async function planAutoReminders(env: Pick<ReminderEnv, 'prisma' | 'now'>
     .slice(0, room)
     .map((m) => m.id);
   if (ids.length === 0) return 0;
-  return (await enqueue(env.prisma, now, 'AUTO', row.autoEnabledById, ids)).queued;
+  const activator = await env.prisma.user.findUnique({ where: { id: row.autoEnabledById }, select: { discordId: true, username: true } });
+  const r = await enqueue(
+    env.prisma,
+    now,
+    'AUTO',
+    row.autoEnabledById,
+    ids,
+    { discordId: activator?.discordId ?? null, username: activator?.username ?? null, ip: null },
+    AUTO_PER_DAY,
+  );
+  return r === 'daily_limit' ? 0 : r.queued;
 }
 
 export type ReminderSettingsPatch = Partial<SettingsDto>;
@@ -356,7 +392,7 @@ export async function reminderHistory(prisma: PrismaClient, limit = 60): Promise
 
 /** Bouton « Ne plus recevoir de rappels » : le membre n'est plus jamais rappelé ; ses rappels en attente sont annulés. */
 export async function optOutOfReminders(prisma: PrismaClient, discordId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({ where: { discordId }, select: { id: true } });
+  const user = await prisma.user.findUnique({ where: { discordId }, select: { id: true, username: true } });
   if (!user) return false;
   await prisma.$transaction(async (tx) => {
     await tx.reminderOptOut.upsert({ where: { userId: user.id }, create: { userId: user.id }, update: {} });
@@ -364,7 +400,14 @@ export async function optOutOfReminders(prisma: PrismaClient, discordId: string)
       where: { userId: user.id, status: { in: ['PENDING'] } },
       data: { status: 'CANCELLED', errorCode: 'opted_out' },
     });
-    await writeAudit(tx, { category: 'SYSTEM', action: 'reminders.opt_out', targetType: 'user', targetId: user.id });
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: 'reminders.opt_out',
+      actorDiscordId: discordId,
+      actorName: user.username,
+      targetType: 'user',
+      targetId: user.id,
+    });
   });
   return true;
 }

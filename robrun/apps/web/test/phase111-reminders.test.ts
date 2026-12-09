@@ -333,3 +333,66 @@ describe('11.1 — envoi automatique, réglages, aperçu', () => {
     expect(validateReminderText('ok')).toBeNull();
   });
 });
+
+describe('11.1 — correctifs de la revue de sécurité', () => {
+  it('la mise en file manuelle est auditée avec son acteur (jamais anonyme), sans texte de message', async () => {
+    const a = await newcomer();
+    expect((await send(owner, [a.id])).status).toBe(200);
+    const row = await db().auditLog.findFirstOrThrow({ where: { action: 'reminders.queued' } });
+    expect(row.actorDiscordId).toBe(OWNER_ID);
+    expect(JSON.stringify(row.details)).not.toMatch(/Salut|connecte/i);
+  });
+
+  it('refus du bouton : audité avec le membre comme acteur', async () => {
+    const a = await newcomer();
+    expect(await optOutOfReminders(env.deps.prisma, a.discordId)).toBe(true);
+    expect((await db().auditLog.findFirstOrThrow({ where: { action: 'reminders.opt_out' } })).actorDiscordId).toBe(a.discordId);
+  });
+
+  it('membre introuvable côté Discord (404) : échec définitif, jamais relancé', async () => {
+    const a = await newcomer();
+    await send(owner, [a.id]);
+    await env.deps.prisma.reminderDelivery.updateMany({ data: { status: 'FAILED', errorCode: 'user_not_found' } });
+    const o = await overview();
+    expect(o.members.find((m) => m.id === a.id)?.state).toBe('dm_closed');
+  });
+
+  it('envoi automatique : si l’administrateur qui l’a activé perd son droit, plus aucune ligne n’est recréée à chaque cycle', async () => {
+    await db().discordRole.create({ data: { id: ROLE_REM, name: 'Recruteur', position: 5 } });
+    env.fake.addRole(ROLE_REM, 'Recruteur', 5);
+    await db().rolePermission.createMany({
+      data: ['admin.access', 'reminders.manage', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
+    });
+    env.fake.addMember({ id: '840000000000000003', username: 'recruteur2', roles: [ROLE_REM] });
+    const rec = await login(env, '840000000000000003');
+    for (let i = 0; i < 3; i++) await newcomer();
+    expect((await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', rec, { autoEnabled: true }))).status).toBe(200);
+    expect(await planAutoReminders(remindEnv())).toBe(3);
+    await db().rolePermission.deleteMany({ where: { roleId: ROLE_REM, permission: 'reminders.manage' } });
+    expect(await processReminderQueue(remindEnv())).toBe(0);
+    const before = await db().reminderDelivery.count();
+    expect(await planAutoReminders(remindEnv())).toBe(0);
+    expect(await planAutoReminders(remindEnv())).toBe(0);
+    expect(await db().reminderDelivery.count()).toBe(before);
+    expect(env.fake.dmMessagesTo((await db().user.findFirstOrThrow({ where: { username: 'recrue1' } })).discordId)).toHaveLength(0);
+  });
+
+  it('plafond quotidien vérifié dans la transaction (sous verrou) : deux envois simultanés ne le dépassent pas', async () => {
+    const users: Awaited<ReturnType<typeof newcomer>>[] = [];
+    for (let i = 0; i < 20; i++) users.push(await newcomer());
+    const ids = users.map((u) => u.id);
+    // 57 déjà utilisés aujourd'hui : il ne reste de la place que pour un seul des deux envois de 2.
+    await db().reminderDelivery.createMany({
+      data: Array.from({ length: MAX_MANUAL_PER_DAY - 3 }, (_, i) => ({
+        userId: users[0]!.id,
+        kind: 'MANUAL' as const,
+        status: 'SENT' as const,
+        batchId: 'seed',
+        nonce: `n${String(i).padStart(10, '0')}`,
+        sentAt: new Date(),
+      })),
+    });
+    const [r1, r2] = await Promise.all([send(owner, ids.slice(0, 2)), send(owner, ids.slice(2, 4))]);
+    expect([r1.status, r2.status].sort()).toEqual([200, 429]);
+  });
+});

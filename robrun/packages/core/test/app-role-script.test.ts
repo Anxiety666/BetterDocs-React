@@ -138,6 +138,12 @@ describe.skipIf(!canRun)('script de configuration du rôle restreint (installati
     }
     expect(app(`DELETE FROM "ClanEvent"`).out).toMatch(/permission denied/);
     expect(app(`DELETE FROM "ClanEventParticipation"`).out).toMatch(/permission denied/);
+    // Phase 11 : rappels privés — un refus est conservé (INSERT seul), l'historique n'est jamais effaçable.
+    expect(priv('ReminderOptOut', 'INSERT')).toBe('t');
+    for (const p of ['UPDATE', 'DELETE', 'TRUNCATE']) expect(priv('ReminderOptOut', p), `ReminderOptOut ${p}`).toBe('f');
+    expect(priv('ReminderDelivery', 'UPDATE')).toBe('t');
+    for (const p of ['DELETE', 'TRUNCATE']) expect(priv('ReminderDelivery', p), `ReminderDelivery ${p}`).toBe('f');
+    expect(priv('ReminderSettings', 'DELETE')).toBe('f');
   }, 90_000);
 
   it('un nouveau mot de passe remplace l’ancien (resynchronisation avec .env)', () => {
