@@ -19,7 +19,7 @@ import {
   handlePreviewCustomAutomation,
   handlePutAutomation,
   handleTestAutomation,
-  handleWaiverAction,
+  handleWaiverRevoke,
 } from '@/server/handlers/automation';
 import { botPrisma, testPrisma } from '../../../test-support/db';
 import { GUILD_ID, OWNER_ID, login, request, setup, type Env, type LoginResult } from './helpers';
@@ -59,8 +59,13 @@ const reservedTo = (role: string) => [
 ];
 const put = (key: string, body: unknown, s: LoginResult = founder) =>
   handlePutAutomation(env.deps, request(`/api/admin/automation/${key}`, opt(s, { method: 'PUT', body })), key);
-const waiver = (key: string, id: string | null, body: unknown, s: LoginResult) =>
-  handleWaiverAction(env.deps, request(`/api/admin/automation/${key}/waiver`, opt(s, { method: 'POST', body })), key, id);
+const revoke = (key: string, id: string, s: LoginResult) =>
+  handleWaiverRevoke(
+    env.deps,
+    request(`/api/admin/automation/${key}/waiver/${id}`, opt(s, { method: 'POST', body: { action: 'revoke' } })),
+    key,
+    id,
+  );
 const botEnv = (at: Date): AutomationEnv => ({ prisma: botPrisma(), discord: env.deps.discord, guildId: GUILD_ID, now: () => at });
 const runs = () => db().automationRun.findMany({ orderBy: { createdAt: 'asc' } });
 const future = (days: number) => new Date(env.deps.now().getTime() + days * DAY);
@@ -274,21 +279,21 @@ describe('10.3 — message personnalisé, aperçu et test', () => {
     expect(bad.status).toBe(422);
   });
 
-  it('test : valeurs fictives, aucune mention ; refusé dans un salon non réservé tant que ni anonyme ni dérogation', async () => {
+  it('test : valeurs fictives, aucune mention ; permis dans un salon non réservé (rien de réel n’y est publié)', async () => {
     const t = (body: Record<string, unknown>) =>
       handleTestAutomation(
         env.deps,
         request('/api/admin/automation/finance_daily/test', opt(founder, { method: 'POST', body })),
         'finance_daily',
       );
-    expect((await t({ channelId: PUB_CH })).status).toBe(409);
-    expect(env.fake.messagesIn(PUB_CH)).toHaveLength(0);
+    const pub = await t({ channelId: PUB_CH });
+    expect(pub.status).toBe(200);
+    expect(JSON.stringify(env.fake.messagesIn(PUB_CH))).not.toMatch(/joueur-un|<@/);
     expect((await t({ channelId: FIN_CH, title: 'Test perso', color: 255, mentionRoleIds: [R_PING] })).status).toBe(200); // rôles jamais notifiés par un test
     const m = env.fake.messagesIn(FIN_CH)[0]!;
     expect((m.embeds[0] as { title: string }).title).toBe('Test perso');
     expect(m.content ?? '').toBe('');
     expect(env.fake.messagesIn(FIN_CH).every((x) => !x.content)).toBe(true);
-    // Anonymisé : permis dans un salon ouvert.
     expect((await t({ channelId: PUB_CH, delivery: 'anonymous' })).status).toBe(200);
   });
 });
@@ -309,34 +314,31 @@ describe('10.3/10.4 — mode anonyme et autorisation d’un administrateur princ
     expect((msgs[0]!.embeds[0] as { title: string }).title).toBe('Rapport du jour');
   });
 
-  it('contenu complet dans un salon ouvert : refusé sans autorisation ; un seul administrateur principal autorise après aperçu', async () => {
+  it('contenu complet dans un salon ouvert : UNE confirmation à l’enregistrement enregistre, autorise et active en une opération', async () => {
     const { occ, at } = slot();
     await seedFinance(at);
-    expect((await put('finance_daily', { channelId: PUB_CH, enabled: true })).status).toBe(409); // autorisation requise
-    expect((await put('finance_daily', { channelId: PUB_CH, title: 'Rapport clan' })).status).toBe(200); // enregistré, désactivé
-    const fingerprint = async () =>
-      (
-        (await (
-          await handlePreviewCustomAutomation(
-            env.deps,
-            request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
-            'finance_daily',
-          )
-        ).json()) as { fingerprint: string }
-      ).fingerprint;
-    const fp = await fingerprint();
-    // Réservé aux administrateurs principaux ; l'aperçu consulté est exigé et doit correspondre aux réglages actuels.
-    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, advanced)).status).toBe(403);
-    expect((await waiver('finance_daily', null, { action: 'grant' }, founder)).status).toBe(409);
-    expect((await waiver('finance_daily', null, { action: 'grant', preview: '000000000000' }, founder)).status).toBe(409);
-    expect((await put('finance_daily', { enabled: true })).status).toBe(409);
-    // UN SEUL administrateur suffit : pas de second validateur, pas d'empreinte à saisir.
-    const granted = await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder);
-    expect(granted.status).toBe(200);
-    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder)).status).toBe(409); // déjà autorisé
-    const row = await db().automationWaiver.findFirstOrThrow();
-    expect(row).toMatchObject({ status: 'ACTIVE', expiresAt: null, proposedBy: OWNER_ID, confirmedBy: OWNER_ID });
-    expect((await put('finance_daily', { enabled: true })).status).toBe(200);
+    const full = { channelId: PUB_CH, enabled: true, title: 'Rapport clan' };
+    // Sans confirmation : refus clair, rien n'est enregistré.
+    const refused = await put('finance_daily', full);
+    expect(refused.status).toBe(409);
+    expect(((await refused.json()) as { message: string }).message).toMatch(/confirmez l’envoi complet/);
+    expect(await db().automationConfig.count({ where: { key: 'finance_daily', enabled: true } })).toBe(0);
+    // Seul un administrateur principal peut confirmer.
+    expect((await put('finance_daily', { ...full, authorizeFull: true }, advanced)).status).toBe(403);
+    // Une seule requête, aucune désactivation préalable, aucun second administrateur, aucun code : tout est enregistré ensemble.
+    expect((await put('finance_daily', { ...full, authorizeFull: true }, founder)).status).toBe(200);
+    expect(await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_daily' } })).toMatchObject({
+      enabled: true,
+      channelId: PUB_CH,
+      title: 'Rapport clan',
+    });
+    expect(await db().automationWaiver.findFirstOrThrow()).toMatchObject({
+      status: 'ACTIVE',
+      expiresAt: null,
+      proposedBy: OWNER_ID,
+      confirmedBy: OWNER_ID,
+      channelId: PUB_CH,
+    });
     await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { enabledSince: new Date(occ.getTime() - DAY) } });
     await planAutomationRuns(botEnv(at));
     await processAutomationRuns(botEnv(at));
@@ -349,7 +351,7 @@ describe('10.3/10.4 — mode anonyme et autorisation d’un administrateur princ
     await planAutomationRuns(botEnv(later.at));
     await processAutomationRuns(botEnv(later.at));
     expect(env.fake.messagesIn(PUB_CH)).toHaveLength(2);
-    // Toute modification du contenu rend l'autorisation sans effet : refus d'enregistrer ET d'envoyer.
+    // Modifier le contenu sans reconfirmer : refus d'enregistrer ET, si le contenu change hors API, refus d'envoyer.
     expect((await put('finance_daily', { title: 'Autre titre' })).status).toBe(409);
     await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { title: 'Titre changé hors API' } });
     const next = slot(61);
@@ -359,36 +361,73 @@ describe('10.3/10.4 — mode anonyme et autorisation d’un administrateur princ
     await processAutomationRuns(botEnv(next.at));
     expect(env.fake.messagesIn(PUB_CH)).toHaveLength(2);
     expect((await runs()).at(-1)).toMatchObject({ status: 'FAILED', lastError: 'audience_not_allowed' });
-    // Audit : l'octroi est tracé avec l'identité de l'administrateur, sans le contenu.
+    // Audit : octroi tracé avec l'identité de l'administrateur, sans le contenu.
     const audits = await db().auditLog.findMany({ where: { action: { startsWith: 'automation.waiver' } }, orderBy: { createdAt: 'asc' } });
     expect(audits.map((a) => [a.action, a.actorDiscordId])).toEqual([['automation.waiver_granted', OWNER_ID]]);
     expect(JSON.stringify(audits.map((a) => a.details))).not.toMatch(/Rapport clan/);
+    expect(await db().auditLog.count({ where: { action: 'automation.config' } })).toBeGreaterThan(0);
   });
 
-  it('révocation à tout moment (par n’importe quel administrateur principal), tracée ; nouvelle autorisation remplace une caduque', async () => {
-    expect((await put('finance_daily', { channelId: PUB_CH })).status).toBe(200);
-    const fp = async () =>
-      (
-        (await (
-          await handlePreviewCustomAutomation(
-            env.deps,
-            request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
-            'finance_daily',
-          )
-        ).json()) as { fingerprint: string }
-      ).fingerprint;
-    const a = (await (await waiver('finance_daily', null, { action: 'grant', preview: await fp() }, founder)).json()) as { id: string };
-    // Réglages modifiés : l'ancienne autorisation est sans effet et une nouvelle la remplace.
-    await db().automationConfig.update({ where: { key: 'finance_daily' }, data: { body: 'modifié' } });
-    expect((await waiver('finance_daily', null, { action: 'grant', preview: await fp() }, founder)).status).toBe(200);
-    expect((await db().automationWaiver.findUniqueOrThrow({ where: { id: a.id } })).status).toBe('REVOKED');
+  it('une confirmation est reprise telle quelle ; mode anonymisé ou autre salon : l’autorisation devenue caduque est retirée', async () => {
+    const full = { channelId: PUB_CH, enabled: true, authorizeFull: true };
+    expect((await put('finance_daily', full)).status).toBe(200);
+    expect((await put('finance_daily', full)).status).toBe(200); // identique : pas de doublon
+    expect(await db().automationWaiver.count()).toBe(1);
+    // Nouveau contenu confirmé : l'ancienne autorisation est remplacée, une seule reste ouverte.
+    expect((await put('finance_daily', { ...full, title: 'Nouveau titre' })).status).toBe(200);
+    expect(await db().automationWaiver.count({ where: { status: 'ACTIVE' } })).toBe(1);
+    expect(await db().automationWaiver.count({ where: { status: 'REVOKED' } })).toBe(1);
+    // Mode anonymisé : l'autorisation n'a plus d'objet, elle est retirée dans la même opération.
+    expect((await put('finance_daily', { delivery: 'anonymous' })).status).toBe(200);
+    expect(await db().automationWaiver.count({ where: { status: 'ACTIVE' } })).toBe(0);
+    // Confirmation inutile (salon réservé) ou en mode anonymisé : aucune autorisation créée.
+    expect((await put('finance_daily', { channelId: FIN_CH, delivery: 'full', authorizeFull: true })).status).toBe(200);
+    expect((await put('finance_daily', { channelId: PUB_CH, delivery: 'anonymous', authorizeFull: true })).status).toBe(200);
+    expect(await db().automationWaiver.count({ where: { status: 'ACTIVE' } })).toBe(0);
+  });
+
+  it('tout ou rien : un enregistrement refusé ne laisse aucune autorisation ; salon introuvable ou bot sans droit : refus absolu', async () => {
+    expect((await put('finance_daily', { channelId: PUB_CH, enabled: true, authorizeFull: true, title: 'Salut {inconnue}' })).status).toBe(
+      422,
+    );
+    expect((await put('finance_daily', { channelId: '840000000000009999', enabled: true, authorizeFull: true })).status).toBe(409);
+    env.fake.addChannel('840000000000000003', 'sans-droits', [
+      { id: env.fake.application.id, type: 1 as const, allow: '0', deny: BOT_BITS },
+    ]);
+    expect((await put('finance_daily', { channelId: '840000000000000003', enabled: true, authorizeFull: true })).status).toBe(409);
+    expect(await db().automationWaiver.count()).toBe(0);
+    expect(await db().automationConfig.count({ where: { key: 'finance_daily', enabled: true } })).toBe(0);
+  });
+
+  it('revue 10.5 : le test d’un contenu avancé exige « automation.advanced » ; deux enregistrements simultanés ne dupliquent pas la dérogation', async () => {
+    const t = (body: Record<string, unknown>, who: LoginResult) =>
+      handleTestAutomation(
+        env.deps,
+        request('/api/admin/automation/finance_daily/test', opt(who, { method: 'POST', body })),
+        'finance_daily',
+      );
+    expect((await t({ channelId: PUB_CH, title: 'Texte libre' }, basic)).status).toBe(403);
+    expect(env.fake.messagesIn(PUB_CH)).toHaveLength(0);
+    expect((await t({ channelId: PUB_CH, title: 'Texte libre' }, advanced)).status).toBe(200);
+    const full = { channelId: PUB_CH, enabled: true, authorizeFull: true };
+    const both = await Promise.all([put('finance_daily', full, founder), put('finance_daily', full, founder2)]);
+    expect(both.map((r) => r.status)).toEqual([200, 200]);
+    expect(await db().automationWaiver.count({ where: { status: 'ACTIVE' } })).toBe(1);
+    expect(await db().automationWaiver.count()).toBe(1);
+  });
+
+  it('révocation à tout moment (par n’importe quel administrateur principal), tracée', async () => {
+    expect((await put('finance_daily', { channelId: PUB_CH, enabled: true, authorizeFull: true })).status).toBe(200);
     const open = await db().automationWaiver.findFirstOrThrow({ where: { status: 'ACTIVE' } });
-    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, advanced)).status).toBe(403);
-    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, founder2)).status).toBe(200);
-    expect((await waiver('finance_daily', open.id, { action: 'revoke' }, founder2)).status).toBe(409);
-    expect((await waiver('autre_inconnue', open.id, { action: 'revoke' }, founder2)).status).toBe(404);
+    expect((await revoke('finance_daily', open.id, advanced)).status).toBe(403);
+    expect((await revoke('finance_daily', open.id, founder2)).status).toBe(200);
+    expect((await revoke('finance_daily', open.id, founder2)).status).toBe(409);
+    expect((await revoke('autre_inconnue', open.id, founder2)).status).toBe(404);
+    expect((await revoke('members_inactivity', open.id, founder2)).status).toBe(404); // autre automatisation
     const audits = await db().auditLog.findMany({ where: { action: 'automation.waiver_revoked' } });
     expect(audits.map((x) => x.actorDiscordId)).toContain(ADMIN2);
+    // Révoquée : l'envoi complet est de nouveau refusé.
+    expect((await put('finance_daily', { title: 'Après révocation' })).status).toBe(409);
   });
 
   it('la base : une autorisation active porte son auteur et sa date ; une seule ouverte par automatisation ; plus de règle à deux personnes', async () => {
@@ -427,22 +466,6 @@ describe('10.3/10.4 — mode anonyme et autorisation d’un administrateur princ
     await expect(upd({ expiresAt: future(1) })).rejects.toThrow();
     await upd({ status: 'REVOKED', revokedBy: ADMIN2, revokedAt: new Date() });
     await expect(upd({ status: 'ACTIVE' })).rejects.toThrow();
-  });
-
-  it('aperçu périmé : l’autorisation est refusée si les réglages changent entre l’aperçu et l’octroi', async () => {
-    expect((await put('finance_daily', { channelId: PUB_CH })).status).toBe(200);
-    const fp = (
-      (await (
-        await handlePreviewCustomAutomation(
-          env.deps,
-          request('/api/admin/automation/finance_daily/preview', opt(founder, { method: 'POST', body: {} })),
-          'finance_daily',
-        )
-      ).json()) as { fingerprint: string }
-    ).fingerprint;
-    expect((await put('finance_daily', { title: 'Changé après l’aperçu' })).status).toBe(200);
-    expect((await waiver('finance_daily', null, { action: 'grant', preview: fp }, founder)).status).toBe(409);
-    expect(await db().automationWaiver.count()).toBe(0);
   });
 
   it('rôles mentionnés : l’identifiant du serveur (@everyone) et les rôles inconnus sont refusés', async () => {

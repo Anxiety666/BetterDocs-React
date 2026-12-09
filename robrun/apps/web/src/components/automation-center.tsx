@@ -204,78 +204,6 @@ const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const fromHex = (h: string) => parseInt(h.slice(1), 16);
 const DEFAULT_COLOR = 0xc0392b;
 
-function WaiverPanel({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
-  const fb = useFeedback();
-  const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState<Preview | null>(null);
-  const waiver = snap.waivers.find((w) => w.automationKey === card.key && w.channelId === card.channelId) ?? null;
-  const active = waiver?.current === true;
-  // L'aperçu des réglages ENREGISTRÉS (contenu, destinataires) s'affiche tout de suite : une seule action reste à faire.
-  useEffect(() => {
-    if (active) return;
-    let alive = true;
-    void api<Preview>(`/api/admin/automation/${card.key}/preview`, csrfToken, { method: 'POST', json: {} }).then((r) => {
-      if (alive && r.ok) setPreview(r.data);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [active, card.key, csrfToken, card.channelId]);
-  async function act(action: 'grant' | 'revoke') {
-    setBusy(true);
-    const path = action === 'grant' || !waiver ? 'waiver' : `waiver/${waiver.id}`;
-    const r = await api(`/api/admin/automation/${card.key}/${path}`, csrfToken, {
-      method: 'POST',
-      json: { action, ...(action === 'grant' && preview ? { preview: preview.fingerprint } : {}) },
-    });
-    setBusy(false);
-    if (r.ok) {
-      fb.success(action === 'grant' ? 'Envoi complet autorisé dans ce salon.' : 'Autorisation révoquée.');
-      onChanged();
-    } else fb.error(r.message);
-  }
-  return (
-    <div className="space-y-2 rounded-md border border-line p-3 text-sm" aria-label="Autorisation d’envoi complet">
-      <p className="font-medium">Envoi complet dans un salon non réservé</p>
-      {active ? (
-        <>
-          <p className="text-dim">
-            Autorisé{waiver.grantedAt ? ` le ${formatDate(waiver.grantedAt)}` : ''}, sans échéance. Elle ne vaut que pour ce salon et ce
-            contenu : toute modification la rend sans effet.
-          </p>
-          {snap.isOwner && (
-            <button type="button" className="btn !py-1" disabled={busy} onClick={() => void act('revoke')}>
-              Révoquer l’autorisation
-            </button>
-          )}
-        </>
-      ) : snap.isOwner ? (
-        <>
-          <p className="text-gold">
-            Ce message contient des informations confidentielles du clan : des membres non autorisés pourront le lire dans ce salon.
-          </p>
-          {preview ? (
-            <div className="space-y-1 rounded-md border border-line bg-raised p-2">
-              <p className="font-medium">{preview.title}</p>
-              <p className="text-xs text-dim">
-                Sera publié dans {preview.recipients.channelName ? `#${preview.recipients.channelName}` : 'le salon choisi'}
-                {preview.recipients.mentionedRoles.length > 0 && `, avec mention de : ${preview.recipients.mentionedRoles.join(', ')}`}.
-              </p>
-            </div>
-          ) : (
-            <p className="text-dim">Chargement de l’aperçu…</p>
-          )}
-          <button type="button" className="btn btn-primary !py-1" disabled={busy || !preview} onClick={() => void act('grant')}>
-            Autoriser l’envoi complet
-          </button>
-        </>
-      ) : (
-        <p className="text-dim">Seul un administrateur principal peut autoriser l’envoi complet (ou choisissez le mode anonymisé).</p>
-      )}
-    </div>
-  );
-}
-
 function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
   const fb = useFeedback();
   const [enabled, setEnabled] = useState(card.enabled);
@@ -294,7 +222,8 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
   const [busy, setBusy] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [previewedSig, setPreviewedSig] = useState('');
+  // Confirmation UNIQUE de l'envoi complet vers un salon non réservé, demandée à l'enregistrement.
+  const [pendingConfirm, setConfirmFull] = useState<{ preview: Preview; sig: string } | null>(null);
   const can = snap.canManage;
   const canAdv = snap.canAdvanced && can;
   const assess = channelId ? snap.assessments[card.key]?.[channelId] : undefined;
@@ -320,6 +249,16 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
   });
   const advancedDirty = JSON.stringify(advancedFields) !== savedAdvanced;
   const sig = JSON.stringify({ channelId, roleIds, advancedFields });
+  // La confirmation ne vaut que pour les réglages affichés au moment où elle a été demandée.
+  const confirmFull = pendingConfirm?.sig === `${sig}|${enabled}` ? pendingConfirm.preview : null;
+  const waiver = snap.waivers.find((w) => w.automationKey === card.key && w.channelId === card.channelId) ?? null;
+  const covered =
+    waiver?.current === true &&
+    channelId === (card.channelId ?? '') &&
+    roleIds.join() === card.roleIds.join() &&
+    JSON.stringify({ ...advancedFields, days: 0, windowStart: 0, windowEnd: 0 }) ===
+      JSON.stringify({ ...JSON.parse(savedAdvanced), days: 0, windowStart: 0, windowEnd: 0 });
+  const needsConfirm = snap.isOwner && enabled && delivery === 'full' && assess?.needsWaiver === true && !covered;
   const dirty =
     enabled !== card.enabled ||
     channelId !== (card.channelId ?? '') ||
@@ -328,15 +267,13 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
     advancedDirty;
   const needsRoles = card.roles === 'required';
   const half = (windowStart === '') !== (windowEnd === '');
-  // Un contenu personnalisé doit avoir été prévisualisé tel qu'il sera enregistré.
-  const mustPreview = advancedDirty && previewedSig !== sig;
   const candidate = () => ({
     channelId: channelId || null,
     ...(card.roles !== 'none' ? { roleIds } : {}),
     ...(canAdv ? advancedFields : {}),
   });
 
-  async function save() {
+  async function save(authorizeFull = false) {
     setBusy(true);
     const r = await api(`/api/admin/automation/${card.key}`, csrfToken, {
       method: 'PUT',
@@ -346,11 +283,38 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
         ...(card.roles !== 'none' ? { roleIds } : {}),
         params: values,
         ...(canAdv && advancedDirty ? advancedFields : {}),
+        ...(authorizeFull ? { authorizeFull: true } : {}),
       },
     });
     setBusy(false);
+    setConfirmFull(null);
     if (r.ok) {
-      fb.success(enabled ? 'Automatisation enregistrée et activée.' : 'Automatisation enregistrée (désactivée).');
+      fb.success(
+        authorizeFull
+          ? 'Automatisation enregistrée, envoi complet autorisé dans ce salon et automatisation activée.'
+          : enabled
+            ? 'Automatisation enregistrée et activée.'
+            : 'Automatisation enregistrée (désactivée).',
+      );
+      onChanged();
+    } else fb.error(r.message);
+  }
+  /** Enregistrer : si le message complet ira dans un salon non réservé, une confirmation unique (avertissement + aperçu) précède. */
+  async function saveOrConfirm() {
+    if (!needsConfirm) return void save();
+    setBusy(true);
+    const r = await api<Preview>(`/api/admin/automation/${card.key}/preview`, csrfToken, { method: 'POST', json: candidate() });
+    setBusy(false);
+    if (r.ok) setConfirmFull({ preview: r.data, sig: `${sig}|${enabled}` });
+    else fb.error(r.message);
+  }
+  async function revokeWaiver() {
+    if (!waiver) return;
+    setBusy(true);
+    const r = await api(`/api/admin/automation/${card.key}/waiver/${waiver.id}`, csrfToken, { method: 'POST', json: { action: 'revoke' } });
+    setBusy(false);
+    if (r.ok) {
+      fb.success('Autorisation retirée : l’envoi complet est de nouveau refusé dans ce salon.');
       onChanged();
     } else fb.error(r.message);
   }
@@ -371,7 +335,6 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
     });
     if (r.ok) {
       setPreview(r.data);
-      setPreviewedSig(sig);
     } else fb.error(r.message);
   }
   async function test() {
@@ -483,6 +446,27 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             </fieldset>
           )}
         </div>
+        {canAdv && (
+          <div>
+            <label htmlFor={`dl-${card.key}`} className="label">
+              Mode de diffusion
+            </label>
+            <select
+              id={`dl-${card.key}`}
+              className="input"
+              disabled={busy}
+              value={delivery}
+              onChange={(e) => setDelivery(e.target.value === 'anonymous' ? 'anonymous' : 'full')}
+            >
+              {(Object.keys(snap.deliveryLabels) as ('full' | 'anonymous')[]).map((d) => (
+                <option key={d} value={d}>
+                  {snap.deliveryLabels[d]}
+                </option>
+              ))}
+            </select>
+            <p className="hint">Anonymisé : ni nom, ni montant, ni mention de membre ; permis dans n’importe quel salon.</p>
+          </div>
+        )}
         {assess && assess.warnings.length > 0 && (
           <div className="space-y-1 rounded-md border border-gold/40 p-3 text-sm" role="note" aria-label="Avertissements sur le salon">
             <p className="font-medium text-gold">Avertissements sur ce salon</p>
@@ -496,14 +480,23 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             </ul>
             {assess.needsWaiver && (
               <p className="text-dim">
-                Pour publier le message complet ici : un administrateur principal doit l’autoriser (ci-dessous). Sans cela, l’envoi est
-                refusé. Le mode « anonymisé » reste possible : aucune donnée, une simple invitation à consulter le site.
+                {snap.isOwner
+                  ? 'Le message complet sera publié ici après votre confirmation à l’enregistrement. Le mode « anonymisé » ne contient aucune donnée.'
+                  : 'Le message complet ne peut être publié ici que sur confirmation d’un administrateur principal. Le mode « anonymisé » ne contient aucune donnée.'}
               </p>
             )}
           </div>
         )}
-        {assess?.needsWaiver && delivery === 'full' && card.channelId === channelId && card.delivery === 'full' && (
-          <WaiverPanel card={card} snap={snap} csrfToken={csrfToken} onChanged={onChanged} />
+        {waiver?.current === true && delivery === 'full' && channelId === card.channelId && (
+          <p className="text-sm text-dim">
+            Envoi complet autorisé dans ce salon{waiver.grantedAt ? ` depuis le ${formatDate(waiver.grantedAt)}` : ''}, sans échéance ;
+            toute modification du salon ou du contenu demandera une nouvelle confirmation.{' '}
+            {snap.isOwner && (
+              <button type="button" className="underline" disabled={busy} onClick={() => void revokeWaiver()}>
+                Retirer l’autorisation
+              </button>
+            )}
+          </p>
         )}
         <div className="grid gap-4 sm:grid-cols-2">
           {card.params.map((spec) => (
@@ -520,25 +513,6 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
           <div className="space-y-4 rounded-md border border-line p-3" aria-label="Réglages avancés">
             <p className="text-sm font-medium">Réglages avancés</p>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor={`dl-${card.key}`} className="label">
-                  Mode de diffusion
-                </label>
-                <select
-                  id={`dl-${card.key}`}
-                  className="input"
-                  disabled={busy}
-                  value={delivery}
-                  onChange={(e) => setDelivery(e.target.value === 'anonymous' ? 'anonymous' : 'full')}
-                >
-                  {(Object.keys(snap.deliveryLabels) as ('full' | 'anonymous')[]).map((d) => (
-                    <option key={d} value={d}>
-                      {snap.deliveryLabels[d]}
-                    </option>
-                  ))}
-                </select>
-                <p className="hint">Anonymisé : ni nom, ni montant, ni mention de membre ; permis dans n’importe quel salon.</p>
-              </div>
               <div>
                 <label htmlFor={`ti-${card.key}`} className="label">
                   Titre du message
@@ -731,6 +705,54 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             <p className="text-xs text-dim">Valeurs d’exemple fictives ; aucune mention réelle dans l’aperçu.</p>
           </div>
         )}
+        {confirmFull && (
+          <div className="space-y-2 rounded-md border border-gold/40 p-3 text-sm" role="alertdialog" aria-label="Confirmer l’envoi complet">
+            <p className="font-medium text-gold">Message confidentiel dans un salon non réservé</p>
+            <p>
+              Ce message contient des informations du clan. Des membres sans droit sur ces informations pourront le lire dans{' '}
+              {confirmFull.recipients.channelName ? `#${confirmFull.recipients.channelName}` : 'ce salon'}
+              {confirmFull.assessment?.warnings.some((w) => w.leaks.length > 0)
+                ? ` (visible notamment par : ${confirmFull.assessment.warnings
+                    .flatMap((w) => w.leaks)
+                    .slice(0, 6)
+                    .join(', ')})`
+                : ''}
+              .
+            </p>
+            <div className="rounded-md border border-line bg-raised p-2">
+              <p className="font-medium">{confirmFull.title}</p>
+              <p className="text-xs text-dim">
+                {confirmFull.recipients.concernedRoles.length > 0 &&
+                  `Rôles concernés : ${confirmFull.recipients.concernedRoles.join(', ')}. `}
+                {confirmFull.recipients.mentionedRoles.length > 0 && `Mentions : ${confirmFull.recipients.mentionedRoles.join(', ')}. `}
+                Exemple aux valeurs fictives.
+              </p>
+            </div>
+            <p className="text-dim">
+              Votre confirmation enregistre les réglages, autorise cet envoi complet (sans échéance, retirable à tout moment) et active
+              l’automatisation en une seule opération.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-primary !py-1" disabled={busy} onClick={() => void save(true)}>
+                Confirmer et enregistrer
+              </button>
+              <button
+                type="button"
+                className="btn !py-1"
+                disabled={busy}
+                onClick={() => {
+                  setDelivery('anonymous');
+                  setConfirmFull(null);
+                }}
+              >
+                Passer en mode anonymisé
+              </button>
+              <button type="button" className="btn !py-1" disabled={busy} onClick={() => setConfirmFull(null)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
         {confirmReset && (
           <p className="text-sm text-gold" role="alert">
             Restaurer les valeurs par défaut efface textes, couleur, rôles, jours, plage et seuils de CETTE automatisation (l’état et le
@@ -765,11 +787,10 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !dirty || half || mustPreview}
-              title={mustPreview ? 'Prévisualisez le message avant d’enregistrer' : undefined}
-              onClick={() => void save()}
+              disabled={busy || !dirty || half || confirmFull !== null}
+              onClick={() => void saveOrConfirm()}
             >
-              {busy ? 'Enregistrement…' : mustPreview ? 'Prévisualiser pour enregistrer' : 'Enregistrer'}
+              {busy ? 'Enregistrement…' : 'Enregistrer'}
             </button>
           )}
         </div>

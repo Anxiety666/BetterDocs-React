@@ -1,8 +1,7 @@
 import { createHash } from 'node:crypto';
-import type { PrismaClient } from '@robrun/db';
+import type { Db, Prisma, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { getAutomationConfig, type AutomationConfigView, type Delivery } from './config';
-import { getAutomation } from './constants';
 
 /**
  * Dérogation de diffusion : un administrateur principal AUTORISE l'envoi du message COMPLET d'une automatisation sensible vers un salon
@@ -46,64 +45,89 @@ export type WaiverResult =
   | { ok: true; id: string }
   | {
       ok: false;
-      code: 'unknown' | 'not_needed' | 'no_channel' | 'already_open' | 'not_found' | 'wrong_state' | 'stale_preview';
+      code: 'not_found' | 'wrong_state';
     };
 
 const open = ['PROPOSED', 'ACTIVE'];
 
-export async function grantWaiver(
-  prisma: PrismaClient,
+type Tx = Db;
+
+/**
+ * Autorise l'envoi COMPLET pour exactement ces réglages, DANS la transaction de l'appelant (enregistrement de la configuration) :
+ * une dérogation ouverte devenue sans effet est remplacée ; si une dérogation identique existe déjà, elle est conservée.
+ * L'administrateur principal a vu l'avertissement et confirmé à l'enregistrement : il est à la fois demandeur et confirmant.
+ */
+export async function authorizeFullDelivery(
+  tx: Tx,
   actor: Actor,
   automationKey: string,
+  fields: WaiverFields & { channelId: string },
   now: Date,
-  /** Début de l'empreinte du message prévisualisé : relu DANS la transaction, sinon `stale_preview`. */
-  preview: string,
-): Promise<WaiverResult> {
-  const def = getAutomation(automationKey);
-  const cfg = await getAutomationConfig(prisma, automationKey);
-  if (!def || !cfg) return { ok: false, code: 'unknown' };
-  if (!cfg.channelId) return { ok: false, code: 'no_channel' };
-  if (cfg.delivery !== 'full') return { ok: false, code: 'not_needed' };
-  return prisma.$transaction(async (tx) => {
-    const fresh = await getAutomationConfig(tx, automationKey);
-    if (!fresh?.channelId || hashOfConfig(fresh).slice(0, 12) !== preview) return { ok: false as const, code: 'stale_preview' as const };
-    const hash = hashOfConfig(fresh);
-    const channelId = fresh.channelId;
-    const existing = await tx.automationWaiver.findFirst({ where: { automationKey, status: { in: open } } });
-    if (existing) {
-      if (existing.status === 'ACTIVE' && existing.configHash === hash && existing.channelId === channelId)
-        return { ok: false as const, code: 'already_open' as const };
-      // Dérogation devenue sans effet (réglages modifiés) : remplacée.
-      await tx.automationWaiver.update({
-        where: { id: existing.id },
-        data: { status: 'REVOKED', revokedBy: actor.discordId, revokedAt: now },
-      });
-    }
-    const created = await tx.automationWaiver.create({
-      data: {
-        automationKey,
-        channelId,
-        delivery: 'full',
-        configHash: hash,
-        status: 'ACTIVE',
-        proposedBy: actor.discordId,
-        proposedAt: now,
-        confirmedBy: actor.discordId,
-        confirmedAt: now,
-        expiresAt: null,
-      },
+): Promise<string> {
+  const hash = configHashOf(automationKey, fields);
+  const existing = await tx.automationWaiver.findFirst({ where: { automationKey, status: { in: open } } });
+  if (existing) {
+    if (existing.status === 'ACTIVE' && existing.configHash === hash && existing.channelId === fields.channelId) return existing.id;
+    await tx.automationWaiver.update({
+      where: { id: existing.id },
+      data: { status: 'REVOKED', revokedBy: actor.discordId, revokedAt: now },
     });
-    await writeAudit(tx, {
-      category: 'SYSTEM',
-      action: 'automation.waiver_granted',
-      actorDiscordId: actor.discordId,
-      actorName: actor.username,
-      targetType: 'automation',
-      targetId: automationKey,
-      details: { waiverId: created.id, channelId, delivery: 'full' },
-      ip: actor.ip ?? null,
+    await auditWaiver(tx, actor, 'automation.waiver_revoked', automationKey, {
+      waiverId: existing.id,
+      channelId: existing.channelId,
+      replaced: true,
     });
-    return { ok: true as const, id: created.id };
+  }
+  const created = await tx.automationWaiver.create({
+    data: {
+      automationKey,
+      channelId: fields.channelId,
+      delivery: 'full',
+      configHash: hash,
+      status: 'ACTIVE',
+      proposedBy: actor.discordId,
+      proposedAt: now,
+      confirmedBy: actor.discordId,
+      confirmedAt: now,
+      expiresAt: null,
+    },
+  });
+  await auditWaiver(tx, actor, 'automation.waiver_granted', automationKey, {
+    waiverId: created.id,
+    channelId: fields.channelId,
+    delivery: 'full',
+  });
+  return created.id;
+}
+
+/** Révoque une dérogation ouverte qui ne correspond plus aux réglages enregistrés (salon, contenu ou mode changés). */
+export async function revokeStaleWaiver(tx: Tx, actor: Actor, automationKey: string, fields: WaiverFields, now: Date): Promise<void> {
+  const existing = await tx.automationWaiver.findFirst({ where: { automationKey, status: { in: open } } });
+  if (!existing) return;
+  if (
+    existing.status === 'ACTIVE' &&
+    existing.configHash === configHashOf(automationKey, fields) &&
+    existing.channelId === fields.channelId
+  )
+    return;
+  await tx.automationWaiver.update({ where: { id: existing.id }, data: { status: 'REVOKED', revokedBy: actor.discordId, revokedAt: now } });
+  await auditWaiver(tx, actor, 'automation.waiver_revoked', automationKey, {
+    waiverId: existing.id,
+    channelId: existing.channelId,
+    stale: true,
+  });
+}
+
+async function auditWaiver(tx: Tx, actor: Actor, action: string, automationKey: string, details: Prisma.InputJsonObject): Promise<void> {
+  await writeAudit(tx, {
+    category: 'SYSTEM',
+    action,
+    actorDiscordId: actor.discordId,
+    actorName: actor.username,
+    targetType: 'automation',
+    targetId: automationKey,
+    details,
+    ip: actor.ip ?? null,
   });
 }
 

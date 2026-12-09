@@ -4,6 +4,7 @@ import { isSnowflake } from '../discord/snowflake';
 import { AUTOMATIONS, getAutomation, type AutomationDef, type ParamSpec } from './constants';
 import { parseTime } from './schedule';
 import { checkTemplate } from './template';
+import { authorizeFullDelivery, configHashOf, revokeStaleWaiver } from './waivers';
 
 export type ParamValue = string | number | boolean;
 export type Params = Record<string, ParamValue>;
@@ -191,7 +192,8 @@ export type SaveConfigResult =
         | 'invalid_params'
         | 'invalid_advanced'
         | 'channel_required'
-        | 'roles_required';
+        | 'roles_required'
+        | 'concurrent_change';
       field?: string;
     };
 
@@ -206,6 +208,8 @@ export async function saveAutomationConfig(
   automationKey: string,
   patch: ConfigPatch,
   now: Date,
+  /** Administrateur principal ayant confirmé l'envoi complet vers un salon non réservé : autorisation créée dans CETTE transaction. */
+  options: { authorizeFull?: boolean; expectedHash?: string } = {},
 ): Promise<SaveConfigResult> {
   const def = getAutomation(automationKey);
   if (!def) return { ok: false, code: 'unknown_automation' };
@@ -222,6 +226,8 @@ export async function saveAutomationConfig(
   const adv = validateAdvanced(def, patch);
   if (!adv.ok) return { ok: false, code: 'invalid_advanced', field: adv.field };
   return prisma.$transaction(async (tx) => {
+    // Une automatisation à la fois : deux enregistrements simultanés se suivent (pas de doublon de dérogation).
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation:' + automationKey}, 0))`;
     const current = view(automationKey, def, await tx.automationConfig.findUnique({ where: { key: automationKey } }));
     let params = current.params;
     if (patch.reset === true) params = defaultParams(def);
@@ -265,6 +271,14 @@ export async function saveAutomationConfig(
       updatedBy: actor.discordId,
     };
     const row = await tx.automationConfig.upsert({ where: { key: automationKey }, create: { key: automationKey, ...data }, update: data });
+    // Ce que l'administrateur a vu et vérifié doit être exactement ce qui est enregistré (réglages modifiés entre-temps = refus).
+    if (options.expectedHash !== undefined && configHashOf(automationKey, next) !== options.expectedHash)
+      return { ok: false as const, code: 'concurrent_change' as const };
+    // Dérogation d'envoi complet : créée ou retirée dans la MÊME transaction que la configuration (tout ou rien).
+    const waiverFields = { ...next, channelId: next.channelId };
+    if (options.authorizeFull === true && next.delivery === 'full' && next.channelId)
+      await authorizeFullDelivery(tx, actor, automationKey, { ...waiverFields, channelId: next.channelId }, now);
+    else await revokeStaleWaiver(tx, actor, automationKey, waiverFields, now);
     // Audit : identifiants et noms de champs seulement (jamais les valeurs saisies).
     const changed = [
       next.enabled !== current.enabled && 'enabled',

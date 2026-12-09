@@ -330,7 +330,7 @@ export async function sendAutomationTest(
     });
   try {
     const ctx = await loadChannelContext(env.discord, env.guildId);
-    // Mêmes contrôles qu'un envoi réel : salon, droits du bot, et — hors salon réservé — mode anonyme ou dérogation valide pour CE contenu.
+    // Mêmes contrôles qu'un envoi réel pour le salon et les droits du bot.
     // Le message de test ne contient que des valeurs fictives et ne notifie personne.
     const custom = {
       title: candidate?.title !== undefined ? candidate.title : cfg.title,
@@ -341,11 +341,12 @@ export async function sendAutomationTest(
     };
     const hash = configHashOf(automationKey, { ...target, ...custom });
     const verdict = await resolveAutomationTarget(env.prisma, ctx, def, { ...target, delivery: custom.delivery }, hash, now);
-    if (!verdict.ok) {
+    // Le message de test ne contient QUE des valeurs fictives : un salon non réservé ne le bloque pas (salon introuvable ou droits du bot, si).
+    if (!verdict.ok && verdict.code !== 'audience_not_allowed') {
       await record('FAILED', verdict.code, null);
       return { ok: false, code: verdict.code };
     }
-    custom.delivery = verdict.delivery;
+    if (verdict.ok) custom.delivery = verdict.delivery;
     const created = await env.discord.createMessage(
       target.channelId!,
       buildCustomSample(def, await siteName(env.prisma), custom, now),

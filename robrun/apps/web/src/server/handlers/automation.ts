@@ -6,7 +6,6 @@ import {
   automationTargetVerdictFor,
   buildCustomSample,
   configHashOf,
-  grantWaiver,
   DELIVERIES,
   DELIVERY_LABELS,
   listOpenWaivers,
@@ -137,6 +136,8 @@ const putSchema = z
     params: z.record(z.string().max(40), z.union([z.string().max(40), z.number(), z.boolean()])).optional(),
     ...advancedShape,
     reset: z.boolean().optional(),
+    /** Confirmation unique de l'administrateur principal : envoi complet vers un salon non réservé, enregistré avec la configuration. */
+    authorizeFull: z.boolean().optional(),
   })
   .strict();
 
@@ -158,6 +159,8 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
   const body = await readJson(req, putSchema, 8192);
   if (!body.ok) return body.response;
   // Réglages avancés : droit dédié (sensible), vérifié côté serveur à chaque requête.
+  if (body.data.authorizeFull === true && !g.ctx.isOwner)
+    return apiError(403, 'acces_refuse', 'Seul un administrateur principal peut confirmer l’envoi complet vers un salon non réservé.');
   if (touchesAdvanced(body.data) && !g.ctx.permissions.has('automation.advanced'))
     return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
   const advanced = validateAdvanced(def, body.data);
@@ -177,6 +180,7 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     body: reset ? null : body.data.body === undefined ? current.body : body.data.body,
     color: reset ? null : body.data.color === undefined ? current.color : body.data.color,
   };
+  const wantsAuthorize = body.data.authorizeFull === true && next.delivery === 'full' && next.channelId !== null;
   const check = await verifyTarget(
     deps,
     def,
@@ -184,9 +188,15 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     body.data.enabled === true ||
       (body.data.channelId !== undefined && body.data.channelId !== current.channelId) ||
       configHashOf(key, next) !== configHashOf(key, current),
+    { wantsAuthorize, isOwner: g.ctx.isOwner },
   );
-  if (check) return check;
-  const r = await saveAutomationConfig(deps.prisma, actorOf(g), key, body.data, deps.now());
+  if (check instanceof Response) return check;
+  const { authorizeFull: _confirmed, ...patch } = body.data;
+  // Configuration, autorisation d'envoi complet et activation : UNE transaction (tout ou rien).
+  const r = await saveAutomationConfig(deps.prisma, actorOf(g), key, patch, deps.now(), {
+    authorizeFull: check === 'authorize',
+    ...(check === 'authorize' ? { expectedHash: configHashOf(key, next) } : {}),
+  });
   if (r.ok) return jsonResponse({ ok: true });
   const messages = {
     unknown_automation: 'Automatisation introuvable.',
@@ -196,8 +206,13 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     invalid_params: `Réglage invalide${r.field ? ` : ${r.field}` : ''}.`,
     channel_required: 'Choisissez un salon avant d’activer cette automatisation.',
     roles_required: 'Choisissez au moins un rôle concerné avant d’activer cette automatisation.',
+    concurrent_change: 'Cette automatisation vient d’être modifiée par quelqu’un d’autre : rechargez la page et recommencez.',
   } as const;
-  return apiError(422, 'donnees_invalides', messages[r.code]);
+  return apiError(
+    r.code === 'concurrent_change' ? 409 : 422,
+    r.code === 'concurrent_change' ? 'modification_concurrente' : 'donnees_invalides',
+    messages[r.code],
+  );
 }
 
 /** Rôles à mentionner : tous présents sur le serveur ; l'identifiant du serveur (= @everyone) est toujours refusé. */
@@ -225,18 +240,24 @@ async function verifyTarget(
     color: number | null;
   },
   needed: boolean,
-): Promise<Response | null> {
-  if (!needed || !next.enabled || !next.channelId) return null;
+  who: { wantsAuthorize: boolean; isOwner: boolean },
+): Promise<Response | 'authorize' | null> {
+  if (!next.channelId || !((needed && next.enabled) || who.wantsAuthorize)) return null;
   const loaded = await loadContextOr503(deps);
   if (!loaded.ok) return loaded.response;
   const verdict = await resolveAutomationTarget(deps.prisma, loaded.ctx, def, next, configHashOf(def.key, next), deps.now());
   if (verdict.ok) return null;
-  if (verdict.code === 'audience_not_allowed')
+  if (verdict.code === 'audience_not_allowed') {
+    // Confirmation unique de l'administrateur principal : l'autorisation est enregistrée avec la configuration.
+    if (who.wantsAuthorize) return 'authorize';
     return apiError(
       409,
       'derogation_requise',
-      'Ce salon n’est pas réservé aux rôles autorisés : choisissez le mode anonyme ou autorisez l’envoi complet (administrateur principal).',
+      who.isOwner
+        ? 'Ce salon n’est pas réservé aux rôles autorisés : confirmez l’envoi complet à l’enregistrement, ou choisissez le mode anonymisé.'
+        : 'Ce salon n’est pas réservé aux rôles autorisés : choisissez le mode anonymisé, ou demandez à un administrateur principal de confirmer l’envoi complet.',
     );
+  }
   return apiError(409, 'salon_refuse', `${AUTOMATION_ERROR_LABELS[verdict.code]}.`);
 }
 
@@ -328,28 +349,16 @@ const testSchema = z
   })
   .strict();
 
-const waiverSchema = z
-  .object({
-    action: z.enum(['grant', 'revoke']),
-    /** Empreinte du message prévisualisé : l'autorisation ne vaut que pour CE contenu et CES destinataires. */
-    preview: z
-      .string()
-      .regex(/^[a-f0-9]{12}$/)
-      .optional(),
-  })
-  .strict();
 const WAIVER_MESSAGES = {
-  unknown: 'Automatisation introuvable.',
-  not_needed: 'Une dérogation ne concerne que le message complet.',
-  no_channel: 'Enregistrez d’abord un salon.',
-  already_open: 'Cet envoi est déjà autorisé.',
-  not_found: 'Dérogation introuvable.',
-  wrong_state: 'Cette dérogation est déjà révoquée.',
-  stale_preview: 'Les réglages ont changé : relisez l’aperçu avant d’autoriser.',
+  not_found: 'Autorisation introuvable.',
+  wrong_state: 'Cette autorisation est déjà révoquée.',
 } as const;
 
-/** POST — autorise (après aperçu) ou révoque, à tout moment, l'envoi complet vers un salon non réservé. Administrateurs principaux ; un seul suffit. */
-export async function handleWaiverAction(deps: Deps, req: Request, key: string, waiverId: string | null): Promise<Response> {
+/**
+ * POST — révoque, à tout moment, l'autorisation d'envoi complet d'une automatisation (administrateurs principaux). L'octroi n'a plus de
+ * route à part : il est confirmé et enregistré avec la configuration (PUT, `authorizeFull`).
+ */
+export async function handleWaiverRevoke(deps: Deps, req: Request, key: string, waiverId: string): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: MANAGE,
     mutate: true,
@@ -358,22 +367,12 @@ export async function handleWaiverAction(deps: Deps, req: Request, key: string, 
   if (!g.ok) return g.response;
   if (!g.ctx.isOwner) return apiError(403, 'acces_refuse', 'Réservé aux administrateurs principaux.');
   if (!KEY.test(key) || !getAutomation(key)) return unknownAutomation();
-  const body = await readJson(req, waiverSchema, 512);
-  if (!body.ok) return body.response;
-  const actor = actorOf(g);
-  const now = deps.now();
-  let r: Awaited<ReturnType<typeof grantWaiver>>;
-  if (body.data.action === 'grant') {
-    if (!body.data.preview) return apiError(409, 'apercu_perime', 'Relisez l’aperçu avant d’autoriser.');
-    r = await grantWaiver(deps.prisma, actor, key, now, body.data.preview);
-  } else {
-    if (!waiverId || !/^[a-z0-9]{20,32}$/.test(waiverId)) return apiError(404, 'introuvable', 'Dérogation introuvable.');
-    const w = await deps.prisma.automationWaiver.findUnique({ where: { id: waiverId }, select: { automationKey: true } });
-    if (w?.automationKey !== key) return apiError(404, 'introuvable', 'Dérogation introuvable.');
-    r = await revokeWaiver(deps.prisma, actor, waiverId, now);
-  }
+  if (!/^[a-z0-9]{20,32}$/.test(waiverId)) return apiError(404, 'introuvable', WAIVER_MESSAGES.not_found);
+  const w = await deps.prisma.automationWaiver.findUnique({ where: { id: waiverId }, select: { automationKey: true } });
+  if (w?.automationKey !== key) return apiError(404, 'introuvable', WAIVER_MESSAGES.not_found);
+  const r = await revokeWaiver(deps.prisma, actorOf(g), waiverId, deps.now());
   if (r.ok) return jsonResponse({ ok: true, id: r.id });
-  return apiError(r.code === 'not_found' ? 404 : 409, 'derogation_refusee', WAIVER_MESSAGES[r.code]);
+  return apiError(r.code === 'not_found' ? 404 : 409, 'autorisation_refusee', WAIVER_MESSAGES[r.code]);
 }
 
 /** POST — envoie le message d'exemple dans le salon (enregistré, ou choisi dans le formulaire), après les contrôles d'un envoi réel. */
@@ -387,6 +386,9 @@ export async function handleTestAutomation(deps: Deps, req: Request, key: string
   if (!KEY.test(key) || !getAutomation(key)) return unknownAutomation();
   const body = await readJson(req, testSchema, 2048);
   if (!body.ok) return body.response;
+  // Mêmes droits que l'enregistrement pour les réglages avancés (titre, texte, couleur, mode, mentions).
+  if (touchesAdvanced(body.data) && !g.ctx.permissions.has('automation.advanced'))
+    return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
   const r = await sendAutomationTest(
     { prisma: deps.prisma, discord: deps.discord, guildId: deps.config.guildId, now: deps.now },
     actorOf(g),

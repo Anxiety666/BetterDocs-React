@@ -256,10 +256,10 @@ describe('9 — API : permissions, CSRF, salons', () => {
       );
     expect((await t()).status).toBe(200);
     expect(env.fake.messagesIn(FIN_CH)).toHaveLength(1);
-    // Salon public : le test est refusé, rien n'est publié.
+    // Salon public (10.5) : le test reste permis, il ne publie que des valeurs fictives ; un vrai envoi y reste refusé sans confirmation.
     setOverwrites(FIN_CH, []);
-    expect((await t()).status).toBe(409);
-    expect(env.fake.messagesIn(FIN_CH)).toHaveLength(1);
+    expect((await t()).status).toBe(200);
+    expect(JSON.stringify(env.fake.messagesIn(FIN_CH)[1])).toContain('fictives');
     setOverwrites(FIN_CH, reservedTo(R_FIN));
     expect((await t()).status).toBe(200);
     expect((await t()).status).toBe(429);
