@@ -37,6 +37,8 @@ model User {
   robPseudo       String?
   /// Courte présentation facultative, éditée par le membre lui-même.
   bio             String?
+  /// Compte robot (donnée Discord) : jamais destinataire d'un rappel. Faux par défaut ; renseigné par la synchronisation.
+  isBot           Boolean        @default(false)
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
   sessions        Session[]
@@ -1181,4 +1183,50 @@ model ClanServer {
   closedDetectedAt DateTime? @db.Timestamptz(3)
 
   session GameSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+}
+
+/// Phase 11 — rappels privés (message privé individuel) aux membres qui n'ont jamais utilisé le site. Ligne unique « default ».
+/// Désactivé par défaut ; `autoEnabledById` = identifiant interne (jamais l'identifiant Discord) de qui a activé l'envoi automatique.
+model ReminderSettings {
+  id              String   @id @default("default")
+  autoEnabled     Boolean  @default(false)
+  /// Délai minimal entre deux rappels au même membre.
+  minIntervalDays Int      @default(7)
+  /// Nombre maximal de rappels envoyés à un même membre (ensuite : plus jamais de rappel automatique ni suggéré).
+  maxReminders    Int      @default(3)
+  /// Délai d'accueil après l'arrivée sur le serveur avant le premier rappel.
+  graceDays       Int      @default(7)
+  /// Texte personnalisé (null = texte par défaut). Variables : {pseudo}.
+  customMessage   String?
+  autoEnabledById String?
+  updatedById     String?
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Historique des rappels privés : un message privé = une ligne. Ne contient que des identifiants internes (jamais de texte ni de nom).
+model ReminderDelivery {
+  id          String    @id @default(cuid())
+  /// Identifiant interne du membre (User.id), jamais l'identifiant Discord : l'effacement RGPD anonymise la fiche membre.
+  userId      String
+  /// MANUAL (action d'un responsable) ou AUTO (envoi automatique).
+  kind        String
+  /// PENDING, SENDING, SENT, FAILED (code stable dans errorCode) ou CANCELLED.
+  status      String    @default("PENDING")
+  errorCode   String?
+  attempts    Int       @default(0)
+  batchId     String
+  actorUserId String?
+  nonce       String    @unique
+  lockedUntil DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  sentAt      DateTime? @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+/// Membres qui ne souhaitent plus recevoir de rappels (bouton du message privé). Jamais rappelés ensuite.
+model ReminderOptOut {
+  userId    String   @id
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
 }

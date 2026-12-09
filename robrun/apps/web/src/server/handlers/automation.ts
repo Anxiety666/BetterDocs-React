@@ -10,6 +10,7 @@ import {
   DELIVERY_LABELS,
   listOpenWaivers,
   previewOf,
+  readBotStatus,
   resolveAutomationTarget,
   revokeWaiver,
   TEMPLATE_VARIABLES,
@@ -73,6 +74,12 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
     countRecentAutomationFailures(deps.prisma, now),
     deps.prisma.discordRole.findMany({ orderBy: [{ position: 'desc' }, { name: 'asc' }], select: { id: true, name: true } }),
   ]);
+  const week = new Date(now.getTime() - 7 * 86_400_000);
+  const [sent7d, ok7d, bot] = await Promise.all([
+    deps.prisma.automationRun.count({ where: { status: 'SENT', kind: { not: 'TEST' }, createdAt: { gt: week } } }),
+    deps.prisma.automationRun.count({ where: { status: { in: ['SENT', 'SKIPPED'] }, kind: { not: 'TEST' }, createdAt: { gt: week } } }),
+    readBotStatus(deps.prisma),
+  ]);
   const channels = loaded.ok ? describeChannels(loaded.ctx) : [];
   const suitable: Record<string, string[]> = {};
   // Évaluation par salon (avertissements, dérogation requise) pour les salons qui ne sont pas « réservés » : jamais un blocage muet.
@@ -114,6 +121,8 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
     goals,
     incidents,
     failures,
+    stats: { sent7d, ok7d, bot: bot.state },
+    canReminders: g.ctx.permissions.has('reminders.manage'),
     errorLabels: AUTOMATION_ERROR_LABELS,
   });
 }

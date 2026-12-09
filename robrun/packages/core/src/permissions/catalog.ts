@@ -307,6 +307,14 @@ export const PERMISSION_DEFINITIONS = [
     sensitive: true,
   },
   {
+    key: 'reminders.manage',
+    kind: 'update',
+    label: 'Gérer les rappels privés aux membres',
+    description:
+      'Voir les membres qui n’ont jamais utilisé le site, leur envoyer un rappel privé individuel (sélection, aperçu, confirmation du nombre de destinataires), personnaliser le message, activer l’envoi automatique et consulter l’historique. Chaque envoi revérifie ce droit ; aucun membre ayant refusé les rappels n’est relancé.',
+    sensitive: true,
+  },
+  {
     key: 'automation.goals',
     kind: 'update',
     label: 'Gérer les objectifs de contribution',

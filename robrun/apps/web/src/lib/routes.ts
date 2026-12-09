@@ -226,6 +226,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/rappels',
+    label: 'Rappels privés aux membres',
+    description:
+      'Inviter par message privé les membres qui n’ont jamais utilisé le site : sélection, aperçu, envoi, rappels automatiques et historique.',
+    requires: ['admin.access', 'reminders.manage'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Rappels privés',
+    icon: 'megaphone',
+  },
+  {
     href: '/admin/wipe',
     label: 'Wipe (changement de serveur)',
     description: 'Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.',

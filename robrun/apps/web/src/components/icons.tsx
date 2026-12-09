@@ -160,6 +160,19 @@ const PATHS = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  bolt: <path d="M13 3 5 13.500h6L10 21l8-10.500h-6L13 3Z" />,
+  flask: (
+    <>
+      <path d="M9 3h6M10 3v6L5 18.500A1.500 1.500 0 0 0 6.300 21h11.400a1.500 1.500 0 0 0 1.300-2.500L14 9V3" />
+      <path d="M7.500 15h9" />
+    </>
+  ),
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c2.500 2.600 3.800 5.600 3.800 9S14.500 18.400 12 21c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3Z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PATHS;

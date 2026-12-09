@@ -29,7 +29,7 @@ export interface Ctx {
 export interface MemberLike {
   id: string;
   guild: { id: string };
-  user: { id: string; username: string; globalName: string | null; avatar: string | null };
+  user: { id: string; username: string; globalName: string | null; avatar: string | null; bot?: boolean };
   roles: { cache: { keys(): IterableIterator<string> } };
   joinedAt?: Date | null;
 }
@@ -73,6 +73,7 @@ export const onMemberUpsert = (ctx: Ctx, m: MemberLike) =>
                 avatar: m.user.avatar,
                 roleIds: [...m.roles.cache.keys()],
                 joinedAt: m.joinedAt ?? undefined,
+                ...(m.user.bot === undefined ? {} : { isBot: m.user.bot }),
               },
               { guildId: ctx.guildId },
             ),

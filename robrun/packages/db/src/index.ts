@@ -13,6 +13,7 @@ export type {
   AnnouncementDiscord,
   SiteSettings,
   BotHeartbeat,
+  ReminderSettings,
 } from '@prisma/client';
 
 /** Client Prisma partagé (singleton par processus, y compris en rechargement à chaud). */

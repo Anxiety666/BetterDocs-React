@@ -11,6 +11,8 @@ export interface MemberSnapshot {
   roleIds: string[];
   /** Date d'arrivée sur le serveur (donnée Discord) ; `undefined` = inconnue, la valeur déjà enregistrée est conservée. */
   joinedAt?: Date | null;
+  /** Compte robot ; `undefined` = inconnu (valeur enregistrée conservée). */
+  isBot?: boolean;
 }
 
 function parseJoinedAt(value: string | undefined): Date | undefined {
@@ -29,6 +31,7 @@ export function snapshotFromMember(member: DiscordMember, fallbackId?: string): 
     avatar: member.user.avatar ?? null,
     roleIds: member.roles,
     joinedAt: parseJoinedAt(member.joined_at),
+    ...(member.user.bot === undefined ? {} : { isBot: member.user.bot }),
   };
 }
 
@@ -73,6 +76,7 @@ async function writeMemberState(db: Db, snap: MemberSnapshot, opts: ApplyOptions
     rolesVerifiedAt: now,
     leftGuildAt: null,
     ...(snap.joinedAt ? { joinedGuildAt: snap.joinedAt } : {}),
+    ...(snap.isBot === undefined ? {} : { isBot: snap.isBot }),
     ...(opts.isLogin ? { lastLoginAt: now } : {}),
   };
 

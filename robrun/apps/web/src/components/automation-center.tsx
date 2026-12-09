@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
+import { Icon, type IconName } from './icons';
 import { ErrorBox, Loading } from './ui/states';
 
 type ParamValue = string | number | boolean;
@@ -92,6 +93,8 @@ interface Snapshot {
   goals: Goal[];
   incidents: { open: number; items: Incident[] };
   failures: number;
+  canReminders: boolean;
+  stats: { sent7d: number; ok7d: number; bot: 'connected' | 'disconnected' | 'unknown' };
 }
 interface RunPage {
   items: RunItem[];
@@ -224,6 +227,8 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
   const [windowStart, setWindowStart] = useState(card.windowStart ?? '');
   const [windowEnd, setWindowEnd] = useState(card.windowEnd ?? '');
   const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(card.lastError !== null);
+  const [showHistory, setShowHistory] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   // « Exécuter maintenant » : confirmation en deux temps (jamais un envoi réel par accident) et résultat affiché sur la carte.
   const [confirmRun, setConfirmRun] = useState(false);
@@ -390,330 +395,141 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
     onChanged();
   }
 
+  const channelName = snap.channels.find((c) => c.id === card.channelId)?.name ?? null;
+  const state = card.lastError
+    ? { label: 'Erreur', cls: 'text-signal', dot: 'bg-signal' }
+    : card.enabled
+      ? { label: 'Active', cls: 'text-ok', dot: 'bg-ok' }
+      : { label: 'Désactivée', cls: 'text-dim', dot: 'bg-line-strong' };
+  const switchBlocked = !can || busy || (!channelId && !enabled) || (needsRoles && roleIds.length === 0 && !enabled);
+  async function quickToggle(next: boolean) {
+    setEnabled(next);
+    if (dirty) {
+      setOpen(true);
+      return fb.info('Des modifications ne sont pas enregistrées : enregistrez la configuration pour appliquer ce changement.');
+    }
+    setBusy(true);
+    const r = await api(`/api/admin/automation/${card.key}`, csrfToken, { method: 'PUT', json: { enabled: next } });
+    setBusy(false);
+    if (r.ok) {
+      fb.success(next ? 'Automatisation activée.' : 'Automatisation désactivée.');
+      onChanged();
+    } else {
+      setEnabled(!next);
+      fb.error(r.message);
+    }
+  }
+  const act = 'btn !py-1.5 inline-flex items-center justify-center gap-2 text-sm';
+
   return (
-    <details className="rounded-lg border border-line" open={card.lastError !== null || runResult !== null || undefined}>
-      <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3">
-        <span className="font-medium">{card.label}</span>
-        <span className={card.enabled ? 'text-sm text-fg' : 'text-sm text-dim'}>{card.enabled ? 'Activée' : 'Désactivée'}</span>
-        {card.customized && <span className="text-sm text-dim">Personnalisée</span>}
-        {card.lastError && <span className="text-sm text-signal">{card.lastError.label}</span>}
-        {card.nextRunAt && <span className="ml-auto text-xs text-dim">Prochaine : {formatDate(card.nextRunAt)}</span>}
-      </summary>
-      <div className="space-y-4 border-t border-line px-4 py-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <p className="min-w-0 max-w-full text-sm text-dim">{card.description}</p>
-          {canAdv && (
-            <div className="flex gap-1 text-sm" role="group" aria-label="Mode de réglage">
-              <button
-                type="button"
-                className={advanced ? 'btn !py-1' : 'btn btn-primary !py-1'}
-                aria-pressed={!advanced}
-                onClick={() => setAdvanced(false)}
-              >
-                Simple
-              </button>
-              <button
-                type="button"
-                className={advanced ? 'btn btn-primary !py-1' : 'btn !py-1'}
-                aria-pressed={advanced}
-                onClick={() => setAdvanced(true)}
-              >
-                Avancé
-              </button>
-            </div>
-          )}
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor={`ch-${card.key}`} className="label">
-              Salon Discord
-            </label>
-            <select
-              id={`ch-${card.key}`}
-              className="input"
-              disabled={!can || busy}
-              value={channelId}
-              onChange={(e) => setChannelId(e.target.value)}
-            >
-              <option value="">Aucun salon</option>
-              {snap.channels.map((c) => {
-                const a = snap.assessments[card.key]?.[c.id];
-                const blocked = !c.botCanPost || (a?.blocked ?? null) !== null;
-                return (
-                  <option key={c.id} value={c.id} disabled={blocked && c.id !== channelId}>
-                    #{c.name}
-                    {blocked ? ' — droits du bot manquants' : a ? ' — attention : non réservé' : ''}
-                  </option>
-                );
-              })}
-            </select>
-            <p className="hint">
-              {card.publicData
-                ? 'Informations publiques du jeu uniquement (aucune donnée du clan) : tout salon où le bot peut publier, y compris public ou d’annonces. Rien n’est republié automatiquement vers d’autres serveurs.'
-                : card.privateToRoles
-                  ? 'Salon idéal : visible des seuls rôles rappelés.'
-                  : 'Salon idéal : visible des seuls rôles autorisés à consulter ces informations. Le bot revérifie le salon à chaque envoi.'}
-            </p>
-            {!snap.available && <p className="hint !text-gold">Discord injoignable : la liste des salons est incomplète.</p>}
+    <article className="rounded-xl border border-line bg-panel-2/40" aria-label={card.label}>
+      <div className="space-y-3 p-4">
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${state.dot}`} />
+          <div className="min-w-0 flex-1">
+            <h3 className="font-medium">
+              {card.label}
+              {card.customized && <span className="ml-2 text-xs font-normal text-dim">Personnalisée</span>}
+            </h3>
+            <p className="mt-0.5 text-sm text-dim">{card.description}</p>
           </div>
-          {card.roles !== 'none' && (
-            <fieldset>
-              <legend className="label">{card.rolesLabel ?? 'Rôles concernés'}</legend>
-              <div className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-line p-2">
-                {snap.roles.map((r) => (
-                  <label key={r.id} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      disabled={!can || busy}
-                      checked={roleIds.includes(r.id)}
-                      onChange={(e) =>
-                        setRoleIds(e.target.checked ? (card.mentionRole ? [r.id] : [...roleIds, r.id]) : roleIds.filter((x) => x !== r.id))
-                      }
-                    />
-                    {r.name}
-                  </label>
-                ))}
-              </div>
-              {card.mentionRole && (
-                <p className="hint">
-                  Ce rôle est mentionné dans l’alerte (jamais @everyone). Il doit être mentionnable, ou le bot doit pouvoir le mentionner.
-                </p>
-              )}
-              {card.mentions && <p className="hint">Les membres concernés sont mentionnés par leur nom, jamais @everyone ni un rôle.</p>}
-            </fieldset>
-          )}
-        </div>
-        {canAdv && (
-          <div>
-            <label htmlFor={`dl-${card.key}`} className="label">
-              Mode de diffusion
-            </label>
-            <select
-              id={`dl-${card.key}`}
-              className="input"
-              disabled={busy}
-              value={delivery}
-              onChange={(e) => setDelivery(e.target.value === 'anonymous' ? 'anonymous' : 'full')}
-            >
-              {(Object.keys(snap.deliveryLabels) as ('full' | 'anonymous')[]).map((d) => (
-                <option key={d} value={d}>
-                  {snap.deliveryLabels[d]}
-                </option>
-              ))}
-            </select>
-            <p className="hint">Anonymisé : ni nom, ni montant, ni mention de membre ; permis dans n’importe quel salon.</p>
-          </div>
-        )}
-        {assess && assess.warnings.length > 0 && (
-          <div className="space-y-1 rounded-md border border-gold/40 p-3 text-sm" role="note" aria-label="Avertissements sur le salon">
-            <p className="font-medium text-gold">Avertissements sur ce salon</p>
-            <ul className="list-disc space-y-1 pl-5">
-              {assess.warnings.map((w) => (
-                <li key={w.code}>
-                  {w.message}
-                  {w.leaks.length > 0 && <span className="text-dim"> Visible notamment par : {w.leaks.slice(0, 6).join(', ')}.</span>}
-                </li>
-              ))}
-            </ul>
-            {assess.needsWaiver && (
-              <p className="text-dim">
-                {snap.isOwner
-                  ? 'Le message complet sera publié ici après votre confirmation à l’enregistrement. Le mode « anonymisé » ne contient aucune donnée.'
-                  : 'Le message complet ne peut être publié ici que sur confirmation d’un administrateur principal. Le mode « anonymisé » ne contient aucune donnée.'}
-              </p>
-            )}
-          </div>
-        )}
-        {waiver?.current === true && delivery === 'full' && channelId === card.channelId && (
-          <p className="text-sm text-dim">
-            Envoi complet autorisé dans ce salon{waiver.grantedAt ? ` depuis le ${formatDate(waiver.grantedAt)}` : ''}, sans échéance ;
-            toute modification du salon ou du contenu demandera une nouvelle confirmation.{' '}
-            {snap.isOwner && (
-              <button type="button" className="underline" disabled={busy} onClick={() => void revokeWaiver()}>
-                Retirer l’autorisation
-              </button>
-            )}
-          </p>
-        )}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {card.params.map((spec) => (
-            <ParamField
-              key={spec.name}
-              spec={spec}
-              value={values[spec.name] ?? ''}
-              disabled={!can || busy}
-              onChange={(v) => setValues({ ...values, [spec.name]: v })}
-            />
-          ))}
-        </div>
-        {advanced && canAdv && (
-          <div className="space-y-4 rounded-md border border-line p-3" aria-label="Réglages avancés">
-            <p className="text-sm font-medium">Réglages avancés</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor={`ti-${card.key}`} className="label">
-                  Titre du message
-                </label>
-                <input
-                  id={`ti-${card.key}`}
-                  className="input"
-                  maxLength={100}
-                  disabled={busy}
-                  value={title}
-                  placeholder="Titre d’origine"
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </div>
-            </div>
-            <div>
-              <label htmlFor={`bo-${card.key}`} className="label">
-                Texte d’introduction
-              </label>
-              <textarea
-                id={`bo-${card.key}`}
-                className="input min-h-20"
-                maxLength={800}
-                disabled={busy}
-                value={body}
-                placeholder="Ajouté avant le contenu du message"
-                onChange={(e) => setBody(e.target.value)}
-              />
-              <p className="hint">
-                Variables sûres :{' '}
-                {Object.entries(snap.variables).map(([name, label], i) => (
-                  <span key={name}>
-                    {i > 0 && ', '}
-                    <code className="font-mono">{`{${name}}`}</code> ({label})
-                  </span>
-                ))}
-                . Aucune donnée de membre ni montant ; les mentions et les secrets sont refusés.
-              </p>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="flex items-center gap-2 text-sm">
-                  <input
-                    type="checkbox"
-                    disabled={busy}
-                    checked={color !== null}
-                    onChange={(e) => setColor(e.target.checked ? toHex(DEFAULT_COLOR) : null)}
-                  />
-                  Couleur personnalisée
-                </label>
-                {color !== null && (
-                  <input
-                    type="color"
-                    aria-label="Couleur de l’embed"
-                    className="mt-2 h-9 w-20"
-                    disabled={busy}
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                  />
-                )}
-              </div>
-              <fieldset>
-                <legend className="label">Jours d’envoi (tous si aucun coché)</legend>
-                <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                  {WEEKDAYS.slice(1).map((l, i) => (
-                    <label key={l} className="flex items-center gap-1">
-                      <input
-                        type="checkbox"
-                        disabled={busy}
-                        checked={days.includes(i + 1)}
-                        onChange={(e) => setDays(e.target.checked ? [...days, i + 1] : days.filter((d) => d !== i + 1))}
-                      />
-                      {l.slice(0, 3)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div>
-                <p className="label">Plage horaire (heure de Paris)</p>
-                <div className="flex items-center gap-2">
-                  <input
-                    className="input"
-                    type="time"
-                    aria-label="Début de plage"
-                    disabled={busy}
-                    value={windowStart}
-                    onChange={(e) => setWindowStart(e.target.value)}
-                  />
-                  <span className="text-dim">à</span>
-                  <input
-                    className="input"
-                    type="time"
-                    aria-label="Fin de plage"
-                    disabled={busy}
-                    value={windowEnd}
-                    onChange={(e) => setWindowEnd(e.target.value)}
-                  />
-                </div>
-                <p className="hint">
-                  {half ? 'Renseignez le début ET la fin (ou videz les deux). ' : ''}Hors de la plage, rien n’est envoyé ; une plage qui
-                  passe minuit est permise.
-                </p>
-              </div>
-            </div>
-            <fieldset>
-              <legend className="label">Rôles à mentionner (5 au plus, jamais @everyone)</legend>
-              <div className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-line p-2">
-                {snap.roles.map((r) => (
-                  <label key={r.id} className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      disabled={busy || (!mentionRoleIds.includes(r.id) && mentionRoleIds.length >= 5)}
-                      checked={mentionRoleIds.includes(r.id)}
-                      onChange={(e) =>
-                        setMentionRoleIds(e.target.checked ? [...mentionRoleIds, r.id] : mentionRoleIds.filter((x) => x !== r.id))
-                      }
-                    />
-                    {r.name}
-                  </label>
-                ))}
-              </div>
-              <p className="hint">Les tests et aperçus ne notifient jamais ces rôles.</p>
-            </fieldset>
-            <div className="text-sm text-dim">
-              <p className="font-medium text-fg">Ce qui reste restreint</p>
-              <ul className="list-disc space-y-1 pl-5">
-                <li>
-                  Le salon doit exister et le bot doit pouvoir y voir, écrire et joindre des embeds : aucune autorisation n’y change rien.
-                </li>
-                <li>
-                  Contenu complet sensible dans un salon non réservé : autorisation d’un administrateur principal, sans échéance, révocable
-                  à tout moment, sans effet dès que le salon ou le contenu change.
-                </li>
-                <li>
-                  Aucun secret ni mention brute dans les textes ; variables limitées à la liste ci-dessus ; jamais @everyone ni @here ;
-                  anti-spam de 10 messages par salon et par heure.
-                </li>
-                <li>
-                  Aucun montant ni donnée de membre dans les variables ; les protections RGPD et l’intégrité financière ne sont pas
-                  modifiables ici.
-                </li>
-              </ul>
-            </div>
-          </div>
-        )}
-        <label className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
+          <Switch
             checked={enabled}
-            disabled={!can || busy || !channelId || (needsRoles && roleIds.length === 0)}
-            onChange={(e) => setEnabled(e.target.checked)}
+            label={`${enabled ? 'Désactiver' : 'Activer'} « ${card.label} »`}
+            disabled={switchBlocked}
+            title={!channelId && !enabled ? 'Choisissez d’abord un salon (bouton Configurer).' : undefined}
+            onChange={(next) => void quickToggle(next)}
           />
-          Activer cette automatisation
-          {(!channelId || (needsRoles && roleIds.length === 0)) && (
-            <span className="hint">(choisissez d’abord un salon{needsRoles ? ' et des rôles' : ''})</span>
+        </div>
+        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt className="text-xs text-muted">Salon Discord</dt>
+            <dd>{channelName ? `#${channelName}` : <span className="text-dim">Aucun salon</span>}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Dernière exécution</dt>
+            <dd>
+              {card.lastRun ? (
+                <>
+                  {STATUS[card.lastRun.status]} ·{' '}
+                  <span className="tabular-nums text-dim">{formatDate(card.lastRun.sentAt ?? card.lastRun.scheduledFor)}</span>
+                </>
+              ) : (
+                <span className="text-dim">Jamais</span>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Prochaine exécution</dt>
+            <dd className="tabular-nums">
+              {card.enabled && card.nextRunAt ? formatDate(card.nextRunAt) : <span className="text-dim">—</span>}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">État</dt>
+            <dd className={state.cls}>{card.lastError ? card.lastError.label : state.label}</dd>
+          </div>
+        </dl>
+        {card.lastRun?.detail && <p className="break-words text-sm text-signal">{card.lastRun.detail}</p>}
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={`Actions de « ${card.label} »`}>
+          {can && (
+            <button
+              type="button"
+              className={`${act} btn-primary`}
+              disabled={busy || !card.channelId || dirty || confirmRun}
+              title={
+                dirty
+                  ? 'Enregistrez d’abord : l’exécution utilise la configuration enregistrée.'
+                  : 'Envoie maintenant le vrai message, avec les données réelles, même si l’automatisation est désactivée.'
+              }
+              onClick={() => setConfirmRun(true)}
+            >
+              <Icon name="bolt" className="size-4" /> Exécuter maintenant
+            </button>
           )}
-        </label>
-        {card.lastRun && (
-          <p className="text-xs text-dim">
-            Dernière exécution : {STATUS[card.lastRun.status]} — {formatDate(card.lastRun.sentAt ?? card.lastRun.scheduledFor)}
-            {card.lastRun.error ? ` — ${card.lastRun.error.label}` : ''}
-            {card.lastRun.detail && <span className="mt-1 block break-words text-signal">{card.lastRun.detail}</span>}
-          </p>
-        )}
+          <button type="button" className={act} title="Affiche le rendu du message ; rien n’est envoyé." onClick={() => void showPreview()}>
+            <Icon name="eye" className="size-4" /> Prévisualiser
+          </button>
+          {can && (
+            <button
+              type="button"
+              className={act}
+              disabled={busy || !channelId}
+              title="Envoie un message d’exemple avec des données fictives."
+              onClick={() => void test()}
+            >
+              <Icon name="flask" className="size-4" /> Envoyer un test
+            </button>
+          )}
+          <button
+            type="button"
+            className={act}
+            aria-expanded={open}
+            title="Salon, rôles, horaires, seuils et réglages avancés."
+            onClick={() => setOpen((v) => !v)}
+          >
+            <Icon name="cog" className="size-4" /> Configurer
+          </button>
+          <button type="button" className={act} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
+            <Icon name="history" className="size-4" /> Historique
+          </button>
+          {can && card.lastError && (
+            <button
+              type="button"
+              className={act}
+              disabled={busy}
+              title="Relance les envois en échec des dernières 24 h."
+              onClick={() => void retry()}
+            >
+              <Icon name="refresh" className="size-4" /> Relancer les échecs
+            </button>
+          )}
+          {card.key === 'members_never_logged' && snap.canReminders && (
+            <a className={act} href="/admin/rappels" title="Envoyer un rappel privé aux membres concernés.">
+              <Icon name="megaphone" className="size-4" /> Rappels privés
+            </a>
+          )}
+        </div>
         {preview && (
           <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Aperçu du message">
             <div className="space-y-1 border-l-4 pl-3" style={{ borderColor: toHex(preview.color) }}>
@@ -743,74 +559,6 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             <p className="text-xs text-dim">Valeurs d’exemple fictives ; aucune mention réelle dans l’aperçu.</p>
           </div>
         )}
-        {confirmFull && (
-          <div className="space-y-2 rounded-md border border-gold/40 p-3 text-sm" role="alertdialog" aria-label="Confirmer l’envoi complet">
-            <p className="font-medium text-gold">Message confidentiel dans un salon non réservé</p>
-            <p>
-              Ce message contient des informations du clan. Des membres sans droit sur ces informations pourront le lire dans{' '}
-              {confirmFull.recipients.channelName ? `#${confirmFull.recipients.channelName}` : 'ce salon'}
-              {confirmFull.assessment?.warnings.some((w) => w.leaks.length > 0)
-                ? ` (visible notamment par : ${confirmFull.assessment.warnings
-                    .flatMap((w) => w.leaks)
-                    .slice(0, 6)
-                    .join(', ')})`
-                : ''}
-              .
-            </p>
-            <div className="rounded-md border border-line bg-raised p-2">
-              <p className="font-medium">{confirmFull.title}</p>
-              <p className="text-xs text-dim">
-                {confirmFull.recipients.concernedRoles.length > 0 &&
-                  `Rôles concernés : ${confirmFull.recipients.concernedRoles.join(', ')}. `}
-                {confirmFull.recipients.mentionedRoles.length > 0 && `Mentions : ${confirmFull.recipients.mentionedRoles.join(', ')}. `}
-                Exemple aux valeurs fictives.
-              </p>
-            </div>
-            <p className="text-dim">
-              Votre confirmation enregistre les réglages, autorise cet envoi complet (sans échéance, retirable à tout moment) et active
-              l’automatisation en une seule opération.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <button type="button" className="btn btn-primary !py-1" disabled={busy} onClick={() => void save(true)}>
-                Confirmer et enregistrer
-              </button>
-              <button
-                type="button"
-                className="btn !py-1"
-                disabled={busy}
-                onClick={() => {
-                  setDelivery('anonymous');
-                  setConfirmFull(null);
-                }}
-              >
-                Passer en mode anonymisé
-              </button>
-              <button type="button" className="btn !py-1" disabled={busy} onClick={() => setConfirmFull(null)}>
-                Annuler
-              </button>
-            </div>
-          </div>
-        )}
-        {confirmReset && (
-          <p className="text-sm text-gold" role="alert">
-            Restaurer les valeurs par défaut efface textes, couleur, rôles, jours, plage et seuils de CETTE automatisation (l’état et le
-            salon sont conservés). Confirmer ?
-          </p>
-        )}
-        <dl className="grid gap-x-4 gap-y-1 text-xs text-dim sm:grid-cols-2" aria-label="Rôle de chaque bouton">
-          <div>
-            <dt className="inline text-fg">Prévisualiser</dt> <dd className="inline">rendu du message, rien n’est envoyé.</dd>
-          </div>
-          <div>
-            <dt className="inline text-fg">Envoyer un test</dt> <dd className="inline">message d’exemple, données fictives.</dd>
-          </div>
-          <div>
-            <dt className="inline text-fg">Exécuter maintenant</dt> <dd className="inline">message réel, données réelles disponibles.</dd>
-          </div>
-          <div>
-            <dt className="inline text-fg">Enregistrer</dt> <dd className="inline">sauvegarde la configuration.</dd>
-          </div>
-        </dl>
         {confirmRun && (
           <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" role="alert">
             <p>
@@ -836,58 +584,481 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
             {runResult.text}
           </p>
         )}
-        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
-          {canAdv && (
-            <button
-              type="button"
-              className="btn !py-1 sm:mr-auto"
-              disabled={busy}
-              onClick={() => (confirmReset ? void reset() : setConfirmReset(true))}
-            >
-              {confirmReset ? 'Oui, restaurer' : 'Restaurer les valeurs par défaut'}
-            </button>
-          )}
-          <button type="button" className="btn !py-1" onClick={() => void showPreview()}>
-            Prévisualiser
-          </button>
-          {can && (
-            <button type="button" className="btn !py-1" disabled={busy || !channelId} onClick={() => void test()}>
-              Envoyer un test
-            </button>
-          )}
-          {can && (
-            <button
-              type="button"
-              className="btn !py-1"
-              disabled={busy || !card.channelId || dirty || confirmRun}
-              title={
-                dirty
-                  ? 'Enregistrez d’abord : l’exécution utilise la configuration enregistrée.'
-                  : 'Envoie le message réel dans le salon enregistré, même si la programmation est désactivée.'
-              }
-              onClick={() => setConfirmRun(true)}
-            >
-              Exécuter maintenant
-            </button>
-          )}
-          {can && card.lastError && (
-            <button type="button" className="btn !py-1" disabled={busy} onClick={() => void retry()}>
-              Relancer les échecs
-            </button>
-          )}
-          {can && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy || !dirty || half || confirmFull !== null}
-              onClick={() => void saveOrConfirm()}
-            >
-              {busy ? 'Enregistrement…' : 'Enregistrer'}
-            </button>
-          )}
-        </div>
+        {showHistory && <RunHistory csrfToken={csrfToken} automationKey={card.key} />}
       </div>
-    </details>
+      {open && (
+        <div className="space-y-4 border-t border-line px-4 py-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="min-w-0 max-w-full text-sm text-dim">{card.description}</p>
+            {canAdv && (
+              <div className="flex gap-1 text-sm" role="group" aria-label="Mode de réglage">
+                <button
+                  type="button"
+                  className={advanced ? 'btn !py-1' : 'btn btn-primary !py-1'}
+                  aria-pressed={!advanced}
+                  onClick={() => setAdvanced(false)}
+                >
+                  Simple
+                </button>
+                <button
+                  type="button"
+                  className={advanced ? 'btn btn-primary !py-1' : 'btn !py-1'}
+                  aria-pressed={advanced}
+                  onClick={() => setAdvanced(true)}
+                >
+                  Avancé
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor={`ch-${card.key}`} className="label">
+                Salon Discord
+              </label>
+              <select
+                id={`ch-${card.key}`}
+                className="input"
+                disabled={!can || busy}
+                value={channelId}
+                onChange={(e) => setChannelId(e.target.value)}
+              >
+                <option value="">Aucun salon</option>
+                {snap.channels.map((c) => {
+                  const a = snap.assessments[card.key]?.[c.id];
+                  const blocked = !c.botCanPost || (a?.blocked ?? null) !== null;
+                  return (
+                    <option key={c.id} value={c.id} disabled={blocked && c.id !== channelId}>
+                      #{c.name}
+                      {blocked ? ' — droits du bot manquants' : a ? ' — attention : non réservé' : ''}
+                    </option>
+                  );
+                })}
+              </select>
+              <p className="hint">
+                {card.publicData
+                  ? 'Informations publiques du jeu uniquement (aucune donnée du clan) : tout salon où le bot peut publier, y compris public ou d’annonces. Rien n’est republié automatiquement vers d’autres serveurs.'
+                  : card.privateToRoles
+                    ? 'Salon idéal : visible des seuls rôles rappelés.'
+                    : 'Salon idéal : visible des seuls rôles autorisés à consulter ces informations. Le bot revérifie le salon à chaque envoi.'}
+              </p>
+              {!snap.available && <p className="hint !text-gold">Discord injoignable : la liste des salons est incomplète.</p>}
+            </div>
+            {card.roles !== 'none' && (
+              <fieldset>
+                <legend className="label">{card.rolesLabel ?? 'Rôles concernés'}</legend>
+                <div className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-line p-2">
+                  {snap.roles.map((r) => (
+                    <label key={r.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        disabled={!can || busy}
+                        checked={roleIds.includes(r.id)}
+                        onChange={(e) =>
+                          setRoleIds(
+                            e.target.checked ? (card.mentionRole ? [r.id] : [...roleIds, r.id]) : roleIds.filter((x) => x !== r.id),
+                          )
+                        }
+                      />
+                      {r.name}
+                    </label>
+                  ))}
+                </div>
+                {card.mentionRole && (
+                  <p className="hint">
+                    Ce rôle est mentionné dans l’alerte (jamais @everyone). Il doit être mentionnable, ou le bot doit pouvoir le mentionner.
+                  </p>
+                )}
+                {card.mentions && <p className="hint">Les membres concernés sont mentionnés par leur nom, jamais @everyone ni un rôle.</p>}
+              </fieldset>
+            )}
+          </div>
+          {canAdv && (
+            <div>
+              <label htmlFor={`dl-${card.key}`} className="label">
+                Mode de diffusion
+              </label>
+              <select
+                id={`dl-${card.key}`}
+                className="input"
+                disabled={busy}
+                value={delivery}
+                onChange={(e) => setDelivery(e.target.value === 'anonymous' ? 'anonymous' : 'full')}
+              >
+                {(Object.keys(snap.deliveryLabels) as ('full' | 'anonymous')[]).map((d) => (
+                  <option key={d} value={d}>
+                    {snap.deliveryLabels[d]}
+                  </option>
+                ))}
+              </select>
+              <p className="hint">Anonymisé : ni nom, ni montant, ni mention de membre ; permis dans n’importe quel salon.</p>
+            </div>
+          )}
+          {assess && assess.warnings.length > 0 && (
+            <div className="space-y-1 rounded-md border border-gold/40 p-3 text-sm" role="note" aria-label="Avertissements sur le salon">
+              <p className="font-medium text-gold">Avertissements sur ce salon</p>
+              <ul className="list-disc space-y-1 pl-5">
+                {assess.warnings.map((w) => (
+                  <li key={w.code}>
+                    {w.message}
+                    {w.leaks.length > 0 && <span className="text-dim"> Visible notamment par : {w.leaks.slice(0, 6).join(', ')}.</span>}
+                  </li>
+                ))}
+              </ul>
+              {assess.needsWaiver && (
+                <p className="text-dim">
+                  {snap.isOwner
+                    ? 'Le message complet sera publié ici après votre confirmation à l’enregistrement. Le mode « anonymisé » ne contient aucune donnée.'
+                    : 'Le message complet ne peut être publié ici que sur confirmation d’un administrateur principal. Le mode « anonymisé » ne contient aucune donnée.'}
+                </p>
+              )}
+            </div>
+          )}
+          {waiver?.current === true && delivery === 'full' && channelId === card.channelId && (
+            <p className="text-sm text-dim">
+              Envoi complet autorisé dans ce salon{waiver.grantedAt ? ` depuis le ${formatDate(waiver.grantedAt)}` : ''}, sans échéance ;
+              toute modification du salon ou du contenu demandera une nouvelle confirmation.{' '}
+              {snap.isOwner && (
+                <button type="button" className="underline" disabled={busy} onClick={() => void revokeWaiver()}>
+                  Retirer l’autorisation
+                </button>
+              )}
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {card.params.map((spec) => (
+              <ParamField
+                key={spec.name}
+                spec={spec}
+                value={values[spec.name] ?? ''}
+                disabled={!can || busy}
+                onChange={(v) => setValues({ ...values, [spec.name]: v })}
+              />
+            ))}
+          </div>
+          {advanced && canAdv && (
+            <div className="space-y-4 rounded-md border border-line p-3" aria-label="Réglages avancés">
+              <p className="text-sm font-medium">Réglages avancés</p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label htmlFor={`ti-${card.key}`} className="label">
+                    Titre du message
+                  </label>
+                  <input
+                    id={`ti-${card.key}`}
+                    className="input"
+                    maxLength={100}
+                    disabled={busy}
+                    value={title}
+                    placeholder="Titre d’origine"
+                    onChange={(e) => setTitle(e.target.value)}
+                  />
+                </div>
+              </div>
+              <div>
+                <label htmlFor={`bo-${card.key}`} className="label">
+                  Texte d’introduction
+                </label>
+                <textarea
+                  id={`bo-${card.key}`}
+                  className="input min-h-20"
+                  maxLength={800}
+                  disabled={busy}
+                  value={body}
+                  placeholder="Ajouté avant le contenu du message"
+                  onChange={(e) => setBody(e.target.value)}
+                />
+                <p className="hint">
+                  Variables sûres :{' '}
+                  {Object.entries(snap.variables).map(([name, label], i) => (
+                    <span key={name}>
+                      {i > 0 && ', '}
+                      <code className="font-mono">{`{${name}}`}</code> ({label})
+                    </span>
+                  ))}
+                  . Aucune donnée de membre ni montant ; les mentions et les secrets sont refusés.
+                </p>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      disabled={busy}
+                      checked={color !== null}
+                      onChange={(e) => setColor(e.target.checked ? toHex(DEFAULT_COLOR) : null)}
+                    />
+                    Couleur personnalisée
+                  </label>
+                  {color !== null && (
+                    <input
+                      type="color"
+                      aria-label="Couleur de l’embed"
+                      className="mt-2 h-9 w-20"
+                      disabled={busy}
+                      value={color}
+                      onChange={(e) => setColor(e.target.value)}
+                    />
+                  )}
+                </div>
+                <fieldset>
+                  <legend className="label">Jours d’envoi (tous si aucun coché)</legend>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                    {WEEKDAYS.slice(1).map((l, i) => (
+                      <label key={l} className="flex items-center gap-1">
+                        <input
+                          type="checkbox"
+                          disabled={busy}
+                          checked={days.includes(i + 1)}
+                          onChange={(e) => setDays(e.target.checked ? [...days, i + 1] : days.filter((d) => d !== i + 1))}
+                        />
+                        {l.slice(0, 3)}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <div>
+                  <p className="label">Plage horaire (heure de Paris)</p>
+                  <div className="flex items-center gap-2">
+                    <input
+                      className="input"
+                      type="time"
+                      aria-label="Début de plage"
+                      disabled={busy}
+                      value={windowStart}
+                      onChange={(e) => setWindowStart(e.target.value)}
+                    />
+                    <span className="text-dim">à</span>
+                    <input
+                      className="input"
+                      type="time"
+                      aria-label="Fin de plage"
+                      disabled={busy}
+                      value={windowEnd}
+                      onChange={(e) => setWindowEnd(e.target.value)}
+                    />
+                  </div>
+                  <p className="hint">
+                    {half ? 'Renseignez le début ET la fin (ou videz les deux). ' : ''}Hors de la plage, rien n’est envoyé ; une plage qui
+                    passe minuit est permise.
+                  </p>
+                </div>
+              </div>
+              <fieldset>
+                <legend className="label">Rôles à mentionner (5 au plus, jamais @everyone)</legend>
+                <div className="max-h-32 space-y-1 overflow-y-auto rounded-md border border-line p-2">
+                  {snap.roles.map((r) => (
+                    <label key={r.id} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        disabled={busy || (!mentionRoleIds.includes(r.id) && mentionRoleIds.length >= 5)}
+                        checked={mentionRoleIds.includes(r.id)}
+                        onChange={(e) =>
+                          setMentionRoleIds(e.target.checked ? [...mentionRoleIds, r.id] : mentionRoleIds.filter((x) => x !== r.id))
+                        }
+                      />
+                      {r.name}
+                    </label>
+                  ))}
+                </div>
+                <p className="hint">Les tests et aperçus ne notifient jamais ces rôles.</p>
+              </fieldset>
+              <div className="text-sm text-dim">
+                <p className="font-medium text-fg">Ce qui reste restreint</p>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>
+                    Le salon doit exister et le bot doit pouvoir y voir, écrire et joindre des embeds : aucune autorisation n’y change rien.
+                  </li>
+                  <li>
+                    Contenu complet sensible dans un salon non réservé : autorisation d’un administrateur principal, sans échéance,
+                    révocable à tout moment, sans effet dès que le salon ou le contenu change.
+                  </li>
+                  <li>
+                    Aucun secret ni mention brute dans les textes ; variables limitées à la liste ci-dessus ; jamais @everyone ni @here ;
+                    anti-spam de 10 messages par salon et par heure.
+                  </li>
+                  <li>
+                    Aucun montant ni donnée de membre dans les variables ; les protections RGPD et l’intégrité financière ne sont pas
+                    modifiables ici.
+                  </li>
+                </ul>
+              </div>
+            </div>
+          )}
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={enabled}
+              disabled={!can || busy || !channelId || (needsRoles && roleIds.length === 0)}
+              onChange={(e) => setEnabled(e.target.checked)}
+            />
+            Activer cette automatisation
+            {(!channelId || (needsRoles && roleIds.length === 0)) && (
+              <span className="hint">(choisissez d’abord un salon{needsRoles ? ' et des rôles' : ''})</span>
+            )}
+          </label>
+          {confirmFull && (
+            <div
+              className="space-y-2 rounded-md border border-gold/40 p-3 text-sm"
+              role="alertdialog"
+              aria-label="Confirmer l’envoi complet"
+            >
+              <p className="font-medium text-gold">Message confidentiel dans un salon non réservé</p>
+              <p>
+                Ce message contient des informations du clan. Des membres sans droit sur ces informations pourront le lire dans{' '}
+                {confirmFull.recipients.channelName ? `#${confirmFull.recipients.channelName}` : 'ce salon'}
+                {confirmFull.assessment?.warnings.some((w) => w.leaks.length > 0)
+                  ? ` (visible notamment par : ${confirmFull.assessment.warnings
+                      .flatMap((w) => w.leaks)
+                      .slice(0, 6)
+                      .join(', ')})`
+                  : ''}
+                .
+              </p>
+              <div className="rounded-md border border-line bg-raised p-2">
+                <p className="font-medium">{confirmFull.title}</p>
+                <p className="text-xs text-dim">
+                  {confirmFull.recipients.concernedRoles.length > 0 &&
+                    `Rôles concernés : ${confirmFull.recipients.concernedRoles.join(', ')}. `}
+                  {confirmFull.recipients.mentionedRoles.length > 0 && `Mentions : ${confirmFull.recipients.mentionedRoles.join(', ')}. `}
+                  Exemple aux valeurs fictives.
+                </p>
+              </div>
+              <p className="text-dim">
+                Votre confirmation enregistre les réglages, autorise cet envoi complet (sans échéance, retirable à tout moment) et active
+                l’automatisation en une seule opération.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-primary !py-1" disabled={busy} onClick={() => void save(true)}>
+                  Confirmer et enregistrer
+                </button>
+                <button
+                  type="button"
+                  className="btn !py-1"
+                  disabled={busy}
+                  onClick={() => {
+                    setDelivery('anonymous');
+                    setConfirmFull(null);
+                  }}
+                >
+                  Passer en mode anonymisé
+                </button>
+                <button type="button" className="btn !py-1" disabled={busy} onClick={() => setConfirmFull(null)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          )}
+          {confirmReset && (
+            <p className="text-sm text-gold" role="alert">
+              Restaurer les valeurs par défaut efface textes, couleur, rôles, jours, plage et seuils de CETTE automatisation (l’état et le
+              salon sont conservés). Confirmer ?
+            </p>
+          )}
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
+            {canAdv && (
+              <button
+                type="button"
+                className="btn !py-1 sm:mr-auto"
+                disabled={busy}
+                onClick={() => (confirmReset ? void reset() : setConfirmReset(true))}
+              >
+                {confirmReset ? 'Oui, restaurer' : 'Restaurer les valeurs par défaut'}
+              </button>
+            )}
+            {can && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy || !dirty || half || confirmFull !== null}
+                onClick={() => void saveOrConfirm()}
+              >
+                {busy ? 'Enregistrement…' : 'Enregistrer la configuration'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function Switch({
+  checked,
+  label,
+  disabled,
+  title,
+  onChange,
+}: {
+  checked: boolean;
+  label: string;
+  disabled: boolean;
+  title?: string;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      title={title}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'border-crimson bg-crimson-deep' : 'border-line-strong bg-panel-3'}`}
+    >
+      <span className={`inline-block size-5 rounded-full bg-fg transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+    </button>
+  );
+}
+
+/** Dernières exécutions d'UNE automatisation (lecture seule). */
+function RunHistory({ csrfToken, automationKey }: { csrfToken: string; automationKey: string }) {
+  const [runs, setRuns] = useState<RunPage | null>(null);
+  useEffect(() => {
+    let live = true;
+    void api<RunPage>(`/api/admin/automation/runs?page=1&key=${automationKey}`, csrfToken).then((r) => {
+      if (live && r.ok) setRuns(r.data);
+    });
+    return () => {
+      live = false;
+    };
+  }, [csrfToken, automationKey]);
+  if (!runs) return <Loading />;
+  if (runs.items.length === 0) return <p className="text-sm text-dim">Aucune exécution enregistrée pour cette automatisation.</p>;
+  return (
+    <ul className="space-y-1.5" aria-label="Dernières exécutions">
+      {runs.items.slice(0, 8).map((r) => (
+        <li key={r.id} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 rounded-md border border-line px-3 py-1.5 text-sm">
+          <span className={r.status === 'FAILED' ? 'text-signal' : r.status === 'SENT' ? 'text-ok' : 'text-dim'}>{STATUS[r.status]}</span>
+          <span className="text-dim">{r.kind === 'MANUAL' ? 'Manuelle' : r.kind === 'TEST' ? 'Test' : 'Planifiée'}</span>
+          {r.error && <span className="text-signal">{r.error.label}</span>}
+          <span className="ml-auto text-xs tabular-nums text-dim">{formatDate(r.sentAt ?? r.scheduledFor)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const CATEGORIES: { id: string; label: string; icon: IconName }[] = [
+  { id: 'finance', label: 'Finances', icon: 'coin' },
+  { id: 'members', label: 'Membres', icon: 'members' },
+  { id: 'events', label: 'Opérations', icon: 'calendar' },
+  { id: 'game', label: 'Serveurs ROB RUN', icon: 'globe' },
+  { id: 'communication', label: 'Communication', icon: 'megaphone' },
+  { id: 'tech', label: 'Surveillance technique', icon: 'cog' },
+];
+/** Rapports de synthèse et actualités : présentés dans « Communication » (présentation seulement, la logique ne change pas). */
+const COMMUNICATION = new Set(['staff_report', 'game_news', 'game_summary']);
+const categoryOf = (c: Card): string => (COMMUNICATION.has(c.key) ? 'communication' : c.group);
+
+function Tile({ label, value, tone, hint }: { label: string; value: number | string; tone?: 'ok' | 'bad'; hint?: string }) {
+  return (
+    <div className="card p-4">
+      <p className="eyebrow">{label}</p>
+      <p className={`mt-1 text-2xl font-medium tabular-nums ${tone === 'bad' ? 'text-signal' : tone === 'ok' ? 'text-ok' : ''}`}>{value}</p>
+      {hint && <p className="hint">{hint}</p>}
+    </div>
   );
 }
 
@@ -1210,6 +1381,9 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'error'>('all');
   const load = useCallback(async () => {
     const r = await api<Snapshot>('/api/admin/automation', csrfToken);
     if (r.ok) {
@@ -1225,9 +1399,53 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
 
   if (error) return <ErrorBox message={error} onRetry={() => void load()} />;
   if (!snap) return <Loading />;
-  const groups = [...new Map(snap.cards.map((c) => [c.group, c.groupLabel])).entries()];
+  const needle = query.trim().toLowerCase();
+  const visible = snap.cards.filter((c) => {
+    if (category !== 'all' && categoryOf(c) !== category) return false;
+    if (statusFilter === 'active' && !c.enabled) return false;
+    if (statusFilter === 'inactive' && c.enabled) return false;
+    if (statusFilter === 'error' && !c.lastError) return false;
+    return needle === '' || `${c.label} ${c.description}`.toLowerCase().includes(needle);
+  });
+  const activeCount = snap.cards.filter((c) => c.enabled).length;
+  const upcoming = snap.cards
+    .filter((c) => c.enabled && c.nextRunAt)
+    .sort((x, y) => new Date(x.nextRunAt!).getTime() - new Date(y.nextRunAt!).getTime())
+    .slice(0, 3);
+  const attention = snap.failures + snap.incidents.open;
+  const BOT = { connected: 'Connecté', disconnected: 'Déconnecté', unknown: 'Inconnu' } as const;
   return (
     <div className="space-y-6">
+      <section aria-label="Tableau de bord" className="space-y-3">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+          <Tile label="Automatisations actives" value={activeCount} />
+          <Tile label="Désactivées" value={snap.cards.length - activeCount} />
+          <Tile label="Messages envoyés (7 j)" value={snap.stats.sent7d} />
+          <Tile label="Exécutions réussies (7 j)" value={snap.stats.ok7d} />
+          <Tile
+            label="À traiter"
+            value={attention}
+            tone={attention > 0 ? 'bad' : 'ok'}
+            hint={attention > 0 ? 'Échecs ou incidents' : 'Rien à signaler'}
+          />
+          <Tile label="Bot" value={BOT[snap.stats.bot]} tone={snap.stats.bot === 'connected' ? 'ok' : 'bad'} />
+        </div>
+        <div className="card p-4">
+          <p className="eyebrow">Prochaines exécutions</p>
+          {upcoming.length === 0 ? (
+            <p className="mt-1 text-sm text-dim">Aucune automatisation active : activez-en une avec l’interrupteur de sa carte.</p>
+          ) : (
+            <ul className="mt-2 grid gap-1 text-sm sm:grid-cols-3">
+              {upcoming.map((c) => (
+                <li key={c.key} className="flex items-baseline justify-between gap-3">
+                  <span className="truncate">{c.label}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-dim">{formatDate(c.nextRunAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
       {snap.canManage && <DiagnosticPanel csrfToken={csrfToken} />}
       {(snap.failures > 0 || snap.incidents.open > 0) && (
         <div role="alert" className="rounded-lg border border-signal px-4 py-3 text-sm">
@@ -1239,18 +1457,98 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
           {snap.incidents.open > 0 && <p>{snap.incidents.open} incident(s) technique(s) en cours (voir plus bas).</p>}
         </div>
       )}
-      {groups.map(([group, label]) => (
-        <section key={group} className="card space-y-3 p-6" aria-labelledby={`g-${group}`}>
-          <h2 id={`g-${group}`} className="text-lg font-display font-medium">
-            {label}
-          </h2>
-          {snap.cards
-            .filter((c) => c.group === group)
-            .map((c) => (
-              <AutomationCard key={`${c.key}-${version}`} card={c} snap={snap} csrfToken={csrfToken} onChanged={() => void load()} />
+      <section className="card space-y-4 p-4 md:p-5" aria-label="Automatisations">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+          <div className="flex-1">
+            <label htmlFor="auto-search" className="label">
+              Rechercher
+            </label>
+            <div className="relative">
+              <input
+                id="auto-search"
+                type="search"
+                className="input"
+                placeholder="Nom ou description"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
+          </div>
+          <div role="group" aria-label="Filtrer par état" className="flex flex-wrap gap-2">
+            {(
+              [
+                ['all', 'Toutes'],
+                ['active', 'Actives'],
+                ['inactive', 'Désactivées'],
+                ['error', 'En erreur'],
+              ] as const
+            ).map(([value, text]) => (
+              <button
+                key={value}
+                type="button"
+                className={statusFilter === value ? 'btn btn-primary !py-1.5' : 'btn !py-1.5'}
+                aria-pressed={statusFilter === value}
+                onClick={() => setStatusFilter(value)}
+              >
+                {text}
+              </button>
             ))}
-        </section>
-      ))}
+          </div>
+        </div>
+        <div role="tablist" aria-label="Catégories" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          {[{ id: 'all', label: 'Toutes les catégories', icon: 'dashboard' as IconName }, ...CATEGORIES].map((c) => {
+            const count = c.id === 'all' ? snap.cards.length : snap.cards.filter((x) => categoryOf(x) === c.id).length;
+            if (c.id !== 'all' && count === 0) return null;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={category === c.id}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${category === c.id ? 'border-crimson bg-crimson-deep/30 text-fg' : 'border-line text-dim hover:text-fg'}`}
+                onClick={() => setCategory(c.id)}
+              >
+                <Icon name={c.icon} className="size-4" />
+                {c.label}
+                <span className="text-xs tabular-nums text-muted">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+        <dl className="grid gap-x-6 gap-y-1 text-xs text-dim sm:grid-cols-2 lg:grid-cols-4" aria-label="Rôle de chaque bouton">
+          <div>
+            <dt className="inline text-fg">Prévisualiser</dt> <dd className="inline">rendu du message, rien n’est envoyé.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Envoyer un test</dt> <dd className="inline">message d’exemple, données fictives.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Exécuter maintenant</dt> <dd className="inline">message réel, données réelles.</dd>
+          </div>
+          <div>
+            <dt className="inline text-fg">Enregistrer</dt> <dd className="inline">sauvegarde la configuration (dans Configurer).</dd>
+          </div>
+        </dl>
+        {visible.length === 0 ? (
+          <p className="text-sm text-dim">Aucune automatisation ne correspond à ces filtres.</p>
+        ) : (
+          CATEGORIES.map((cat) => {
+            const cards = visible.filter((c) => categoryOf(c) === cat.id);
+            if (cards.length === 0) return null;
+            return (
+              <div key={cat.id} className="space-y-3" role="group" aria-labelledby={`g-${cat.id}`}>
+                <h2 id={`g-${cat.id}`} className="flex items-center gap-2 pt-2 text-lg font-display font-medium">
+                  <Icon name={cat.icon} className="size-5 text-dim" />
+                  {cat.label}
+                </h2>
+                {cards.map((c) => (
+                  <AutomationCard key={`${c.key}-${version}`} card={c} snap={snap} csrfToken={csrfToken} onChanged={() => void load()} />
+                ))}
+              </div>
+            );
+          })
+        )}
+      </section>
       <Goals snap={snap} csrfToken={csrfToken} onChanged={() => void load()} />
       <section className="card space-y-3 p-6" aria-labelledby="incidents-titre">
         <h2 id="incidents-titre" className="text-lg font-display font-medium">

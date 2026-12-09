@@ -2,6 +2,8 @@ import {
   RANKING_SORTS,
   authorizeCommand,
   parseEventButton,
+  optOutOfReminders,
+  REMINDER_OPTOUT_ID,
   runEventButton,
   bankData,
   cancelTreasuryEntryRequest,
@@ -243,6 +245,7 @@ function refusalEmbed(r: Refusal): Embed {
 
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
 export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
+  if (i.customId === REMINDER_OPTOUT_ID) return handleReminderOptOut(env, i);
   const eventButton = parseEventButton(i.customId);
   if (eventButton) return handleEventButton(env, i, eventButton);
   const [prefix, action, pendingId] = i.customId.split(':');
@@ -344,4 +347,30 @@ export async function handleAutocompleteInteraction(env: CommandEnv, i: Autocomp
     env.logger?.warn('Saisie assistée impossible', { error });
   }
   await i.respond(choices).catch(() => undefined);
+}
+
+/** Bouton « Ne plus recevoir de rappels » d'un message privé : valable en message privé (aucun droit requis, ne concerne que l'auteur du clic). */
+async function handleReminderOptOut(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
+  try {
+    await i.deferUpdate();
+  } catch (error) {
+    env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
+    return;
+  }
+  try {
+    await optOutOfReminders(env.prisma, i.user.id);
+    await i.editReply(
+      reply([
+        {
+          color: COLOR.neutral,
+          title: 'C’est noté',
+          description: 'Tu ne recevras plus de rappels de connexion. Tu peux te connecter à tout moment depuis le site.',
+          footer: { text: FOOTER },
+        },
+      ]),
+    );
+  } catch (error) {
+    env.logger?.error('Refus de rappel non enregistré', { error });
+    await i.editReply(one(errorEmbed('Ton choix n’a pas pu être enregistré. Réessaie dans un instant.')));
+  }
 }

@@ -274,6 +274,23 @@ export class DiscordClient {
   }
 
   /**
+   * Ouvre (ou retrouve) le salon de message privé avec un membre. Un refus 403 / 50007 signifie que ses messages privés sont fermés :
+   * l'appelant ne doit pas insister.
+   */
+  async createDmChannel(userId: string): Promise<{ id: string }> {
+    this.assertSnowflake(userId);
+    const data = await this.request<{ id?: unknown }>({
+      method: 'POST',
+      path: '/users/@me/channels',
+      bucketKey: 'users:@me:channels',
+      auth: this.botAuth(),
+      json: { recipient_id: userId },
+    });
+    if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse salon privé invalide');
+    return { id: data.id };
+  }
+
+  /**
    * Derniers messages d'un salon (au plus 50), réduits à ce qui sert à reconnaître un message déjà publié par le bot après une
    * coupure : auteur et texte de pied d'embed. Nécessite « Voir les anciens messages ».
    */

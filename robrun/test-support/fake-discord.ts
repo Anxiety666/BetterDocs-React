@@ -95,6 +95,17 @@ export class FakeDiscord {
   channelWriteErrors = new Map<string, { status: number; code: number }>();
   private msgSeq = 0;
 
+  // --- Messages privés (phase 11) : salon privé par membre ; « fermés » = 403 / 50007 comme l'API réelle.
+  dmChannels = new Map<string, string>();
+  dmClosed = new Set<string>();
+  /** Réponse HTTP forcée à l'ouverture d'un salon privé (ex. 503 : Discord indisponible). */
+  dmOpenError: { status: number; code?: number } | null = null;
+  /** Messages privés reçus par un membre. */
+  dmMessagesTo(userId: string): FakeMessage[] {
+    const ch = this.dmChannels.get(userId);
+    return ch ? this.messagesIn(ch) : [];
+  }
+
   addRole(
     id: string,
     name: string,
@@ -188,6 +199,19 @@ export class FakeDiscord {
     if (auth?.startsWith('Bot ') && !botOk) return json({ message: '401: Unauthorized', code: 0 }, 401);
     if (path === '/oauth2/applications/@me' && botOk) return json(this.application);
     if (path === '/users/@me' && botOk) return json({ id: this.application.id, username: 'rob-run-bot', bot: true });
+    if (path === '/users/@me/channels' && method === 'POST' && botOk) {
+      if (this.dmOpenError) return json({ message: 'Error', code: this.dmOpenError.code ?? 0 }, this.dmOpenError.status);
+      const body = JSON.parse(bodyText(init) || '{}') as { recipient_id?: unknown };
+      const rid = body.recipient_id;
+      if (typeof rid !== 'string' || !/^\d{17,20}$/.test(rid)) return json({ message: 'Invalid Form Body', code: 50035 }, 400);
+      if (this.dmClosed.has(rid)) return json({ message: 'Cannot send messages to this user', code: 50007 }, 403);
+      let ch = this.dmChannels.get(rid);
+      if (!ch) {
+        ch = String(900000000000000000n + BigInt(this.dmChannels.size + 1));
+        this.dmChannels.set(rid, ch);
+      }
+      return json({ id: ch, type: 1 });
+    }
     const guildMatch = /^\/guilds\/(\d+)$/.exec(path);
     if (guildMatch && botOk) {
       if (guildMatch[1] !== GUILD_ID || !this.botInGuild) return json({ message: 'Missing Access', code: 50001 }, 403);
@@ -272,7 +296,8 @@ export class FakeDiscord {
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       const channelId = m[1]!;
-      if (!this.channels.has(channelId)) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+      if (!this.channels.has(channelId) && ![...this.dmChannels.values()].includes(channelId))
+        return json({ message: 'Unknown Channel', code: 10003 }, 404);
       const forced = this.channelWriteErrors.get(channelId);
       if (forced) return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
       if (method === 'GET' && !m[2]) {
@@ -397,6 +422,30 @@ function validateCreateMessage(body: Record<string, unknown>): { code: number; m
     });
   });
   if (total > 6000) put(['embeds'], 'MAX_EMBED_SIZE_EXCEEDED', 'Embed size exceeds maximum size of 6000');
+  // Boutons (phase 11) : au plus 5 rangées de 5 boutons ; un bouton lien (style 5) porte une URL https et jamais de custom_id ; les autres un custom_id.
+  const rows = Array.isArray(body.components) ? (body.components as { type?: unknown; components?: unknown[] }[]) : [];
+  if (rows.length > 5) put(['components'], 'BASE_TYPE_MAX_LENGTH', 'Must be 5 or fewer in length.');
+  rows.forEach((row, ri) => {
+    const buttons = (Array.isArray(row.components) ? row.components : []) as {
+      style?: unknown;
+      label?: unknown;
+      url?: unknown;
+      custom_id?: unknown;
+    }[];
+    if (buttons.length > 5) put(['components', String(ri), 'components'], 'BASE_TYPE_MAX_LENGTH', 'Must be 5 or fewer in length.');
+    buttons.forEach((b, bi) => {
+      const at = ['components', String(ri), 'components', String(bi)];
+      max([...at, 'label'], b.label, 80);
+      if (b.style === 5) {
+        if (typeof b.url !== 'string' || !/^https?:\/\//.test(b.url))
+          put([...at, 'url'], 'BUTTON_COMPONENT_INVALID_URL', 'Not a well formed URL.');
+        if (b.custom_id !== undefined)
+          put([...at, 'custom_id'], 'BUTTON_COMPONENT_CUSTOM_ID_NOT_ALLOWED', 'Link buttons cannot have a custom_id.');
+      } else if (typeof b.custom_id !== 'string' || b.custom_id.length === 0 || b.custom_id.length > 100) {
+        put([...at, 'custom_id'], 'BASE_TYPE_REQUIRED', 'This field is required');
+      }
+    });
+  });
   const mentions = body.allowed_mentions as { roles?: unknown[]; users?: unknown[] } | undefined;
   if (mentions?.roles && mentions.roles.length > 100)
     put(['allowed_mentions', 'roles'], 'BASE_TYPE_MAX_LENGTH', 'Must be 100 or fewer in length.');
