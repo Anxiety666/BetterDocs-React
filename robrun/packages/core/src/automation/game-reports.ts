@@ -2,7 +2,7 @@ import { formatCountdown, formatParis } from '../events/time';
 import { SOURCE_LINKS, TTL } from '../intel/constants';
 import { peekIntel } from '../intel/cache';
 import { buildOverview } from '../intel/overview';
-import { estimateWipe, recentlyOpened } from '../intel/servers';
+import { estimateWipe, peekServerSummary, recentlyOpened } from '../intel/servers';
 import { getClanServer, type NewsItem } from '../intel/service';
 import { AUTOMATION_COLORS, buildEmbedMessage, safe } from './message';
 import type { Builder, BuildEnv, BuildResult } from './reports';
@@ -54,6 +54,44 @@ const serverOpened: Builder = async (env) => {
     }),
     { servers: fresh.length },
     fresh.map((r) => `srvopen:${r.region}:${r.serverId}`),
+  );
+};
+
+/** Âge maximal du relevé MetaForge pour annoncer une heure : au-delà, l'horaire a pu changer et on ne dit rien. */
+const OPENING_MAX_AGE_MS = 5 * 60_000;
+const OPENING_REGION_PARAMS: Record<string, string> = { eu: 'regionEu', na: 'regionNa' };
+
+const openingSoon: Builder = async (env) => {
+  const lead = Math.min(30, Math.max(1, num(env.cfg.params.leadMinutes, 5))) * 60_000;
+  const res = await peekServerSummary({ prisma: env.db, now: () => env.now });
+  // Données absentes ou trop anciennes : on n'annonce rien (jamais d'heure inventée ni reprise d'un vieux relevé).
+  if (!res.data || !res.fetchedAt || env.now.getTime() - res.fetchedAt.getTime() > OPENING_MAX_AGE_MS) return NOTHING;
+  const done = await marked(env, 'game_opening_soon');
+  const due = res.data.regions
+    .filter((r) => env.cfg.params[OPENING_REGION_PARAMS[r.id] ?? ''] !== false && OPENING_REGION_PARAMS[r.id] !== undefined)
+    .flatMap((r) => (r.nextScheduledTs ? [{ id: r.id, at: r.nextScheduledTs }] : []))
+    .filter((r) => r.at > env.now.getTime() && r.at - env.now.getTime() <= lead && !done.has(`opensoon:${r.id}:${r.at}`))
+    .sort((a, b) => a.at - b.at);
+  if (due.length === 0) return NOTHING;
+  const fields = due.flatMap((r) => {
+    const unix = Math.floor(r.at / 1000);
+    return [
+      { name: 'Région', value: regionName(r.id), inline: true },
+      { name: 'Ouverture prévue', value: `${formatParis(new Date(r.at))} (heure de Paris)\n<t:${unix}:t> dans votre fuseau`, inline: true },
+      { name: 'Compte à rebours', value: `<t:${unix}:R> · ${formatCountdown(r.at - env.now.getTime()) ?? 'maintenant'}`, inline: true },
+    ];
+  });
+  return send(
+    buildEmbedMessage({
+      title: due.length > 1 ? 'Ouvertures de serveurs imminentes' : 'Ouverture de serveur imminente',
+      color: AUTOMATION_COLORS.brand,
+      siteName: env.siteName,
+      description: `Un nouveau serveur ROB RUN ouvre bientôt. Préparez-vous.\n\nHoraire planifié publié par MetaForge : il peut encore changer.\n${source('metaforge', res.fetchedAt)}`,
+      fields,
+      mentionRoleIds: env.cfg.roleIds,
+    }),
+    { regions: due.length },
+    due.map((r) => `opensoon:${r.id}:${r.at}`),
   );
 };
 
@@ -182,6 +220,7 @@ const summary: Builder = async (env) => {
 
 export const GAME_BUILDERS: Record<string, Builder> = {
   game_server_opened: serverOpened,
+  game_opening_soon: openingSoon,
   game_wipe_estimate: wipeEstimate,
   game_clan_server_closed: clanClosed,
   game_news: news,

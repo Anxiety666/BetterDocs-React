@@ -40,3 +40,11 @@ Non utilisés (atteignables mais hors besoin) : `/api/rob-run/players`, `/realm`
 
 ## Configuration Railway
 Autoriser les sorties HTTPS vers `metaforge.app` et `api.steampowered.com` ; le service `bot` doit tourner (relevés) avec `BOT_DATABASE_URL`/`POSTGRES_BOT_PASSWORD` (rôle `robrun_bot`). Aucune nouvelle variable. Appliquer ensuite la migration (service `migrate`), puis accorder `intel.view`/`intel.manage` aux rôles voulus depuis « Permissions ».
+
+## Phase 10.1 — Alerte d'ouverture imminente
+- Automatisation `game_opening_soon` (désactivée par défaut, groupe « Renseignements sur le jeu ») : prévient `leadMinutes` (5 par défaut, 1–30) avant l'ouverture planifiée d'une région, d'après `nextScheduledTs` de MetaForge (relevé partagé de la page 1). Salon choisi sur le site (audience `intel.view` revérifiée à chaque envoi), régions cochées (Europe, Amérique du Nord), un rôle à mentionner (facultatif, jamais @everyone).
+- Embed aux couleurs du clan : région, heure prévue (Paris + horodatage local Discord), compte à rebours dynamique, source et date du relevé.
+- Aucune heure inventée : région sans horaire publié, horaire passé ou hors fenêtre, relevé de plus de 5 min ou absent = aucune alerte. Un horaire déplacé produit une nouvelle alerte avec la nouvelle heure ; un même horaire n'est annoncé qu'une fois (repère en base, `runKey` unique : aucun doublon après redémarrage).
+- Fréquence : vérification chaque minute (réglable 1–5), sans appel réseau ; le bot ne rafraîchit la page 1 chaque minute (au lieu de 3 min) que lorsqu'une ouverture a lieu dans les 20 prochaines minutes : au plus 1 requête/min, sous le quota MetaForge (12/min). L'annonce des serveurs déjà ouverts (`game_server_opened`) est inchangée.
+- Limite : le rôle doit être mentionnable (ou le bot autorisé à le mentionner) ; l'horaire reste celui de MetaForge et peut changer.
+

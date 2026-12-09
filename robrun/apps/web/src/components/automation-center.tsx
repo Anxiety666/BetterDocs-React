@@ -37,6 +37,7 @@ interface Card {
   params: ParamSpec[];
   roles: 'none' | 'optional' | 'required';
   rolesLabel: string | null;
+  mentionRole: boolean;
   mentions: boolean;
   privateToRoles: boolean;
   enabled: boolean;
@@ -264,12 +265,19 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
                       type="checkbox"
                       disabled={!can || busy}
                       checked={roleIds.includes(r.id)}
-                      onChange={(e) => setRoleIds(e.target.checked ? [...roleIds, r.id] : roleIds.filter((x) => x !== r.id))}
+                      onChange={(e) =>
+                        setRoleIds(e.target.checked ? (card.mentionRole ? [r.id] : [...roleIds, r.id]) : roleIds.filter((x) => x !== r.id))
+                      }
                     />
                     {r.name}
                   </label>
                 ))}
               </div>
+              {card.mentionRole && (
+                <p className="hint">
+                  Ce rôle est mentionné dans l’alerte (jamais @everyone). Il doit être mentionnable, ou le bot doit pouvoir le mentionner.
+                </p>
+              )}
               {card.mentions && <p className="hint">Les membres concernés sont mentionnés par leur nom, jamais @everyone ni un rôle.</p>}
             </fieldset>
           )}

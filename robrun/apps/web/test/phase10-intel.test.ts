@@ -6,6 +6,7 @@ import {
   approveWipe,
   assertAllowedUrl,
   detectClanServerClosure,
+  refreshIntel,
   detectTechnicalIncidents,
   estimateWipe,
   fetchServersPage,
@@ -502,7 +503,15 @@ describe('10 — serveur du clan, session active, fermeture détectée', () => {
 
 // ================================================================================================ automatisations Discord
 describe('10 — automatisations « renseignements » : désactivées, ciblées, sans doublon', () => {
-  const GAME_KEYS = ['game_server_opened', 'game_wipe_estimate', 'game_clan_server_closed', 'game_news', 'game_summary', 'game_providers'];
+  const GAME_KEYS = [
+    'game_server_opened',
+    'game_opening_soon',
+    'game_wipe_estimate',
+    'game_clan_server_closed',
+    'game_news',
+    'game_summary',
+    'game_providers',
+  ];
   const enable = async (key: string, channelId: string, params: Record<string, unknown> = {}) => {
     const r = await saveAutomationConfig(
       db(),
@@ -520,9 +529,9 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
   };
   const sent = (ch = VIEW_CH) => env.fake.messagesIn(ch).map((m) => JSON.stringify(m));
 
-  it('catalogue : six nouvelles automatisations, toutes désactivées, sans salon ; les anciennes sont intactes', async () => {
+  it('catalogue : sept automatisations « jeu », toutes désactivées, sans salon ; les anciennes sont intactes', async () => {
     for (const k of GAME_KEYS) expect(AUTOMATIONS.find((a) => a.key === k)?.group, k).toMatch(/game|tech/);
-    expect(AUTOMATIONS.filter((a) => a.group === 'game')).toHaveLength(6);
+    expect(AUTOMATIONS.filter((a) => a.group === 'game')).toHaveLength(7);
     const cfgs = await listAutomationConfigs(db());
     for (const k of GAME_KEYS) expect(cfgs.find((c) => c.key === k)).toMatchObject({ enabled: false, channelId: null });
     for (const k of ['finance_daily', 'finance_weekly', 'tech_bot', 'events_digest', 'goals_reminders'])
@@ -574,6 +583,123 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
     await runAt(new Date(t.getTime() + 40 * MIN));
     expect(env.fake.messagesIn(VIEW_CH)).toHaveLength(1);
     expect(await db().automationItemMark.count({ where: { automationKey: 'game_server_opened' } })).toBe(1);
+  });
+
+  // ---------------------------------------------------------------- phase 10.1 : ouverture imminente
+  const ROLE_PING = '730000000000000009';
+  /** Relevé de la page 1 (porte les horaires planifiés par région) tel que le bot le met en cache, daté de `fetchedAt`. */
+  const seedSchedule = async (fetchedAt: Date, eu: number | null, na: number | null) => {
+    const body = pageBody();
+    body.regions = [
+      { id: 'eu', name: 'Europe', count: 10, nextScheduledTs: eu },
+      { id: 'na', name: 'North America', count: 3, nextScheduledTs: na },
+    ];
+    await db()
+      .$executeRaw`INSERT INTO "IntelCache" ("key","provider","payload","fetchedAt","attemptAt") VALUES (${serversKey('eu', 'first-timers', 1)}, 'metaforge', ${JSON.stringify(body)}::jsonb, ${fetchedAt}, ${fetchedAt})
+      ON CONFLICT ("key") DO UPDATE SET "payload" = EXCLUDED."payload", "fetchedAt" = EXCLUDED."fetchedAt"`;
+  };
+  const enableSoon = async (params: Record<string, unknown> = {}, roleIds: string[] = [ROLE_PING]) => {
+    const r = await saveAutomationConfig(
+      db(),
+      actor,
+      'game_opening_soon',
+      { enabled: true, channelId: VIEW_CH, roleIds, params },
+      env.deps.now(),
+    );
+    if (!r.ok) throw new Error(JSON.stringify(r));
+  };
+  const soonCount = () => env.fake.messagesIn(VIEW_CH).length;
+
+  it('ouverture imminente : une alerte 5 min avant, rôle mentionné, embed aux couleurs du clan, aucun doublon (même après redémarrage)', async () => {
+    const t = at();
+    await enableSoon();
+    await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 4 * MIN, null);
+    await runAt(t);
+    const msgs = env.fake.messagesIn(VIEW_CH);
+    expect(msgs).toHaveLength(1);
+    const m = JSON.stringify(msgs[0]);
+    expect(m).toContain(`<@&${ROLE_PING}>`);
+    expect(m).toContain('"roles":["' + ROLE_PING + '"]');
+    expect(m).not.toContain('@everyone');
+    expect(m).toContain('Europe');
+    expect(m).toContain('Compte à rebours');
+    expect(m).toMatch(/<t:\d+:R>/);
+    expect(m).toContain('metaforge.app');
+    expect(m).toContain(String(0xc0392b));
+    expect(m).not.toContain('Amérique du Nord'); // aucun horaire publié pour cette région : rien d'inventé
+    // Chaque minute suivante, et après un « redémarrage » (nouvel environnement sans mémoire) : toujours un seul message.
+    for (let i = 1; i <= 4; i++) await runAt(new Date(t.getTime() + i * MIN));
+    expect(soonCount()).toBe(1);
+    expect(await db().automationItemMark.count({ where: { automationKey: 'game_opening_soon' } })).toBe(1);
+  });
+
+  it('ouverture imminente : trop tôt, horaire absent, région décochée, données obsolètes ou horaire passé = aucune alerte', async () => {
+    const t = at();
+    await enableSoon({ regionEu: false, regionNa: true });
+    await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 3 * MIN, null);
+    await runAt(t); // Europe décochée ; Amérique sans horaire
+    expect(soonCount()).toBe(0);
+    await enableSoon({ regionEu: true, regionNa: true });
+    await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 12 * MIN, null);
+    await runAt(new Date(t.getTime() + 2 * MIN)); // à 10 min de l'ouverture : trop tôt pour un délai de 5 min
+    expect(soonCount()).toBe(0);
+    await seedSchedule(new Date(t.getTime() - 20 * MIN), t.getTime() + 13 * MIN, null);
+    await runAt(new Date(t.getTime() + 10 * MIN)); // dans la fenêtre, mais relevé vieux de 30 min
+    expect(soonCount()).toBe(0);
+    await seedSchedule(new Date(t.getTime() + 15 * MIN), t.getTime() + 14 * MIN, null);
+    await runAt(new Date(t.getTime() + 16 * MIN)); // horaire déjà passé
+    expect(soonCount()).toBe(0);
+    await db().$executeRaw`DELETE FROM "IntelCache"`;
+    await runAt(new Date(t.getTime() + 20 * MIN)); // aucune donnée
+    expect(soonCount()).toBe(0);
+  });
+
+  it('ouverture imminente : délai configurable ; un horaire déplacé déclenche une nouvelle alerte avec la nouvelle heure', async () => {
+    const t = at();
+    await enableSoon({ leadMinutes: 10 });
+    await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 9 * MIN, null);
+    await runAt(t);
+    expect(soonCount()).toBe(1);
+    await seedSchedule(new Date(t.getTime() + 2 * MIN), t.getTime() + 20 * MIN, null);
+    await runAt(new Date(t.getTime() + 3 * MIN)); // horaire repoussé hors fenêtre : rien
+    expect(soonCount()).toBe(1);
+    await seedSchedule(new Date(t.getTime() + 11 * MIN), t.getTime() + 20 * MIN, null);
+    await runAt(new Date(t.getTime() + 12 * MIN)); // la nouvelle heure entre dans la fenêtre
+    expect(soonCount()).toBe(2);
+    await runAt(new Date(t.getTime() + 13 * MIN));
+    expect(soonCount()).toBe(2);
+  });
+
+  it('ouverture imminente : un seul rôle, identifiant valide ; salon visible de tous refusé à l’envoi', async () => {
+    const two = await saveAutomationConfig(
+      db(),
+      actor,
+      'game_opening_soon',
+      { roleIds: [ROLE_PING, '730000000000000008'] },
+      env.deps.now(),
+    );
+    expect(two).toMatchObject({ ok: false, code: 'invalid_roles' });
+    const bad = await saveAutomationConfig(db(), actor, 'game_opening_soon', { roleIds: ['@everyone'] }, env.deps.now());
+    expect(bad).toMatchObject({ ok: false, code: 'invalid_roles' });
+    const t = at();
+    env.fake.channels.get(VIEW_CH)!.overwrites = [...reservedTo(R_VIEW), { id: R_FIN, type: 0, allow: String(VIEW), deny: '0' }];
+    await enableSoon();
+    await seedSchedule(new Date(t.getTime() - MIN), t.getTime() + 3 * MIN, null);
+    await runAt(t);
+    expect(soonCount()).toBe(0);
+  });
+
+  it('ouverture imminente : relevé de la page 1 rafraîchi chaque minute seulement quand une ouverture approche (quota préservé)', async () => {
+    const urlsOf = (calls: Call[]) => calls.filter((c) => c.url.includes('/servers?region=eu&type=first-timers&page=1')).length;
+    const run = async (nextIn: number) => {
+      await db().$executeRaw`DELETE FROM "IntelCache"`;
+      await seedSchedule(new Date(nowMs() - 70_000), nowMs() + nextIn, null);
+      const m = mockFetch(() => json(pageBody()));
+      await refreshIntel(deps(), { maxServerFetches: 1 }, m.f);
+      return urlsOf(m.calls);
+    };
+    expect(await run(10 * MIN)).toBe(1); // ouverture dans 10 min : relevé vieux de 70 s rafraîchi
+    expect(await run(3 * HOUR)).toBe(0); // rien d'imminent : TTL normal de 3 min, aucun appel
   });
 
   it('Wipe estimé : alerte unique avant l’estimation, clairement présentée comme une estimation', async () => {

@@ -37,6 +37,8 @@ export interface AutomationDef {
   graceMinutes: number;
   /** Peut mentionner des membres (mentions explicites uniquement, jamais @everyone ni rôle). */
   mentions?: boolean;
+  /** Les rôles choisis sont MENTIONNÉS (un seul, explicitement choisi par l'administrateur) au lieu de filtrer un public. */
+  mentionRole?: boolean;
 }
 
 const time = (d: string): ParamSpec => ({ name: 'time', label: 'Heure (heure de Paris)', type: 'time', default: d });
@@ -324,6 +326,33 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     roles: 'none',
     audience: { perms: ['intel.view'] },
     graceMinutes: 60,
+  },
+  {
+    key: 'game_opening_soon',
+    group: 'game',
+    label: 'Ouverture de serveur imminente',
+    description:
+      'Prévient quelques minutes avant l’ouverture PLANIFIÉE d’un serveur (horaire publié par MetaForge pour la région). Aucune heure n’est inventée : sans horaire publié, rien n’est annoncé. L’annonce des serveurs déjà ouverts reste une autre automatisation.',
+    schedule: 'interval',
+    params: [
+      {
+        name: 'everyMinutes',
+        label: 'Vérifier toutes les (minutes)',
+        help: 'Doit rester courte pour respecter le délai d’alerte.',
+        type: 'int',
+        min: 1,
+        max: 5,
+        default: 1,
+      },
+      int('leadMinutes', 'Prévenir combien de minutes avant l’ouverture', 5, 1, 30),
+      { name: 'regionEu', label: 'Région Europe', type: 'bool', default: true },
+      { name: 'regionNa', label: 'Région Amérique du Nord', type: 'bool', default: true },
+    ],
+    roles: 'optional',
+    rolesLabel: 'Rôle à mentionner (facultatif, un seul)',
+    mentionRole: true,
+    audience: { perms: ['intel.view'] },
+    graceMinutes: 3,
   },
   {
     key: 'game_wipe_estimate',

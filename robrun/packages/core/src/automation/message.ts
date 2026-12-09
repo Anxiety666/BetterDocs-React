@@ -5,7 +5,14 @@ import { AUTOMATIONS, getAutomation, GROUP_LABELS, type AutomationDef } from './
 /** Pied de message qui identifie une exécution : une reprise après coupure reconnaît un message déjà publié (aucun doublon). */
 export const AUTOMATION_MARKER_PREFIX = 'Automatisation n° ';
 
-export const AUTOMATION_COLORS = { info: 0x3498db, good: 0x2ecc71, warn: 0xe67e22, alert: 0xe74c3c, neutral: 0x95a5a6 } as const;
+export const AUTOMATION_COLORS = {
+  info: 0x3498db,
+  good: 0x2ecc71,
+  warn: 0xe67e22,
+  alert: 0xe74c3c,
+  neutral: 0x95a5a6,
+  brand: 0xc0392b,
+} as const;
 
 export const clip = (text: string, max: number): string => {
   const chars = [...text];
@@ -31,6 +38,8 @@ export interface EmbedInput {
   fields?: { name: string; value: string; inline?: boolean }[];
   /** Identifiants Discord à mentionner (les seuls qui seront notifiés). */
   mentionUserIds?: string[];
+  /** Rôles à mentionner (choisis par l'administrateur ; jamais @everyone ni @here). */
+  mentionRoleIds?: string[];
   at?: Date;
 }
 
@@ -50,11 +59,13 @@ export function buildEmbedMessage(i: EmbedInput): DiscordMessageBody {
     timestamp: (i.at ?? new Date()).toISOString(),
   };
   const users = [...new Set(i.mentionUserIds ?? [])].slice(0, 25);
+  const roles = [...new Set(i.mentionRoleIds ?? [])].slice(0, 5);
+  const mentions = [...roles.map((id) => `<@&${id}>`), ...users.map((id) => `<@${id}>`)];
   return {
-    ...(users.length ? { content: users.map((id) => `<@${id}>`).join(' ') } : {}),
+    ...(mentions.length ? { content: mentions.join(' ') } : {}),
     embeds: [embed],
-    // Mentions EXPLICITES uniquement : jamais @everyone, jamais un rôle.
-    allowed_mentions: { parse: [], roles: [], ...(users.length ? { users } : {}) },
+    // Mentions EXPLICITES uniquement : jamais @everyone ni @here ; un rôle seulement s'il est choisi par l'administrateur.
+    allowed_mentions: { parse: [], roles, ...(users.length ? { users } : {}) },
   };
 }
 
@@ -157,6 +168,14 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
     color: AUTOMATION_COLORS.good,
     description:
       '• **Rocky Campos** — Europe, nouveaux joueurs, ouvert il y a 2 h\n• **Frosty Laguna** — Amérique du Nord, vétérans, ouvert il y a 1 h',
+  },
+  game_opening_soon: {
+    color: 0xc0392b,
+    fields: [
+      ['Région', 'Europe'],
+      ['Ouverture prévue', 'ce soir à 18:00 (heure de Paris)'],
+      ['Compte à rebours', 'dans 5 min'],
+    ],
   },
   game_wipe_estimate: {
     color: AUTOMATION_COLORS.warn,

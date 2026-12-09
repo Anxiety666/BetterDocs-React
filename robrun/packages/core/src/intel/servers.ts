@@ -14,11 +14,12 @@ export const loadServersPage = (
   type: string,
   page: number,
   f?: FetchLike,
+  page1TtlMs: number = TTL.serversPage1,
 ): Promise<IntelResult<ServersPage>> =>
   getIntel(deps, {
     cacheKey: serversKey(region, type, page),
     provider: 'metaforge',
-    ttlMs: page === 1 ? TTL.serversPage1 : TTL.serversPage,
+    ttlMs: page === 1 ? page1TtlMs : TTL.serversPage,
     fetch: () => fetchServersPage(region, type, page, f),
   });
 
@@ -142,10 +143,15 @@ export async function listServers(prisma: PrismaClient, f: ServerFilters): Promi
  * Exploration progressive de la liste (bot, une minute sur deux) : page 1 de chaque région et type, puis les pages suivantes,
  * en s'arrêtant après `maxFetches` appels réseau. Le quota partagé et le cache limitent de toute façon le débit.
  */
-export async function refreshServerList(deps: IntelDeps, maxFetches: number, f?: FetchLike): Promise<{ fetched: number; ok: boolean }> {
+export async function refreshServerList(
+  deps: IntelDeps,
+  maxFetches: number,
+  f?: FetchLike,
+  page1TtlMs: number = TTL.serversPage1,
+): Promise<{ fetched: number; ok: boolean }> {
   let fetched = 0;
   let ok = true;
-  const first = await loadServersPage(deps, 'eu', 'first-timers', 1, f).catch(() => null);
+  const first = await loadServersPage(deps, 'eu', 'first-timers', 1, f, page1TtlMs).catch(() => null);
   if (first?.fetched) fetched += 1;
   const seed = first?.data ?? null;
   if (!seed) return { fetched, ok: false };
@@ -157,7 +163,7 @@ export async function refreshServerList(deps: IntelDeps, maxFetches: number, f?:
       let pages = 1;
       for (let page = 1; page <= Math.min(pages, MAX_PAGES); page += 1) {
         if (fetched >= maxFetches) return { fetched, ok };
-        const res = await loadServersPage(deps, region, type, page, f);
+        const res = await loadServersPage(deps, region, type, page, f, page1TtlMs);
         if (res.fetched) {
           fetched += 1;
           if (res.data) await recordServersPage(deps.prisma, res.data, deps.now());

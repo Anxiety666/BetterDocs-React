@@ -126,7 +126,7 @@ export async function saveAutomationConfig(
     const bad =
       def.roles === 'none'
         ? patch.roleIds.length > 0
-        : unique.size !== patch.roleIds.length || unique.size > 25 || !patch.roleIds.every(isSnowflake);
+        : unique.size !== patch.roleIds.length || unique.size > (def.mentionRole ? 1 : 25) || !patch.roleIds.every(isSnowflake);
     if (bad) return { ok: false, code: 'invalid_roles' };
   }
   return prisma.$transaction(async (tx) => {

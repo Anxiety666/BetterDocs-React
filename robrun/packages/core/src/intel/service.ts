@@ -7,7 +7,7 @@ import type { FetchLike } from './http';
 import { fetchHeists, fetchItems, fetchSteamNews, fetchSteamPlayers, fetchWeapons } from './providers';
 import type { z } from 'zod';
 import type { heistsSchema, itemsSchema, steamNewsSchema, weaponsSchema } from './schemas';
-import { estimateWipe, refreshServerList, serversKey, type WipeEstimate } from './servers';
+import { estimateWipe, peekServerSummary, refreshServerList, serversKey, type WipeEstimate } from './servers';
 import { listSamples, purgeIntel, recordSample, type SamplePoint } from './samples';
 
 export type Items = z.infer<typeof itemsSchema>;
@@ -231,7 +231,19 @@ export async function refreshIntel(
 ): Promise<{ steam: boolean; news: boolean; servers: boolean }> {
   const steam = (await loadSteamPlayers(deps, f).catch(() => null))?.status !== 'unavailable';
   const news = (await loadSteamNews(deps, f).catch(() => null))?.status !== 'unavailable';
-  const list = await refreshServerList(deps, opts.maxServerFetches ?? 3, f).catch(() => ({ fetched: 0, ok: false }));
+  // Une ouverture planifiée approche : le relevé de la page 1 (qui porte les horaires) est rafraîchi chaque minute au lieu de 3 min
+  // (1 requête/min au plus, bien sous le quota MetaForge) pour que l'alerte « ouverture imminente » reflète un changement d'horaire.
+  const near = await peekServerSummary(deps).catch(() => null);
+  const soon = near?.data?.regions.some(
+    (r) =>
+      r.nextScheduledTs !== null &&
+      r.nextScheduledTs - deps.now().getTime() < 20 * 60_000 &&
+      r.nextScheduledTs - deps.now().getTime() > -2 * 60_000,
+  );
+  const list = await refreshServerList(deps, opts.maxServerFetches ?? 3, f, soon ? 55_000 : undefined).catch(() => ({
+    fetched: 0,
+    ok: false,
+  }));
   await detectClanServerClosure(deps).catch(() => undefined);
   return { steam, news, servers: list.ok };
 }

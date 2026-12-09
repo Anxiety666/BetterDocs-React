@@ -38,6 +38,7 @@ export interface AutomationCard {
   params: AutomationDef['params'];
   roles: AutomationDef['roles'];
   rolesLabel: string | null;
+  mentionRole: boolean;
   mentions: boolean;
   /** « Réservé aux rôles concernés » : le salon doit être privé pour ces rôles. */
   privateToRoles: boolean;
@@ -96,6 +97,7 @@ export async function getAutomationOverview(prisma: PrismaClient, now: Date): Pr
       params: def.params,
       roles: def.roles,
       rolesLabel: def.rolesLabel ?? null,
+      mentionRole: def.mentionRole === true,
       mentions: def.mentions === true,
       privateToRoles: def.audience.privateToRoles === true,
       enabled: cfg.enabled,
