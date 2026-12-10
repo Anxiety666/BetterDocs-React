@@ -9,7 +9,7 @@ export const kindLabel = (k: string): string => (KIND_LABELS_FR as Record<string
 export const money = (n: unknown): string | null => (typeof n === 'number' ? `${nf.format(n)} $` : null);
 
 /** Navigation propre à l'encyclopédie (défilement horizontal sur téléphone) : distincte du menu de gestion du clan. */
-const SECTIONS: { label: string; href: string; kind?: KnowledgeKind }[] = [
+const SECTIONS: { label: string; href: string; kind?: KnowledgeKind | 'TOOLS' }[] = [
   { label: 'Accueil', href: '/encyclopedie' },
   { label: 'Objets', href: '/encyclopedie/recherche?type=ITEM', kind: 'ITEM' },
   { label: 'Clés', href: '/encyclopedie/recherche?type=KEY', kind: 'KEY' },
@@ -20,6 +20,7 @@ const SECTIONS: { label: string; href: string; kind?: KnowledgeKind }[] = [
   { label: 'Guides', href: '/encyclopedie/recherche?type=GUIDE', kind: 'GUIDE' },
   { label: 'Mécaniques', href: '/encyclopedie/recherche?type=MECHANIC', kind: 'MECHANIC' },
   { label: 'Astuces', href: '/encyclopedie/recherche?type=TIP', kind: 'TIP' },
+  { label: 'Outils', href: '/encyclopedie/outils', kind: 'TOOLS' },
   { label: 'Glossaire', href: '/encyclopedie/recherche?type=GLOSSARY', kind: 'GLOSSARY' },
 ];
 export function WikiNav({ active }: { active?: string }) {
