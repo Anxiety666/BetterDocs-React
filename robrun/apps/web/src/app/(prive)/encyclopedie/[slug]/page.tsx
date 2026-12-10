@@ -1,0 +1,196 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import {
+  RELATION_LABELS_FR,
+  RELIABILITY_HELP_FR,
+  RELIABILITY_LABELS_FR,
+  getEntryBySlug,
+  type Reliability,
+  type RelationType,
+} from '@robrun/core';
+import { AppShell } from '@/components/app-shell';
+import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
+import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
+import { getDeps } from '@/server/deps';
+import { requireRoute } from '@/server/page-guard';
+
+export const dynamic = 'force-dynamic';
+
+type Data = Record<string, unknown>;
+const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const s = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
+const f1 = (v: number) => v.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+
+/** Informations essentielles par type de fiche : uniquement des valeurs présentes dans la source ou calculées à partir d'elles (jamais devinées). */
+function essentials(kind: string, d: Data): Fact[] {
+  const out: Fact[] = [];
+  const add = (label: string, value: string | null, hint?: string) => {
+    if (value) out.push({ label, value, hint });
+  };
+  if (kind === 'HEIST') {
+    add('Butin potentiel', money(d.potential), 'Maximum listé par la source');
+    add('Ouverture', n(d.openSeconds) !== null ? `≈ ${n(d.openSeconds)} s` : null);
+    add('Caméras', n(d.cameras) !== null ? String(n(d.cameras)) : null);
+    add('Alarmes', n(d.alarms) !== null ? String(n(d.alarms)) : null);
+    return out;
+  }
+  add('Type', s(d.typeFr) ?? s(d.type));
+  add('Rareté', s(d.rarityLabel));
+  add('Prix d’achat', money(d.buy));
+  add('Revente', money(d.sell));
+  add('Taille', s(d.size));
+  add('Lieu indiqué', s(d.note));
+  const w = d.weapon as Data | undefined;
+  if (kind === 'WEAPON' && w) {
+    const dmg = n(w.damage);
+    const cd = n(w.cooldownMs);
+    const pel = n(w.pellets) ?? 1;
+    add('Dégâts', dmg !== null ? `${f1(dmg)}${pel > 1 ? ` × ${pel}` : ''}` : null);
+    add('Portée pleins dégâts', n(w.range) !== null ? `${f1(n(w.range)!)} m` : null);
+    add('Cadence', cd && cd > 0 ? `${Math.round(60000 / cd)} coups/min` : null, 'Calculée à partir du délai entre deux tirs');
+    add('Chargeur', n(w.magazine) !== null ? String(n(w.magazine)) : null);
+    add('Rechargement', n(w.reloadMs) !== null ? `${f1(n(w.reloadMs)! / 1000)} s` : null);
+    add(
+      'DPS théorique',
+      dmg !== null && cd && cd > 0 ? f1((dmg * pel * 1000) / cd) : null,
+      'Sans rechargement ni dispersion : une estimation, pas un résultat en jeu',
+    );
+  }
+  return out;
+}
+
+export default async function WikiEntry({ params }: { params: Promise<{ slug: string }> }) {
+  const ctx = await requireRoute('/encyclopedie');
+  const { slug } = await params;
+  const e = await getEntryBySlug(getDeps().prisma, slug);
+  if (!e) notFound();
+  const d = (e.data ?? {}) as Data;
+  const name = e.nameFr ?? e.nameEn;
+  const reliability = (e.reliability in RELIABILITY_LABELS_FR ? e.reliability : 'TO_CONFIRM') as Reliability;
+  const related = [
+    ...e.relationsFrom
+      .filter((r) => r.to.status === 'PUBLISHED')
+      .map((r) => ({ type: r.type as RelationType, slug: r.to.slug, name: r.to.nameFr ?? r.to.nameEn, kind: r.to.kind, back: false })),
+    ...e.relationsTo
+      .filter((r) => r.from.status === 'PUBLISHED')
+      .map((r) => ({
+        type: r.type as RelationType,
+        slug: r.from.slug,
+        name: r.from.nameFr ?? r.from.nameEn,
+        kind: r.from.kind,
+        back: true,
+      })),
+  ];
+  const gear = Array.isArray(d.gear) ? (d.gear as Data[]) : [];
+  const slugs = new Set(related.map((r) => r.slug));
+  return (
+    <AppShell ctx={ctx} current="/encyclopedie" title={name} subtitle={e.nameFr ? e.nameEn : kindLabel(e.kind)}>
+      <TrackView entry={{ slug: e.slug, name, kind: e.kind }} />
+      <div className="space-y-6">
+        <WikiNav active={e.kind} />
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-sm text-dim">{kindLabel(e.kind)}</span>
+          <ReliabilityBadge value={reliability} />
+          {e.verifiedAt && <span className="text-xs text-muted">Vérifié le {df.format(e.verifiedAt)}</span>}
+          {e.gameVersion && <span className="text-xs text-muted">Version du jeu : {e.gameVersion}</span>}
+          <span className="ml-auto">
+            <FavoriteButton entry={{ slug: e.slug, name, kind: e.kind }} />
+          </span>
+        </div>
+        {e.summary && <p className="text-base text-dim">{e.summary}</p>}
+        {e.outdatedNote && <p className="card border-signal/60 p-4 text-sm">{e.outdatedNote}</p>}
+        <FactGrid facts={essentials(e.kind, d)} />
+
+        {e.kind === 'HEIST' && gear.length > 0 && (
+          <section aria-labelledby="wiki-gear" className="space-y-3">
+            <h2 id="wiki-gear" className="text-lg font-display font-medium">
+              Matériel et clés
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {gear.map((g, i) => {
+                const gs = s(g.slug);
+                const linked = gs && slugs.has(gs.toLowerCase());
+                return (
+                  <li key={i} className="card p-4">
+                    <p className="font-medium">
+                      {linked ? (
+                        <Link href={`/encyclopedie/${gs.toLowerCase()}`} className="underline underline-offset-2">
+                          {s(g.name)}
+                        </Link>
+                      ) : (
+                        s(g.name)
+                      )}
+                    </p>
+                    <p className="mt-1 text-xs text-muted">
+                      {s(g.role) ?? 'équipement'}
+                      {money(g.buy) ? ` · achat ${money(g.buy)}` : ''}
+                      {money(g.sell) ? ` · revente ${money(g.sell)}` : ''}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        {e.body && (
+          <details className="card p-4">
+            <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
+              Détails et description d’origine
+            </summary>
+            <div className="mt-3">
+              <MarkdownLite text={e.body} />
+            </div>
+          </details>
+        )}
+
+        {related.length > 0 && (
+          <section aria-labelledby="wiki-rel" className="space-y-3">
+            <h2 id="wiki-rel" className="text-lg font-display font-medium">
+              Fiches associées
+            </h2>
+            <ul className="flex flex-wrap gap-2">
+              {related.slice(0, 24).map((r) => (
+                <li key={`${r.type}${r.slug}${r.back}`}>
+                  <Link
+                    href={`/encyclopedie/${r.slug}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm hover:text-fg lg:min-h-9"
+                  >
+                    <span className="text-xs text-muted">{r.back ? 'Utilisé par' : RELATION_LABELS_FR[r.type]}</span>
+                    {r.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="wiki-src" className="card space-y-3 p-4">
+          <h2 id="wiki-src" className="text-base font-medium">
+            Sources et fiabilité
+          </h2>
+          <p className="text-sm text-dim">
+            <strong className="font-medium text-fg">{RELIABILITY_LABELS_FR[reliability]}</strong> — {RELIABILITY_HELP_FR[reliability]}
+          </p>
+          <ul className="space-y-1 text-sm text-dim">
+            {e.sources.map((src) => (
+              <li key={src.id}>
+                {src.url ? (
+                  <a href={src.url} target="_blank" rel="noreferrer noopener" className="underline underline-offset-2">
+                    {src.title || src.publisher}
+                  </a>
+                ) : (
+                  src.title || src.publisher
+                )}{' '}
+                <span className="text-xs text-muted">
+                  · {src.publisher} · consulté le {df.format(src.retrievedAt)}
+                </span>
+              </li>
+            ))}
+            {e.sources.length === 0 && <li>Aucune source enregistrée pour cette fiche.</li>}
+          </ul>
+        </section>
+      </div>
+    </AppShell>
+  );
+}

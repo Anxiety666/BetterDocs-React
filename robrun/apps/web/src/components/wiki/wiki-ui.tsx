@@ -1,0 +1,154 @@
+import Link from 'next/link';
+import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
+import type { ReactNode } from 'react';
+
+const nf = new Intl.NumberFormat('fr-FR');
+export const df = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium' });
+/** Libellé français d'un type de fiche (type inconnu : renvoyé tel quel). */
+export const kindLabel = (k: string): string => (KIND_LABELS_FR as Record<string, string | undefined>)[k] ?? k;
+export const money = (n: unknown): string | null => (typeof n === 'number' ? `${nf.format(n)} $` : null);
+
+/** Navigation propre à l'encyclopédie (défilement horizontal sur téléphone) : distincte du menu de gestion du clan. */
+const SECTIONS: { label: string; href: string; kind?: KnowledgeKind }[] = [
+  { label: 'Accueil', href: '/encyclopedie' },
+  { label: 'Objets', href: '/encyclopedie/recherche?type=ITEM', kind: 'ITEM' },
+  { label: 'Clés', href: '/encyclopedie/recherche?type=KEY', kind: 'KEY' },
+  { label: 'Armes', href: '/encyclopedie/recherche?type=WEAPON', kind: 'WEAPON' },
+  { label: 'Protections', href: '/encyclopedie/recherche?type=ARMOR', kind: 'ARMOR' },
+  { label: 'Véhicules', href: '/encyclopedie/recherche?type=VEHICLE', kind: 'VEHICLE' },
+  { label: 'Braquages', href: '/encyclopedie/recherche?type=HEIST', kind: 'HEIST' },
+  { label: 'Guides', href: '/encyclopedie/recherche?type=GUIDE', kind: 'GUIDE' },
+  { label: 'Astuces', href: '/encyclopedie/recherche?type=TIP', kind: 'TIP' },
+  { label: 'Glossaire', href: '/encyclopedie/recherche?type=GLOSSARY', kind: 'GLOSSARY' },
+];
+export function WikiNav({ active }: { active?: string }) {
+  return (
+    <nav aria-label="Sections de l’encyclopédie" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <ul className="flex min-w-max gap-2 pb-1">
+        {SECTIONS.map((s) => {
+          const on = (s.kind ?? 'HOME') === (active ?? 'HOME');
+          return (
+            <li key={s.label}>
+              <Link
+                href={s.href}
+                aria-current={on ? 'page' : undefined}
+                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm lg:min-h-9 ${
+                  on ? 'border-signal bg-panel-3 text-fg' : 'border-line bg-panel text-dim hover:text-fg'
+                }`}
+              >
+                {s.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+const TONE: Record<Reliability, string> = {
+  OFFICIAL: 'border-ok/50 text-ok',
+  MULTI_SOURCE: 'border-ok/50 text-ok',
+  COMMUNITY_TESTED: 'border-gold/50 text-gold',
+  TO_CONFIRM: 'border-line-strong text-dim',
+  OUTDATED: 'border-signal/60 text-signal',
+};
+/** Niveau de fiabilité : toujours un texte explicite (jamais une couleur seule). */
+export function ReliabilityBadge({ value }: { value: string }) {
+  const r = (value in RELIABILITY_LABELS_FR ? value : 'TO_CONFIRM') as Reliability;
+  return (
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs ${TONE[r]}`} title={RELIABILITY_HELP_FR[r]}>
+      {RELIABILITY_LABELS_FR[r]}
+    </span>
+  );
+}
+
+export interface RowEntry {
+  slug: string;
+  kind: string;
+  nameEn: string;
+  nameFr: string | null;
+  summary: string;
+  reliability: string;
+}
+export function EntryRow({ e }: { e: RowEntry }) {
+  return (
+    <li>
+      <Link href={`/encyclopedie/${e.slug}`} className="card block min-h-14 p-4 transition-colors hover:border-line-strong">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-medium">
+            {e.nameFr ?? e.nameEn}
+            {e.nameFr && <span className="ml-2 text-sm text-muted">{e.nameEn}</span>}
+          </p>
+          <span className="flex items-center gap-2 text-xs text-muted">
+            {kindLabel(e.kind)}
+            <ReliabilityBadge value={e.reliability} />
+          </span>
+        </div>
+        {e.summary && <p className="mt-1 line-clamp-2 text-sm text-dim">{e.summary}</p>}
+      </Link>
+    </li>
+  );
+}
+
+export interface Fact {
+  label: string;
+  value: ReactNode;
+  hint?: string;
+}
+/** Les informations essentielles d'une fiche, immédiatement visibles (aucune lecture d'article nécessaire). */
+export function FactGrid({ facts }: { facts: Fact[] }) {
+  if (facts.length === 0) return null;
+  return (
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {facts.map((f) => (
+        <div key={f.label} className="card p-4">
+          <dt className="text-xs text-muted">{f.label}</dt>
+          <dd className="mt-1 text-lg font-medium tabular-nums">{f.value}</dd>
+          {f.hint && <p className="mt-1 text-xs text-muted">{f.hint}</p>}
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Mise en forme minimale du corps d'une fiche : titres, listes et paragraphes ; tout est du texte échappé (aucun HTML accepté). */
+export function MarkdownLite({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  let list: string[] = [];
+  let para: string[] = [];
+  const flush = () => {
+    if (para.length) blocks.push(<p key={`p${blocks.length}`}>{para.join(' ')}</p>);
+    if (list.length)
+      blocks.push(
+        <ul key={`l${blocks.length}`} className="list-disc space-y-1 pl-5">
+          {list.map((l, i) => (
+            <li key={i}>{l}</li>
+          ))}
+        </ul>,
+      );
+    para = [];
+    list = [];
+  };
+  for (const raw of text.split('\n')) {
+    const line = raw.trimEnd();
+    const h = /^#{1,4}\s+(.*)$/.exec(line);
+    if (h) {
+      flush();
+      blocks.push(
+        <h3 key={`h${blocks.length}`} className="pt-2 text-base font-medium text-fg">
+          {h[1]}
+        </h3>,
+      );
+    } else if (/^[-*]\s+/.test(line)) {
+      if (para.length) flush();
+      list.push(line.replace(/^[-*]\s+/, ''));
+    } else if (line.trim() === '') flush();
+    else {
+      if (list.length) flush();
+      para.push(line.trim());
+    }
+  }
+  flush();
+  return <div className="space-y-3 text-sm leading-relaxed text-dim">{blocks}</div>;
+}

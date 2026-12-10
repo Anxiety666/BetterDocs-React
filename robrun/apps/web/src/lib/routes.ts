@@ -137,6 +137,17 @@ export const ROUTES = [
     icon: 'calendar',
   },
   {
+    href: '/encyclopedie',
+    label: 'Encyclopédie ROB RUN',
+    description:
+      'Objets, clés, armes, braquages et guides du jeu, avec sources, date de vérification et niveau de fiabilité. Recherche tolérante aux fautes, favoris et consultation confortable sur téléphone.',
+    requires: ['wiki.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'Encyclopédie',
+    icon: 'scroll',
+  },
+  {
     href: '/renseignements',
     label: 'Renseignements',
     description:

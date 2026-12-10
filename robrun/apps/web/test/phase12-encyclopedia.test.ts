@@ -13,7 +13,10 @@ import {
   writeEntry,
   type FetchLike,
 } from '@robrun/core';
+import { handleWikiSuggest } from '@/server/handlers/wiki';
 import { testPrisma } from '../../../test-support/db';
+import { OWNER_ID, request, setup, type Env, type LoginResult } from './helpers';
+import { member } from './phase2-helpers';
 
 /** PHASE 12 — encyclopédie : import MetaForge (réponses simulées, calquées sur la vraie API), recherche, corrections manuelles préservées. */
 const sample = JSON.parse(readFileSync(new URL('./fixtures/metaforge-sample.json', import.meta.url), 'utf8')) as Record<string, unknown>;
@@ -168,5 +171,52 @@ describe('recherche', () => {
     expect(hits.every((h) => h.slug && h.heading && h.text)).toBe(true);
     const facets = await knowledgeFacets(testPrisma());
     expect(facets.some((f) => f.kind === 'HEIST')).toBe(true);
+  });
+});
+
+// ================================================================================================ API du site
+describe('API de suggestion : droits et validation', () => {
+  const R_WIKI = '730000000000000021';
+  const R_NONE = '730000000000000022';
+  let env: Env;
+  let reader: LoginResult;
+  let plain: LoginResult;
+  const get = (path: string, s?: LoginResult) => request(path, s ? { cookie: s.cookie! } : {});
+
+  beforeEach(async () => {
+    resetLocalRateLimits();
+    env = await setup({ ADMIN_DISCORD_USER_IDS: OWNER_ID });
+    env.fake.addMember({ id: OWNER_ID, username: 'fondateur', roles: [] });
+    for (const [id, perms] of [
+      [R_WIKI, ['wiki.view']],
+      [R_NONE, ['dashboard.view']],
+    ] as const) {
+      env.fake.addRole(id, `Rôle ${id.slice(-2)}`, 20);
+      await testPrisma().discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 20 } });
+      await testPrisma().rolePermission.createMany({ data: perms.map((permission) => ({ roleId: id, permission })) });
+    }
+    reader = (await member(env, 'lecteur', [R_WIKI])).session;
+    plain = (await member(env, 'simple', [R_NONE])).session;
+    await importMetaForge({ prisma: testPrisma(), now: () => NOW }, mock().f);
+  });
+
+  it('401 sans session, 403 sans wiki.view, 200 avec', async () => {
+    expect((await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=cle'))).status).toBe(401);
+    expect((await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=cle', plain))).status).toBe(403);
+    const ok = await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=key', reader));
+    expect(ok.status).toBe(200);
+    const body = (await ok.json()) as { suggestions: { slug: string; kind: string }[] };
+    expect(body.suggestions.length).toBeGreaterThan(0);
+    expect(body.suggestions.length).toBeLessThanOrEqual(8);
+  });
+
+  it('requête trop courte : liste vide ; paramètre inconnu ou trop long : 400 ; brouillons absents', async () => {
+    const short = await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=a', reader));
+    expect(await short.json()).toEqual({ suggestions: [] });
+    expect((await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=abc&x=1', reader))).status).toBe(400);
+    expect((await handleWikiSuggest(env.deps, get(`/api/wiki/suggest?q=${'a'.repeat(200)}`, reader))).status).toBe(400);
+    await testPrisma().knowledgeEntry.updateMany({ data: { status: 'DRAFT' } });
+    const none = await handleWikiSuggest(env.deps, get('/api/wiki/suggest?q=key', reader));
+    expect(((await none.json()) as { suggestions: unknown[] }).suggestions).toEqual([]);
   });
 });
