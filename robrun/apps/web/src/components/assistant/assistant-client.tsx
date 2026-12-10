@@ -485,17 +485,21 @@ function TurnView({
             <section>
               <h4 className="text-sm font-medium">Sources dans l’encyclopédie</h4>
               <ul className="mt-2 flex flex-wrap gap-2">
-                {a.sources.map((s) => (
-                  <li key={s.slug}>
-                    <Link
-                      href={`/encyclopedie/${s.slug}`}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
-                    >
-                      {s.title}
-                      <span className={`rounded border px-1.5 py-0.5 ${tone[s.reliability] ?? tone.TO_CONFIRM}`}>{s.reliabilityLabel}</span>
-                    </Link>
-                  </li>
-                ))}
+                {a.sources
+                  .filter((s, i, all) => all.findIndex((o) => o.title === s.title) === i)
+                  .map((s) => (
+                    <li key={s.slug}>
+                      <Link
+                        href={`/encyclopedie/${s.slug}`}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
+                      >
+                        {s.title}
+                        <span className={`rounded border px-1.5 py-0.5 ${tone[s.reliability] ?? tone.TO_CONFIRM}`}>
+                          {s.reliabilityLabel}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
               </ul>
               <p className="mt-2 text-xs text-muted">{CONF[a.confidence]}.</p>
             </section>
