@@ -46,3 +46,15 @@ Constatations non corrigées (documentées, à décider) :
 - Le garde-fou et « aucun droit du bot sur Academy* » ne tiennent que si le rôle `robrun_bot` existe (facultatif) ; sans lui, le bot utilise `robrun_app`.
 - Plafonds (5 propositions, 100 favoris) posés « compter puis créer » sans verrou, bornés par le débit ; `ensureAcademyIfEmpty` peut produire une erreur 500 isolée à la toute première requête simultanée ; audit de `refreshKnowledge` hors transaction ; le texte d'une proposition acceptée reste après anonymisation de son auteur (documenté).
 - Un changement `NEW` est validé sans afficher le contenu complet dans l'écran de veille.
+
+
+## 8. Mise à jour du 10/12/2026 — accès réseau autorisé (17 domaines)
+
+L'accès aux 17 domaines listés a été autorisé par l'utilisateur et appliqué à l'environnement. Essais par requêtes simples, sans contournement :
+
+- **Lus** (200) : neonsect.com, boostroom.com, gamerblurb.com, gamingdeputy.com, gamesfuze.com, grindnstrat.com.
+- **Refus d'accès automatisé** (403, protection anti-robot, non contournée) : keengamer.com, overgear.com, u4gm.com.
+- **Limitation de débit** (429, non insistée) : thegameswiki.com.
+- **Non essayés** (hors budget de cette passe) : playnews.gg, powerupgaming.co.uk, onepiece.gg, iggm.com, theclick.gg, vgtimes.ru, gamerch.com.
+
+Contenu ajouté (toujours `TO_CONFIRM`, une source chacun, aucune valeur inventée) : fiches `meca-banque-foreuse-et-contradictions` et `guide-glass-cutter-oeuf-galerie`, et la liste des désaccords dans `guide-points-a-confirmer` (recette de la foreuse : caméra + 2 clés USB + 50 000 $ contre une seule clé USB ; gain du coffre ≈ 424 000 $ contre le butin potentiel maximal de la base ; argent déposé réinitialisé au Wipe). Quatre sources ajoutées au registre `sources.ts` avec les URL réellement lues.
