@@ -58,3 +58,11 @@ describe('11.1 — validation des liens du message personnalisé', () => {
     expect(renderReminderText('Bienvenue {pseudo}', 'Aigle')).toBe('Bienvenue Aigle');
   });
 });
+
+describe('revue de sécurité 11.1 : contournements supplémentaires', () => {
+  it.each(['visitez café.com', 'пример.com', 'rejoins evil.ai', 'discord.im/x', '{pseudo}.gg/abc', 'voir <id:browse>'])('refuse %s', (t) =>
+    expect(validateReminderText(t)).not.toBeNull(),
+  );
+  it('accepte un texte normal avec {pseudo}', () =>
+    expect(validateReminderText('Salut {pseudo}, connecte-toi au site du clan.')).toBeNull());
+});
