@@ -90,18 +90,18 @@ export function BalanceChart({ series, granularity }: { series: SeriesPoint[]; g
             <thead>
               <tr>
                 <th className="py-1 pr-3 font-medium">Pas ({stepLabel(granularity)})</th>
-                <th className="py-1 pr-3 font-medium">Entrées</th>
-                <th className="py-1 pr-3 font-medium">Sorties</th>
-                <th className="py-1 font-medium">Solde</th>
+                <th className="py-1 pr-3 text-right font-medium">Entrées</th>
+                <th className="py-1 pr-3 text-right font-medium">Sorties</th>
+                <th className="py-1 text-right font-medium">Solde</th>
               </tr>
             </thead>
             <tbody>
               {series.map((p, i) => (
                 <tr key={i} className="border-t border-line">
                   <td className="py-1 pr-3">{p.opening ? `${dayLabel(p.date)} (ouverture)` : dayLabel(p.date)}</td>
-                  <td className="py-1 pr-3 tabular-nums">{formatAmount(p.in)}</td>
-                  <td className="py-1 pr-3 tabular-nums">{formatAmount(p.out)}</td>
-                  <td className="py-1 tabular-nums">{signed(big(p.balance))}</td>
+                  <td className="py-1 pr-3 text-right tabular-nums">{formatAmount(p.in)}</td>
+                  <td className="py-1 pr-3 text-right tabular-nums">{formatAmount(p.out)}</td>
+                  <td className="py-1 text-right tabular-nums">{signed(big(p.balance))}</td>
                 </tr>
               ))}
             </tbody>

@@ -11,6 +11,7 @@ import { countFailedFinancialNotifications } from '@robrun/core';
 import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
+import { QuickNavButton, QuickNavDialog, type QuickNavItem } from './quick-nav';
 
 function LogoutForm({ csrf }: { csrf: string }) {
   return (
@@ -48,7 +49,7 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
                       href={r.href}
                       aria-current={active ? 'page' : undefined}
                       title={r.description}
-                      className={`relative flex items-center gap-3 rounded-lg px-3 py-1 text-sm font-medium transition-colors duration-150 ${
+                      className={`relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-8 ${
                         active
                           ? 'bg-panel-2 text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-crimson'
                           : 'text-dim hover:bg-panel hover:text-fg'
@@ -149,6 +150,12 @@ export async function AppShell({
   children: ReactNode;
 }) {
   const routes = visibleRoutes(ctx.permissions);
+  const quickItems: QuickNavItem[] = routes.map((r) => ({
+    href: r.href,
+    label: r.label,
+    description: r.description,
+    group: NAV_GROUPS.find((g) => g.id === r.group)?.title ?? 'Administration',
+  }));
   const site = await loadPublicSettings();
   const steps = guideSteps(ctx, routes);
   // Alerte visible pour qui peut administrer : des notifications financières n'ont pas pu être publiées sur Discord.
@@ -159,6 +166,7 @@ export async function AppShell({
   return (
     <ShellFrame>
       <WelcomeGuide steps={steps} />
+      <QuickNavDialog items={quickItems} current={current} />
       <a
         href="#contenu"
         className="sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
@@ -173,7 +181,10 @@ export async function AppShell({
         <div className="flex items-center justify-between gap-2">
           <Logo site={site} />
         </div>
-        <div className="my-6 h-px bg-line" aria-hidden="true" />
+        <div className="mt-5">
+          <QuickNavButton />
+        </div>
+        <div className="my-5 h-px bg-line" aria-hidden="true" />
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <NavLinks routes={routes} current={current} />
         </div>
@@ -202,6 +213,7 @@ export async function AppShell({
               </span>
             </summary>
             <div className="max-h-[calc(100dvh-4.5rem)] space-y-5 overflow-y-auto overscroll-contain border-t border-line p-4">
+              <QuickNavButton />
               <NavLinks routes={routes} current={current} />
               <div className="space-y-3 border-t border-line pt-4">
                 <UserBadge ctx={ctx} />

@@ -41,6 +41,20 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Cases à cocher et boutons radio : cible d'au moins 20 px (24 px au doigt), plus lisible dans les tableaux. */
+input[type='checkbox'],
+input[type='radio'] {
+  min-width: 1.25rem;
+  min-height: 1.25rem;
+}
+@media (pointer: coarse) {
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+  }
+}
+
 /* Chiffres alignés (colonnes de montants, dates, compteurs). */
 table,
 .num,

@@ -231,7 +231,7 @@ export function PermissionsAdmin({
                               <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                                 {p.label}
                                 {p.sensitive && (
-                                  <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-[0.65rem] font-medium text-gold">
+                                  <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-xs font-medium text-gold">
                                     Sensible
                                   </span>
                                 )}

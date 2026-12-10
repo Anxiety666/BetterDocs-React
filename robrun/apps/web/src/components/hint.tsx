@@ -30,7 +30,7 @@ export function Hint({ label, children }: { label: string; children: ReactNode }
         aria-describedby={open ? id : undefined}
         aria-label={`Explication : ${label}`}
         onClick={() => setOpen((o) => !o)}
-        className="ml-1.5 inline-flex size-5 items-center justify-center rounded-full border border-line-strong text-xs text-dim transition-colors hover:border-fg hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
+        className="relative ml-1.5 inline-flex size-5 items-center after:absolute after:-inset-2 after:content-[''] justify-center rounded-full border border-line-strong text-xs text-dim transition-colors hover:border-fg hover:text-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal"
       >
         ?
       </button>
