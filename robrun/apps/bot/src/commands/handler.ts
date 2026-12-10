@@ -54,6 +54,7 @@ import {
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { runWipeCommand } from './wipe-handler';
+import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 
 /**
@@ -220,6 +221,9 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
       const n = i.option.integer('nombre');
       return send(one(await newsEmbed(env, n && n >= 1 && n <= 5 ? n : 3)));
     }
+    case 'equipement':
+    case 'progression':
+      return runStrategyCommandInteraction(env, i, name);
     case 'question':
     case 'guide':
     case 'item':

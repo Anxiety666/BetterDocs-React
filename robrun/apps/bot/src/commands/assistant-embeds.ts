@@ -106,7 +106,19 @@ export interface ComponentOptions {
   answer: Answer;
   siteUrl: string | null;
   canShare: boolean;
+  /** Commande d'origine : permet de proposer l'outil de ZOBIUM STRATEGY correspondant. */
+  command?: string | undefined;
 }
+/** Onglet de `/strategie` qui prolonge la commande (le site détaille ; aucun calcul n'est fait par le moteur conversationnel). */
+const STRATEGY_TAB: Record<string, string> = {
+  arme: 'armes',
+  comparer: 'armes',
+  vehicule: 'vehicules',
+  rentabilite: 'rentabilite',
+  braquage: 'braquage',
+  loot: 'braquage',
+  carte: 'lieux',
+};
 export function answerComponents(o: ComponentOptions): ActionRow[] {
   const rows: ActionRow[] = [];
   const nav: Button[] = [];
@@ -122,6 +134,9 @@ export function answerComponents(o: ComponentOptions): ActionRow[] {
   const top = o.answer.sources[0];
   if (o.siteUrl && top) links.push({ type: 2, style: 5, label: 'Voir la fiche complète', url: `${o.siteUrl}/encyclopedie/${top.slug}` });
   if (o.siteUrl) links.push({ type: 2, style: 5, label: 'ZOBIUM INTELLIGENCE (site)', url: `${o.siteUrl}/zobium-intelligence` });
+  const tab = o.command ? STRATEGY_TAB[o.command] : undefined;
+  if (o.siteUrl && tab)
+    links.push({ type: 2, style: 5, label: 'Comparer sur ZOBIUM STRATEGY', url: `${o.siteUrl}/strategie?onglet=${tab}` });
   if (links.length) rows.push({ type: 1, components: links });
   const choices = o.answer.clarify?.choices ?? [];
   const follow = (choices.length ? choices : o.answer.followUps).slice(0, 4);
@@ -140,6 +155,7 @@ export interface ReplyOptions {
   answer: Answer;
   siteUrl: string | null;
   canShare: boolean;
+  command?: string | undefined;
 }
 export function answerReply(o: ReplyOptions): ReplyPayload {
   return reply([answerEmbed(o.answer, o.pages, o.page)], answerComponents({ ...o, pages: o.pages.length }));

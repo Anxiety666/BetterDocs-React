@@ -54,7 +54,15 @@ export async function runAssistantCommandInteraction(
   }
   const sid = s.put({ userId: i.user.id, command: name, question: res.question, answer: res.answer });
   return i.editReply(
-    answerReply({ sid, page: 0, pages, answer: res.answer, siteUrl: env.siteUrl, canShare: await canShare(env, name, i.user.id) }),
+    answerReply({
+      sid,
+      page: 0,
+      pages,
+      answer: res.answer,
+      siteUrl: env.siteUrl,
+      canShare: await canShare(env, name, i.user.id),
+      command: name,
+    }),
   );
 }
 
@@ -96,7 +104,7 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
     }
     const pages = answerPages(sess.answer);
     const shareOk = auth.spec.shareable && auth.setting.allowPublic;
-    const base = { sid: b.sid, answer: sess.answer, siteUrl: env.siteUrl, canShare: shareOk, pages };
+    const base = { sid: b.sid, answer: sess.answer, siteUrl: env.siteUrl, canShare: shareOk, pages, command: sess.command };
     if (b.action === 'prev' || b.action === 'next') {
       const page = Math.min(Math.max(sess.page + (b.action === 'next' ? 1 : -1), 0), pages.length - 1);
       s.touch(b.sid, page);

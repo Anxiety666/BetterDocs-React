@@ -42,6 +42,9 @@ export const COMMAND_NAMES = [
   'debutant',
   'police',
   'prison',
+  // Phase 12.3 : ZOBIUM STRATEGY (calculateurs ; le site détaille)
+  'equipement',
+  'progression',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -180,12 +183,18 @@ const players: CommandOptionSpec = {
  * Commandes de ZOBIUM INTELLIGENCE : assistant à règles (aucun modèle de langage) qui répond à partir des fiches de l'encyclopédie.
  * Elles exigent `wiki.view` (comme la page du site), ne lisent et n'écrivent aucune donnée de membre, et leurs réponses sont privées par défaut.
  */
-const zi = (spec: { name: CommandName; description: string; usage: string; options: readonly CommandOptionSpec[] }): CommandSpec => ({
+const zi = (spec: {
+  name: CommandName;
+  description: string;
+  usage: string;
+  options: readonly CommandOptionSpec[];
+  shareable?: boolean;
+}): CommandSpec => ({
   ...spec,
   required: ['wiki.view'],
   considered: [],
   writes: false,
-  shareable: true,
+  ...(spec.shareable === false ? { shareable: false } : { shareable: true }),
 });
 
 export const ZOBIUM_COMMANDS: readonly CommandSpec[] = [
@@ -318,6 +327,42 @@ export const ZOBIUM_COMMANDS: readonly CommandSpec[] = [
     description: 'Comment fonctionne la prison',
     usage: '`/prison [sujet]` — prison, peine et évasion.',
     options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'equipement',
+    shareable: false,
+    description: 'Équipement conseillé pour un budget (ZOBIUM STRATEGY)',
+    usage: '`/equipement budget [style]` — répartition du budget par poste ; le site propose le planificateur complet.',
+    options: [
+      { ...budget, required: true },
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'style',
+        description: 'Style de jeu',
+        choices: [
+          { name: 'Polyvalent', value: 'polyvalent' },
+          { name: 'Courte distance', value: 'courte' },
+          { name: 'Longue distance', value: 'longue' },
+          { name: 'Économique', value: 'economique' },
+        ],
+      },
+    ],
+  }),
+  zi({
+    name: 'progression',
+    shareable: false,
+    description: 'Ordre et coût pour atteindre vos objectifs (ZOBIUM STRATEGY)',
+    usage: '`/progression objectifs` — armes, véhicules ou braquages séparés par des virgules ; coût cumulé et prérequis documentés.',
+    options: [
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'objectifs',
+        description: 'Objectifs séparés par des virgules (ex. AK-47, Sniper, Grand Hôtel)',
+        required: true,
+        min_length: 2,
+        max_length: 300,
+      },
+    ],
   }),
 ];
 

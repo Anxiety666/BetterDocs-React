@@ -275,6 +275,8 @@ const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
       'debutant',
       'police',
       'prison',
+      'equipement',
+      'progression',
     ],
   },
   { title: '🔗 Pratique', names: ['site', 'aide'] },
@@ -285,6 +287,7 @@ const HELP_LINKS: { command: string; label: string; path: string }[] = [
   { command: 'banque', label: 'Banque', path: '/banque' },
   { command: 'serveurs', label: 'Renseignements', path: '/renseignements' },
   { command: 'wipe', label: 'Opérations', path: '/operations' },
+  { command: 'equipement', label: 'ZOBIUM STRATEGY', path: '/strategie' },
 ];
 
 export function helpEmbed(
