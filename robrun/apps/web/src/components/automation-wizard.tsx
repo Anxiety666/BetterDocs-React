@@ -146,8 +146,9 @@ export function AutomationWizard({
       if (!item || !view) return null;
       const keepExisting = c.customized && !replace;
       const patch: Record<string, unknown> = {};
-      if (!c.channelId || replace || !c.enabled) patch.channelId = channelId || null;
-      if (c.roles !== 'none' && roleIds.length > 0) patch.roleIds = roleIds;
+      // Une configuration personnalisée conservée n'est modifiée ni pour le salon ni pour les rôles.
+      if (!keepExisting && (!c.channelId || replace || !c.enabled)) patch.channelId = channelId || null;
+      if (!keepExisting && c.roles !== 'none' && roleIds.length > 0) patch.roleIds = roleIds;
       if (!keepExisting) {
         patch.params = view.params;
         if (canAdvanced) {
