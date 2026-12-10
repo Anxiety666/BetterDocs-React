@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { EDITORIAL_ENTRIES, importEditorial, searchKnowledge, writeEntry, getEntryBySlug } from '@robrun/core';
+import {
+  EDITORIAL_ENTRIES,
+  answerFromKnowledge,
+  flagEntriesAffectedByUpdates,
+  resetLocalRateLimits,
+  importEditorial,
+  searchKnowledge,
+  writeEntry,
+  getEntryBySlug,
+} from '@robrun/core';
 import { headingsOf, parseMarkdown } from '@/components/wiki/markdown-parse';
 import { testPrisma } from '../../../test-support/db';
 
@@ -85,5 +94,54 @@ describe('rendu markdown restreint', () => {
       { id: 'un-titre', text: 'Un titre', level: 2 },
       { id: 'un-titre-2', text: 'Un titre', level: 2 },
     ]);
+  });
+});
+
+describe('services partagés (futures commandes)', () => {
+  it('répond avec des passages cités, sans rien inventer quand rien ne correspond', async () => {
+    const prisma = testPrisma();
+    await importEditorial(prisma, () => NOW);
+    const a = await answerFromKnowledge(prisma, 'notoriété bonus receleur');
+    expect(a.found).toBe(true);
+    expect(a.passages.every((p) => p.slug && p.reliability)).toBe(true);
+    const none = await answerFromKnowledge(prisma, 'zzzqqqxxx');
+    expect(none).toEqual({ found: false, passages: [] });
+  });
+
+  it('signale sans écraser les fiches concernées par une mise à jour officielle récente', async () => {
+    resetLocalRateLimits();
+    const prisma = testPrisma();
+    await prisma.intelCache.deleteMany();
+    await importEditorial(prisma, () => NOW);
+    const at = Math.floor(NOW.getTime() / 1000) + 3600;
+    const f = () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            appnews: {
+              newsitems: [
+                {
+                  gid: '1',
+                  title: 'Update: changements de la durabilité',
+                  url: 'https://store.steampowered.com/news/1',
+                  is_external_url: false,
+                  author: 'x',
+                  contents: 'La durabilité des armes change.',
+                  feedlabel: 'Community',
+                  date: at,
+                },
+              ],
+            },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        ),
+      );
+    await prisma.knowledgeEntry.update({ where: { slug: 'meca-notoriete' }, data: { outdatedNote: 'Note manuelle.' } });
+    const r = await flagEntriesAffectedByUpdates({ prisma, now: () => new Date(NOW.getTime() + 7_200_000) }, f);
+    expect(r.flagged).toBeGreaterThan(0);
+    const d = await prisma.knowledgeEntry.findUnique({ where: { slug: 'glossaire-durabilite' } });
+    expect(d?.outdatedNote ?? '').toContain('à revérifier');
+    const kept = await prisma.knowledgeEntry.findUnique({ where: { slug: 'meca-notoriete' } });
+    expect(kept?.outdatedNote).toBe('Note manuelle.');
   });
 });
