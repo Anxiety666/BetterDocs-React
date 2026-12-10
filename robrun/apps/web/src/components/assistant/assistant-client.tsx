@@ -1,0 +1,588 @@
+'use client';
+
+import Link from 'next/link';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Answer, AssistantContext, ConversationSummary, StoredMessage } from '@robrun/core';
+import { api } from '@/lib/client-api';
+import { Icon } from '../icons';
+import { useFeedback } from '../feedback';
+import { ErrorBox, Loading } from '../ui/states';
+
+/**
+ * Interface de ZOBIUM INTELLIGENCE. Le moteur est un assistant À RÈGLES (aucun modèle de langage) : le bandeau le dit en permanence.
+ * Historique enregistré seulement si le membre l'accepte ; sinon le contexte (budget, joueurs…) reste ici, en mémoire du navigateur.
+ */
+interface Props {
+  csrf: string;
+  initialConversations: ConversationSummary[];
+  initialSaveHistory: boolean;
+  suggestions: string[];
+  engineLabel: string;
+  canReview: boolean;
+}
+interface Turn {
+  id: string;
+  question: string;
+  answer: Answer | null;
+  error?: string;
+  pending?: boolean;
+}
+
+const tone: Record<string, string> = {
+  OFFICIAL: 'border-ok/50 text-ok',
+  MULTI_SOURCE: 'border-ok/50 text-ok',
+  COMMUNITY_TESTED: 'border-gold/50 text-gold',
+  TO_CONFIRM: 'border-line-strong text-dim',
+  OUTDATED: 'border-signal/60 text-signal',
+};
+const CONF: Record<string, string> = {
+  HIGH: 'Confiance élevée : données recoupées',
+  MEDIUM: 'Confiance moyenne : une partie des données est à confirmer',
+  LOW: 'Confiance faible : vérifiez en jeu',
+};
+const REASONS: [string, string][] = [
+  ['WRONG', 'Information incorrecte'],
+  ['OUTDATED', 'Information périmée'],
+  ['INCOMPLETE', 'Réponse incomplète'],
+  ['OTHER', 'Autre'],
+];
+
+function answerToText(q: string, a: Answer): string {
+  const out = [`Question : ${q}`, '', a.title, a.summary];
+  for (const s of a.sections) out.push('', s.heading, ...s.lines.map((l) => `- ${l}`));
+  for (const t of a.tables) {
+    out.push('', t.caption, t.columns.join(' | '), ...t.rows.map((r) => r.cells.join(' | ')));
+  }
+  if (a.assumptions.length) out.push('', 'Hypothèses', ...a.assumptions.map((l) => `- ${l}`));
+  if (a.warnings.length) out.push('', 'À vérifier', ...a.warnings.map((l) => `- ${l}`));
+  if (a.sources.length) out.push('', 'Sources', ...a.sources.map((s) => `- ${s.title} (${s.reliabilityLabel})`));
+  out.push('', 'Réponse de ZOBIUM INTELLIGENCE (assistant à règles, sans modèle de langage).');
+  return out.join('\n');
+}
+
+export function AssistantClient({ csrf, initialConversations, initialSaveHistory, suggestions, engineLabel, canReview }: Props) {
+  const fb = useFeedback();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [convId, setConvId] = useState<string | null>(null);
+  const [ctx, setCtx] = useState<AssistantContext>({});
+  const [history, setHistory] = useState(initialConversations);
+  const [save, setSave] = useState(initialSaveHistory);
+  const [input, setInput] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loadingConv, setLoadingConv] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [reporting, setReporting] = useState<{ turn: Turn; messageId?: string } | null>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+  }, [turns]);
+
+  const reloadHistory = useCallback(async () => {
+    const r = await api<{ conversations: ConversationSummary[]; saveHistory: boolean }>('/api/assistant/conversations', csrf);
+    if (r.ok) {
+      setHistory(r.data.conversations);
+      setSave(r.data.saveHistory);
+    }
+  }, [csrf]);
+
+  async function ask(question: string) {
+    const q = question.trim();
+    if (q.length < 2 || busy) return;
+    const id = `t${++seq.current}`;
+    setBusy(true);
+    setInput('');
+    setTurns((t) => [...t, { id, question: q, answer: null, pending: true }]);
+    const r = await api<{ conversationId: string | null; answer: Answer; saved: boolean }>('/api/assistant/ask', csrf, {
+      method: 'POST',
+      json: { question: q, conversationId: convId, context: convId ? undefined : ctx },
+    });
+    setBusy(false);
+    if (!r.ok) {
+      setTurns((t) => t.map((x) => (x.id === id ? { ...x, pending: false, error: r.message } : x)));
+      return;
+    }
+    setTurns((t) => t.map((x) => (x.id === id ? { ...x, pending: false, answer: r.data.answer } : x)));
+    setCtx(r.data.answer.context);
+    if (r.data.conversationId) {
+      setConvId(r.data.conversationId);
+      void reloadHistory();
+    }
+  }
+
+  function newConversation() {
+    setTurns([]);
+    setConvId(null);
+    setCtx({});
+    setInput('');
+    setShowHistory(false);
+  }
+
+  async function openConversation(id: string) {
+    setLoadingConv(true);
+    const r = await api<{ conversation: { id: string; messages: StoredMessage[] } }>(`/api/assistant/conversations/${id}`, csrf);
+    setLoadingConv(false);
+    if (!r.ok) return fb.error(r.message);
+    const out: Turn[] = [];
+    let last: AssistantContext = {};
+    for (let i = 0; i < r.data.conversation.messages.length; i += 2) {
+      const u = r.data.conversation.messages[i];
+      const a = r.data.conversation.messages[i + 1];
+      if (u && a?.answer) {
+        out.push({ id: a.id, question: u.text, answer: a.answer });
+        last = a.answer.context;
+      }
+    }
+    setTurns(out);
+    setConvId(id);
+    setCtx(last);
+    setShowHistory(false);
+  }
+
+  async function removeConversation(id: string) {
+    if (
+      !(await fb.confirm({
+        title: 'Supprimer la conversation',
+        message: 'Cette conversation sera définitivement supprimée.',
+        confirmLabel: 'Supprimer',
+        danger: true,
+      }))
+    )
+      return;
+    const r = await api(`/api/assistant/conversations/${id}`, csrf, { method: 'DELETE' });
+    if (!r.ok) return fb.error(r.message);
+    if (id === convId) newConversation();
+    void reloadHistory();
+    fb.success('Conversation supprimée.');
+  }
+
+  async function removeAll() {
+    if (
+      !(await fb.confirm({
+        title: 'Supprimer tout l’historique',
+        message: 'Toutes vos conversations avec l’assistant seront définitivement supprimées.',
+        confirmLabel: 'Tout supprimer',
+        danger: true,
+      }))
+    )
+      return;
+    const r = await api('/api/assistant/conversations', csrf, { method: 'DELETE' });
+    if (!r.ok) return fb.error(r.message);
+    newConversation();
+    void reloadHistory();
+    fb.success('Historique supprimé.');
+  }
+
+  async function toggleSave(v: boolean) {
+    const r = await api('/api/assistant/preference', csrf, { method: 'PUT', json: { saveHistory: v } });
+    if (!r.ok) return fb.error(r.message);
+    setSave(v);
+    fb.success(v ? 'Historique activé (conservé 90 jours).' : 'Historique désactivé : vos prochaines questions ne sont pas enregistrées.');
+  }
+
+  async function copy(t: Turn) {
+    if (!t.answer) return;
+    try {
+      await navigator.clipboard.writeText(answerToText(t.question, t.answer));
+      fb.success('Réponse copiée.');
+    } catch {
+      fb.error('Copie impossible : autorisez l’accès au presse-papiers.');
+    }
+  }
+
+  async function sendReport(reason: string, comment: string) {
+    if (!reporting?.turn.answer) return;
+    const { turn } = reporting;
+    const a = turn.answer;
+    if (!a) return;
+    const r = await api('/api/assistant/feedback', csrf, {
+      method: 'POST',
+      json: {
+        reason,
+        comment: comment.trim() || null,
+        ...(reporting.messageId
+          ? { messageId: reporting.messageId }
+          : {
+              question: turn.question,
+              answerTitle: a.title,
+              answerText: a.summary.slice(0, 1500),
+              slugs: a.sources.map((s) => s.slug).slice(0, 10),
+            }),
+      },
+    });
+    if (!r.ok) return fb.error(r.message);
+    setReporting(null);
+    fb.success('Merci : le signalement sera relu par les éditeurs de l’encyclopédie.');
+  }
+
+  const empty = turns.length === 0;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <section aria-label="Conversation" className="flex min-h-[60vh] min-w-0 flex-col">
+        <p className="mb-4 rounded-lg border border-line bg-panel px-3 py-2 text-xs text-dim">
+          <Icon name="info" className="mr-1 inline size-3.5 align-text-bottom" />
+          {engineLabel} Les réponses peuvent contenir des erreurs : vérifiez en jeu les données marquées « à confirmer ».
+        </p>
+
+        <div className="flex-1 space-y-6" aria-live="polite">
+          {empty && (
+            <div className="card space-y-4 p-5">
+              <h2 className="text-lg font-medium">Que voulez-vous savoir ?</h2>
+              <p className="text-sm text-dim">
+                Donnez votre budget, le nombre de joueurs ou votre niveau : l’assistant les garde en mémoire pour vos questions suivantes.
+              </p>
+              <ul className="flex flex-wrap gap-2">
+                {suggestions.map((s) => (
+                  <li key={s}>
+                    <button type="button" className="btn min-h-11 text-left lg:min-h-9" onClick={() => void ask(s)} disabled={busy}>
+                      {s}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {loadingConv && <Loading label="Chargement de la conversation…" />}
+          {turns.map((t) => (
+            <TurnView
+              key={t.id}
+              turn={t}
+              onFollowUp={(q) => void ask(q)}
+              onCopy={() => void copy(t)}
+              onReport={() => setReporting({ turn: t })}
+              disabled={busy}
+            />
+          ))}
+          <div ref={endRef} />
+        </div>
+
+        <form
+          className="sticky bottom-0 mt-4 flex items-end gap-2 border-t border-line bg-bg/95 py-3 backdrop-blur"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask(input);
+          }}
+        >
+          <label htmlFor="assistant-input" className="sr-only">
+            Votre question
+          </label>
+          <textarea
+            id="assistant-input"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                void ask(input);
+              }
+            }}
+            rows={2}
+            maxLength={400}
+            placeholder="Ex. : quelle arme acheter avec 50 000 $ ?"
+            className="field min-h-12 flex-1 resize-none"
+          />
+          <button type="submit" className="btn btn-primary min-h-12" disabled={busy || input.trim().length < 2}>
+            {busy ? 'Recherche…' : 'Envoyer'}
+          </button>
+        </form>
+      </section>
+
+      <aside aria-label="Historique et réglages" className="space-y-4">
+        <button type="button" className="btn w-full min-h-11" onClick={newConversation}>
+          Nouvelle conversation
+        </button>
+        <button
+          type="button"
+          className="btn w-full min-h-11 lg:hidden"
+          aria-expanded={showHistory}
+          onClick={() => setShowHistory((v) => !v)}
+        >
+          {showHistory ? 'Masquer l’historique' : `Historique (${history.length})`}
+        </button>
+        <div className={`${showHistory ? 'block' : 'hidden'} space-y-4 lg:block`}>
+          <div className="card space-y-3 p-4">
+            <label className="flex min-h-11 items-start gap-3 text-sm">
+              <input type="checkbox" className="mt-1 size-4" checked={save} onChange={(e) => void toggleSave(e.target.checked)} />
+              <span>
+                Enregistrer mon historique
+                <span className="block text-xs text-muted">Privé, visible de vous seul, supprimé après 90 jours d’inactivité.</span>
+              </span>
+            </label>
+            {!save && (
+              <p className="text-xs text-muted">Historique désactivé : rien n’est enregistré ; le contexte reste dans cette page.</p>
+            )}
+          </div>
+          <div className="card p-4">
+            <h2 className="text-sm font-medium">Mes conversations</h2>
+            {history.length === 0 ? (
+              <p className="mt-2 text-sm text-dim">Aucune conversation enregistrée.</p>
+            ) : (
+              <ul className="mt-2 space-y-1">
+                {history.map((c) => (
+                  <li key={c.id} className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void openConversation(c.id)}
+                      aria-current={c.id === convId ? 'true' : undefined}
+                      className={`min-h-11 flex-1 truncate rounded px-2 text-left text-sm lg:min-h-9 ${c.id === convId ? 'bg-panel-3 text-fg' : 'text-dim hover:text-fg'}`}
+                      title={c.title}
+                    >
+                      {c.title}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn min-h-11 !px-2 lg:min-h-9"
+                      aria-label={`Supprimer « ${c.title} »`}
+                      onClick={() => void removeConversation(c.id)}
+                    >
+                      <Icon name="archive" className="size-4" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {history.length > 0 && (
+              <button type="button" className="btn btn-danger mt-3 w-full min-h-11 lg:min-h-9" onClick={() => void removeAll()}>
+                Tout supprimer
+              </button>
+            )}
+          </div>
+          {canReview && (
+            <Link href="/admin/encyclopedie" className="btn w-full min-h-11 text-center">
+              Relire les signalements
+            </Link>
+          )}
+        </div>
+      </aside>
+
+      {reporting && <ReportDialog onClose={() => setReporting(null)} onSend={sendReport} />}
+    </div>
+  );
+}
+
+function TurnView({
+  turn,
+  onFollowUp,
+  onCopy,
+  onReport,
+  disabled,
+}: {
+  turn: Turn;
+  onFollowUp: (q: string) => void;
+  onCopy: () => void;
+  onReport: () => void;
+  disabled: boolean;
+}) {
+  const a = turn.answer;
+  return (
+    <article className="space-y-3">
+      <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-sm border border-line bg-panel-3 px-4 py-2 text-sm sm:max-w-[75%]">
+        {turn.question}
+      </div>
+      {turn.pending && <Loading label="L’assistant consulte l’encyclopédie…" />}
+      {turn.error && <ErrorBox message={turn.error} />}
+      {a && (
+        <div className="card space-y-4 p-4 sm:p-5">
+          <header>
+            <h3 className="text-base font-medium">{a.title}</h3>
+            <p className="mt-1 text-sm">{a.summary}</p>
+          </header>
+
+          {a.status === 'CLARIFY' && a.clarify && a.clarify.choices.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Réponses possibles">
+              {a.clarify.choices.map((c) => (
+                <li key={c}>
+                  <button type="button" className="btn min-h-11 lg:min-h-9" disabled={disabled} onClick={() => onFollowUp(c)}>
+                    {c}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {a.warnings.length > 0 && (
+            <div role="note" className="rounded-lg border border-signal/50 bg-signal/5 p-3 text-sm">
+              <p className="font-medium text-signal">À vérifier</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-dim">
+                {a.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {a.tables.map((t) => (
+            <div key={t.caption}>
+              <p className="mb-1 text-xs text-muted">{t.caption}</p>
+              <div className="overflow-x-auto rounded-lg border border-line">
+                <table className="w-full min-w-max text-left text-sm tabular-nums">
+                  <thead className="bg-panel-3 text-xs text-dim">
+                    <tr>
+                      {t.columns.map((c, i) => (
+                        <th key={`${c}-${i}`} scope="col" className="px-3 py-2 font-normal">
+                          {c}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.rows.map((r, i) => (
+                      <tr key={`${r.slug ?? ''}-${i}`} className="border-t border-line">
+                        {r.cells.map((c, j) =>
+                          j === 0 ? (
+                            <th key={j} scope="row" className="px-3 py-2 font-medium">
+                              {r.slug ? (
+                                <Link
+                                  href={`/encyclopedie/${r.slug}`}
+                                  className="underline decoration-line-strong underline-offset-2 hover:text-signal"
+                                >
+                                  {c}
+                                </Link>
+                              ) : (
+                                c
+                              )}
+                            </th>
+                          ) : (
+                            <td key={j} className="px-3 py-2">
+                              {c}
+                            </td>
+                          ),
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+
+          {a.sections.map((s) => (
+            <section key={s.heading}>
+              <h4 className="text-sm font-medium">{s.heading}</h4>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-dim">
+                {s.lines.map((l, i) => (
+                  <li key={i}>{l}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          {a.assumptions.length > 0 && (
+            <details className="text-sm">
+              <summary className="min-h-11 cursor-pointer select-none font-medium lg:min-h-0">
+                Hypothèses et limites ({a.assumptions.length})
+              </summary>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-dim">
+                {a.assumptions.map((l) => (
+                  <li key={l}>{l}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+
+          {a.sources.length > 0 && (
+            <section>
+              <h4 className="text-sm font-medium">Sources dans l’encyclopédie</h4>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {a.sources.map((s) => (
+                  <li key={s.slug}>
+                    <Link
+                      href={`/encyclopedie/${s.slug}`}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
+                    >
+                      {s.title}
+                      <span className={`rounded border px-1.5 py-0.5 ${tone[s.reliability] ?? tone.TO_CONFIRM}`}>{s.reliabilityLabel}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-xs text-muted">{CONF[a.confidence]}.</p>
+            </section>
+          )}
+
+          {a.followUps.length > 0 && (
+            <ul className="flex flex-wrap gap-2" aria-label="Questions suivantes suggérées">
+              {a.followUps.map((f) => (
+                <li key={f}>
+                  <button type="button" className="btn min-h-11 text-left lg:min-h-9" disabled={disabled} onClick={() => onFollowUp(f)}>
+                    {f}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <footer className="flex flex-wrap gap-2 border-t border-line pt-3">
+            <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onCopy}>
+              Copier la réponse
+            </button>
+            {a.status === 'ANSWER' && (
+              <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onReport}>
+                Signaler une erreur
+              </button>
+            )}
+          </footer>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function ReportDialog({ onClose, onSend }: { onClose: () => void; onSend: (reason: string, comment: string) => Promise<void> }) {
+  const [reason, setReason] = useState('WRONG');
+  const [comment, setComment] = useState('');
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (d && !d.open) d.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      aria-labelledby="report-title"
+      className="card w-[min(32rem,92vw)] p-5 text-fg backdrop:bg-black/60"
+    >
+      <form
+        method="dialog"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setBusy(true);
+          void onSend(reason, comment).finally(() => setBusy(false));
+        }}
+        className="space-y-4"
+      >
+        <h2 id="report-title" className="text-lg font-medium">
+          Signaler une réponse incorrecte
+        </h2>
+        <p className="text-sm text-dim">
+          La question et la réponse seront relues par les éditeurs de l’encyclopédie, sans votre identité. Elles servent à corriger les
+          fiches.
+        </p>
+        <fieldset className="space-y-1">
+          <legend className="text-sm">Motif</legend>
+          {REASONS.map(([v, l]) => (
+            <label key={v} className="flex min-h-11 items-center gap-3 text-sm lg:min-h-8">
+              <input type="radio" name="reason" value={v} checked={reason === v} onChange={() => setReason(v)} className="size-4" />
+              {l}
+            </label>
+          ))}
+        </fieldset>
+        <label className="block text-sm">
+          Précision (facultatif)
+          <textarea value={comment} onChange={(e) => setComment(e.target.value)} maxLength={500} rows={3} className="field mt-1 w-full" />
+        </label>
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn min-h-11" onClick={() => ref.current?.close()}>
+            Annuler
+          </button>
+          <button type="submit" className="btn btn-primary min-h-11" disabled={busy}>
+            Envoyer
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

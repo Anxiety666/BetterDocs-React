@@ -241,7 +241,7 @@ describe('assistant sur la base (fiches fictives)', () => {
     expect(a.status).toBe('NO_ANSWER');
     expect(a.sources).toHaveLength(0);
   });
-  it('le fournisseur à règles déclare ne pas utiliser de modèle de langage', async () => {
+  it('le fournisseur à règles déclare ne pas utiliser de modèle de langage', () => {
     const prov = rulesProvider({ prisma: p, now: () => NOW });
     expect(prov.usesLanguageModel).toBe(false);
   });

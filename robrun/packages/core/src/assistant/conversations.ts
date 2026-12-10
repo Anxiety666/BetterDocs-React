@@ -211,7 +211,7 @@ export async function submitFeedback(db: Db, userId: string, i: FeedbackInput): 
   const open = await db.assistantFeedback.count({ where: { userId, status: 'OPEN' } });
   if (open >= 20) return null;
   const row = await db.assistantFeedback.create({
-    data: { userId, question, answerTitle, answerText, slugs, reason: i.reason, comment: i.comment?.slice(0, 500) || null },
+    data: { userId, question, answerTitle, answerText, slugs, reason: i.reason, comment: i.comment?.slice(0, 500) ?? null },
     select: { id: true },
   });
   return row;

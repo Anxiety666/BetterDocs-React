@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@robrun/db';
-import { KIND_LABELS_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '../knowledge/constants';
+import { RELIABILITY_LABELS_FR, type KnowledgeKind } from '../knowledge/constants';
 import { fold, queryTerms } from '../knowledge/normalize';
 import { searchKnowledge, searchPassages, type PassageHit, type SearchHit } from '../knowledge/service';
 import { parseQuestion, nextContext } from './parse';
@@ -61,9 +61,9 @@ async function loadSlugs(prisma: PrismaClient, slugs: string[]): Promise<EntryLi
   return rows.map((r) => ({ ...r, data: (r.data as Record<string, unknown> | null) ?? null }));
 }
 
-const relLabel = (r: string): string => RELIABILITY_LABELS_FR[r as Reliability] ?? r;
+const relLabel = (r: string): string => (RELIABILITY_LABELS_FR as Record<string, string | undefined>)[r] ?? r;
 const fmt = (n: number | null, d = 0): string =>
-  n === null ? '—' : n.toLocaleString('fr-FR', { maximumFractionDigits: d }).replace(/[  ]/g, ' ');
+  n === null ? '—' : n.toLocaleString('fr-FR', { maximumFractionDigits: d }).replace(/\s/g, ' ');
 
 const INTENT_QUERY: Partial<Record<Intent, string>> = {
   POLICE: 'police',
@@ -205,7 +205,7 @@ async function weaponBudget(d: EngineDeps, c: Ctx): Promise<void> {
     if (pick) {
       const left = p.budget - pick.price;
       const armor = (await loadKinds(d.prisma, ['ARMOR'])).filter(
-        (e) => typeof e.data?.buy === 'number' && (e.data.buy as number) > 0 && (e.data.buy as number) <= left,
+        (e) => typeof e.data?.buy === 'number' && e.data.buy > 0 && e.data.buy <= left,
       );
       if (armor.length > 0 && left > 0) {
         const cheapest = armor.sort((a, b) => (a.data!.buy as number) - (b.data!.buy as number)).slice(-4);
@@ -639,8 +639,15 @@ export async function askAssistant(
     case 'ITEM_INFO':
       done = await itemInfo(deps, c);
       break;
-    default:
-      break;
+    case 'BASE':
+    case 'BEGINNER':
+    case 'GENERAL':
+    case 'GUIDE':
+    case 'POLICE':
+    case 'PRISON':
+    case 'RESEARCH':
+    case 'TIP':
+      break; // questions documentaires : passages de guides, astuces et mécaniques ci-dessous
   }
 
   // Récupération documentaire (toujours, pour sourcer et compléter) : guides, astuces, mécaniques.
@@ -677,5 +684,3 @@ export async function askAssistant(
     context: nextContext(ctx, p, [...c.used.keys()]),
   };
 }
-
-export { KIND_LABELS_FR };

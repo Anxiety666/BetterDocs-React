@@ -137,6 +137,17 @@ export const ROUTES = [
     icon: 'calendar',
   },
   {
+    href: '/zobium-intelligence',
+    label: 'ZOBIUM INTELLIGENCE',
+    description:
+      'L’assistant du clan : posez vos questions sur ROB RUN en français, il croise les fiches de l’encyclopédie, calcule (armes, véhicules, braquages) et cite ses sources. Assistant à règles, sans modèle de langage.',
+    requires: ['wiki.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'ZOBIUM INTELLIGENCE',
+    icon: 'bot',
+  },
+  {
     href: '/encyclopedie',
     label: 'Encyclopédie ROB RUN',
     description:

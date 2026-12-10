@@ -1,4 +1,4 @@
-import type { Difficulty, KnowledgeKind } from '../knowledge/constants';
+import type { Difficulty } from '../knowledge/constants';
 
 /**
  * ZOBIUM INTELLIGENCE (phase 12.1) : assistant À RÈGLES. Aucun modèle de langage, aucun appel externe : les réponses sont composées par des
@@ -68,7 +68,7 @@ export interface ParsedQuestion {
 export interface AnswerSource {
   slug: string;
   title: string;
-  kind: KnowledgeKind | string;
+  kind: string;
   reliability: string;
   reliabilityLabel: string;
   outdated: boolean;

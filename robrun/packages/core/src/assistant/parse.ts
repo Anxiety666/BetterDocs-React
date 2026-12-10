@@ -26,12 +26,12 @@ export function hasWord(words: string[], keys: readonly string[]): boolean {
   });
 }
 
-const NUM = String.raw`\d{1,3}(?:[ .,  ]\d{3})+|\d+(?:[.,]\d+)?`;
+const NUM = String.raw`\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d+)?`;
 const AMOUNT = new RegExp(String.raw`(${NUM})\s*(k|m|mille|milliers?|millions?|mio)?\s*(\$|dollars?|usd|€|euros?)?`, 'giu');
 
 function toNumber(raw: string): number | null {
-  const grouped = /^\d{1,3}(?:[ .,  ]\d{3})+$/.test(raw);
-  const clean = grouped ? raw.replace(/[ .,  ]/g, '') : raw.replace(',', '.');
+  const grouped = /^\d{1,3}(?:[\s.,]\d{3})+$/.test(raw);
+  const clean = grouped ? raw.replace(/[\s.,]/g, '') : raw.replace(',', '.');
   const n = Number(clean);
   return Number.isFinite(n) ? n : null;
 }
@@ -45,7 +45,7 @@ export function extractBudget(raw: string): { value: number; span: string } | nu
     if (!numRaw) continue;
     const suffix = (m[2] ?? '').toLowerCase();
     const cur = m[3];
-    const after = text.slice((m.index ?? 0) + m[0].length).trimStart();
+    const after = text.slice(m.index + m[0].length).trimStart();
     // « 3 joueurs », « 2 fois », « 4 heures » : jamais un montant
     if (
       !cur &&
@@ -312,7 +312,8 @@ export function parseQuestion(rawInput: string, ctx: AssistantContext = {}): Par
   const fromContext: (keyof AssistantContext)[] = [];
   // Une question sans intention ou qui commence par « et… » prolonge la précédente.
   const looksFollowUp = FOLLOWUP_RE.test(f) || intent === null;
-  const hasEntitiesOnly = !!(budget || players || experience || wipePhase || range);
+  const hasEntitiesOnly =
+    budget !== null || players !== undefined || experience !== undefined || wipePhase !== undefined || range !== undefined;
   const contentWords = words.filter((w) => !INTENT_WORDS.has(w) && !/^\d+$/.test(w) && w.length > 2);
   // Sujet nouveau (mots de contenu inconnus des règles) : l'intention de la question précédente n'est pas reprise.
   const newTopic = intent === null && contentWords.length > 0 && !FOLLOWUP_RE.test(f);

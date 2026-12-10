@@ -10,7 +10,7 @@ const rec = (v: unknown): Record<string, unknown> | null =>
   v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
 
 export const titleOf = (e: Pick<EntryLite, 'nameEn' | 'nameFr'>): string => e.nameFr ?? e.nameEn;
-export const money = (n: number): string => `${Math.round(n).toLocaleString('fr-FR').replace(/[  ]/g, ' ')} $`;
+export const money = (n: number): string => `${Math.round(n).toLocaleString('fr-FR').replace(/\s/g, ' ')} $`;
 
 export interface WeaponRow {
   slug: string;
