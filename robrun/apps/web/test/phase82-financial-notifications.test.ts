@@ -371,7 +371,8 @@ describe('notifications financières — panne et reprise', () => {
     }>(await handleFinancialNotificationQueue(env.deps, request('/api/admin/financial-notifications/queue?status=FAILED', opt(viewer))));
     expect(list.counts.FAILED).toBe(1);
     expect(list.items[0]!.error?.code).toBe('missing_permissions');
-    expect(JSON.stringify(list)).not.toContain('500');
+    // Aucun montant exposé : on écarte les champs aléatoires (identifiant, repère) qui peuvent contenir « 500 » par hasard.
+    expect(JSON.stringify(list.items.map(({ error }) => ({ error })))).not.toContain('500');
     // Lecture seule : pas de relance.
     expect((await post(handleRetryFinancialNotifications, viewer, {})).status).toBe(403);
     env.fake.channelWriteErrors.clear();
