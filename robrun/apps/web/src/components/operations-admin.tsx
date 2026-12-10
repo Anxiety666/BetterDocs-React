@@ -445,15 +445,22 @@ export function OperationsAdmin({
   csrfToken,
   roles,
   can,
+  prefill,
 }: {
   csrfToken: string;
   roles: RoleOpt[];
   can: { create: boolean; manage: boolean };
+  /** Brouillon proposé depuis ZOBIUM STRATEGY : jamais publié automatiquement (publication décochée, rien n'est créé avant l'envoi du formulaire). */
+  prefill?: { title: string; objective: string; description: string } | undefined;
 }) {
   const fb = useFeedback();
   const [events, setEvents] = useState<EventView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(() =>
+    prefill && can.create
+      ? { ...blank([1440, 60]), title: prefill.title, objective: prefill.objective, description: prefill.description }
+      : null,
+  );
   const [marking, setMarking] = useState<string | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [organizers, setOrganizers] = useState<{ id: string; name: string }[] | null>(null);

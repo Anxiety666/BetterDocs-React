@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { AppShell } from '@/components/app-shell';
 import { WikiTools, type UnlockRow, type VehicleRow, type WeaponRow } from '@/components/wiki/wiki-tools';
 import { WikiNav } from '@/components/wiki/wiki-ui';
@@ -48,8 +49,12 @@ export default async function WikiToolsPage() {
         <WikiNav active="TOOLS" />
         <WikiTools weapons={weapons} vehicles={vehicles} unlocks={unlocks} />
         <p className="text-sm text-muted">
-          Carte interactive, arbre de recherche et planificateur de braquage : non proposés, faute de données autorisées et fiables (aucune
-          coordonnée n’est inventée ni reprise d’une carte protégée).
+          Comparateurs avancés, rentabilité, planificateur de braquage, équipement et progression :{' '}
+          <Link href="/strategie" className="underline">
+            ZOBIUM STRATEGY
+          </Link>
+          . Pas de carte interactive : aucune coordonnée n’est inventée ni reprise d’une carte protégée (voir l’annuaire des lieux
+          documentés).
         </p>
       </div>
     </AppShell>

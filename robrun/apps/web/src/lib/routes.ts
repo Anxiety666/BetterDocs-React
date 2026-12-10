@@ -148,6 +148,17 @@ export const ROUTES = [
     icon: 'bot',
   },
   {
+    href: '/strategie',
+    label: 'ZOBIUM STRATEGY',
+    description:
+      'Centre de stratégie : comparateur d’armes et de véhicules, rentabilité, planificateur de braquage, équipement, progression et début de Wipe. Calculs exacts à partir des fiches publiées, hypothèses affichées, aucune donnée inventée.',
+    requires: ['wiki.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'ZOBIUM STRATEGY',
+    icon: 'trophy',
+  },
+  {
     href: '/encyclopedie',
     label: 'Encyclopédie ROB RUN',
     description:
