@@ -407,7 +407,7 @@ export interface PassageHit {
   score: number;
 }
 /** Passages les plus pertinents, avec la fiche d'origine : entrée du futur assistant (réponses citées, sans rien inventer). */
-export async function searchPassages(db: Db, rawQuery: string, limit = 8): Promise<PassageHit[]> {
+export async function searchPassages(db: Db, rawQuery: string, limit = 8, kinds?: KnowledgeKind[]): Promise<PassageHit[]> {
   const { expanded } = queryTerms(rawQuery);
   if (expanded.length === 0) return [];
   const tsq = expanded.map((w) => `${w}:*`).join(' | ');
@@ -416,6 +416,7 @@ export async function searchPassages(db: Db, rawQuery: string, limit = 8): Promi
       ts_rank(to_tsvector('simple', c."searchText"), q.tsq)::float AS score
     FROM "KnowledgeChunk" c JOIN "KnowledgeEntry" e ON e.id = c."entryId", (SELECT to_tsquery('simple', ${tsq}) AS tsq) q
     WHERE e.status = 'PUBLISHED' AND to_tsvector('simple', c."searchText") @@ q.tsq
+      AND (${kinds?.length ? kinds : null}::text[] IS NULL OR e.kind = ANY(${kinds?.length ? kinds : null}::text[]))
     ORDER BY score DESC, e.slug ASC LIMIT ${Math.min(Math.max(limit, 1), 20)}`);
 }
 
