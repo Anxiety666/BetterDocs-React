@@ -67,4 +67,28 @@ Les sites de recherche ont été lus à la main, jamais par l'application : cell
 
 ## 7. Tests et validation
 
-Voir la section finale (mise à jour après la validation complète) et les captures `docs/captures-phase-12/` (ordinateur et téléphone : accueil, recherche, fiches, guide, checklist, glossaire, outils, administration). Audit ergonomique automatique des pages encyclopédie : aucun débordement horizontal, aucune cible tactile trop petite, aucun contrôle sans nom.
+- Validation complète locale (format, lint, typecheck, build, `npm audit --omit=dev`) : **0 erreur, 0 vulnérabilité**. Tests : **1 278 réussis** (propriétaire PostgreSQL, 1 ignoré) et **875 réussis** sous le rôle restreint `robrun_app` ; le test du script de droits PostgreSQL (`app-role-script`) est inclus. Aucune régression de la phase 11.1 constatée.
+- Nouveaux tests phase 12 : import MetaForge et rédigé idempotents, corrections manuelles préservées, recherche, rendu markdown sans HTML, administration (401/403, CSRF/origine, séparation rédiger/publier, validation, historique), services partagés, signalement de mise à jour, champs absents conservés.
+- **Revue de sécurité indépendante** (`security-reviewer`, lecture seule) : aucune injection SQL, XSS, SSRF, contournement d'accès ni fuite de données de membre. Défaut confirmé et corrigé : une correction manuelle d'une fiche importée remettait `data` à zéro et le verrouillait. Corrigés aussi : contrôle « brouillon seulement » relu dans la transaction, création concurrente du même identifiant (409), audit `wiki.import_run` de l'acteur, validation des catégories, ancres préfixées, texte d'aide de la page d'administration. Non retenus, documentés : lien de source libre en `https` (publication soumise à `wiki.manage`), import synchrone sans verrou (limité à 3 par 10 min), déclencheur d'immuabilité sur les révisions (droits seuls).
+- **CI GitHub** sur le commit final : jobs `verifier` et `docker` réussis (le job `docker` construit les images et contrôle routes et sources). Les images n'ont pas été reconstruites en local.
+- **Navigateur** (Chromium, faux Discord, import réel MetaForge) : ordinateur et téléphone, huit pages × 2 formats, outils manipulés (comparateur, rentabilité), aucun débordement horizontal, aucune erreur HTTP. Audit ergonomique `ui-audit-phase111` : pages de l'encyclopédie sans cible tactile trop petite, sans contrôle sans nom. Une passe Unslop ciblée a été faite (pas de refonte) : sections et chrome calmes, graphite/rouge EL ZOBIUM, aucun emoji ni effet décoratif.
+- Captures : `docs/captures-phase-12/`.
+
+## 8. Couverture du cahier des charges
+
+| Exigence | État |
+| --- | --- |
+| §2 Recherche multi-sources et multilingue | Fait (limites : espagnol, YouTube, Reddit, forums, pages MetaForge non lus) |
+| §3 Fiabilité : source, date, version, niveau, contradictions | Fait sur toutes les fiches ; aucune estimation présentée comme certitude |
+| §4 Contenu (débutant, objets, clés, armes, braquages, économie, bases, véhicules, police, Wipe, avancé) | Fait, sans prétendre à l'exhaustivité ; pas de fiche « lieux » |
+| §5 UX (navigation distincte, recherche tolérante, filtres, favoris, récents, relations, tableaux, étapes, checklists, glossaire, niveaux, sections repliables, mobile) | Fait |
+| §6 Carte et outils | Outils fiables livrés ; carte, arbre de recherche, planificateur : non livrés faute de données autorisées |
+| §7 Administration | Fait ; suggestions des membres non traitées (chaîne RGPD) |
+| §8 Préparation RAG | Fait : identifiants stables, relations, passages, citations, séparation jeu / clan, aucune IA externe |
+| §9 Services pour commandes Discord | Services prêts, aucune commande enregistrée |
+| §10 Actualisation | Cache partagé, signalement des fiches touchées ; non branché à une boucle automatique |
+| §11 Sécurité | Voir §6 et §7 |
+| §12 Tests | Voir §7 |
+| §13 Rapport | Ce document |
+
+La phase 12.1 n'est pas commencée.
