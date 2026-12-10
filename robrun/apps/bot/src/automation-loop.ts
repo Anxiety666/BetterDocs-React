@@ -21,6 +21,7 @@ export function startAutomationLoop(p: {
   prisma: PrismaClient;
   client: DiscordClient;
   guildId: string;
+  siteUrl?: string;
   logger: Logger;
   intervalSeconds?: number;
 }) {
@@ -50,7 +51,15 @@ export function startAutomationLoop(p: {
     running = true;
     try {
       await gapChecked;
-      const env = { prisma: p.prisma, discord: p.client, guildId: p.guildId, now: () => new Date(), logger: p.logger, evaluatedSlots };
+      const env = {
+        prisma: p.prisma,
+        discord: p.client,
+        guildId: p.guildId,
+        now: () => new Date(),
+        logger: p.logger,
+        evaluatedSlots,
+        ...(p.siteUrl ? { siteUrl: p.siteUrl } : {}),
+      };
       await planAutomationRuns(env);
       const { processed } = await processAutomationRuns(env);
       if (processed > 0) p.logger.info('Automatisations traitées', { processed });

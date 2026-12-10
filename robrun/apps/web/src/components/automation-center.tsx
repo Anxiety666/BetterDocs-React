@@ -5,6 +5,7 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
 import { Icon, type IconName } from './icons';
+import { AutomationWizard } from './automation-wizard';
 import { ErrorBox, Loading } from './ui/states';
 
 type ParamValue = string | number | boolean;
@@ -1384,6 +1385,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'error'>('all');
+  const [wizard, setWizard] = useState(false);
   const load = useCallback(async () => {
     const r = await api<Snapshot>('/api/admin/automation', csrfToken);
     if (r.ok) {
@@ -1446,6 +1448,27 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
           )}
         </div>
       </section>
+      {snap.canManage && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-4 py-3">
+          <p className="text-sm text-dim">
+            Préparez toutes les automatisations en quelques étapes : salon, rôles, modèles et horaires recommandés.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => setWizard((w) => !w)} aria-expanded={wizard}>
+            Configuration recommandée
+          </button>
+        </div>
+      )}
+      {snap.canManage && wizard && (
+        <AutomationWizard
+          csrfToken={csrfToken}
+          cards={snap.cards}
+          channels={snap.channels}
+          suitable={snap.suitable}
+          roles={snap.roles}
+          onClose={() => setWizard(false)}
+          onApplied={() => void load()}
+        />
+      )}
       {snap.canManage && <DiagnosticPanel csrfToken={csrfToken} />}
       {(snap.failures > 0 || snap.incidents.open > 0) && (
         <div role="alert" className="rounded-lg border border-signal px-4 py-3 text-sm">

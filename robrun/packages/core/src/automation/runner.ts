@@ -4,6 +4,7 @@ import { loadChannelContext, type ChannelContext } from '../announcements/discor
 import { writeAudit } from '../audit';
 import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
 import type { Logger } from '../logger';
+import type { DiscordMessageBody } from '../discord/types';
 import { resolveAutomationTarget } from './audience';
 import { applyCustomization, buildCustomSample, occurrenceAllowed } from './customize';
 import { configHashOf, hashOfConfig } from './waivers';
@@ -20,6 +21,7 @@ import {
 import { classifyDiscordFailure, type DiagStep } from './diagnostic';
 import { AUTOMATION_MARKER_PREFIX, withMarker } from './message';
 import { BUILDERS, type BuildResult } from './reports';
+import { presetLinkOf } from './presets';
 import { latestOccurrence, MS, runKeyFor } from './schedule';
 
 export interface AutomationEnv {
@@ -30,6 +32,20 @@ export interface AutomationEnv {
   logger?: Pick<Logger, 'info' | 'warn' | 'error'>;
   /** Créneaux déjà évalués (automatisations « à intervalle ») : évite de relire la base à chaque tour pour rien. */
   evaluatedSlots?: Map<string, number>;
+  /** Adresse publique du site : ajoute un bouton de lien vers la page utile (jamais en diffusion anonymisée). */
+  siteUrl?: string;
+}
+
+/** Bouton de lien vers la page du site utile à ce message (adresse http(s) du site uniquement). */
+export function withSiteButton(
+  body: DiscordMessageBody,
+  siteUrl: string | undefined,
+  link: { path: string; label: string } | null,
+): DiscordMessageBody {
+  if (!siteUrl || !link || !/^https?:\/\//.test(siteUrl)) return body;
+  const url = `${siteUrl.replace(/\/+$/, '')}${link.path}`;
+  if (url.length > 512) return body;
+  return { ...body, components: [{ type: 1, components: [{ type: 2, style: 5, label: link.label.slice(0, 80), url }] }] };
 }
 
 const LOCK_MS = 120_000;
@@ -239,7 +255,8 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       { siteName: site, now: env.now(), count: built.summary.count },
       { mentions: true },
     );
-    const body = withMarker(custom, row.nonce.slice(0, 12));
+    const marked = withMarker(custom, row.nonce.slice(0, 12));
+    const body = verdict.delivery === 'anonymous' ? marked : withSiteButton(marked, env.siteUrl, presetLinkOf(row.automationKey));
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     step = 'adopt';
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));

@@ -22,6 +22,11 @@ import {
   diagnoseAutomations,
   getAutomation,
   getAutomationOverview,
+  isCustomised,
+  presetCatalogue,
+  PRESET_STYLE_LABELS,
+  PRESET_STYLES,
+  recommendedStyle,
   GOAL_PERIODS,
   GOAL_SCOPES,
   listAutomationConfigs,
@@ -420,6 +425,37 @@ export async function handleTestAutomation(deps: Deps, req: Request, key: string
  * GET — diagnostic Discord en LECTURE SEULE (aucun envoi) : jeton, serveur, rôles, salons, puis, pour chaque automatisation, si un envoi
  * serait accepté et sinon pourquoi. Administrateurs de l'automatisation uniquement ; limité en fréquence (appels à Discord).
  */
+/**
+ * GET — modèles prédéfinis (phase 12.6) : pour chaque automatisation, les conseils (fréquence, seuils, mention), les cinq styles et un
+ * indicateur « personnalisée » (appliquer un modèle demande alors une confirmation). Données pures : aucune donnée de membre, aucun envoi.
+ */
+export async function handleGetAutomationPresets(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: VIEW, userLimit: { name: 'automation-presets', limit: 30, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const configs = new Map((await listAutomationConfigs(deps.prisma)).map((c) => [c.key, c]));
+  const items = presetCatalogue().map(({ advice, styles }) => {
+    const def = getAutomation(advice.automation)!;
+    const cfg = configs.get(def.key);
+    return {
+      key: def.key,
+      label: def.label,
+      group: def.group,
+      advice,
+      recommended: recommendedStyle(def),
+      styles,
+      customised: cfg ? isCustomised(def, cfg) : false,
+      enabled: cfg?.enabled ?? false,
+      channelId: cfg?.channelId ?? null,
+    };
+  });
+  return jsonResponse({
+    canAdvanced: g.ctx.permissions.has('automation.advanced'),
+    canManage: g.ctx.permissions.has('automation.manage'),
+    styles: PRESET_STYLES.map((id) => ({ id, ...PRESET_STYLE_LABELS[id] })),
+    items,
+  });
+}
+
 export async function handleAutomationDiagnostic(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: MANAGE, userLimit: { name: 'automation-diagnostic', limit: 6, windowMs: 60_000 } });
   if (!g.ok) return g.response;
