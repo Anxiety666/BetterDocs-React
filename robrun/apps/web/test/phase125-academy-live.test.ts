@@ -195,6 +195,23 @@ describe('ZOBIUM ACADEMY — contributions et administration', () => {
   });
 });
 
+describe('quiz sans tentative', () => {
+  it('aucune correction n’est renvoyée sans au moins une réponse choisie', async () => {
+    await ensureAcademy(p());
+    const m = MODULES.find((x) => x.quiz.length > 0)!;
+    const none = await completeModule(p(), userId, m.slug, [], false);
+    expect(none).toMatchObject({ ok: true, result: null });
+    const nulls = await completeModule(
+      p(),
+      userId,
+      m.slug,
+      m.quiz.map(() => null),
+      false,
+    );
+    expect(nulls).toMatchObject({ ok: true, result: null });
+  });
+});
+
 describe('ZOBIUM LIVE — veille contrôlée', () => {
   it('détecte les nouveautés en BROUILLON (jamais publiées), puis aucune différence ; intervalle minimal respecté', async () => {
     await importMetaForge(deps(), mock());
@@ -253,6 +270,40 @@ describe('ZOBIUM LIVE — veille contrôlée', () => {
     expect((await p().knowledgeEntry.findUniqueOrThrow({ where: { slug: e.slug } })).summary).toBe(
       'Résumé corrigé à la main pour le test.',
     );
+  });
+
+  it('une mise à jour d’une fiche PUBLIÉE n’est JAMAIS appliquée à la détection : proposition à valider, refus = fiche inchangée', async () => {
+    await importMetaForge(deps(), mock());
+    const w = await p().knowledgeEntry.findFirstOrThrow({ where: { kind: 'WEAPON', status: 'PUBLISHED' } });
+    NOW = new Date(NOW.getTime() + 3_600_000);
+    // On modifie directement la fiche publiée pour simuler une divergence avec la source, puis on lance la veille.
+    await p().knowledgeEntry.update({ where: { slug: w.slug }, data: { summary: 'Valeur locale différente de la source.' } });
+    const r = await refreshKnowledge(deps(), staff, mock());
+    expect(r.ok).toBe(true);
+    const still = await p().knowledgeEntry.findUniqueOrThrow({ where: { slug: w.slug } });
+    expect(still.summary).toBe('Valeur locale différente de la source.'); // rien d'écrit sans validation
+    const ch = await p().knowledgeChange.findFirst({ where: { slug: w.slug, change: 'UPDATED', state: 'PENDING' } });
+    expect(ch).not.toBeNull();
+    if (!ch) return;
+    expect(ch.proposed).not.toBeNull();
+    const actor = { userId: staffId, ...staff };
+    expect(await reviewChange(p(), actor, ch.id, 'REJECTED', null, NOW)).toBe('ok');
+    expect((await p().knowledgeEntry.findUniqueOrThrow({ where: { slug: w.slug } })).summary).toBe(
+      'Valeur locale différente de la source.',
+    );
+  });
+
+  it('deux décisions simultanées sur le même changement : une seule est enregistrée', async () => {
+    await refreshKnowledge(deps(), staff, mock());
+    const ch = await p().knowledgeChange.findFirstOrThrow({ where: { change: 'NEW', state: 'PENDING' } });
+    const actor = { userId: staffId, ...staff };
+    const res = await Promise.all([
+      reviewChange(p(), actor, ch.id, 'VALIDATED', null, NOW),
+      reviewChange(p(), actor, ch.id, 'REJECTED', null, NOW),
+    ]);
+    expect(res.filter((x) => x === 'ok')).toHaveLength(1);
+    const audits = await p().auditLog.count({ where: { action: 'knowledge.change_reviewed', targetId: ch.id } });
+    expect(audits).toBe(1);
   });
 
   it('diff : champs ajoutés, modifiés, retirés', () => {

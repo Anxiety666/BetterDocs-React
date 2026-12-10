@@ -7,7 +7,8 @@ import { diffEntry, type FieldChange } from './diff';
 /**
  * ZOBIUM LIVE — veille contrôlée des connaissances.
  * - Rafraîchit UNIQUEMENT les données MetaForge autorisées (cache partagé et quotas du fournisseur : une seule lecture par jeu de données).
- * - Les mises à jour de données déjà publiées sont appliquées (historique en ajout seul) SAUF les champs corrigés à la main (jamais écrasés).
+ * - Une mise à jour d'une fiche PUBLIÉE n'est JAMAIS appliquée à la détection : la fiche proposée est conservée dans `KnowledgeChange.proposed` et
+ *   n'est écrite qu'à la validation humaine (les champs corrigés à la main restent protégés par `writeEntry`). Une fiche non publiée est mise à jour.
  * - Une fiche NOUVELLE arrive en BROUILLON : aucune publication automatique, validation humaine obligatoire.
  * - Une fiche disparue de la source n'est jamais supprimée : elle est signalée pour revérification.
  * - Un intervalle minimal entre deux veilles protège le fournisseur et les ressources du serveur.
@@ -64,7 +65,7 @@ export async function refreshKnowledge(
         const slugs = new Set(inputs.map((i) => i.slug));
         const existing = await prisma.knowledgeEntry.findMany({
           where: { slug: { in: [...slugs] } },
-          select: { slug: true, kind: true, nameEn: true, nameFr: true, summary: true, data: true },
+          select: { slug: true, kind: true, nameEn: true, nameFr: true, summary: true, data: true, status: true },
         });
         const bySlug = new Map(existing.map((e) => [e.slug, e]));
         let logged = 0;
@@ -75,6 +76,7 @@ export async function refreshKnowledge(
           fields: string[];
           changes: FieldChange[];
           note?: string;
+          proposed?: EntryInput;
         }) => {
           if (logged >= MAX_CHANGES_PER_RUN) return;
           logged++;
@@ -89,6 +91,7 @@ export async function refreshKnowledge(
               after: asJson(Object.fromEntries(c.changes.map((x) => [x.path, x.after]))),
               detectedAt: now,
               note: c.note ?? null,
+              ...(c.proposed ? { proposed: asJson(c.proposed) } : {}),
             },
           });
         };
@@ -110,19 +113,42 @@ export async function refreshKnowledge(
             { nameEn: cur.nameEn, nameFr: cur.nameFr, summary: cur.summary, data: cur.data },
             { nameEn: input.nameEn, nameFr: input.nameFr ?? null, summary: input.summary ?? '', data: input.data },
           );
+          if (cur.status === 'PUBLISHED') {
+            // Fiche publiée : rien n'est écrit ici ; une seule proposition en attente par fiche (la plus récente remplace la précédente).
+            if (d.fields.length === 0) {
+              res.unchanged++;
+              continue;
+            }
+            res.updated++;
+            const open = await prisma.knowledgeChange.findFirst({ where: { slug: input.slug, change: 'UPDATED', state: 'PENDING' } });
+            if (open) {
+              await prisma.knowledgeChange.update({
+                where: { id: open.id },
+                data: {
+                  runId,
+                  fields: d.fields,
+                  before: asJson(Object.fromEntries(d.changes.map((x) => [x.path, x.before]))),
+                  after: asJson(Object.fromEntries(d.changes.map((x) => [x.path, x.after]))),
+                  proposed: asJson(input),
+                  detectedAt: now,
+                },
+              });
+            } else
+              await log({
+                slug: input.slug,
+                entryKind: cur.kind,
+                change: 'UPDATED',
+                fields: d.fields,
+                changes: d.changes,
+                proposed: input,
+                note: 'Mise à jour proposée par la source : non appliquée tant qu’elle n’est pas validée.',
+              });
+            continue;
+          }
           const w = await writeEntry(prisma, { ...input, status: undefined }, 'IMPORT', undefined, now);
           if (w.outcome === 'updated') res.updated++;
           else if (w.outcome === 'protected') res.protectedCount++;
           else res.unchanged++;
-          if (d.fields.length > 0 && (w.outcome === 'updated' || w.outcome === 'protected'))
-            await log({
-              slug: input.slug,
-              entryKind: cur.kind,
-              change: 'UPDATED',
-              fields: d.fields,
-              changes: d.changes,
-              ...(w.outcome === 'protected' ? { note: 'Correction manuelle conservée : la nouvelle valeur n’a pas été appliquée.' } : {}),
-            });
         }
         // Fiches importées qui ne sont plus dans la source : à revérifier (jamais supprimées).
         const gone = await prisma.knowledgeEntry.findMany({
@@ -189,7 +215,8 @@ export type ReviewResult = 'ok' | 'not_found' | 'already' | 'missing_entry';
 
 /**
  * Décision du staff (`wiki.manage`) sur un changement : NEW validé = fiche publiée ; NEW refusé = archivée ; MISSING validé = fiche marquée « absente de la source » ;
- * UPDATED : accusé de réception (la donnée était déjà appliquée, l'historique de la fiche garde l'ancienne valeur).
+ * UPDATED validé = la fiche proposée par la source est ENFIN écrite (champs corrigés à la main toujours protégés) ; UPDATED refusé = fiche inchangée.
+ * La décision est réclamée de façon atomique (une seule décision par changement, même à deux relecteurs simultanés).
  */
 export async function reviewChange(
   prisma: PrismaClient,
@@ -204,33 +231,12 @@ export async function reviewChange(
   if (ch.state !== 'PENDING') return 'already';
   const entry = await prisma.knowledgeEntry.findUnique({ where: { slug: ch.slug } });
   if (!entry && ch.change !== 'MISSING') return 'missing_entry';
-  if (entry) {
-    const base = { slug: entry.slug, kind: entry.kind as EntryInput['kind'], category: entry.category, nameEn: entry.nameEn };
-    if (ch.change === 'NEW')
-      await writeEntry(
-        prisma,
-        { ...base, status: decision === 'VALIDATED' ? 'PUBLISHED' : 'ARCHIVED' },
-        'MANUAL',
-        { discordId: actor.discordId, name: actor.username },
-        now,
-      );
-    else if (ch.change === 'MISSING' && decision === 'VALIDATED')
-      await writeEntry(
-        prisma,
-        {
-          ...base,
-          outdatedNote: `Absente de la source de données lors de la veille du ${now.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })} (confirmé par le staff) : à revérifier.`,
-        },
-        'MANUAL',
-        { discordId: actor.discordId, name: actor.username },
-        now,
-      );
-  }
-  await prisma.$transaction(async (tx) => {
-    await tx.knowledgeChange.update({
-      where: { id },
+  const claimed = await prisma.$transaction(async (tx) => {
+    const r = await tx.knowledgeChange.updateMany({
+      where: { id, state: 'PENDING' },
       data: { state: decision, reviewedById: actor.userId, reviewedAt: now, note: note?.trim().slice(0, 300) ?? ch.note },
     });
+    if (r.count !== 1) return false;
     await writeAudit(tx, {
       category: 'SYSTEM',
       action: 'knowledge.change_reviewed',
@@ -240,7 +246,37 @@ export async function reviewChange(
       targetId: id,
       details: { decision, change: ch.change, slug: ch.slug },
     });
+    return true;
   });
+  if (!claimed) return 'already';
+  try {
+    if (entry) {
+      const base = { slug: entry.slug, kind: entry.kind as EntryInput['kind'], category: entry.category, nameEn: entry.nameEn };
+      const who = { discordId: actor.discordId, name: actor.username };
+      if (ch.change === 'NEW')
+        await writeEntry(prisma, { ...base, status: decision === 'VALIDATED' ? 'PUBLISHED' : 'ARCHIVED' }, 'MANUAL', who, now);
+      else if (ch.change === 'UPDATED' && decision === 'VALIDATED' && ch.proposed)
+        await writeEntry(prisma, { ...(ch.proposed as unknown as EntryInput), status: undefined }, 'IMPORT', who, now);
+      else if (ch.change === 'MISSING' && decision === 'VALIDATED')
+        await writeEntry(
+          prisma,
+          {
+            ...base,
+            outdatedNote: `Absente de la source de données lors de la veille du ${now.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' })} (confirmé par le staff) : à revérifier.`,
+          },
+          'MANUAL',
+          who,
+          now,
+        );
+    }
+  } catch (e) {
+    // L'application a échoué : la décision est annulée pour pouvoir être rejouée.
+    await prisma.knowledgeChange.updateMany({
+      where: { id, state: decision },
+      data: { state: 'PENDING', reviewedById: null, reviewedAt: null },
+    });
+    throw e;
+  }
   return 'ok';
 }
 

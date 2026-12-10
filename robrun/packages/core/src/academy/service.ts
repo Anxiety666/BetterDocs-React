@@ -232,7 +232,9 @@ export async function completeModule(
   const quiz = asQuiz(row.quiz);
   if (answers && (answers.length > quiz.length || answers.some((a) => a !== null && !Number.isInteger(a))))
     return { ok: false, code: 'invalid' };
-  const result = answers && quiz.length > 0 ? gradeQuiz(quiz, answers) : null;
+  // Les corrections ne sont renvoyées qu'après une vraie tentative : au moins une réponse choisie.
+  const attempted = answers?.some((a) => a !== null) ?? false;
+  const result = answers && attempted && quiz.length > 0 ? gradeQuiz(quiz, answers) : null;
   if (save) {
     const prev = await prisma.academyProgress.findUnique({ where: { userId_moduleSlug: { userId, moduleSlug: slug } } });
     const better = result && result.score > (prev?.bestScore ?? -1);
@@ -378,10 +380,12 @@ export async function reviewContribution(
     const row = await tx.academyContribution.findUnique({ where: { id } });
     if (!row) return 'not_found' as const;
     if (row.status !== 'PENDING') return 'already' as const;
-    await tx.academyContribution.update({
-      where: { id },
+    // Réclamation atomique : une seule décision, même si deux relecteurs valident en même temps.
+    const claimed = await tx.academyContribution.updateMany({
+      where: { id, status: 'PENDING' },
       data: { status: decision, reviewedById: actor.userId, reviewedAt: now, reviewNote: note?.trim() ? note.trim().slice(0, 300) : null },
     });
+    if (claimed.count !== 1) return 'already' as const;
     await writeAudit(tx, {
       category: 'SYSTEM',
       action: 'academy.contribution_reviewed',

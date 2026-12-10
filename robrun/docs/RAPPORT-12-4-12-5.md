@@ -31,3 +31,18 @@ Actualisation MetaForge contrôlée (quotas, délai minimal), historique des cha
 ## 6. RGPD et sécurité
 
 Export, inspection et anonymisation couvrent progression, favoris et propositions (migration additive `20270106100000`). Aucun appel à une IA payante, aucune donnée privée envoyée à l'extérieur.
+
+## 7. Revue de sécurité indépendante (sous-agent `security-reviewer`, lecture seule)
+
+Aucune faille critique. Corrigé après la revue :
+
+- **LIVE (moyenne)** : une mise à jour d'une fiche déjà PUBLIÉE était appliquée dès la détection. Corrigé : la fiche proposée est conservée (`KnowledgeChange.proposed`, migration additive `20270106110000`) et n'est écrite qu'à la validation d'un responsable ; un refus laisse la fiche intacte. Limite : seuls les champs comparés (noms, résumé, données) déclenchent une proposition.
+- **Décisions concurrentes** (`reviewChange`, `reviewContribution`) : réclamation atomique, une seule décision et un seul audit.
+- **Quiz** : aucune correction renvoyée sans au moins une réponse choisie.
+
+Constatations non corrigées (documentées, à décider) :
+
+- Le bot peut insérer une ligne `WipeDeparture` pour une opération existante et passer ainsi le garde-fou différé : exige un bot compromis.
+- Le garde-fou et « aucun droit du bot sur Academy* » ne tiennent que si le rôle `robrun_bot` existe (facultatif) ; sans lui, le bot utilise `robrun_app`.
+- Plafonds (5 propositions, 100 favoris) posés « compter puis créer » sans verrou, bornés par le débit ; `ensureAcademyIfEmpty` peut produire une erreur 500 isolée à la toute première requête simultanée ; audit de `refreshKnowledge` hors transaction ; le texte d'une proposition acceptée reste après anonymisation de son auteur (documenté).
+- Un changement `NEW` est validé sans afficher le contenu complet dans l'écran de veille.

@@ -1523,6 +1523,8 @@ model KnowledgeChange {
   fields       String[]  @default([])
   before       Json      @default("{}")
   after        Json      @default("{}")
+  /// Fiche proposée par la source pour un changement UPDATED : appliquée SEULEMENT à la validation humaine.
+  proposed     Json?
   /// PENDING | VALIDATED | REJECTED
   state        String    @default("PENDING")
   detectedAt   DateTime  @db.Timestamptz(3)
