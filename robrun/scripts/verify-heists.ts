@@ -48,7 +48,12 @@ async function main(): Promise<void> {
               problems.push(`${h.slug} /${cmd} : question refusée`);
               continue;
             }
-            const a = await askAssistant({ prisma, now: () => new Date() }, q.question, {}, q.intent ? { forceIntent: q.intent } : undefined);
+            const a = await askAssistant(
+              { prisma, now: () => new Date() },
+              q.question,
+              {},
+              q.intent ? { forceIntent: q.intent } : undefined,
+            );
             const text = strip(flat(a));
             if (a.status !== 'ANSWER') problems.push(`${h.slug} /${cmd} : statut ${a.status}`);
             else {

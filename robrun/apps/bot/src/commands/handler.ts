@@ -39,6 +39,7 @@ import {
   errorEmbed,
   financesEmbed,
   helpEmbed,
+  parseHelpCid,
   historyEmbed,
   invalidEmbed,
   leaderboardEmbed,
@@ -184,7 +185,7 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
     }
     case 'aide': {
       const h = await helpData(env, actor);
-      const help = helpEmbed(h.entries, h.hiddenCount, env.siteUrl);
+      const help = helpEmbed(h.entries, h.hiddenCount, env.siteUrl, { userId: i.user.id, view: 'home' });
       return i.editReply(one(help.embed, help.components));
     }
     case 'banque': {
@@ -275,8 +276,33 @@ function refusalEmbed(r: Refusal): Embed {
 }
 
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
+/** Boutons de catégorie de `/aide` : réservés à l'auteur, droits recalculés à chaque clic (ce qui n'est plus permis disparaît de la liste). */
+async function handleHelpButton(env: CommandEnv, i: ButtonInteractionLike, nav: { userId: string; view: number | 'home' }): Promise<void> {
+  try {
+    await i.deferUpdate();
+  } catch (error) {
+    env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
+    return;
+  }
+  try {
+    if (i.guildId !== env.guildId) return await i.followUpPrivate(one(errorEmbed(WRONG_GUILD)));
+    if (nav.userId !== i.user.id)
+      return await i.followUpPrivate(one(errorEmbed('Ces boutons appartiennent à une autre personne : lancez votre propre `/aide`.')));
+    const auth = await authorizeCommand(env, 'aide', i.user.id);
+    if (!auth.ok) return await i.followUpPrivate(one(errorEmbed(auth.message)));
+    const h = await helpData(env, auth.actor);
+    const help = helpEmbed(h.entries, h.hiddenCount, env.siteUrl, nav);
+    await i.editReply(one(help.embed, help.components));
+  } catch (error) {
+    env.logger?.error('Échec du bouton d’aide', { error });
+    await i.followUpPrivate(one(errorEmbed('Une erreur est survenue. Relancez `/aide`.'))).catch(() => undefined);
+  }
+}
+
 export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
   if (i.customId === REMINDER_OPTOUT_ID) return handleReminderOptOut(env, i);
+  const helpNav = parseHelpCid(i.customId);
+  if (helpNav) return handleHelpButton(env, i, helpNav);
   if (await handleAssistantButton(env, i)) return;
   const eventButton = parseEventButton(i.customId);
   if (eventButton) return handleEventButton(env, i, eventButton);

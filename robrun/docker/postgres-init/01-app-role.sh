@@ -162,20 +162,20 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('KnowledgeRelation', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     ('KnowledgeChunk', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     ('KnowledgeRevision', 'SELECT, INSERT', 'SELECT'),
-    ('KnowledgeImportRun', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('KnowledgeImportRun', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 12.4 : les commandes Discord de l'assistant lisent les réglages (activation, limites) et journalisent la question SANS identifiant de membre (INSERT seul) ; conversations, messages, préférences et avis restent interdits au bot
+    ('AssistantSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('AssistantQuestionLog', 'SELECT, INSERT, DELETE', 'INSERT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
--- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit (son contexte reste en mémoire).
+-- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit sur ces tables (son contexte reste en mémoire) ; réglages et journal : voir plus haut (phase 12.4).
 SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     || CASE WHEN :'role_kind' = 'bot' THEN '' ELSE format('; GRANT %s ON TABLE public.%I TO %I', t.app, t.name, :'app_role') END
   FROM (VALUES
     ('AssistantPreference', 'SELECT, INSERT, UPDATE'),
     ('AssistantConversation', 'SELECT, INSERT, UPDATE, DELETE'),
     ('AssistantMessage', 'SELECT, INSERT, UPDATE, DELETE'),
-    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE'),
-    -- Phase 12.2 : réglages et journal (sans identifiant de membre) de l'assistant ; le bot n'y a aucun droit
-    ('AssistantSettings', 'SELECT, INSERT, UPDATE'),
-    ('AssistantQuestionLog', 'SELECT, INSERT, DELETE')
+    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE')
   ) AS t(name, app)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

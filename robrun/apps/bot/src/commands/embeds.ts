@@ -250,13 +250,18 @@ export function historyEmbed(data: HistoryData, kind: string): Embed {
 }
 
 /** Regroupement des commandes dans /aide (présentation seulement : les droits restent ceux du catalogue). */
-const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
-  { title: '👤 Profil et finances des joueurs', names: ['profil', 'finances', 'classement', 'historique', 'rapporte', 'depense'] },
-  { title: '🏦 Banque du clan', names: ['banque', 'recette', 'decaissement'] },
-  { title: '🌐 Renseignements sur le jeu', names: ['serveurs', 'joueurs', 'actualites'] },
-  { title: '📅 Départ collectif du clan', names: ['wipe'] },
+export const HELP_GROUPS: { title: string; short: string; names: readonly string[] }[] = [
+  {
+    title: '👤 Profil et finances des joueurs',
+    short: 'Profil',
+    names: ['profil', 'finances', 'classement', 'historique', 'rapporte', 'depense'],
+  },
+  { title: '🏦 Banque du clan', short: 'Banque', names: ['banque', 'recette', 'decaissement'] },
+  { title: '🌐 Renseignements sur le jeu', short: 'Renseignements', names: ['serveurs', 'joueurs', 'actualites'] },
+  { title: '📅 Départ collectif du clan', short: 'Départ', names: ['wipe'] },
   {
     title: '🧠 ZOBIUM INTELLIGENCE',
+    short: 'ZOBIUM',
     names: [
       'question',
       'guide',
@@ -279,7 +284,7 @@ const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
       'progression',
     ],
   },
-  { title: '🔗 Pratique', names: ['site', 'aide'] },
+  { title: '🔗 Pratique', short: 'Pratique', names: ['site', 'aide'] },
 ];
 /** Pages du site proposées en boutons, selon les commandes disponibles (aucun droit nouveau : le site revérifie tout). */
 const HELP_LINKS: { command: string; label: string; path: string }[] = [
@@ -290,41 +295,76 @@ const HELP_LINKS: { command: string; label: string; path: string }[] = [
   { command: 'equipement', label: 'ZOBIUM STRATEGY', path: '/strategie' },
 ];
 
+/** Découpe des lignes en champs d'au plus 1 024 caractères (limite Discord) sans couper une ligne. */
+function chunkLines(lines: string[], max = 1000): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const line of lines) {
+    const l = line.length > max ? `${line.slice(0, max - 1)}…` : line;
+    if (cur !== '' && cur.length + 1 + l.length > max) {
+      out.push(cur);
+      cur = l;
+    } else cur = cur === '' ? l : `${cur}\n${l}`;
+  }
+  if (cur !== '') out.push(cur);
+  return out;
+}
+
+export const HELP_CID_PREFIX = 'aide';
+/** `aide:<auteur>:<groupe|home>` — réservé à l'auteur de la commande, droits revérifiés à chaque clic. */
+export function parseHelpCid(customId: string): { userId: string; view: number | 'home' } | null {
+  const m = /^aide:(\d{17,20}):(home|\d{1,2})$/u.exec(customId);
+  if (!m) return null;
+  return { userId: m[1]!, view: m[2] === 'home' ? 'home' : Number(m[2]) };
+}
+
 export function helpEmbed(
   entries: HelpEntry[],
   hiddenCount: number,
   siteUrl: string | null = null,
+  nav?: { userId: string; view: number | 'home' },
 ): { embed: Embed; components: ActionRow[] } {
-  const fields = HELP_GROUPS.map((g) => ({
-    name: g.title,
-    value: entries
-      .filter((e) => g.names.includes(e.spec.name))
-      .map((e) => e.spec.usage)
-      .join('\n'),
-  })).filter((f) => f.value !== '');
+  const groups = HELP_GROUPS.map((g, index) => ({ g, index, list: entries.filter((e) => g.names.includes(e.spec.name)) })).filter(
+    (x) => x.list.length > 0,
+  );
+  const focus = nav && nav.view !== 'home' ? groups.find((x) => x.index === nav.view) : undefined;
+  const shown = focus ? [focus] : groups;
+  const fields = shown.flatMap(({ g, list }) =>
+    chunkLines(list.map((e) => e.spec.usage)).map((value, k) => ({ name: k === 0 ? g.title : `${g.title} (suite)`, value })),
+  );
+  const hiddenField =
+    hiddenCount > 0 && !focus
+      ? [
+          {
+            name: 'Droits insuffisants',
+            value: `${count(hiddenCount, 'autre commande n’est', 'autres commandes ne sont')} pas accessible${hiddenCount > 1 ? 's' : ''} avec vos rôles actuels.`,
+          },
+        ]
+      : [];
   const embed: Embed = {
     ...base(COLOR.brand),
-    title: 'El Zobbot — aide',
+    title: focus ? `El Zobbot — aide · ${focus.g.short}` : 'El Zobbot — aide',
     description:
       entries.length === 0
         ? 'Aucune commande n’est disponible avec vos droits actuels.'
-        : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.',
-    ...(fields.length > 0 || hiddenCount > 0
-      ? {
-          fields: [
-            ...fields,
-            ...(hiddenCount > 0
-              ? [
-                  {
-                    name: 'Droits insuffisants',
-                    value: `${count(hiddenCount, 'autre commande n’est', 'autres commandes ne sont')} pas accessible${hiddenCount > 1 ? 's' : ''} avec vos rôles actuels.`,
-                  },
-                ]
-              : []),
-          ],
-        }
-      : {}),
+        : focus
+          ? 'Tapez `/` puis le nom de la commande : Discord vous guide pour chaque option. Les réponses sont privées par défaut.'
+          : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.' +
+            (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
+    ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
   };
+  const rows: ActionRow[] = [];
+  if (nav && groups.length > 1) {
+    const cats: Button[] = groups.map(({ g, index }) => ({
+      type: 2,
+      style: focus?.index === index ? 1 : 2,
+      label: g.short,
+      custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${index}`,
+      ...(focus?.index === index ? { disabled: true } : {}),
+    }));
+    if (focus) cats.unshift({ type: 2, style: 2, label: 'Tout', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:home` });
+    for (let k = 0; k < cats.length && rows.length < 3; k += 5) rows.push({ type: 1, components: cats.slice(k, k + 5) });
+  }
   const available = new Set(entries.map((e) => e.spec.name as string));
   const buttons: Button[] = siteUrl
     ? [
@@ -337,7 +377,10 @@ export function helpEmbed(
         })),
       ]
     : [];
-  return { embed, components: buttons.length > 0 ? [{ type: 1, components: buttons }] : [] };
+  // Une rangée Discord porte au plus 5 boutons : les liens du site sont répartis sur plusieurs rangées.
+  const linkRows: ActionRow[] = [];
+  for (let k = 0; k < buttons.length; k += 5) linkRows.push({ type: 1, components: buttons.slice(k, k + 5) });
+  return { embed, components: [...linkRows, ...rows].slice(0, 5) };
 }
 
 export function siteEmbed(url: string | null, canOpen: boolean): { embed: Embed; components: ActionRow[] } {

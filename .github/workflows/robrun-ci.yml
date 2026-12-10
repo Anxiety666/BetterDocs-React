@@ -75,11 +75,15 @@ jobs:
       - name: Tests (PostgreSQL réel + faux Discord en mémoire)
         run: npm test
 
-      - name: Tests du site avec le rôle PostgreSQL restreint
+      - name: Tests du site avec les rôles PostgreSQL restreints (site ET bot)
         env:
           TEST_DATABASE_URL: postgresql://robrun:robrun_ci@localhost:5432/robrun_approle_test
           TEST_APP_DATABASE_URL: postgresql://robrun_app:robrun_app_ci@localhost:5432/robrun_approle_test
-        run: npx vitest run apps/web
+          TEST_BOT_DATABASE_URL: postgresql://robrun_bot:robrun_bot_ci@localhost:5432/robrun_approle_test
+        run: |
+          # Migrations appliquées : le script (rejoué) crée le rôle du bot avec ses droits exacts ; les commandes Discord tournent sous ce rôle.
+          POSTGRES_USER=robrun POSTGRES_DB=robrun_approle_test POSTGRES_APP_PASSWORD=robrun_app_ci POSTGRES_BOT_PASSWORD=robrun_bot_ci sh docker/postgres-init/01-app-role.sh
+          npx vitest run apps/web
 
       - name: Rôle restreint — installation existante (script rejoué, idempotent) et droits réels
         run: |

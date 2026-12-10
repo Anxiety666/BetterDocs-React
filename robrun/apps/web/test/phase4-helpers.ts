@@ -14,6 +14,7 @@ import {
 } from '../../bot/src/commands/handler';
 import type { ReplyPayload } from '../../bot/src/commands/embeds';
 import { GUILD_ID, OWNER_ID } from '../../../test-support/fake-discord';
+import { botPrisma } from '../../../test-support/db';
 import { silentLogger } from '../../../test-support/noop';
 import { setupPhase3, type Env } from './phase3-helpers';
 
@@ -46,7 +47,9 @@ export async function setupCommands(over: { siteUrl?: string | null } = {}): Pro
     await owner.rolePermission.createMany({ data: r.perms.map((permission) => ({ roleId: r.id, permission })) });
   }
   const cmd: CommandEnv & { ownerDiscordId: string } = {
-    prisma: env.deps.prisma,
+    // Sous le VRAI rôle PostgreSQL du bot quand TEST_BOT_DATABASE_URL est défini (sinon propriétaire de test) : une commande qui exigerait
+    // un droit que le bot n'a pas échoue ici et non en production.
+    prisma: botPrisma(),
     discord: env.deps.discord,
     guildId: GUILD_ID,
     ownerDiscordIds: [OWNER_ID],

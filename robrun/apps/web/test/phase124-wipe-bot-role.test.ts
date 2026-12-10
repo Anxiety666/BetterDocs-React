@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getWipeSettings, planDeparture, toParisLocal, updateDeparture } from '@robrun/core';
+import { getWipeSettings, type PermissionKey, planDeparture, toParisLocal, updateDeparture } from '@robrun/core';
 import { botPrisma } from '../../../test-support/db';
 import { person, setupCommands, slash, type Ctx } from './phase4-helpers';
 
@@ -88,7 +88,7 @@ describe('/wipe sous le rôle PostgreSQL du bot', () => {
 
 describe('modification d’un départ : tout ou rien', () => {
   const actor = { discordId: '740000000000000302', username: 'Capitaine' };
-  const perms = new Set(['events.view', 'events.respond', 'departures.plan']);
+  const perms: ReadonlySet<PermissionKey> = new Set<PermissionKey>(['events.view', 'events.respond', 'departures.plan']);
   const ctx = () => ({ perms, guildId: null });
 
   it('un refus (version périmée) ne modifie ni le serveur ni le message ni l’opération', async () => {
