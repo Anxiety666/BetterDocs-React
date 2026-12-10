@@ -18,6 +18,7 @@ const SECTIONS: { label: string; href: string; kind?: KnowledgeKind }[] = [
   { label: 'Véhicules', href: '/encyclopedie/recherche?type=VEHICLE', kind: 'VEHICLE' },
   { label: 'Braquages', href: '/encyclopedie/recherche?type=HEIST', kind: 'HEIST' },
   { label: 'Guides', href: '/encyclopedie/recherche?type=GUIDE', kind: 'GUIDE' },
+  { label: 'Mécaniques', href: '/encyclopedie/recherche?type=MECHANIC', kind: 'MECHANIC' },
   { label: 'Astuces', href: '/encyclopedie/recherche?type=TIP', kind: 'TIP' },
   { label: 'Glossaire', href: '/encyclopedie/recherche?type=GLOSSARY', kind: 'GLOSSARY' },
 ];
@@ -113,42 +114,5 @@ export function FactGrid({ facts }: { facts: Fact[] }) {
 }
 
 /** Mise en forme minimale du corps d'une fiche : titres, listes et paragraphes ; tout est du texte échappé (aucun HTML accepté). */
-export function MarkdownLite({ text }: { text: string }) {
-  const blocks: ReactNode[] = [];
-  let list: string[] = [];
-  let para: string[] = [];
-  const flush = () => {
-    if (para.length) blocks.push(<p key={`p${blocks.length}`}>{para.join(' ')}</p>);
-    if (list.length)
-      blocks.push(
-        <ul key={`l${blocks.length}`} className="list-disc space-y-1 pl-5">
-          {list.map((l, i) => (
-            <li key={i}>{l}</li>
-          ))}
-        </ul>,
-      );
-    para = [];
-    list = [];
-  };
-  for (const raw of text.split('\n')) {
-    const line = raw.trimEnd();
-    const h = /^#{1,4}\s+(.*)$/.exec(line);
-    if (h) {
-      flush();
-      blocks.push(
-        <h3 key={`h${blocks.length}`} className="pt-2 text-base font-medium text-fg">
-          {h[1]}
-        </h3>,
-      );
-    } else if (/^[-*]\s+/.test(line)) {
-      if (para.length) flush();
-      list.push(line.replace(/^[-*]\s+/, ''));
-    } else if (line.trim() === '') flush();
-    else {
-      if (list.length) flush();
-      para.push(line.trim());
-    }
-  }
-  flush();
-  return <div className="space-y-3 text-sm leading-relaxed text-dim">{blocks}</div>;
-}
+
+export { MarkdownLite } from './markdown';

@@ -10,11 +10,14 @@ import {
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
+import { headingsOf } from '@/components/wiki/markdown-parse';
 import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
 export const dynamic = 'force-dynamic';
+
+const EDITORIAL_KINDS = new Set(['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY', 'LOCATION']);
 
 type Data = Record<string, unknown>;
 const n = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -81,6 +84,7 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
         back: true,
       })),
   ];
+  const toc = e.body ? headingsOf(e.body).filter((h) => h.level === 2) : [];
   const gear = Array.isArray(d.gear) ? (d.gear as Data[]) : [];
   const slugs = new Set(related.map((r) => r.slug));
   return (
@@ -133,15 +137,38 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
           </section>
         )}
 
-        {e.body && (
-          <details className="card p-4">
-            <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
-              Détails et description d’origine
-            </summary>
-            <div className="mt-3">
-              <MarkdownLite text={e.body} />
-            </div>
-          </details>
+        {e.body && EDITORIAL_KINDS.has(e.kind) ? (
+          <article className="space-y-4">
+            {toc.length > 2 && (
+              <nav aria-label="Dans cette fiche" className="card p-4">
+                <p className="text-xs text-muted">Dans cette fiche</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {toc.map((h) => (
+                    <li key={h.id}>
+                      <a
+                        href={`#${h.id}`}
+                        className="inline-flex min-h-11 items-center rounded-full border border-line px-3 text-sm text-dim hover:text-fg lg:min-h-9"
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
+            <MarkdownLite text={e.body} />
+          </article>
+        ) : (
+          e.body && (
+            <details className="card p-4">
+              <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
+                Détails et description d’origine
+              </summary>
+              <div className="mt-3">
+                <MarkdownLite text={e.body} />
+              </div>
+            </details>
+          )
         )}
 
         {related.length > 0 && (

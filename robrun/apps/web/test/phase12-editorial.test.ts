@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { EDITORIAL_ENTRIES, importEditorial, searchKnowledge, writeEntry, getEntryBySlug } from '@robrun/core';
+import { headingsOf, parseMarkdown } from '@/components/wiki/markdown-parse';
 import { testPrisma } from '../../../test-support/db';
 
 /** PHASE 12 — fiches rédigées en français : intégrité des données, import idempotent, corrections manuelles préservées. */
@@ -65,5 +66,24 @@ describe('import éditorial', () => {
     expect(again.protected).toBeGreaterThan(0);
     const after = await getEntryBySlug(prisma, 'meca-notoriete');
     expect(after?.summary).toBe('Correction manuelle.');
+  });
+});
+
+describe('rendu markdown restreint', () => {
+  it('lit tableaux, listes numérotées, cases à cocher et titres, sans HTML brut', () => {
+    const b = parseMarkdown(
+      '## A\n| x | y |\n| --- | --- |\n| 1 | 2 |\n\n1. un\n2. deux\n\n- [x] fait\n- [ ] à faire\n\n<script>alert(1)</script> **gras**',
+    );
+    expect(b.map((x) => x.t)).toEqual(['h', 'table', 'ol', 'ul', 'p']);
+    const t = b[1];
+    expect(t?.t === 'table' && t.rows[0]).toEqual(['1', '2']);
+    const u = b[3];
+    expect(u?.t === 'ul' && u.items.map((i) => i.check)).toEqual([true, false]);
+    const p = b[4];
+    expect(p?.t === 'p' && p.text).toContain('<script>');
+    expect(headingsOf('## Un titre\n## Un titre')).toEqual([
+      { id: 'un-titre', text: 'Un titre', level: 2 },
+      { id: 'un-titre-2', text: 'Un titre', level: 2 },
+    ]);
   });
 });
