@@ -39,6 +39,8 @@ import {
   errorEmbed,
   financesEmbed,
   helpEmbed,
+  helpViewFromValue,
+  type HelpView,
   parseHelpCid,
   historyEmbed,
   invalidEmbed,
@@ -97,6 +99,8 @@ export interface CommandInteractionLike extends BaseInteractionLike {
 
 export interface ButtonInteractionLike extends BaseInteractionLike {
   customId: string;
+  /** Valeurs choisies si l'interaction vient d'un menu déroulant. */
+  values?: readonly string[];
   deferUpdate(): Promise<void>;
   /** Remplace le message qui porte le bouton. */
   editReply(payload: ReplyPayload): Promise<void>;
@@ -279,7 +283,12 @@ function refusalEmbed(r: Refusal): Embed {
 
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
 /** Boutons de catégorie de `/aide` : réservés à l'auteur, droits recalculés à chaque clic (ce qui n'est plus permis disparaît de la liste). */
-async function handleHelpButton(env: CommandEnv, i: ButtonInteractionLike, nav: { userId: string; view: number | 'home' }): Promise<void> {
+async function handleHelpButton(
+  env: CommandEnv,
+  i: ButtonInteractionLike,
+  nav0: { userId: string; view: HelpView | 'sel' },
+): Promise<void> {
+  const nav = { userId: nav0.userId, view: nav0.view === 'sel' ? helpViewFromValue(i.values?.[0]) : nav0.view };
   try {
     await i.deferUpdate();
   } catch (error) {

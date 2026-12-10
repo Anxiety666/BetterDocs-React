@@ -1,4 +1,10 @@
-import { MessageFlags, type AutocompleteInteraction, type ButtonInteraction, type ChatInputCommandInteraction } from 'discord.js';
+import {
+  MessageFlags,
+  type AutocompleteInteraction,
+  type ButtonInteraction,
+  type ChatInputCommandInteraction,
+  type StringSelectMenuInteraction,
+} from 'discord.js';
 import type { AutocompleteInteractionLike, ButtonInteractionLike, CommandInteractionLike } from './handler';
 
 /** Adaptateurs entre les interactions réelles de discord.js et les interfaces minimales du gestionnaire. */
@@ -26,8 +32,9 @@ export function wrapCommand(i: ChatInputCommandInteraction): CommandInteractionL
   };
 }
 
-export function wrapButton(i: ButtonInteraction): ButtonInteractionLike {
+export function wrapButton(i: ButtonInteraction | StringSelectMenuInteraction): ButtonInteractionLike {
   return {
+    ...(i.isStringSelectMenu() ? { values: i.values } : {}),
     id: i.id,
     guildId: i.guildId,
     user: { id: i.user.id, bot: i.user.bot },

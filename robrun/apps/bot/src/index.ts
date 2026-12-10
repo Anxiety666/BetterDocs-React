@@ -62,7 +62,7 @@ const financeNotifications = startFinanceNotificationLoop({
 });
 const events = startEventLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const privacyPurges = startPrivacyPurgeLoop({ prisma, logger });
-const automation = startAutomationLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
+const automation = startAutomationLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl ?? undefined, logger });
 const reminders = startReminderLoop({
   prisma,
   client: rest,
@@ -93,7 +93,7 @@ client.once(Events.ClientReady, (c) => {
 
 client.on(Events.InteractionCreate, (interaction) => {
   if (interaction.isChatInputCommand()) void handleCommandInteraction(commandEnv, wrapCommand(interaction));
-  else if (interaction.isButton()) void handleButtonInteraction(commandEnv, wrapButton(interaction));
+  else if (interaction.isButton() || interaction.isStringSelectMenu()) void handleButtonInteraction(commandEnv, wrapButton(interaction));
   else if (interaction.isAutocomplete()) void handleAutocompleteInteraction(commandEnv, wrapAutocomplete(interaction));
 });
 

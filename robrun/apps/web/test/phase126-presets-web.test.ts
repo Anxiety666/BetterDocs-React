@@ -30,7 +30,7 @@ beforeEach(async () => {
   ] as const) {
     env.fake.addRole(id, `Rôle ${id.slice(-2)}`, 20);
     await db().discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 20 } });
-    if (perms.length) await db().rolePermission.createMany({ data: perms.map((permission) => ({ roleId: id, permission })) });
+    await db().rolePermission.createMany({ data: perms.map((permission) => ({ roleId: id, permission })) });
   }
   viewer = (await member(env, 'lecteur', [R_VIEW])).session;
   nobody = (await member(env, 'simple', [R_NONE])).session;

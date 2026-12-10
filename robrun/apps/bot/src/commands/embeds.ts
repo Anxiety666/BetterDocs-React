@@ -1,3 +1,4 @@
+import { COLOR, FOOTER } from './design';
 import {
   PERIOD_CHOICES,
   SORT_CHOICES,
@@ -33,12 +34,15 @@ export interface Embed {
 }
 
 export interface Button {
-  type: 2;
-  style: 1 | 2 | 3 | 4 | 5;
-  label: string;
+  /** 2 = bouton, 3 = menu déroulant (les menus ont `options` ; ils occupent seuls une rangée). */
+  type: 2 | 3;
+  style?: 1 | 2 | 3 | 4 | 5;
+  label?: string;
   custom_id?: string;
   url?: string;
   disabled?: boolean;
+  placeholder?: string;
+  options?: { label: string; value: string; description?: string; default?: boolean }[];
 }
 export interface ActionRow {
   type: 1;
@@ -50,15 +54,7 @@ export interface ReplyPayload {
   allowedMentions: { parse: [] };
 }
 
-export const COLOR = {
-  brand: 0xc0392b,
-  success: 0x2e8b57,
-  warning: 0xd68910,
-  danger: 0xb03a2e,
-  info: 0x5865f2,
-  neutral: 0x6b7280,
-} as const;
-export const FOOTER = 'ROB RUN · argent virtuel du jeu';
+export { COLOR, FOOTER } from './design';
 
 // Limites de l'API Discord (un embed dépassant l'une d'elles est REFUSÉ en entier).
 const MAX_TITLE = 256;
@@ -312,28 +308,63 @@ function chunkLines(lines: string[], max = 1000): string[] {
 
 export const HELP_CID_PREFIX = 'aide';
 /** `aide:<auteur>:<groupe|home>` — réservé à l'auteur de la commande, droits revérifiés à chaque clic. */
-export function parseHelpCid(customId: string): { userId: string; view: number | 'home' } | null {
-  const m = /^aide:(\d{17,20}):(home|\d{1,2})$/u.exec(customId);
+export type HelpView = number | 'home' | 'start';
+/** `sel` = menu déroulant : la vue vient de la valeur choisie (`home`, `start` ou le numéro de catégorie). */
+export function parseHelpCid(customId: string): { userId: string; view: HelpView | 'sel' } | null {
+  const m = /^aide:(\d{17,20}):(home|start|sel|\d{1,2})$/u.exec(customId);
   if (!m) return null;
-  return { userId: m[1]!, view: m[2] === 'home' ? 'home' : Number(m[2]) };
+  const v = m[2]!;
+  return { userId: m[1]!, view: v === 'home' || v === 'start' || v === 'sel' ? v : Number(v) };
 }
+
+/** Valeur d'un menu déroulant d'aide -> vue ; toute valeur inconnue revient à l'accueil. */
+export function helpViewFromValue(value: string | undefined): HelpView {
+  if (value === 'start') return 'start';
+  return value !== undefined && /^\d{1,2}$/u.test(value) ? Number(value) : 'home';
+}
+
+/** Commandes à connaître en arrivant (affichées seulement si les droits les permettent) : jamais de droit supplémentaire. */
+const HELP_ESSENTIALS = ['aide', 'profil', 'question', 'debutant', 'astuce', 'site'] as const;
+/** Exemple concret par catégorie (affiché seulement si la commande est disponible). */
+const HELP_EXAMPLES: Record<string, { command: string; example: string }> = {
+  Profil: { command: 'profil', example: '`/profil` — votre fiche et vos chiffres.' },
+  Banque: { command: 'banque', example: '`/banque` — le solde calculé du clan.' },
+  Renseignements: { command: 'serveurs', example: '`/serveurs` — l’état des serveurs du jeu.' },
+  Départ: { command: 'wipe', example: '`/wipe infos` — le prochain départ collectif.' },
+  ZOBIUM: { command: 'question', example: '`/question Comment gagner de l’argent au début ?`' },
+  Pratique: { command: 'site', example: '`/site` — le lien vers le site du clan.' },
+};
 
 export function helpEmbed(
   entries: HelpEntry[],
   hiddenCount: number,
   siteUrl: string | null = null,
-  nav?: { userId: string; view: number | 'home' },
+  nav?: { userId: string; view: HelpView },
 ): { embed: Embed; components: ActionRow[] } {
   const groups = HELP_GROUPS.map((g, index) => ({ g, index, list: entries.filter((e) => g.names.includes(e.spec.name)) })).filter(
     (x) => x.list.length > 0,
   );
-  const focus = nav && nav.view !== 'home' ? groups.find((x) => x.index === nav.view) : undefined;
-  const shown = focus ? [focus] : groups;
-  const fields = shown.flatMap(({ g, list }) =>
-    chunkLines(list.map((e) => e.spec.usage)).map((value, k) => ({ name: k === 0 ? g.title : `${g.title} (suite)`, value })),
-  );
+  const start = nav?.view === 'start';
+  const focus = nav && typeof nav.view === 'number' ? groups.find((x) => x.index === nav.view) : undefined;
+  const shown = focus ? [focus] : start ? [] : groups;
+  const essentials = entries.filter((e) => (HELP_ESSENTIALS as readonly string[]).includes(e.spec.name));
+  const exampleOf = focus ? HELP_EXAMPLES[focus.g.short] : undefined;
+  const fields: NonNullable<Embed['fields']> = [
+    ...(start && essentials.length > 0
+      ? [
+          {
+            name: '🚀 Pour bien démarrer',
+            value:
+              chunkLines(HELP_ESSENTIALS.flatMap((n) => essentials.filter((e) => e.spec.name === n).map((e) => e.spec.usage)))[0] ?? '—',
+          },
+        ]
+      : []),
+    ...shown.flatMap(({ g, list }) =>
+      chunkLines(list.map((e) => e.spec.usage)).map((value, k) => ({ name: k === 0 ? g.title : `${g.title} (suite)`, value })),
+    ),
+  ];
   const hiddenField =
-    hiddenCount > 0 && !focus
+    hiddenCount > 0 && !focus && !start
       ? [
           {
             name: 'Droits insuffisants',
@@ -343,29 +374,65 @@ export function helpEmbed(
       : [];
   const embed: Embed = {
     ...base(COLOR.brand),
-    title: focus ? `El Zobbot — aide · ${focus.g.short}` : 'El Zobbot — aide',
+    title: focus ? `El Zobbot — aide · ${focus.g.short}` : start ? 'El Zobbot — premiers pas' : 'El Zobbot — aide',
     description:
       entries.length === 0
         ? 'Aucune commande n’est disponible avec vos droits actuels.'
-        : focus
-          ? 'Tapez `/` puis le nom de la commande : Discord vous guide pour chaque option. Les réponses sont privées par défaut.'
-          : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.' +
-            (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
+        : start
+          ? 'Les commandes à connaître pour commencer. Tapez `/` puis le nom : Discord vous guide pour chaque option, et les réponses restent privées.'
+          : focus
+            ? `Tapez \`/\` puis le nom de la commande : Discord vous guide pour chaque option. Les réponses sont privées par défaut.${
+                exampleOf && entries.some((e) => e.spec.name === exampleOf.command) ? `\n**Exemple** : ${exampleOf.example}` : ''
+              }`
+            : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.' +
+              (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
     ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
   };
   const rows: ActionRow[] = [];
-  if (nav && groups.length > 1) {
-    const cats: Button[] = groups.map(({ g, index }) => ({
-      type: 2,
-      style: focus?.index === index ? 1 : 2,
-      label: g.short,
-      custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${index}`,
-      ...(focus?.index === index ? { disabled: true } : {}),
-    }));
-    if (focus) cats.unshift({ type: 2, style: 2, label: 'Tout', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:home` });
+  if (nav && groups.length > 0) {
+    const current = focus ? String(focus.index) : start ? 'start' : 'home';
+    const menu: Button = {
+      type: 3,
+      custom_id: `${HELP_CID_PREFIX}:${nav.userId}:sel`,
+      placeholder: 'Choisir une catégorie',
+      options: [
+        { label: 'Accueil — toutes les commandes', value: 'home', default: current === 'home' },
+        { label: 'Premiers pas', value: 'start', description: 'Les commandes à connaître pour commencer', default: current === 'start' },
+        ...groups.map(({ g, index }) => ({
+          label: g.short,
+          value: String(index),
+          description: clip(g.title.replace(/^\S+\s/u, ''), 100),
+          default: current === String(index),
+        })),
+      ],
+    };
+    rows.push({ type: 1, components: [menu] });
+    const cats: Button[] = [
+      ...(start || focus
+        ? [{ type: 2 as const, style: 2 as const, label: 'Tout', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:home` }]
+        : []),
+      ...(start
+        ? []
+        : [{ type: 2 as const, style: 2 as const, label: 'Premiers pas', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:start` }]),
+      ...groups.map(({ g, index }) => ({
+        type: 2 as const,
+        style: focus?.index === index ? (1 as const) : (2 as const),
+        label: g.short,
+        custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${index}`,
+        ...(focus?.index === index ? { disabled: true } : {}),
+      })),
+    ];
     for (let k = 0; k < cats.length && rows.length < 3; k += 5) rows.push({ type: 1, components: cats.slice(k, k + 5) });
   }
   const available = new Set(entries.map((e) => e.spec.name as string));
+  // Académie et encyclopédie : seulement dans l'aide interactive et si les commandes de savoir sont accessibles (le site revérifie les droits).
+  const learn =
+    nav && available.has('question')
+      ? [
+          { label: 'Académie', path: '/academie' },
+          { label: 'Encyclopédie', path: '/encyclopedie' },
+        ]
+      : [];
   const buttons: Button[] = siteUrl
     ? [
         { type: 2, style: 5, label: 'Ouvrir le site', url: siteUrl },
@@ -375,12 +442,13 @@ export function helpEmbed(
           label: l.label,
           url: `${siteUrl}${l.path}`,
         })),
+        ...learn.map((l) => ({ type: 2 as const, style: 5 as const, label: l.label, url: `${siteUrl}${l.path}` })),
       ]
     : [];
-  // Une rangée Discord porte au plus 5 boutons : les liens du site sont répartis sur plusieurs rangées.
+  // Une rangée Discord porte au plus 5 boutons : les liens du site sont répartis sur au plus deux rangées.
   const linkRows: ActionRow[] = [];
-  for (let k = 0; k < buttons.length; k += 5) linkRows.push({ type: 1, components: buttons.slice(k, k + 5) });
-  return { embed, components: [...linkRows, ...rows].slice(0, 5) };
+  for (let k = 0; k < buttons.length && linkRows.length < 2; k += 5) linkRows.push({ type: 1, components: buttons.slice(k, k + 5) });
+  return { embed, components: nav ? [...rows, ...linkRows].slice(0, 5) : linkRows };
 }
 
 export function siteEmbed(url: string | null, canOpen: boolean): { embed: Embed; components: ActionRow[] } {

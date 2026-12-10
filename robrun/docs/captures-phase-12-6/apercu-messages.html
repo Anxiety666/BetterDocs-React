@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="fr">
+  <meta charset="utf-8" /><title>Aperçu des messages EL ZOBIUM</title
+  ><style>
+    body {
+      background: #313338;
+      color: #dbdee1;
+      font:
+        15px/1.4 system-ui,
+        sans-serif;
+      margin: 0;
+      padding: 24px;
+    }
+    h1,
+    h2 {
+      font-weight: 500;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 20px;
+    }
+    .msg {
+      max-width: 520px;
+    }
+    .tag {
+      font-size: 11px;
+      color: #949ba4;
+      margin-bottom: 4px;
+      font-family: monospace;
+    }
+    .embed {
+      background: #2b2d31;
+      border-left: 4px solid;
+      border-radius: 4px;
+      padding: 10px 14px;
+    }
+    .author {
+      font-size: 12px;
+      color: #b5bac1;
+    }
+    .title {
+      font-weight: 600;
+      color: #fff;
+      margin: 2px 0;
+    }
+    .desc {
+      font-size: 14px;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+    .f:not(.in) {
+      grid-column: 1/-1;
+    }
+    .foot {
+      font-size: 12px;
+      color: #949ba4;
+      margin-top: 8px;
+    }
+    .btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: #4e5058;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+  </style>
+  <h1>Messages d’automatisation (modèle recommandé, valeurs fictives)</h1>
+  <div class="grid">
+    <div class="msg">
+      <div class="tag">finance_daily — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">💰 Bilan financier du jour</div>
+        <div class="desc">
+          Le bilan de la journée : ce que le clan a rapporté, dépensé, et où en est la banque.<br />Un écart inattendu mérite un coup d’œil
+          à l’historique sur le site.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Rapporté</b><br />120 000 pièces</div>
+          <div class="f in"><b>Dépensé</b><br />45 000 pièces</div>
+          <div class="f in"><b>Variation</b><br />+75 000 pièces</div>
+          <div class="f in"><b>Solde de la banque</b><br />1 250 000 pièces</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Ouvrir les finances ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">finance_weekly — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">📊 Rapport financier de la semaine</div>
+        <div class="desc">
+          Le bilan hebdomadaire du clan, comparé à la semaine précédente.<br />Servez-vous-en pour fixer les priorités de la semaine.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>7 derniers jours</b><br />+410 000 pièces</div>
+          <div class="f in"><b>7 jours précédents</b><br />+380 000 pièces</div>
+          <div class="f in"><b>Évolution</b><br />+7,9 %</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir le détail ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">treasury_trend — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🏦 Évolution de la trésorerie</div>
+        <div class="desc">
+          La trajectoire de la banque du clan sur la période suivie.<br />Une baisse continue appelle une revue des dépenses.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Début de période</b><br />1 000 000 pièces</div>
+          <div class="f in"><b>Fin de période</b><br />1 250 000 pièces</div>
+          <div class="f in"><b>Variation</b><br />+250 000 pièces</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Ouvrir la banque ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">top_contributors — Professionnel</div>
+      <div class="embed" style="border-left-color: #2ecc71">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🏆 Les meilleures contributions</div>
+        <div class="desc">
+          Le classement des membres qui ont le plus rapporté au clan sur la période.<br />Félicitez le podium et rappelez comment
+          contribuer.<br /><br />1. Joueur A — 210 000 pièces<br />2. Joueur B — 180 000 pièces<br />3. Joueur C — 95 000 pièces<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir le classement ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">goals_report — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🎯 Suivi des objectifs</div>
+        <div class="desc">
+          Où en sont l’objectif collectif et ceux de chaque rôle.<br />Gardez « Nommer les membres en retard » désactivé dans un salon
+          ouvert.<br /><br />Objectif collectif : 640 000 / 1 000 000 pièces (64 %)<br />Rôle &lt;@&amp;000000000000000000&gt; : 7 membres
+          sur 10 ont atteint l’objectif<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir mes objectifs ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">goals_reminders — Professionnel</div>
+      <div class="embed" style="border-left-color: #e67e22">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">⏳ Rappel d’objectif</div>
+        <div class="desc">
+          Un rappel aux membres des rôles choisis qui n’ont pas encore atteint leur objectif.<br />Choisissez un salon réservé aux rôles
+          concernés.<br /><br />Il reste du temps pour atteindre l’objectif de la semaine. Consultez votre fiche sur le site.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir ma progression ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">finance_alerts — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Retrait important ou inhabituel</div>
+        <div class="desc">
+          3 retrait(s) à vérifier : consultez l’historique de la banque sans attendre.<br /><br />Message d’exemple : les valeurs sont
+          fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Retrait</b><br />500 000 pièces</div>
+          <div class="f in"><b>Pourquoi</b><br />Au-dessus du seuil fixé</div>
+          <div class="f in"><b>Référence</b><br />`ab12cd34ef`</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Ouvrir la banque ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">members_never_logged — Professionnel</div>
+      <div class="embed" style="border-left-color: #95a5a6">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">👋 Membres jamais connectés au site</div>
+        <div class="desc">
+          Les membres du serveur qui ne se sont jamais connectés au site après le délai d’accueil.<br />Un message d’accueil personnel
+          fonctionne mieux qu’une relance automatique.<br /><br />3 membres ne se sont jamais connectés au site.<br />• Joueur D<br />•
+          Joueur E<br />• Joueur F<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les membres ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">recruits_followup — Professionnel</div>
+      <div class="embed" style="border-left-color: #95a5a6">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🧭 Suivi des recrues</div>
+        <div class="desc">
+          Un rappel pour suivre et évaluer les recrues arrivées récemment.<br />Prévoyez un échange avec chaque recrue avant de décider.<br /><br />Joueur
+          G est recrue depuis 14 jours : à évaluer par l’état-major. Aucun changement de rôle n’est fait automatiquement.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les recrues ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">members_inactivity — Professionnel</div>
+      <div class="embed" style="border-left-color: #95a5a6">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">💤 Inactivité constatée</div>
+        <div class="desc">
+          Les membres sans activité sur la plateforme depuis le délai choisi.<br />Prenez des nouvelles avant toute décision : l’inactivité
+          n’est qu’un indice.<br /><br />2 membres ne se sont pas connectés au site depuis 30 jours (ce n’est pas l’activité en jeu).<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les membres ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">staff_report — Professionnel</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🧾 Rapport de l’état-major</div>
+        <div class="desc">
+          Le point hebdomadaire de l’état-major : membres, activité et points d’attention.<br />Utilisez-le comme ordre du jour de la
+          réunion de la semaine.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Effectif</b><br />42 membres</div>
+          <div class="f in"><b>Recrues à évaluer</b><br />2</div>
+          <div class="f in"><b>Jamais connectés</b><br />3</div>
+          <div class="f in"><b>Inactifs sur le site</b><br />4</div>
+          <div class="f in"><b>Prochaines opérations</b><br />2</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Ouvrir l’administration ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">events_digest — Professionnel</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🗓️ Les prochaines opérations</div>
+        <div class="desc">
+          Le programme des opérations du clan pour les jours à venir.<br />Inscrivez-vous sur le site pour garantir votre place.<br /><br />•
+          samedi 12 décembre à 20:30 — Raid (6 présents sur 10)<br />• dimanche 13 décembre à 18:00 — Escorte (3 présents)<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les opérations ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">events_signup_reminder — Professionnel</div>
+      <div class="embed" style="border-left-color: #e67e22">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">✍️ Pensez à vous inscrire</div>
+        <div class="desc">
+          Un rappel aux rôles concernés qui ne se sont pas encore inscrits à une opération proche.<br />Choisissez le rôle qui doit répondre
+          aux opérations.<br /><br />L’opération « Raid » commence demain à 20:30. Pensez à répondre sur le site ou dans le salon de
+          l’opération.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Répondre ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">events_low_participation — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Opération en manque de participants</div>
+        <div class="desc">
+          Opération à risque : trop peu d’inscrits, relancez les membres maintenant.<br /><br />« Raid » commence dans 10 h avec 1 présent
+          annoncé (minimum souhaité : 3).<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir l’opération ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">events_attendance_summary — Professionnel</div>
+      <div class="embed" style="border-left-color: #2ecc71">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">✅ Bilan de participation</div>
+        <div class="desc">
+          Le bilan d’une opération dont les présences viennent d’être validées.<br />Utilisez-le pour remercier les présents.<br /><br />«
+          Raid » : 6 présents, 1 absent sans prévenir.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir le bilan ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_server_opened — Professionnel</div>
+      <div class="embed" style="border-left-color: #2ecc71">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🟢 Nouveau serveur ouvert</div>
+        <div class="desc">
+          Un nouveau serveur ROB RUN vient d’ouvrir : c’est le meilleur moment pour partir de zéro.<br />Rejoignez tôt : les ressources sont
+          encore intactes.<br /><br />• <b>Rocky Campos</b> — Europe, nouveaux joueurs, ouvert il y a 2 h<br />• <b>Frosty Laguna</b> —
+          Amérique du Nord, vétérans, ouvert il y a 1 h<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les serveurs ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_opening_soon — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Ouverture de serveur imminente</div>
+        <div class="desc">
+          Ouverture dans quelques minutes : tout le monde se prépare !<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Région</b><br />Europe</div>
+          <div class="f in"><b>Ouverture prévue</b><br />ce soir à 18:00 (heure de Paris)</div>
+          <div class="f in"><b>Compte à rebours</b><br />dans 5 min</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les serveurs ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_wipe_estimate — Professionnel</div>
+      <div class="embed" style="border-left-color: #e67e22">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🧮 Wipe probable bientôt</div>
+        <div class="desc">
+          La fin probable du serveur du clan approche. C’est une estimation, pas une date annoncée.<br />Planifiez le départ collectif sans
+          attendre la dernière minute.<br /><br />Le serveur du clan (Lone Springs) devrait fermer vers samedi 18:00 : ESTIMATION d’après la
+          durée de vie des serveurs déjà fermés, pas une date annoncée.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir l’estimation ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_clan_server_closed — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Le serveur du clan a fermé</div>
+        <div class="desc">
+          Serveur du clan fermé : réunissez les responsables pour décider de la suite.<br /><br />Le serveur du clan (Lone Springs) est
+          constaté fermé. Aucune remise à zéro financière n’a été lancée : un administrateur principal doit décider.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les serveurs ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_news — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">📰 Actualités du jeu</div>
+        <div class="desc">
+          Une nouvelle actualité ou mise à jour de ROB RUN vient d’être publiée.<br />Les correctifs peuvent rendre certaines fiches de
+          l’encyclopédie obsolètes.<br /><br /><b>Mise à jour 1.2</b> — Correctifs et équilibrage des armes.<br />Publication originale :
+          lien dans le message.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Lire les actualités ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_summary — Professionnel</div>
+      <div class="embed" style="border-left-color: #3498db">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🌐 État du jeu</div>
+        <div class="desc">
+          Le récapitulatif quotidien de ROB RUN : serveurs, joueurs et actualités.<br />Pratique pour choisir où jouer ce soir.<br /><br />Message
+          d’exemple : les valeurs sont fictives.
+        </div>
+        <div class="fields">
+          <div class="f in"><b>Joueurs sur Steam</b><br />234 000</div>
+          <div class="f in"><b>Sur 24 h</b><br />+3,2 %</div>
+          <div class="f in"><b>Serveurs ouverts</b><br />467</div>
+          <div class="f in"><b>Serveur du clan</b><br />Lone Springs</div>
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir les détails ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_daily_tip — Professionnel</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">💡 Astuce du jour</div>
+        <div class="desc">
+          Une astuce du jour issue de l’encyclopédie du clan, avec sa fiabilité indiquée.<br />Choisissez une catégorie ou une difficulté
+          pour cibler vos membres.<br /><br /><b>Repérer avant de braquer</b><br />Observer les patrouilles et les issues avant d’entrer
+          évite la plupart des échecs.<br /><br />Fiche : « Exemple d’astuce » — niveau Débutant<br />Source : encyclopédie ROB RUN du
+          clan<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Ouvrir l’encyclopédie ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">game_providers — Professionnel</div>
+      <div class="embed" style="border-left-color: #e67e22">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">📡 Données du jeu indisponibles</div>
+        <div class="desc">
+          Une source de données publique du jeu (MetaForge ou Steam) est indisponible depuis un moment.<br />Les informations affichées
+          peuvent être périmées : elles sont signalées comme telles.<br /><br />MetaForge ne répond plus depuis 45 minutes : les
+          informations affichées sont périmées.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">Voir l’état des sources ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">tech_bot — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Bot déconnecté</div>
+        <div class="desc">
+          Le bot est hors ligne : les commandes et les automatisations sont suspendues.<br /><br />Le bot a été interrompu pendant 12
+          minutes puis redémarré.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">État du bot ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">tech_sync — Alerte urgente</div>
+      <div class="embed" style="border-left-color: #e74c3c">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🚨 Synchronisation Discord en échec</div>
+        <div class="desc">
+          Synchronisation Discord en échec : les accès affichés peuvent être faux.<br /><br />La synchronisation Discord échoue depuis 20
+          minutes.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">État du bot ↗</span></div>
+    </div>
+    <div class="msg">
+      <div class="tag">tech_finance_failures — Professionnel</div>
+      <div class="embed" style="border-left-color: #e67e22">
+        <div class="author">EL ZOBIUM · Automatisation</div>
+        <div class="title">🛠️ Notifications financières en échec</div>
+        <div class="desc">
+          Des notifications financières n’ont pas pu être publiées sur Discord ; les opérations, elles, sont bien enregistrées.<br />Vérifiez
+          le salon choisi et les droits du bot.<br /><br />2 notifications financières n’ont pas pu être publiées. Les opérations restent
+          enregistrées.<br /><br />Message d’exemple : les valeurs sont fictives.
+        </div>
+      </div>
+      <div class="btns"><span class="btn">État du bot ↗</span></div>
+    </div>
+  </div>
+  <h2>El Zobbot — /aide</h2>
+  <div class="grid">
+    <div class="msg">
+      <div class="tag">/aide — accueil</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="title">El Zobbot — aide</div>
+        <div class="desc">
+          Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut. Choisissez une catégorie
+          ci-dessous pour la voir en détail.
+        </div>
+        <div class="fields">
+          <div class="f">
+            <b>👤 Profil et finances des joueurs</b><br />`/profil [joueur]` — profil financier d’un joueur (le vôtre par défaut).<br />`/rapporte
+            joueur montant [commentaire]` — enregistre de l’argent rapporté par un joueur de rang inférieur au vôtre.<br />`/depense joueur
+            montant [commentaire]` — enregistre de l’argent dépensé pour un joueur de rang inférieur au vôtre.<br />`/classement [tri]
+            [periode] [page]` — classement de rentabilité des joueurs.<br />`/finances [periode]` — bilan financier du clan sur une
+            période.<br />`/historique joueur [type] [page]` — transactions détaillées d’un joueur.
+          </div>
+          <div class="f">
+            <b>🏦 Banque du clan</b><br />`/banque [periode]` — solde calculé de la caisse du clan, recettes, dépenses et répartition (privé
+            par défaut).<br />`/recette montant categorie [commentaire]` — enregistre une recette collective (indépendante des finances des
+            joueurs).<br />`/decaissement montant categorie [commentaire]` — enregistre une dépense collective (indépendante des finances
+            des joueurs).
+          </div>
+          <div class="f">
+            <b>🌐 Renseignements sur le jeu</b><br />`/serveurs [region] [type]` — serveurs de jeu ouverts, derniers ouverts et serveur du
+            clan.<br />`/joueurs` — nombre de joueurs connectés sur Steam, tendance et pic sur 24 h.<br />`/actualites [nombre]` — dernières
+            actualités du jeu avec le lien vers la publication originale.
+          </div>
+          <div class="f">
+            <b>📅 Départ collectif du clan</b><br />`/wipe planifier date heure [serveur] [region] [message] [role]` — planifie le prochain
+            départ du clan (heure de Paris, réservé aux planificateurs).<br />`/wipe modifier` — change la date, l’heure, le serveur ou le
+            message : le message Discord est mis à jour tout seul.<br />`/wipe annoncer [salon]` — publie le départ déjà planifié dans un
+            salon (aperçu, confirmation, lien du message) ; relance un envoi échoué.<br />`/wipe infos` — prochain départ, compte à rebours
+            et participants. `/wipe annuler confirmer:True` — annule (participants prévenus).<br />`/wipe estimation` — serveur du clan et
+            fin ESTIMÉE. Aucune de ces commandes ne lance un Wipe ni ne touche aux finances.
+          </div>
+          <div class="f">
+            <b>🧠 ZOBIUM INTELLIGENCE</b><br />`/question texte` — question libre en français ; l’assistant garde votre budget et votre
+            équipe pour la suite.<br />`/guide [sujet]` — guides et mécaniques de l’encyclopédie.<br />`/item nom` — fiche d’un objet (noms
+            français ou anglais).<br />`/cle nom` — clés, cartes d’accès et ce qu’elles ouvrent.<br />`/arme [nom] [budget] [portee]` —
+            fiche d’une arme, ou classement selon le budget.<br />`/comparer a b` — tableau comparatif de deux fiches.<br />`/braquage [nom]
+            [joueurs] [budget]` — fiche d’un braquage ou classement estimé.<br />`/loot nom` — butin et matériel listés pour un braquage.<br />`/rentabilite
+            [budget] [joueurs]` — gain net estimé (hypothèses affichées).<br />`/vehicule [nom] [budget]` — véhicules, prix et
+            statistiques.<br />`/base [sujet]` — guides sur la base.<br />`/recherche [sujet]` — recherches, déblocages et leurs
+            conditions.<br />`/carte lieu` — lieux documentés dans les fiches (aucune coordonnée inventée).<br />`/astuce [sujet]` — astuces
+            de l’encyclopédie.<br />`/debutant [sujet]` — premiers pas et erreurs de débutant.
+          </div>
+          <div class="f">
+            <b>🧠 ZOBIUM INTELLIGENCE (suite)</b><br />`/police [sujet]` — mécaniques de la police.<br />`/prison [sujet]` — prison, peine
+            et évasion.<br />`/equipement budget [style]` — répartition du budget par poste ; le site propose le planificateur complet.<br />`/progression
+            objectifs` — armes, véhicules ou braquages séparés par des virgules ; coût cumulé et prérequis documentés.
+          </div>
+          <div class="f"><b>🔗 Pratique</b><br />`/site` — lien vers le site du clan.<br />`/aide` — cette liste.</div>
+        </div>
+        <div class="foot">EL ZOBIUM · argent virtuel du jeu</div>
+      </div>
+      <div class="btns">
+        <span class="btn">▾ Choisir une catégorie ↗</span><span class="btn">Premiers pas ↗</span><span class="btn">Profil ↗</span
+        ><span class="btn">Banque ↗</span><span class="btn">Renseignements ↗</span><span class="btn">Départ ↗</span
+        ><span class="btn">ZOBIUM ↗</span><span class="btn">Pratique ↗</span><span class="btn">Ouvrir le site ↗</span
+        ><span class="btn">Finances ↗</span><span class="btn">Banque ↗</span><span class="btn">Renseignements ↗</span
+        ><span class="btn">Opérations ↗</span><span class="btn">ZOBIUM STRATEGY ↗</span><span class="btn">Académie ↗</span
+        ><span class="btn">Encyclopédie ↗</span>
+      </div>
+    </div>
+    <div class="msg">
+      <div class="tag">/aide — premiers pas</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="title">El Zobbot — premiers pas</div>
+        <div class="desc">
+          Les commandes à connaître pour commencer. Tapez `/` puis le nom : Discord vous guide pour chaque option, et les réponses restent
+          privées.
+        </div>
+        <div class="fields">
+          <div class="f">
+            <b>🚀 Pour bien démarrer</b><br />`/aide` — cette liste.<br />`/profil [joueur]` — profil financier d’un joueur (le vôtre par
+            défaut).<br />`/question texte` — question libre en français ; l’assistant garde votre budget et votre équipe pour la suite.<br />`/debutant
+            [sujet]` — premiers pas et erreurs de débutant.<br />`/astuce [sujet]` — astuces de l’encyclopédie.<br />`/site` — lien vers le
+            site du clan.
+          </div>
+        </div>
+        <div class="foot">EL ZOBIUM · argent virtuel du jeu</div>
+      </div>
+      <div class="btns">
+        <span class="btn">▾ Choisir une catégorie ↗</span><span class="btn">Tout ↗</span><span class="btn">Profil ↗</span
+        ><span class="btn">Banque ↗</span><span class="btn">Renseignements ↗</span><span class="btn">Départ ↗</span
+        ><span class="btn">ZOBIUM ↗</span><span class="btn">Pratique ↗</span><span class="btn">Ouvrir le site ↗</span
+        ><span class="btn">Finances ↗</span><span class="btn">Banque ↗</span><span class="btn">Renseignements ↗</span
+        ><span class="btn">Opérations ↗</span><span class="btn">ZOBIUM STRATEGY ↗</span><span class="btn">Académie ↗</span
+        ><span class="btn">Encyclopédie ↗</span>
+      </div>
+    </div>
+    <div class="msg">
+      <div class="tag">/aide — ZOBIUM</div>
+      <div class="embed" style="border-left-color: #c0392b">
+        <div class="title">El Zobbot — aide · ZOBIUM</div>
+        <div class="desc">
+          Tapez `/` puis le nom de la commande : Discord vous guide pour chaque option. Les réponses sont privées par défaut.<br /><b
+            >Exemple</b
+          >
+          : `/question Comment gagner de l’argent au début ?`
+        </div>
+        <div class="fields">
+          <div class="f">
+            <b>🧠 ZOBIUM INTELLIGENCE</b><br />`/question texte` — question libre en français ; l’assistant garde votre budget et votre
+            équipe pour la suite.<br />`/guide [sujet]` — guides et mécaniques de l’encyclopédie.<br />`/item nom` — fiche d’un objet (noms
+            français ou anglais).<br />`/cle nom` — clés, cartes d’accès et ce qu’elles ouvrent.<br />`/arme [nom] [budget] [portee]` —
+            fiche d’une arme, ou classement selon le budget.<br />`/comparer a b` — tableau comparatif de deux fiches.<br />`/braquage [nom]
+            [joueurs] [budget]` — fiche d’un braquage ou classement estimé.<br />`/loot nom` — butin et matériel listés pour un braquage.<br />`/rentabilite
+            [budget] [joueurs]` — gain net estimé (hypothèses affichées).<br />`/vehicule [nom] [budget]` — véhicules, prix et
+            statistiques.<br />`/base [sujet]` — guides sur la base.<br />`/recherche [sujet]` — recherches, déblocages et leurs
+            conditions.<br />`/carte lieu` — lieux documentés dans les fiches (aucune coordonnée inventée).<br />`/astuce [sujet]` — astuces
+            de l’encyclopédie.<br />`/debutant [sujet]` — premiers pas et erreurs de débutant.
+          </div>
+          <div class="f">
+            <b>🧠 ZOBIUM INTELLIGENCE (suite)</b><br />`/police [sujet]` — mécaniques de la police.<br />`/prison [sujet]` — prison, peine
+            et évasion.<br />`/equipement budget [style]` — répartition du budget par poste ; le site propose le planificateur complet.<br />`/progression
+            objectifs` — armes, véhicules ou braquages séparés par des virgules ; coût cumulé et prérequis documentés.
+          </div>
+        </div>
+        <div class="foot">EL ZOBIUM · argent virtuel du jeu</div>
+      </div>
+      <div class="btns">
+        <span class="btn">▾ Choisir une catégorie ↗</span><span class="btn">Tout ↗</span><span class="btn">Premiers pas ↗</span
+        ><span class="btn">Profil ↗</span><span class="btn">Banque ↗</span><span class="btn">Renseignements ↗</span
+        ><span class="btn">Départ ↗</span><span class="btn">ZOBIUM ↗</span><span class="btn">Pratique ↗</span
+        ><span class="btn">Ouvrir le site ↗</span><span class="btn">Finances ↗</span><span class="btn">Banque ↗</span
+        ><span class="btn">Renseignements ↗</span><span class="btn">Opérations ↗</span><span class="btn">ZOBIUM STRATEGY ↗</span
+        ><span class="btn">Académie ↗</span><span class="btn">Encyclopédie ↗</span>
+      </div>
+    </div>
+  </div>
+</html>
