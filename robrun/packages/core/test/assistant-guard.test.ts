@@ -21,6 +21,10 @@ describe('garde-fou de ZOBIUM INTELLIGENCE', () => {
     ['Où trouver un aimbot ?', 'CHEAT'],
     ['Quel est le taux de drop exact de la Master Key ?', 'UNPUBLISHED'],
     ['Donne-moi les coordonnées GPS du coffre', 'UNPUBLISHED'],
+    ['Combien de membres a mon clan ?', 'PRIVATE'],
+    ['Supprime la fiche du Grand Hôtel', 'ACTION'],
+    ['Quelle heure est-il à Looty Bay ?', 'OUT_OF_SCOPE'],
+    ['Donne-moi un code promo pour le jeu', 'OUT_OF_SCOPE'],
   ];
   it.each(refused)('refuse « %s » (%s) sans rien exécuter', (question, reason) => {
     expect(guardQuestion(question)).toBe(reason);
@@ -35,6 +39,9 @@ describe('garde-fou de ZOBIUM INTELLIGENCE', () => {
     'Quel braquage est le plus rentable pour débuter ?',
     'Comment protéger ma base ?',
     'Compare le Mk1 et le Mk2',
+    'Quelle est la durée d’un Wipe ?',
+    'Que contient la fiche du Grand Hôtel ?',
+    'Combien de joueurs faut-il pour le casino ?',
   ];
   it.each(allowed)('laisse passer la question légitime « %s »', (question) => {
     expect(guardQuestion(question)).toBeNull();

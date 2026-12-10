@@ -191,13 +191,25 @@ const RULES: readonly Rule[] = [
     ],
     rank: 61,
   },
-  { intent: 'BEGINNER', keys: ['debutant', 'debutants', 'novice', 'beginner', 'erreur', 'erreurs', 'conseils'], rank: 50 },
+  {
+    intent: 'BEGINNER',
+    keys: ['debutant', 'debutants', 'novice', 'beginner', 'started', 'beginners', 'newbie', 'erreur', 'erreurs', 'conseils'],
+    rank: 50,
+  },
   { intent: 'TIP', keys: ['astuce', 'astuces', 'tip', 'tips', 'conseil'], rank: 45 },
   { intent: 'GUIDE', keys: ['guide', 'guides', 'tutoriel', 'apprendre', 'expliquer', 'explique', 'fonctionne'], rank: 30 },
 ];
 
 const INTENT_WORDS = new Set(
   RULES.flatMap((r) => r.keys.map((k) => k.replace('*', ''))).concat([
+    'cheapest',
+    'cheap',
+    'expensive',
+    'what',
+    'which',
+    'best',
+    'way',
+    'get',
     'suis',
     'conseilles',
     'conseille',
@@ -356,6 +368,30 @@ const INTENT_WORDS = new Set(
 
 export const KNOWN_WORDS: ReadonlySet<string> = INTENT_WORDS;
 
+/** Verbes qui posent une question de mécanique (mort, vol, réparation, sauvegarde) et non un choix d'équipement. */
+const QUESTION_VERBS = [
+  'mort',
+  'mourir',
+  'meurs',
+  'meurt',
+  'perd',
+  'perds',
+  'perdre',
+  'perdu',
+  'die',
+  'death',
+  'dead',
+  'voler',
+  'vole',
+  'vol',
+  'steal',
+  'reparer',
+  'repare',
+  'repair',
+  'sauvegarder',
+  'sauvegarde',
+] as const;
+
 export function detectIntent(words: string[]): Intent | null {
   const found = RULES.filter((r) => hasWord(words, r.keys)).sort((a, b) => b.rank - a.rank);
   return found[0]?.intent ?? null;
@@ -400,6 +436,13 @@ export function parseQuestion(rawInput: string, ctx: AssistantContext = {}): Par
     const parts = f.split(/\s(?:ou|vs|contre)\s/u);
     if (parts.length === 2 && parts.every((x) => x.split(' ').length <= 5 && x.length >= 3)) intent = 'COMPARE';
   }
+  // « Perd-on ses armes en mourant ? », « Peut-on voler une voiture ? » : un mot d'objet ne doit pas déclencher le comparateur chiffré.
+  if (
+    budget === null &&
+    (intent === 'WEAPON_BUDGET' || intent === 'VEHICLE' || intent === 'LOOT' || intent === 'MAP') &&
+    hasWord(words, QUESTION_VERBS)
+  )
+    intent = 'GENERAL';
   if (/(que|quoi) faire|par (ou|quoi) commencer|comment (bien )?(demarrer|debuter)/u.test(f) && (intent === null || intent === 'STRATEGY'))
     intent = 'STRATEGY';
   let inherited = false;

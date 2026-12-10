@@ -116,7 +116,7 @@ async function main(): Promise<void> {
     '',
     `- **Validation 3 (phase 12.3, ${val3.length} cas inédits, premier passage 12.3 : voir §« Premier passage » ci-dessous)** : ${pct(val3.filter((r) => r.ok).length, val3.length)}`,
     '',
-    `- **Validation 4 (phase 12.5, ${val4.length} cas inédits, écrits avant toute adaptation du moteur ; premier passage publié ci-dessous)** : ${pct(val4.filter((r) => r.ok).length, val4.length)}`,
+    `- **Validation 4 (phase 12.5, ${val4.length} cas inédits, écrits avant toute adaptation du moteur ; **premier passage, non retouché : 62,5 % (30/48)**, commit 0aeeb6d ; le score ci-contre est APRÈS corrections du moteur et n’est donc plus indépendant)** : ${pct(val4.filter((r) => r.ok).length, val4.length)}`,
     '',
     '## Par catégorie',
     '',

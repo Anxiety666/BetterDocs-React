@@ -82,6 +82,14 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['commissariat', 'police'],
   ['hold', 'holdup'],
   ['gain', 'gains', 'rapporte', 'rapporter', 'profit', 'rentable'],
+  ['menotte', 'menottes', 'handcuff', 'handcuffs', 'cuffs'],
+  ['cooperation', 'cooperer', 'coop', 'multijoueur', 'multiplayer', 'amis', 'friends', 'equipe', 'team', 'groupe', 'group'],
+  ['solo', 'seul', 'seule', 'alone', 'singleplayer'],
+  ['voler', 'vole', 'vol', 'steal', 'theft', 'carjack'],
+  ['reparer', 'repare', 'reparation', 'repair', 'repairs', 'fix'],
+  ['sauvegarde', 'sauvegarder', 'conserver', 'garder', 'save', 'keep', 'persist', 'persiste'],
+  ['serveur', 'serveurs', 'server', 'servers', 'region', 'regions'],
+  ['cher', 'chere', 'cheap', 'cheapest', 'expensive', 'pricey'],
 ];
 const BY_WORD = new Map<string, readonly string[]>();
 for (const g of SYNONYM_GROUPS)
