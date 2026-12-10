@@ -96,7 +96,7 @@ describe('définition des commandes', () => {
 
   it('enregistrées sur le serveur configuré (faux Discord), sans permission native ni message privé ; la catégorie garde sa saisie assistée', async () => {
     const out = await syncGuildCommands({ prisma: prisma(), discord: c.env.deps.discord, guildId: GUILD_ID, secrets: [], now: c.cmd.now });
-    expect(out).toMatchObject({ status: 'registered', count: 32 });
+    expect(out).toMatchObject({ status: 'registered', count: 34 });
     const names = c.env.fake.guildCommands.map((x) => x.name);
     expect(names).toEqual(expect.arrayContaining(['banque', 'recette', 'decaissement']));
     const payload = desiredCommands(await getCommandSettings(prisma()));
