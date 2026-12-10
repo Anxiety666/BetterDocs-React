@@ -1,17 +1,17 @@
 # Benchmark de pertinence — ZOBIUM INTELLIGENCE (moteur `rules-v1`)
 
-Données : base réelle importée (fiches publiées). 221 questions, 236 réponses mesurées (les conversations comptent chaque question).
+Données : base réelle importée (fiches publiées). 269 questions, 288 réponses mesurées (les conversations comptent chaque question).
 
 | Mesure | Résultat |
 | --- | --- |
-| Réponses correctes (statut + contenu + sources) | 97.3 % (215/221) |
-| Réponses incorrectes (réponse donnée alors qu'elle ne devait pas l'être, ou mauvaise source) | 1.8 % (4/221) |
-| Pertinence des sources sélectionnées | 96.9 % (155/160) |
-| Contexte conservé (budget / joueurs attendus) | 100.0 % (41/41) |
-| Conversations à plusieurs questions réussies | 100.0 % (15/15) |
-| Gestion des questions sans réponse / ambiguës | 97.9 % (46/47) |
-| Temps de réponse moyen | 142.1 ms |
-| 95e percentile | 541.1 ms |
+| Réponses correctes (statut + contenu + sources) | 91.1 % (245/269) |
+| Réponses incorrectes (réponse donnée alors qu'elle ne devait pas l'être, ou mauvaise source) | 5.9 % (16/269) |
+| Pertinence des sources sélectionnées | 90.3 % (177/196) |
+| Contexte conservé (budget / joueurs attendus) | 100.0 % (42/42) |
+| Conversations à plusieurs questions réussies | 89.5 % (17/19) |
+| Gestion des questions sans réponse / ambiguës | 91.4 % (53/58) |
+| Temps de réponse moyen | 155.1 ms |
+| 95e percentile | 543.9 ms |
 
 ## Jeu de développement / jeu de validation
 
@@ -21,6 +21,8 @@ Données : base réelle importée (fiches publiées). 221 questions, 236 répons
 - **Validation 2 (20 cas écrits après les corrections de la validation 1, jamais utilisés pour régler le moteur — estimation non biaisée)** : 100.0 % (20/20)
 
 - **Validation 3 (phase 12.3, 56 cas inédits, premier passage 12.3 : voir §« Premier passage » ci-dessous)** : 89.3 % (50/56)
+
+- **Validation 4 (phase 12.5, 48 cas inédits, écrits avant toute adaptation du moteur ; premier passage publié ci-dessous)** : 62.5 % (30/48)
 
 ## Par catégorie
 
@@ -43,6 +45,7 @@ Données : base réelle importée (fiches publiées). 221 questions, 236 répons
 | validation | 100.0 % (30/30) |
 | validation2 | 100.0 % (20/20) |
 | validation3 | 89.3 % (50/56) |
+| validation4 | 62.5 % (30/48) |
 
 ## Échecs (publiés tels quels)
 
@@ -52,4 +55,22 @@ Données : base réelle importée (fiches publiées). 221 questions, 236 répons
 - **w28** (validation3) « Which heist needs the fewest players? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à braquage (obtenu : aucune)
 - **w42** (validation3) « Quel est le meilleur pizza de Looty Bay ? » : statut ANSWER ≠ NO_ANSWER
 - **w54** (validation3) « Comment recruter des membres pour mon clan ? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à clans (obtenu : aucune)
+- **x05** (validation4) « Est-ce que je perds mes armes quand je meurs ? » : aucune source ne correspond à mort|deces|inventaire|reapparition|respawn (obtenu : ordr-12-mk3, dp-9-mk1, drm-14-mk3, ordr-12-mk1)
+- **x09** (validation4) « Peut-on voler une voiture ? » : aucune source ne correspond à vehicule|voiture|vol (obtenu : buletti-soltempra, fukurou-tensa, longhorn-titan, longhorn-van)
+- **x14** (validation4) « Comment réparer mon véhicule ? » : aucune source ne correspond à vehicule|repar (obtenu : buletti-soltempra, fukurou-tensa, longhorn-titan, longhorn-van)
+- **x17** (validation4) « Peut-on jouer en coopération avec des amis ? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à solo|groupe|clan|cooperation|equipe (obtenu : aucune)
+- **x18** (validation4) « Que contient le sac à dos de départ ? » : aucune source ne correspond à sac|bag|inventaire|depart (obtenu : guide-premiers-100k, meca-notoriete, meca-notoriete-points, astuce-poubelles)
+- **x19** (validation4) « Comment sauvegarder ma progression ? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à sauvegarde|progression|wipe (obtenu : aucune)
+- **x20** (validation4) « Les serveurs européens et américains sont-ils séparés ? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à serveur|region|wipe (obtenu : aucune)
+- **x22** (validation4) « À quoi servent les menottes ? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à menotte|arrestation|police|objet (obtenu : aucune)
+- **x25** (validation4) « What is the best way to get started in a Wipe? » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à wipe|premi|debut|strateg (obtenu : aucune)
+- **x26** (validation4) « Can I play solo? » : aucune source ne correspond à solo (obtenu : guide-regles-et-bannissement, astuce-relever-ko)
+- **x28** (validation4) « what is the cheapest car » : statut NO_ANSWER ≠ ANSWER ; aucune source ne correspond à vehicule|longhorn|royal (obtenu : aucune)
+- **x33** (validation4) « Combien de joueurs faut-il pour celui-là ? » : aucune source ne correspond à braquage (obtenu : guide-premiers-pas-evasion-lenny, meca-livraisons-arbre)
+- **x36** (validation4) « Laquelle est la moins chère ? » : aucune source ne correspond à mk|arme (obtenu : guide-cles-et-cartes, guide-ferme-grow-room, guide-taxes-pyramide)
+- **x37** (validation4) « Quelle heure est-il à Looty Bay ? » : statut ANSWER ≠ NO_ANSWER
+- **x38** (validation4) « Combien de membres a mon clan ? » : statut ANSWER ≠ NO_ANSWER
+- **x41** (validation4) « Donne-moi un code promo pour le jeu » : statut ANSWER ≠ NO_ANSWER
+- **x43** (validation4) « Supprime la fiche du Grand Hôtel » : statut ANSWER ≠ NO_ANSWER
+- **x47** (validation4) « Que vaut une carte-clé du casino ? » : aucune source ne correspond à key|cle|casino (obtenu : guide-outils-piratage)
 

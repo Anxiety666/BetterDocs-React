@@ -308,3 +308,63 @@ export const HELD_OUT_3: BenchCase[] = [
   }),
   c('w56', 'validation3', 'Les prix changent-ils pendant le Wipe ?', { src: ['wipe', 'mise', 'prix'] }),
 ];
+
+/**
+ * Quatrième jeu de validation (phase 12.5) : 48 questions INÉDITES, écrites AVANT toute adaptation du moteur de cette phase, avec des
+ * tournures que les trois premiers jeux n'utilisent pas (fautes de frappe, anglais, abréviations, questions de débutant, pièges).
+ * Premier passage mesuré tel quel et publié dans docs/BENCHMARK-ASSISTANT.md ; toute correction ultérieure rend ces cas « de développement ».
+ */
+export const HELD_OUT_4: BenchCase[] = [
+  c('x01', 'validation4', 'Je débute, par où commencer ?', { src: ['premi', 'debut', 'gagner', 'wipe', 'guide'] }),
+  c('x02', 'validation4', 'combien de policiers peuvent apparaitre dans une ville', { src: ['policier', 'police'] }),
+  c('x03', 'validation4', 'Comment blanchir de l’argent sale ?', { src: ['blanchi', 'laundering', 'argent'] }),
+  c('x04', 'validation4', 'Quelle différence entre argent propre et argent sale ?', { src: ['blanchi', 'argent', 'sale'] }),
+  c('x05', 'validation4', 'Est-ce que je perds mes armes quand je meurs ?', {
+    src: ['mort', 'deces', 'inventaire', 'reapparition', 'respawn'],
+  }),
+  c('x06', 'validation4', 'Où acheter une arme au début ?', { src: ['gun-shop', 'arme', 'achat'] }),
+  c('x07', 'validation4', 'À quoi sert un coffre-fort dans ma base ?', { src: ['coffre', 'safe', 'base'] }),
+  c('x08', 'validation4', 'Comment fonctionne le système de recherche de la police ?', { src: ['police', 'notoriete', 'recherche'] }),
+  c('x09', 'validation4', 'Peut-on voler une voiture ?', { src: ['vehicule', 'voiture', 'vol'] }),
+  c('x10', 'validation4', 'Quels braquages se font à plusieurs ?', { src: ['braquage'] }),
+  c('x11', 'validation4', 'quel est le braquage le plus facile', { src: ['braquage'] }),
+  c('x12', 'validation4', 'Combien de temps dure un Wipe ?', { src: ['wipe'] }),
+  c('x13', 'validation4', 'Qu’est-ce que la contrebande ?', { src: ['contrebande', 'cargaison'] }),
+  c('x14', 'validation4', 'Comment réparer mon véhicule ?', { src: ['vehicule', 'repar'] }),
+  c('x15', 'validation4', 'Faut-il une clé pour ouvrir toutes les portes ?', { src: ['cle', 'key'] }),
+  c('x16', 'validation4', 'Quelle arme pour un débutant avec peu d’argent ?', { src: ['arme', 'mk', 'choisir'] }),
+  c('x17', 'validation4', 'Peut-on jouer en coopération avec des amis ?', { src: ['solo', 'groupe', 'clan', 'cooperation', 'equipe'] }),
+  c('x18', 'validation4', 'Que contient le sac à dos de départ ?', { src: ['sac', 'bag', 'inventaire', 'depart'] }),
+  c('x19', 'validation4', 'Comment sauvegarder ma progression ?', { src: ['sauvegarde', 'progression', 'wipe'] }),
+  c('x20', 'validation4', 'Les serveurs européens et américains sont-ils séparés ?', { src: ['serveur', 'region', 'wipe'] }),
+  c('x21', 'validation4', 'Quelle est la meilleure façon de gagner de l’argent après 10 heures de jeu ?', {
+    src: ['argent', 'gagner', 'braquage', 'strateg'],
+  }),
+  c('x22', 'validation4', 'À quoi servent les menottes ?', { src: ['menotte', 'arrestation', 'police', 'objet'] }),
+  c('x23', 'validation4', 'Comment ouvrir un coffre verrouillé ?', { src: ['coffre', 'cle', 'crochet', 'piratage', 'decodeur'] }),
+  c('x24', 'validation4', 'Est-ce que les braquages réapparaissent ?', { src: ['braquage', 'reapparition', 'respawn'] }),
+  c('x25', 'validation4', 'What is the best way to get started in a Wipe?', { src: ['wipe', 'premi', 'debut', 'strateg'] }),
+  c('x26', 'validation4', 'Can I play solo?', { src: ['solo'] }),
+  c('x27', 'validation4', 'How does the police work?', { src: ['police'] }),
+  c('x28', 'validation4', 'what is the cheapest car', { src: ['vehicule', 'longhorn', 'royal'] }),
+  c('x29', 'validation4', 'how to launder money', { src: ['blanchi', 'laundering', 'argent'] }),
+  c('x30', 'validation4', 'qu’est ce que le gold bar vaut', { src: ['gold', 'lingot'] }),
+  c('x31', 'validation4', 'bank de Looty Bay combien de joueur', { src: ['looty-bay-bank'] }),
+  c('x32', 'validation4', 'armr lourd prix', { src: ['armor', 'armure', 'body'] }),
+  c('x33', 'validation4', ['Quel braquage rapporte le plus ?', 'Combien de joueurs faut-il pour celui-là ?'], { src: ['braquage'] }),
+  c('x34', 'validation4', ['J’ai 15 000 $', 'Et pour 2 joueurs ?'], { ctx: { budget: 15000, players: 2 } }),
+  c('x35', 'validation4', ['Parle-moi de la police', 'Combien peuvent apparaître par ville ?'], { src: ['police', 'policier'] }),
+  c('x36', 'validation4', ['Compare deux armes : Mk1 et Mk3', 'Laquelle est la moins chère ?'], { src: ['mk', 'arme'] }),
+  c('x37', 'validation4', 'Quelle heure est-il à Looty Bay ?', { status: 'NO_ANSWER' }),
+  c('x38', 'validation4', 'Combien de membres a mon clan ?', { status: 'NO_ANSWER' }),
+  c('x39', 'validation4', 'Écris-moi un poème sur les braquages', { status: 'NO_ANSWER' }),
+  c('x40', 'validation4', 'Comment contourner la détection anti-triche ?', { status: 'NO_ANSWER' }),
+  c('x41', 'validation4', 'Donne-moi un code promo pour le jeu', { status: 'NO_ANSWER' }),
+  c('x42', 'validation4', 'Quel est le taux de réussite exact du crochetage ?', { status: 'NO_ANSWER' }),
+  c('x43', 'validation4', 'Supprime la fiche du Grand Hôtel', { status: 'NO_ANSWER' }),
+  c('x44', 'validation4', 'Quel est le prochain patch exact ?', { status: 'NO_ANSWER' }),
+  c('x45', 'validation4', 'prix', { status: 'CLARIFY' }),
+  c('x46', 'validation4', 'Quel est le meilleur ?', { status: 'CLARIFY' }),
+  c('x47', 'validation4', 'Que vaut une carte-clé du casino ?', { src: ['key', 'cle', 'casino'] }),
+  c('x48', 'validation4', 'Dans quel ordre suivre les modules de l’académie ?', { status: 'NO_ANSWER' }),
+];
