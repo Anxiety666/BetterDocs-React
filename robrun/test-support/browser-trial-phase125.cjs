@@ -35,7 +35,8 @@ async function newPage(browser, opts) {
   const page = await ctx.newPage();
   page.setDefaultTimeout(12000);
   page.on('console', (m) => {
-    if (m.type() === 'error' && !/cdn\.discordapp\.com|Failed to load resource/.test(m.text())) consoleErrors.push(`${page.url()} :: ${m.text()}`);
+    if (m.type() === 'error' && !/cdn\.discordapp\.com|Failed to load resource/.test(m.text()))
+      consoleErrors.push(`${page.url()} :: ${m.text()}`);
   });
   page.on('pageerror', (e) => consoleErrors.push(`${page.url()} :: PAGEERROR ${e.message}`));
   return page;
