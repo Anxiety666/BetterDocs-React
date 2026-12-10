@@ -11,7 +11,7 @@ describe('catalogue des commandes', () => {
       expect(c.description.length).toBeGreaterThan(10);
       expect(c.description.length).toBeLessThanOrEqual(100);
       expect(c.description).not.toMatch(/[.!]$/);
-      const opts = c.options ?? [];
+      const opts = c.options;
       expect(opts.length).toBeLessThanOrEqual(25);
       for (const o of opts) {
         expect(o.name).toMatch(/^[a-z0-9_-]{1,32}$/);
