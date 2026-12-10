@@ -15,6 +15,7 @@ import {
   handleLiveRefresh,
   handleLiveReview,
 } from '@/server/handlers/academy';
+import { testPrisma } from '../../../test-support/db';
 import { call, json, member, request, setupPhase2, type Env, type LoginResult } from './phase2-helpers';
 
 /** API de ZOBIUM ACADEMY et ZOBIUM LIVE : 401, 403, CSRF/origine, schéma strict, droits par palier (voir / rédiger / administrer). */
@@ -35,7 +36,7 @@ beforeEach(async () => {
   resetLocalRateLimits();
   env = await setupPhase2();
   env.deps.intelFetch = intelFetch;
-  await db().$executeRawUnsafe(
+  await testPrisma().$executeRawUnsafe(
     'TRUNCATE "AcademyProgress","AcademyFavorite","AcademyContribution","AcademyModule","KnowledgeChange","KnowledgeRevision","KnowledgeChunk","KnowledgeRelation","KnowledgeSource","KnowledgeEntry","KnowledgeImportRun","IntelCache","RateLimitBucket" CASCADE',
   );
   for (const [id, perms] of [

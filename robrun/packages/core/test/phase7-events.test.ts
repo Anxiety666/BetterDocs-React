@@ -666,13 +666,14 @@ describe('privilèges PostgreSQL réels des nouvelles tables', () => {
   it('le rôle dédié du bot reste au strict nécessaire', async () => {
     if (!(await roleExists('robrun_bot'))) return;
     const expected: Record<string, string[]> = {
-      ClanEvent: ['SELECT'],
-      ClanEventRole: ['SELECT'],
+      // Phase 12.4 : le bot écrit les opérations de départ collectif (`/wipe`) ; le garde-fou différé `robrun_bot_event_guard` refuse toute autre écriture.
+      ClanEvent: ['SELECT', 'INSERT', 'UPDATE'],
+      ClanEventRole: ['SELECT', 'INSERT', 'DELETE'],
       ClanEventSettings: ['SELECT'],
       ClanEventParticipation: ['SELECT', 'INSERT', 'UPDATE'],
-      ClanEventDiscord: ['SELECT', 'UPDATE'],
-      ClanEventReminder: ['SELECT', 'UPDATE'],
-      ClanEventNotice: ['SELECT', 'UPDATE'],
+      ClanEventDiscord: ['SELECT', 'INSERT', 'UPDATE'],
+      ClanEventReminder: ['SELECT', 'INSERT', 'UPDATE'],
+      ClanEventNotice: ['SELECT', 'INSERT', 'UPDATE'],
     };
     for (const t of TABLES) {
       const p = await privs('robrun_bot', t);
