@@ -2,7 +2,10 @@ import 'server-only';
 import {
   REMINDER_LABELS,
   REMINDER_OFFSETS,
+  announceDeparture,
   cancelDeparture,
+  discordMessageLink,
+  getDeparture,
   checkDeparturePublish,
   describeChannels,
   getNextDeparture,
@@ -52,6 +55,9 @@ const updateSchema = z
   })
   .strict();
 const cancelSchema = z.object({ expectedVersion: z.number().int().min(1) }).strict();
+const announceSchema = z
+  .object({ expectedVersion: z.number().int().min(1), channelId: snowflake.optional(), confirm: z.boolean() })
+  .strict();
 const settingsSchema = z
   .object({ channelId: snowflake.nullable().optional(), reminderOffsets: z.array(z.number().int()).max(6).optional() })
   .strict();
@@ -110,6 +116,7 @@ export async function handleGetDepartures(deps: Deps, req: Request): Promise<Res
     next: await getNextDeparture(deps.prisma, now),
     history: await listDepartureHistory(deps.prisma, now, 30),
     settings: await getWipeSettings(deps.prisma),
+    guildId: deps.config.guildId,
     offsets: REMINDER_OFFSETS.map((o) => ({ value: o, label: REMINDER_LABELS[o] })),
     available: loaded.ok,
     channels: loaded.ok ? describeChannels(loaded.ctx) : [],
@@ -172,6 +179,63 @@ export async function handleCancelDeparture(deps: Deps, req: Request, id: string
   if (!body.ok) return body.response;
   return respond(
     await cancelDeparture(deps.prisma, actorOf(g.ctx, g.ip), id, body.data.expectedVersion, deps.now(), ctxOf(g.ctx, deps, null)),
+  );
+}
+
+const ANNOUNCE_ERRORS: Record<string, [number, string, string]> = {
+  forbidden: [403, 'permission_insuffisante', 'Vous n’avez pas le droit de publier le départ collectif.'],
+  not_found: [404, 'depart_introuvable', 'Ce départ est introuvable.'],
+  cancelled: [409, 'depart_annule', 'Ce départ est annulé.'],
+  started: [409, 'depart_commence', 'Ce départ a déjà commencé : il ne peut plus être publié.'],
+  invalid_channel: [422, 'donnees_invalides', 'Salon invalide.'],
+  channel_conflict: [409, 'deja_publie', 'Le départ est déjà publié dans un autre salon : il n’est jamais republié (pas de doublon).'],
+  conflict: [409, 'conflit_version', 'Ce départ a été modifié entre-temps. Rechargez-le avant de publier.'],
+};
+
+/**
+ * POST /api/departures/{id}/announce — aperçu (`confirm: false`, aucune écriture) puis publication (`confirm: true`) d'un départ DÉJÀ créé :
+ * ni annulation ni perte d'inscriptions. Relance aussi une publication en erreur. Jamais de second message pour un départ déjà publié.
+ */
+export async function handleAnnounceDeparture(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, { required: REQUIRED, mutate: true, userLimit: LIMIT });
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
+  const body = await readJson(req, announceSchema, 2048);
+  if (!body.ok) return body.response;
+  const now = deps.now();
+  const dep = await getDeparture(deps.prisma, id, now);
+  if (dep?.status !== 'SCHEDULED') return apiError(404, 'depart_introuvable', 'Ce départ est introuvable ou n’est plus planifié.');
+  if (dep.version !== body.data.expectedVersion)
+    return jsonResponse({ erreur: 'conflit_version', message: ANNOUNCE_ERRORS.conflict![2], current: dep }, 409);
+  const channelId = body.data.channelId ?? dep.publication.channelId ?? (await getWipeSettings(deps.prisma)).channelId;
+  if (!channelId) return validationError([{ field: 'channelId', message: 'Choisissez un salon de publication.' }]);
+  // Le rôle n'est notifié qu'à la première publication : inutile de le recontrôler si le message existe déjà.
+  const refused = await publishRefusal(deps, channelId, dep.publication.messageId ? null : dep.mentionRoleId);
+  if (refused) return refused;
+  if (!body.data.confirm)
+    return jsonResponse({
+      preview: {
+        departure: dep,
+        channelId,
+        willMention: Boolean(dep.mentionRoleId) && !dep.publication.messageId,
+        alreadyPublished: dep.publication.state === 'PUBLISHED',
+        link: discordMessageLink(deps.config.guildId, dep.publication.channelId, dep.publication.messageId),
+      },
+    });
+  const r = await announceDeparture(deps.prisma, actorOf(g.ctx, g.ip), id, { channelId, expectedVersion: body.data.expectedVersion }, now, {
+    perms: g.ctx.permissions,
+  });
+  if (!r.ok) {
+    const [s, code, message] = ANNOUNCE_ERRORS[r.code] ?? [400, 'requete_invalide', 'Requête invalide.'];
+    return apiError(s, code, message);
+  }
+  return jsonResponse(
+    {
+      action: r.action,
+      publication: r.publication,
+      link: discordMessageLink(deps.config.guildId, r.publication.channelId, r.publication.messageId),
+    },
+    r.action === 'queued' || r.action === 'retried' ? 202 : 200,
   );
 }
 

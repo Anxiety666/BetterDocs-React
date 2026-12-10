@@ -54,7 +54,7 @@ import {
   type ReplyPayload,
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
-import { runWipeCommand } from './wipe-handler';
+import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 
@@ -90,6 +90,8 @@ export interface CommandInteractionLike extends BaseInteractionLike {
     subcommand?(): string | null;
     /** Identifiant d'un rôle choisi dans une option « rôle ». */
     role?(name: string): string | null;
+    /** Identifiant d'un salon choisi dans une option « salon ». */
+    channel?(name: string): string | null;
   };
 }
 
@@ -304,6 +306,8 @@ export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteract
   const helpNav = parseHelpCid(i.customId);
   if (helpNav) return handleHelpButton(env, i, helpNav);
   if (await handleAssistantButton(env, i)) return;
+  const wipeAnnounce = parseWipeAnnounceCid(i.customId);
+  if (wipeAnnounce) return handleWipeAnnounceButton(env, i, wipeAnnounce);
   const eventButton = parseEventButton(i.customId);
   if (eventButton) return handleEventButton(env, i, eventButton);
   const [prefix, action, pendingId] = i.customId.split(':');

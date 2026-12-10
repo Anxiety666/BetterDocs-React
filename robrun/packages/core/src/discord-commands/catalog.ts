@@ -53,7 +53,7 @@ export function isCommandName(value: unknown): value is CommandName {
 }
 
 /** Types d'options de l'API Discord utilisés. */
-export const OPTION_TYPE = { SUB_COMMAND: 1, STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6, ROLE: 8 } as const;
+export const OPTION_TYPE = { SUB_COMMAND: 1, STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6, CHANNEL: 7, ROLE: 8 } as const;
 
 export interface CommandOptionSpec {
   type: number;
@@ -65,6 +65,8 @@ export interface CommandOptionSpec {
   max_length?: number;
   min_value?: number;
   max_value?: number;
+  /** Option « salon » : types de salon acceptés (0 = texte, 5 = annonces). */
+  channel_types?: readonly number[];
   /** Saisie assistée (liste de suggestions fournie par le bot). */
   autocomplete?: boolean;
   /** Sous-commande : ses propres options. */
@@ -530,6 +532,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     usage: [
       '`/wipe planifier date heure [serveur] [region] [message] [role]` — planifie le prochain départ du clan (heure de Paris, réservé aux planificateurs).',
       '`/wipe modifier` — change la date, l’heure, le serveur ou le message : le message Discord est mis à jour tout seul.',
+      '`/wipe annoncer [salon]` — publie le départ déjà planifié dans un salon (aperçu, confirmation, lien du message) ; relance un envoi échoué.',
       '`/wipe infos` — prochain départ, compte à rebours et participants. `/wipe annuler confirmer:True` — annule (participants prévenus).',
       '`/wipe estimation` — serveur du clan et fin ESTIMÉE. Aucune de ces commandes ne lance un Wipe ni ne touche aux finances.',
     ].join('\n'),
@@ -591,6 +594,19 @@ export const COMMANDS: readonly CommandSpec[] = [
             ],
           },
           { type: OPTION_TYPE.STRING, name: 'message', description: 'Nouveau message (400 caractères maximum)', max_length: 400 },
+        ],
+      },
+      {
+        type: OPTION_TYPE.SUB_COMMAND,
+        name: 'annoncer',
+        description: 'Publier le départ planifié dans un salon Discord (aperçu puis confirmation)',
+        options: [
+          {
+            type: OPTION_TYPE.CHANNEL,
+            name: 'salon',
+            description: 'Salon de publication (par défaut : le salon des départs configuré)',
+            channel_types: [0, 5],
+          },
         ],
       },
       { type: OPTION_TYPE.SUB_COMMAND, name: 'infos', description: 'Prochain départ collectif du clan', publishable: true },

@@ -19,8 +19,21 @@ interface Departure {
   organizerName: string;
   version: number;
   counts: { present: number; absent: number; maybe: number };
+  publication: {
+    state: 'NOT_PUBLISHED' | 'PENDING' | 'PUBLISHED' | 'ERROR';
+    label: string;
+    channelId: string | null;
+    messageId: string | null;
+    lastErrorLabel: string | null;
+  };
+}
+interface AnnouncePreview {
+  channelId: string;
+  willMention: boolean;
+  alreadyPublished: boolean;
 }
 interface Payload {
+  guildId: string;
   next: Departure | null;
   history: Departure[];
   settings: { channelId: string | null; reminderOffsets: number[] };
@@ -69,6 +82,8 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
   const [offsets, setOffsets] = useState<number[]>([]);
   const [channelId, setChannelId] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [preview, setPreview] = useState<AnnouncePreview | null>(null);
+  const [announceChannel, setAnnounceChannel] = useState('');
 
   const apply = useCallback((r: Awaited<ReturnType<typeof fetchDepartures>>) => {
     if (!r.ok) return setError(r.message);
@@ -93,6 +108,13 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
   useEffect(() => {
     void fetchDepartures(csrfToken).then(apply);
   }, [csrfToken, apply]);
+
+  const pending = data?.next?.publication.state === 'PENDING';
+  useEffect(() => {
+    if (!pending) return;
+    const t = setInterval(() => void fetchDepartures(csrfToken).then(apply), 4000);
+    return () => clearInterval(t);
+  }, [pending, csrfToken, apply]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const next = data?.next ?? null;
@@ -133,6 +155,34 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
     setBusy(false);
     setConfirmCancel(false);
     if (r.ok) fb.success('Départ annulé. Les participants sont prévenus sur Discord.');
+    else fb.error(r.message);
+    await load();
+  }
+
+  async function previewAnnounce() {
+    if (!next) return;
+    setBusy(true);
+    const r = await api<{ preview: AnnouncePreview }>(`/api/departures/${next.eventId}/announce`, csrfToken, {
+      method: 'POST',
+      json: { expectedVersion: next.version, confirm: false, ...(announceChannel ? { channelId: announceChannel } : {}) },
+    });
+    setBusy(false);
+    if (r.ok) {
+      setPreview(r.data.preview);
+      setAnnounceChannel(r.data.preview.channelId);
+    } else fb.error(r.message);
+  }
+
+  async function publish() {
+    if (!next || !preview) return;
+    setBusy(true);
+    const r = await api(`/api/departures/${next.eventId}/announce`, csrfToken, {
+      method: 'POST',
+      json: { expectedVersion: next.version, confirm: true, channelId: announceChannel || preview.channelId },
+    });
+    setBusy(false);
+    setPreview(null);
+    if (r.ok) fb.success('Publication demandée : le bot envoie le message dans quelques secondes.');
     else fb.error(r.message);
     await load();
   }
@@ -181,6 +231,81 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
               <p className="label">Départ dans</p>
               <Countdown startsAt={next.startsAt} serverNow={serverNow} large />
             </div>
+          </div>
+          <div className="mt-6 border-t border-line pt-5" aria-labelledby="dp-pub">
+            <h3 id="dp-pub" className="text-base font-display font-medium">
+              Annonce sur Discord
+            </h3>
+            <p className="mt-1 text-sm" role="status">
+              Statut : <strong>{next.publication.label}</strong>
+              {next.publication.state === 'ERROR' && next.publication.lastErrorLabel ? ` — ${next.publication.lastErrorLabel}` : ''}
+              {next.publication.state === 'PUBLISHED' && next.publication.channelId && next.publication.messageId && (
+                <>
+                  {' · '}
+                  <a
+                    className="underline"
+                    href={`https://discord.com/channels/${data.guildId}/${next.publication.channelId}/${next.publication.messageId}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ouvrir le message
+                  </a>
+                </>
+              )}
+            </p>
+            {next.publication.state === 'PUBLISHED' && (
+              <p className="hint">Les boutons Présent, Absent et Incertain sont sur le message, qui se met à jour à chaque modification.</p>
+            )}
+            {!preview && (next.publication.state === 'NOT_PUBLISHED' || next.publication.state === 'ERROR') && (
+              <button className="btn btn-primary mt-3" onClick={() => void previewAnnounce()} disabled={busy || !data.available}>
+                {next.publication.state === 'ERROR' ? 'Relancer l’envoi' : 'Publier sur Discord'}
+              </button>
+            )}
+            {preview && (
+              <div
+                className="mt-3 space-y-3 rounded-lg border border-line bg-panel-2 p-4"
+                role="group"
+                aria-label="Aperçu avant publication"
+              >
+                <p className="label">Aperçu avant publication</p>
+                <p className="text-sm">
+                  <strong>Départ collectif — Wipe</strong> · {formatParis(next.startsAt)} · serveur : {next.serverName ?? 'À déterminer'} ·{' '}
+                  {next.regionLabel}
+                </p>
+                {next.message && <p className="text-sm text-dim">{next.message}</p>}
+                <p className="text-sm text-dim">
+                  Boutons : Présent, Absent, Incertain, Qui vient ?.{' '}
+                  {preview.willMention ? 'Le rôle choisi sera notifié une seule fois.' : 'Aucun rôle ne sera notifié.'} Rien n’est publié
+                  avant votre confirmation ; aucun Wipe n’est lancé et les finances ne changent pas.
+                </p>
+                <div>
+                  <label htmlFor="d-announce-channel" className="label">
+                    Salon
+                  </label>
+                  <select
+                    id="d-announce-channel"
+                    className="input"
+                    value={announceChannel}
+                    onChange={(e) => setAnnounceChannel(e.target.value)}
+                  >
+                    {data.channels.map((c) => (
+                      <option key={c.id} value={c.id} disabled={!c.botCanPost}>
+                        #{c.name}
+                        {c.botCanPost ? '' : ' (le bot ne peut pas y écrire)'}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button className="btn btn-primary" onClick={() => void publish()} disabled={busy}>
+                    Confirmer la publication
+                  </button>
+                  <button className="btn" onClick={() => setPreview(null)} disabled={busy}>
+                    Annuler
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       )}

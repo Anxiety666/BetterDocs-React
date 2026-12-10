@@ -109,6 +109,7 @@ export class FakeSlash implements CommandInteractionLike {
       boolean: (n) => (typeof this.opts[n] === 'boolean' ? this.opts[n] : null),
       subcommand: () => (typeof this.opts.__sub === 'string' ? this.opts.__sub : null),
       role: (n) => (typeof this.opts[n] === 'string' ? this.opts[n] : null),
+      channel: (n) => (typeof this.opts[n] === 'string' ? this.opts[n] : null),
     };
   }
   deferReply = () => {

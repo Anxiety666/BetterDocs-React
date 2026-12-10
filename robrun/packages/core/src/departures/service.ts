@@ -6,6 +6,7 @@ import type { EventActor, EventCtx, EventPhase } from '../events/service';
 import { REMINDER_OFFSETS } from '../events/constants';
 import type { PermissionKey } from '../permissions';
 import { cleanText } from '../text';
+import { publicationOf, type PublicationDto } from './announce';
 import {
   DEPARTURE_DEFAULT_OFFSETS,
   DEPARTURE_MESSAGE_MAX,
@@ -48,6 +49,7 @@ export interface DepartureDto {
   version: number;
   counts: { present: number; absent: number; maybe: number };
   discordStatus: string | null;
+  publication: PublicationDto;
 }
 export type DepartureCode =
   'forbidden' | 'invalid' | 'duplicate' | 'not_found' | 'conflict' | 'started' | 'cancelled' | 'organizer_unknown';
@@ -167,7 +169,7 @@ export async function setWipeSettings(
 
 // ------------------------------------------------------------------ lecture
 
-const INCLUDE = { event: { include: { discord: { select: { status: true } } } } } as const;
+const INCLUDE = { event: { include: { discord: true } } } as const;
 
 async function toDto(db: Db, row: Awaited<ReturnType<typeof loadRows>>[number], now: Date): Promise<DepartureDto> {
   const counts = { present: 0, absent: 0, maybe: 0 };
@@ -192,6 +194,7 @@ async function toDto(db: Db, row: Awaited<ReturnType<typeof loadRows>>[number], 
     version: e.version,
     counts,
     discordStatus: e.discord?.status ?? null,
+    publication: publicationOf(e.discord),
   };
 }
 

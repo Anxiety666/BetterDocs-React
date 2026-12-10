@@ -50,17 +50,17 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('/wipe — enregistrement et aide', () => {
-  it('34 commandes depuis ZOBIUM STRATEGY ; /wipe a cinq sous-commandes et aucune option au premier niveau', () => {
+  it('34 commandes depuis ZOBIUM STRATEGY ; /wipe a six sous-commandes et aucune option au premier niveau', () => {
     expect(COMMAND_NAMES).toHaveLength(34);
     const spec = getCommandSpec('wipe')!;
-    expect(spec.options.map((o) => o.name)).toEqual(['planifier', 'modifier', 'infos', 'annuler', 'estimation']);
+    expect(spec.options.map((o) => o.name)).toEqual(['planifier', 'modifier', 'annoncer', 'infos', 'annuler', 'estimation']);
     expect(spec.options.every((o) => o.type === 1)).toBe(true);
     const settings = Object.fromEntries(
       COMMANDS.map((s) => [s.name, { command: s.name, enabled: true, allowPublic: true, version: 1, updatedBy: null, updatedAt: null }]),
     ) as unknown as CommandSettings;
     const payload = desiredCommands(settings).find((p) => p.name === 'wipe')!;
     const subs = payload.options as { name: string; options?: { name: string }[] }[];
-    expect(subs.map((s) => s.name)).toEqual(['planifier', 'modifier', 'infos', 'annuler', 'estimation']);
+    expect(subs.map((s) => s.name)).toEqual(['planifier', 'modifier', 'annoncer', 'infos', 'annuler', 'estimation']);
     expect(subs.find((s) => s.name === 'infos')!.options!.map((o) => o.name)).toEqual(['publier']);
     expect(subs.find((s) => s.name === 'planifier')!.options!.map((o) => o.name)).toEqual([
       'date',

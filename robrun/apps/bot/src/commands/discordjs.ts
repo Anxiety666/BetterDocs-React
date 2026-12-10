@@ -21,6 +21,7 @@ export function wrapCommand(i: ChatInputCommandInteraction): CommandInteractionL
       boolean: (name) => i.options.getBoolean(name),
       subcommand: () => i.options.getSubcommand(false),
       role: (name) => i.options.getRole(name)?.id ?? null,
+      channel: (name) => i.options.getChannel(name)?.id ?? null,
     },
   };
 }
