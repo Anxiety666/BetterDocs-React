@@ -209,6 +209,55 @@ const summary: Builder = async (env) => {
   );
 };
 
+const DIFFICULTY_FR: Record<string, string> = { BEGINNER: 'Débutant', INTERMEDIATE: 'Intermédiaire', EXPERT: 'Expert' };
+const epochDay = (d: Date) => Math.floor((d.getTime() + 2 * 3_600_000) / 86_400_000);
+
+/**
+ * Astuce du jour : une fiche TIP publiée de l'encyclopédie (jamais d'astuce inventée), filtrée par thème et niveau. Pas de répétition :
+ * chaque envoi marque `tip:c<cycle>:<slug>` ; quand toutes les fiches du filtre ont été publiées dans le cycle courant, un nouveau cycle commence.
+ */
+const dailyTip: Builder = async (env) => {
+  const every = Math.max(1, Number(env.cfg.params.everyDays) || 1);
+  if (!env.manual && every > 1 && epochDay(env.occurrence) % every !== 0) return NOTHING;
+  const category = typeof env.cfg.params.category === 'string' ? env.cfg.params.category : 'all';
+  const difficulty = typeof env.cfg.params.difficulty === 'string' ? env.cfg.params.difficulty : 'all';
+  const tips = await env.db.knowledgeEntry.findMany({
+    where: {
+      kind: 'TIP',
+      status: 'PUBLISHED',
+      ...(category !== 'all' ? { tags: { has: category } } : {}),
+      ...(difficulty !== 'all' ? { difficulty } : {}),
+    },
+    orderBy: { slug: 'asc' },
+    select: { slug: true, nameFr: true, nameEn: true, summary: true, difficulty: true, reliability: true },
+  });
+  if (tips.length === 0) return NOTHING;
+  const done = await marked(env, 'game_daily_tip');
+  const cycle = [...done].reduce((m, k) => Math.max(m, Number(/^tip:c(\d+):/u.exec(k)?.[1] ?? 0)), 0);
+  let current = cycle;
+  let pool = tips.filter((t) => !done.has(`tip:c${current}:${t.slug}`));
+  if (pool.length === 0) {
+    current = cycle + 1;
+    pool = tips;
+  }
+  const tip = pool[epochDay(env.occurrence) % pool.length]!;
+  const level = tip.difficulty ? (DIFFICULTY_FR[tip.difficulty] ?? tip.difficulty) : null;
+  return send(
+    buildEmbedMessage({
+      title: safe(tip.nameFr ?? tip.nameEn, 200),
+      color: AUTOMATION_COLORS.info,
+      siteName: env.siteName,
+      description: [
+        safe(tip.summary, 600),
+        [`Fiche : « ${safe(tip.nameFr ?? tip.nameEn, 80)} »`, level ? `niveau ${level}` : null].filter(Boolean).join(' — '),
+        `Source : encyclopédie ROB RUN du clan${tip.reliability === 'TO_CONFIRM' ? ' (information à confirmer en jeu)' : ''}`,
+      ].join('\n\n'),
+    }),
+    { tip: tip.slug },
+    [`tip:c${current}:${tip.slug}`],
+  );
+};
+
 export const GAME_BUILDERS: Record<string, Builder> = {
   game_server_opened: serverOpened,
   game_opening_soon: openingSoon,
@@ -216,4 +265,5 @@ export const GAME_BUILDERS: Record<string, Builder> = {
   game_clan_server_closed: clanClosed,
   game_news: news,
   game_summary: summary,
+  game_daily_tip: dailyTip,
 };

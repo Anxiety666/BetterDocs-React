@@ -513,6 +513,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
     'game_clan_server_closed',
     'game_news',
     'game_summary',
+    'game_daily_tip',
     'game_providers',
   ];
   const enable = async (key: string, channelId: string, params: Record<string, unknown> = {}) => {
@@ -534,13 +535,80 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
 
   it('catalogue : sept automatisations « jeu », toutes désactivées, sans salon ; les anciennes sont intactes', async () => {
     for (const k of GAME_KEYS) expect(AUTOMATIONS.find((a) => a.key === k)?.group, k).toMatch(/game|tech/);
-    expect(AUTOMATIONS.filter((a) => a.group === 'game')).toHaveLength(7);
+    expect(AUTOMATIONS.filter((a) => a.group === 'game')).toHaveLength(8);
     const cfgs = await listAutomationConfigs(db());
     for (const k of GAME_KEYS) expect(cfgs.find((c) => c.key === k)).toMatchObject({ enabled: false, channelId: null });
     for (const k of ['finance_daily', 'finance_weekly', 'tech_bot', 'events_digest', 'goals_reminders'])
       expect(AUTOMATIONS.some((a) => a.key === k)).toBe(true);
     await runAt(at());
     expect(env.fake.messages.size).toBe(0);
+  });
+
+  it('astuce du jour (phase 12.2) : désactivée par défaut, filtre de thème, brouillons exclus, aucune répétition avant la fin du cycle', async () => {
+    await testPrisma().knowledgeEntry.deleteMany({ where: { kind: 'TIP' } });
+    const mk = (slug: string, tags: string[], difficulty: string, status = 'PUBLISHED') =>
+      testPrisma().knowledgeEntry.create({
+        data: {
+          slug,
+          kind: 'TIP',
+          category: 'astuces',
+          nameEn: slug,
+          nameFr: `Astuce ${slug}`,
+          summary: `Résumé ${slug}`,
+          tags,
+          difficulty,
+          status,
+        },
+      });
+    await mk('tip-a', ['police'], 'BEGINNER');
+    await mk('tip-b', ['police'], 'EXPERT');
+    await mk('tip-c', ['argent'], 'BEGINNER');
+    await mk('tip-brouillon', ['police'], 'BEGINNER', 'DRAFT');
+    const cfg = (await listAutomationConfigs(db())).find((x) => x.key === 'game_daily_tip');
+    expect(cfg).toMatchObject({ enabled: false, channelId: null });
+    await enable('game_daily_tip', VIEW_CH, { time: '00:00', category: 'police' });
+    const t = at();
+    const midnight = new Date(t);
+    midnight.setUTCHours(23, 5, 0, 0);
+    for (const day of [0, 1, 2]) await runAt(new Date(midnight.getTime() + 24 * day * HOUR));
+    const msgs = env.fake.messagesIn(VIEW_CH).map((m) => JSON.stringify(m));
+    expect(msgs).toHaveLength(3);
+    const all = msgs.join('|');
+    expect(all).toContain('Astuce tip-a');
+    expect(all).toContain('Astuce tip-b');
+    expect(all).not.toContain('tip-c');
+    expect(all).not.toContain('tip-brouillon');
+    // Les deux premiers jours ne se répètent pas ; le troisième ouvre un nouveau cycle.
+    expect(msgs[0]).not.toEqual(msgs[1]);
+    const marks = (await db().automationItemMark.findMany({ where: { automationKey: 'game_daily_tip' } })).map((m) => m.itemKey);
+    expect(marks.filter((m) => m.startsWith('tip:c0:'))).toHaveLength(2);
+    expect(marks.filter((m) => m.startsWith('tip:c1:'))).toHaveLength(1);
+  });
+
+  it('astuce du jour : fréquence « tous les 2 jours » respectée ; niveau filtré ; sans fiche correspondante rien n’est envoyé', async () => {
+    await testPrisma().knowledgeEntry.deleteMany({ where: { kind: 'TIP' } });
+    await testPrisma().knowledgeEntry.createMany({
+      data: [1, 2, 3, 4].map((n) => ({
+        slug: `tip-${n}`,
+        kind: 'TIP',
+        category: 'astuces',
+        nameEn: `t${n}`,
+        summary: `r${n}`,
+        tags: ['base'],
+        difficulty: 'EXPERT',
+        status: 'PUBLISHED',
+      })),
+    });
+    await enable('game_daily_tip', VIEW_CH, { time: '00:00', everyDays: '2', difficulty: 'BEGINNER' });
+    const t = at();
+    const midnight = new Date(t);
+    midnight.setUTCHours(23, 5, 0, 0);
+    for (const day of [0, 1, 2, 3, 4, 5]) await runAt(new Date(midnight.getTime() + 24 * day * HOUR));
+    expect(env.fake.messagesIn(VIEW_CH)).toHaveLength(0);
+    await testPrisma().knowledgeEntry.update({ where: { slug: 'tip-1' }, data: { difficulty: 'BEGINNER' } });
+    for (const day of [6, 7, 8, 9]) await runAt(new Date(midnight.getTime() + 24 * day * HOUR));
+    expect(env.fake.messagesIn(VIEW_CH).length).toBeGreaterThanOrEqual(1);
+    expect(env.fake.messagesIn(VIEW_CH).length).toBeLessThanOrEqual(2);
   });
 
   it('actualités (données publiques) : un salon visible de tous, ou par des rôles sans le droit, reçoit le message', async () => {
@@ -577,7 +645,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
       const holders = await rolesHoldingAll(db(), def.audience.perms);
       return automationTargetVerdictFor(ctx, def, { channelId: ch, roleIds: [] }, holders);
     };
-    const PUBLIC = ['game_opening_soon', 'game_server_opened', 'game_news', 'game_summary'];
+    const PUBLIC = ['game_opening_soon', 'game_server_opened', 'game_news', 'game_summary', 'game_daily_tip'];
     const RESTRICTED = AUTOMATIONS.filter((d) => !PUBLIC.includes(keyOf(d))).map((d) => keyOf(d));
     expect(
       AUTOMATIONS.filter((d) => d.audience.public)

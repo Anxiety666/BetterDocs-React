@@ -200,6 +200,11 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
       ['Serveur du clan', 'Lone Springs'],
     ],
   },
+  game_daily_tip: {
+    color: AUTOMATION_COLORS.info,
+    description:
+      '**Repérer avant de braquer**\nObserver les patrouilles et les issues avant d’entrer évite la plupart des échecs.\n\nFiche : « Exemple d’astuce » — niveau Débutant\nSource : encyclopédie ROB RUN du clan',
+  },
   game_providers: {
     color: AUTOMATION_COLORS.alert,
     description: 'MetaForge ne répond plus depuis 45 minutes : les informations affichées sont périmées.',

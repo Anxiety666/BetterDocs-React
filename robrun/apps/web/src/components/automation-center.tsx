@@ -1049,7 +1049,7 @@ const CATEGORIES: { id: string; label: string; icon: IconName }[] = [
   { id: 'tech', label: 'Surveillance technique', icon: 'cog' },
 ];
 /** Rapports de synthèse et actualités : présentés dans « Communication » (présentation seulement, la logique ne change pas). */
-const COMMUNICATION = new Set(['staff_report', 'game_news', 'game_summary']);
+const COMMUNICATION = new Set(['staff_report', 'game_news', 'game_summary', 'game_daily_tip']);
 const categoryOf = (c: Card): string => (COMMUNICATION.has(c.key) ? 'communication' : c.group);
 
 function Tile({ label, value, tone, hint }: { label: string; value: number | string; tone?: 'ok' | 'bad'; hint?: string }) {

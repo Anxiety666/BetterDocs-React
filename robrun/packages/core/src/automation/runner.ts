@@ -228,6 +228,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       occurrence: manual ? (latestOccurrence(def.schedule, cfg.params, env.now()) ?? env.now()) : row.scheduledFor,
       cfg,
       siteName: await siteName(env.prisma),
+      manual,
     });
     if (built.kind === 'skip') return await finish(env, row, 'SKIPPED', built.code);
     const site = await siteName(env.prisma);

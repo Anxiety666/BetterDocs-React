@@ -25,6 +25,8 @@ export interface BuildEnv {
   occurrence: Date;
   cfg: AutomationConfigView;
   siteName: string;
+  /** « Exécuter maintenant » : envoi immédiat voulu, sans appliquer les filtres de fréquence. */
+  manual?: boolean;
 }
 
 export type BuildResult =
