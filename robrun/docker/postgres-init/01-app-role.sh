@@ -153,7 +153,14 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     -- Phase 11 : rappels privés (le bot ne modifie jamais les réglages ; un refus est conservé : INSERT seul, jamais de DELETE)
     ('ReminderSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
     ('ReminderDelivery', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
-    ('ReminderOptOut', 'SELECT, INSERT', 'SELECT, INSERT')
+    ('ReminderOptOut', 'SELECT, INSERT', 'SELECT, INSERT'),
+    -- Phase 12 : encyclopédie (connaissances du jeu, aucune donnée de membre) ; historique et journal d'import en ajout seul ; le bot lit seulement
+    ('KnowledgeEntry', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('KnowledgeSource', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    ('KnowledgeRelation', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    ('KnowledgeChunk', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    ('KnowledgeRevision', 'SELECT, INSERT', 'SELECT'),
+    ('KnowledgeImportRun', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

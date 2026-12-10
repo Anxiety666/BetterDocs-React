@@ -307,6 +307,30 @@ export const PERMISSION_DEFINITIONS = [
     sensitive: true,
   },
   {
+    key: 'wiki.view',
+    kind: 'view',
+    label: 'Consulter l’encyclopédie ROB RUN',
+    description:
+      'Lire l’encyclopédie : objets, clés, armes, braquages, guides et astuces, avec sources, date de vérification et niveau de fiabilité. Connaissances du jeu uniquement, aucune donnée de membre ni du clan.',
+    sensitive: false,
+  },
+  {
+    key: 'wiki.edit',
+    kind: 'update',
+    label: 'Rédiger dans l’encyclopédie',
+    description:
+      'Créer et modifier des brouillons de fiches, guides et astuces, corriger une fiche, ajouter des sources et signaler une donnée obsolète. Ne permet pas de publier : la publication exige « Administrer l’encyclopédie ».',
+    sensitive: true,
+  },
+  {
+    key: 'wiki.manage',
+    kind: 'admin',
+    label: 'Administrer l’encyclopédie',
+    description:
+      'Publier, archiver et restaurer des fiches, gérer catégories et sources, lancer l’import des données MetaForge, consulter l’historique des modifications et traiter les signalements. Le contenu publié est visible de tous les lecteurs.',
+    sensitive: true,
+  },
+  {
     key: 'reminders.manage',
     kind: 'update',
     label: 'Gérer les rappels privés aux membres',

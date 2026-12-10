@@ -1,0 +1,1589 @@
+{
+  "items": {
+    "categories": {
+      "weapons": "Weapons",
+      "ammo-grenades": "Ammo & Grenades",
+      "armor-bags": "Armor & Bags",
+      "medicine": "Medicine",
+      "keys-tools": "Keys & Tools",
+      "drugs": "Drugs",
+      "valuables": "Valuables",
+      "vehicles": "Vehicles",
+      "car-upgrades": "Car Upgrades",
+      "base": "Base Building"
+    },
+    "items": [
+      {
+        "slug": "rc-5-56-mk1",
+        "name": "RC 5.56 Mk1",
+        "category": "weapons",
+        "type": "Assault Rifle",
+        "tier": 1,
+        "rarity": 4,
+        "note": null,
+        "text": "A classic assault rifle.",
+        "description": [{ "t": "A classic assault rifle." }],
+        "icon": "rc556_m1",
+        "size": "4 × 2",
+        "stack": null,
+        "sell": 12800,
+        "buy": 32000,
+        "stats": [
+          ["Damage", "16"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "667 rounds/min"],
+          ["Magazine", "30 rounds"],
+          ["Full damage range", "55"],
+          ["Reload", "2.3 s"],
+          ["Aiming", "0.3 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 200000, "tier": "II", "after": true, "years": 0 }
+      },
+      {
+        "slug": "rc-5-56-mk2",
+        "name": "RC 5.56 Mk2",
+        "category": "weapons",
+        "type": "Assault Rifle",
+        "tier": 2,
+        "rarity": 4,
+        "note": null,
+        "text": "A classic assault rifle.",
+        "description": [{ "t": "A classic assault rifle." }],
+        "icon": "rc556_m2",
+        "size": "4 × 2",
+        "stack": null,
+        "sell": 12800,
+        "buy": 32000,
+        "stats": [
+          ["Damage", "16"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "667 rounds/min"],
+          ["Magazine", "30 rounds"],
+          ["Full damage range", "55"],
+          ["Reload", "2.3 s"],
+          ["Aiming", "0.25 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 400000, "tier": "II", "after": true, "years": 0 }
+      },
+      {
+        "slug": "cb45-mk1",
+        "name": "CB45 Mk1",
+        "category": "weapons",
+        "type": "SMG",
+        "tier": 1,
+        "rarity": 2,
+        "note": null,
+        "text": "A versatile and reliable submachine gun.",
+        "description": [{ "t": "A versatile and reliable submachine gun." }],
+        "icon": "cb45_m1",
+        "size": "3 × 2",
+        "stack": null,
+        "sell": 1512,
+        "buy": 3780,
+        "stats": [
+          ["Damage", "14"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "545 rounds/min"],
+          ["Magazine", "25 rounds"],
+          ["Full damage range", "34"],
+          ["Reload", "2.4 s"],
+          ["Aiming", "0.25 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 15000, "tier": "I", "after": true, "years": 15 }
+      },
+      {
+        "slug": "drm-14-mk1",
+        "name": "DRM-14 Mk1",
+        "category": "weapons",
+        "type": "Assault Rifle",
+        "tier": 1,
+        "rarity": 5,
+        "note": null,
+        "text": "A long-range rifle.",
+        "description": [{ "t": "A long-range rifle." }],
+        "icon": "drm14_m1",
+        "size": "4 × 2",
+        "stack": null,
+        "sell": 41400,
+        "buy": 103500,
+        "stats": [
+          ["Damage", "34"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "240 rounds/min"],
+          ["Magazine", "10 rounds"],
+          ["Full damage range", "95"],
+          ["Reload", "2.5 s"],
+          ["Aiming", "0.3 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 200000, "tier": "III", "after": true, "years": 950 }
+      },
+      {
+        "slug": "drm-14-mk2",
+        "name": "DRM-14 Mk2",
+        "category": "weapons",
+        "type": "Assault Rifle",
+        "tier": 2,
+        "rarity": 5,
+        "note": null,
+        "text": "A long-range rifle.",
+        "description": [{ "t": "A long-range rifle." }],
+        "icon": "drm14_m2",
+        "size": "4 × 2",
+        "stack": null,
+        "sell": 41400,
+        "buy": 103500,
+        "stats": [
+          ["Damage", "34"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "240 rounds/min"],
+          ["Magazine", "10 rounds"],
+          ["Full damage range", "95"],
+          ["Reload", "2.5 s"],
+          ["Aiming", "0.25 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 400000, "tier": "III", "after": true, "years": 975 }
+      },
+      {
+        "slug": "drm-14-mk3",
+        "name": "DRM-14 Mk3",
+        "category": "weapons",
+        "type": "Assault Rifle",
+        "tier": 3,
+        "rarity": 5,
+        "note": null,
+        "text": "A long-range rifle.",
+        "description": [{ "t": "A long-range rifle." }],
+        "icon": "drm14_m3",
+        "size": "4 × 2",
+        "stack": null,
+        "sell": 41400,
+        "buy": 103500,
+        "stats": [
+          ["Damage", "34"],
+          ["Headshot", "×1.5"],
+          ["Rate of fire", "240 rounds/min"],
+          ["Magazine", "20 rounds"],
+          ["Full damage range", "100"],
+          ["Reload", "2.5 s"],
+          ["Aiming", "0.25 s"],
+          ["Draw", "0.35 s"]
+        ],
+        "shipment": { "price": 800000, "tier": "III", "after": true, "years": 1000 }
+      },
+      {
+        "slug": "safe-key-1",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Seasons Hotel · Sunny Beach",
+        "text": "Opens the safe in the Seasons Hotel in Sunny Beach.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Seasons Hotel", "hl": true },
+          { "t": " in " },
+          { "t": "Sunny Beach", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_1",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-2",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Reef Hotel · Sunny Beach",
+        "text": "Opens the safe in the Reef Hotel in Sunny Beach.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Reef Hotel", "hl": true },
+          { "t": " in " },
+          { "t": "Sunny Beach", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_2",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-3",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Strip Club",
+        "text": "Opens the safe in the Strip Club.",
+        "description": [{ "t": "Opens the safe in the " }, { "t": "Strip Club", "hl": true }, { "t": "." }],
+        "icon": "safe_key_3",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-4",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Convenience Store · Downtown",
+        "text": "Opens the safe in the Convenience Store in Northern Downtown.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Convenience Store", "hl": true },
+          { "t": " in Northern " },
+          { "t": "Downtown", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_4",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-5",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Pharmacy · Sunny Beach",
+        "text": "Opens the safe in the Pharmacy in Sunny Beach.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Pharmacy", "hl": true },
+          { "t": " in " },
+          { "t": "Sunny Beach", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_5",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-6",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Café · Sunny Beach",
+        "text": "Opens the safe in the Café on the pier in Sunny Beach.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Café", "hl": true },
+          { "t": " on the pier in " },
+          { "t": "Sunny Beach", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_6",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "sports-bag-2",
+        "name": "Sports Bag",
+        "category": "armor-bags",
+        "type": "Bag",
+        "tier": null,
+        "rarity": 2,
+        "note": null,
+        "text": "It can fit a lot of useful items.",
+        "description": [{ "t": "It can fit a lot of useful items." }],
+        "icon": "backpack_2",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 2000,
+        "buy": 5000,
+        "stats": [["Inventory rows", "2"]],
+        "shipment": { "price": 5000, "tier": null, "after": false, "years": 0 }
+      },
+      {
+        "slug": "sports-bag-3",
+        "name": "Sports Bag",
+        "category": "armor-bags",
+        "type": "Bag",
+        "tier": null,
+        "rarity": 4,
+        "note": null,
+        "text": "It can fit a lot of useful items.",
+        "description": [{ "t": "It can fit a lot of useful items." }],
+        "icon": "backpack_3",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 6000,
+        "buy": 15000,
+        "stats": [["Inventory rows", "4"]],
+        "shipment": { "price": 35000, "tier": "II", "after": true, "years": 0 }
+      },
+      {
+        "slug": "sports-bag-4",
+        "name": "Sports Bag",
+        "category": "armor-bags",
+        "type": "Bag",
+        "tier": null,
+        "rarity": 5,
+        "note": null,
+        "text": "It can fit a lot of useful items.",
+        "description": [{ "t": "It can fit a lot of useful items." }],
+        "icon": "backpack_4",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 16000,
+        "buy": 40000,
+        "stats": [["Inventory rows", "6"]],
+        "shipment": { "price": 150000, "tier": "III", "after": true, "years": 0 }
+      },
+      {
+        "slug": "fukurou-tensa",
+        "name": "Fukurou Tensa",
+        "category": "vehicles",
+        "type": "Car",
+        "tier": null,
+        "rarity": 2,
+        "note": null,
+        "text": "An affordable car for everyday use.",
+        "description": [{ "t": "An affordable car for everyday use." }],
+        "icon": "fukurou_tensa",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 80000,
+        "buy": 200000,
+        "stats": [
+          ["Top speed", "30"],
+          ["Acceleration", "40"],
+          ["Handling", "30"],
+          ["Inventory rows", "2"],
+          ["Row upgrade slots", "1"],
+          ["Cargo slots", "1"],
+          ["Cargo upgrade slots", "1"]
+        ],
+        "shipment": { "price": 50000, "tier": "I", "after": false, "years": 0 }
+      },
+      {
+        "slug": "longhorn-van",
+        "name": "Longhorn Van",
+        "category": "vehicles",
+        "type": "Car",
+        "tier": null,
+        "rarity": 2,
+        "note": null,
+        "text": "A spacious van for transporting your catch.",
+        "description": [{ "t": "A spacious van for transporting your catch." }],
+        "icon": "longhorn_van",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 72000,
+        "buy": 180000,
+        "stats": [
+          ["Top speed", "30"],
+          ["Acceleration", "20"],
+          ["Handling", "30"],
+          ["Inventory rows", "8"],
+          ["Row upgrade slots", "2"],
+          ["Cargo slots", "6"],
+          ["Cargo upgrade slots", "3"]
+        ],
+        "shipment": { "price": 50000, "tier": "I", "after": false, "years": 0 }
+      },
+      {
+        "slug": "g-flow-smartphone",
+        "name": "G-FLOW Smartphone",
+        "category": "valuables",
+        "type": "Electronics",
+        "tier": null,
+        "rarity": 2,
+        "note": null,
+        "text": "A trendy brick phone for so-called creatives. The camera's good, but the battery's a piece of junk.",
+        "description": [{ "t": "A trendy brick phone for so-called creatives. The camera's good, but the battery's a piece of junk." }],
+        "icon": "phone_1",
+        "size": "1 × 1",
+        "stack": 10,
+        "sell": 156,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "d-max-smartphone",
+        "name": "D-MAX Smartphone",
+        "category": "valuables",
+        "type": "Electronics",
+        "tier": null,
+        "rarity": 2,
+        "note": null,
+        "text": "Every other person has a phone like this. A stolen one would be dirt cheap.",
+        "description": [{ "t": "Every other person has a phone like this. A stolen one would be dirt cheap." }],
+        "icon": "phone_2",
+        "size": "1 × 1",
+        "stack": 10,
+        "sell": 190,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "p-verse-smartphone",
+        "name": "P-Verse Smartphone",
+        "category": "valuables",
+        "type": "Electronics",
+        "tier": null,
+        "rarity": 4,
+        "note": null,
+        "text": "A real workhorse. The battery holds a charge for so long, it'll probably wait for me to get out of jail.",
+        "description": [
+          { "t": "A real workhorse. The battery holds a charge for so long, it'll probably wait for me to get out of jail." }
+        ],
+        "icon": "phone_3",
+        "size": "1 × 1",
+        "stack": 3,
+        "sell": 3486,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "flip-ring-smartphone",
+        "name": "Flip Ring Smartphone",
+        "category": "valuables",
+        "type": "Electronics",
+        "tier": null,
+        "rarity": 4,
+        "note": null,
+        "text": "Bends in half. Gimmicky technology for the sake of flexing. The screen will crack if you look at it wrong.",
+        "description": [
+          { "t": "Bends in half. Gimmicky technology for the sake of flexing. The screen will crack if you look at it wrong." }
+        ],
+        "icon": "phone_4",
+        "size": "1 × 1",
+        "stack": 3,
+        "sell": 2696,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "safe-key-12",
+        "name": "Safe Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 2,
+        "note": "Gas Station · Downtown",
+        "text": "Opens the safe in the Gas Station in Downtown.",
+        "description": [
+          { "t": "Opens the safe in the " },
+          { "t": "Gas Station", "hl": true },
+          { "t": " in " },
+          { "t": "Downtown", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "safe_key_12",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 500,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "room-key-5",
+        "name": "Room Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 4,
+        "note": "left · Gas Station · Downtown",
+        "text": "Opens the left hidden room in the Gas Station in Downtown.",
+        "description": [
+          { "t": "Opens the " },
+          { "t": "left", "hl": true },
+          { "t": " hidden room in the " },
+          { "t": "Gas Station", "hl": true },
+          { "t": " in " },
+          { "t": "Downtown", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "room_key_5",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 2700,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "room-key-6",
+        "name": "Room Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 5,
+        "note": "right · Gas Station · Downtown",
+        "text": "Opens the right hidden room in the Gas Station in Downtown.",
+        "description": [
+          { "t": "Opens the " },
+          { "t": "right", "hl": true },
+          { "t": " hidden room in the " },
+          { "t": "Gas Station", "hl": true },
+          { "t": " in " },
+          { "t": "Downtown", "hl": true },
+          { "t": "." }
+        ],
+        "icon": "room_key_6",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 5820,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "room-key-13",
+        "name": "Room Key",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 5,
+        "note": "Strip Club",
+        "text": "Opens the VIP room in the Strip Club.",
+        "description": [{ "t": "Opens the VIP room in the " }, { "t": "Strip Club", "hl": true }, { "t": "." }],
+        "icon": "room_key_13",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 2570,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "id-card-5",
+        "name": "ID Card",
+        "category": "keys-tools",
+        "type": "Key",
+        "tier": null,
+        "rarity": 6,
+        "note": "Bank",
+        "text": "Opens the gold vault in the Bank.",
+        "description": [{ "t": "Opens the gold vault in the " }, { "t": "Bank", "hl": true }, { "t": "." }],
+        "icon": "vip_key_5",
+        "size": "1 × 1",
+        "stack": null,
+        "sell": 8200,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "drill",
+        "name": "Drill",
+        "category": "keys-tools",
+        "type": "Tool",
+        "tier": null,
+        "rarity": 5,
+        "note": null,
+        "text": "A tool for breaking into Bank Vaults. Takes a lot of time to do its job and is very noisy.",
+        "description": [
+          { "t": "A tool for breaking into " },
+          { "t": "Bank Vaults", "hl": true },
+          { "t": ". Takes a lot of time to do its job and is very noisy." }
+        ],
+        "icon": "drill_1",
+        "size": "3 × 2",
+        "stack": null,
+        "sell": 32800,
+        "buy": null,
+        "stats": [],
+        "shipment": null
+      },
+      {
+        "slug": "mini-drill",
+        "name": "Mini Drill",
+        "category": "keys-tools",
+        "type": "Tool",
+        "tier": null,
+        "rarity": 4,
+        "note": null,
+        "text": "Compact and precise. Quickly cracks safe locks.",
+        "description": [{ "t": "Compact and precise. Quickly cracks " }, { "t": "safe locks", "hl": true }, { "t": "." }],
+        "icon": "mini_drill_1",
+        "size": "2 × 2",
+        "stack": null,
+        "sell": 7200,
+        "buy": 18000,
+        "stats": [],
+        "shipment": { "price": 100000, "tier": "II", "after": true, "years": 0 }
+      }
+    ]
+  },
+  "weapons": {
+    "weapons": [
+      {
+        "id": "rc556_m1",
+        "slug": "rc-5-56-mk1",
+        "name": "RC 5.56 Mk1",
+        "icon": "rc556_m1",
+        "rarity": 4,
+        "tier": 1,
+        "family": "rc556",
+        "type": "Assault Rifle",
+        "magazine": 30,
+        "automatic": true,
+        "ammo": "rifle_ammo_1",
+        "damage": 16,
+        "fullRange": 55,
+        "head": 1.5,
+        "cooldownMs": 90,
+        "reloadMs": 2300,
+        "perShell": false,
+        "aimMs": 300,
+        "drawMs": 350,
+        "intervals": [
+          [40, 8],
+          [35, 4],
+          [20, 4]
+        ],
+        "pellets": 1
+      },
+      {
+        "id": "rc556_m2",
+        "slug": "rc-5-56-mk2",
+        "name": "RC 5.56 Mk2",
+        "icon": "rc556_m2",
+        "rarity": 4,
+        "tier": 2,
+        "family": "rc556",
+        "type": "Assault Rifle",
+        "magazine": 30,
+        "automatic": true,
+        "ammo": "rifle_ammo_1",
+        "damage": 16,
+        "fullRange": 55,
+        "head": 1.5,
+        "cooldownMs": 90,
+        "reloadMs": 2300,
+        "perShell": false,
+        "aimMs": 250,
+        "drawMs": 350,
+        "intervals": [
+          [45, 8],
+          [30, 4],
+          [20, 4]
+        ],
+        "pellets": 1
+      },
+      {
+        "id": "cb45_m1",
+        "slug": "cb45-mk1",
+        "name": "CB45 Mk1",
+        "icon": "cb45_m1",
+        "rarity": 2,
+        "tier": 1,
+        "family": "cb45",
+        "type": "Submachine Gun",
+        "magazine": 25,
+        "automatic": true,
+        "ammo": "mp_ammo_1",
+        "damage": 14,
+        "fullRange": 34,
+        "head": 1.5,
+        "cooldownMs": 110,
+        "reloadMs": 2400,
+        "perShell": false,
+        "aimMs": 250,
+        "drawMs": 350,
+        "intervals": [
+          [32, 9],
+          [38, 2],
+          [46, 2]
+        ],
+        "pellets": 1
+      },
+      {
+        "id": "drm14_m1",
+        "slug": "drm-14-mk1",
+        "name": "DRM-14 Mk1",
+        "icon": "drm14_m1",
+        "rarity": 5,
+        "tier": 1,
+        "family": "drm14",
+        "type": "Assault Rifle",
+        "magazine": 10,
+        "automatic": false,
+        "ammo": "rifle_ammo_1",
+        "damage": 34,
+        "fullRange": 95,
+        "head": 1.5,
+        "cooldownMs": 250,
+        "reloadMs": 2500,
+        "perShell": false,
+        "aimMs": 300,
+        "drawMs": 350,
+        "intervals": [
+          [40, 23],
+          [40, 12],
+          [30, 8]
+        ],
+        "pellets": 1
+      },
+      {
+        "id": "drm14_m2",
+        "slug": "drm-14-mk2",
+        "name": "DRM-14 Mk2",
+        "icon": "drm14_m2",
+        "rarity": 5,
+        "tier": 2,
+        "family": "drm14",
+        "type": "Assault Rifle",
+        "magazine": 10,
+        "automatic": false,
+        "ammo": "rifle_ammo_1",
+        "damage": 34,
+        "fullRange": 95,
+        "head": 1.5,
+        "cooldownMs": 250,
+        "reloadMs": 2500,
+        "perShell": false,
+        "aimMs": 250,
+        "drawMs": 350,
+        "intervals": [
+          [45, 23],
+          [35, 12],
+          [30, 8]
+        ],
+        "pellets": 1
+      },
+      {
+        "id": "drm14_m3",
+        "slug": "drm-14-mk3",
+        "name": "DRM-14 Mk3",
+        "icon": "drm14_m3",
+        "rarity": 5,
+        "tier": 3,
+        "family": "drm14",
+        "type": "Assault Rifle",
+        "magazine": 20,
+        "automatic": false,
+        "ammo": "rifle_ammo_1",
+        "damage": 34,
+        "fullRange": 100,
+        "head": 1.5,
+        "cooldownMs": 250,
+        "reloadMs": 2500,
+        "perShell": false,
+        "aimMs": 250,
+        "drawMs": 350,
+        "intervals": [
+          [45, 23],
+          [35, 12],
+          [25, 8]
+        ],
+        "pellets": 1
+      }
+    ],
+    "armor": []
+  },
+  "heists": {
+    "heists": [
+      {
+        "id": "06eaedd5-c2c7-5804-b7ac-5cefc2d924df",
+        "slug": "looty-bay-bank",
+        "name": "Looty Bay Bank",
+        "type": "bank",
+        "description": "The Central Bank of Looty Bay. Behind the doors of the city’s largest bank lies a massive vault. There’s definitely something worth stealing in there.",
+        "lat": 380.95,
+        "lng": 341.51,
+        "gear": [
+          {
+            "id": "vip_key_5",
+            "slug": "id-card-5",
+            "name": "ID Card",
+            "icon": "vip_key_5",
+            "rarity": 6,
+            "role": "key",
+            "why": "Opens the gold vault in the Bank.",
+            "sell": 8200,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": {
+              "parts": [
+                {
+                  "id": "deposit_box_1_full",
+                  "slug": "deposit-box-keys-1-full",
+                  "name": "Deposit Box Keys",
+                  "icon": "deposit_box_1_full",
+                  "rarity": 5,
+                  "qty": 1,
+                  "sell": 20000,
+                  "fill": {
+                    "id": "deposit_box_1_cumulative",
+                    "slug": "deposit-box-keys-1",
+                    "name": "Deposit Box Keys",
+                    "icon": "deposit_box_1_cumulative",
+                    "rarity": 5,
+                    "buy": 100000,
+                    "purchase": [["Trade Laptop", "tier III"]],
+                    "shipmentTier": "III",
+                    "toFill": 60,
+                    "action": "Hack bank deposit boxes that award points to keys."
+                  }
+                }
+              ],
+              "cash": 0
+            },
+            "opens": { "door": 1 }
+          },
+          {
+            "id": "mini_drill_1",
+            "slug": "mini-drill",
+            "name": "Mini Drill",
+            "icon": "mini_drill_1",
+            "rarity": 4,
+            "role": "tool",
+            "why": "Compact and precise. Quickly cracks safe locks.",
+            "sell": 7200,
+            "buy": 18000,
+            "purchase": [["Trade Laptop", "tier II"]],
+            "shipmentTier": "II",
+            "barter": null,
+            "spots": 3
+          },
+          {
+            "id": "drill_1",
+            "slug": "drill",
+            "name": "Drill",
+            "icon": "drill_1",
+            "rarity": 5,
+            "role": "tool",
+            "why": "A tool for breaking into Bank Vaults. Takes a lot of time to do its job and is very noisy.",
+            "sell": 32800,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": {
+              "parts": [
+                {
+                  "id": "action_camera_2_full",
+                  "slug": "action-camera-2-full",
+                  "name": "Action Camera",
+                  "icon": "action_camera_2_full",
+                  "rarity": 4,
+                  "qty": 1,
+                  "sell": 100000,
+                  "fill": {
+                    "id": "action_camera_2_cumulative",
+                    "slug": "action-camera-2",
+                    "name": "Action Camera",
+                    "icon": "action_camera_2_cumulative",
+                    "rarity": 4,
+                    "buy": 30000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 70,
+                    "action": "Commit criminal actions at the required Notoriety level."
+                  }
+                },
+                {
+                  "id": "usb_1_full",
+                  "slug": "usb-hacking-tool-1-full",
+                  "name": "USB Hacking Tool",
+                  "icon": "usb_1_full",
+                  "rarity": 5,
+                  "qty": 2,
+                  "sell": 200000,
+                  "fill": {
+                    "id": "usb_1_cumulative",
+                    "slug": "usb-hacking-tool-1",
+                    "name": "USB Hacking Tool",
+                    "icon": "usb_1_cumulative",
+                    "rarity": 5,
+                    "buy": 50000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 5,
+                    "action": "Hack computers in locked rooms."
+                  }
+                }
+              ],
+              "cash": 50000
+            },
+            "spots": 13
+          }
+        ],
+        "usb": 0,
+        "security": { "cameras": 0, "alarms": 0 },
+        "spots": [
+          {
+            "type": "bank_vault",
+            "count": 13,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [{ "id": "drill_1", "slug": "drill", "name": "Drill", "icon": "drill_1", "rarity": 5 }],
+            "loot": [
+              {
+                "id": "gold_bar_1",
+                "slug": "gold-bar",
+                "name": "Gold Bar",
+                "icon": "gold_bar_1",
+                "rarity": 5,
+                "min": 1,
+                "max": 1,
+                "sell": 52000
+              },
+              { "id": "cash_1", "slug": "cash", "name": "Cash", "icon": "cash_1", "rarity": 2, "min": 10000, "max": 10000, "sell": null }
+            ]
+          },
+          { "type": "deposit_box", "count": 12, "random": 0, "unlockSec": 1.5, "drill": null, "keys": [], "tools": [], "loot": [] },
+          {
+            "type": "safe",
+            "count": 3,
+            "random": 0,
+            "unlockSec": 5,
+            "drill": {
+              "sec": 120,
+              "item": { "id": "mini_drill_1", "slug": "mini-drill", "name": "Mini Drill", "icon": "mini_drill_1", "rarity": 4 }
+            },
+            "keys": [],
+            "tools": [],
+            "loot": []
+          }
+        ],
+        "guaranteed": {
+          "cash": [350000, 720000],
+          "items": [
+            {
+              "item": { "id": "gold_bar_1", "slug": "gold-bar", "name": "Gold Bar", "icon": "gold_bar_1", "rarity": 5 },
+              "qty": [63, 63],
+              "sell": 52000
+            }
+          ],
+          "value": [3626000, 3996000],
+          "unpriced": []
+        },
+        "randomSpots": 0,
+        "possible": [
+          { "id": "gold_bar_1", "slug": "gold-bar", "name": "Gold Bar", "icon": "gold_bar_1", "rarity": 5, "sell": 52000 },
+          { "id": "gemstone_3", "slug": "ruby-in-case", "name": "Ruby in Case", "icon": "gemstone_3", "rarity": 5, "sell": 20000 }
+        ],
+        "bestFind": { "id": "gold_bar_1", "slug": "gold-bar", "name": "Gold Bar", "icon": "gold_bar_1", "rarity": 5, "sell": 52000 },
+        "potential": 4048000,
+        "openSeconds": 378
+      },
+      {
+        "id": "1056f24d-519c-5d40-b1b4-b50cbd09eeeb",
+        "slug": "strip-club",
+        "name": "Strip Club",
+        "type": "strip_club",
+        "description": "A club where you can relax both your soul and your senses.",
+        "lat": -15.44,
+        "lng": -466.97,
+        "gear": [
+          {
+            "id": "room_key_13",
+            "slug": "room-key-13",
+            "name": "Room Key",
+            "icon": "room_key_13",
+            "rarity": 5,
+            "role": "key",
+            "why": "Opens the VIP room in the Strip Club.",
+            "sell": 2570,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": null,
+            "opens": { "door": 1 }
+          },
+          {
+            "id": "safe_key_3",
+            "slug": "safe-key-3",
+            "name": "Safe Key",
+            "icon": "safe_key_3",
+            "rarity": 2,
+            "role": "key",
+            "why": "Opens the safe in the Strip Club.",
+            "sell": 500,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": null,
+            "opens": { "safe": 1 }
+          },
+          {
+            "id": "mini_drill_1",
+            "slug": "mini-drill",
+            "name": "Mini Drill",
+            "icon": "mini_drill_1",
+            "rarity": 4,
+            "role": "tool",
+            "why": "Compact and precise. Quickly cracks safe locks.",
+            "sell": 7200,
+            "buy": 18000,
+            "purchase": [["Trade Laptop", "tier II"]],
+            "shipmentTier": "II",
+            "barter": null,
+            "spots": 2
+          },
+          {
+            "id": "drill_1",
+            "slug": "drill",
+            "name": "Drill",
+            "icon": "drill_1",
+            "rarity": 5,
+            "role": "tool",
+            "why": "A tool for breaking into Bank Vaults. Takes a lot of time to do its job and is very noisy.",
+            "sell": 32800,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": {
+              "parts": [
+                {
+                  "id": "action_camera_2_full",
+                  "slug": "action-camera-2-full",
+                  "name": "Action Camera",
+                  "icon": "action_camera_2_full",
+                  "rarity": 4,
+                  "qty": 1,
+                  "sell": 100000,
+                  "fill": {
+                    "id": "action_camera_2_cumulative",
+                    "slug": "action-camera-2",
+                    "name": "Action Camera",
+                    "icon": "action_camera_2_cumulative",
+                    "rarity": 4,
+                    "buy": 30000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 70,
+                    "action": "Commit criminal actions at the required Notoriety level."
+                  }
+                },
+                {
+                  "id": "usb_1_full",
+                  "slug": "usb-hacking-tool-1-full",
+                  "name": "USB Hacking Tool",
+                  "icon": "usb_1_full",
+                  "rarity": 5,
+                  "qty": 2,
+                  "sell": 200000,
+                  "fill": {
+                    "id": "usb_1_cumulative",
+                    "slug": "usb-hacking-tool-1",
+                    "name": "USB Hacking Tool",
+                    "icon": "usb_1_cumulative",
+                    "rarity": 5,
+                    "buy": 50000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 5,
+                    "action": "Hack computers in locked rooms."
+                  }
+                }
+              ],
+              "cash": 50000
+            },
+            "spots": 1
+          }
+        ],
+        "usb": 2,
+        "security": { "cameras": 0, "alarms": 1 },
+        "spots": [
+          { "type": "container", "count": 7, "random": 0, "unlockSec": 1.5, "drill": null, "keys": [], "tools": [], "loot": [] },
+          {
+            "type": "cash_register",
+            "count": 10,
+            "random": 4,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              { "id": "cash_1", "slug": "cash", "name": "Cash", "icon": "cash_1", "rarity": 2, "min": 200, "max": 200, "sell": null }
+            ]
+          },
+          {
+            "type": "drugs",
+            "count": 5,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              { "id": "drugs_1", "slug": "powder", "name": "Powder", "icon": "drugs_1", "rarity": 4, "min": 1, "max": 1, "sell": 4052 }
+            ]
+          },
+          {
+            "type": "alcohol",
+            "count": 12,
+            "random": 9,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              {
+                "id": "alcohol_box_1",
+                "slug": "alcohol",
+                "name": "Alcohol",
+                "icon": "alcohol_box_1",
+                "rarity": 1,
+                "min": 1,
+                "max": 2,
+                "sell": 50
+              }
+            ]
+          },
+          {
+            "type": "safe",
+            "count": 3,
+            "random": 0,
+            "unlockSec": 5,
+            "drill": {
+              "sec": 60,
+              "item": { "id": "mini_drill_1", "slug": "mini-drill", "name": "Mini Drill", "icon": "mini_drill_1", "rarity": 4 }
+            },
+            "keys": [{ "id": "safe_key_3", "slug": "safe-key-3", "name": "Safe Key", "icon": "safe_key_3", "rarity": 2 }],
+            "tools": [],
+            "loot": []
+          },
+          {
+            "type": "art",
+            "count": 1,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              {
+                "id": "picture_fake_1",
+                "slug": "painting-picture-fake-1",
+                "name": "Painting",
+                "icon": "picture_fake_1",
+                "rarity": 1,
+                "min": 1,
+                "max": 1,
+                "sell": 80
+              }
+            ]
+          },
+          {
+            "type": "bank_vault",
+            "count": 1,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [{ "id": "drill_1", "slug": "drill", "name": "Drill", "icon": "drill_1", "rarity": 5 }],
+            "loot": [
+              { "id": "cash_1", "slug": "cash", "name": "Cash", "icon": "cash_1", "rarity": 2, "min": 10000, "max": 10000, "sell": null }
+            ]
+          },
+          { "type": "electronics", "count": 4, "random": 4, "unlockSec": null, "drill": null, "keys": [], "tools": [], "loot": [] },
+          { "type": "weapons", "count": 1, "random": 1, "unlockSec": null, "drill": null, "keys": [], "tools": [], "loot": [] }
+        ],
+        "guaranteed": {
+          "cash": [41900, 84600],
+          "items": [
+            {
+              "item": { "id": "alcohol_box_1", "slug": "alcohol", "name": "Alcohol", "icon": "alcohol_box_1", "rarity": 1 },
+              "qty": [9, 18],
+              "sell": 50
+            },
+            {
+              "item": {
+                "id": "picture_fake_1",
+                "slug": "painting-picture-fake-1",
+                "name": "Painting",
+                "icon": "picture_fake_1",
+                "rarity": 1
+              },
+              "qty": [1, 1],
+              "sell": 80
+            },
+            { "item": { "id": "drugs_1", "slug": "powder", "name": "Powder", "icon": "drugs_1", "rarity": 4 }, "qty": [5, 5], "sell": 4052 }
+          ],
+          "value": [62690, 105840],
+          "unpriced": []
+        },
+        "randomSpots": 18,
+        "possible": [
+          {
+            "id": "alcohol_5",
+            "slug": "golden-jaguar-bottle",
+            "name": "Golden Jaguar Bottle",
+            "icon": "alcohol_5",
+            "rarity": 5,
+            "sell": 27700
+          },
+          { "id": "condoms_4", "slug": "lux-condoms", "name": "LUX Condoms", "icon": "condoms_4", "rarity": 4, "sell": 3566 },
+          {
+            "id": "poker_cards_2",
+            "slug": "mystic-card-chronicles-deck",
+            "name": "Mystic Card Chronicles Deck",
+            "icon": "poker_cards_2",
+            "rarity": 4,
+            "sell": 2670
+          }
+        ],
+        "bestFind": {
+          "id": "alcohol_5",
+          "slug": "golden-jaguar-bottle",
+          "name": "Golden Jaguar Bottle",
+          "icon": "alcohol_5",
+          "rarity": 5,
+          "sell": 27700
+        },
+        "potential": 133540,
+        "openSeconds": 131
+      },
+      {
+        "id": "b4b0861c-2e7a-53ec-98a2-efaabb68ca27",
+        "slug": "gas-station",
+        "name": "Gas Station",
+        "type": "gas_station",
+        "description": "This gas station with a repair shop is the officer's favorite hangout spot.",
+        "lat": 124.03,
+        "lng": 239.74,
+        "gear": [
+          {
+            "id": "room_key_5",
+            "slug": "room-key-5",
+            "name": "Room Key",
+            "icon": "room_key_5",
+            "rarity": 4,
+            "role": "key",
+            "why": "Opens the left hidden room in the Gas Station in Downtown.",
+            "sell": 2700,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": null,
+            "opens": { "door": 1 }
+          },
+          {
+            "id": "room_key_6",
+            "slug": "room-key-6",
+            "name": "Room Key",
+            "icon": "room_key_6",
+            "rarity": 5,
+            "role": "key",
+            "why": "Opens the right hidden room in the Gas Station in Downtown.",
+            "sell": 5820,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": null,
+            "opens": { "door": 1 }
+          },
+          {
+            "id": "safe_key_12",
+            "slug": "safe-key-12",
+            "name": "Safe Key",
+            "icon": "safe_key_12",
+            "rarity": 2,
+            "role": "key",
+            "why": "Opens the safe in the Gas Station in Downtown.",
+            "sell": 500,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": null,
+            "opens": { "safe": 1 }
+          },
+          {
+            "id": "mini_drill_1",
+            "slug": "mini-drill",
+            "name": "Mini Drill",
+            "icon": "mini_drill_1",
+            "rarity": 4,
+            "role": "tool",
+            "why": "Compact and precise. Quickly cracks safe locks.",
+            "sell": 7200,
+            "buy": 18000,
+            "purchase": [["Trade Laptop", "tier II"]],
+            "shipmentTier": "II",
+            "barter": null,
+            "spots": 3
+          },
+          {
+            "id": "drill_1",
+            "slug": "drill",
+            "name": "Drill",
+            "icon": "drill_1",
+            "rarity": 5,
+            "role": "tool",
+            "why": "A tool for breaking into Bank Vaults. Takes a lot of time to do its job and is very noisy.",
+            "sell": 32800,
+            "buy": null,
+            "purchase": [],
+            "shipmentTier": null,
+            "barter": {
+              "parts": [
+                {
+                  "id": "action_camera_2_full",
+                  "slug": "action-camera-2-full",
+                  "name": "Action Camera",
+                  "icon": "action_camera_2_full",
+                  "rarity": 4,
+                  "qty": 1,
+                  "sell": 100000,
+                  "fill": {
+                    "id": "action_camera_2_cumulative",
+                    "slug": "action-camera-2",
+                    "name": "Action Camera",
+                    "icon": "action_camera_2_cumulative",
+                    "rarity": 4,
+                    "buy": 30000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 70,
+                    "action": "Commit criminal actions at the required Notoriety level."
+                  }
+                },
+                {
+                  "id": "usb_1_full",
+                  "slug": "usb-hacking-tool-1-full",
+                  "name": "USB Hacking Tool",
+                  "icon": "usb_1_full",
+                  "rarity": 5,
+                  "qty": 2,
+                  "sell": 200000,
+                  "fill": {
+                    "id": "usb_1_cumulative",
+                    "slug": "usb-hacking-tool-1",
+                    "name": "USB Hacking Tool",
+                    "icon": "usb_1_cumulative",
+                    "rarity": 5,
+                    "buy": 50000,
+                    "purchase": [
+                      ["Trade Laptop", "tier II"],
+                      ["Electronics Dealer", "price ×3 · Citizens only"]
+                    ],
+                    "shipmentTier": "II",
+                    "toFill": 5,
+                    "action": "Hack computers in locked rooms."
+                  }
+                }
+              ],
+              "cash": 50000
+            },
+            "spots": 1
+          }
+        ],
+        "usb": 2,
+        "security": { "cameras": 0, "alarms": 0 },
+        "spots": [
+          {
+            "type": "car_parts",
+            "count": 10,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              {
+                "id": "car_spare_parts_1",
+                "slug": "car-parts",
+                "name": "Car Parts",
+                "icon": "car_spare_parts_1",
+                "rarity": 1,
+                "min": 1,
+                "max": 2,
+                "sell": 50
+              }
+            ]
+          },
+          { "type": "container", "count": 9, "random": 0, "unlockSec": 1.5, "drill": null, "keys": [], "tools": [], "loot": [] },
+          {
+            "type": "alcohol",
+            "count": 6,
+            "random": 1,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              {
+                "id": "alcohol_box_1",
+                "slug": "alcohol",
+                "name": "Alcohol",
+                "icon": "alcohol_box_1",
+                "rarity": 1,
+                "min": 1,
+                "max": 2,
+                "sell": 50
+              }
+            ]
+          },
+          {
+            "type": "safe",
+            "count": 4,
+            "random": 0,
+            "unlockSec": 1,
+            "drill": {
+              "sec": 60,
+              "item": { "id": "mini_drill_1", "slug": "mini-drill", "name": "Mini Drill", "icon": "mini_drill_1", "rarity": 4 }
+            },
+            "keys": [{ "id": "safe_key_12", "slug": "safe-key-12", "name": "Safe Key", "icon": "safe_key_12", "rarity": 2 }],
+            "tools": [],
+            "loot": []
+          },
+          {
+            "type": "bank_vault",
+            "count": 1,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [{ "id": "drill_1", "slug": "drill", "name": "Drill", "icon": "drill_1", "rarity": 5 }],
+            "loot": [
+              { "id": "cash_1", "slug": "cash", "name": "Cash", "icon": "cash_1", "rarity": 2, "min": 10000, "max": 10000, "sell": null }
+            ]
+          },
+          {
+            "type": "cash_register",
+            "count": 1,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              { "id": "cash_1", "slug": "cash", "name": "Cash", "icon": "cash_1", "rarity": 2, "min": 300, "max": 1200, "sell": null }
+            ]
+          },
+          {
+            "type": "drugs",
+            "count": 1,
+            "random": 0,
+            "unlockSec": null,
+            "drill": null,
+            "keys": [],
+            "tools": [],
+            "loot": [
+              {
+                "id": "drugs_bricket_1",
+                "slug": "brick",
+                "name": "Brick",
+                "icon": "drugs_bricket_1",
+                "rarity": 1,
+                "min": 5,
+                "max": 5,
+                "sell": 120
+              }
+            ]
+          },
+          { "type": "weapons", "count": 2, "random": 2, "unlockSec": null, "drill": null, "keys": [], "tools": [], "loot": [] },
+          { "type": "gear", "count": 1, "random": 1, "unlockSec": null, "drill": null, "keys": [], "tools": [], "loot": [] }
+        ],
+        "guaranteed": {
+          "cash": [10900, 13600],
+          "items": [
+            {
+              "item": { "id": "alcohol_box_1", "slug": "alcohol", "name": "Alcohol", "icon": "alcohol_box_1", "rarity": 1 },
+              "qty": [15, 30],
+              "sell": 50
+            },
+            {
+              "item": { "id": "car_spare_parts_1", "slug": "car-parts", "name": "Car Parts", "icon": "car_spare_parts_1", "rarity": 1 },
+              "qty": [30, 60],
+              "sell": 50
+            },
+            {
+              "item": { "id": "drugs_bricket_1", "slug": "brick", "name": "Brick", "icon": "drugs_bricket_1", "rarity": 1 },
+              "qty": [25, 25],
+              "sell": 120
+            }
+          ],
+          "value": [16150, 21100],
+          "unpriced": []
+        },
+        "randomSpots": 4,
+        "possible": [
+          {
+            "id": "car_parts_8",
+            "slug": "premium-car-compressor",
+            "name": "Premium Car Compressor",
+            "icon": "car_parts_8",
+            "rarity": 5,
+            "sell": 29760
+          },
+          { "id": "car_parts_5", "slug": "steering-wheel", "name": "Steering Wheel", "icon": "car_parts_5", "rarity": 4, "sell": 5360 },
+          {
+            "id": "car_device_2",
+            "slug": "cheap-car-stereo",
+            "name": "Cheap Car Stereo",
+            "icon": "car_device_2",
+            "rarity": 2,
+            "sell": 440
+          },
+          { "id": "alcohol_1", "slug": "black-pirate-bottle", "name": "Black Pirate Bottle", "icon": "alcohol_1", "rarity": 2, "sell": 306 }
+        ],
+        "bestFind": {
+          "id": "car_parts_8",
+          "slug": "premium-car-compressor",
+          "name": "Premium Car Compressor",
+          "icon": "car_parts_8",
+          "rarity": 5,
+          "sell": 29760
+        },
+        "potential": 50860,
+        "openSeconds": 195
+      }
+    ]
+  }
+}

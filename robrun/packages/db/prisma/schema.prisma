@@ -1004,13 +1004,13 @@ model FinancialNotification {
 
 /// Réglage d'UNE automatisation (clé du catalogue applicatif). `params` = fréquence, horaires et seuils validés par le catalogue.
 model AutomationConfig {
-  key          String    @id
-  enabled      Boolean   @default(false)
+  key            String    @id
+  enabled        Boolean   @default(false)
   /// Moment où l'automatisation a été activée : aucune occurrence antérieure n'est rattrapée.
-  enabledSince DateTime? @db.Timestamptz(3)
-  channelId    String?
-  roleIds      String[]  @default([])
-  params       Json      @default("{}")
+  enabledSince   DateTime? @db.Timestamptz(3)
+  channelId      String?
+  roleIds        String[]  @default([])
+  params         Json      @default("{}")
   /// Phase 10.3 — personnalisation (réglages avancés) : titre, texte à variables sûres, couleur, rôles mentionnés, mode de diffusion, jours et plage horaire.
   title          String?
   body           String?
@@ -1021,8 +1021,8 @@ model AutomationConfig {
   days           Int[]     @default([])
   windowStart    String?
   windowEnd      String?
-  updatedBy    String?
-  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+  updatedBy      String?
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 }
 
 /// Dérogation de diffusion : autorise UNE automatisation sensible à publier dans un salon qui ne respecte pas la règle de confidentialité.
@@ -1229,4 +1229,112 @@ model ReminderDelivery {
 model ReminderOptOut {
   userId    String   @id
   createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// ------------------------------------------------------------------------------------------------------------ Phase 12 : encyclopédie
+/// Fiche de connaissance du JEU (objet, clé, arme, braquage, guide…). Aucune donnée de membre. Texte de recherche normalisé par le service.
+model KnowledgeEntry {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  kind         String
+  category     String
+  nameEn       String
+  nameFr       String?
+  summary      String    @default("")
+  body         String?
+  data         Json      @default("{}")
+  difficulty   String?
+  status       String    @default("DRAFT")
+  reliability  String    @default("TO_CONFIRM")
+  gameVersion  String?
+  verifiedAt   DateTime? @db.Timestamptz(3)
+  origin       String    @default("MANUAL")
+  /// Champs corrigés à la main : un import ne les écrase jamais.
+  lockedFields String[]  @default([])
+  importHash   String?
+  synonyms     String[]  @default([])
+  tags         String[]  @default([])
+  nameSearch   String    @default("")
+  searchText   String    @default("")
+  outdatedNote String?
+  version      Int       @default(1)
+  publishedAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  sources       KnowledgeSource[]
+  chunks        KnowledgeChunk[]
+  revisions     KnowledgeRevision[]
+  relationsFrom KnowledgeRelation[] @relation("RelFrom")
+  relationsTo   KnowledgeRelation[] @relation("RelTo")
+
+  @@index([kind, status, category])
+  @@index([status, updatedAt])
+}
+
+model KnowledgeSource {
+  id          String         @id @default(cuid())
+  entryId     String
+  publisher   String
+  title       String         @default("")
+  url         String?
+  language    String         @default("en")
+  retrievedAt DateTime       @db.Timestamptz(3)
+  note        String?
+  entry       KnowledgeEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@index([entryId])
+}
+
+model KnowledgeRelation {
+  fromId String
+  toId   String
+  type   String
+  from   KnowledgeEntry @relation("RelFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to     KnowledgeEntry @relation("RelTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@id([fromId, toId, type])
+  @@index([toId])
+}
+
+/// Passage indexable indépendamment (futur RAG).
+model KnowledgeChunk {
+  id         String         @id @default(cuid())
+  entryId    String
+  ord        Int
+  heading    String         @default("")
+  text       String
+  searchText String         @default("")
+  entry      KnowledgeEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, ord])
+}
+
+/// Historique en ajout seul ; l'auteur est dans AuditLog.
+model KnowledgeRevision {
+  id            String         @id @default(cuid())
+  entryId       String
+  version       Int
+  origin        String
+  changedFields String[]       @default([])
+  snapshot      Json
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  entry         KnowledgeEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+  @@unique([entryId, version])
+}
+
+model KnowledgeImportRun {
+  id             String    @id @default(cuid())
+  source         String
+  startedAt      DateTime  @db.Timestamptz(3)
+  finishedAt     DateTime? @db.Timestamptz(3)
+  status         String
+  created        Int       @default(0)
+  updated        Int       @default(0)
+  unchanged      Int       @default(0)
+  protectedCount Int       @default(0)
+  errorCode      String?
+
+  @@index([source, startedAt])
 }

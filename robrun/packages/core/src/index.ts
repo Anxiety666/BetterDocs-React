@@ -29,3 +29,4 @@ export * from './finance-notifications';
 export * from './automation';
 export * from './reminders';
 export * from './intel';
+export * from './knowledge';
