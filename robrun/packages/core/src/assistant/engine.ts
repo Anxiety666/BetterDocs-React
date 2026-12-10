@@ -2,7 +2,9 @@ import type { PrismaClient } from '@robrun/db';
 import { RELIABILITY_LABELS_FR, type KnowledgeKind } from '../knowledge/constants';
 import { fold, queryTerms } from '../knowledge/normalize';
 import { searchKnowledge, searchPassages, type PassageHit, type SearchHit } from '../knowledge/service';
-import { parseQuestion, nextContext } from './parse';
+import { parseQuestion, nextContext, KNOWN_WORDS } from './parse';
+import { correctTypos, unknownWords } from './typos';
+import { GUARD_MESSAGES, guardQuestion } from './guard';
 import {
   bodyStats,
   confidenceOf,
@@ -271,7 +273,9 @@ async function heists(d: EngineDeps, c: Ctx, safest: boolean): Promise<void> {
   const p = c.p;
   const all = await loadKinds(d.prisma, ['HEIST']);
   const rows = heistRows(all, p.players);
-  const ranked = rankHeists(rows, { budget: p.budget, safest: safest || p.experience === 'BEGINNER' }).slice(0, 8);
+  const fastest = /\b(rapide|rapidement|vite|plus court|rapidite)\b/u.test(fold(p.text));
+  const base = rankHeists(rows, { budget: p.budget, safest: safest || p.experience === 'BEGINNER' });
+  const ranked = (fastest ? [...base].sort((a, b) => (a.openSeconds ?? 1e9) - (b.openSeconds ?? 1e9)) : base).slice(0, 8);
   if (ranked.length === 0) return;
   const bySlug = new Map(all.map((e) => [e.slug, e]));
   for (const r of ranked) note(c, bySlug.get(r.slug));
@@ -347,14 +351,63 @@ function coversText(text: string, topic: string): boolean {
   if (words.length === 0) return true;
   const hay = fold(text);
   const hit = words.filter((w) => queryTerms(w).expanded.some((x) => hay.includes(x))).length;
-  return hit * 2 > words.length;
+  return hit >= Math.min(2, Math.ceil(words.length / 2)) && hit * 3 >= words.length;
 }
 const covers = (h: PassageHit, topic: string): boolean => coversText(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`, topic);
 
+/** Pour ces intentions, le passage doit parler du sujet lui-même (police, prison, recherches) : pas de guide « à peu près ». */
+const MUST_MENTION = new Set<Intent>(['PRISON', 'RESEARCH']);
+const mentions = (h: PassageHit, word: string): boolean => {
+  const hay = fold(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`);
+  return queryTerms(word).expanded.some((x) => hay.includes(x));
+};
+
+/** Questions sur une caractéristique (« Combien de caméras ? ») : elles portent sur la fiche du tour précédent. */
+const ATTRIBUTE_WORDS = new Set([
+  'camera',
+  'cameras',
+  'alarme',
+  'alarmes',
+  'ouverture',
+  'cle',
+  'cles',
+  'prix',
+  'cout',
+  'degats',
+  'portee',
+  'cadence',
+  'butin',
+  'materiel',
+  'gain',
+  'gains',
+  'rapporte',
+  'loot',
+  'serrure',
+]);
+async function followAttribute(d: EngineDeps, c: Ctx, prev: string[]): Promise<boolean> {
+  if (prev.length === 0 || c.p.topic === '') return false;
+  const words = fold(c.p.topic).split(' ').filter(Boolean);
+  if (!words.every((w) => ATTRIBUTE_WORDS.has(w))) return false;
+  const e = (await loadSlugs(d.prisma, prev)).find((x) => x.kind === 'HEIST' || x.kind === 'WEAPON' || x.kind === 'VEHICLE');
+  return e ? itemInfo(d, c, undefined, e.slug) : false;
+}
+
 async function passagesFor(d: EngineDeps, c: Ctx, query: string, max = 3): Promise<PassageHit[]> {
-  const raw = await searchPassages(d.prisma, query, 14, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']);
+  const raw = await searchPassages(d.prisma, query, 20, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']);
+  const topicWords = fold(c.p.topic)
+    .split(' ')
+    .filter((w) => w.length >= 4);
+  const score = (h: PassageHit) => {
+    const hay = fold(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`);
+    return topicWords.filter((w) => queryTerms(w).expanded.some((x) => hay.includes(x))).length;
+  };
   const hits = dedupePassages(
-    raw.filter((h) => covers(h, c.p.topic)),
+    raw
+      .filter((h) => covers(h, c.p.topic))
+      .filter((h) => !MUST_MENTION.has(c.p.intent) || mentions(h, INTENT_QUERY[c.p.intent] ?? ''))
+      .map((h, i) => ({ h, i, n: score(h) }))
+      .sort((a, b) => b.n - a.n || a.i - b.i)
+      .map((x) => x.h),
     max,
   );
   if (hits.length === 0) return [];
@@ -412,14 +465,117 @@ async function resolveName(d: EngineDeps, name: string, kinds?: KnowledgeKind[])
   return top && top.score >= 1 ? top : null;
 }
 
-async function compare(d: EngineDeps, c: Ctx): Promise<boolean> {
+const GENERIC_NAME_WORDS = new Set(['store', 'shop', 'the', 'of', 'mk1', 'mk2', 'mk3', 'no', 'looty', 'bay']);
+/** Tous les mots caractéristiques du nom de la fiche figurent dans la question (synonymes inclus) : évite « Sunny Beach » → la mauvaise boutique. */
+function nameCovered(h: SearchHit, text: string): boolean {
+  const q = new Set([...queryTerms(text).expanded, ...fold(text).split(' ')]);
+  const words = fold(h.nameEn)
+    .split(' ')
+    .filter((w) => w.length >= 2 && !GENERIC_NAME_WORDS.has(w));
+  return words.length > 0 && words.every((w) => q.has(w) || [...q].some((x) => x.length >= 4 && w.startsWith(x)));
+}
+
+/**
+ * Retrouve une fiche dont le NOM est contenu dans la question, même entourée d'autres mots (« quelles clés servent au Grand Hôtel et où… ») :
+ * essaie les suites de mots les plus longues d'abord. Un nom de deux mots ou plus doit correspondre fortement (nom exact ou contenu).
+ */
+async function resolveLoose(d: EngineDeps, text: string, kinds?: KnowledgeKind[]): Promise<SearchHit | null> {
+  const words = queryTerms(text).words.slice(0, 12);
+  const tried = new Set<string>();
+  for (let n = Math.min(4, words.length); n >= 2; n--) {
+    for (let i = 0; i + n <= words.length; i++) {
+      const phrase = words.slice(i, i + n).join(' ');
+      if (tried.has(phrase)) continue;
+      tried.add(phrase);
+      const hits = await searchKnowledge(d.prisma, phrase, { kinds, limit: 5 });
+      const ok = hits.find((h) => h.score >= 1 && nameCovered(h, text));
+      if (ok) return ok;
+    }
+  }
+  // Un seul mot (« la banque ») : accepté seulement si UNE fiche a tous ses mots caractéristiques dans la question.
+  for (const w of words.filter((x) => x.length >= 4)) {
+    const covered = (await searchKnowledge(d.prisma, w, { kinds, limit: 6 })).filter((h) => h.score >= 1 && nameCovered(h, text));
+    if (covered.length === 1) return covered[0]!;
+  }
+  return null;
+}
+
+/** Plusieurs fiches de même famille (ex. trois supérettes) : tableau de braquages au lieu d'une fiche arbitraire. */
+async function heistFamily(d: EngineDeps, c: Ctx, text: string): Promise<boolean> {
+  const hits = (await searchKnowledge(d.prisma, queryTerms(text).words.join(' '), { kinds: ['HEIST'], limit: 6 })).filter(
+    (h) => h.score >= 0.4,
+  );
+  if (hits.length === 0) return false;
+  const top = hits[0]!;
+  const family = hits.filter((h) => h.score >= top.score * 0.75);
+  if (family.length < 2) return itemInfo(d, c, undefined, top.slug);
+  const entries = await loadSlugs(
+    d.prisma,
+    family.map((h) => h.slug),
+  );
+  for (const e of entries) note(c, e);
+  const rows = rankHeists(heistRows(entries, c.p.players), { budget: undefined, safest: false });
+  c.title = 'Braquages correspondants';
+  c.tables.push({
+    caption: 'Fiches correspondant à votre question',
+    columns: ['Braquage', 'Butin potentiel', 'Gain net estimé', 'Caméras', 'Alarmes', 'Ouverture (s)'],
+    rows: rows.map((r) => ({
+      slug: r.slug,
+      cells: [r.name, fmt(r.potential), r.net !== null ? money(r.net) : '—', String(r.cameras), String(r.alarms), fmt(r.openSeconds)],
+    })),
+  });
+  c.summary.push(`${rows.length} braquages portent ce nom : précisez le lieu pour le détail d'une fiche.`);
+  c.assumptions.push('Gain net estimé = butin POTENTIEL (maximum listé par la source, jamais garanti) − prix d’achat du matériel listé.');
+  return true;
+}
+
+/** « Tous les types de clés » : aperçu par famille (Room Key, Safe Key…) quand aucune clé précise n'est demandée. */
+async function keyOverview(d: EngineDeps, c: Ctx): Promise<boolean> {
+  const keys = await loadKinds(d.prisma, ['KEY']);
+  if (keys.length === 0) return false;
+  const byName = new Map<string, EntryLite[]>();
+  for (const k of keys) byName.set(k.nameEn, [...(byName.get(k.nameEn) ?? []), k]);
+  for (const k of [...byName.values()].map((v) => v[0]!).slice(0, 6)) note(c, k);
+  c.title = 'Les types de clés du jeu';
+  c.sections.push({
+    heading: 'Familles de clés',
+    lines: [...byName.entries()].map(
+      ([name, list]) => `${name} — ${list.length} fiche${list.length > 1 ? 's' : ''} (ex. « ${titleOf(list[0]!)} »)`,
+    ),
+  });
+  c.summary.push(`${keys.length} clés sont documentées, réparties en ${byName.size} familles.`);
+  c.followUps.push('À quoi sert la Yacht Key ?', 'Quelles clés pour le Grand Hôtel ?');
+  return true;
+}
+
+/** Clés d'une famille (« clé de coffre » → toutes les clés de coffre) quand aucune fiche n'est nommée précisément. */
+async function keyFamily(d: EngineDeps, c: Ctx): Promise<boolean> {
+  const hits = (await searchKnowledge(d.prisma, queryTerms(c.p.topic || c.p.text).words.join(' '), { kinds: ['KEY'], limit: 8 })).filter(
+    (h) => h.score > 0,
+  );
+  if (hits.length === 0) return false;
+  const entries = await loadSlugs(
+    d.prisma,
+    hits.map((h) => h.slug),
+  );
+  for (const e of entries) note(c, e);
+  c.title = 'Clés correspondantes';
+  c.sections.push({ heading: 'Clés', lines: entries.slice(0, 8).map((e) => `${titleOf(e)} — ${e.summary}`) });
+  c.summary.push(`${entries.length} clé(s) de la base correspondent ; ouvrez une fiche pour son usage et ses lieux documentés.`);
+  c.followUps.push('Quels braquages exigent des clés ?');
+  return true;
+}
+
+async function compare(d: EngineDeps, c: Ctx, prevSlugs: string[] = []): Promise<boolean> {
   const names = c.p.names.length >= 2 ? c.p.names : [];
-  if (names.length < 2) return false;
   const hits: SearchHit[] = [];
   for (const n of names) {
     const h = await resolveName(d, n);
     if (h && !hits.some((x) => x.slug === h.slug)) hits.push(h);
   }
+  // « Laquelle pour 100 000 $ ? » : on reprend les fiches comparées au tour précédent.
+  if (hits.length < 2 && names.length < 2 && prevSlugs.length >= 2)
+    for (const slug of prevSlugs.slice(0, 4)) hits.push({ slug, score: 9 } as SearchHit);
   if (hits.length < 2) return false;
   const entries = await loadSlugs(
     d.prisma,
@@ -451,16 +607,31 @@ async function compare(d: EngineDeps, c: Ctx): Promise<boolean> {
     });
     c.summary.push(`Comparaison de ${ordered.length} fiches d’après leurs caractéristiques chiffrées.`);
   }
+  if (c.p.budget !== undefined) {
+    const budget = c.p.budget;
+    const priced = ordered.filter((e) => typeof e.data?.buy === 'number');
+    const within = priced.filter((e) => (e.data!.buy as number) <= budget).map(titleOf);
+    const over = priced.filter((e) => (e.data!.buy as number) > budget).map(titleOf);
+    if (priced.length > 0)
+      c.summary.push(
+        `Avec ${money(budget)} : ${within.length ? `achetable${within.length > 1 ? 's' : ''} → ${within.join(', ')}` : 'aucune de ces fiches n’est achetable'}${over.length ? ` ; hors budget → ${over.join(', ')}` : ''}.`,
+      );
+  }
   c.followUps.push(`Où trouver « ${titleOf(ordered[0]!)} » ?`, 'Quel est le meilleur rapport qualité/prix ?');
   return true;
 }
 
-async function itemInfo(d: EngineDeps, c: Ctx, kinds?: KnowledgeKind[]): Promise<boolean> {
-  const q = c.p.topic || c.p.text;
-  const hit = await resolveName(d, q, kinds);
-  if (!hit) return false;
-  // Une correspondance de nom approximative doit aussi recouvrir la question : pas de fiche « à peu près ».
-  if (hit.score < 2 && !coversText(`${hit.nameEn} ${hit.nameFr ?? ''} ${hit.summary}`, c.p.topic)) return false;
+async function itemInfo(d: EngineDeps, c: Ctx, kinds?: KnowledgeKind[], forcedSlug?: string): Promise<boolean> {
+  let hit: SearchHit | null;
+  if (forcedSlug) {
+    hit = { slug: forcedSlug, score: 9 } as SearchHit;
+  } else {
+    const q = c.p.topic || c.p.text;
+    hit = await resolveName(d, q, kinds);
+    if (!hit) return false;
+    // Une correspondance de nom approximative doit aussi recouvrir la question : pas de fiche « à peu près ».
+    if (hit.score < 2 && !coversText(`${hit.nameEn} ${hit.nameFr ?? ''} ${hit.summary}`, c.p.topic)) return false;
+  }
   const [e] = await loadSlugs(d.prisma, [hit.slug]);
   if (!e) return false;
   note(c, e);
@@ -504,6 +675,17 @@ async function itemInfo(d: EngineDeps, c: Ctx, kinds?: KnowledgeKind[]): Promise
   }
   c.followUps.push(`Compare « ${titleOf(e)} » avec une autre fiche`, `Où trouver « ${titleOf(e)} » ?`);
   return true;
+}
+
+/** Nom d'une fiche cité presque tel quel dans la question (arme, braquage, véhicule, clé…) : prioritaire sur les passages de guides. */
+async function strongName(d: EngineDeps, c: Ctx): Promise<SearchHit | null> {
+  const candidates = [...new Set([c.p.topic, queryTerms(c.p.text).words.join(' ')].filter((x) => x.length >= 3))];
+  const kinds: KnowledgeKind[] = ['WEAPON', 'HEIST', 'VEHICLE', 'KEY', 'ARMOR', 'ITEM'];
+  for (const q of candidates) {
+    const hit = await resolveName(d, q, kinds);
+    if (hit && hit.score >= 2.5 && nameCovered(hit, c.p.text)) return hit;
+  }
+  return resolveLoose(d, c.p.text, kinds);
 }
 
 // ───────────────────────────── orchestration
@@ -559,7 +741,13 @@ export async function askAssistant(
   opts: { forceIntent?: Intent } = {},
 ): Promise<Answer> {
   const now = (deps.now ?? (() => new Date()))();
-  const p0 = parseQuestion(question, ctx);
+  const refused = guardQuestion(question);
+  if (refused) {
+    const base = noAnswer(parseQuestion('', ctx), ctx);
+    return { ...base, title: 'Hors du périmètre de l’assistant', summary: GUARD_MESSAGES[refused] };
+  }
+  const fixed = await correctTypos(deps.prisma, question, KNOWN_WORDS, now.getTime());
+  const p0 = parseQuestion(fixed.text, ctx);
   const p: ParsedQuestion = opts.forceIntent ? { ...p0, intent: opts.forceIntent, inherited: false } : p0;
   if (!p.text) return noAnswer(p, ctx);
   const c: Ctx = {
@@ -574,6 +762,14 @@ export async function askAssistant(
     title: '',
   };
 
+  if (p.intent === 'GENERAL' && !p.inherited && !p.topic && p.names.length === 0 && p.budget === undefined && p.players === undefined) {
+    return clarify(
+      p,
+      'Sur quel sujet voulez-vous des informations ? Donnez le nom d’une arme, d’un braquage, d’une clé ou d’une mécanique du jeu.',
+      ['Quelle arme acheter avec 50 000 $ ?', 'Quel braquage pour un débutant ?', 'Comment fonctionne la police ?'],
+      nextContext(ctx, p, []),
+    );
+  }
   if (NEEDS_BUDGET.includes(p.intent) && p.budget === undefined && !p.topic) {
     return clarify(
       p,
@@ -582,7 +778,7 @@ export async function askAssistant(
       nextContext(ctx, p, []),
     );
   }
-  if (p.intent === 'COMPARE' && p.names.length < 2) {
+  if (p.intent === 'COMPARE' && p.names.length < 2 && (ctx.slugs?.length ?? 0) < 2) {
     return clarify(
       p,
       'Quelles fiches voulez-vous comparer ? Donnez deux noms (par exemple « Fukurou Tensa vs Longhorn Van »).',
@@ -592,16 +788,23 @@ export async function askAssistant(
   }
 
   let done = false;
+  let byName = false;
   switch (p.intent) {
-    case 'WEAPON_BUDGET':
-      if (p.budget !== undefined || !p.topic) {
+    case 'WEAPON_BUDGET': {
+      // Une arme nommée (« Caractéristiques du SR Reaper Mk3 ») passe avant le comparatif par budget.
+      const named = p.budget === undefined ? await strongName(deps, c) : null;
+      if (named) {
+        done = await itemInfo(deps, c, undefined, named.slug);
+        byName = done;
+      } else {
         await weaponBudget(deps, c);
         done = c.tables.length > 0;
       }
       if (!done && p.topic) done = await itemInfo(deps, c, ['WEAPON', 'ARMOR', 'ITEM']);
       break;
+    }
     case 'COMPARE':
-      done = await compare(deps, c);
+      done = await compare(deps, c, ctx.slugs ?? []);
       break;
     case 'VEHICLE':
       await vehicle(deps, c);
@@ -610,15 +813,17 @@ export async function askAssistant(
     case 'HEIST_ADVICE':
     case 'PROFIT':
     case 'STRATEGY':
-      if (p.intent === 'HEIST_ADVICE' && p.topic) {
-        const hit = await resolveName(deps, p.topic, ['HEIST']);
-        if (hit) {
-          done = await itemInfo(deps, c, ['HEIST']);
-          break;
-        }
+      if ((p.intent === 'HEIST_ADVICE' || p.intent === 'PROFIT') && p.topic) {
+        // Un nom de lieu inconnu ne doit jamais produire un classement général « à peu près » : sans fiche, pas de réponse chiffrée.
+        const strong = await strongName(deps, c);
+        if (strong) done = await itemInfo(deps, c, undefined, strong.slug);
+        else done = await heistFamily(deps, c, p.topic);
+        byName = done;
       }
-      await heists(deps, c, false);
-      done = c.tables.length > 0;
+      if (!done) {
+        await heists(deps, c, false);
+        done = c.tables.length > 0;
+      }
       if (p.intent === 'STRATEGY' && p.budget !== undefined) {
         await weaponBudget(deps, c);
         await vehicle(deps, c);
@@ -629,9 +834,15 @@ export async function askAssistant(
         done = true;
       }
       break;
-    case 'KEY_INFO':
-      done = await itemInfo(deps, c, ['KEY', 'ITEM']);
+    case 'KEY_INFO': {
+      // « Quelles clés faut-il ? » après un braquage : on reprend la fiche du braquage du tour précédent.
+      const prevHeist =
+        !p.topic && ctx.slugs?.length ? (await loadSlugs(deps.prisma, ctx.slugs)).find((e) => e.kind === 'HEIST') : undefined;
+      done = prevHeist ? await itemInfo(deps, c, undefined, prevHeist.slug) : await itemInfo(deps, c, ['KEY', 'ITEM', 'HEIST']);
+      if (!done) done = await keyFamily(deps, c);
+      if (!done && /\b(tous|toutes|types?|liste|familles?)\b/u.test(fold(p.text))) done = await keyOverview(deps, c);
       break;
+    }
     case 'LOOT':
     case 'MAP':
       done = (await itemInfo(deps, c)) || done;
@@ -653,6 +864,17 @@ export async function askAssistant(
   // Récupération documentaire (toujours, pour sourcer et compléter) : guides, astuces, mécaniques.
   const ranks = INTENT_QUERY[p.intent];
   const docQuery = [p.topic, ranks].filter(Boolean).join(' ') || p.text.replace(/\d+/g, ' ');
+  if (!done && p.intent !== 'COMPARE' && (await followAttribute(deps, c, ctx.slugs ?? []))) {
+    done = true;
+    byName = true;
+  }
+  if (!done && p.intent !== 'COMPARE') {
+    const named = await strongName(deps, c);
+    if (named) {
+      done = await itemInfo(deps, c, undefined, named.slug);
+      byName = done;
+    }
+  }
   const passages = await passagesFor(deps, c, docQuery, done ? 2 : 4);
   if (!done && passages.length === 0) {
     const hit = await resolveName(deps, p.topic || p.text);
@@ -660,6 +882,9 @@ export async function askAssistant(
   }
   if (!done && c.sections.length === 0 && c.tables.length === 0) return noAnswer(p, ctx);
   if (c.sections.length === 0 && c.tables.length === 0) return noAnswer(p, ctx);
+  // Un mot inconnu de toute l'encyclopédie (« château », « élection ») : la réponse ne porterait pas sur ce que l'on demande.
+  if (!p.inherited && (await unknownWords(deps.prisma, fixed.text, KNOWN_WORDS, now.getTime())).length > 0 && !byName)
+    return noAnswer(p, ctx);
   if (!c.sections.some((s) => s.heading === 'Liens entre fiches')) await relatedEntries(deps, c, [...c.used.keys()].slice(0, 3));
 
   const entries = [...c.used.values()];

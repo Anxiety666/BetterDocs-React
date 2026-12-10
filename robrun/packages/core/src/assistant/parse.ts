@@ -27,7 +27,10 @@ export function hasWord(words: string[], keys: readonly string[]): boolean {
 }
 
 const NUM = String.raw`\d{1,3}(?:[\s.,]\d{3})+|\d+(?:[.,]\d+)?`;
-const AMOUNT = new RegExp(String.raw`(${NUM})\s*(k|m|mille|milliers?|millions?|mio)?\s*(\$|dollars?|usd|€|euros?)?`, 'giu');
+const AMOUNT = new RegExp(
+  String.raw`(${NUM})\s*(?:(k|m|mille|milliers?|millions?|mio)(?![\p{L}\d]))?\s*(\$|dollars?|usd|€|euros?)?`,
+  'giu',
+);
 
 function toNumber(raw: string): number | null {
   const grouped = /^\d{1,3}(?:[\s.,]\d{3})+$/.test(raw);
@@ -83,6 +86,13 @@ export function extractPlayers(raw: string): number | undefined {
     const v = SOLO[w];
     if (v !== undefined) return v;
   }
+  const g = /(?:groupe|equipe|team|squad|party|bande)\s+(?:de\s+)?(\d{1,2})\b/u.exec(f);
+  if (g?.[1]) {
+    const n = Number(g[1]);
+    if (n >= 1 && n <= 16) return n;
+  }
+  const end = /\ba\s+(\d)\s*\??\s*$/u.exec(f);
+  if (end?.[1] && Number(end[1]) >= 1 && /rentab|gagn|braqu|heist|equipe|faire|jouer/u.test(f)) return Number(end[1]);
   const m2 = /\bà\s*(\d{1,2})\b/u.exec(raw.toLowerCase());
   if (m2?.[1] && /braqu|heist|equipe/u.test(f)) {
     const n = Number(m2[1]);
@@ -117,13 +127,16 @@ interface Rule {
   rank: number;
 }
 const RULES: readonly Rule[] = [
-  { intent: 'COMPARE', keys: ['compare', 'comparer', 'comparaison', 'versus', 'vs', 'difference'], rank: 90 },
+  {
+    intent: 'COMPARE',
+    keys: ['compare', 'comparer', 'comparaison', 'versus', 'vs', 'contre', 'difference'],
+    rank: 90,
+  },
   {
     intent: 'STRATEGY',
     keys: ['strategie', 'strategies', 'optimiser', 'optimise', 'investir', 'progression', 'progresser', 'planifier', 'plan'],
     rank: 70,
   },
-  { intent: 'STRATEGY', keys: ['wipe', 'reset'], rank: 35 },
   { intent: 'PRISON', keys: ['prison', 'jail', 'evader', 'evasion', 'incarcere', 'arrete'], rank: 80 },
   { intent: 'POLICE', keys: ['police', 'flic', 'flics', 'cop', 'cops', 'recherche policiere', 'wanted', 'poursuite'], rank: 80 },
   { intent: 'RESEARCH', keys: ['recherche', 'recherches', 'research', 'debloquer', 'debloque', 'deblocage', 'unlock', 'arbre'], rank: 75 },
@@ -149,8 +162,12 @@ const RULES: readonly Rule[] = [
     ],
     rank: 58,
   },
-  { intent: 'HEIST_ADVICE', keys: ['braquage', 'braquages', 'braquer', 'heist', 'heists', 'cambriolage'], rank: 62 },
-  { intent: 'KEY_INFO', keys: ['cle', 'cles', 'clef', 'clefs', 'key', 'keys', 'usb', 'badge'], rank: 56 },
+  {
+    intent: 'HEIST_ADVICE',
+    keys: ['braquage', 'braquages', 'braquer', 'heist', 'heists', 'cambriolage', 'hold', 'holdup', 'robbery'],
+    rank: 62,
+  },
+  { intent: 'KEY_INFO', keys: ['cle', 'cles', 'clef', 'clefs', 'key', 'keys', 'usb', 'badge'], rank: 66 },
   {
     intent: 'WEAPON_BUDGET',
     keys: [
@@ -165,6 +182,8 @@ const RULES: readonly Rule[] = [
       'smg',
       'rifle',
       'mitrailleur',
+      'degats',
+      'dps',
       'acheter',
       'achat',
     ],
@@ -219,7 +238,6 @@ const INTENT_WORDS = new Set(
     'trio',
     'dollars',
     'dollar',
-    'wipe',
     'debut',
     'fin',
     'milieu',
@@ -260,6 +278,63 @@ const INTENT_WORDS = new Set(
     'est',
     'sont',
     'sera',
+    'caracteristique',
+    'quest',
+    'cest',
+    'laquelle',
+    'lequel',
+    'lesquelles',
+    'lesquels',
+    'apres',
+    'avant',
+    'pendant',
+    'lors',
+    'ensuite',
+    'depuis',
+    'vers',
+    'chez',
+    'entre',
+    'fiable',
+    'fiables',
+    'fiabilite',
+    'perime',
+    'perimes',
+    'perimee',
+    'perimees',
+    'rapporte',
+    'rapporter',
+    'precisement',
+    'exactement',
+    'utiliser',
+    'utilise',
+    'servent',
+    'servir',
+    'bloque',
+    'doit',
+    'faut-il',
+    'puis-je',
+    'caracteristiques',
+    'statistique',
+    'statistiques',
+    'stats',
+    'infos',
+    'informations',
+    'details',
+    'parle',
+    'parler',
+    'sert',
+    'marche',
+    'perd',
+    'coute',
+    'tout',
+    'toute',
+    'tous',
+    'alors',
+    'quoi',
+    'chose',
+    'truc',
+    'sais',
+    'aussi',
     'ai',
     'as',
     'a',
@@ -272,6 +347,8 @@ const INTENT_WORDS = new Set(
   ]),
 );
 
+export const KNOWN_WORDS: ReadonlySet<string> = INTENT_WORDS;
+
 export function detectIntent(words: string[]): Intent | null {
   const found = RULES.filter((r) => hasWord(words, r.keys)).sort((a, b) => b.rank - a.rank);
   return found[0]?.intent ?? null;
@@ -281,7 +358,12 @@ export function detectIntent(words: string[]): Intent | null {
 export function splitCompare(raw: string): string[] {
   const t = raw
     .replace(/[?!.]+$/u, '')
-    .replace(/^(compare[rz]?|comparaison|difference|quelle est la difference|quel est le meilleur|lequel est mieux|entre)\s+/iu, '')
+    .replace(
+      /^(?:(?:quelle|quel)\s+(?:est\s+la\s+)?)?(?:compare[rz]?|comparaison|difference|quel est le meilleur|lequel est mieux)\s*(?:entre\s+)?/iu,
+      '',
+    )
+    .replace(/^entre\s+/iu, '')
+    .replace(/\s*[:?]?\s*(?:lequel|laquelle)\b.*$/iu, '')
     .replace(/\s+(?:de|du|des)\s+meilleur.*$/iu, '');
   const parts = t
     .split(/\s+(?:vs\.?|versus|contre|ou|et|,|\/)\s+|\s*,\s*/iu)
@@ -306,6 +388,11 @@ export function parseQuestion(rawInput: string, ctx: AssistantContext = {}): Par
   const wipePhase = wipeOf(f);
   const range = rangeOf(f);
   let intent = detectIntent(words);
+  // « A ou B ? » (deux noms courts) : comparaison, même sans le mot « comparer ».
+  if ((intent === null || intent === 'GENERAL') && /\s(ou|vs|contre)\s/u.test(` ${f} `)) {
+    const parts = f.split(/\s(?:ou|vs|contre)\s/u);
+    if (parts.length === 2 && parts.every((x) => x.split(' ').length <= 5 && x.length >= 3)) intent = 'COMPARE';
+  }
   if (/(que|quoi) faire|par (ou|quoi) commencer|comment (bien )?(demarrer|debuter)/u.test(f) && (intent === null || intent === 'STRATEGY'))
     intent = 'STRATEGY';
   let inherited = false;
@@ -353,8 +440,11 @@ export function parseQuestion(rawInput: string, ctx: AssistantContext = {}): Par
   if (budget) rest = rest.replace(budget.span, ' ');
   const topicWords = fold(rest)
     .split(' ')
-    .filter((w) => w.length > 2 && !INTENT_WORDS.has(w) && !/^\d+$/.test(w));
-  out.topic = topicWords.join(' ').slice(0, 120);
+    .filter((w) => w.length > 2 && !INTENT_WORDS.has(w) && !/^\d+$/.test(w) && !(w.length > 6 && w.endsWith('ment')));
+  out.topic = topicWords
+    .filter((w) => w !== 'wipe' || !wipePhase)
+    .join(' ')
+    .slice(0, 120);
   if (resolved === 'COMPARE') out.names = splitCompare(rest);
   return out;
 }
