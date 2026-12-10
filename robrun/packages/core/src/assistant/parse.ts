@@ -93,7 +93,9 @@ export function extractPlayers(raw: string): number | undefined {
   }
   const end = /\ba\s+(\d)\s*\??\s*$/u.exec(f);
   if (end?.[1] && Number(end[1]) >= 1 && /rentab|gagn|braqu|heist|equipe|faire|jouer/u.test(f)) return Number(end[1]);
-  const m2 = /\bà\s*(\d{1,2})\b/u.exec(raw.toLowerCase());
+  const on = /\bon\s+(?:est|sera|serait|sommes)\s+(\d{1,2})\b/u.exec(f);
+  if (on?.[1] && Number(on[1]) >= 1 && Number(on[1]) <= 16) return Number(on[1]);
+  const m2 = /(?<!\p{L})à\s*(\d{1,2})(?!\d)/u.exec(raw.toLowerCase());
   if (m2?.[1] && /braqu|heist|equipe/u.test(f)) {
     const n = Number(m2[1]);
     if (n >= 1 && n <= 16) return n;

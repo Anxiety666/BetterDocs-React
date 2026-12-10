@@ -13,6 +13,7 @@ import { startEventLoop } from './event-loop';
 import { startAutomationLoop } from './automation-loop';
 import { startReminderLoop } from './reminder-loop';
 import { startIntelLoop } from './intel-loop';
+import { startKnowledgeLoop } from './knowledge-loop';
 import { startReconcileLoop } from './reconcile-loop';
 import { startPrivacyPurgeLoop } from './privacy-loop';
 
@@ -72,6 +73,7 @@ const reminders = startReminderLoop({
   logger,
 });
 const intel = startIntelLoop({ prisma, logger });
+const knowledge = startKnowledgeLoop({ prisma, logger });
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady(), startAfter: automation.ready });
 
 client.once(Events.ClientReady, (c) => {
@@ -86,6 +88,7 @@ client.once(Events.ClientReady, (c) => {
   void events.trigger();
   void automation.trigger();
   void intel.trigger();
+  void knowledge.trigger();
 });
 
 client.on(Events.InteractionCreate, (interaction) => {
@@ -128,6 +131,7 @@ async function shutdown(signal: string) {
   automation.stop();
   reminders.stop();
   intel.stop();
+  knowledge.stop();
   privacyPurges.stop();
   await client.destroy();
   await heartbeat.stop();

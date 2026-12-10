@@ -39,13 +39,28 @@ interface Coverage {
   outdated: number;
   withoutSummary: number;
 }
+interface KnowledgeDiag {
+  state: 'EMPTY' | 'NO_INDEX' | 'NO_GAME_DATA' | 'OK' | 'SEARCH_ERROR';
+  published: number;
+  drafts: number;
+  chunks: number;
+  relations: number;
+  byKind: Record<string, number>;
+  lastImportAt: string | null;
+  lastImportMetaforge: string | null;
+  lastMetaforgeOkAt: string | null;
+  search: { ok: boolean; hits: number; trigramExtension: boolean | null; error?: string };
+  messages: string[];
+}
 interface Overview {
+  knowledge: KnowledgeDiag;
   settings: Settings;
   stats: Stats;
   unanswered: Unanswered[];
   coverage: Coverage[];
   limits: { perMinute: { min: number; max: number }; perDay: { min: number; max: number } };
   canManage: boolean;
+  engine: { id: string };
 }
 interface TestResult {
   answer: {
@@ -67,6 +82,14 @@ const STATUS_FR: Record<string, string> = {
   NO_ANSWER: 'Sans réponse fiable',
   LIMITED: 'Refusé (limite ou arrêt)',
 };
+const STATE_FR: Record<KnowledgeDiag['state'], string> = {
+  OK: 'Base de connaissances opérationnelle',
+  EMPTY: 'Base de connaissances vide',
+  NO_INDEX: 'Index de recherche vide',
+  NO_GAME_DATA: 'Données de jeu manquantes (contenu rédigé seul)',
+  SEARCH_ERROR: 'Recherche en erreur',
+};
+const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }) : 'jamais');
 const CONF_FR: Record<string, string> = { HIGH: 'élevée', MEDIUM: 'moyenne', LOW: 'faible' };
 const fmt = (n: number | null, unit = '') => (n === null ? '—' : `${n.toLocaleString('fr-FR')}${unit}`);
 
@@ -120,6 +143,13 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
       await load();
     } else setError(r.message);
   };
+  const reimport = async () => {
+    setBusy(true);
+    const r = await api<unknown>('/api/admin/wiki/import', csrfToken, { method: 'POST', json: {} });
+    setBusy(false);
+    if (!r.ok) setError(r.message);
+    await load();
+  };
   const test = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -142,6 +172,73 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
           jours, que si l’assistant n’a pas pu répondre de façon fiable.
         </p>
       </div>
+      {data ? (
+        <div
+          role="status"
+          className={`rounded-xl border p-4 ${data.knowledge.state === 'OK' ? 'border-line bg-panel' : 'border-danger/50 bg-panel'}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-base font-medium">{STATE_FR[data.knowledge.state]}</h3>
+            {data.canManage ? (
+              <button type="button" className="btn min-h-11 lg:min-h-9" disabled={busy} onClick={() => void reimport()}>
+                {busy ? 'Import en cours…' : 'Initialiser / mettre à jour'}
+              </button>
+            ) : null}
+          </div>
+          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-xs text-fg-muted">Fiches publiées</dt>
+              <dd className="tabular-nums">{data.knowledge.published.toLocaleString('fr-FR')}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Passages indexés</dt>
+              <dd className="tabular-nums">{data.knowledge.chunks.toLocaleString('fr-FR')}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Dernier import</dt>
+              <dd>{when(data.knowledge.lastImportAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Dernier import MetaForge réussi</dt>
+              <dd>{when(data.knowledge.lastMetaforgeOkAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Moteur de recherche</dt>
+              <dd>{data.knowledge.search.ok ? `opérationnel (${data.knowledge.search.hits} résultat de test)` : 'en erreur'}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Tolérance aux fautes (pg_trgm)</dt>
+              <dd>
+                {data.knowledge.search.trigramExtension === null
+                  ? 'inconnue'
+                  : data.knowledge.search.trigramExtension
+                    ? 'active'
+                    : 'absente'}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Brouillons / archives</dt>
+              <dd className="tabular-nums">{data.knowledge.drafts}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-fg-muted">Moteur</dt>
+              <dd>{data.engine.id}</dd>
+            </div>
+          </dl>
+          {data.knowledge.messages.length > 0 ? (
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-fg-muted">
+              {data.knowledge.messages.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="mt-3 text-xs text-fg-muted">
+            L’initialisation est automatique (au démarrage du bot, puis toutes les 6 heures, et dès qu’une question arrive sur une base
+            vide) ; elle est idempotente et ne supprime rien.
+          </p>
+        </div>
+      ) : null}
+
       {error ? <ErrorBox message={error} onRetry={() => void load()} /> : null}
       {!data && !error ? <Loading /> : null}
       {data && draft ? (

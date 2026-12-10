@@ -6,7 +6,7 @@
 import { writeFileSync } from 'node:fs';
 import { createPrisma } from '@robrun/db';
 import { askAssistant, type Answer, type AssistantContext } from '@robrun/core';
-import { BENCH_CASES, HELD_OUT_CASES, HELD_OUT_2, type BenchCase } from '../packages/core/benchmark/assistant-cases';
+import { BENCH_CASES, HELD_OUT_CASES, HELD_OUT_2, HELD_OUT_3, type BenchCase } from '../packages/core/benchmark/assistant-cases';
 
 const text = (a: Answer): string =>
   JSON.stringify([a.title, a.summary, a.sections, a.tables, a.clarify ?? '', a.warnings, a.assumptions]).toLowerCase();
@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const prisma = createPrisma(url, { silent: true });
   const results: Result[] = [];
   try {
-    for (const c of [...BENCH_CASES, ...HELD_OUT_CASES, ...HELD_OUT_2]) {
+    for (const c of [...BENCH_CASES, ...HELD_OUT_CASES, ...HELD_OUT_2, ...HELD_OUT_3]) {
       let ctx: AssistantContext = {};
       let a: Answer | null = null;
       const ms: number[] = [];
@@ -81,6 +81,7 @@ async function main(): Promise<void> {
   const cats = [...new Set(results.map((r) => r.c.category))];
   const val = results.filter((r) => r.c.category === 'validation');
   const val2 = results.filter((r) => r.c.category === 'validation2');
+  const val3 = results.filter((r) => r.c.category === 'validation3');
   const dev = results.filter((r) => !r.c.category.startsWith('validation'));
   const lines = [
     '# Benchmark de pertinence — ZOBIUM INTELLIGENCE (moteur `rules-v1`)',
@@ -104,6 +105,8 @@ async function main(): Promise<void> {
     `- **Validation (${val.length} cas ; 83,3 % au premier passage, puis corrigés : plus indépendant)** : ${pct(val.filter((r) => r.ok).length, val.length)}`,
     '',
     `- **Validation 2 (${val2.length} cas écrits après les corrections de la validation 1, jamais utilisés pour régler le moteur — estimation non biaisée)** : ${pct(val2.filter((r) => r.ok).length, val2.length)}`,
+    '',
+    `- **Validation 3 (phase 12.3, ${val3.length} cas inédits, premier passage 12.3 : voir §« Premier passage » ci-dessous)** : ${pct(val3.filter((r) => r.ok).length, val3.length)}`,
     '',
     '## Par catégorie',
     '',

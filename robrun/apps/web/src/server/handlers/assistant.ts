@@ -19,6 +19,7 @@ import {
   checkAssistantUse,
   getAssistantSettings,
   knowledgeCoverage,
+  knowledgeDiagnostic,
   listUnanswered,
   recordQuestion,
   sanitizeContext,
@@ -207,17 +208,19 @@ export async function handleAssistantAdminOverview(deps: Deps, req: Request): Pr
   const g = await guardApi(deps, req, { required: REVIEW, userLimit: { name: 'assistant-review', limit: 60, windowMs: 60_000 } });
   if (!g.ok) return g.response;
   const days = new URL(req.url).searchParams.get('days') === '30' ? 30 : 7;
-  const [settings, stats, unanswered, coverage] = await Promise.all([
+  const [settings, stats, unanswered, coverage, knowledge] = await Promise.all([
     getAssistantSettings(deps.prisma),
     assistantStats(deps.prisma, days),
     listUnanswered(deps.prisma, days),
     knowledgeCoverage(deps.prisma),
+    knowledgeDiagnostic(deps.prisma),
   ]);
   return jsonResponse({
     settings,
     stats,
     unanswered,
     coverage,
+    knowledge,
     limits: LIMITS,
     canManage: g.ctx.permissions.has('wiki.manage'),
     engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false },

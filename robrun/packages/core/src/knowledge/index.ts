@@ -4,3 +4,12 @@ export * from './service';
 export { importMetaForge, mapItem, mapHeist, loadKnowledgeSources, type ImportResult } from './import';
 export { EDITORIAL_ENTRIES, importEditorial, toEntryInput, type EditorialImportResult } from './editorial';
 export { answerFromKnowledge, lookupKind, flagEntriesAffectedByUpdates, type CitedAnswer, type UpdateScan } from './services';
+export {
+  ensureKnowledge,
+  knowledgeDiagnostic,
+  knowledgeReadiness,
+  resetKnowledgeReadyCache,
+  type KnowledgeDiagnostic,
+  type KnowledgeState,
+  type EnsureResult,
+} from './bootstrap';

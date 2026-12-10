@@ -1,5 +1,14 @@
 import 'server-only';
-import { DiscordClient, createLogger, loadWebConfig, type FetchLike, type Logger, type WebConfig } from '@robrun/core';
+import {
+  DiscordClient,
+  createLogger,
+  ensureKnowledge,
+  loadWebConfig,
+  setEmptyKnowledgeHook,
+  type FetchLike,
+  type Logger,
+  type WebConfig,
+} from '@robrun/core';
 import { getPrisma, type PrismaClient } from '@robrun/db';
 
 export interface Deps {
@@ -26,6 +35,9 @@ export function getDeps(): Deps {
       logger: createLogger('web'),
       now: () => new Date(),
     };
+    const prisma = g.__robrunDeps.prisma;
+    // Base de connaissances vide (premier déploiement) : initialisation automatique, idempotente et non destructive.
+    setEmptyKnowledgeHook(() => void ensureKnowledge({ prisma }, { metaForge: 'auto' }));
   }
   return g.__robrunDeps;
 }

@@ -5,6 +5,7 @@ import { searchKnowledge, searchPassages, type PassageHit, type SearchHit } from
 import { parseQuestion, nextContext, KNOWN_WORDS } from './parse';
 import { correctTypos, unknownWords } from './typos';
 import { GUARD_MESSAGES, guardQuestion } from './guard';
+import { knowledgeReadiness } from '../knowledge/bootstrap';
 import {
   bodyStats,
   confidenceOf,
@@ -34,6 +35,14 @@ import {
 export interface EngineDeps {
   prisma: PrismaClient;
   now?: () => Date;
+  /** Appelé (sans attendre) quand la base de connaissances est vide : le site et le bot y branchent l'initialisation automatique. */
+  onEmpty?: () => void;
+}
+
+let emptyHook: (() => void) | null = null;
+/** Enregistre (une fois par processus : site ou bot) l'initialisation automatique déclenchée quand la base de connaissances est vide. */
+export function setEmptyKnowledgeHook(fn: (() => void) | null): void {
+  emptyHook = fn;
 }
 
 const SELECT = {
@@ -428,6 +437,85 @@ async function passagesFor(d: EngineDeps, c: Ctx, query: string, max = 3): Promi
   return hits;
 }
 
+/** Lacunes CONNUES de l'encyclopédie : sujets que le jeu ne documente pas (ou que l'assistant ne doit pas deviner). Réponse honnête plutôt qu'approximation. */
+const KNOWN_GAPS: RegExp[] = [
+  /\bprix (?:du|d un|de la) wipe\b/u,
+  /\b(?:tresor|butin|coffre|objet)s? (?:cache|secret|enfoui)s?\b/u,
+  /\bdate (?:exacte )?(?:du|de la) (?:prochain|prochaine) (?:wipe|reset)\b/u,
+  /\b(?:meilleur|premier|top)e? (?:joueur|clan)s? (?:du|de|sur le) (?:serveur|jeu)\b/u,
+  /\b(?:sortir|sortie|disponible|version|portage)\b.*\b(?:console|ps4|ps5|xbox|switch|mobile|android|ios)\b/u,
+];
+const knownGap = (text: string): boolean => KNOWN_GAPS.some((r) => r.test(fold(text)));
+
+const GENERIC_ENTRY_WORDS = new Set([
+  'guide',
+  'comment',
+  'quel',
+  'quelle',
+  'quels',
+  'quelles',
+  'faire',
+  'fonctionne',
+  'fonctionnement',
+  'jeu',
+  'avec',
+  'pour',
+  'dans',
+  'plus',
+  'choisir',
+  'existe',
+  'peut',
+  'mais',
+  'sont',
+  'cette',
+  'comme',
+  'entre',
+  'veux',
+  'veut',
+  'pendant',
+  'apres',
+  'avant',
+  'tout',
+  'tous',
+  'mode',
+]);
+const stem = (w: string): string => (w.length > 4 ? w.replace(/(?:s|x)$/u, '') : w);
+
+/** Fiches (guides, mécaniques, protections) dont le NOM correspond aux mots de la question (synonymes inclus) : passe avant la recherche plein texte. */
+async function entriesByName(d: EngineDeps, c: Ctx): Promise<boolean> {
+  const words = fold(c.p.topic || c.p.text)
+    .split(' ')
+    .filter((w) => w.length >= 4 && !GENERIC_ENTRY_WORDS.has(w) && !/^\d+$/u.test(w));
+  if (words.length === 0) return false;
+  const rows = await loadKinds(d.prisma, ['GUIDE', 'MECHANIC', 'ARMOR']);
+  const scored = rows
+    .map((e) => {
+      const nameWords = new Set(
+        fold(`${e.slug.replace(/-/gu, ' ')} ${e.nameEn} ${e.nameFr ?? ''}`)
+          .split(' ')
+          .map(stem),
+      );
+      const hit = words.filter((w) => queryTerms(w).expanded.some((x) => nameWords.has(stem(x)))).length;
+      return { e, hit };
+    })
+    .filter((x) => x.hit > 0)
+    .sort((a, b) => b.hit - a.hit || a.e.slug.localeCompare(b.e.slug));
+  if (scored.length === 0) return false;
+  const best = scored[0]!.hit;
+  // Les mots de la question doivent être couverts en majorité par le nom de la fiche (pas de correspondance isolée sur un mot courant).
+  if (best * 2 < words.length && best < 2) return false;
+  const picked = scored.filter((x) => x.hit === best).slice(0, 4);
+  const lines: string[] = [];
+  for (const { e } of picked) {
+    note(c, e);
+    const text = (e.summary || (e.body ?? '').replace(/^#.*$/gmu, '').replace(/\s+/gu, ' ').trim()).trim();
+    const price = typeof e.data?.buy === 'number' ? ` (${money(e.data.buy)})` : '';
+    lines.push(`« ${titleOf(e)} »${price} — ${text.length > 420 ? `${text.slice(0, 417)}…` : text}`);
+  }
+  c.sections.push({ heading: picked.length > 1 ? 'Fiches correspondantes' : 'Ce que dit la fiche', lines });
+  return true;
+}
+
 async function relatedEntries(d: EngineDeps, c: Ctx, slugs: string[]): Promise<void> {
   if (slugs.length === 0) return;
   const rels = await d.prisma.knowledgeRelation.findMany({
@@ -746,7 +834,28 @@ export async function askAssistant(
     const base = noAnswer(parseQuestion('', ctx), ctx);
     return { ...base, title: 'Hors du périmètre de l’assistant', summary: GUARD_MESSAGES[refused] };
   }
+  const ready = await knowledgeReadiness(deps.prisma, now.getTime());
+  if (ready !== 'READY') {
+    (deps.onEmpty ?? emptyHook)?.();
+    const base = noAnswer(parseQuestion('', ctx), ctx);
+    return {
+      ...base,
+      title: ready === 'EMPTY' ? 'Encyclopédie en cours d’initialisation' : 'Index de recherche en cours de reconstruction',
+      summary:
+        ready === 'EMPTY'
+          ? 'L’encyclopédie ROB RUN n’a pas encore été chargée sur ce serveur : je n’ai donc aucune fiche à consulter. Ce n’est pas que ma recherche échoue sur votre question. L’initialisation automatique vient d’être lancée ; réessayez dans une ou deux minutes. Si le message persiste, un administrateur peut l’importer depuis Administration → Encyclopédie.'
+          : 'Les fiches existent mais leur index de recherche est vide : je ne peux pas encore les consulter. La reconstruction est lancée ; réessayez dans une ou deux minutes, ou demandez à un administrateur de relancer l’import.',
+      clarify: undefined,
+      followUps: [],
+      sources: [],
+    };
+  }
+  if (knownGap(question)) return noAnswer(parseQuestion('', ctx), ctx);
   const fixed = await correctTypos(deps.prisma, question, KNOWN_WORDS, now.getTime());
+  fixed.text = fixed.text.replace(
+    /\b(gun shop|equipment store|jewelry store|electronics store|armurerie|bijouterie)\s+(est|ouest)\b/giu,
+    (_m, a: string, b: string) => `${a} ${b.toLowerCase() === 'est' ? 'east' : 'west'}`,
+  );
   const p0 = parseQuestion(fixed.text, ctx);
   const p: ParsedQuestion = opts.forceIntent ? { ...p0, intent: opts.forceIntent, inherited: false } : p0;
   if (!p.text) return noAnswer(p, ctx);
@@ -874,6 +983,10 @@ export async function askAssistant(
       done = await itemInfo(deps, c, undefined, named.slug);
       byName = done;
     }
+  }
+  if (!done && ['GENERAL', 'GUIDE', 'POLICE', 'PRISON', 'BASE', 'BEGINNER', 'ITEM_INFO'].includes(p.intent) && !p.inherited) {
+    done = await entriesByName(deps, c);
+    byName = done;
   }
   const passages = await passagesFor(deps, c, docQuery, done ? 2 : 4);
   if (!done && passages.length === 0) {
