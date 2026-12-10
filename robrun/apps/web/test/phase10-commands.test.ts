@@ -76,7 +76,7 @@ afterEach(() => vi.unstubAllGlobals());
 const run = (name: string, opts: Record<string, string | number | boolean> = {}, who = reader.id) => slash(c, name, who, opts);
 
 describe('10 — commandes slash de renseignements', () => {
-  it('les commandes existantes ne changent pas : mêmes noms, même ordre ; quatre nouvelles à la suite', () => {
+  it('les commandes existantes ne changent pas : mêmes noms, même ordre ; quatre de la phase 10 à la suite', () => {
     expect(COMMAND_NAMES.slice(0, 11)).toEqual([
       'profil',
       'rapporte',
@@ -90,8 +90,8 @@ describe('10 — commandes slash de renseignements', () => {
       'recette',
       'decaissement',
     ]);
-    expect(COMMAND_NAMES.slice(11)).toEqual(['serveurs', 'wipe', 'joueurs', 'actualites']);
-    for (const n of COMMAND_NAMES.slice(11)) {
+    expect(COMMAND_NAMES.slice(11, 15)).toEqual(['serveurs', 'wipe', 'joueurs', 'actualites']);
+    for (const n of COMMAND_NAMES.slice(11, 15)) {
       const s = getCommandSpec(n)!;
       expect(s.required).toEqual(['intel.view']);
       expect(s.writes).toBe(false);

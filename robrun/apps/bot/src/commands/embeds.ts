@@ -38,6 +38,7 @@ export interface Button {
   label: string;
   custom_id?: string;
   url?: string;
+  disabled?: boolean;
 }
 export interface ActionRow {
   type: 1;
@@ -253,6 +254,28 @@ const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
   { title: '👤 Profil et finances des joueurs', names: ['profil', 'finances', 'classement', 'historique', 'rapporte', 'depense'] },
   { title: '🏦 Banque du clan', names: ['banque', 'recette', 'decaissement'] },
   { title: '🌐 Renseignements sur le jeu', names: ['serveurs', 'wipe', 'joueurs', 'actualites'] },
+  {
+    title: '🧠 ZOBIUM INTELLIGENCE',
+    names: [
+      'question',
+      'guide',
+      'item',
+      'cle',
+      'arme',
+      'comparer',
+      'braquage',
+      'loot',
+      'rentabilite',
+      'vehicule',
+      'base',
+      'recherche',
+      'carte',
+      'astuce',
+      'debutant',
+      'police',
+      'prison',
+    ],
+  },
   { title: '🔗 Pratique', names: ['site', 'aide'] },
 ];
 /** Pages du site proposées en boutons, selon les commandes disponibles (aucun droit nouveau : le site revérifie tout). */

@@ -24,6 +24,24 @@ export const COMMAND_NAMES = [
   'wipe',
   'joueurs',
   'actualites',
+  // Phase 12.1 : ZOBIUM INTELLIGENCE (assistant à règles, connaissances du jeu uniquement)
+  'question',
+  'guide',
+  'item',
+  'cle',
+  'arme',
+  'comparer',
+  'braquage',
+  'loot',
+  'rentabilite',
+  'vehicule',
+  'base',
+  'recherche',
+  'carte',
+  'astuce',
+  'debutant',
+  'police',
+  'prison',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -120,6 +138,184 @@ const category: CommandOptionSpec = {
   min_length: 1,
   max_length: 80,
 };
+
+const name = (description: string, required = false): CommandOptionSpec => ({
+  type: OPTION_TYPE.STRING,
+  name: 'nom',
+  description,
+  required,
+  autocomplete: true,
+  min_length: 1,
+  max_length: 100,
+});
+const topic = (description: string, required = false): CommandOptionSpec => ({
+  type: OPTION_TYPE.STRING,
+  name: 'sujet',
+  description,
+  required,
+  autocomplete: true,
+  min_length: 1,
+  max_length: 100,
+});
+const budget: CommandOptionSpec = {
+  type: OPTION_TYPE.STRING,
+  name: 'budget',
+  description: 'Budget en dollars du jeu (ex. 50000, 50k)',
+  min_length: 1,
+  max_length: 20,
+};
+const players: CommandOptionSpec = {
+  type: OPTION_TYPE.INTEGER,
+  name: 'joueurs',
+  description: 'Nombre de joueurs dans l’équipe',
+  min_value: 1,
+  max_value: 16,
+};
+
+/**
+ * Commandes de ZOBIUM INTELLIGENCE : assistant à règles (aucun modèle de langage) qui répond à partir des fiches de l'encyclopédie.
+ * Elles exigent `wiki.view` (comme la page du site), ne lisent et n'écrivent aucune donnée de membre, et leurs réponses sont privées par défaut.
+ */
+const zi = (spec: { name: CommandName; description: string; usage: string; options: readonly CommandOptionSpec[] }): CommandSpec => ({
+  ...spec,
+  required: ['wiki.view'],
+  considered: [],
+  writes: false,
+  shareable: true,
+});
+
+export const ZOBIUM_COMMANDS: readonly CommandSpec[] = [
+  zi({
+    name: 'question',
+    description: 'Poser une question libre sur ROB RUN à l’assistant ZOBIUM INTELLIGENCE',
+    usage: '`/question texte` — question libre en français ; l’assistant garde votre budget et votre équipe pour la suite.',
+    options: [{ type: OPTION_TYPE.STRING, name: 'texte', description: 'Votre question', required: true, min_length: 2, max_length: 300 }],
+  }),
+  zi({
+    name: 'guide',
+    description: 'Trouver un guide ou une mécanique du jeu',
+    usage: '`/guide [sujet]` — guides et mécaniques de l’encyclopédie.',
+    options: [topic('Sujet du guide (saisie assistée)')],
+  }),
+  zi({
+    name: 'item',
+    description: 'Fiche d’un objet : prix, revente, lieu, liens',
+    usage: '`/item nom` — fiche d’un objet (noms français ou anglais).',
+    options: [name('Nom de l’objet (saisie assistée)', true)],
+  }),
+  zi({
+    name: 'cle',
+    description: 'Fiche d’une clé ou d’une carte : où elle s’utilise',
+    usage: '`/cle nom` — clés, cartes d’accès et ce qu’elles ouvrent.',
+    options: [name('Nom de la clé (saisie assistée)', true)],
+  }),
+  zi({
+    name: 'arme',
+    description: 'Choisir une arme selon votre budget et la distance, ou voir sa fiche',
+    usage: '`/arme [nom] [budget] [portee]` — fiche d’une arme, ou classement selon le budget.',
+    options: [
+      name('Nom de l’arme (facultatif)'),
+      budget,
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'portee',
+        description: 'Distance de combat',
+        choices: [
+          { name: 'Courte distance', value: 'courte' },
+          { name: 'Longue distance', value: 'longue' },
+        ],
+      },
+    ],
+  }),
+  zi({
+    name: 'comparer',
+    description: 'Comparer deux objets, armes ou véhicules',
+    usage: '`/comparer a b` — tableau comparatif de deux fiches.',
+    options: [
+      { ...name('Première fiche', true), name: 'a' },
+      { ...name('Seconde fiche', true), name: 'b' },
+    ],
+  }),
+  zi({
+    name: 'braquage',
+    description: 'Braquages : gain estimé, matériel, sécurité',
+    usage: '`/braquage [nom] [joueurs] [budget]` — fiche d’un braquage ou classement estimé.',
+    options: [
+      name('Nom du braquage (facultatif)'),
+      players,
+      budget,
+      {
+        type: OPTION_TYPE.STRING,
+        name: 'niveau',
+        description: 'Votre niveau',
+        choices: [
+          { name: 'Débutant', value: 'debutant' },
+          { name: 'Expert', value: 'expert' },
+        ],
+      },
+    ],
+  }),
+  zi({
+    name: 'loot',
+    description: 'Butin possible d’un braquage ou d’un lieu',
+    usage: '`/loot nom` — butin et matériel listés pour un braquage.',
+    options: [name('Nom du braquage (saisie assistée)', true)],
+  }),
+  zi({
+    name: 'rentabilite',
+    description: 'Braquages les plus rentables selon votre budget et votre équipe',
+    usage: '`/rentabilite [budget] [joueurs]` — gain net estimé (hypothèses affichées).',
+    options: [budget, players],
+  }),
+  zi({
+    name: 'vehicule',
+    description: 'Comparer les véhicules selon votre budget',
+    usage: '`/vehicule [nom] [budget]` — véhicules, prix et statistiques.',
+    options: [name('Nom du véhicule (facultatif)'), budget],
+  }),
+  zi({
+    name: 'base',
+    description: 'Tout savoir sur la base : location, construction, rangement',
+    usage: '`/base [sujet]` — guides sur la base.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'recherche',
+    description: 'Conditions de déblocage et recherches du jeu',
+    usage: '`/recherche [sujet]` — recherches, déblocages et leurs conditions.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'carte',
+    description: 'Lieux documentés : où se trouve un objet ou un braquage',
+    usage: '`/carte lieu` — lieux documentés dans les fiches (aucune coordonnée inventée).',
+    options: [{ ...name('Lieu, objet ou braquage', true), name: 'lieu' }],
+  }),
+  zi({
+    name: 'astuce',
+    description: 'Astuces du jeu, éventuellement sur un sujet',
+    usage: '`/astuce [sujet]` — astuces de l’encyclopédie.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'debutant',
+    description: 'Conseils pour débuter et erreurs à éviter',
+    usage: '`/debutant [sujet]` — premiers pas et erreurs de débutant.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'police',
+    description: 'Comment fonctionne la police et comment lui échapper',
+    usage: '`/police [sujet]` — mécaniques de la police.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+  zi({
+    name: 'prison',
+    description: 'Comment fonctionne la prison',
+    usage: '`/prison [sujet]` — prison, peine et évasion.',
+    options: [topic('Sujet (facultatif)')],
+  }),
+];
 
 export const COMMANDS: readonly CommandSpec[] = [
   {
@@ -311,6 +507,7 @@ export const COMMANDS: readonly CommandSpec[] = [
       { type: OPTION_TYPE.INTEGER, name: 'nombre', description: 'Nombre d’articles (1 à 5, défaut 3)', min_value: 1, max_value: 5 },
     ],
   },
+  ...ZOBIUM_COMMANDS,
 ];
 
 const BY_NAME: ReadonlyMap<string, CommandSpec> = new Map(COMMANDS.map((c) => [c.name, c]));

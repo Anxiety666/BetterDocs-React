@@ -53,6 +53,7 @@ import {
   type ReplyPayload,
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed, wipeEmbed } from './intel-embeds';
+import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 
 /**
  * Traitement des interactions Discord. Aucune dépendance à discord.js : les interactions sont décrites par de petites interfaces
@@ -92,6 +93,8 @@ export interface ButtonInteractionLike extends BaseInteractionLike {
   editReply(payload: ReplyPayload): Promise<void>;
   /** Message privé séparé (n'altère pas le message d'origine). */
   followUpPrivate(payload: ReplyPayload): Promise<void>;
+  /** Message PUBLIC dans le salon (partage volontaire d'une réponse, seulement si la commande est publiable et autorisée). */
+  followUpPublic?(payload: ReplyPayload): Promise<void>;
 }
 
 export interface AutocompleteInteractionLike extends BaseInteractionLike {
@@ -212,6 +215,24 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
       const n = i.option.integer('nombre');
       return send(one(await newsEmbed(env, n && n >= 1 && n <= 5 ? n : 3)));
     }
+    case 'question':
+    case 'guide':
+    case 'item':
+    case 'cle':
+    case 'arme':
+    case 'comparer':
+    case 'braquage':
+    case 'loot':
+    case 'rentabilite':
+    case 'vehicule':
+    case 'base':
+    case 'recherche':
+    case 'carte':
+    case 'astuce':
+    case 'debutant':
+    case 'police':
+    case 'prison':
+      return runAssistantCommandInteraction(env, i, name, { wantsPublic });
     case 'rapporte':
     case 'depense': {
       const target = i.option.user('joueur');
@@ -247,6 +268,7 @@ function refusalEmbed(r: Refusal): Embed {
 /** Boutons « Confirmer » / « Annuler ». L'identifiant porte uniquement l'identifiant de la demande (le reste est en base). */
 export async function handleButtonInteraction(env: CommandEnv, i: ButtonInteractionLike): Promise<void> {
   if (i.customId === REMINDER_OPTOUT_ID) return handleReminderOptOut(env, i);
+  if (await handleAssistantButton(env, i)) return;
   const eventButton = parseEventButton(i.customId);
   if (eventButton) return handleEventButton(env, i, eventButton);
   const [prefix, action, pendingId] = i.customId.split(':');
@@ -341,8 +363,12 @@ async function answerRefusal(i: ButtonInteractionLike, r: Refusal): Promise<void
 export async function handleAutocompleteInteraction(env: CommandEnv, i: AutocompleteInteractionLike): Promise<void> {
   let choices: { name: string; value: string }[] = [];
   try {
-    if (i.guildId === env.guildId && i.focused.name === 'categorie' && !i.user.bot) {
-      choices = await categoryChoices(env, { command: i.commandName, discordId: i.user.id, query: i.focused.value });
+    if (i.guildId === env.guildId && !i.user.bot) {
+      if (i.focused.name === 'categorie') {
+        choices = await categoryChoices(env, { command: i.commandName, discordId: i.user.id, query: i.focused.value });
+      } else {
+        choices = (await assistantAutocomplete(env, i)) ?? [];
+      }
     }
   } catch (error) {
     env.logger?.warn('Saisie assistée impossible', { error });

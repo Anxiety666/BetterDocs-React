@@ -32,6 +32,7 @@ export function wrapButton(i: ButtonInteraction): ButtonInteractionLike {
     deferUpdate: async () => void (await i.deferUpdate()),
     editReply: async (payload) => void (await i.editReply(payload)),
     followUpPrivate: async (payload) => void (await i.followUp({ ...(payload as object), flags: MessageFlags.Ephemeral })),
+    followUpPublic: async (payload) => void (await i.followUp(payload)),
   };
 }
 
