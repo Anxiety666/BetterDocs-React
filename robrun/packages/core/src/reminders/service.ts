@@ -448,7 +448,21 @@ async function actorMayRemind(env: ReminderEnv, actorUserId: string | null): Pro
   );
   if (access.status === 'unverifiable') return 'retry';
   if (access.status !== 'ok') return 'no';
-  return access.permissions.has(REMINDER_PERMISSION) && access.permissions.has('admin.access') ? 'yes' : 'no';
+  return access.permissions.has(REMINDER_PERMISSION) && access.permissions.has('admin.access') && access.permissions.has('members.view')
+    ? 'yes'
+    : 'no';
+}
+
+/** Le message portant le repère de ce rappel est-il déjà dans la conversation privée (écrit par le bot, pas par le membre) ? */
+async function alreadyDelivered(env: ReminderEnv, channelId: string, memberDiscordId: string, nonce: string): Promise<boolean> {
+  try {
+    const recent = await env.discord.listRecentMessages(channelId, 50);
+    const marker = `Rappel n° ${nonce.slice(0, 8)}`;
+    return recent.some((m) => m.authorId !== memberDiscordId && m.footers.some((f) => f.endsWith(marker)));
+  } catch (error) {
+    if (error instanceof DiscordApiError && (error.status === 403 || error.status === 404)) return false;
+    throw error;
+  }
 }
 
 /** Traite la file : au plus `SEND_PER_CYCLE` messages privés, espacés, un par membre. Retourne le nombre d'envois réussis. */
@@ -515,6 +529,14 @@ export async function processReminderQueue(env: ReminderEnv): Promise<number> {
         footerNumber: row.nonce.slice(0, 8),
       });
       const channel = await env.discord.createDmChannel(user.discordId);
+      // Reprise après un plantage, une coupure ou un redémarrage (la ligne a déjà été réservée une fois) : si le message est déjà
+      // dans la conversation, on le constate au lieu de le renvoyer. Au-delà de 50 messages récents, ou si l'historique est
+      // illisible, seul le nonce de Discord protège (voir docs/RAPPORT-PHASE-11-1.md).
+      if (row.attempts > 0 && (await alreadyDelivered(env, channel.id, user.discordId, row.nonce))) {
+        env.logger?.warn('Rappel privé : message déjà présent dans la conversation, aucun nouvel envoi');
+        await finish('SENT');
+        continue;
+      }
       await env.discord.createMessage(channel.id, body, row.nonce);
       await finish('SENT');
       sent += 1;

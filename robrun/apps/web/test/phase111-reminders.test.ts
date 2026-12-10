@@ -261,7 +261,7 @@ describe('11.1 — messages privés fermés, refus et droits', () => {
     await db().discordRole.create({ data: { id: ROLE_REM, name: 'Recruteur', position: 5 } });
     env.fake.addRole(ROLE_REM, 'Recruteur', 5);
     await db().rolePermission.createMany({
-      data: ['admin.access', 'reminders.manage', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
+      data: ['admin.access', 'reminders.manage', 'members.view', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
     });
     env.fake.addMember({ id: '840000000000000002', username: 'recruteur', roles: [ROLE_REM] });
     const rec = await login(env, '840000000000000002');
@@ -361,7 +361,7 @@ describe('11.1 — correctifs de la revue de sécurité', () => {
     await db().discordRole.create({ data: { id: ROLE_REM, name: 'Recruteur', position: 5 } });
     env.fake.addRole(ROLE_REM, 'Recruteur', 5);
     await db().rolePermission.createMany({
-      data: ['admin.access', 'reminders.manage', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
+      data: ['admin.access', 'reminders.manage', 'members.view', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
     });
     env.fake.addMember({ id: '840000000000000003', username: 'recruteur2', roles: [ROLE_REM] });
     const rec = await login(env, '840000000000000003');
@@ -394,5 +394,86 @@ describe('11.1 — correctifs de la revue de sécurité', () => {
     });
     const [r1, r2] = await Promise.all([send(owner, ids.slice(0, 2)), send(owner, ids.slice(2, 4))]);
     expect([r1.status, r2.status].sort()).toEqual([200, 429]);
+  });
+});
+
+describe('11.1 — stabilisation : RGPD, doublons après plantage, droits', () => {
+  it('RGPD : la simulation, l’export et l’effacement couvrent les rappels reçus, le refus et l’auteur d’une mise en file', async () => {
+    const a = await newcomer();
+    const b = await newcomer();
+    expect((await send(owner, [a.id, b.id])).status).toBe(200);
+    expect(await processReminderQueue(remindEnv())).toBe(2);
+    await optOutOfReminders(env.deps.prisma, b.discordId);
+    const { simulateErasure, exportMemberData } = await import('@robrun/core');
+    const sim = await simulateErasure(db(), a.discordId);
+    expect(sim.deleted['Rappels privés reçus et refus de rappels']).toBe(1);
+    const exp = await exportMemberData(db(), a.discordId, new Date());
+    expect(exp.privateReminders.received).toHaveLength(1);
+    expect(exp.privateReminders.received[0]).toMatchObject({ kind: 'MANUAL', status: 'SENT' });
+    expect(JSON.stringify(exp.privateReminders)).not.toMatch(/Salut|connecte/i);
+    expect((await exportMemberData(db(), b.discordId, new Date())).privateReminders.optedOutAt).not.toBeNull();
+    // Effacement (fonction interne de la base, exécutée ici par le propriétaire de test) : lignes supprimées, auteur retiré.
+    await db().$queryRaw`SELECT public."robrun_privacy_anonymize"(${b.discordId}, false)`;
+    expect(await db().reminderDelivery.count({ where: { userId: b.id } })).toBe(0);
+    expect(await db().reminderOptOut.count({ where: { userId: b.id } })).toBe(0);
+    expect(await db().reminderDelivery.count({ where: { userId: a.id } })).toBe(1);
+    const ownerRow = await db().user.findUniqueOrThrow({ where: { discordId: OWNER_ID } });
+    await db().$queryRaw`SELECT public."robrun_privacy_anonymize"(${OWNER_ID}, false)`;
+    expect(await db().reminderDelivery.count({ where: { actorUserId: ownerRow.id } })).toBe(0);
+  });
+
+  it('RGPD : l’effacement de l’administrateur qui avait activé l’envoi automatique le coupe', async () => {
+    await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', owner, { autoEnabled: true }));
+    expect((await db().reminderSettings.findUniqueOrThrow({ where: { id: 'default' } })).autoEnabled).toBe(true);
+    await db().$queryRaw`SELECT public."robrun_privacy_anonymize"(${OWNER_ID}, false)`;
+    expect(await db().reminderSettings.findUniqueOrThrow({ where: { id: 'default' } })).toMatchObject({
+      autoEnabled: false,
+      autoEnabledById: null,
+    });
+  });
+
+  it('plantage après l’envoi, avant son enregistrement : le message déjà dans la conversation n’est pas renvoyé', async () => {
+    const a = await newcomer();
+    expect((await send(owner, [a.id])).status).toBe(200);
+    // Le premier passage envoie ; on simule la perte de l'accusé : la ligne repasse en attente (verrou expiré).
+    expect(await processReminderQueue(remindEnv())).toBe(1);
+    expect(env.fake.dmMessagesTo(a.discordId)).toHaveLength(1);
+    await db().reminderDelivery.updateMany({ data: { status: 'PENDING', sentAt: null, lockedUntil: null } });
+    expect(await processReminderQueue(remindEnv())).toBe(0);
+    expect(env.fake.dmMessagesTo(a.discordId)).toHaveLength(1); // toujours un seul message
+    expect(await db().reminderDelivery.findFirstOrThrow()).toMatchObject({ status: 'SENT' });
+  });
+
+  it('plantage avant l’envoi : la reprise envoie bien le message (un seul)', async () => {
+    const a = await newcomer();
+    await send(owner, [a.id]);
+    await db().reminderDelivery.updateMany({ data: { status: 'SENDING', attempts: 1, lockedUntil: new Date(Date.now() - 1000) } });
+    expect(await processReminderQueue(remindEnv())).toBe(1);
+    expect(env.fake.dmMessagesTo(a.discordId)).toHaveLength(1);
+  });
+
+  it('la liste nominative exige aussi « members.view » : sans lui, 403 sur la liste, l’envoi, l’aperçu et les réglages', async () => {
+    await db().discordRole.create({ data: { id: ROLE_REM, name: 'Recruteur', position: 5 } });
+    env.fake.addRole(ROLE_REM, 'Recruteur', 5);
+    await db().rolePermission.createMany({
+      data: ['admin.access', 'reminders.manage', 'dashboard.view'].map((permission) => ({ roleId: ROLE_REM, permission })),
+    });
+    env.fake.addMember({ id: '840000000000000004', username: 'sansannuaire', roles: [ROLE_REM] });
+    const s = await login(env, '840000000000000004');
+    const a = await newcomer();
+    expect((await handleGetReminders(env.deps, get('/api/admin/reminders', s))).status).toBe(403);
+    expect((await send(s, [a.id])).status).toBe(403);
+    expect((await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', s, { maxReminders: 2 }))).status).toBe(403);
+    expect(await db().reminderDelivery.count()).toBe(0);
+  });
+
+  it('un administrateur principal gère directement l’envoi manuel et automatique, sans double validation', async () => {
+    const a = await newcomer();
+    expect((await send(owner, [a.id])).status).toBe(200);
+    expect((await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', owner, { autoEnabled: true }))).status).toBe(
+      200,
+    );
+    expect(await processReminderQueue(remindEnv())).toBe(1);
+    expect(await db().privacyRequestApproval.count()).toBe(0);
   });
 });

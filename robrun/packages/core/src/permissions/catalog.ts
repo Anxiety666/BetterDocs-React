@@ -311,7 +311,7 @@ export const PERMISSION_DEFINITIONS = [
     kind: 'update',
     label: 'Gérer les rappels privés aux membres',
     description:
-      'Voir les membres qui n’ont jamais utilisé le site, leur envoyer un rappel privé individuel (sélection, aperçu, confirmation du nombre de destinataires), personnaliser le message, activer l’envoi automatique et consulter l’historique. Chaque envoi revérifie ce droit ; aucun membre ayant refusé les rappels n’est relancé.',
+      'Voir les membres qui n’ont jamais utilisé le site, leur envoyer un rappel privé individuel (sélection, aperçu, confirmation du nombre de destinataires), personnaliser le message, activer l’envoi automatique et consulter l’historique. La liste étant nominative, la permission « Voir la liste des membres » est exigée en plus. Chaque envoi revérifie ces droits ; aucun membre ayant refusé les rappels n’est relancé.',
     sensitive: true,
   },
   {

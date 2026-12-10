@@ -230,7 +230,7 @@ export const ROUTES = [
     label: 'Rappels privés aux membres',
     description:
       'Inviter par message privé les membres qui n’ont jamais utilisé le site : sélection, aperçu, envoi, rappels automatiques et historique.',
-    requires: ['admin.access', 'reminders.manage'],
+    requires: ['admin.access', 'reminders.manage', 'members.view'],
     section: 'admin',
     group: 'admin-site',
     navLabel: 'Rappels privés',

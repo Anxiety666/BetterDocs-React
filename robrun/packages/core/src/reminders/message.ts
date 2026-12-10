@@ -23,14 +23,57 @@ const safeName = (name: string) => escapeMarkdown(name.replace(/[@<>#`]/g, '').t
 
 /** Remplace `{pseudo}` ; toute autre variable est laissée telle quelle (aucune donnée du membre n'est injectée). */
 export function renderReminderText(template: string | null | undefined, name: string): string {
-  return (template?.trim() ? template : DEFAULT_REMINDER_TEXT).replaceAll('{pseudo}', safeName(name));
+  // Défense en profondeur : un texte enregistré avant le durcissement de la validation n'est jamais envoyé s'il contient un lien.
+  const usable = template?.trim() && validateReminderText(template) === null ? template : DEFAULT_REMINDER_TEXT;
+  return usable.replaceAll('{pseudo}', safeName(name));
 }
 
-/** Contrôle d'un texte personnalisé : longueur, aucune mention, aucun lien (le seul lien est celui des boutons). */
+/** Extensions de domaine reconnues dans un texte (une adresse sans schéma, ou avec des points déguisés, reste un lien pour Discord). */
+const TLDS =
+  'com|net|org|info|biz|fr|be|ch|de|es|it|nl|uk|us|eu|ca|ru|io|gg|me|co|tv|cc|ws|ly|gl|to|sh|xyz|app|dev|link|site|online|shop|store|fun|club|top|vip|gift|lat|live|chat|click|page|cloud|tech|pro|icu|cn|jp|br|in';
+const LINK_PATTERNS: RegExp[] = [
+  /[a-z][a-z0-9+.-]*:\/\//, // tout schéma : https://, discord://, ftp://…
+  /\b(?:mailto|javascript|data|vbscript|file|tel|sms):/,
+  /\bhxxps?\b|\bwww\./,
+  new RegExp(`[a-z0-9-]+\\.(?:${TLDS})(?![a-z0-9])`), // exemple.com, discord.gg, t.me, bit.ly…
+  /\b\d{1,3}(?:\.\d{1,3}){3}\b/, // adresse IP
+  /\b(?:discord(?:app)?|dsc|invite)\b.{0,12}\b(?:gg|com|me|io|gift|link)\b/, // « discord gg », « discord (dot) com »
+  /\/(?:invite|gift)\/[a-z0-9]/,
+];
+
+/**
+ * Forme canonique d'un texte pour y chercher des liens : compatibilité Unicode (NFKC : lettres pleine largeur, ligatures),
+ * suppression des caractères invisibles, minuscules, points déguisés (« [.] », « (dot) », « 。 ») ramenés à « . ».
+ */
+function canonical(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/g, '')
+    .toLowerCase()
+    .replace(/[。｡．·•∙]/g, '.')
+    .replace(/\s*[[({<]\s*(?:\.|dot|point)\s*[\])}>]\s*/g, '.')
+    .replace(/\s+(?:dot|point)\s+/g, '.');
+}
+
+/**
+ * Contrôle d'un texte personnalisé : longueur, aucune mention, aucun caractère de contrôle ou de sens de lecture caché, aucun lien
+ * (avec ou sans schéma, adresses déguisées, invitations Discord) : les seuls liens sont ceux des boutons, vers le site configuré.
+ */
 export function validateReminderText(text: string): string | null {
   if (text.length > REMINDER_MAX_CUSTOM) return `Le message est limité à ${REMINDER_MAX_CUSTOM} caractères.`;
-  if (/@everyone|@here|<@|<#|https?:\/\//i.test(text))
-    return 'Le message ne peut contenir ni mention ni lien : les boutons portent les liens du site.';
+  if (/@everyone|@here|<@|<#|<\/|<:|<a:/i.test(text))
+    return 'Le message ne peut contenir aucune mention : les boutons portent les liens du site.';
+  // eslint-disable-next-line no-control-regex -- recherche volontaire de caractères de contrôle (hors retour à la ligne et tabulation)
+  if (/[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]/.test(text))
+    return 'Le message contient des caractères invisibles ou de contrôle, non autorisés.';
+  const plain = canonical(text);
+  const compact = plain.replace(/[\s_*~`|]+/g, ''); // « discord . gg », « d i s c o r d.gg », mise en forme Markdown au milieu d'un mot
+  if (
+    LINK_PATTERNS.some((re) => re.test(plain)) ||
+    LINK_PATTERNS.slice(3, 4).some((re) => re.test(compact)) ||
+    /discord\.?gg|discord\.com\/invite|discordapp\.com/.test(compact)
+  )
+    return 'Le message ne peut contenir aucun lien ni invitation (avec ou sans « https:// ») : les boutons portent les liens du site.';
   return null;
 }
 

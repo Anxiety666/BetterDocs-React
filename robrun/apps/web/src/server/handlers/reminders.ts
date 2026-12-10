@@ -20,7 +20,8 @@ import { readJson } from './http';
  * Rappels privés (phase 11). Le site ne contacte jamais Discord ici : il met les rappels en file, le bot les envoie un par un après
  * avoir revérifié le droit de l'acteur. Permission dédiée sensible `reminders.manage` (jamais accordée automatiquement).
  */
-const MANAGE = ['admin.access', 'reminders.manage'] as const;
+/** La liste est nominative : `members.view` est exigé EN PLUS (même règle que l'annuaire). */
+const MANAGE = ['admin.access', 'reminders.manage', 'members.view'] as const;
 
 const actorOf = (g: { ctx: { user: { id: string; discordId: string; username: string } }; ip: string }) => ({
   userId: g.ctx.user.id,

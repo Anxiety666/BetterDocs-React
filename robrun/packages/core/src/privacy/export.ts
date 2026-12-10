@@ -57,6 +57,16 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         select: { kind: true, amount: true, status: true, createdAt: true },
       }),
     ]);
+  const [reminders, optOut] = user
+    ? await Promise.all([
+        db.reminderDelivery.findMany({
+          where: { userId: user.id },
+          select: { kind: true, status: true, errorCode: true, createdAt: true, sentAt: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        db.reminderOptOut.findUnique({ where: { userId: user.id }, select: { createdAt: true } }),
+      ])
+    : [[], null];
   return {
     format: EXPORT_FORMAT,
     generatedAt: now.toISOString(),
@@ -159,6 +169,16 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
       role: a.actorDiscordId === discordId ? 'acteur' : 'concerné',
       ip: a.actorDiscordId === discordId ? a.ip : null,
     })),
+    privateReminders: {
+      optedOutAt: iso(optOut?.createdAt),
+      received: reminders.map((r) => ({
+        kind: r.kind,
+        status: r.status,
+        reason: r.errorCode,
+        queuedAt: iso(r.createdAt),
+        sentAt: iso(r.sentAt),
+      })),
+    },
     pendingDiscordActions: pending.map((p) => ({
       kind: p.kind,
       amount: p.amount.toString(),

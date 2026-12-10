@@ -42,6 +42,13 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
     db.discordTreasuryPending.count({ where: { actorDiscordId: discordId } }),
   ]);
   const sessions = user ? await db.session.count({ where: { userId: user.id } }) : 0;
+  const [reminders, reminderOptOut, remindersQueuedByMe] = user
+    ? await Promise.all([
+        db.reminderDelivery.count({ where: { userId: user.id } }),
+        db.reminderOptOut.count({ where: { userId: user.id } }),
+        db.reminderDelivery.count({ where: { actorUserId: user.id } }),
+      ])
+    : [0, 0, 0];
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
     const [a, b, c, d, e, f] = await Promise.all([
@@ -92,8 +99,14 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'TreasuryEntryRevision (auteur)': treasuryRevs,
       'Annonces (auteur)': announcements.length,
       'AuditLog (acteur ou cible)': audit,
+      'Rappels privés mis en file par le membre (auteur retiré)': remindersQueuedByMe,
     },
-    deleted: { Sessions: sessions, 'Fiche membre': user ? 1 : 0, 'Actions Discord en attente': pending + tpending },
+    deleted: {
+      Sessions: sessions,
+      'Fiche membre': user ? 1 : 0,
+      'Actions Discord en attente': pending + tpending,
+      'Rappels privés reçus et refus de rappels': reminders + reminderOptOut,
+    },
     mentions,
     publishedAnnouncementsToEdit: live,
     warnings,
