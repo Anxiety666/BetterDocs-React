@@ -65,7 +65,7 @@ interface Full {
   revisions: { version: number; origin: string; changedFields: string[]; createdAt: string }[];
 }
 
-const label = (m: Record<string, string>, k: string): string => (Object.prototype.hasOwnProperty.call(m, k) ? (m[k]!) : k);
+const label = (m: Record<string, string>, k: string): string => (Object.prototype.hasOwnProperty.call(m, k) ? m[k]! : k);
 const field = 'min-h-11 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg lg:min-h-10';
 const blank = (): Full => ({
   slug: '',
