@@ -127,7 +127,7 @@ describe('API assistant', () => {
 
   it('isole les membres : conversation d’autrui = 404, y compris pour un éditeur', async () => {
     const d = await json(await ask(alice, { question: 'Quelle arme acheter avec 50 000 $ ?' }));
-    const id = d.conversationId as string;
+    const id = d.conversationId!;
     for (const who of [bob, editor]) {
       expect((await handleAssistantGet(env.deps, request(`/api/assistant/conversations/${id}`, { cookie: who.cookie! }), id)).status).toBe(
         404,
@@ -195,7 +195,7 @@ describe('API assistant', () => {
       comment: 'faux',
     });
     expect(ok.status).toBe(201);
-    const id = (await json(ok)).id as string;
+    const id = (await json(ok)).id;
     expect((await handleAssistantFeedbackList(env.deps, request('/api/admin/assistant/feedback', { cookie: alice.cookie! }))).status).toBe(
       403,
     );
