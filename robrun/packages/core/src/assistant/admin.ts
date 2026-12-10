@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@robrun/db';
 import { rateLimit } from '../rate-limit';
+import { guardQuestion } from './guard';
 import { askAssistant, type EngineDeps } from './engine';
 import { MAX_QUESTION } from './parse';
 import type { Answer, AssistantContext } from './types';
@@ -127,7 +128,10 @@ export function scrubQuestion(text: string): string {
     .replace(/https?:\/\/\S+/giu, '[lien]')
     .replace(/<[@#&!]*\d+>/gu, '[mention]')
     .replace(/@\S+/gu, '[mention]')
-    .replace(/\d{9,}/gu, '[nombre]')
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/gu, '[adresse]')
+    .replace(/\b(?:token|mot de passe|password|passwd|secret|cle|key)\s*[:=]?\s*\S+/giu, '[secret]')
+    .replace(/[A-Za-z0-9_\-.]{20,}/gu, '[chaine]')
+    .replace(/\d{6,}/gu, '[nombre]')
     .replace(/\s+/gu, ' ')
     .trim()
     .slice(0, 200);
@@ -143,7 +147,8 @@ export async function recordQuestion(
     const s = await getAssistantSettings(db, now);
     const a = input.answer;
     const status = a ? a.status : 'LIMITED';
-    const keepText = s.logUnanswered && input.channel !== 'TEST' && a !== null && a.status !== 'ANSWER';
+    const keepText =
+      s.logUnanswered && input.channel !== 'TEST' && a !== null && a.status !== 'ANSWER' && guardQuestion(input.question) === null;
     await db.assistantQuestionLog.create({
       data: {
         createdAt: now,
@@ -182,6 +187,7 @@ export interface AssistantStats {
   feedbackTotal: number;
 }
 export async function assistantStats(db: Db, days: number, now: Date = new Date()): Promise<AssistantStats> {
+  await purgeQuestionLog(db, now).catch(() => 0);
   const d = Math.min(Math.max(Math.floor(days), 1), 90);
   const since = new Date(now.getTime() - d * 86_400_000);
   const where = { createdAt: { gte: since }, channel: { not: 'TEST' } };

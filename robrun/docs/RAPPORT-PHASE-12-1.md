@@ -52,3 +52,6 @@ Mesure finale : **98,2 % de réponses correctes** (162/165), **1,8 % fausses**, 
 - Autres sites internationaux non re-explorés par l'application (seuls `metaforge.app` et `api.steampowered.com` sont joignables) ; pas de recoupement nouveau sur les clés ni sur les braquages au-delà du contenu existant ; aucun chiffre inventé.
 - Capacité réelle d'un vrai Discord non validée ; l'assistant reste un moteur à règles, pas un modèle de langage.
 - Phase 12.3 non commencée (attente de votre accord).
+
+### Revue de sécurité indépendante (12.2)
+Aucune faille confirmée. Trois risques potentiels signalés, deux corrigés : texte des questions refusées par le garde-fou jamais conservé + nettoyage renforcé (e-mails, secrets, chaînes longues) ; purge à 30 jours aussi à la lecture des statistiques. Restent documentés : garde-fou par motifs (sans fuite possible, moteur sans accès aux données du clan), cache des réglages 5 s par instance, compteur Discord clé par identifiant Discord (éphémère).
