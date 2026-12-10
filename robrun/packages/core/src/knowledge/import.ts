@@ -1,3 +1,4 @@
+import { translateDescription } from './editorial/descriptions-fr';
 import { z } from 'zod';
 import type { PrismaClient } from '@robrun/db';
 import { getIntel, type IntelDeps } from '../intel/cache';
@@ -116,6 +117,14 @@ const call =
     return parsed.data;
   };
 /** Clés de cache propres à l'encyclopédie (schémas plus riches que ceux de la page Renseignements). */
+
+/** Description d'un objet ou d'un braquage : traduction française (quand elle existe) puis texte d'origine conservé. */
+function descriptionLines(text: string | null | undefined): string[] {
+  if (!text) return [];
+  const fr = translateDescription(text);
+  return [...(fr ? ['', '## Description (traduction française ROB RUN)', fr] : []), '', '## Description d’origine (en anglais)', text];
+}
+
 export const loadKnowledgeSources = async (deps: IntelDeps, f?: FetchLike) => ({
   items: await getIntel<ItemsRaw>(deps, {
     cacheKey: 'wiki:mf:items',
@@ -215,7 +224,7 @@ export function mapItem(i: ItemsRaw['items'][number], weapon: WeaponsRaw['weapon
     '## Caractéristiques (source MetaForge, libellés d’origine)',
     ...i.stats.map(([k, v]) => `- ${k} : ${v}`),
     ...(i.shipment?.price ? [`- Via livraison (shipment) niveau ${i.shipment.tier ?? '?'} : ${money(i.shipment.price)}`] : []),
-    ...(i.text ? ['', '## Description d’origine (en anglais)', i.text] : []),
+    ...descriptionLines(i.text),
   ];
   return {
     slug: i.slug.toLowerCase(),
@@ -301,7 +310,7 @@ export function mapHeist(h: HeistsRaw['heists'][number], itemSlugs: Set<string>,
             .join(', ')}.`,
         ]
       : []),
-    ...(h.description ? ['', '## Description d’origine (en anglais)', h.description] : []),
+    ...descriptionLines(h.description),
   ].join('\n');
   return {
     slug: `braquage-${h.slug.toLowerCase()}`,

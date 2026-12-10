@@ -67,6 +67,9 @@ export async function correctTypos(
   const text = question.replace(/[\p{L}]+/gu, (token) => {
     const f = fold(token);
     if (f.length < 4 || f.includes(' ') || known.has(f) || vocab.words.has(f)) return token;
+    // Simple variante de nombre ou de genre d'un mot connu (« expert » / « experts ») : ce n'est pas une faute.
+    if ([`${f}s`, `${f}e`, `${f}es`, f.replace(/(s|x)$/u, ''), f.replace(/es$/u, '')].some((w) => w !== f && vocab.words.has(w)))
+      return token;
     // Élision collée (« largent » = « l'argent ») : on retire l'article plutôt que de deviner un autre mot.
     if (/^[ld]/u.test(f) && vocab.words.has(f.slice(1))) {
       fixes.push([token, f.slice(1)]);

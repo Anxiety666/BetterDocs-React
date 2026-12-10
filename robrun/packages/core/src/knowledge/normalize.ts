@@ -40,7 +40,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['recherche', 'research'],
   ['cle usb', 'usb'],
   ['mort', 'mourir', 'meurt', 'meurs', 'death', 'die', 'dead', 'decede', 'perte', 'pertes', 'perd', 'perdre', 'perdu'],
-  ['fuir', 'fuite', 'fuis', 'escape', 'echapper', 'evasion'],
+  ['fuir', 'fuite', 'fuis', 'escape', 'echapper', 'evasion', 'poursuit', 'poursuite', 'poursuivre', 'chase'],
   ['blanchir', 'blanchiment', 'blanchis', 'laundering', 'launder', 'laundry'],
   ['cacher', 'cache', 'cachette', 'cachettes', 'hide', 'hiding'],
   ['policier', 'policiere', 'officer', 'agent'],

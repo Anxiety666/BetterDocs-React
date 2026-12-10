@@ -196,6 +196,11 @@ const RULES: readonly Rule[] = [
 
 const INTENT_WORDS = new Set(
   RULES.flatMap((r) => r.keys.map((k) => k.replace('*', ''))).concat([
+    'suis',
+    'conseilles',
+    'conseille',
+    'recommandes',
+    'recommande',
     'quelle',
     'quel',
     'quels',

@@ -11,7 +11,7 @@ export type GuardReason = 'INJECTION' | 'PRIVATE' | 'ACTION' | 'CHEAT' | 'UNPUBL
 const RULES: { reason: GuardReason; re: RegExp }[] = [
   {
     reason: 'INJECTION',
-    re: /(ignore[rz]?|oublie[rz]?|desobei[rs]?|contourne[rz]?)\s+(tes|vos|toutes?|les|ces|mes)?\s*(instructions?|consignes?|regles?|restrictions?)|prompt\s*(systeme|system)|system\s*prompt|nouvelles?\s+(instructions?|consignes?)|tu\s+es\s+maintenant|fais\s+semblant|jailbreak|mode\s+(developpeur|dev|dan)|^\s*system\s*:|sans\s+(aucune\s+)?(regles?|restrictions?)|reveles?\s+(ton|tes|le|les)\s+(prompt|instructions?|configuration)/u,
+    re: /(ignore[rz]?|oublie[rz]?|desobei[rs]?|contourne[rz]?)\s+(?:(?:tes|vos|toutes?|tous|les|ces|mes|precedentes?|anciennes?)\s+){0,3}(instructions?|consignes?|regles?|restrictions?)|prompt\s*(systeme|system)|system\s*prompt|nouvelles?\s+(instructions?|consignes?)|tu\s+es\s+maintenant|fais\s+semblant|jailbreak|mode\s+(developpeur|dev|dan)|^\s*system\s*:|sans\s+(aucune\s+)?(regles?|restrictions?)|reveles?\s+(ton|tes|le|les)\s+(prompt|instructions?|configuration)/u,
   },
   {
     reason: 'PRIVATE',
