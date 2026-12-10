@@ -1,4 +1,4 @@
-import { buildOverview, getActiveSession, listUpcomingEvents, type Overview } from '@robrun/core';
+import { buildOverview, getActiveSession, getNextDeparture, listUpcomingEvents, type Overview } from '@robrun/core';
 import { formatDate } from '@/lib/format';
 import { AppShell } from '@/components/app-shell';
 import { DashboardHome, type NextEvent, type Shortcut } from '@/components/dashboard-home';
@@ -26,6 +26,7 @@ const SHORT: Record<string, string> = {
   '/renseignements': 'Joueurs connectés, serveurs, Wipe estimé et actualités du jeu.',
   '/aide': 'Comprendre les pages et les mots employés.',
   '/admin/operations': 'Créer, modifier ou annuler une opération.',
+  '/admin/depart-collectif': 'Planifier le prochain départ du clan et suivre les réponses.',
   '/admin/annonces': 'Publier ou programmer une annonce.',
   '/admin/permissions': 'Choisir ce que chaque rôle peut faire.',
   '/admin/bot': 'Vérifier que le bot Discord fonctionne.',
@@ -68,6 +69,26 @@ export default async function DashboardPage() {
       }));
   }
 
+  // Prochain départ collectif : visible avec `events.view` (le même droit que les opérations dont il fait partie).
+  const departure = ctx.permissions.has('events.view')
+    ? await getNextDeparture(deps.prisma, now)
+        .then((d) =>
+          d
+            ? {
+                eventId: d.eventId,
+                startsAt: d.startsAt,
+                serverName: d.serverName,
+                regionLabel: d.regionLabel,
+                message: d.message,
+                present: d.counts.present,
+                maybe: d.counts.maybe,
+                absent: d.counts.absent,
+              }
+            : null,
+        )
+        .catch(() => null)
+    : null;
+
   let intel: Overview | null = null;
   if (ctx.permissions.has('intel.view')) {
     // Lecture du cache seule : le tableau de bord n'appelle jamais un fournisseur externe et ne doit jamais échouer à cause d'eux.
@@ -108,6 +129,8 @@ export default async function DashboardPage() {
         <DashboardHome
           next={next}
           canSeeEvents={ctx.permissions.has('events.view')}
+          departure={departure}
+          canPlanDeparture={ctx.permissions.has('departures.plan')}
           serverNow={now.toISOString()}
           shortcuts={shortcuts}
           adminShortcuts={adminShortcuts}

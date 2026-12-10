@@ -217,6 +217,17 @@ export const ROUTES = [
     icon: 'calendar',
   },
   {
+    href: '/admin/depart-collectif',
+    label: 'Départ collectif du clan',
+    description:
+      'Planifier le prochain départ du clan (date, heure, serveur), suivre les réponses, régler le salon Discord et les rappels. Ne lance aucun Wipe et ne touche pas aux finances.',
+    requires: ['admin.access', 'departures.plan'],
+    section: 'admin',
+    group: 'admin-content',
+    navLabel: 'Départ collectif',
+    icon: 'calendar',
+  },
+  {
     href: '/admin/annonces',
     label: 'Gestion des annonces',
     description: 'Créer, modifier, programmer et archiver les annonces.',

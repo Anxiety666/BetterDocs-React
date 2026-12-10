@@ -14,6 +14,16 @@ export interface NextEvent {
   myResponse: Response | null;
   canRespond: boolean;
 }
+export interface NextDeparture {
+  eventId: string;
+  startsAt: string;
+  serverName: string | null;
+  regionLabel: string;
+  message: string;
+  present: number;
+  maybe: number;
+  absent: number;
+}
 export interface Shortcut {
   href: string;
   label: string;
@@ -28,6 +38,8 @@ export interface Shortcut {
 export function DashboardHome({
   next,
   canSeeEvents,
+  departure,
+  canPlanDeparture,
   serverNow,
   shortcuts,
   adminShortcuts,
@@ -35,6 +47,9 @@ export function DashboardHome({
   next: NextEvent[];
   /** Sans `events.view`, aucune carte « opérations » (pas d'état vide trompeur). */
   canSeeEvents: boolean;
+  /** Prochain départ collectif du clan (planification : aucun Wipe n'est lancé par cette carte). */
+  departure: NextDeparture | null;
+  canPlanDeparture: boolean;
   serverNow: string;
   shortcuts: Shortcut[];
   adminShortcuts: Shortcut[];
@@ -43,6 +58,42 @@ export function DashboardHome({
   const others = next.slice(1, 3);
   return (
     <div className="space-y-6">
+      {departure && (
+        <section className="card overflow-hidden" aria-labelledby="dh-departure">
+          <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <p className="eyebrow">Prochain départ collectif</p>
+              <h2 id="dh-departure" className="mt-1 text-2xl font-display font-medium">
+                {formatParis(departure.startsAt)}
+              </h2>
+              <p className="mt-1 text-sm text-dim">
+                Serveur : {departure.serverName ?? 'À déterminer'} · {departure.regionLabel} · heure de Paris
+              </p>
+              {departure.message && <p className="mt-3 max-w-xl text-sm">{departure.message}</p>}
+              <p className="mt-3 text-sm tabular-nums text-dim">
+                {departure.present} présent{departure.present > 1 ? 's' : ''} · {departure.maybe} incertain{departure.maybe > 1 ? 's' : ''}{' '}
+                · {departure.absent} absent{departure.absent > 1 ? 's' : ''}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link href="/operations" className="btn btn-primary">
+                  Répondre ou voir les réponses
+                </Link>
+                {canPlanDeparture && (
+                  <Link href="/admin/depart-collectif" className="btn">
+                    Gérer le départ
+                  </Link>
+                )}
+              </div>
+            </div>
+            <div className="rounded-xl border border-line bg-panel-2 px-6 py-5 text-center md:min-w-56">
+              <p className="label">Départ dans</p>
+              <div className="mt-1">
+                <Countdown startsAt={departure.startsAt} serverNow={serverNow} large />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
       {!canSeeEvents ? null : first ? (
         <section className="card overflow-hidden" aria-labelledby="dh-next">
           <div className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">
