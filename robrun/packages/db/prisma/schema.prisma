@@ -1338,3 +1338,59 @@ model KnowledgeImportRun {
 
   @@index([source, startedAt])
 }
+
+// ------------------------------------------------------------------------------------------------------------ Phase 12.1 : ZOBIUM INTELLIGENCE
+/// Réglage personnel de l'historique de l'assistant (par défaut : conservé 90 jours ; désactivable, aucune conversation enregistrée).
+model AssistantPreference {
+  userId      String   @id
+  saveHistory Boolean  @default(true)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Conversation privée d'un membre avec l'assistant. Jamais visible d'un autre membre. Effacée avec le membre (RGPD) et au bout de 90 jours.
+model AssistantConversation {
+  id        String             @id @default(cuid())
+  userId    String
+  title     String
+  /// Contexte temporaire (budget, joueurs…) : préférences de jeu saisies par le membre, rien d'autre.
+  context   Json?
+  createdAt DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime           @default(now()) @db.Timestamptz(3)
+  messages  AssistantMessage[]
+
+  @@index([userId, updatedAt])
+  @@index([updatedAt])
+}
+
+model AssistantMessage {
+  id             String                @id @default(cuid())
+  conversationId String
+  conversation   AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  /// USER ou ASSISTANT.
+  role           String
+  text           String
+  /// Réponse structurée complète (tableaux, sources, hypothèses) pour ré-afficher l'historique à l'identique.
+  answer         Json?
+  createdAt      DateTime              @default(now()) @db.Timestamptz(3)
+
+  @@index([conversationId, createdAt])
+}
+
+/// Signalement d'une réponse incorrecte. Copie de la question et du résumé (la conversation peut être supprimée) ; relu par les éditeurs de l'encyclopédie.
+model AssistantFeedback {
+  id          String    @id @default(cuid())
+  userId      String
+  question    String
+  answerTitle String
+  answerText  String
+  slugs       String[]
+  reason      String
+  comment     String?
+  status      String    @default("OPEN")
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  handledById String?
+  handledAt   DateTime? @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([userId])
+}

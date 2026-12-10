@@ -163,6 +163,16 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('KnowledgeImportRun', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
+-- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit (son contexte reste en mémoire).
+SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
+    || CASE WHEN :'role_kind' = 'bot' THEN '' ELSE format('; GRANT %s ON TABLE public.%I TO %I', t.app, t.name, :'app_role') END
+  FROM (VALUES
+    ('AssistantPreference', 'SELECT, INSERT, UPDATE'),
+    ('AssistantConversation', 'SELECT, INSERT, UPDATE, DELETE'),
+    ('AssistantMessage', 'SELECT, INSERT, UPDATE, DELETE'),
+    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE')
+  ) AS t(name, app)
+  WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
   WHERE to_regclass('public."_prisma_migrations"') IS NOT NULL \gexec
 

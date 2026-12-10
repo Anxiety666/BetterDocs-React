@@ -67,6 +67,25 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         db.reminderOptOut.findUnique({ where: { userId: user.id }, select: { createdAt: true } }),
       ])
     : [[], null];
+  const [assistantPref, assistantConvs, assistantFeedback] = user
+    ? await Promise.all([
+        db.assistantPreference.findUnique({ where: { userId: user.id }, select: { saveHistory: true } }),
+        db.assistantConversation.findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            title: true,
+            createdAt: true,
+            messages: { orderBy: { createdAt: 'asc' }, select: { role: true, text: true, createdAt: true } },
+          },
+        }),
+        db.assistantFeedback.findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { question: true, reason: true, comment: true, status: true, createdAt: true },
+        }),
+      ])
+    : [null, [], []];
   return {
     format: EXPORT_FORMAT,
     generatedAt: now.toISOString(),
@@ -177,6 +196,21 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         reason: r.errorCode,
         queuedAt: iso(r.createdAt),
         sentAt: iso(r.sentAt),
+      })),
+    },
+    assistant: {
+      saveHistory: assistantPref?.saveHistory ?? true,
+      conversations: assistantConvs.map((c) => ({
+        title: c.title,
+        createdAt: iso(c.createdAt),
+        messages: c.messages.map((m) => ({ role: m.role, text: m.text, at: iso(m.createdAt) })),
+      })),
+      reportedAnswers: assistantFeedback.map((f) => ({
+        question: f.question,
+        reason: f.reason,
+        comment: f.comment,
+        status: f.status,
+        at: iso(f.createdAt),
       })),
     },
     pendingDiscordActions: pending.map((p) => ({

@@ -49,6 +49,11 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
         db.reminderDelivery.count({ where: { actorUserId: user.id } }),
       ])
     : [0, 0, 0];
+  const assistantRows = user
+    ? (await db.assistantConversation.count({ where: { userId: user.id } })) +
+      (await db.assistantFeedback.count({ where: { userId: user.id } })) +
+      (await db.assistantPreference.count({ where: { userId: user.id } }))
+    : 0;
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
     const [a, b, c, d, e, f] = await Promise.all([
@@ -106,6 +111,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Fiche membre': user ? 1 : 0,
       'Actions Discord en attente': pending + tpending,
       'Rappels privés reçus et refus de rappels': reminders + reminderOptOut,
+      'Conversations, signalements et réglages de l’assistant': assistantRows,
     },
     mentions,
     publishedAnnouncementsToEdit: live,

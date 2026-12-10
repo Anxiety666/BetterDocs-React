@@ -3,3 +3,4 @@ export { parseQuestion, nextContext, extractBudget, extractPlayers, detectIntent
 export * from './calc';
 export { askAssistant, type EngineDeps } from './engine';
 export { rulesProvider, ragContextOf, type AnswerProvider, type RagContext } from './provider';
+export * from './conversations';
