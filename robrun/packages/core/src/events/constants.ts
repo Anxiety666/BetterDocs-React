@@ -6,13 +6,15 @@ export const EVENT_DURATION_MIN = 5;
 export const EVENT_DURATION_MAX = 1440;
 
 /** Délais de rappel proposés (minutes avant le début). Fixés en base (CHECK) : on ne peut pas en inventer d'autres. */
-export const REMINDER_OFFSETS = [1440, 180, 60, 15] as const;
+export const REMINDER_OFFSETS = [1440, 180, 60, 15, 5, 0] as const;
 export type ReminderOffset = (typeof REMINDER_OFFSETS)[number];
 export const REMINDER_LABELS: Record<ReminderOffset, string> = {
   1440: '24 heures avant',
   180: '3 heures avant',
   60: '1 heure avant',
   15: '15 minutes avant',
+  5: '5 minutes avant',
+  0: 'Au moment du départ',
 };
 export const DEFAULT_REMINDER_OFFSETS: readonly ReminderOffset[] = [1440, 60];
 

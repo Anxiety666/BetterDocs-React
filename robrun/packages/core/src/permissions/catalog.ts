@@ -331,6 +331,14 @@ export const PERMISSION_DEFINITIONS = [
     sensitive: true,
   },
   {
+    key: 'departures.plan',
+    kind: 'update',
+    label: 'Planifier le départ collectif (Wipe du clan)',
+    description:
+      'Programmer, modifier (date, heure, serveur, région, message, rôle à prévenir) et annuler le prochain départ collectif du clan, choisir le salon d’annonce et les délais de rappel. Planification seulement : cela ne lance aucun Wipe et ne touche ni aux finances ni aux sessions. Consulter le départ et répondre Présent, Absent ou Incertain relèvent des droits des opérations (« Voir les opérations », « Répondre aux opérations »).',
+    sensitive: true,
+  },
+  {
     key: 'reminders.manage',
     kind: 'update',
     label: 'Gérer les rappels privés aux membres',

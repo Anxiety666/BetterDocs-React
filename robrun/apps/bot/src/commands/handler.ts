@@ -52,7 +52,8 @@ import {
   type Embed,
   type ReplyPayload,
 } from './embeds';
-import { newsEmbed, playersEmbed, serversEmbed, wipeEmbed } from './intel-embeds';
+import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
+import { runWipeCommand } from './wipe-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 
 /**
@@ -83,6 +84,10 @@ export interface CommandInteractionLike extends BaseInteractionLike {
     string(name: string): string | null;
     integer(name: string): number | null;
     boolean(name: string): boolean | null;
+    /** Sous-commande invoquée (commandes à sous-commandes uniquement). */
+    subcommand?(): string | null;
+    /** Identifiant d'un rôle choisi dans une option « rôle ». */
+    role?(name: string): string | null;
   };
 }
 
@@ -208,7 +213,7 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
         ),
       );
     case 'wipe':
-      return send(one(await wipeEmbed(env)));
+      return runWipeCommand(env, i, actor.permissions, send);
     case 'joueurs':
       return send(one(await playersEmbed(env)));
     case 'actualites': {

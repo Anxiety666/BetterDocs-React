@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
-import { COMMANDS, COMMAND_NAMES, PUBLISH_OPTION, getCommandSpec, isCommandName, type CommandName, type CommandSpec } from './catalog';
+import {
+  COMMANDS,
+  COMMAND_NAMES,
+  OPTION_TYPE,
+  PUBLISH_OPTION,
+  getCommandSpec,
+  isCommandName,
+  type CommandName,
+  type CommandSpec,
+} from './catalog';
 
 /** Réglage effectif d'une commande (valeurs par défaut : activée, jamais publique). */
 export interface CommandSettingView {
@@ -189,7 +198,15 @@ export interface CommandPayload {
 
 function payloadOf(spec: CommandSpec, setting: CommandSettingView): CommandPayload {
   // Discord exige les options obligatoires avant les facultatives ; « publier » vient en dernier.
-  const options = [...spec.options, ...(spec.shareable && setting.allowPublic ? [PUBLISH_OPTION] : [])];
+  const withPublish = spec.shareable && setting.allowPublic;
+  const hasSub = spec.options.some((o) => o.type === OPTION_TYPE.SUB_COMMAND);
+  // Avec des sous-commandes, « publier » se place DANS les sous-commandes publiables (Discord interdit les options au premier niveau).
+  const options = hasSub
+    ? spec.options.map((o) => {
+        const { publishable, ...rest } = o;
+        return publishable && withPublish ? { ...rest, options: [...(o.options ?? []), PUBLISH_OPTION] } : rest;
+      })
+    : [...spec.options, ...(withPublish ? [PUBLISH_OPTION] : [])];
   return { name: spec.name, description: spec.description, type: 1, dm_permission: false, default_member_permissions: null, options };
 }
 

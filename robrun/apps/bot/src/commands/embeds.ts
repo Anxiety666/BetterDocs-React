@@ -253,7 +253,8 @@ export function historyEmbed(data: HistoryData, kind: string): Embed {
 const HELP_GROUPS: { title: string; names: readonly string[] }[] = [
   { title: '👤 Profil et finances des joueurs', names: ['profil', 'finances', 'classement', 'historique', 'rapporte', 'depense'] },
   { title: '🏦 Banque du clan', names: ['banque', 'recette', 'decaissement'] },
-  { title: '🌐 Renseignements sur le jeu', names: ['serveurs', 'wipe', 'joueurs', 'actualites'] },
+  { title: '🌐 Renseignements sur le jeu', names: ['serveurs', 'joueurs', 'actualites'] },
+  { title: '📅 Départ collectif du clan', names: ['wipe'] },
   {
     title: '🧠 ZOBIUM INTELLIGENCE',
     names: [
@@ -283,6 +284,7 @@ const HELP_LINKS: { command: string; label: string; path: string }[] = [
   { command: 'finances', label: 'Finances', path: '/finances' },
   { command: 'banque', label: 'Banque', path: '/banque' },
   { command: 'serveurs', label: 'Renseignements', path: '/renseignements' },
+  { command: 'wipe', label: 'Opérations', path: '/operations' },
 ];
 
 export function helpEmbed(

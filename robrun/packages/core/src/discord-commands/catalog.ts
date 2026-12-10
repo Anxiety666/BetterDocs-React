@@ -50,7 +50,7 @@ export function isCommandName(value: unknown): value is CommandName {
 }
 
 /** Types d'options de l'API Discord utilisés. */
-export const OPTION_TYPE = { STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6 } as const;
+export const OPTION_TYPE = { SUB_COMMAND: 1, STRING: 3, INTEGER: 4, BOOLEAN: 5, USER: 6, ROLE: 8 } as const;
 
 export interface CommandOptionSpec {
   type: number;
@@ -64,6 +64,10 @@ export interface CommandOptionSpec {
   max_value?: number;
   /** Saisie assistée (liste de suggestions fournie par le bot). */
   autocomplete?: boolean;
+  /** Sous-commande : ses propres options. */
+  options?: readonly CommandOptionSpec[];
+  /** Sous-commande lisible publiquement : reçoit l'option `publier` quand l'administrateur l'a autorisée. */
+  publishable?: boolean;
 }
 
 export interface CommandSpec {
@@ -477,13 +481,89 @@ export const COMMANDS: readonly CommandSpec[] = [
   },
   {
     name: 'wipe',
-    description: 'Serveur du clan et Wipe ESTIMÉ (estimation, jamais une date annoncée)',
-    usage: '`/wipe` — serveur actuel du clan et estimation de sa fin. Aucun Wipe n’est lancé par cette commande.',
+    description: 'Départ collectif du clan : planifier, modifier, consulter, annuler ; estimation du Wipe',
+    usage: [
+      '`/wipe planifier date heure [serveur] [region] [message] [role]` — planifie le prochain départ du clan (heure de Paris, réservé aux planificateurs).',
+      '`/wipe modifier` — change la date, l’heure, le serveur ou le message : le message Discord est mis à jour tout seul.',
+      '`/wipe infos` — prochain départ, compte à rebours et participants. `/wipe annuler confirmer:True` — annule (participants prévenus).',
+      '`/wipe estimation` — serveur du clan et fin ESTIMÉE. Aucune de ces commandes ne lance un Wipe ni ne touche aux finances.',
+    ].join('\n'),
     required: ['intel.view'],
-    considered: [],
+    considered: ['events.view', 'departures.plan'],
     writes: false,
     shareable: true,
-    options: [],
+    options: [
+      {
+        type: OPTION_TYPE.SUB_COMMAND,
+        name: 'planifier',
+        description: 'Planifier le prochain départ collectif du clan',
+        options: [
+          {
+            type: OPTION_TYPE.STRING,
+            name: 'date',
+            description: 'Date, format JJ/MM/AAAA (heure de Paris)',
+            required: true,
+            min_length: 8,
+            max_length: 10,
+          },
+          {
+            type: OPTION_TYPE.STRING,
+            name: 'heure',
+            description: 'Heure, format HH:MM (heure de Paris)',
+            required: true,
+            min_length: 3,
+            max_length: 5,
+          },
+          { type: OPTION_TYPE.STRING, name: 'serveur', description: 'Nom du serveur (facultatif, « À déterminer » sinon)', max_length: 80 },
+          {
+            type: OPTION_TYPE.STRING,
+            name: 'region',
+            description: 'Région (Europe par défaut)',
+            choices: [
+              { name: 'Europe', value: 'EU' },
+              { name: 'Amérique du Nord', value: 'NA' },
+            ],
+          },
+          { type: OPTION_TYPE.STRING, name: 'message', description: 'Message personnalisé (400 caractères maximum)', max_length: 400 },
+          { type: OPTION_TYPE.ROLE, name: 'role', description: 'Rôle à notifier à la publication' },
+        ],
+      },
+      {
+        type: OPTION_TYPE.SUB_COMMAND,
+        name: 'modifier',
+        description: 'Modifier la date, l’heure, le serveur ou le message du prochain départ',
+        options: [
+          { type: OPTION_TYPE.STRING, name: 'date', description: 'Nouvelle date, JJ/MM/AAAA', min_length: 8, max_length: 10 },
+          { type: OPTION_TYPE.STRING, name: 'heure', description: 'Nouvelle heure, HH:MM', min_length: 3, max_length: 5 },
+          { type: OPTION_TYPE.STRING, name: 'serveur', description: 'Serveur (« aucun » pour le remettre à déterminer)', max_length: 80 },
+          {
+            type: OPTION_TYPE.STRING,
+            name: 'region',
+            description: 'Région',
+            choices: [
+              { name: 'Europe', value: 'EU' },
+              { name: 'Amérique du Nord', value: 'NA' },
+            ],
+          },
+          { type: OPTION_TYPE.STRING, name: 'message', description: 'Nouveau message (400 caractères maximum)', max_length: 400 },
+        ],
+      },
+      { type: OPTION_TYPE.SUB_COMMAND, name: 'infos', description: 'Prochain départ collectif du clan', publishable: true },
+      {
+        type: OPTION_TYPE.SUB_COMMAND,
+        name: 'annuler',
+        description: 'Annuler le prochain départ collectif (les participants sont prévenus)',
+        options: [
+          { type: OPTION_TYPE.BOOLEAN, name: 'confirmer', description: 'Mettre « True » pour confirmer l’annulation', required: true },
+        ],
+      },
+      {
+        type: OPTION_TYPE.SUB_COMMAND,
+        name: 'estimation',
+        description: 'Serveur du clan et Wipe ESTIMÉ (estimation, jamais une date annoncée)',
+        publishable: true,
+      },
+    ],
   },
   {
     name: 'joueurs',

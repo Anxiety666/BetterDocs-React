@@ -738,6 +738,7 @@ model ClanEvent {
   discord         ClanEventDiscord?
   reminders       ClanEventReminder[]
   notices         ClanEventNotice[]
+  wipe            WipeDeparture?
 
   @@index([startsAt])
   @@index([status, endsAt])
@@ -1420,4 +1421,27 @@ model AssistantQuestionLog {
 
   @@index([createdAt])
   @@index([status, createdAt])
+}
+
+/// Détails propres à un départ collectif (« Wipe » du clan) planifié : l'opération elle-même est un ClanEvent (phase 7). Planification seulement :
+/// aucun lien avec les finances ni les sessions (statuts SCHEDULED, CANCELLED, DONE). Un seul départ SCHEDULED à la fois (index unique partiel en base).
+model WipeDeparture {
+  eventId       String    @id
+  event         ClanEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  region        String    @default("EU")
+  serverName    String?
+  message       String    @default("")
+  mentionRoleId String?
+  status        String    @default("SCHEDULED")
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Réglages du départ collectif (une seule ligne) : salon de publication et délais de rappel.
+model WipeSettings {
+  id              String   @id @default("wipe")
+  channelId       String?
+  reminderOffsets Int[]    @default([1440, 180, 60, 15, 5, 0])
+  updatedBy       String?
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }

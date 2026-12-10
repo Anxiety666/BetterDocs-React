@@ -10,6 +10,8 @@ import { writeAudit } from '../audit';
 import { DiscordApiError, DiscordUnavailableError } from '../discord/client';
 import { isSnowflake } from '../discord/snowflake';
 import { REMINDER_GRACE_MS } from './constants';
+import { buildWipeMessage } from '../departures/embed';
+import type { WipeRegion } from '../departures/constants';
 import { buildEventMessage, buildEventNotice, buildEventReminder } from './embed';
 import { endOf, eventPhase } from './service';
 
@@ -129,6 +131,7 @@ async function syncOne(env: SyncEnv, eventId: string, getCtx: () => Promise<Chan
   if (row?.status !== 'PENDING') return;
   const ev = await env.prisma.clanEvent.findUnique({ where: { id: eventId }, include: { roles: true } });
   if (!ev) return;
+  const wipe = await env.prisma.wipeDeparture.findUnique({ where: { eventId } });
   const now = env.now();
   const version = row.desiredVersion;
 
@@ -152,7 +155,10 @@ async function syncOne(env: SyncEnv, eventId: string, getCtx: () => Promise<Chan
 
   try {
     const c = await getCtx();
-    const check = checkPublishTarget(c, row.channelId, { targetRoleIds: ev.roles.map((r) => r.roleId), mentionRoleId: null });
+    const check = checkPublishTarget(c, row.channelId, {
+      targetRoleIds: ev.roles.map((r) => r.roleId),
+      mentionRoleId: row.messageId ? null : (wipe?.mentionRoleId ?? null),
+    });
     if (!check.ok) {
       if (
         row.messageId &&
@@ -169,21 +175,37 @@ async function syncOne(env: SyncEnv, eventId: string, getCtx: () => Promise<Chan
       else if (g.response === 'ABSENT') counts.absent = g._count._all;
       else counts.maybe = g._count._all;
     }
-    const message = buildEventMessage({
-      id: ev.id,
-      title: ev.title,
-      description: ev.description,
-      objective: ev.objective,
-      startsAt: ev.startsAt,
-      durationMinutes: ev.durationMinutes,
-      capacity: ev.capacity,
-      organizerName: ev.organizerName,
-      phase: eventPhase({ status: ev.status, startsAt: ev.startsAt, endsAt: endOf(ev.startsAt, ev.durationMinutes) }, now),
-      counts,
-      restricted: ev.roles.length > 0,
-      siteUrl: env.siteUrl,
-      ...(await siteLook(env)),
-    });
+    const phase = eventPhase({ status: ev.status, startsAt: ev.startsAt, endsAt: endOf(ev.startsAt, ev.durationMinutes) }, now);
+    const message = wipe
+      ? buildWipeMessage({
+          id: ev.id,
+          startsAt: ev.startsAt,
+          serverName: wipe.serverName,
+          region: (wipe.region === 'NA' ? 'NA' : 'EU') satisfies WipeRegion,
+          message: wipe.message,
+          organizerName: ev.organizerName,
+          phase,
+          counts,
+          mentionRoleId: wipe.mentionRoleId,
+          firstPublication: !row.messageId,
+          siteUrl: env.siteUrl,
+          ...(await siteLook(env)),
+        })
+      : buildEventMessage({
+          id: ev.id,
+          title: ev.title,
+          description: ev.description,
+          objective: ev.objective,
+          startsAt: ev.startsAt,
+          durationMinutes: ev.durationMinutes,
+          capacity: ev.capacity,
+          organizerName: ev.organizerName,
+          phase: eventPhase({ status: ev.status, startsAt: ev.startsAt, endsAt: endOf(ev.startsAt, ev.durationMinutes) }, now),
+          counts,
+          restricted: ev.roles.length > 0,
+          siteUrl: env.siteUrl,
+          ...(await siteLook(env)),
+        });
     if (row.messageId) {
       const done = await env.discord.editMessage(row.channelId, row.messageId, message);
       if (!done) return failMessage(env, eventId, 'message_missing');
@@ -454,7 +476,7 @@ export async function processEventReminders(env: SyncEnv, limit = 10): Promise<{
     try {
       const ev = await env.prisma.clanEvent.findUnique({ where: { id: cand.eventId }, include: { roles: true } });
       // Opération annulée, commencée, ou rappel trop en retard : on l'abandonne (un rappel tardif serait trompeur).
-      if (ev?.status !== 'OPEN' || ev.startsAt <= now) {
+      if (ev?.status !== 'OPEN' || (ev.startsAt <= now && cand.offsetMinutes !== 0)) {
         await table.final(cand, 'SKIPPED', 'event_closed');
         continue;
       }
@@ -482,6 +504,7 @@ export async function processEventReminders(env: SyncEnv, limit = 10): Promise<{
         startsAt: ev.startsAt,
         userIds: await audienceOf(env, ev.id),
         link: env.siteUrl ? `${env.siteUrl}/operations` : null,
+        atStart: cand.offsetMinutes === 0,
       });
       await deliver(env, table, cand, ev.id, () => env.discord.createMessage(target.channelId, body, cand.nonce));
     } catch (error) {

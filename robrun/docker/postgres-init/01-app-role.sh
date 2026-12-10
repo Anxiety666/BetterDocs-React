@@ -129,6 +129,8 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('ClanEventReminder', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
     ('ClanEventNotice', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
     ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('WipeDeparture', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('WipeSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 8 : sessions de jeu et Wipe (jamais de DELETE ; les déclencheurs bornent les mises à jour ; le bot ne fait que lire les sessions)
     ('GameSession', 'SELECT, INSERT, UPDATE', 'SELECT'),
     ('WipeRequest', 'SELECT, INSERT, UPDATE', 'SELECT'),

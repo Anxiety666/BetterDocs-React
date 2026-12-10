@@ -176,13 +176,17 @@ export interface EventReminderInput {
   startsAt: Date;
   userIds: string[];
   link: string | null;
+  /** Rappel « au moment du départ » : formulation au présent. */
+  atStart?: boolean;
 }
 
 export function buildEventReminder(i: EventReminderInput): DiscordMessageBody {
   const mentions = i.userIds.map((id) => `<@${id}>`).join(' ');
   const text = [
     mentions,
-    `**Rappel : ${escapeMarkdown(i.title)}** commence <t:${unix(i.startsAt)}:R> (<t:${unix(i.startsAt)}:F>).`,
+    i.atStart
+      ? `**C’est l’heure : ${escapeMarkdown(i.title)}** — départ prévu <t:${unix(i.startsAt)}:F>.`
+      : `**Rappel : ${escapeMarkdown(i.title)}** commence <t:${unix(i.startsAt)}:R> (<t:${unix(i.startsAt)}:F>).`,
     ...(i.link ? [i.link] : []),
   ]
     .filter(Boolean)
