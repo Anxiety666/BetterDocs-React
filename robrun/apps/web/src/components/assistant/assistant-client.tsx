@@ -414,13 +414,20 @@ function TurnView({
 
           {a.tables.map((t) => (
             <div key={t.caption}>
-              <p className="mb-1 text-xs text-muted">{t.caption}</p>
+              <p className="mb-1 text-xs text-muted">
+                {t.caption}
+                <span className="sm:hidden"> · faites défiler le tableau horizontalement</span>
+              </p>
               <div className="overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-max text-left text-sm tabular-nums">
                   <thead className="bg-panel-3 text-xs text-dim">
                     <tr>
                       {t.columns.map((c, i) => (
-                        <th key={`${c}-${i}`} scope="col" className="px-3 py-2 font-normal">
+                        <th
+                          key={`${c}-${i}`}
+                          scope="col"
+                          className={`px-2 py-2 font-normal sm:px-3 ${i === 0 ? 'sticky left-0 bg-panel-3' : ''}`}
+                        >
                           {c}
                         </th>
                       ))}
@@ -431,7 +438,7 @@ function TurnView({
                       <tr key={`${r.slug ?? ''}-${i}`} className="border-t border-line">
                         {r.cells.map((c, j) =>
                           j === 0 ? (
-                            <th key={j} scope="row" className="px-3 py-2 font-medium">
+                            <th key={j} scope="row" className="sticky left-0 bg-panel px-2 py-2 font-medium sm:px-3">
                               {r.slug ? (
                                 <Link
                                   href={`/encyclopedie/${r.slug}`}

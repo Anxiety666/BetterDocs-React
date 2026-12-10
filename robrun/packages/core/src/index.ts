@@ -17,6 +17,7 @@ export * from './settings';
 export * from './announcements';
 export * from './events';
 export * from './departures';
+export * from './strategy';
 export * from './version';
 export * from './contributions';
 export * from './templates';
