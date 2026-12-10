@@ -113,7 +113,7 @@ describe('matrice des droits : Capitaine, Officier, Recrue (rôles réels) — m
     for (const name of ['profil', 'rapporte', 'depense', 'classement', 'finances', 'historique', 'site', 'aide'])
       expect(all.text).toContain(`\`/${name}`);
     // Sans droits de trésorerie (accordés seulement après confirmation explicite), les 3 commandes de la phase 5 restent masquées.
-    expect(all.text).toContain('7 autres commandes');
+    expect(all.text).toContain('24 autres commandes');
     for (const name of ['banque', 'recette', 'decaissement']) expect(all.text).not.toContain(`\`/${name}`);
   });
 
