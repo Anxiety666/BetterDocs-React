@@ -179,7 +179,8 @@ describe('administration de l’assistant', () => {
     expect(body.coverage.find((c) => c.kind === 'WEAPON')?.published).toBe(1);
     expect(body.canManage).toBe(false);
     const text = JSON.stringify(body);
-    expect(text).not.toContain(alice.userId ?? 'x-none');
+    const aliceRow = await db().user.findFirst({ where: { username: 'alice' }, select: { id: true } });
+    expect(text).not.toContain(aliceRow!.id);
     expect(text).not.toMatch(/\b\d{17,20}\b/);
   });
 
