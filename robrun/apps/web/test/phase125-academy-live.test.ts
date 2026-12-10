@@ -198,8 +198,6 @@ describe('ZOBIUM ACADEMY — contributions et administration', () => {
 describe('ZOBIUM LIVE — veille contrôlée', () => {
   it('détecte les nouveautés en BROUILLON (jamais publiées), puis aucune différence ; intervalle minimal respecté', async () => {
     await importMetaForge(deps(), mock());
-    const heists = (sample.heists as { data?: unknown[] } | unknown[]) ?? [];
-    expect(heists).toBeTruthy();
     const r1 = await refreshKnowledge(deps(), staff, mock());
     expect(r1.ok).toBe(true);
     if (r1.ok) expect(r1.created).toBe(0);
