@@ -1394,3 +1394,30 @@ model AssistantFeedback {
   @@index([status, createdAt])
   @@index([userId])
 }
+
+/// Réglages de ZOBIUM INTELLIGENCE (une seule ligne) : activation par canal et limites d'usage par membre.
+model AssistantSettings {
+  id             String   @id @default("default")
+  siteEnabled    Boolean  @default(true)
+  discordEnabled Boolean  @default(true)
+  perMinute      Int      @default(20)
+  perDay         Int      @default(300)
+  logUnanswered  Boolean  @default(true)
+  updatedAt      DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Journal des questions SANS identifiant de membre. Le texte n'est conservé que pour les réponses non fiables (30 jours).
+model AssistantQuestionLog {
+  id         String   @id @default(cuid())
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  channel    String
+  status     String
+  intent     String
+  confidence String
+  sources    Int      @default(0)
+  latencyMs  Int      @default(0)
+  question   String?
+
+  @@index([createdAt])
+  @@index([status, createdAt])
+}

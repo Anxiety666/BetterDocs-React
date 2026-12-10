@@ -42,6 +42,7 @@ export async function runAssistantCommandInteraction(
       niveau: i.option.string('niveau'),
     },
     s.context(i.user.id),
+    { userKey: i.user.id },
   );
   if (!res.ok) return i.editReply(one(errorEmbed(res.message, 'Précision nécessaire')));
   s.setContext(i.user.id, res.answer.context);
@@ -119,7 +120,9 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
         await i.followUpPrivate(one(warningEmbed(EXPIRED, 'Réponse expirée')));
         return true;
       }
-      const res = await runAssistantCommand({ prisma: env.prisma, now: env.now }, 'question', { texte: question }, s.context(i.user.id));
+      const res = await runAssistantCommand({ prisma: env.prisma, now: env.now }, 'question', { texte: question }, s.context(i.user.id), {
+        userKey: i.user.id,
+      });
       if (!res.ok) {
         await i.followUpPrivate(one(errorEmbed(res.message)));
         return true;

@@ -4,6 +4,7 @@ export * from './calc';
 export { askAssistant, type EngineDeps } from './engine';
 export { rulesProvider, ragContextOf, type AnswerProvider, type RagContext } from './provider';
 export * from './conversations';
+export * from './admin';
 export * from './suggestions';
 export * from './commands';
 export * from './deepen';

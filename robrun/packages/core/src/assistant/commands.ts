@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@robrun/db';
 import { KIND_LABELS_FR, type KnowledgeKind } from '../knowledge/constants';
 import { searchKnowledge } from '../knowledge/service';
+import { checkAssistantUse, recordQuestion } from './admin';
 import { askAssistant, type EngineDeps } from './engine';
 import { extractBudget } from './parse';
 import type { Answer, AssistantContext, Intent } from './types';
@@ -121,10 +122,21 @@ export async function runAssistantCommand(
   command: string,
   options: AssistantCommandOptions,
   ctx: AssistantContext,
+  /** Discord : contrôle d'usage (assistant activé, limites par membre) et journal des questions sans identifiant. */
+  usage?: { userKey: string },
 ): Promise<{ ok: true; answer: Answer; question: string } | { ok: false; message: string }> {
   const q = questionFor(command, options);
   if (!q.ok) return q;
+  if (usage) {
+    const v = await checkAssistantUse(deps, 'DISCORD', usage.userKey);
+    if (!v.ok) {
+      await recordQuestion(deps.prisma, { channel: 'DISCORD', question: q.question, answer: null, latencyMs: 0 });
+      return { ok: false, message: v.message };
+    }
+  }
+  const start = Date.now();
   const answer = await askAssistant(deps, q.question, ctx, q.intent ? { forceIntent: q.intent } : {});
+  if (usage) await recordQuestion(deps.prisma, { channel: 'DISCORD', question: q.question, answer, latencyMs: Date.now() - start });
   return { ok: true, answer, question: q.question };
 }
 

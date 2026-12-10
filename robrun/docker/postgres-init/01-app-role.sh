@@ -170,7 +170,10 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     ('AssistantPreference', 'SELECT, INSERT, UPDATE'),
     ('AssistantConversation', 'SELECT, INSERT, UPDATE, DELETE'),
     ('AssistantMessage', 'SELECT, INSERT, UPDATE, DELETE'),
-    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE')
+    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE'),
+    -- Phase 12.2 : réglages et journal (sans identifiant de membre) de l'assistant ; le bot n'y a aucun droit
+    ('AssistantSettings', 'SELECT, INSERT, UPDATE'),
+    ('AssistantQuestionLog', 'SELECT, INSERT, DELETE')
   ) AS t(name, app)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

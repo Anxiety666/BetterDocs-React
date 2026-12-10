@@ -14,6 +14,17 @@ import {
   writeAudit,
   ENGINE_ID,
   ENGINE_LABEL_FR,
+  LIMITS,
+  assistantStats,
+  checkAssistantUse,
+  getAssistantSettings,
+  knowledgeCoverage,
+  listUnanswered,
+  recordQuestion,
+  sanitizeContext,
+  saveAssistantSettings,
+  testAssistantQuestion,
+  validateAssistantSettings,
   MAX_QUESTION,
   type AssistantContext,
   type FeedbackReason,
@@ -70,12 +81,23 @@ export async function handleAssistantAsk(deps: Deps, req: Request): Promise<Resp
   if (!g.ok) return g.response;
   const body = await readJson(req, askSchema, 4096);
   if (!body.ok) return body.response;
+  const verdict = await checkAssistantUse(deps, 'WEB', g.ctx.user.id);
+  if (!verdict.ok) {
+    await recordQuestion(deps.prisma, { channel: 'WEB', question: body.data.question, answer: null, latencyMs: 0 });
+    return apiError(
+      verdict.reason === 'DISABLED' ? 503 : 429,
+      verdict.reason === 'DISABLED' ? 'assistant_desactive' : 'limite_atteinte',
+      verdict.message,
+    );
+  }
+  const started = Date.now();
   const turn = await askInConversation(deps, g.ctx.user.id, {
     conversationId: body.data.conversationId ?? null,
     question: body.data.question,
     clientContext: body.data.context as AssistantContext | undefined,
   });
   if (!turn) return apiError(404, 'introuvable', 'Conversation introuvable ou pleine.');
+  await recordQuestion(deps.prisma, { channel: 'WEB', question: body.data.question, answer: turn.answer, latencyMs: Date.now() - started });
   return jsonResponse({ ...turn, engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false } });
 }
 
@@ -164,4 +186,80 @@ export async function handleAssistantFeedbackHandle(deps: Deps, req: Request, id
     ip: g.ip,
   });
   return jsonResponse({ ok: true });
+}
+
+// ───────────────────────────── administration (phase 12.2)
+/** Lecture et test : `wiki.edit` ; réglages (activation, limites) : `wiki.manage`. Aucune conversation ni identité de membre n'est exposée. */
+const MANAGE = ['wiki.manage'] as const;
+const settingsSchema = z
+  .object({
+    siteEnabled: z.boolean().optional(),
+    discordEnabled: z.boolean().optional(),
+    perMinute: z.number().int().min(LIMITS.perMinute.min).max(LIMITS.perMinute.max).optional(),
+    perDay: z.number().int().min(LIMITS.perDay.min).max(LIMITS.perDay.max).optional(),
+    logUnanswered: z.boolean().optional(),
+  })
+  .strict();
+const testSchema = z.object({ question: z.string().trim().min(2).max(MAX_QUESTION), context: ctxSchema.optional() }).strict();
+
+/** GET — tableau de bord de l'assistant : réglages, statistiques, questions sans réponse, couverture de l'encyclopédie. */
+export async function handleAssistantAdminOverview(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: REVIEW, userLimit: { name: 'assistant-review', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const days = new URL(req.url).searchParams.get('days') === '30' ? 30 : 7;
+  const [settings, stats, unanswered, coverage] = await Promise.all([
+    getAssistantSettings(deps.prisma),
+    assistantStats(deps.prisma, days),
+    listUnanswered(deps.prisma, days),
+    knowledgeCoverage(deps.prisma),
+  ]);
+  return jsonResponse({
+    settings,
+    stats,
+    unanswered,
+    coverage,
+    limits: LIMITS,
+    canManage: g.ctx.permissions.has('wiki.manage'),
+    engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false },
+  });
+}
+
+/** PUT — activer/désactiver l'assistant par canal, fixer les limites d'usage. Écriture sensible, auditée (noms de champs seulement). */
+export async function handleAssistantAdminSettings(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: MANAGE,
+    mutate: true,
+    userLimit: { name: 'assistant-settings', limit: 30, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, settingsSchema, 512);
+  if (!body.ok) return body.response;
+  const invalid = validateAssistantSettings(body.data);
+  if (invalid) return apiError(400, 'validation', invalid);
+  const settings = await saveAssistantSettings(deps.prisma, body.data);
+  await writeAudit(deps.prisma, {
+    category: 'SYSTEM',
+    action: 'assistant.settings_updated',
+    actorDiscordId: g.ctx.user.discordId,
+    actorName: g.ctx.user.username,
+    targetType: 'AssistantSettings',
+    targetId: 'default',
+    details: { fields: Object.keys(body.data) },
+    ip: g.ip,
+  });
+  return jsonResponse({ settings });
+}
+
+/** POST — test manuel : pose une question comme un membre (sans conversation, sans limite), pour vérifier ou reproduire une réponse. */
+export async function handleAssistantAdminTest(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: REVIEW,
+    mutate: true,
+    userLimit: { name: 'assistant-test', limit: 30, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, testSchema, 4096);
+  if (!body.ok) return body.response;
+  const r = await testAssistantQuestion(deps, body.data.question, sanitizeContext(body.data.context));
+  return jsonResponse({ ...r, engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false } });
 }
