@@ -107,7 +107,7 @@ describe('matrice des droits : Capitaine, Officier, Recrue (rôles réels) — m
     ])
       expect(h.text).not.toContain(`\`${hidden}`);
     // Phase 10 : les 4 commandes de renseignements exigent `intel.view`, jamais accordée automatiquement.
-    expect(h.text).toContain('10 autres commandes');
+    expect(h.text).toContain('27 autres commandes');
     const cap = await person(c, 'cap', [CAPITAINE]);
     const all = await slash(c, 'aide', cap.id);
     for (const name of ['profil', 'rapporte', 'depense', 'classement', 'finances', 'historique', 'site', 'aide'])
