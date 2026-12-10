@@ -422,6 +422,50 @@ async function organizerOf(
   return { id: wanted, name: ((u.globalName ?? '').trim() || u.username).slice(0, 100) };
 }
 
+/** Corps de la création, dans une transaction déjà ouverte (le départ collectif crée l'opération et son départ d'un seul bloc). */
+export async function createEventInTx(
+  tx: Prisma.TransactionClient,
+  actor: EventActor,
+  input: EventInput,
+  now: Date,
+  ctx: EventCtx,
+): Promise<string> {
+  const org = await organizerOf(tx, actor, input.organizerId, ctx.perms);
+  if (typeof org === 'string') return org;
+  const ev = await tx.clanEvent.create({
+    data: {
+      title: input.title,
+      description: input.description,
+      objective: input.objective,
+      startsAt: input.startsAt,
+      endsAt: endOf(input.startsAt, input.durationMinutes),
+      durationMinutes: input.durationMinutes,
+      capacity: input.capacity,
+      organizerId: org.id,
+      organizerName: org.name,
+      createdById: actor.discordId,
+      createdBy: actor.username.slice(0, 100),
+      roles: { create: input.roleIds.map((roleId) => ({ roleId })) },
+    },
+  });
+  await scheduleReminders(tx, ev.id, ev.startsAt, input.reminderOffsets, now);
+  if (ctx.discordChannelId)
+    await tx.clanEventDiscord.create({
+      data: { eventId: ev.id, channelId: ctx.discordChannelId, nonce: newNonce(), requestedBy: actor.discordId },
+    });
+  await writeAudit(tx, {
+    category: 'SYSTEM',
+    action: 'event.created',
+    actorDiscordId: actor.discordId,
+    actorName: actor.username,
+    targetType: 'event',
+    targetId: ev.id,
+    details: { restricted: input.roleIds.length > 0, discord: Boolean(ctx.discordChannelId) },
+    ip: actor.ip ?? null,
+  });
+  return ev.id;
+}
+
 export async function createEvent(
   prisma: PrismaClient,
   actor: EventActor,
@@ -430,42 +474,7 @@ export async function createEvent(
   ctx: EventCtx,
 ): Promise<EventResult> {
   if (!ctx.perms.has('events.create')) return { ok: false, code: 'forbidden' };
-  const id = await prisma.$transaction(async (tx) => {
-    const org = await organizerOf(tx, actor, input.organizerId, ctx.perms);
-    if (typeof org === 'string') return org;
-    const ev = await tx.clanEvent.create({
-      data: {
-        title: input.title,
-        description: input.description,
-        objective: input.objective,
-        startsAt: input.startsAt,
-        endsAt: endOf(input.startsAt, input.durationMinutes),
-        durationMinutes: input.durationMinutes,
-        capacity: input.capacity,
-        organizerId: org.id,
-        organizerName: org.name,
-        createdById: actor.discordId,
-        createdBy: actor.username.slice(0, 100),
-        roles: { create: input.roleIds.map((roleId) => ({ roleId })) },
-      },
-    });
-    await scheduleReminders(tx, ev.id, ev.startsAt, input.reminderOffsets, now);
-    if (ctx.discordChannelId)
-      await tx.clanEventDiscord.create({
-        data: { eventId: ev.id, channelId: ctx.discordChannelId, nonce: newNonce(), requestedBy: actor.discordId },
-      });
-    await writeAudit(tx, {
-      category: 'SYSTEM',
-      action: 'event.created',
-      actorDiscordId: actor.discordId,
-      actorName: actor.username,
-      targetType: 'event',
-      targetId: ev.id,
-      details: { restricted: input.roleIds.length > 0, discord: Boolean(ctx.discordChannelId) },
-      ip: actor.ip ?? null,
-    });
-    return ev.id;
-  });
+  const id = await prisma.$transaction((tx) => createEventInTx(tx, actor, input, now, ctx));
   if (id === 'forbidden' || id === 'unknown') return { ok: false, code: id === 'unknown' ? 'organizer_unknown' : 'forbidden' };
   const event = await getEventById(prisma, id, now, ctx, actor.discordId);
   return { ok: true, event: event! };
@@ -483,6 +492,116 @@ const IMPORTANT_FIELDS = ['startsAt', 'durationMinutes', 'capacity'] as const;
  * Modification. Concurrence optimiste (`expectedVersion`). Une opération commencée ou annulée n'est plus modifiable.
  * Date/heure, durée ou places modifiées : avis aux participants (si l'opération est publiée sur Discord) et rappels replanifiés.
  */
+/** Corps de la mise à jour, exécutable dans une transaction déjà ouverte (utilisé aussi par le départ collectif : tout ou rien). */
+export async function updateEventInTx(
+  tx: Prisma.TransactionClient,
+  actor: EventActor,
+  id: string,
+  expectedVersion: number,
+  patch: Partial<EventInput>,
+  now: Date,
+  ctx: EventCtx,
+) {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
+  const cur = await tx.clanEvent.findUnique({ where: { id }, include: INCLUDE });
+  if (!cur) return { ok: false, code: 'not_found' } as const;
+  if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'not_found' } as const; // jamais 403 : n'indique pas l'existence
+  if (cur.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
+  if (cur.startsAt <= now) return { ok: false, code: 'started' } as const;
+  if (cur.version !== expectedVersion) return { ok: false, code: 'conflict' } as const;
+
+  let organizer: { id: string; name: string } | null = null;
+  if (patch.organizerId !== undefined && patch.organizerId !== cur.organizerId) {
+    const o = await organizerOf(tx, actor, patch.organizerId, ctx.perms);
+    if (typeof o === 'string') return { ok: false, code: o === 'unknown' ? 'organizer_unknown' : 'forbidden' } as const;
+    organizer = o;
+  }
+  const data: Prisma.ClanEventUpdateInput = { version: { increment: 1 }, updatedBy: actor.username.slice(0, 100) };
+  const changed: string[] = [];
+  const set = <K extends 'title' | 'description' | 'objective' | 'startsAt' | 'durationMinutes' | 'capacity'>(k: K) => {
+    const next = patch[k];
+    if (next === undefined) return;
+    const prev = cur[k];
+    const same = next instanceof Date && prev instanceof Date ? next.getTime() === prev.getTime() : next === prev;
+    if (same) return;
+    (data as Record<string, unknown>)[k] = next;
+    changed.push(k);
+  };
+  for (const k of ['title', 'description', 'objective', 'startsAt', 'durationMinutes', 'capacity'] as const) set(k);
+  if (organizer) {
+    data.organizerId = organizer.id;
+    data.organizerName = organizer.name;
+    changed.push('organizerId');
+  }
+  const roleIds = patch.roleIds;
+  const rolesChanged =
+    roleIds !== undefined &&
+    [...roleIds].sort().join() !==
+      cur.roles
+        .map((r) => r.roleId)
+        .sort()
+        .join();
+  if (rolesChanged) changed.push('roleIds');
+  const offsetsChanged =
+    patch.reminderOffsets !== undefined &&
+    [...patch.reminderOffsets].sort().join() !==
+      cur.reminders
+        .filter((r) => r.status === 'PENDING')
+        .map((r) => r.offsetMinutes)
+        .sort()
+        .join();
+  if (offsetsChanged) changed.push('reminderOffsets');
+  if (changed.length === 0) return { ok: true, noop: true } as const;
+
+  if (changed.includes('startsAt') || changed.includes('durationMinutes'))
+    data.endsAt = endOf(patch.startsAt ?? cur.startsAt, patch.durationMinutes === undefined ? cur.durationMinutes : patch.durationMinutes);
+  const updated = await tx.clanEvent.update({ where: { id }, data });
+  if (rolesChanged) {
+    await tx.clanEventRole.deleteMany({ where: { eventId: id } });
+    if (roleIds.length) await tx.clanEventRole.createMany({ data: roleIds.map((roleId) => ({ eventId: id, roleId })) });
+  }
+  const timeChanged = changed.includes('startsAt');
+  if (timeChanged || offsetsChanged) {
+    const offsets = patch.reminderOffsets ?? cur.reminders.filter((r) => r.status !== 'SKIPPED').map((r) => r.offsetMinutes);
+    await scheduleReminders(tx, id, updated.startsAt, offsets, now);
+  }
+  const important = changed.filter((f) => (IMPORTANT_FIELDS as readonly string[]).includes(f));
+  if (important.length && cur.discord && cur.discord.status !== 'DELETED' && !cur.discord.deleteRequested) {
+    await tx.clanEventNotice.create({
+      data: {
+        eventId: id,
+        kind: 'CHANGED',
+        nonce: newNonce(),
+        summary: {
+          changed: important,
+          startsAt: updated.startsAt.toISOString(),
+          previousStartsAt: cur.startsAt.toISOString(),
+          durationMinutes: updated.durationMinutes,
+          capacity: updated.capacity,
+          previousCapacity: cur.capacity,
+        },
+      },
+    });
+  }
+  await requestDiscordRefresh(tx, id);
+  const present = updated.capacity === null ? 0 : await tx.clanEventParticipation.count({ where: { eventId: id, response: 'PRESENT' } });
+  await writeAudit(tx, {
+    category: 'SYSTEM',
+    action: 'event.updated',
+    actorDiscordId: actor.discordId,
+    actorName: actor.username,
+    targetType: 'event',
+    targetId: id,
+    details: { fields: changed, notified: important.length > 0 },
+    ip: actor.ip ?? null,
+  });
+  return {
+    ok: true,
+    noop: false,
+    over: updated.capacity !== null && present > updated.capacity ? present - updated.capacity : 0,
+  } as const;
+}
+
 export async function updateEvent(
   prisma: PrismaClient,
   actor: EventActor,
@@ -492,109 +611,7 @@ export async function updateEvent(
   now: Date,
   ctx: EventCtx,
 ): Promise<EventResult> {
-  const out = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
-    const cur = await tx.clanEvent.findUnique({ where: { id }, include: INCLUDE });
-    if (!cur) return { ok: false, code: 'not_found' } as const;
-    if (!canManageEvent(ctx.perms, actor.discordId, cur)) return { ok: false, code: 'not_found' } as const; // jamais 403 : n'indique pas l'existence
-    if (cur.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
-    if (cur.startsAt <= now) return { ok: false, code: 'started' } as const;
-    if (cur.version !== expectedVersion) return { ok: false, code: 'conflict' } as const;
-
-    let organizer: { id: string; name: string } | null = null;
-    if (patch.organizerId !== undefined && patch.organizerId !== cur.organizerId) {
-      const o = await organizerOf(tx, actor, patch.organizerId, ctx.perms);
-      if (typeof o === 'string') return { ok: false, code: o === 'unknown' ? 'organizer_unknown' : 'forbidden' } as const;
-      organizer = o;
-    }
-    const data: Prisma.ClanEventUpdateInput = { version: { increment: 1 }, updatedBy: actor.username.slice(0, 100) };
-    const changed: string[] = [];
-    const set = <K extends 'title' | 'description' | 'objective' | 'startsAt' | 'durationMinutes' | 'capacity'>(k: K) => {
-      const next = patch[k];
-      if (next === undefined) return;
-      const prev = cur[k];
-      const same = next instanceof Date && prev instanceof Date ? next.getTime() === prev.getTime() : next === prev;
-      if (same) return;
-      (data as Record<string, unknown>)[k] = next;
-      changed.push(k);
-    };
-    for (const k of ['title', 'description', 'objective', 'startsAt', 'durationMinutes', 'capacity'] as const) set(k);
-    if (organizer) {
-      data.organizerId = organizer.id;
-      data.organizerName = organizer.name;
-      changed.push('organizerId');
-    }
-    const roleIds = patch.roleIds;
-    const rolesChanged =
-      roleIds !== undefined &&
-      [...roleIds].sort().join() !==
-        cur.roles
-          .map((r) => r.roleId)
-          .sort()
-          .join();
-    if (rolesChanged) changed.push('roleIds');
-    const offsetsChanged =
-      patch.reminderOffsets !== undefined &&
-      [...patch.reminderOffsets].sort().join() !==
-        cur.reminders
-          .filter((r) => r.status === 'PENDING')
-          .map((r) => r.offsetMinutes)
-          .sort()
-          .join();
-    if (offsetsChanged) changed.push('reminderOffsets');
-    if (changed.length === 0) return { ok: true, noop: true } as const;
-
-    if (changed.includes('startsAt') || changed.includes('durationMinutes'))
-      data.endsAt = endOf(
-        patch.startsAt ?? cur.startsAt,
-        patch.durationMinutes === undefined ? cur.durationMinutes : patch.durationMinutes,
-      );
-    const updated = await tx.clanEvent.update({ where: { id }, data });
-    if (rolesChanged) {
-      await tx.clanEventRole.deleteMany({ where: { eventId: id } });
-      if (roleIds.length) await tx.clanEventRole.createMany({ data: roleIds.map((roleId) => ({ eventId: id, roleId })) });
-    }
-    const timeChanged = changed.includes('startsAt');
-    if (timeChanged || offsetsChanged) {
-      const offsets = patch.reminderOffsets ?? cur.reminders.filter((r) => r.status !== 'SKIPPED').map((r) => r.offsetMinutes);
-      await scheduleReminders(tx, id, updated.startsAt, offsets, now);
-    }
-    const important = changed.filter((f) => (IMPORTANT_FIELDS as readonly string[]).includes(f));
-    if (important.length && cur.discord && cur.discord.status !== 'DELETED' && !cur.discord.deleteRequested) {
-      await tx.clanEventNotice.create({
-        data: {
-          eventId: id,
-          kind: 'CHANGED',
-          nonce: newNonce(),
-          summary: {
-            changed: important,
-            startsAt: updated.startsAt.toISOString(),
-            previousStartsAt: cur.startsAt.toISOString(),
-            durationMinutes: updated.durationMinutes,
-            capacity: updated.capacity,
-            previousCapacity: cur.capacity,
-          },
-        },
-      });
-    }
-    await requestDiscordRefresh(tx, id);
-    const present = updated.capacity === null ? 0 : await tx.clanEventParticipation.count({ where: { eventId: id, response: 'PRESENT' } });
-    await writeAudit(tx, {
-      category: 'SYSTEM',
-      action: 'event.updated',
-      actorDiscordId: actor.discordId,
-      actorName: actor.username,
-      targetType: 'event',
-      targetId: id,
-      details: { fields: changed, notified: important.length > 0 },
-      ip: actor.ip ?? null,
-    });
-    return {
-      ok: true,
-      noop: false,
-      over: updated.capacity !== null && present > updated.capacity ? present - updated.capacity : 0,
-    } as const;
-  });
+  const out = await prisma.$transaction((tx) => updateEventInTx(tx, actor, id, expectedVersion, patch, now, ctx));
   if (!out.ok) {
     if (out.code === 'conflict') {
       const current = await getEventById(prisma, id, now, ctx, actor.discordId);

@@ -119,17 +119,17 @@ SELECT format('GRANT EXECUTE ON FUNCTION public."robrun_privacy_key_status"() TO
 \endif
 -- Phase 7 : opérations du clan. Droits EXPLICITES par table (jamais de DELETE sur les opérations, participations, publications, rappels
 -- ni avis ; seule la liste des rôles ciblés peut perdre des lignes). Réapplique ce que la migration a déjà fixé, car l'octroi général
--- ci-dessus (et les privilèges par défaut) les a élargis. Le bot ne peut ni créer ni modifier une opération.
+-- ci-dessus (et les privilèges par défaut) les a élargis. Le bot n'écrit une opération QUE pour `/wipe` (départ collectif) : garde-fou différé `robrun_bot_event_guard` (migration phase 12.4) qui refuse toute écriture du bot sur une opération sans ligne WipeDeparture.
 SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%I TO %I', t.name, :'app_role', CASE WHEN :'role_kind' = 'bot' THEN t.bot ELSE t.app END, t.name, :'app_role')
   FROM (VALUES
-    ('ClanEvent', 'SELECT, INSERT, UPDATE', 'SELECT'),
-    ('ClanEventRole', 'SELECT, INSERT, DELETE', 'SELECT'),
+    ('ClanEvent', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('ClanEventRole', 'SELECT, INSERT, DELETE', 'SELECT, INSERT, DELETE'),
     ('ClanEventParticipation', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
-    ('ClanEventDiscord', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
-    ('ClanEventReminder', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
-    ('ClanEventNotice', 'SELECT, INSERT, UPDATE', 'SELECT, UPDATE'),
+    ('ClanEventDiscord', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('ClanEventReminder', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
+    ('ClanEventNotice', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
     ('ClanEventSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
-    ('WipeDeparture', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('WipeDeparture', 'SELECT, INSERT, UPDATE', 'SELECT, INSERT, UPDATE'),
     ('WipeSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 8 : sessions de jeu et Wipe (jamais de DELETE ; les déclencheurs bornent les mises à jour ; le bot ne fait que lire les sessions)
     ('GameSession', 'SELECT, INSERT, UPDATE', 'SELECT'),

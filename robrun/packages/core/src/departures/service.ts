@@ -1,7 +1,7 @@
 import type { Db, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { isSnowflake } from '../discord/snowflake';
-import { cancelEvent, createEvent, endOf, eventPhase, requestDiscordRefresh, updateEvent } from '../events/service';
+import { cancelEvent, createEventInTx, endOf, eventPhase, requestDiscordRefresh, updateEventInTx } from '../events/service';
 import type { EventActor, EventCtx, EventPhase } from '../events/service';
 import { REMINDER_OFFSETS } from '../events/constants';
 import type { PermissionKey } from '../permissions';
@@ -235,36 +235,35 @@ export async function planDeparture(
   if (!canPlanDeparture(ctx.perms)) return { ok: false, code: 'forbidden' };
   const checked = validateDepartureInput(input, now, { partial: false });
   if (!checked.ok) return { ok: false, code: 'invalid', issues: checked.issues };
-  const duplicate = await prisma.$transaction(async (tx) => {
-    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('wipedeparture', 0))`;
-    await retirePast(tx, now);
-    return tx.wipeDeparture.count({ where: { status: 'SCHEDULED' } });
-  });
-  if (duplicate > 0) return { ok: false, code: 'duplicate' };
   const settings = await getWipeSettings(prisma);
-  const created = await createEvent(
-    prisma,
-    actor,
-    {
-      title: DEPARTURE_TITLE,
-      description: input.message,
-      objective: '',
-      startsAt: input.startsAt,
-      durationMinutes: null,
-      capacity: null,
-      roleIds: [],
-      reminderOffsets: settings.reminderOffsets,
-    },
-    now,
-    eventCtx(ctx),
-  );
-  if (!created.ok) return { ok: false, code: created.code === 'invalid' ? 'invalid' : 'forbidden' };
-  const id = created.event.id;
+  const ectx = eventCtx(ctx);
+  // UNE transaction : contrôle d'unicité, opération, rappels, départ et audit. Tout ou rien (et compatible avec le garde-fou du rôle bot).
+  let outcome: string;
   try {
-    await prisma.$transaction(async (tx) => {
+    outcome = await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('wipedeparture', 0))`;
+      await retirePast(tx, now);
+      if ((await tx.wipeDeparture.count({ where: { status: 'SCHEDULED' } })) > 0) return 'duplicate';
+      const eid = await createEventInTx(
+        tx,
+        actor,
+        {
+          title: DEPARTURE_TITLE,
+          description: input.message,
+          objective: '',
+          startsAt: input.startsAt,
+          durationMinutes: null,
+          capacity: null,
+          roleIds: [],
+          reminderOffsets: settings.reminderOffsets,
+        },
+        now,
+        ectx,
+      );
+      if (eid === 'forbidden' || eid === 'unknown') return 'forbidden';
       await tx.wipeDeparture.create({
         data: {
-          eventId: id,
+          eventId: eid,
           region: input.region,
           serverName: input.serverName,
           message: input.message,
@@ -277,17 +276,18 @@ export async function planDeparture(
         actorDiscordId: actor.discordId,
         actorName: actor.username,
         targetType: 'event',
-        targetId: id,
+        targetId: eid,
         details: { region: input.region, serverKnown: input.serverName !== null, notifyRole: input.mentionRoleId !== null },
         ip: actor.ip ?? null,
       });
+      return eid;
     });
   } catch {
-    // Course perdue contre un autre départ (index unique) : on retire l'opération créée entre-temps.
-    await cancelEvent(prisma, actor, id, created.event.version, now, eventCtx(ctx)).catch(() => undefined);
-    return { ok: false, code: 'duplicate' };
+    return { ok: false, code: 'duplicate' }; // course perdue contre un autre départ (index unique) : rien n'est enregistré
   }
-  return { ok: true, departure: (await getDeparture(prisma, id, now))! };
+  if (outcome === 'duplicate') return { ok: false, code: 'duplicate' };
+  if (outcome === 'forbidden') return { ok: false, code: 'forbidden' };
+  return { ok: true, departure: (await getDeparture(prisma, outcome, now))! };
 }
 
 export async function updateDeparture(
@@ -305,32 +305,39 @@ export async function updateDeparture(
   const v = checked.value;
   if (Object.keys(v).length === 0)
     return { ok: false, code: 'invalid', issues: [{ field: 'form', message: 'Aucune modification demandée.' }] };
-  const cur = await prisma.wipeDeparture.findUnique({ where: { eventId }, include: { event: true } });
-  if (cur?.status !== 'SCHEDULED') return { ok: false, code: cur?.status === 'CANCELLED' ? 'cancelled' : 'not_found' };
-  const eventPatch: { startsAt?: Date; description?: string } = {};
-  if (v.startsAt && v.startsAt.getTime() !== cur.event.startsAt.getTime()) eventPatch.startsAt = v.startsAt;
-  if (v.message !== undefined && v.message !== cur.event.description) eventPatch.description = v.message;
-  if (Object.keys(eventPatch).length) {
-    const r = await updateEvent(prisma, actor, eventId, expectedVersion, eventPatch, now, eventCtx(ctx));
-    if (!r.ok) {
-      if (r.code === 'conflict') return { ok: false, code: 'conflict', current: (await getDeparture(prisma, eventId, now))! };
-      const code = r.code === 'started' || r.code === 'cancelled' ? r.code : r.code === 'not_found' ? 'not_found' : 'invalid';
-      return { ok: false, code };
-    }
-  }
   const sidecar = {
     ...(v.serverName !== undefined ? { serverName: v.serverName } : {}),
     ...(v.region !== undefined ? { region: v.region } : {}),
     ...(v.message !== undefined ? { message: v.message } : {}),
     ...(v.mentionRoleId !== undefined ? { mentionRoleId: v.mentionRoleId } : {}),
   };
+  // UNE transaction sous le verrou de l'opération : contrôles, modification de l'opération et du départ, audit. Un refus ne laisse rien de modifié.
   const outcome = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + eventId}, 0))`;
-    const ev = await tx.clanEvent.findUnique({ where: { id: eventId }, select: { version: true, startsAt: true, status: true } });
-    if (!ev || ev.status === 'CANCELLED') return 'cancelled' as const;
-    if (ev.startsAt <= now) return 'started' as const;
-    // Sans changement de date ni de texte, la version n'a pas bougé : on la contrôle ici ; sinon updateEvent l'a déjà fait.
-    if (Object.keys(eventPatch).length === 0 && ev.version !== expectedVersion) return 'conflict' as const;
+    const cur = await tx.wipeDeparture.findUnique({ where: { eventId }, include: { event: true } });
+    if (cur?.status !== 'SCHEDULED') return cur?.status === 'CANCELLED' ? ('cancelled' as const) : ('not_found' as const);
+    if (cur.event.status === 'CANCELLED') return 'cancelled' as const;
+    if (cur.event.startsAt <= now) return 'started' as const;
+    if (cur.event.version !== expectedVersion) return 'conflict' as const;
+    // Le rôle n'est notifié qu'à la PREMIÈRE publication : le changer après coup serait trompeur.
+    if (v.mentionRoleId !== undefined && v.mentionRoleId !== cur.mentionRoleId) {
+      const pub = await tx.clanEventDiscord.findUnique({ where: { eventId }, select: { messageId: true } });
+      if (pub?.messageId) return 'role_locked' as const;
+    }
+    const eventPatch: { startsAt?: Date; description?: string } = {};
+    if (v.startsAt && v.startsAt.getTime() !== cur.event.startsAt.getTime()) eventPatch.startsAt = v.startsAt;
+    if (v.message !== undefined && v.message !== cur.event.description) eventPatch.description = v.message;
+    if (Object.keys(eventPatch).length) {
+      const r = await updateEventInTx(tx, actor, eventId, expectedVersion, eventPatch, now, eventCtx(ctx));
+      if (!r.ok)
+        return r.code === 'conflict'
+          ? ('conflict' as const)
+          : r.code === 'started' || r.code === 'cancelled'
+            ? r.code
+            : r.code === 'not_found'
+              ? ('not_found' as const)
+              : ('invalid' as const);
+    }
     if (Object.keys(sidecar).length) await tx.wipeDeparture.update({ where: { eventId }, data: sidecar });
     await requestDiscordRefresh(tx, eventId); // le message Discord existant est modifié automatiquement
     await writeAudit(tx, {
@@ -346,6 +353,18 @@ export async function updateDeparture(
     return 'ok' as const;
   });
   if (outcome === 'conflict') return { ok: false, code: 'conflict', current: (await getDeparture(prisma, eventId, now))! };
+  if (outcome === 'role_locked')
+    return {
+      ok: false,
+      code: 'invalid',
+      issues: [
+        {
+          field: 'mentionRoleId',
+          message: 'Le message est déjà publié : le rôle n’est notifié qu’à la première publication et ne peut plus être changé.',
+        },
+      ],
+    };
+  if (outcome === 'invalid') return { ok: false, code: 'invalid', issues: [{ field: 'form', message: 'Modification refusée.' }] };
   if (outcome !== 'ok') return { ok: false, code: outcome };
   return { ok: true, departure: (await getDeparture(prisma, eventId, now))! };
 }

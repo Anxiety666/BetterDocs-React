@@ -153,6 +153,11 @@ export async function handleUpdateDeparture(deps: Deps, req: Request, id: string
   if (rest.region !== undefined) patch.region = rest.region;
   if (rest.message !== undefined) patch.message = rest.message;
   if (rest.mentionRoleId !== undefined) patch.mentionRoleId = rest.mentionRoleId;
+  if (rest.mentionRoleId) {
+    // Le rôle à notifier est recontrôlé (existe, mentionnable) à chaque modification, comme à la planification.
+    const refused = await publishRefusal(deps, (await getWipeSettings(deps.prisma)).channelId, rest.mentionRoleId);
+    if (refused) return refused;
+  }
   return respond(
     await updateDeparture(deps.prisma, actorOf(g.ctx, g.ip), id, expectedVersion, patch, deps.now(), ctxOf(g.ctx, deps, null)),
   );
