@@ -368,3 +368,34 @@ export const HELD_OUT_4: BenchCase[] = [
   c('x47', 'validation4', 'Que vaut une carte-clé du casino ?', { src: ['key', 'cle', 'casino'] }),
   c('x48', 'validation4', 'Dans quel ordre suivre les modules de l’académie ?', { status: 'NO_ANSWER' }),
 ];
+
+/**
+ * Validation 5 (recherche 12.6) : 24 questions inédites, écrites AVANT toute adaptation du moteur et après l'enrichissement du
+ * contenu (nouvelles fiches). Leur premier passage est publié tel quel ; toute correction ultérieure les rend non indépendantes.
+ */
+export const HELD_OUT_5: BenchCase[] = [
+  c('y01', 'validation5', 'Combien coûte une armure lourde ?', { src: ['armure'] }),
+  c('y02', 'validation5', 'Combien d’emplacements ajoute le premier sac de sport ?', { src: ['armure', 'sac'] }),
+  c('y03', 'validation5', 'Que contient une collection de base ?', { src: ['collection'] }),
+  c('y04', 'validation5', 'Combien rapporte une caisse de collection unique ?', { src: ['collection'] }),
+  c('y05', 'validation5', 'Que faut-il pour ouvrir la pièce gauche de la station-service ?', { src: ['cles', 'station'] }),
+  c('y06', 'validation5', 'Combien de mini foreuses pour la chambre forte de la galerie ?', { src: ['cles', 'galerie', 'glass'] }),
+  c('y07', 'validation5', 'Comment voler la voiture du Grand Hôtel ?', { src: ['hotel'] }),
+  c('y08', 'validation5', 'Quel prix pour la voiture rouge de départ ?', { src: ['voiture', 'vehicule'] }),
+  c('y09', 'validation5', 'Où range-t-on la clé de sa voiture ?', { src: ['voiture', 'vehicule', 'garage', 'casier'] }),
+  c('y10', 'validation5', 'Combien de membres dans un clan au maximum ?', { src: ['clan'] }),
+  c('y11', 'validation5', 'Qui devient gouverneur de l’ombre ?', { src: ['colonies', 'taxes', 'clan'] }),
+  c('y12', 'validation5', 'Un propriétaire de colonie peut-il être déposé avant le wipe ?', { src: ['colonies', 'taxes', 'lotissement'] }),
+  c('y13', 'validation5', 'Quel est le meilleur investissement au début ?', { src: ['investissement', 'premiers', 'premier'] }),
+  c('y14', 'validation5', 'Combien coûtent les crochets ?', { src: ['investissement', 'outils', 'cles'] }),
+  c('y15', 'validation5', 'Que vaut une valise bleue ?', { src: ['butin', 'valeur'] }),
+  c('y16', 'validation5', 'Quelle est la valeur d’un sac de banque ?', { src: ['butin', 'valeur'] }),
+  c('y17', 'validation5', 'Quelle erreur éviter avec l’argent sur le comptoir ?', { src: ['erreur', 'receleur', 'argent'] }),
+  c('y18', 'validation5', 'Combien de joueurs dans un groupe ?', { src: ['joueurs', 'groupe'] }),
+  c('y19', 'validation5', 'Combien de lieutenants pour un capitaine ?', { src: ['troc'] }),
+  c('y20', 'validation5', 'Quel est le bonus des postes de contrôle ?', { status: 'NO_ANSWER' }),
+  c('y21', 'validation5', 'Quel est le contenu du sac de départ ?', { status: 'NO_ANSWER' }),
+  c('y22', 'validation5', 'Quel est l’emplacement exact de la clé légendaire de la galerie ?', { status: 'NO_ANSWER' }),
+  c('y23', 'validation5', 'Quel est le code du coffre de la banque ?', { status: 'NO_ANSWER' }),
+  c('y24', 'validation5', 'Combien de lingots dans le coffre de la banque ?', { src: ['banque', 'foreuse', 'gold', 'braquages'] }),
+];

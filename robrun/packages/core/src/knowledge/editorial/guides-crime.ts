@@ -195,8 +195,12 @@ Le receleur ne paie que 10 % du prix catalogue. La **clé du yacht** ne sert à 
       ['robrunbase', 'Guide « barters » : 11 recettes du 25/11/2026.'],
       ['wikijp-guides', 'Pages Decoder, Keys, Hacking : mêmes recettes pour les outils.'],
       ['steam-patchs-novembre', 'Droit d’expulsion retiré du troc temporairement (17/11/2026).'],
+      [
+        'gamerblurb-troc',
+        'Mêmes recettes (foret, découpe-verre, cartes, décodeurs, fusible, grades) ; la Soltempra figurait dans d’anciennes données et a été retirée le 04/11.',
+      ],
     ],
-    rel: ['guide-braquages-majeurs', 'guide-decodeurs', 'guide-outils-piratage', 'guide-cles-et-cartes'],
+    rel: ['guide-braquages-majeurs', 'guide-decodeurs', 'guide-outils-piratage', 'guide-cles-et-cartes', 'guide-grand-hotel-voiture-expo'],
     body: `## Principe
 Une recette échange des objets contre un autre, parfois avec de l’argent en plus. Un objet **rempli** (« full ») est un outil dont la jauge est pleine (caméra d’action, clé USB, tablette). Le troc se fait au motel de Lenny.
 
@@ -215,9 +219,9 @@ Une recette échange des objets contre un autre, parfois avec de l’argent en p
 - Grade de lieutenant : 15 badges de sergent. Grade de capitaine : 5 badges de lieutenant.
 
 ## Luxe
-- **Buletti Soltempra** : 75 lingots d’or.
+- **Buletti Soltempra** : 75 lingots d’or dans d’anciennes données ; un second guide indique que ce troc a été retiré le 04/11/2026 (voir la fiche du Grand Hôtel pour la méthode actuelle décrite).
 
-À confirmer : les recettes proviennent d’un seul guide ; revérifiez-les dans le jeu après chaque correctif.`,
+À confirmer : les recettes concordent entre deux guides de fans (même famille de données, aucun test en jeu) ; revérifiez-les dans le jeu après chaque correctif.`,
   },
   {
     slug: 'guide-vendre-receleur',

@@ -12,6 +12,7 @@ import {
   HELD_OUT_2,
   HELD_OUT_3,
   HELD_OUT_4,
+  HELD_OUT_5,
   type BenchCase,
 } from '../packages/core/benchmark/assistant-cases';
 
@@ -36,7 +37,7 @@ async function main(): Promise<void> {
   const prisma = createPrisma(url, { silent: true });
   const results: Result[] = [];
   try {
-    for (const c of [...BENCH_CASES, ...HELD_OUT_CASES, ...HELD_OUT_2, ...HELD_OUT_3, ...HELD_OUT_4]) {
+    for (const c of [...BENCH_CASES, ...HELD_OUT_CASES, ...HELD_OUT_2, ...HELD_OUT_3, ...HELD_OUT_4, ...HELD_OUT_5]) {
       let ctx: AssistantContext = {};
       let a: Answer | null = null;
       const ms: number[] = [];
@@ -90,6 +91,7 @@ async function main(): Promise<void> {
   const val2 = results.filter((r) => r.c.category === 'validation2');
   const val3 = results.filter((r) => r.c.category === 'validation3');
   const val4 = results.filter((r) => r.c.category === 'validation4');
+  const val5 = results.filter((r) => r.c.category === 'validation5');
   const dev = results.filter((r) => !r.c.category.startsWith('validation'));
   const lines = [
     '# Benchmark de pertinence — ZOBIUM INTELLIGENCE (moteur `rules-v1`)',
@@ -117,6 +119,8 @@ async function main(): Promise<void> {
     `- **Validation 3 (phase 12.3, ${val3.length} cas inédits, premier passage 12.3 : voir §« Premier passage » ci-dessous)** : ${pct(val3.filter((r) => r.ok).length, val3.length)}`,
     '',
     `- **Validation 4 (phase 12.5, ${val4.length} cas inédits, écrits avant toute adaptation du moteur ; **premier passage, non retouché : 62,5 % (30/48)**, commit 0aeeb6d ; le score ci-contre est APRÈS corrections du moteur et n’est donc plus indépendant)** : ${pct(val4.filter((r) => r.ok).length, val4.length)}`,
+    '',
+    `- **Validation 5 (recherche 12.6, ${val5.length} cas inédits, écrits APRÈS l'enrichissement du contenu et AVANT toute adaptation du moteur ; **premier passage, non retouché : 79,2 % (19/24)**, dont 4 refus attendus que l'assistant a traités par des fiches qui disent justement « non documenté » ; le score ci-contre est APRÈS une correction (mots « investissement/investir ») et n'est donc plus indépendant)** : ${pct(val5.filter((r) => r.ok).length, val5.length)}`,
     '',
     '## Par catégorie',
     '',

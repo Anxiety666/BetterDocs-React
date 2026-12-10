@@ -33,7 +33,7 @@ export const RECHERCHE_12_4: Ed[] = [
   {
     slug: 'meca-banque-foreuse-et-contradictions',
     kind: 'MECHANIC',
-    category: 'braquages',
+    category: 'braquage',
     nameEn: 'Bank heist: drill, vault card and what guides disagree on (unconfirmed)',
     nameFr: 'Braquage de la banque : foreuse, carte du coffre et désaccords entre guides (à confirmer)',
     summary:
@@ -70,7 +70,7 @@ Chaque guide est une source unique, non officielle, liée à un correctif de nov
   {
     slug: 'guide-glass-cutter-oeuf-galerie',
     kind: 'GUIDE',
-    category: 'braquages',
+    category: 'braquage',
     nameEn: 'Art Gallery egg: Glass Cutter path and costs (unconfirmed)',
     nameFr: 'Œuf de la galerie d’art : chemin du découpe-verre et coûts (à confirmer)',
     summary:
@@ -132,9 +132,15 @@ Une seule source non officielle, datée de décembre 2026 ; les coûts et les po
 - **Recette de la foreuse de la banque** : caméra d'action + 2 clés USB + 50 000 $ (un guide) contre une seule clé USB remplie (un autre). Voir la fiche dédiée.
 - **Gain du coffre de la banque** : environ 424 000 $ (7 lingots + liquide) d'après un guide, contre un butin potentiel maximal bien supérieur dans la base de données.
 - **Argent déposé et Wipe** : l'argent blanchi est protégé du vol, mais plusieurs sources indiquent qu'il est réinitialisé avec le serveur ; ne le comptez pas comme une réserve durable.
+- **Emplacement de la galerie d'art** : Parkside (un guide) contre Palmside, la partie la plus au sud de Looty Bay (un autre).
+- **Voiture d'exposition du Grand Hôtel** : troc de 75 lingots d'or dans d'anciennes données, retiré le 4 novembre d'après un guide ; vol par brouilleur décrit par un seul guide.
+- **Coût d'une parcelle de niveau 1** : titre de parcelle 50 000 $ de recherche + 100 000 $ (un guide) contre « documents au lieu d'argent » (un autre) ; les coûts ont été relevés le 5 novembre.
+- **Œuf de la galerie** : décrit comme faisable avec un simple découpe-verre par un guide, classé parmi les cibles « de groupe » par un autre.
+- **Colonie et clan** : un guide dit qu'un clan n'est pas nécessaire pour posséder une colonie, un autre insiste sur le poids du clan.
+- **Combien rapporte le coffre de la banque** et **recette de la foreuse** : voir plus haut ; la nouvelle lecture n'a pas tranché.
 
 ## Sources non lues
-Plusieurs guides trouvés par recherche n'ont pas pu être ouverts : leur contenu n'est PAS repris ici. Les 17 domaines autorisés le 10/12/2026 ont été essayés ; huit pages ont pu être lues. Les autres ont refusé l'accès automatisé (403 : keengamer.com, overgear.com, u4gm.com) ou limité le débit (429 : thegameswiki.com) ; aucun contournement n'a été tenté. Une affirmation qui n'apparaît que dans un titre de résultat de recherche reste une piste, pas un fait.
+Plusieurs guides trouvés par recherche n'ont pas pu être ouverts : leur contenu n'est PAS repris ici. Sur les 17 domaines autorisés le 10/12/2026, quinze sont lus ou en cours de lecture (dont une trentaine de pages supplémentaires lues dans une seconde passe). Restent illisibles : iggm.com (403, protection anti-robot), keengamer.com, overgear.com, u4gm.com (403), thegameswiki.com (429) ; la page d'actualités de boostroom.com ne rend aucun texte sans JavaScript ; gamerch.com, vgtimes.ru et playnews.gg n'ont fourni aucune page de ROB RUN par la recherche. Aucun contournement n'a été tenté. Une affirmation qui n'apparaît que dans un titre de résultat de recherche reste une piste, pas un fait.
 
 ## Avertissement sur le guide de joueur
 Steam y affiche un message de retrait de la communauté et d'incompatibilité avec le jeu, et des commentaires évoquent des bannissements : ses conseils d'exploitation éventuels ne sont pas repris.`,

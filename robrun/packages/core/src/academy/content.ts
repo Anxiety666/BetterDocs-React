@@ -104,7 +104,14 @@ Vendez au camion marqué d'un « $ » ; prenez l'argent sur le comptoir immédia
         'Les bijouteries rapportent environ 5 760 à 13 320 $ par passage : 8 à 18 passages.',
       ),
     ],
-    readingSlugs: ['guide-premiers-100k', 'guide-vendre-receleur', 'astuce-poubelles', 'guide-premiere-heure'],
+    readingSlugs: [
+      'guide-premiers-100k',
+      'guide-vendre-receleur',
+      'astuce-poubelles',
+      'guide-premiere-heure',
+      'guide-investissements-prioritaires',
+      'guide-valeurs-butin',
+    ],
   },
   {
     slug: 'argent-sale-propre',
@@ -204,7 +211,13 @@ La santé est de 100 ; l'**armure est touchée avant la santé**. Changer d'arme
       ),
       q('Le DPS affiché tient-il compte des tirs manqués ?', ['Oui', 'Non, il est théorique'], 1, 'Il suppose que tous les tirs touchent.'),
     ],
-    readingSlugs: ['guide-choisir-arme', 'guide-combat-bases', 'astuce-grenades-usage'],
+    readingSlugs: [
+      'guide-choisir-arme',
+      'guide-combat-bases',
+      'astuce-grenades-usage',
+      'guide-armure-et-sacs',
+      'guide-armes-prix-par-braquage',
+    ],
   },
   {
     slug: 'fuir-et-survivre',
@@ -227,7 +240,7 @@ La notoriété monte à chaque infraction pendant une visite et se remet à zér
         'Elle monte pendant la visite et se remet à zéro en sortant.',
       ),
     ],
-    readingSlugs: ['guide-fuir-ville', 'astuce-ponts-police', 'meca-notoriete', 'astuce-se-cacher'],
+    readingSlugs: ['guide-fuir-ville', 'astuce-ponts-police', 'meca-notoriete', 'astuce-se-cacher', 'guide-erreurs-courantes'],
   },
   // ───────────────────────────── Vétéran
   {
@@ -254,7 +267,13 @@ La notoriété monte à chaque infraction pendant une visite et se remet à zér
         'Sortir une arme la fait tomber automatiquement.',
       ),
     ],
-    readingSlugs: ['guide-cargaison', 'guide-contrebande', 'astuce-cargaison-arme-sortie', 'guide-points-a-confirmer'],
+    readingSlugs: [
+      'guide-cargaison',
+      'guide-contrebande',
+      'astuce-cargaison-arme-sortie',
+      'guide-points-a-confirmer',
+      'guide-collections-liste-ensembles',
+    ],
   },
   {
     slug: 'cles-outils-troc',
@@ -276,8 +295,14 @@ Onze recettes de troc échangent des objets contre outils, cartes, décodeurs, f
         0,
         'Chaque clé ouvre un seul lieu (porte ou coffre).',
       ),
+      q(
+        'Comment savoir quelle serrure ouvre une clé trouvée ?',
+        ['Son nom suffit toujours', 'Le marqueur de la carte indique la serrure', 'Elle ouvre toute porte du quartier'],
+        1,
+        'Deux clés peuvent porter le même nom : le marqueur de la carte désigne la serrure concernée.',
+      ),
     ],
-    readingSlugs: ['guide-cles-et-cartes', 'guide-troc-lenny', 'guide-outils-piratage'],
+    readingSlugs: ['guide-cles-et-cartes', 'guide-troc-lenny', 'guide-outils-piratage', 'guide-cles-batiments-station-hotel-galerie'],
   },
   {
     slug: 'premiere-base',
@@ -372,7 +397,14 @@ Le coffre de la banque ne se force qu'avec une **perceuse**, et toute la ville a
         'Seule la perceuse force ce coffre.',
       ),
     ],
-    readingSlugs: ['guide-braquages-majeurs', 'astuce-coffre-fort-banque-perceuse', 'astuce-grand-hotel-annonce'],
+    readingSlugs: [
+      'guide-braquages-majeurs',
+      'astuce-coffre-fort-banque-perceuse',
+      'astuce-grand-hotel-annonce',
+      'guide-grand-hotel-voiture-expo',
+      'guide-joueurs-requis-par-braquage',
+      'guide-glass-cutter-oeuf-galerie',
+    ],
   },
   {
     slug: 'defense-de-base',
@@ -412,7 +444,7 @@ Pyramide : clochard, résident de lotissement, propriétaire de lotissement, pro
     tips: ['Un groupe n’a que 3 joueurs au plus : le clan sert à la coordination plus large.'],
     checklist: ['Argent blanchi pour la fondation', 'Rôles internes clarifiés'],
     quiz: [q('Combien de joueurs au plus dans un clan ?', ['3', '100', '12'], 1, 'Un clan compte jusqu’à 100 joueurs ; un groupe, 3.')],
-    readingSlugs: ['guide-clans', 'guide-taxes-pyramide', 'guide-avantages-lotissements'],
+    readingSlugs: ['guide-clans', 'guide-taxes-pyramide', 'guide-avantages-lotissements', 'guide-colonies-et-bonus-territoire'],
   },
   {
     slug: 'depart-collectif',

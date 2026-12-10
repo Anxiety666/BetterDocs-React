@@ -228,7 +228,7 @@ Les montants de recherche divergent selon les sources : **valeurs approximatives
 ## Par où commencer
 Les ensembles de base et supplémentaires demandent 3 objets plus un paquet ×10 (alcool, pièces détachées, électronique…) ; le même paquet sert aux deux groupes. Visez ensuite les ensembles spéciaux (150 000 $) puis uniques (500 000 $, le plus simple à réunir est « Unique 1 »).
 
-## Bonus de notoriété (formule non testée en jeu)
+## Bonus de notoriété (confirmé par un second guide, non testé en jeu)
 La caisse de base vaut 50 000 / 52 500 / 55 000 / 57 500 / 62 500 $ aux niveaux 1 à 5.
 
 ## Réserves
