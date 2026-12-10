@@ -248,6 +248,17 @@ export const ROUTES = [
     icon: 'megaphone',
   },
   {
+    href: '/admin/encyclopedie',
+    label: 'Gestion de l’encyclopédie',
+    description:
+      'Rédiger, corriger, publier et archiver les fiches de l’encyclopédie ; consulter l’historique des modifications et relancer l’import des données du jeu.',
+    requires: ['wiki.edit'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Encyclopédie',
+    icon: 'scroll',
+  },
+  {
     href: '/admin/wipe',
     label: 'Wipe (changement de serveur)',
     description: 'Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.',
