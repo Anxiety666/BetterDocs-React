@@ -557,7 +557,24 @@ async function relatedEntries(d: EngineDeps, c: Ctx, slugs: string[]): Promise<v
   if (lines.length) c.sections.push({ heading: 'Liens entre fiches', lines: [...new Set(lines)].slice(0, 6) });
 }
 
+/**
+ * Nom EXACT d'une fiche (casse, accents et ponctuation ignorés) : « Cottage No. 4 » est la fiche n° 4, jamais la n° 3 « à peu près ».
+ * Utilisé en premier : la valeur choisie dans l'autocomplétion d'une commande retrouve toujours sa fiche.
+ */
+async function exactEntry(d: EngineDeps, text: string, kinds?: KnowledgeKind[]): Promise<SearchHit | null> {
+  const want = fold(text);
+  if (want.length < 3) return null;
+  const rows = await d.prisma.knowledgeEntry.findMany({
+    where: { status: 'PUBLISHED', ...(kinds ? { kind: { in: kinds } } : {}) },
+    select: { slug: true, nameEn: true, nameFr: true, summary: true },
+  });
+  const hit = rows.find((r) => fold(r.nameEn) === want || (r.nameFr !== null && fold(r.nameFr) === want));
+  return hit ? ({ slug: hit.slug, score: 9, nameEn: hit.nameEn, nameFr: hit.nameFr, summary: hit.summary } as SearchHit) : null;
+}
+
 async function resolveName(d: EngineDeps, name: string, kinds?: KnowledgeKind[]): Promise<SearchHit | null> {
+  const exact = await exactEntry(d, name, kinds);
+  if (exact) return exact;
   const hits = await searchKnowledge(d.prisma, name, { kinds, limit: 3 });
   const top = hits[0];
   return top && top.score >= 1 ? top : null;
@@ -725,7 +742,7 @@ async function itemInfo(d: EngineDeps, c: Ctx, kinds?: KnowledgeKind[], forcedSl
     hit = { slug: forcedSlug, score: 9 } as SearchHit;
   } else {
     const q = c.p.topic || c.p.text;
-    hit = await resolveName(d, q, kinds);
+    hit = (await exactEntry(d, c.p.text, kinds)) ?? (await resolveName(d, q, kinds));
     if (!hit) return false;
     // Une correspondance de nom approximative doit aussi recouvrir la question : pas de fiche « à peu près ».
     if (hit.score < 2 && !coversText(`${hit.nameEn} ${hit.nameFr ?? ''} ${hit.summary}`, c.p.topic)) return false;
@@ -779,6 +796,8 @@ async function itemInfo(d: EngineDeps, c: Ctx, kinds?: KnowledgeKind[], forcedSl
 async function strongName(d: EngineDeps, c: Ctx): Promise<SearchHit | null> {
   const candidates = [...new Set([c.p.topic, queryTerms(c.p.text).words.join(' ')].filter((x) => x.length >= 3))];
   const kinds: KnowledgeKind[] = ['WEAPON', 'HEIST', 'VEHICLE', 'KEY', 'ARMOR', 'ITEM'];
+  const whole = await exactEntry(d, c.p.text, kinds);
+  if (whole) return whole;
   for (const q of candidates) {
     const hit = await resolveName(d, q, kinds);
     if (hit && hit.score >= 2.5 && nameCovered(hit, c.p.text)) return hit;
