@@ -44,7 +44,7 @@ export function parseMarkdown(text: string): Block[] {
       const base = slugifyHeading(h[2]!);
       const n = used.get(base) ?? 0;
       used.set(base, n + 1);
-      out.push({ t: 'h', level: h[1]!.length <= 2 ? 2 : 3, text: h[2]!, id: n ? `${base}-${n + 1}` : base });
+      out.push({ t: 'h', level: h[1]!.length <= 2 ? 2 : 3, text: h[2]!, id: n ? `h-${base}-${n + 1}` : `h-${base}` });
     } else if (line.trim().startsWith('|') && i + 1 < lines.length && isSep(lines[i + 1]!)) {
       flush();
       const head = cells(line);

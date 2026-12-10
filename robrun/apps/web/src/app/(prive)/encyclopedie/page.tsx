@@ -91,7 +91,7 @@ export default async function WikiHome() {
                   {itemCats.map((c) => (
                     <li key={c.category}>
                       <Link
-                        href={`/encyclopedie/recherche?type=ITEM&cat=${c.category}`}
+                        href={`/encyclopedie/recherche?type=ITEM&cat=${encodeURIComponent(c.category)}`}
                         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm text-dim hover:text-fg lg:min-h-9"
                       >
                         {ITEM_CATEGORY_LABELS_FR[c.category] ?? c.category}

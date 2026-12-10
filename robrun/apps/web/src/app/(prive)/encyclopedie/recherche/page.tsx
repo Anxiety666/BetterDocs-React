@@ -29,7 +29,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   const sp = await searchParams;
   const q = (one(sp.q) ?? '').slice(0, 80);
   const type = (KNOWLEDGE_KINDS as readonly string[]).includes(one(sp.type) ?? '') ? (one(sp.type) as KnowledgeKind) : undefined;
-  const cat = /^[a-z-]{1,40}$/.test(one(sp.cat) ?? '') ? one(sp.cat) : undefined;
+  const cat = /^[a-z0-9-]{1,40}$/.test(one(sp.cat) ?? '') ? one(sp.cat) : undefined;
   const lvl = (DIFFICULTIES as readonly string[]).includes(one(sp.niveau) ?? '') ? (one(sp.niveau) as Difficulty) : undefined;
   const fiab = (RELIABILITIES as readonly string[]).includes(one(sp.fiab) ?? '') ? (one(sp.fiab) as Reliability) : undefined;
   const hits = await searchKnowledge(getDeps().prisma, q, {

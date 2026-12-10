@@ -7,6 +7,7 @@ import {
   STATUSES,
   importEditorial,
   importMetaForge,
+  writeAudit,
   writeEntry,
   type Difficulty,
   type KnowledgeKind,
@@ -41,7 +42,7 @@ const entrySchema = z
     reliability: z.enum(RELIABILITIES as unknown as [Reliability, ...Reliability[]]),
     gameVersion: z.string().trim().max(120).nullable().default(null),
     status: z.enum(STATUSES as unknown as [KnowledgeStatus, ...KnowledgeStatus[]]),
-    outdatedNote: z.string().max(1000).nullable().default(null),
+    outdatedNote: z.string().max(1000).nullable().optional(),
     synonyms: z.array(z.string().trim().min(1).max(60)).max(40).default([]),
     tags: z.array(z.string().trim().min(1).max(40)).max(30).default([]),
     verified: z.boolean().default(false),
@@ -172,7 +173,7 @@ export async function handleWikiAdminPut(deps: Deps, req: Request, slug: string)
         reliability: d.reliability,
         gameVersion: d.gameVersion,
         status: d.status,
-        outdatedNote: d.outdatedNote,
+        ...(d.outdatedNote !== undefined ? { outdatedNote: d.outdatedNote } : {}),
         synonyms: d.synonyms,
         tags: d.tags,
         ...(d.verified ? { verifiedAt: now } : {}),
@@ -191,9 +192,18 @@ export async function handleWikiAdminPut(deps: Deps, req: Request, slug: string)
       'MANUAL',
       actor(g),
       now,
+      { draftOnly: !g.ctx.permissions.has('wiki.manage') },
     );
     return jsonResponse({ ok: true, outcome: r.outcome });
   } catch (e) {
+    if (e instanceof KnowledgeError && e.code === 'forbidden_status')
+      return apiError(
+        403,
+        'permission_insuffisante',
+        'Publier, archiver ou modifier une fiche publiée exige « Administrer l’encyclopédie ».',
+      );
+    if (typeof e === 'object' && e !== null && (e as { code?: unknown }).code === 'P2002')
+      return apiError(409, 'conflit', 'Cette fiche vient d’être créée ou modifiée par quelqu’un d’autre : rechargez la page.');
     if (e instanceof KnowledgeError) return apiError(422, 'donnees_invalides', `Données invalides (${e.code}).`);
     throw e;
   }
@@ -206,6 +216,16 @@ export async function handleWikiAdminImport(deps: Deps, req: Request): Promise<R
   // MetaForge d'abord : les fiches rédigées peuvent y renvoyer (relations résolues à la seconde passe).
   const metaforge = await importMetaForge({ prisma: deps.prisma, now: deps.now });
   const editorial = await importEditorial(deps.prisma, deps.now);
+  await deps.prisma.$transaction((tx) =>
+    writeAudit(tx, {
+      category: 'SYSTEM',
+      action: 'wiki.import_run',
+      actorDiscordId: g.ctx.user.discordId,
+      actorName: g.ctx.user.username,
+      targetType: 'KnowledgeImportRun',
+      details: { editorial: editorial.created + editorial.updated, metaforge: metaforge.status },
+    }),
+  );
   deps.logger.info('Import encyclopédie', { editorial: editorial.created + editorial.updated, metaforge: metaforge.status });
   return jsonResponse({ ok: true, editorial, metaforge });
 }

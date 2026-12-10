@@ -120,6 +120,7 @@ function validate(i: EntryInput): void {
   if (i.difficulty && !(DIFFICULTIES as readonly string[]).includes(i.difficulty)) throw new KnowledgeError('invalid_difficulty');
   if (i.reliability && !(RELIABILITIES as readonly string[]).includes(i.reliability)) throw new KnowledgeError('invalid_reliability');
   if (i.status && !(STATUSES as readonly string[]).includes(i.status)) throw new KnowledgeError('invalid_status');
+  if (!/^[a-z0-9-]{1,40}$/.test(i.category)) throw new KnowledgeError('invalid_category');
   if (!i.nameEn.trim() || i.nameEn.length > 120) throw new KnowledgeError('invalid_name');
   if ((i.summary ?? '').length > 600 || (i.body ?? '').length > 60000) throw new KnowledgeError('too_long');
   for (const s of i.sources ?? []) if (s.url && !/^https:\/\/[^\s]+$/.test(s.url)) throw new KnowledgeError('invalid_source_url');
@@ -145,10 +146,14 @@ export async function writeEntry(
   mode: WriteMode,
   actor?: { discordId?: string | null; name?: string | null },
   now: Date = new Date(),
+  guard: { draftOnly?: boolean } = {},
 ): Promise<{ outcome: WriteOutcome; id: string }> {
   validate(input);
   return prisma.$transaction(async (tx) => {
     const existing = await tx.knowledgeEntry.findUnique({ where: { slug: input.slug } });
+    // Contrôle relu DANS la transaction : un rédacteur ne peut ni publier ni modifier une fiche passée entre-temps hors brouillon.
+    if (guard.draftOnly && (input.status ?? 'DRAFT') !== 'DRAFT') throw new KnowledgeError('forbidden_status');
+    if (guard.draftOnly && existing && existing.status !== 'DRAFT') throw new KnowledgeError('forbidden_status');
     const cleanFr = input.nameFr?.trim() ?? '';
     const incoming: Record<Importable, unknown> = {
       category: input.category,
@@ -201,7 +206,9 @@ export async function writeEntry(
       id = existing.id;
       const locked = new Set(existing.lockedFields);
       const current = existing as unknown as Record<string, unknown>;
-      const writable = mode === 'IMPORT' ? IMPORTABLE_FIELDS.filter((f) => !locked.has(f)) : [...IMPORTABLE_FIELDS];
+      // Correction manuelle : seuls les champs fournis sont écrits (un champ absent est conservé, jamais remis à zéro).
+      const provided = (f: Importable) => (input as unknown as Record<string, unknown>)[f] !== undefined;
+      const writable = mode === 'IMPORT' ? IMPORTABLE_FIELDS.filter((f) => !locked.has(f)) : IMPORTABLE_FIELDS.filter(provided);
       const patch: Record<string, unknown> = {};
       for (const f of writable) if (stable(current[f]) !== stable(incoming[f])) patch[f] = incoming[f];
       changed = Object.keys(patch);

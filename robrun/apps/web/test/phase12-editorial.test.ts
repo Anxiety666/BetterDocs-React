@@ -91,8 +91,8 @@ describe('rendu markdown restreint', () => {
     const p = b[4];
     expect(p?.t === 'p' && p.text).toContain('<script>');
     expect(headingsOf('## Un titre\n## Un titre')).toEqual([
-      { id: 'un-titre', text: 'Un titre', level: 2 },
-      { id: 'un-titre-2', text: 'Un titre', level: 2 },
+      { id: 'h-un-titre', text: 'Un titre', level: 2 },
+      { id: 'h-un-titre-2', text: 'Un titre', level: 2 },
     ]);
   });
 });
@@ -143,5 +143,59 @@ describe('services partagés (futures commandes)', () => {
     expect(d?.outdatedNote ?? '').toContain('à revérifier');
     const kept = await prisma.knowledgeEntry.findUnique({ where: { slug: 'meca-notoriete' } });
     expect(kept?.outdatedNote).toBe('Note manuelle.');
+  });
+});
+
+describe('corrections manuelles : champs absents conservés, brouillon garanti', () => {
+  it('ne remet pas data à zéro quand on corrige seulement le résumé', async () => {
+    const prisma = testPrisma();
+    await writeEntry(
+      prisma,
+      {
+        slug: 'objet-test',
+        kind: 'ITEM',
+        category: 'tools',
+        nameEn: 'Test item',
+        summary: 'Avant.',
+        data: { buy: 100 },
+        status: 'PUBLISHED',
+      },
+      'IMPORT',
+      undefined,
+      NOW,
+    );
+    await writeEntry(
+      prisma,
+      { slug: 'objet-test', kind: 'ITEM', category: 'tools', nameEn: 'Test item', summary: 'Après.' },
+      'MANUAL',
+      undefined,
+      NOW,
+    );
+    const row = await prisma.knowledgeEntry.findUnique({ where: { slug: 'objet-test' } });
+    expect(row?.summary).toBe('Après.');
+    expect(row?.data).toEqual({ buy: 100 });
+    expect(row?.lockedFields).not.toContain('data');
+  });
+
+  it('refuse, dans la transaction, un rédacteur qui toucherait une fiche non brouillon', async () => {
+    const prisma = testPrisma();
+    await writeEntry(
+      prisma,
+      { slug: 'guide-pub', kind: 'GUIDE', category: 'guides', nameEn: 'G', status: 'PUBLISHED' },
+      'MANUAL',
+      undefined,
+      NOW,
+    );
+    await expect(
+      writeEntry(
+        prisma,
+        { slug: 'guide-pub', kind: 'GUIDE', category: 'guides', nameEn: 'G', summary: 'x', status: 'DRAFT' },
+        'MANUAL',
+        undefined,
+        NOW,
+        { draftOnly: true },
+      ),
+    ).rejects.toThrow('forbidden_status');
+    expect((await prisma.knowledgeEntry.findUnique({ where: { slug: 'guide-pub' } }))?.status).toBe('PUBLISHED');
   });
 });

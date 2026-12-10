@@ -12,7 +12,7 @@ export default async function WikiAdminPage() {
       ctx={ctx}
       current="/admin/encyclopedie"
       title="Gestion de l’encyclopédie"
-      subtitle="Les brouillons sont visibles de vous seuls ; publier, archiver et importer exigent « Administrer l’encyclopédie »."
+      subtitle="Les brouillons ne sont visibles que des rédacteurs ; publier, archiver, modifier une fiche publiée et importer exigent « Administrer l’encyclopédie »."
     >
       <WikiAdmin csrfToken={ctx.csrfToken} />
     </AppShell>
