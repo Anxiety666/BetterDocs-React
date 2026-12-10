@@ -34,5 +34,22 @@
 - Rôles parcourus : recrue, membre, admin, capitaine (aucun accès aux rappels : page et API refusées, aucune donnée exposée), fondateur (accès légitime : modèle « tout le catalogue »), propriétaire.
 - Tests : `phase111-reminders` (14) et `phase111-bot` (4) ; la suite complète, le build, l'audit des dépendances, les rôles PostgreSQL restreints, la revue de sécurité et la vérification des routes dans les images Docker : voir section 6.
 
-## 6. Résultats finaux
-(Complété après exécution — voir plus bas.)
+## 6. Revue de sécurité (sous-agent `security-reviewer`) et correctifs
+0 faille de contrôle d'accès ; 3 défauts de cohérence confirmés, **tous corrigés** :
+1. Sans rôle PostgreSQL dédié au bot, le bouton « Ne plus recevoir » échouait (pas d'INSERT sur `ReminderOptOut` pour `robrun_app`) → nouvelle migration additive `20261226090000_phase11_reminders_optout_grant` (INSERT seul, jamais UPDATE/DELETE).
+2. `docker/postgres-init/01-app-role.sh` ne connaissait pas les trois tables (rejouer le script aurait élargi les droits) → droits explicites ajoutés, vérifiés par `app-role-script.test.ts`.
+3. Audit de la mise en file sans acteur → acteur individuel renseigné (activateur pour l'automatique), refus audité avec le membre.
+Risques traités : plafond quotidien vérifié dans la transaction sous verrou ; 404/rejet Discord = échec définitif ; arrêt de la planification automatique si l'activateur perd son droit (au lieu de recréer des lignes à chaque cycle) ; compteurs « jamais connectés » des automatisations excluent les robots ; le bot répond honnêtement si le membre est inconnu.
+**Laissés tels quels, à décider** : `reminders.manage` seul (sans `members.view`) donne accès à la liste des membres concernés (nom, rôles, ancienneté ; jamais d'identifiant Discord) ; reprise après plantage entre l'envoi et son enregistrement = au pire un message en double après 5 min ; texte personnalisé : domaines sans schéma (`discord.gg/…`) non filtrés ; effacement RGPD et export ne couvrent pas encore les trois nouvelles tables (identifiants internes seulement, non reliables à une personne une fois la fiche supprimée).
+
+## 7. Résultats finaux
+- Format, lint, typecheck : OK. `npm run build` : OK. `npm audit --omit=dev` : 0 vulnérabilité.
+- Tests, propriétaire PostgreSQL : **72 fichiers, 1205 réussis, 1 ignoré** (aucun échec).
+- Tests web sous le rôle restreint `robrun_app` : tous réussis après correction d'un test défectueux (attribution des envois fictifs) ; `phase111-reminders` 19/19 sur 5 exécutions consécutives.
+- **Images Docker construites localement** (Dockerfile principal, proxy de l'environnement injecté dans une copie non commitée) : `check-image-routes.sh rr-web` → les **127 routes/pages** du source (dont `/api/admin/reminders`, `/send`, `/settings`, `/preview` et `/admin/rappels`) sont présentes dans l'image, source et build ; `check-image-sources.sh rr-bot` → 163 fichiers présents (dont `reminder-loop.ts`, `reminders/`, la nouvelle migration).
+- Essai navigateur : 16/16 (ordinateur, téléphone, 6 rôles).
+
+## 8. Limites honnêtes
+- **Aucune validation avec le vrai Discord** (faux Discord uniquement) ; **aucun vrai message privé envoyé**. Comportement réel des MP, du code 50007 et des limites de débit non vérifié.
+- Captures « avant » non prises ; refonte visuelle limitée aux écrans listés en section 4.
+- La CI GitHub (job `docker`, tests sous rôles) n'a pas été observée depuis cet environnement.

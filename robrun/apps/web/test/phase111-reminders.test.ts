@@ -384,7 +384,7 @@ describe('11.1 — correctifs de la revue de sécurité', () => {
     // 57 déjà utilisés aujourd'hui : il ne reste de la place que pour un seul des deux envois de 2.
     await db().reminderDelivery.createMany({
       data: Array.from({ length: MAX_MANUAL_PER_DAY - 3 }, (_, i) => ({
-        userId: users[0]!.id,
+        userId: `ghost${i}`,
         kind: 'MANUAL' as const,
         status: 'SENT' as const,
         batchId: 'seed',
