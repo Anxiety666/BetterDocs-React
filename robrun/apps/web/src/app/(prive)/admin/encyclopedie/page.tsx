@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/app-shell';
+import { AssistantFeedbackAdmin } from '@/components/wiki/assistant-feedback-admin';
 import { WikiAdmin } from '@/components/wiki/wiki-admin';
 import { requireRoute } from '@/server/page-guard';
 
@@ -15,6 +16,7 @@ export default async function WikiAdminPage() {
       subtitle="Les brouillons ne sont visibles que des rédacteurs ; publier, archiver, modifier une fiche publiée et importer exigent « Administrer l’encyclopédie »."
     >
       <WikiAdmin csrfToken={ctx.csrfToken} />
+      <AssistantFeedbackAdmin csrfToken={ctx.csrfToken} />
     </AppShell>
   );
 }
