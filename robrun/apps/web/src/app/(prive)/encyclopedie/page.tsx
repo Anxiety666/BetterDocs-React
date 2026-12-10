@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ITEM_CATEGORY_LABELS_FR, KIND_LABELS_FR, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
+import { ITEM_CATEGORY_LABELS_FR, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { MyShortcuts, WikiSearchBox } from '@/components/wiki/wiki-client';
 import { WikiNav } from '@/components/wiki/wiki-ui';
@@ -9,15 +9,15 @@ import { requireRoute } from '@/server/page-guard';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Encyclopédie ROB RUN' };
 
-const TILES: { kind: KnowledgeKind; text: string }[] = [
-  { kind: 'KEY', text: 'Où elles s’utilisent, combien elles valent.' },
-  { kind: 'WEAPON', text: 'Dégâts, portée, cadence, prix.' },
-  { kind: 'HEIST', text: 'Matériel, clés, butin et sécurité.' },
-  { kind: 'ITEM', text: 'Prix d’achat, de revente, rareté.' },
-  { kind: 'ARMOR', text: 'Protections et sacs.' },
-  { kind: 'VEHICLE', text: 'Voitures et hélicoptère.' },
-  { kind: 'GUIDE', text: 'Pas à pas pour progresser.' },
-  { kind: 'TIP', text: 'Astuces et erreurs fréquentes.' },
+const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
+  { kind: 'KEY', label: 'Clés et cartes', text: 'Où elles s’utilisent, combien elles valent.' },
+  { kind: 'WEAPON', label: 'Armes', text: 'Dégâts, portée, cadence, prix.' },
+  { kind: 'HEIST', label: 'Braquages', text: 'Matériel, clés, butin et sécurité.' },
+  { kind: 'ITEM', label: 'Objets', text: 'Prix d’achat, de revente, rareté.' },
+  { kind: 'ARMOR', label: 'Protections', text: 'Protections et sacs.' },
+  { kind: 'VEHICLE', label: 'Véhicules', text: 'Voitures et hélicoptère.' },
+  { kind: 'GUIDE', label: 'Guides', text: 'Pas à pas pour progresser.' },
+  { kind: 'TIP', label: 'Astuces', text: 'Astuces et erreurs fréquentes.' },
 ];
 
 export default async function WikiHome() {
@@ -54,7 +54,7 @@ export default async function WikiHome() {
               {TILES.map((t) => (
                 <li key={t.kind}>
                   <Link href={`/encyclopedie/recherche?type=${t.kind}`} className="card block min-h-24 p-4 hover:border-line-strong">
-                    <p className="font-medium">{KIND_LABELS_FR[t.kind]}s</p>
+                    <p className="font-medium">{t.label}</p>
                     <p className="mt-1 text-2xl tabular-nums">{count(t.kind).toLocaleString('fr-FR')}</p>
                     <p className="mt-1 text-xs text-muted">{t.text}</p>
                   </Link>
