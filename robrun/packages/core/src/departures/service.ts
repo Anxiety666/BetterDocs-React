@@ -221,6 +221,8 @@ export async function listDepartureHistory(db: Db, now: Date, limit = 30): Promi
 /** Un départ SCHEDULED dont l'heure est passée est clos (DONE) : il libère la place pour le suivant. */
 async function retirePast(tx: Db, now: Date): Promise<void> {
   await tx.wipeDeparture.updateMany({ where: { status: 'SCHEDULED', event: { startsAt: { lte: now } } }, data: { status: 'DONE' } });
+  // Opération annulée par la route générique des opérations : le départ l'est aussi, sinon il bloquerait toute nouvelle planification.
+  await tx.wipeDeparture.updateMany({ where: { status: 'SCHEDULED', event: { status: 'CANCELLED' } }, data: { status: 'CANCELLED' } });
 }
 
 export async function planDeparture(
@@ -362,7 +364,8 @@ export async function cancelDeparture(
   const r = await cancelEvent(prisma, actor, eventId, expectedVersion, now, eventCtx(ctx));
   if (!r.ok) {
     if (r.code === 'conflict') return { ok: false, code: 'conflict', current: (await getDeparture(prisma, eventId, now))! };
-    return { ok: false, code: r.code === 'started' ? 'started' : r.code === 'cancelled' ? 'cancelled' : 'not_found' };
+    if (r.code !== 'cancelled') return { ok: false, code: r.code === 'started' ? 'started' : 'not_found' };
+    // Opération déjà annulée ailleurs : on répare le statut du départ (opération idempotente).
   }
   await prisma.$transaction(async (tx) => {
     await tx.wipeDeparture.update({ where: { eventId }, data: { status: 'CANCELLED' } });

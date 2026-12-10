@@ -191,6 +191,25 @@ describe('publication Discord et mise à jour automatique', () => {
     expect(sent.map((x) => x.offsetMinutes).sort((a, b) => a - b)).toEqual([0, 5, 15]);
   });
 
+  it('une opération annulée par la route générique des opérations ne bloque pas la planification suivante (revue de sécurité 12.3)', async () => {
+    const first = await planDeparture(prisma, actor, dep(), NOW, ctx());
+    if (!first.ok) throw new Error(first.code);
+    // Annulation directe de l'opération, sans passer par cancelDeparture.
+    await prisma.clanEvent.update({ where: { id: first.departure.eventId }, data: { status: 'CANCELLED' } });
+    const second = await planDeparture(prisma, actor, dep({ startsAt: new Date(START.getTime() + 86_400_000) }), NOW, ctx());
+    expect(second.ok).toBe(true);
+    expect((await prisma.wipeDeparture.findUniqueOrThrow({ where: { eventId: first.departure.eventId } })).status).toBe('CANCELLED');
+    expect(await prisma.wipeDeparture.count({ where: { status: 'SCHEDULED' } })).toBe(1);
+  });
+
+  it('annuler un départ dont l’opération est déjà annulée répare le statut (idempotent)', async () => {
+    const r = await planDeparture(prisma, actor, dep(), NOW, ctx());
+    if (!r.ok) throw new Error(r.code);
+    await prisma.clanEvent.update({ where: { id: r.departure.eventId }, data: { status: 'CANCELLED' } });
+    const c = await cancelDeparture(prisma, actor, r.departure.eventId, r.departure.version, NOW, ctx());
+    expect(c.ok && c.departure.status).toBe('CANCELLED');
+  });
+
   it('annuler : opération annulée, message fermé, plus de rappel ; ne touche ni finances ni sessions', async () => {
     const sessionsBefore = await prisma.gameSession.count();
     const r = await planDeparture(prisma, actor, dep(), NOW, ctx());

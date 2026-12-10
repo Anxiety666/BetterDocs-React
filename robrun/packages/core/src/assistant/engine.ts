@@ -402,18 +402,25 @@ async function followAttribute(d: EngineDeps, c: Ctx, prev: string[]): Promise<b
   return e ? itemInfo(d, c, undefined, e.slug) : false;
 }
 
+/** Police et prison : les fiches dont le NOM porte le sujet (peine, arrestation, évasion, police) passent avant un guide qui n'en parle qu'en passant. */
+const SLUG_TOPIC: Partial<Record<Intent, RegExp>> = {
+  PRISON: /peine|prison|evasion|arrest|jail/u,
+  POLICE: /police|arrest|peine|wanted|corrupt|pot-de-vin|confisc/u,
+};
 async function passagesFor(d: EngineDeps, c: Ctx, query: string, max = 3): Promise<PassageHit[]> {
   const raw = await searchPassages(d.prisma, query, 20, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']);
   const topicWords = fold(c.p.topic)
     .split(' ')
     .filter((w) => w.length >= 4);
+  const slugRe = SLUG_TOPIC[c.p.intent];
+  const slugBoost = (slug: string): number => (slugRe?.test(slug) ? 2 : 0);
   const score = (h: PassageHit) => {
     const hay = fold(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`);
-    return topicWords.filter((w) => queryTerms(w).expanded.some((x) => hay.includes(x))).length;
+    return topicWords.filter((w) => queryTerms(w).expanded.some((x) => hay.includes(x))).length + slugBoost(h.slug);
   };
   const hits = dedupePassages(
     raw
-      .filter((h) => covers(h, c.p.topic))
+      .filter((h) => slugBoost(h.slug) > 0 || covers(h, c.p.topic))
       .filter((h) => !MUST_MENTION.has(c.p.intent) || mentions(h, INTENT_QUERY[c.p.intent] ?? ''))
       .map((h, i) => ({ h, i, n: score(h) }))
       .sort((a, b) => b.n - a.n || a.i - b.i)
@@ -496,7 +503,9 @@ async function entriesByName(d: EngineDeps, c: Ctx): Promise<boolean> {
           .split(' ')
           .map(stem),
       );
-      const hit = words.filter((w) => queryTerms(w).expanded.some((x) => nameWords.has(stem(x)))).length;
+      const base = words.filter((w) => queryTerms(w).expanded.some((x) => nameWords.has(stem(x)))).length;
+      // Police et prison : la fiche dont le nom porte le sujet accompagne celle qui n'en parle que dans son titre.
+      const hit = base > 0 && SLUG_TOPIC[c.p.intent]?.test(e.slug) ? base + 1 : base;
       return { e, hit };
     })
     .filter((x) => x.hit > 0)
