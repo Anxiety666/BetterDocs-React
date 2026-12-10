@@ -159,6 +159,17 @@ export const ROUTES = [
     icon: 'trophy',
   },
   {
+    href: '/academie',
+    label: 'ZOBIUM ACADEMY',
+    description:
+      'Cinq parcours pour progresser dans ROB RUN, de la recrue au commandement : modules courts, objectifs, astuces, listes de contrôle et quiz corrigés. Suivi facultatif, aucun rôle Discord attribué.',
+    requires: ['wiki.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'ZOBIUM ACADEMY',
+    icon: 'scroll',
+  },
+  {
     href: '/encyclopedie',
     label: 'Encyclopédie ROB RUN',
     description:
@@ -290,6 +301,28 @@ export const ROUTES = [
     group: 'admin-site',
     navLabel: 'Encyclopédie',
     icon: 'scroll',
+  },
+  {
+    href: '/admin/academie',
+    label: 'Gestion de l’académie',
+    description:
+      'Créer et corriger les modules des cinq parcours, relire les propositions des membres (astuces, corrections, questions) et publier. Les brouillons ne sont visibles que du staff.',
+    requires: ['wiki.edit'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Académie',
+    icon: 'scroll',
+  },
+  {
+    href: '/admin/veille',
+    label: 'Veille des données du jeu',
+    description:
+      'ZOBIUM LIVE : rafraîchir les données MetaForge de façon contrôlée, comparer l’ancien et le nouveau, valider chaque nouveauté et revérifier les fiches douteuses. Rien n’est publié sans validation.',
+    requires: ['wiki.edit'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Veille du jeu',
+    icon: 'info',
   },
   {
     href: '/admin/wipe',

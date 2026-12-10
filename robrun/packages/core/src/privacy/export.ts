@@ -86,6 +86,25 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         }),
       ])
     : [null, [], []];
+  const [academyProgress, academyFavorites, academyContribs] = user
+    ? await Promise.all([
+        db.academyProgress.findMany({
+          where: { userId: user.id },
+          orderBy: { completedAt: 'asc' },
+          select: { moduleSlug: true, bestScore: true, bestMax: true, completedAt: true },
+        }),
+        db.academyFavorite.findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { kind: true, ref: true, createdAt: true },
+        }),
+        db.academyContribution.findMany({
+          where: { authorId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { kind: true, targetSlug: true, text: true, status: true, createdAt: true },
+        }),
+      ])
+    : [[], [], []];
   return {
     format: EXPORT_FORMAT,
     generatedAt: now.toISOString(),
@@ -211,6 +230,17 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         comment: f.comment,
         status: f.status,
         at: iso(f.createdAt),
+      })),
+    },
+    academy: {
+      progress: academyProgress.map((a) => ({ module: a.moduleSlug, bestScore: a.bestScore, outOf: a.bestMax, at: iso(a.completedAt) })),
+      favorites: academyFavorites.map((f) => ({ kind: f.kind, ref: f.ref, at: iso(f.createdAt) })),
+      contributions: academyContribs.map((c) => ({
+        kind: c.kind,
+        target: c.targetSlug,
+        text: c.text,
+        status: c.status,
+        at: iso(c.createdAt),
       })),
     },
     pendingDiscordActions: pending.map((p) => ({

@@ -100,6 +100,11 @@ async function publishedModules(db: Db): Promise<ModuleDto[]> {
   return rows.map(toDto);
 }
 
+/** Installe les modules livrés quand la table est vide (premier déploiement) ; sinon ne fait rien (une lecture). */
+export async function ensureAcademyIfEmpty(prisma: PrismaClient): Promise<void> {
+  if ((await prisma.academyModule.count()) === 0) await ensureAcademy(prisma);
+}
+
 export interface TrackView {
   id: TrackId;
   title: string;

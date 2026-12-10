@@ -54,6 +54,11 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       (await db.assistantFeedback.count({ where: { userId: user.id } })) +
       (await db.assistantPreference.count({ where: { userId: user.id } }))
     : 0;
+  const academyRows = user
+    ? (await db.academyProgress.count({ where: { userId: user.id } })) +
+      (await db.academyFavorite.count({ where: { userId: user.id } })) +
+      (await db.academyContribution.count({ where: { authorId: user.id, status: { not: 'ACCEPTED' } } }))
+    : 0;
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
     const [a, b, c, d, e, f] = await Promise.all([
@@ -112,6 +117,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Actions Discord en attente': pending + tpending,
       'Rappels privés reçus et refus de rappels': reminders + reminderOptOut,
       'Conversations, signalements et réglages de l’assistant': assistantRows,
+      'Progression, favoris et propositions de l’académie': academyRows,
     },
     mentions,
     publishedAnnouncementsToEdit: live,
