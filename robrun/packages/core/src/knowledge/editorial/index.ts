@@ -7,6 +7,7 @@ import { GUIDES_ECONOMIE } from './guides-economie';
 import { GUIDES_AVANCE } from './guides-avance';
 import { MECHANICS } from './mechanics';
 import { TIPS } from './tips';
+import { GUIDE_STRATEGIES, TIPS_VILLE } from './tips-ville';
 import { GLOSSARY } from './glossary';
 import { RESEARCH_DATE, resolveSource } from './sources';
 import type { Ed } from './types';
@@ -18,6 +19,8 @@ export const EDITORIAL_ENTRIES: Ed[] = [
   ...GUIDES_AVANCE,
   ...MECHANICS,
   ...TIPS,
+  ...TIPS_VILLE,
+  GUIDE_STRATEGIES,
   ...GLOSSARY,
 ];
 
