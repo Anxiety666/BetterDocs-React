@@ -4,6 +4,7 @@ import { getIntel, type IntelDeps } from '../intel/cache';
 import { TTL } from '../intel/constants';
 import { getJson, type FetchLike } from '../intel/http';
 import { ITEM_CATEGORY_LABELS_FR, RARITY_LABELS_FR, SOURCE_METAFORGE, type KnowledgeKind } from './constants';
+import { applyCrossCheck } from './editorial/crosscheck';
 import { writeEntry, type EntryInput, type WriteOutcome } from './service';
 
 /**
@@ -46,7 +47,7 @@ const itemsRaw = z.object({
           .max(40)
           .catch([]),
         shipment: z
-          .object({ price: num, tier: str(10).nullable().catch(null) })
+          .object({ price: num, tier: str(10).nullable().catch(null), years: num })
           .nullable()
           .catch(null),
       }),
@@ -234,6 +235,9 @@ export function mapItem(i: ItemsRaw['items'][number], weapon: WeaponsRaw['weapon
       buy: i.buy,
       sell: i.sell,
       note: i.note,
+      ...(i.shipment
+        ? { shipment: { price: i.shipment.price ?? null, tier: i.shipment.tier ?? null, years: i.shipment.years ?? null } }
+        : {}),
       ...(weapon
         ? {
             weapon: {
@@ -355,7 +359,7 @@ export async function importMetaForge(deps: IntelDeps, f?: FetchLike): Promise<I
     const weaponBySlug = new Map(src.weapons.data.weapons.map((w) => [w.slug.toLowerCase(), w]));
     const itemSlugs = new Set(src.items.data.items.map((i) => i.slug.toLowerCase()));
     const inputs: EntryInput[] = [
-      ...src.items.data.items.map((i) => mapItem(i, weaponBySlug.get(i.slug.toLowerCase()), at)),
+      ...src.items.data.items.map((i) => applyCrossCheck(mapItem(i, weaponBySlug.get(i.slug.toLowerCase()), at))),
       ...src.heists.data.heists.map((h) => mapHeist(h, itemSlugs, at)),
     ];
     // Deux passes : les fiches d'abord, puis les relations (la cible doit exister).

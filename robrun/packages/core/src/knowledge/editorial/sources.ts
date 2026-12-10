@@ -1,0 +1,169 @@
+import type { SourceInput } from '../service';
+
+/** Date de la recherche documentaire de la phase 12 (toutes les sources ci-dessous ont été relues ce jour-là). */
+export const RESEARCH_DATE = new Date('2026-12-10T12:00:00Z');
+
+export interface SourceDef {
+  publisher: string;
+  title: string;
+  url: string;
+  language: string;
+  /** Ce que la source est : éditeur, wiki de données, guide de fans… (affiché tel quel). */
+  nature: string;
+}
+
+/**
+ * Registre des sources consultées pour le contenu rédigé. Aucun texte n'est recopié : chaque fiche est une rédaction originale en français
+ * qui renvoie à la page d'origine. Les adresses sont celles des pages réellement lues (pas d'adresse déduite).
+ */
+export const SOURCES = {
+  'kefir-aide': {
+    publisher: 'Kefir — centre d’aide ROB RUN',
+    title: 'Centre d’aide officiel (articles de la section ROB RUN)',
+    url: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'kefir-bannissement': {
+    publisher: 'Kefir — centre d’aide ROB RUN',
+    title: 'ROB RUN BAN POLICY',
+    url: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/faq/1384-rob-run-ban-policy/',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'kefir-erreurs': {
+    publisher: 'Kefir — centre d’aide ROB RUN',
+    title: 'Error Code Guide (E-01xx à E-09xx)',
+    url: 'https://kefirgames.helpshift.com/hc/en/14-rob-run/',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-actus': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Annonces de la communauté Steam (app 4262460)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-10-02': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Frequently Asked Questions (2 octobre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-10-16': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'ROB RUN: Base Management (16 octobre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-10-28': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'ROB RUN’s Power Pyramid (28 octobre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-11-04': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'First Changes & Server Schedule (4 novembre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-11-13': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Answering Your Most Frequently Asked Questions (13 novembre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-patchs-novembre': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Patch Notes du 17 et du 20 novembre 2026',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-anticheat': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Anti-Cheat Measures and Servers (23 novembre) et mise à jour du 1er décembre 2026',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-12-04': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Update (4 décembre 2026)',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'steam-2026-12-10': {
+    publisher: 'Kefir — annonces Steam',
+    title: 'Update (10 décembre 2026) — mode Solo expérimental',
+    url: 'https://store.steampowered.com/news/app/4262460',
+    language: 'en',
+    nature: 'Éditeur du jeu',
+  },
+  'wikijp-guides': {
+    publisher: 'ROB RUN WIKI (robrunwikijp.com)',
+    title: 'Guides en anglais et japonais — données du jeu, build 4055 du 27 novembre 2026',
+    url: 'https://robrunwikijp.com/en/guides/',
+    language: 'en',
+    nature: 'Wiki de données (extraites du jeu)',
+  },
+  robrunbase: {
+    publisher: 'RobRun Base',
+    title: 'Guides — version des données du 25 novembre 2026',
+    url: 'https://robrunbase.com/guides',
+    language: 'en',
+    nature: 'Guides de fans fondés sur le même wiki de données',
+  },
+  'robrun-run': {
+    publisher: 'ROB RUN Dossier (robrun.run)',
+    title: 'Guides en anglais, russe, portugais et polonais',
+    url: 'https://robrun.run/guides/',
+    language: 'en',
+    nature: 'Guides éditoriaux de fans (non officiels)',
+  },
+  'robrun-city': {
+    publisher: 'robrun.city',
+    title: 'Astuces de chargement du jeu, Lenny, coffres de voiture',
+    url: 'https://robrun.city/guides/tips',
+    language: 'en',
+    nature: 'Site de fans relayant des textes du jeu',
+  },
+  'rob-run-app': {
+    publisher: 'rob-run.app',
+    title: 'Wiki : peine de prison, solo, receleur, rôles, serveurs',
+    url: 'https://rob-run.app/wiki',
+    language: 'en',
+    nature: 'Guides de fans (non officiels)',
+  },
+  metaforge: {
+    publisher: 'MetaForge',
+    title: 'Base de données ROB RUN',
+    url: 'https://metaforge.app/rob-run',
+    language: 'en',
+    nature: 'Base de données communautaire',
+  },
+} as const satisfies Record<string, SourceDef>;
+
+export type SourceId = keyof typeof SOURCES;
+export type SourceRef = SourceId | readonly [SourceId, string];
+
+export function resolveSource(ref: SourceRef): SourceInput {
+  const [id, note] = typeof ref === 'string' ? [ref, undefined] : ref;
+  const s: SourceDef = SOURCES[id];
+  return {
+    publisher: s.publisher,
+    title: s.title,
+    url: s.url,
+    language: s.language,
+    retrievedAt: RESEARCH_DATE,
+    note: note ? `${s.nature}. ${note}` : s.nature,
+  };
+}
