@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
+import { resetVocabularyCache } from '../assistant/typos';
 import { importEditorial } from './editorial';
 import { importMetaForge } from './import';
 import { searchPassages } from './service';
@@ -109,7 +110,7 @@ export interface EnsureResult {
   state: KnowledgeState;
 }
 
-let inFlight: Promise<EnsureResult> | null = null;
+const flight = globalThis as unknown as { __robrunKnowledgeInFlight?: Promise<EnsureResult> | null };
 
 /**
  * Initialise / met à jour l'encyclopédie. `metaForge` : `auto` (au premier import, si les données de jeu manquent ou si le dernier import réussi
@@ -119,7 +120,7 @@ export function ensureKnowledge(
   deps: { prisma: PrismaClient; now?: () => Date },
   opts: { metaForge?: 'auto' | 'force' | 'never'; actorName?: string } = {},
 ): Promise<EnsureResult> {
-  if (inFlight) return inFlight;
+  if (flight.__robrunKnowledgeInFlight) return flight.__robrunKnowledgeInFlight;
   const run = (async (): Promise<EnsureResult> => {
     const now = deps.now ?? (() => new Date());
     const mode = opts.metaForge ?? 'auto';
@@ -130,8 +131,16 @@ export function ensureKnowledge(
       const before = await knowledgeDiagnostic(deps.prisma);
       const stale = !before.lastMetaforgeOkAt || now().getTime() - Date.parse(before.lastMetaforgeOkAt) > 24 * 3_600_000;
       const wantMeta = mode === 'force' || (mode === 'auto' && (before.state === 'NO_GAME_DATA' || before.state === 'EMPTY' || stale));
-      if (wantMeta) metaforge = (await importMetaForge({ prisma: deps.prisma, now }).catch(() => ({ status: 'FAILED' as const }))).status;
+      // Contenu rédigé D'ABORD (rapide, hors ligne : les guides répondent dès les premières secondes), puis MetaForge, puis une seconde passe
+      // du contenu rédigé pour résoudre les relations vers les fiches MetaForge nouvellement importées.
       const e = await importEditorial(deps.prisma, now);
+      if (wantMeta) metaforge = (await importMetaForge({ prisma: deps.prisma, now }).catch(() => ({ status: 'FAILED' as const }))).status;
+      if (metaforge === 'OK') {
+        const e2 = await importEditorial(deps.prisma, now);
+        e.created += e2.created;
+        e.updated += e2.updated;
+      }
+      resetVocabularyCache();
       created = e.created;
       updated = e.updated;
       if (wantMeta || created + updated > 0) {
@@ -150,25 +159,29 @@ export function ensureKnowledge(
       return { ran: false, metaforge, editorial: { created, updated }, state: 'SEARCH_ERROR' };
     }
   })();
-  inFlight = run.finally(() => {
-    inFlight = null;
+  flight.__robrunKnowledgeInFlight = run.finally(() => {
+    flight.__robrunKnowledgeInFlight = null;
   });
-  return inFlight;
+  return flight.__robrunKnowledgeInFlight;
 }
 
-let emptyCache: { at: number; value: 'EMPTY' | 'NO_INDEX' | 'READY' } | null = null;
+let emptyCache: { at: number; value: 'EMPTY' | 'NO_INDEX' | 'PARTIAL' | 'READY' } | null = null;
 export const resetKnowledgeReadyCache = (): void => {
   emptyCache = null;
 };
 
 /** Contrôle léger (mis en cache 30 s) utilisé par l'assistant : la base de connaissances est-elle vide ou sans index ? */
-export async function knowledgeReadiness(prisma: PrismaClient, nowMs: number = Date.now()): Promise<'EMPTY' | 'NO_INDEX' | 'READY'> {
-  if (emptyCache && nowMs - emptyCache.at < 30_000 && emptyCache.value === 'READY') return 'READY';
+export async function knowledgeReadiness(
+  prisma: PrismaClient,
+  nowMs: number = Date.now(),
+): Promise<'EMPTY' | 'NO_INDEX' | 'PARTIAL' | 'READY'> {
+  if (emptyCache && nowMs - emptyCache.at < 30_000 && emptyCache.value !== 'EMPTY' && emptyCache.value !== 'NO_INDEX') return 'READY';
   if (emptyCache && nowMs - emptyCache.at < 5_000) return emptyCache.value;
   const published = await prisma.knowledgeEntry.count({ where: { status: 'PUBLISHED' } });
-  let value: 'EMPTY' | 'NO_INDEX' | 'READY' = 'READY';
+  let value: 'EMPTY' | 'NO_INDEX' | 'PARTIAL' | 'READY' = 'READY';
   if (published === 0) value = 'EMPTY';
   else if ((await prisma.knowledgeChunk.count({ take: 1 })) === 0) value = 'NO_INDEX';
+  else if ((await prisma.knowledgeEntry.count({ where: { status: 'PUBLISHED', kind: 'WEAPON' } })) === 0) value = 'PARTIAL';
   emptyCache = { at: nowMs, value };
   return value;
 }

@@ -12,11 +12,18 @@ interface Vocab {
   byFirst: Map<string, string[]>;
 }
 const TTL_MS = 10 * 60_000;
-const cache = new WeakMap<object, Vocab>();
+// Sur globalThis (Next peut charger ce module en plusieurs copies) ; remis à zéro après chaque import d'encyclopédie.
+const store = globalThis as unknown as { __robrunVocab?: WeakMap<object, Vocab> };
+const cacheOf = (): WeakMap<object, Vocab> => (store.__robrunVocab ??= new WeakMap<object, Vocab>());
+/** Un vocabulaire encore maigre (encyclopédie en cours d'initialisation) ne reste en cache que quelques secondes. */
+const SMALL_VOCAB = 3000;
+export function resetVocabularyCache(): void {
+  store.__robrunVocab = new WeakMap<object, Vocab>();
+}
 
 async function vocabulary(db: PrismaClient, now: number): Promise<Vocab> {
-  const hit = cache.get(db);
-  if (hit && now - hit.at < TTL_MS) return hit;
+  const hit = cacheOf().get(db);
+  if (hit && now - hit.at < (hit.words.size < SMALL_VOCAB ? 5_000 : TTL_MS)) return hit;
   const rows = await db.$queryRawUnsafe<{ word: string; n: number }[]>(
     `SELECT word, nentry::int AS n FROM ts_stat($$SELECT to_tsvector('simple', c."searchText") FROM "KnowledgeChunk" c JOIN "KnowledgeEntry" e ON e.id = c."entryId" WHERE e.status = 'PUBLISHED'$$) WHERE length(word) >= 4 AND word ~ '^[a-z]+$'`,
   );
@@ -29,7 +36,7 @@ async function vocabulary(db: PrismaClient, now: number): Promise<Vocab> {
     else byFirst.set(k, [w]);
   }
   const v = { at: now, words, byFirst };
-  cache.set(db, v);
+  cacheOf().set(db, v);
   return v;
 }
 

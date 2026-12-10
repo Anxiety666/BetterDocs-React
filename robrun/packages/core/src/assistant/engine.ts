@@ -39,10 +39,11 @@ export interface EngineDeps {
   onEmpty?: () => void;
 }
 
-let emptyHook: (() => void) | null = null;
+// Stocké sur globalThis : Next.js peut charger ce module plusieurs fois (une copie par route) ; le crochet doit être partagé.
+const hookStore = globalThis as unknown as { __robrunEmptyKnowledgeHook?: (() => void) | null };
 /** Enregistre (une fois par processus : site ou bot) l'initialisation automatique déclenchée quand la base de connaissances est vide. */
 export function setEmptyKnowledgeHook(fn: (() => void) | null): void {
-  emptyHook = fn;
+  hookStore.__robrunEmptyKnowledgeHook = fn;
 }
 
 const SELECT = {
@@ -822,7 +823,7 @@ function noAnswer(p: ParsedQuestion, ctx: AssistantContext): Answer {
  * Répond à une question. Pipeline : analyse (règles) → récupération (recherche PostgreSQL + relations) → calculs déterministes →
  * composition par modèles de phrases. Rien n'est inventé : sans fiche exploitable, la réponse est « pas de réponse fiable ».
  */
-export async function askAssistant(
+async function askCore(
   deps: EngineDeps,
   question: string,
   ctx: AssistantContext = {},
@@ -833,22 +834,6 @@ export async function askAssistant(
   if (refused) {
     const base = noAnswer(parseQuestion('', ctx), ctx);
     return { ...base, title: 'Hors du périmètre de l’assistant', summary: GUARD_MESSAGES[refused] };
-  }
-  const ready = await knowledgeReadiness(deps.prisma, now.getTime());
-  if (ready !== 'READY') {
-    (deps.onEmpty ?? emptyHook)?.();
-    const base = noAnswer(parseQuestion('', ctx), ctx);
-    return {
-      ...base,
-      title: ready === 'EMPTY' ? 'Encyclopédie en cours d’initialisation' : 'Index de recherche en cours de reconstruction',
-      summary:
-        ready === 'EMPTY'
-          ? 'L’encyclopédie ROB RUN n’a pas encore été chargée sur ce serveur : je n’ai donc aucune fiche à consulter. Ce n’est pas que ma recherche échoue sur votre question. L’initialisation automatique vient d’être lancée ; réessayez dans une ou deux minutes. Si le message persiste, un administrateur peut l’importer depuis Administration → Encyclopédie.'
-          : 'Les fiches existent mais leur index de recherche est vide : je ne peux pas encore les consulter. La reconstruction est lancée ; réessayez dans une ou deux minutes, ou demandez à un administrateur de relancer l’import.',
-      clarify: undefined,
-      followUps: [],
-      sources: [],
-    };
   }
   if (knownGap(question)) return noAnswer(parseQuestion('', ctx), ctx);
   const fixed = await correctTypos(deps.prisma, question, KNOWN_WORDS, now.getTime());
@@ -1021,4 +1006,36 @@ export async function askAssistant(
     confidence: confidenceOf(weights),
     context: nextContext(ctx, p, [...c.used.keys()]),
   };
+}
+
+export async function askAssistant(
+  deps: EngineDeps,
+  question: string,
+  ctx: AssistantContext = {},
+  opts: { forceIntent?: Intent } = {},
+): Promise<Answer> {
+  const now = (deps.now ?? (() => new Date()))();
+  const ready = await knowledgeReadiness(deps.prisma, now.getTime());
+  if (ready === 'EMPTY' || ready === 'NO_INDEX') {
+    (deps.onEmpty ?? hookStore.__robrunEmptyKnowledgeHook)?.();
+    const base = noAnswer(parseQuestion('', ctx), ctx);
+    return {
+      ...base,
+      title: ready === 'EMPTY' ? 'Encyclopédie en cours d’initialisation' : 'Index de recherche en cours de reconstruction',
+      summary:
+        ready === 'EMPTY'
+          ? 'L’encyclopédie ROB RUN n’a pas encore été chargée sur ce serveur : je n’ai donc aucune fiche à consulter. Ce n’est pas que ma recherche échoue sur votre question. L’initialisation automatique vient d’être lancée ; réessayez dans une ou deux minutes. Si le message persiste, un administrateur peut l’importer depuis Administration → Encyclopédie.'
+          : 'Les fiches existent mais leur index de recherche est vide : je ne peux pas encore les consulter. La reconstruction est lancée ; réessayez dans une ou deux minutes, ou demandez à un administrateur de relancer l’import.',
+      clarify: undefined,
+      followUps: [],
+      sources: [],
+    };
+  }
+  const answer = await askCore(deps, question, ctx, opts);
+  if (ready === 'PARTIAL' && answer.status === 'NO_ANSWER' && answer.title === 'Pas de réponse fiable')
+    return {
+      ...answer,
+      summary: `${answer.summary} À noter : les données de jeu (objets, armes, prix, braquages) ne sont pas encore chargées sur ce serveur ; leur import automatique est en cours, réessayez dans une ou deux minutes.`,
+    };
+  return answer;
 }
