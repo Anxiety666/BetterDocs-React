@@ -203,8 +203,9 @@ export async function handleWikiAdminPut(deps: Deps, req: Request, slug: string)
 export async function handleWikiAdminImport(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: MANAGE, mutate: true, userLimit: { name: 'wiki-import', limit: 3, windowMs: 600_000 } });
   if (!g.ok) return g.response;
-  const editorial = await importEditorial(deps.prisma, deps.now);
+  // MetaForge d'abord : les fiches rédigées peuvent y renvoyer (relations résolues à la seconde passe).
   const metaforge = await importMetaForge({ prisma: deps.prisma, now: deps.now });
+  const editorial = await importEditorial(deps.prisma, deps.now);
   deps.logger.info('Import encyclopédie', { editorial: editorial.created + editorial.updated, metaforge: metaforge.status });
   return jsonResponse({ ok: true, editorial, metaforge });
 }

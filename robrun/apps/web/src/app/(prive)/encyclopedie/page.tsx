@@ -17,7 +17,9 @@ const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
   { kind: 'ARMOR', label: 'Protections', text: 'Protections et sacs.' },
   { kind: 'VEHICLE', label: 'Véhicules', text: 'Voitures et hélicoptère.' },
   { kind: 'GUIDE', label: 'Guides', text: 'Pas à pas pour progresser.' },
+  { kind: 'MECHANIC', label: 'Mécaniques', text: 'Règles du jeu : notoriété, peine, Wipe, police.' },
   { kind: 'TIP', label: 'Astuces', text: 'Astuces et erreurs fréquentes.' },
+  { kind: 'GLOSSARY', label: 'Glossaire', text: 'Le vocabulaire du jeu, en français et en anglais.' },
 ];
 
 export default async function WikiHome() {
@@ -61,6 +63,27 @@ export default async function WikiHome() {
                 </li>
               ))}
             </ul>
+            <div>
+              <h3 className="text-sm font-medium text-dim">Commencer ici</h3>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {[
+                  ['Guides débutant', '/encyclopedie/recherche?type=GUIDE&niveau=BEGINNER'],
+                  ['Guides intermédiaire', '/encyclopedie/recherche?type=GUIDE&niveau=INTERMEDIATE'],
+                  ['Guides expert', '/encyclopedie/recherche?type=GUIDE&niveau=EXPERT'],
+                  ['Fiches à revérifier', '/encyclopedie/recherche?fiab=OUTDATED'],
+                  ['Outils et comparateurs', '/encyclopedie/outils'],
+                ].map(([label, href]) => (
+                  <li key={href}>
+                    <Link
+                      href={href!}
+                      className="inline-flex min-h-11 items-center rounded-full border border-line bg-panel px-3 text-sm text-dim hover:text-fg lg:min-h-9"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
             {itemCats.length > 0 && (
               <div>
                 <h3 className="text-sm font-medium text-dim">Objets par famille</h3>
