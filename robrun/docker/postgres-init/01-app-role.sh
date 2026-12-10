@@ -175,7 +175,13 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     ('AssistantPreference', 'SELECT, INSERT, UPDATE'),
     ('AssistantConversation', 'SELECT, INSERT, UPDATE, DELETE'),
     ('AssistantMessage', 'SELECT, INSERT, UPDATE, DELETE'),
-    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE')
+    ('AssistantFeedback', 'SELECT, INSERT, UPDATE, DELETE'),
+    -- Phase 12.5 : ZOBIUM ACADEMY et ZOBIUM LIVE (le site seul écrit ; le bot n'a AUCUN droit ; jamais de DELETE du contenu ni du journal des changements)
+    ('AcademyModule', 'SELECT, INSERT, UPDATE'),
+    ('AcademyProgress', 'SELECT, INSERT, UPDATE, DELETE'),
+    ('AcademyFavorite', 'SELECT, INSERT, DELETE'),
+    ('AcademyContribution', 'SELECT, INSERT, UPDATE'),
+    ('KnowledgeChange', 'SELECT, INSERT, UPDATE')
   ) AS t(name, app)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')

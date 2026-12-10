@@ -355,6 +355,20 @@ export interface ImportResult {
   byKind: Record<string, number>;
 }
 
+/** Construit les fiches à partir des données MetaForge (cache partagé, quotas du fournisseur) : sert à l'import ET à la veille ZOBIUM LIVE. */
+export async function buildMetaForgeInputs(deps: IntelDeps, f?: FetchLike): Promise<{ inputs: EntryInput[]; at: Date }> {
+  const src = await loadKnowledgeSources(deps, f);
+  if (!src.items.data || !src.weapons.data || !src.heists.data) throw new Error('unavailable');
+  const at = src.items.fetchedAt ?? deps.now();
+  const weaponBySlug = new Map(src.weapons.data.weapons.map((w) => [w.slug.toLowerCase(), w]));
+  const itemSlugs = new Set(src.items.data.items.map((i) => i.slug.toLowerCase()));
+  const inputs: EntryInput[] = [
+    ...src.items.data.items.map((i) => applyCrossCheck(mapItem(i, weaponBySlug.get(i.slug.toLowerCase()), at))),
+    ...src.heists.data.heists.map((h) => mapHeist(h, itemSlugs, at)),
+  ];
+  return { inputs, at };
+}
+
 /** Importe (ou met à jour) objets, clés, armes, protections, véhicules et braquages. Les fiches importées sont publiées ; les corrections manuelles sont préservées. */
 export async function importMetaForge(deps: IntelDeps, f?: FetchLike): Promise<ImportResult> {
   const prisma: PrismaClient = deps.prisma;
@@ -362,15 +376,7 @@ export async function importMetaForge(deps: IntelDeps, f?: FetchLike): Promise<I
   const run = await prisma.knowledgeImportRun.create({ data: { source: 'metaforge', startedAt, status: 'RUNNING' } });
   const res: ImportResult = { status: 'OK', created: 0, updated: 0, unchanged: 0, protected: 0, byKind: {} };
   try {
-    const src = await loadKnowledgeSources(deps, f);
-    if (!src.items.data || !src.weapons.data || !src.heists.data) throw new Error('unavailable');
-    const at = src.items.fetchedAt ?? startedAt;
-    const weaponBySlug = new Map(src.weapons.data.weapons.map((w) => [w.slug.toLowerCase(), w]));
-    const itemSlugs = new Set(src.items.data.items.map((i) => i.slug.toLowerCase()));
-    const inputs: EntryInput[] = [
-      ...src.items.data.items.map((i) => applyCrossCheck(mapItem(i, weaponBySlug.get(i.slug.toLowerCase()), at))),
-      ...src.heists.data.heists.map((h) => mapHeist(h, itemSlugs, at)),
-    ];
+    const { inputs } = await buildMetaForgeInputs(deps, f);
     // Deux passes : les fiches d'abord, puis les relations (la cible doit exister).
     const withRel = inputs.map((i) => ({ ...i, relations: undefined, _rel: i.relations }));
     const count = (o: WriteOutcome) => {

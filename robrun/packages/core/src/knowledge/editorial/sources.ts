@@ -143,6 +143,14 @@ export const SOURCES = {
     language: 'en',
     nature: 'Guides de fans (non officiels)',
   },
+  'steam-guide-debutant': {
+    publisher: 'Steam Community — guide « ROB RUN Beginner’s Guide: First Money, Plot, Laundering and Police »',
+    title:
+      'Guide de joueur (publié un 6 novembre, page relue le 10/12/2026 ; Steam y affiche un avertissement de retrait et d’incompatibilité)',
+    url: 'https://steamcommunity.com/sharedfiles/filedetails?id=3834748855',
+    language: 'en',
+    nature: 'Guide de joueur (non officiel, une seule source : à confirmer)',
+  },
   metaforge: {
     publisher: 'MetaForge',
     title: 'Base de données ROB RUN',

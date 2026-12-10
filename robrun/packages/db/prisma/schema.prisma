@@ -1445,3 +1445,92 @@ model WipeSettings {
   updatedBy       String?
   updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
+
+// ------------------------------------------------------------------------------------------------------------ Phase 12.5 : ZOBIUM ACADEMY et ZOBIUM LIVE
+/// Module pédagogique (connaissances du JEU uniquement). Les cinq parcours ne donnent JAMAIS de rôle Discord. `origin` : BUILTIN (livré), EDITED (livré puis corrigé par le staff : jamais réécrit), STAFF (créé par le staff).
+model AcademyModule {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  trackId      String
+  position     Int      @default(0)
+  title        String
+  summary      String   @default("")
+  objectives   String[] @default([])
+  body         String   @default("")
+  tips         String[] @default([])
+  checklist    String[] @default([])
+  /// Questions : [{ q, choices[], answer (index), explain }]
+  quiz         Json     @default("[]")
+  readingSlugs String[] @default([])
+  minutes      Int      @default(5)
+  status       String   @default("PUBLISHED")
+  origin       String   @default("BUILTIN")
+  version      Int      @default(1)
+  updatedById  String?
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  @@index([trackId, status, position])
+}
+
+/// Progression FACULTATIVE d'un membre (ne contient que des identifiants et des scores ; effacée par la chaîne RGPD).
+model AcademyProgress {
+  userId      String
+  moduleSlug  String
+  completedAt DateTime @default(now()) @db.Timestamptz(3)
+  bestScore   Int?
+  bestMax     Int?
+
+  @@id([userId, moduleSlug])
+  @@index([moduleSlug])
+}
+
+model AcademyFavorite {
+  userId    String
+  /// MODULE ou ENTRY (fiche de l'encyclopédie)
+  kind      String
+  ref       String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, kind, ref])
+}
+
+/// Contribution d'un membre (astuce, correction, question) relue par le staff (`wiki.edit`). Texte libre ≤ 1000 : effacé avec le membre tant qu'il n'est pas accepté.
+model AcademyContribution {
+  id           String    @id @default(cuid())
+  authorId     String?
+  kind         String
+  targetSlug   String?
+  text         String
+  status       String    @default("PENDING")
+  reviewedById String?
+  reviewNote   String?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  reviewedAt   DateTime? @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+  @@index([authorId])
+}
+
+/// Changement détecté par une veille (ZOBIUM LIVE) : ajout, mise à jour de données importées, fiche disparue de la source. Validation humaine pour les nouveautés.
+model KnowledgeChange {
+  id           String    @id @default(cuid())
+  runId        String
+  slug         String
+  entryKind    String
+  /// NEW | UPDATED | MISSING
+  change       String
+  fields       String[]  @default([])
+  before       Json      @default("{}")
+  after        Json      @default("{}")
+  /// PENDING | VALIDATED | REJECTED
+  state        String    @default("PENDING")
+  detectedAt   DateTime  @db.Timestamptz(3)
+  reviewedById String?
+  reviewedAt   DateTime? @db.Timestamptz(3)
+  note         String?
+
+  @@index([state, detectedAt])
+  @@index([slug])
+  @@index([runId])
+}

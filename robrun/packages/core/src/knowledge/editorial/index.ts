@@ -9,6 +9,7 @@ import { MECHANICS } from './mechanics';
 import { TIPS } from './tips';
 import { GUIDE_STRATEGIES, TIPS_VILLE } from './tips-ville';
 import { GLOSSARY } from './glossary';
+import { RECHERCHE_12_4 } from './recherche-12-4';
 import { RESEARCH_DATE, resolveSource } from './sources';
 import type { Ed } from './types';
 
@@ -22,6 +23,7 @@ export const EDITORIAL_ENTRIES: Ed[] = [
   ...TIPS_VILLE,
   GUIDE_STRATEGIES,
   ...GLOSSARY,
+  ...RECHERCHE_12_4,
 ];
 
 /** Convertit une fiche rédigée en entrée d'import (publiée, vérifiée à la date de recherche). */
