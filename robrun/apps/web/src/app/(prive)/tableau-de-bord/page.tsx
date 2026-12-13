@@ -3,6 +3,7 @@ import {
   countRecentAutomationFailures,
   getActiveSession,
   getNextDeparture,
+  knowledgeReadiness,
   listUpcomingEvents,
   listVisibleAnnouncements,
   readBotStatus,
@@ -134,6 +135,23 @@ export default async function DashboardPage() {
         text: 'Le bot Discord ne répond plus : les messages automatiques et les commandes sont à l’arrêt.',
         href: '/admin/bot',
         action: 'Vérifier le bot',
+      });
+  }
+
+  if (ctx.permissions.has('admin.access') && ctx.permissions.has('wiki.edit')) {
+    const ready = await knowledgeReadiness(deps.prisma).catch(() => 'READY' as const);
+    if (ready !== 'READY')
+      alerts.push({
+        id: 'wiki',
+        tone: 'warn',
+        text:
+          ready === 'EMPTY'
+            ? 'L’encyclopédie est vide : l’assistant ZOBIUM INTELLIGENCE ne peut répondre à aucune question.'
+            : ready === 'NO_INDEX'
+              ? 'L’index de recherche de l’encyclopédie est vide : l’assistant ne retrouve aucune fiche.'
+              : 'L’import des données de jeu (armes, objets, braquages) semble incomplet.',
+        href: '/admin/encyclopedie',
+        action: 'Ouvrir l’encyclopédie',
       });
   }
 

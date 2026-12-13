@@ -1,4 +1,4 @@
-import { COLOR, FOOTER } from './design';
+import { COLOR, FOOTER, headline, subtitle } from './design';
 import {
   PERIOD_CHOICES,
   SORT_CHOICES,
@@ -147,7 +147,7 @@ export function profileEmbed(data: ProfileData): Embed {
     .join('\n');
   return {
     ...base(view.summary ? statusColor(view.summary.finance.status) : COLOR.brand),
-    title: `Profil financier — ${plain(player.displayName)}`,
+    title: headline('finance', `Profil financier — ${plain(player.displayName)}`),
     thumbnail: { url: player.avatarUrl },
     ...(sub ? { description: sub } : {}),
     fields,
@@ -176,7 +176,7 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
     },
   ];
   const list = (entries: FinanceEntry[], line: (e: FinanceEntry) => string) =>
-    entries.map((e) => `**${e.rank}.** ${plain(e.displayName)} — ${line(e)}`).join('\n');
+    entries.map((e) => `**${e.rank}.** ${medal(e.rank)}${plain(e.displayName)} — ${line(e)}`).join('\n');
   if (data.topContributors?.length) {
     fields.push({ name: 'Meilleurs contributeurs', value: list(data.topContributors, (e) => formatAmountText(e.earned)), inline: false });
   }
@@ -185,8 +185,10 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
   }
   return {
     ...base(COLOR.brand),
-    title: `Bilan financier du clan — ${periodLabel(data.period.kind).toLowerCase()}`,
-    description: 'Total des transactions saisies (rapporté − dépensé) : ce n’est **pas** le solde réel de la caisse du clan.',
+    title: headline('finance', `Bilan financier du clan — ${periodLabel(data.period.kind).toLowerCase()}`),
+    description: subtitle(
+      'Total des transactions saisies (rapporté − dépensé). Ce n’est pas le solde réel de la caisse du clan : pour la caisse, utilisez /banque.',
+    ),
     fields,
   };
 }
@@ -207,7 +209,7 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage): Embed {
   });
   return {
     ...base(COLOR.brand),
-    title: `Classement — ${sortLabel(data.sort).toLowerCase()}`,
+    title: headline('ranking', `Classement — ${sortLabel(data.sort).toLowerCase()}`),
     description: lines.length > 0 ? lines.join('\n') : 'Aucun joueur classé sur cette période.',
     fields: [
       { name: 'Période', value: periodLabel(data.period.kind), inline: true },
@@ -217,6 +219,7 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage): Embed {
   };
 }
 
+const medal = (rank: number) => (rank === 1 ? '🥇 ' : rank === 2 ? '🥈 ' : rank === 3 ? '🥉 ' : '');
 const kindLabel = (k: 'CONTRIBUTION' | 'EXPENSE') => (k === 'CONTRIBUTION' ? 'Rapporté' : 'Dépensé');
 
 export function historyEmbed(data: HistoryData, kind: string): Embed {
@@ -230,7 +233,7 @@ export function historyEmbed(data: HistoryData, kind: string): Embed {
   });
   return {
     ...base(COLOR.info),
-    title: `Historique — ${plain(data.player.displayName)}`,
+    title: headline('finance', `Historique — ${plain(data.player.displayName)}`),
     thumbnail: { url: data.player.avatarUrl },
     description: lines.length > 0 ? lines.join('\n') : 'Aucune transaction.',
     fields: [
