@@ -3,7 +3,15 @@ import { writeAudit } from '../audit';
 import { MODULES } from './content';
 import { gradeQuiz, nextModule, searchModules, validateModule, type ModuleInput, type QuizResult } from './pure';
 import { TRACKS } from './tracks';
-import { TRACK_IDS, type ModuleDef, type QuizQuestion, type TrackId } from './types';
+import {
+  ACADEMY_LEVELS,
+  ACADEMY_LEVEL_LABELS,
+  TRACK_IDS,
+  type AcademyLevel,
+  type ModuleDef,
+  type QuizQuestion,
+  type TrackId,
+} from './types';
 
 /** Accès base de ZOBIUM ACADEMY. Les droits sont vérifiés par l'appelant (`wiki.view` lire, `wiki.edit` brouillons et relecture, `wiki.manage` publier). */
 
@@ -107,6 +115,7 @@ export async function ensureAcademyIfEmpty(prisma: PrismaClient): Promise<void> 
 
 export interface TrackView {
   id: TrackId;
+  level: AcademyLevel;
   title: string;
   promise: string;
   audience: string;
@@ -470,7 +479,7 @@ export async function saveModule(
   });
 }
 
-export { TRACK_IDS, TRACKS };
+export { TRACK_IDS, TRACKS, ACADEMY_LEVELS, ACADEMY_LEVEL_LABELS };
 export { gradeQuiz, validateModule, searchModules } from './pure';
 export type { ModuleInput, QuizResult } from './pure';
 export type { ModuleDef, QuizQuestion, TrackDef, TrackId } from './types';

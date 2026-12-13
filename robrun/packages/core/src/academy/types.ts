@@ -2,8 +2,18 @@
 export const TRACK_IDS = ['recrue', 'combattant', 'veteran', 'expert', 'commandement'] as const;
 export type TrackId = (typeof TRACK_IDS)[number];
 
+export const ACADEMY_LEVELS = ['DEBUTANT', 'INTERMEDIAIRE', 'EXPERT'] as const;
+export type AcademyLevel = (typeof ACADEMY_LEVELS)[number];
+export const ACADEMY_LEVEL_LABELS: Record<AcademyLevel, string> = {
+  DEBUTANT: 'Débutant',
+  INTERMEDIAIRE: 'Intermédiaire',
+  EXPERT: 'Expert',
+};
+
 export interface TrackDef {
   id: TrackId;
+  /** Niveau de lecture : trois niveaux regroupent les cinq parcours. */
+  level: AcademyLevel;
   title: string;
   /** Une phrase : ce que le parcours apprend. */
   promise: string;

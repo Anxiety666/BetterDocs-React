@@ -14,8 +14,15 @@ interface Mod {
   bestMax: number | null;
   favorite: boolean;
 }
+type Level = 'DEBUTANT' | 'INTERMEDIAIRE' | 'EXPERT';
+const LEVELS: { id: Level; label: string; hint: string }[] = [
+  { id: 'DEBUTANT', label: 'Débutant', hint: 'Je découvre ROB RUN ou je reprends après un Wipe' },
+  { id: 'INTERMEDIAIRE', label: 'Intermédiaire', hint: 'Je connais les bases et je veux braquer et gagner plus sûrement' },
+  { id: 'EXPERT', label: 'Expert', hint: 'Je vise les grands braquages, la production ou l’organisation d’un clan' },
+];
 interface Track {
   id: string;
+  level: Level;
   title: string;
   promise: string;
   audience: string;
@@ -39,6 +46,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
   const [q, setQ] = useState('');
   const [hits, setHits] = useState<Hit[] | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [level, setLevel] = useState<Level | 'ALL'>('ALL');
 
   useEffect(() => {
     if (q.trim().length < 2) return undefined;
@@ -134,39 +142,76 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
         </section>
       )}
 
-      {data.tracks.map((t) => (
-        <section key={t.id} aria-labelledby={`tr-${t.id}`} className="space-y-3">
-          <div>
-            <h2 id={`tr-${t.id}`} className="text-xl font-display font-medium">
-              {t.title}
-            </h2>
-            <p className="text-sm text-dim">{t.promise}</p>
-            <p className="text-xs text-dim">
-              Pour : {t.audience} · {t.done} / {t.modules.length} terminé{t.done > 1 ? 's' : ''}
-            </p>
-          </div>
-          <ol className="grid gap-3 sm:grid-cols-2">
-            {t.modules.map((m) => (
-              <li key={m.slug}>
-                <Link href={`/academie/${m.slug}`} className="card block h-full min-h-11 p-4 hover:border-signal">
-                  <span className="flex items-start justify-between gap-2">
-                    <span className="font-medium">{m.title}</span>
-                    {m.done && (
-                      <span className="shrink-0 text-xs text-ok" title="Terminé">
-                        ✓ terminé
-                      </span>
-                    )}
-                  </span>
-                  <span className="mt-1 block text-sm text-dim">{m.summary}</span>
-                  <span className="mt-2 block text-xs tabular-nums text-dim">
-                    {m.minutes} min{m.bestScore !== null && m.bestMax ? ` · quiz ${m.bestScore}/${m.bestMax}` : ''}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <section aria-label="Choisir mon niveau" className="space-y-2">
+        <p className="label">Mon niveau</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrer les parcours par niveau">
+          {[{ id: 'ALL' as const, label: 'Tous les niveaux', hint: '' }, ...LEVELS].map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              className={`btn min-h-11 ${level === l.id ? 'btn-primary' : ''}`}
+              aria-pressed={level === l.id}
+              onClick={() => setLevel(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-dim" aria-live="polite">
+          {level === 'ALL'
+            ? 'Trois niveaux, cinq parcours : commencez par Débutant si vous hésitez, chaque module prépare le suivant.'
+            : LEVELS.find((l) => l.id === level)?.hint}
+        </p>
+      </section>
+
+      {data.tracks
+        .filter((t) => level === 'ALL' || t.level === level)
+        .map((t) => (
+          <section key={t.id} aria-labelledby={`tr-${t.id}`} className="space-y-3">
+            <div>
+              <h2 id={`tr-${t.id}`} className="text-xl font-display font-medium">
+                {t.title} <span className="ml-2 text-xs font-normal text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
+              </h2>
+              <div
+                className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
+                role="progressbar"
+                aria-label={`Progression du parcours ${t.title}`}
+                aria-valuemin={0}
+                aria-valuemax={t.modules.length}
+                aria-valuenow={t.done}
+              >
+                <div
+                  className="h-full bg-ok"
+                  style={{ width: `${t.modules.length ? Math.round((t.done / t.modules.length) * 100) : 0}%` }}
+                />
+              </div>
+              <p className="text-sm text-dim">{t.promise}</p>
+              <p className="text-xs text-dim">
+                Pour : {t.audience} · {t.done} / {t.modules.length} terminé{t.done > 1 ? 's' : ''}
+              </p>
+            </div>
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {t.modules.map((m) => (
+                <li key={m.slug}>
+                  <Link href={`/academie/${m.slug}`} className="card block h-full min-h-11 p-4 hover:border-signal">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="font-medium">{m.title}</span>
+                      {m.done && (
+                        <span className="shrink-0 text-xs text-ok" title="Terminé">
+                          ✓ terminé
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-sm text-dim">{m.summary}</span>
+                    <span className="mt-2 block text-xs tabular-nums text-dim">
+                      {m.minutes} min{m.bestScore !== null && m.bestMax ? ` · quiz ${m.bestScore}/${m.bestMax}` : ''}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
 
       <section className="flex flex-wrap items-center gap-3 text-sm text-dim" aria-label="Ma progression">
         <span>

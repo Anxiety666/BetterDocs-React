@@ -55,11 +55,16 @@ const TONE: Record<Reliability, string> = {
   TO_CONFIRM: 'border-line-strong text-dim',
   OUTDATED: 'border-signal/60 text-signal',
 };
+/** Pictogramme du niveau (en plus du texte et de la couleur) : confirmé, recoupé, estimé, à confirmer, obsolète/contradictoire. */
+const GLYPH: Record<Reliability, string> = { OFFICIAL: '✓', MULTI_SOURCE: '✓', COMMUNITY_TESTED: '≈', TO_CONFIRM: '?', OUTDATED: '⚠' };
 /** Niveau de fiabilité : toujours un texte explicite (jamais une couleur seule). */
 export function ReliabilityBadge({ value }: { value: string }) {
   const r = (value in RELIABILITY_LABELS_FR ? value : 'TO_CONFIRM') as Reliability;
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs ${TONE[r]}`} title={RELIABILITY_HELP_FR[r]}>
+      <span aria-hidden="true" className="mr-1">
+        {GLYPH[r]}
+      </span>
       {RELIABILITY_LABELS_FR[r]}
     </span>
   );
