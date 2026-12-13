@@ -58,7 +58,10 @@ export function FinanceGuide({ current, compact = false }: { current?: FinanceTo
         >
           <dt className="text-sm font-medium">
             {t.href ? (
-              <Link href={t.href} className="underline decoration-line-strong underline-offset-4 hover:text-signal">
+              <Link
+                href={t.href}
+                className="inline-flex min-h-11 items-center underline decoration-line-strong underline-offset-4 hover:text-signal lg:min-h-9"
+              >
                 {t.title}
               </Link>
             ) : (
@@ -74,7 +77,7 @@ export function FinanceGuide({ current, compact = false }: { current?: FinanceTo
   if (!compact) return list;
   return (
     <details className="card group p-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         <span>Comprendre les chiffres : quelle page montre quoi ?</span>
         <span className="text-xs text-dim group-open:hidden">Afficher</span>
         <span className="hidden text-xs text-dim group-open:inline">Masquer</span>

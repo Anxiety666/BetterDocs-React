@@ -1,6 +1,16 @@
-import { buildOverview, getActiveSession, getNextDeparture, listUpcomingEvents, type Overview } from '@robrun/core';
+import {
+  buildOverview,
+  countRecentAutomationFailures,
+  getActiveSession,
+  getNextDeparture,
+  listUpcomingEvents,
+  listVisibleAnnouncements,
+  readBotStatus,
+  type Overview,
+} from '@robrun/core';
 import { formatDate } from '@/lib/format';
 import { AppShell } from '@/components/app-shell';
+import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news';
 import { DashboardHome, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { DashboardView } from '@/components/dashboard-view';
 import { IntelSummary } from '@/components/intel-summary';
@@ -95,6 +105,38 @@ export default async function DashboardPage() {
     intel = await buildOverview({ prisma: deps.prisma, now: deps.now }, { live: false, newsCount: 1 }).catch(() => null);
   }
 
+  // Dernières annonces visibles par CE membre (rôles actuels) : jamais d'annonce ciblée sur un autre rôle.
+  const news = ctx.permissions.has('announcements.view')
+    ? await listVisibleAnnouncements(deps.prisma, { roleIds: ctx.roleIds, now, limit: 3 })
+        .then((list) => list.map((a) => ({ id: a.id, title: a.title, importance: a.importance, pinned: a.pinned, publishAt: a.publishAt })))
+        .catch(() => null)
+    : null;
+
+  // Alertes : réservées aux administrateurs qui ont le droit de les traiter (même droits que les pages cibles).
+  const alerts: DashboardAlert[] = [];
+  if (ctx.permissions.has('admin.access') && ctx.permissions.has('automation.view')) {
+    const failures = await countRecentAutomationFailures(deps.prisma, now).catch(() => 0);
+    if (failures > 0)
+      alerts.push({
+        id: 'automation',
+        tone: 'bad',
+        text: `${failures} message(s) automatique(s) n’ont pas pu être publiés ces dernières 24 heures.`,
+        href: '/admin/automatisation',
+        action: 'Voir les automatisations',
+      });
+  }
+  if (ctx.permissions.has('admin.access') && ctx.permissions.has('settings.view')) {
+    const bot = await readBotStatus(deps.prisma).catch(() => null);
+    if (bot && bot.state !== 'connected')
+      alerts.push({
+        id: 'bot',
+        tone: 'warn',
+        text: 'Le bot Discord ne répond plus : les messages automatiques et les commandes sont à l’arrêt.',
+        href: '/admin/bot',
+        action: 'Vérifier le bot',
+      });
+  }
+
   const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/tableau-de-bord' && r.href !== '/admin');
   const toShortcut = (r: (typeof routes)[number]): Shortcut => ({
     href: r.href,
@@ -121,7 +163,7 @@ export default async function DashboardPage() {
             <span className="rounded-full border border-ok/40 px-2 py-0.5 text-xs text-ok">Session active</span>
             <strong>{session.name}</strong>
             <span className="text-dim">
-              Serveur {session.serverName} · depuis le {formatDate(session.startedAt)} — les chiffres du clan ci-dessous ne comptent que
+              Serveur : {session.serverName} · depuis le {formatDate(session.startedAt)} — les chiffres du clan ci-dessous ne comptent que
               cette session.
             </span>
           </p>
@@ -135,6 +177,7 @@ export default async function DashboardPage() {
           shortcuts={shortcuts}
           adminShortcuts={adminShortcuts}
         />
+        <DashboardNews alerts={alerts} news={news} />
         {intel && <IntelSummary o={intel} now={now} />}
         <section aria-labelledby="dh-etat" className="space-y-3">
           <h2 id="dh-etat" className="text-lg font-display font-medium">

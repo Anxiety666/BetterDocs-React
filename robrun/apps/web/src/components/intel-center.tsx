@@ -347,7 +347,7 @@ function NewsList({ items, source }: { items: News[]; source: Source }) {
                   href={n.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-block text-sm text-signal underline underline-offset-2"
+                  className="mt-2 inline-flex min-h-11 items-center text-sm text-signal underline underline-offset-2 lg:min-h-9"
                 >
                   Lire la publication originale
                 </a>

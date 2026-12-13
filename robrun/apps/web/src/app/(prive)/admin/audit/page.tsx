@@ -76,7 +76,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
             key={c ?? 'all'}
             href={filterHref(c)}
             aria-current={category === c ? 'true' : undefined}
-            className={`rounded-full border px-3 py-1 text-sm ${category === c ? 'border-crimson bg-crimson/15 text-fg' : 'border-line text-dim hover:text-fg'}`}
+            className={`inline-flex min-h-11 items-center rounded-full border px-3 py-1 text-sm lg:min-h-9 ${category === c ? 'border-crimson bg-crimson/15 text-fg' : 'border-line text-dim hover:text-fg'}`}
           >
             {c ? CATEGORY_LABELS[c] : 'Tout'}
           </Link>

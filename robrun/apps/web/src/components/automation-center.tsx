@@ -5,6 +5,8 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
 import { Icon, type IconName } from './icons';
+import { DiscordText } from './discord-text';
+import { ModelPicker, type ModelItem, type ModelStyle } from './automation-models';
 import { AutomationWizard } from './automation-wizard';
 import { ErrorBox, Loading } from './ui/states';
 
@@ -212,7 +214,21 @@ const DEFAULT_COLOR = 0xc0392b;
 /** Dernier résultat de « Exécuter maintenant » par automatisation : conservé quand la liste se recharge après l'exécution. */
 const lastRunResults = new Map<string, { ok: boolean; text: string }>();
 
-function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap: Snapshot; csrfToken: string; onChanged: () => void }) {
+function AutomationCard({
+  card,
+  snap,
+  csrfToken,
+  onChanged,
+  model,
+  modelStyles,
+}: {
+  card: Card;
+  snap: Snapshot;
+  csrfToken: string;
+  onChanged: () => void;
+  model?: ModelItem;
+  modelStyles: ModelStyle[];
+}) {
   const fb = useFeedback();
   const [enabled, setEnabled] = useState(card.enabled);
   const [channelId, setChannelId] = useState(card.channelId ?? '');
@@ -535,7 +551,7 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
           <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Aperçu du message">
             <div className="space-y-1 border-l-4 pl-3" style={{ borderColor: toHex(preview.color) }}>
               <p className="font-medium">{preview.title}</p>
-              {preview.description && <p className="whitespace-pre-line text-dim">{preview.description}</p>}
+              {preview.description && <DiscordText text={preview.description} className="text-dim" />}
               {preview.fields.map((f) => (
                 <p key={f.name}>
                   <span className="text-dim">{f.name} : </span>
@@ -612,6 +628,25 @@ function AutomationCard({ card, snap, csrfToken, onChanged }: { card: Card; snap
               </div>
             )}
           </div>
+          {canAdv && model && (
+            <ModelPicker
+              item={model}
+              styles={modelStyles}
+              customised={card.customized || advancedDirty}
+              disabled={busy}
+              onLoad={(v) => {
+                setTitle(v.title);
+                setBody(v.body);
+                setColor(toHex(v.color));
+                setDays(v.days);
+                setWindowStart(v.windowStart ?? '');
+                setWindowEnd(v.windowEnd ?? '');
+                setDelivery('full');
+                setValues((prev) => ({ ...prev, ...v.params }));
+                setAdvanced(true);
+              }}
+            />
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor={`ch-${card.key}`} className="label">
@@ -1327,7 +1362,7 @@ function DiagnosticPanel({ csrfToken }: { csrfToken: string }) {
   const mark = { ok: 'OK', warning: 'À surveiller', error: 'Refus', idle: 'Sans salon' } as const;
   return (
     <details className="card p-6">
-      <summary className="cursor-pointer text-lg font-display font-medium">Diagnostic Discord</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center text-lg font-display font-medium">Diagnostic Discord</summary>
       <div className="mt-3 space-y-3 text-sm">
         <p className="text-dim">
           Vérifie, sans rien envoyer, le jeton du bot, le serveur, les rôles, les salons et, pour chaque automatisation, si un envoi serait
@@ -1386,6 +1421,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [category, setCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'error'>('all');
   const [wizard, setWizard] = useState(false);
+  const [models, setModels] = useState<{ items: ModelItem[]; styles: ModelStyle[] } | null>(null);
   const load = useCallback(async () => {
     const r = await api<Snapshot>('/api/admin/automation', csrfToken);
     if (r.ok) {
@@ -1398,6 +1434,13 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+  const canAdvanced = snap?.canAdvanced ?? false;
+  useEffect(() => {
+    if (!canAdvanced) return;
+    void api<{ items: ModelItem[]; styles: ModelStyle[] }>('/api/admin/automation/presets', csrfToken).then((r) => {
+      if (r.ok) setModels(r.data);
+    });
+  }, [canAdvanced, csrfToken]);
 
   if (error) return <ErrorBox message={error} onRetry={() => void load()} />;
   if (!snap) return <Loading />;
@@ -1528,7 +1571,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
                 type="button"
                 role="tab"
                 aria-selected={category === c.id}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${category === c.id ? 'border-crimson bg-crimson-deep/30 text-fg' : 'border-line text-dim hover:text-fg'}`}
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm lg:min-h-9 ${category === c.id ? 'border-crimson bg-crimson-deep/30 text-fg' : 'border-line text-dim hover:text-fg'}`}
                 onClick={() => setCategory(c.id)}
               >
                 <Icon name={c.icon} className="size-4" />
@@ -1565,7 +1608,15 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
                   {cat.label}
                 </h2>
                 {cards.map((c) => (
-                  <AutomationCard key={`${c.key}-${version}`} card={c} snap={snap} csrfToken={csrfToken} onChanged={() => void load()} />
+                  <AutomationCard
+                    key={`${c.key}-${version}`}
+                    card={c}
+                    snap={snap}
+                    csrfToken={csrfToken}
+                    onChanged={() => void load()}
+                    model={models?.items.find((m) => m.key === c.key)}
+                    modelStyles={models?.styles ?? []}
+                  />
                 ))}
               </div>
             );

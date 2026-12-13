@@ -155,7 +155,7 @@ export default async function HelpPage() {
           <div className="space-y-2">
             {FAQ.map(([q, a]) => (
               <details key={q} className="card group p-4">
-                <summary className="cursor-pointer list-none text-sm font-medium [&::-webkit-details-marker]:hidden">{q}</summary>
+                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium [&::-webkit-details-marker]:hidden">{q}</summary>
                 <p className="mt-2 text-sm text-dim">{a}</p>
               </details>
             ))}

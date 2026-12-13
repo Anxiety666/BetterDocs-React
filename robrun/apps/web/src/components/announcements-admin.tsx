@@ -601,7 +601,12 @@ export function AnnouncementsAdmin({ csrfToken, roles }: { csrfToken: string; ro
                     <span className="text-dim">{DISCORD_ERRORS[a.discord.lastError ?? 'unknown'] ?? DISCORD_ERRORS.unknown}</span>
                   )}
                   {a.discord.messageUrl && (
-                    <a className="underline" href={a.discord.messageUrl} target="_blank" rel="noreferrer noopener">
+                    <a
+                      className="inline-flex min-h-11 items-center underline lg:min-h-9"
+                      href={a.discord.messageUrl}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                    >
                       Voir le message
                     </a>
                   )}

@@ -1,0 +1,14 @@
+OK  pc tableau de bord chargé
+OK  pc automatisation : pas de débordement horizontal
+OK  pc assistant : 3 salon(s) proposé(s)
+OK  pc assistant : étape aperçu atteinte
+OK  pc assistant : pas de débordement horizontal
+OK  pc assistant : étape de confirmation (rien enregistré)
+OK  pc carte : sélecteur de modèle visible
+OK  tel tableau de bord chargé
+OK  tel automatisation : pas de débordement horizontal
+OK  tel assistant : 3 salon(s) proposé(s)
+OK  tel assistant : étape aperçu atteinte
+OK  tel assistant : pas de débordement horizontal
+OK  tel assistant : étape de confirmation (rien enregistré)
+OK  tel carte : sélecteur de modèle visible

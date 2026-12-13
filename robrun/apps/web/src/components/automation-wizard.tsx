@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/client-api';
+import { DiscordText } from './discord-text';
 import { ErrorBox, Loading } from './ui/states';
 
 /**
@@ -448,7 +449,7 @@ export function AutomationWizard({
           {preview ? (
             <div className="rounded border-l-4 bg-surface p-3 text-sm" style={{ borderColor: hex(preview.color) }}>
               <p className="font-medium">{preview.title}</p>
-              <p className="mt-1 whitespace-pre-wrap text-dim">{preview.description}</p>
+              <DiscordText text={preview.description} className="mt-1 text-dim" />
               {preview.fields.length > 0 && (
                 <dl className="mt-2 grid gap-2 sm:grid-cols-3">
                   {preview.fields.map((f) => (
