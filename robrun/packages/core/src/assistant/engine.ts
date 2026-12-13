@@ -2,7 +2,7 @@ import type { PrismaClient } from '@robrun/db';
 import { RELIABILITY_LABELS_FR, type KnowledgeKind } from '../knowledge/constants';
 import { fold, queryTerms } from '../knowledge/normalize';
 import { searchKnowledge, searchPassages, type PassageHit, type SearchHit } from '../knowledge/service';
-import { parseQuestion, nextContext, KNOWN_WORDS } from './parse';
+import { parseQuestion, nextContext, KNOWN_WORDS, FOLLOWUP_RE } from './parse';
 import { correctTypos, unknownWords } from './typos';
 import { GUARD_MESSAGES, guardQuestion } from './guard';
 import { knowledgeReadiness } from '../knowledge/bootstrap';
@@ -371,6 +371,14 @@ const mentions = (h: PassageHit, word: string): boolean => {
   const hay = fold(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`);
   return queryTerms(word).expanded.some((x) => hay.includes(x));
 };
+
+/** Suivi sans sujet propre : commence par « et… », contient un pronom (« il », « celui-là ») ou se réduit à un mot ou deux. */
+function isFollowUpOfEntity(p: ParsedQuestion, question: string): boolean {
+  const f = fold(question);
+  return (
+    FOLLOWUP_RE.test(f) || /\b(il|elle|ils|elles|lui|celui|celle|ceux|ca|cela)\b/u.test(f) || p.topic.split(' ').filter(Boolean).length <= 2
+  );
+}
 
 /** Questions sur une caractéristique (« Combien de caméras ? ») : elles portent sur la fiche du tour précédent. */
 const ATTRIBUTE_WORDS = new Set([
@@ -892,7 +900,15 @@ async function askCore(
       nextContext(ctx, p, []),
     );
   }
-  if (NEEDS_BUDGET.includes(p.intent) && p.budget === undefined && !p.topic) {
+  // Pronom de suivi (« qu'est-ce qu'il achète ? ») : la question porte sur le sujet précédent, pas sur un comparatif chiffré.
+  if (
+    ctx.slugs?.length &&
+    p.budget === undefined &&
+    /\b(il|elle|lui|celui|celle)\b/u.test(fold(question)) &&
+    ['WEAPON_BUDGET', 'VEHICLE', 'LOOT', 'MAP'].includes(p.intent)
+  )
+    p.intent = 'GENERAL';
+  if (NEEDS_BUDGET.includes(p.intent) && p.budget === undefined && p.players === undefined && !p.topic) {
     return clarify(
       p,
       'Quel est votre budget (en dollars du jeu) ?',
@@ -985,7 +1001,16 @@ async function askCore(
 
   // Récupération documentaire (toujours, pour sourcer et compléter) : guides, astuces, mécaniques.
   const ranks = INTENT_QUERY[p.intent];
-  const docQuery = [p.topic, ranks].filter(Boolean).join(' ') || p.text.replace(/\d+/g, ' ');
+  let docQuery = [p.topic, ranks].filter(Boolean).join(' ') || p.text.replace(/\d+/g, ' ');
+  // Question de suivi (« Et le matériel nécessaire ? », « Qu’est-ce qu’il achète ? ») sans nom propre : elle porte sur la fiche du tour précédent.
+  if (!done && p.intent !== 'COMPARE' && ctx.slugs?.length && isFollowUpOfEntity(p, question)) {
+    const prior = await loadSlugs(deps.prisma, ctx.slugs);
+    const anchor = prior.find((e) => e.kind !== 'GUIDE' && e.kind !== 'TIP' && e.kind !== 'MECHANIC') ?? prior[0];
+    if (anchor && !(await strongName(deps, c))) {
+      docQuery = `${anchor.nameFr ?? anchor.nameEn} ${docQuery}`;
+      c.assumptions.push(`Question comprise comme portant sur « ${anchor.nameFr ?? anchor.nameEn} » (sujet de votre question précédente).`);
+    }
+  }
   if (!done && p.intent !== 'COMPARE' && (await followAttribute(deps, c, ctx.slugs ?? []))) {
     done = true;
     byName = true;

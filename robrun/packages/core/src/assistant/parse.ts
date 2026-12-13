@@ -72,8 +72,29 @@ export function extractBudget(raw: string): { value: number; span: string } | nu
 
 const SOLO: Record<string, number> = { solo: 1, seul: 1, duo: 2, trio: 3, quatuor: 4 };
 
+const NUMBER_WORDS: Record<string, number> = {
+  un: 1,
+  une: 1,
+  deux: 2,
+  trois: 3,
+  quatre: 4,
+  cinq: 5,
+  six: 6,
+  sept: 7,
+  huit: 8,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+};
+
 export function extractPlayers(raw: string): number | undefined {
-  const f = fold(raw);
+  const f = fold(raw)
+    .split(' ')
+    .map((w) =>
+      NUMBER_WORDS[w] !== undefined && /\b(joueurs?|players?|personnes?|potes?|amis)\b/u.test(fold(raw)) ? String(NUMBER_WORDS[w]) : w,
+    )
+    .join(' ');
   const m =
     /(?:a|en|avec|pour|on est|nous sommes|equipe de|groupe de)?\s*(\d{1,2})\s*(?:joueurs?|players?|personnes?|potes?|amis|coequipiers?|membres?)/u.exec(
       f,
@@ -429,7 +450,7 @@ export function splitCompare(raw: string): string[] {
   return parts.slice(0, 4);
 }
 
-const FOLLOWUP_RE = /^(et|alors|sinon|mais|plus|moins|pareil|idem)\b/u;
+export const FOLLOWUP_RE = /^(et|alors|sinon|mais|plus|moins|pareil|idem)\b/u;
 
 /**
  * Analyse d'une question en français (ou mêlée d'anglais) : intention, montants, nombre de joueurs, expérience, moment du Wipe, portée.

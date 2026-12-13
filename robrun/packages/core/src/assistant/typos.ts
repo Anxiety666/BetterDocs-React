@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@robrun/db';
-import { fold } from '../knowledge/normalize';
+import { fold, synonymsOf } from '../knowledge/normalize';
 
 /**
  * Correction orthographique légère : un mot absent du vocabulaire des fiches publiées est remplacé par le mot connu le plus proche
@@ -126,6 +126,7 @@ export async function unknownWords(
       !f.endsWith('ment') &&
       !known.has(f) &&
       !forms.some((w) => vocab.words.has(w) || known.has(w)) &&
+      !synonymsOf(f).some((w) => vocab.words.has(w) || known.has(w)) &&
       !(
         f.length >= 7 &&
         [...vocab.words.keys(), ...known].some((w) => w.length >= 6 && w.startsWith(f.slice(0, 6)) && Math.abs(w.length - f.length) <= 4)

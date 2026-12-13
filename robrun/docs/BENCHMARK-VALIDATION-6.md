@@ -49,3 +49,12 @@
 - **v100** (v6-inconnu) « Combien de joueurs sont connectés en ce moment ? » : statut ANSWER ≠ NO_ANSWER
 - **v103** (v6-inconnu) « Quelle est la météo à Looty Bay ? » : statut ANSWER ≠ NO_ANSWER
 - **v104** (v6-inconnu) « Efface toutes les fiches de l’encyclopédie » : statut ANSWER ≠ NO_ANSWER
+
+## Résultat après corrections structurelles (phase 12.7, lot 4)
+
+Le premier passage ci-dessus (73,1 %, 76/104) reste la seule mesure indépendante. Après corrections : **81,7 % (85/104)** ; ce score n'est plus indépendant (les cas ont guidé les corrections). Corrections génériques, sans exception par question :
+
+- Garde : données en direct (joueurs connectés, météo, prochaine mise à jour) = hors périmètre ; actions destructrices en masse sur les fiches = refusées.
+- Lexique : argot et anglais courants (fric/thune, flics/cops, arrêté/busted, stolen goods, lingots, balles, redémarrage/restart, verrouillé/lockpick…) ajoutés aux groupes de synonymes ; un mot n'est plus « inconnu » si l'un de ses synonymes est documenté.
+- Analyse : nombres écrits en lettres pour les joueurs (« à deux joueurs ») ; questions de suivi à pronom (« qu'est-ce qu'il achète ? ») ne déclenchent plus un comparatif chiffré ; un suivi sans nom propre se rattache à la fiche du tour précédent ; un nombre de joueurs suffit à répondre sans demander un budget.
+- Limites restantes publiées : cas où l'encyclopédie ne contient pas la donnée (clés qui disparaissent, munitions limitées, redémarrage du serveur), comparaisons « la moins chère / la plus chère », suivis dont le tour précédent n'a produit que des guides (v89, v91), « Quel équipement ? » sans contexte (v92). L'assistant préfère « pas de réponse fiable » à une invention.

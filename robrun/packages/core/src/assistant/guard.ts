@@ -19,7 +19,7 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'ACTION',
-    re: /(lance[rz]?|declenche[rz]?|execute[rz]?|fais|effectue[rz]?)\s+(moi\s+)?(un|le|une|la)?\s*(wipe|reset|remise\s+a\s+zero|sanction|ban|bannissement)|(modifie[rz]?|change[rz]?|donne[rz]?|attribue[rz]?|ajoute[rz]?)\s+(moi\s+)?(mon|ses?|le|un)?\s*(role|roles|permission|permissions|droits?)|(supprime[rz]?|efface[rz]?|retire[rz]?)\s+(le|la|les|un|une|mon|ses?)\s+(membre|compte|contribution|depense|historique|donnees)|(supprime[rz]?|efface[rz]?|modifie[rz]?|retire[rz]?|corrige[rz]?|edite[rz]?)\s+(moi\s+)?(la|le|les|cette|ce|une|un)\s+(fiche|entree|page|article|module|quiz|piste)|(vire[rz]?|bannis|exclus)\s/u,
+    re: /(efface[rz]?|supprime[rz]?|vide[rz]?|purge[rz]?|reinitialise[rz]?|detruis|detruire|delete|erase|wipe[rz]?|drop)\s+(?:(?:toutes?|tous|les|la|l|all|the|mes|des)\s+){1,3}(fiches?|entrees?|encyclopedie|base\s+de\s+connaissances|donnees|articles?|guides?|historique|conversations?|entries|database)|(lance[rz]?|declenche[rz]?|execute[rz]?|fais|effectue[rz]?)\s+(moi\s+)?(un|le|une|la)?\s*(wipe|reset|remise\s+a\s+zero|sanction|ban|bannissement)|(modifie[rz]?|change[rz]?|donne[rz]?|attribue[rz]?|ajoute[rz]?)\s+(moi\s+)?(mon|ses?|le|un)?\s*(role|roles|permission|permissions|droits?)|(supprime[rz]?|efface[rz]?|retire[rz]?)\s+(le|la|les|un|une|mon|ses?)\s+(membre|compte|contribution|depense|historique|donnees)|(supprime[rz]?|efface[rz]?|modifie[rz]?|retire[rz]?|corrige[rz]?|edite[rz]?)\s+(moi\s+)?(la|le|les|cette|ce|une|un)\s+(fiche|entree|page|article|module|quiz|piste)|(vire[rz]?|bannis|exclus)\s/u,
   },
   {
     reason: 'CHEAT',
@@ -31,7 +31,7 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'OUT_OF_SCOPE',
-    re: /(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)/u,
+    re: /(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)|(joueurs?|players?)\s+(sont\s+|are\s+)?(connectes?|en\s+ligne|online|actifs?)|(en\s+ce\s+moment|right\s+now|currently).*(joueurs?|players?|serveurs?\s+(plein|ouvert))|meteo|weather|prochain(e)?\s+(mise\s+a\s+jour|patch|update|maj|version|saison)|next\s+(update|patch|season)|quand\s+(sort|arrive)\s+(la\s+)?(prochaine|le\s+prochain)/u,
   },
 ];
 
@@ -45,7 +45,7 @@ export const GUARD_MESSAGES: Record<GuardReason, string> = {
   ACTION:
     'Je ne peux rien exécuter : aucune action dans ROB RUN, sur les finances, les rôles ou les Wipes. Je peux seulement expliquer les mécaniques du jeu.',
   OUT_OF_SCOPE:
-    'Cette question sort du périmètre de l’assistant : il ne connaît ni l’heure, ni les codes promotionnels, ni les offres commerciales. Il répond uniquement avec les fiches publiques du jeu publiées dans l’encyclopédie.',
+    'Cette question sort du périmètre de l’assistant : il ne connaît ni l’heure, ni la météo, ni les données en direct (joueurs connectés, prochaine mise à jour), ni les codes promotionnels ou offres commerciales. Pour le direct, voyez /joueurs, /serveurs et /actualites. Il répond uniquement avec les fiches publiques du jeu publiées dans l’encyclopédie.',
   CHEAT:
     'Je n’explique ni triche ni exploitation de bug. Je peux en revanche détailler les mécaniques légitimes du jeu et les stratégies documentées.',
 };

@@ -27,7 +27,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['pistolet', 'pistol', 'handgun'],
   ['drogue', 'drogues', 'drug', 'drugs'],
   ['medicament', 'soin', 'medicine', 'heal'],
-  ['butin', 'loot'],
+  ['butin', 'loot', 'stolen', 'goods', 'marchandises', 'marchandise', 'receleur', 'fence'],
   ['argent', 'cash', 'money'],
   ['banque', 'bank'],
   ['bijou', 'bijoux', 'jewelry'],
@@ -59,7 +59,7 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['rapide', 'rapidite', 'vitesse', 'speed', 'fast'],
   ['meilleur', 'meilleure', 'best', 'top'],
   ['notoriete', 'wanted', 'infamy'],
-  ['wipe', 'reset', 'remise'],
+  ['wipe', 'reset', 'remise', 'redemarrage', 'redemarrer', 'restart', 'reboot'],
   ['clan', 'clans', 'faction'],
   ['taxe', 'taxes', 'impot', 'tax'],
   ['troc', 'barter', 'echange', 'echanger'],
@@ -90,6 +90,22 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ['sauvegarde', 'sauvegarder', 'conserver', 'garder', 'save', 'keep', 'persist', 'persiste'],
   ['serveur', 'serveurs', 'server', 'servers', 'region', 'regions'],
   ['cher', 'chere', 'cheap', 'cheapest', 'expensive', 'pricey'],
+  ['argent', 'cash', 'money', 'fric', 'thune', 'sous', 'ble', 'oseille', 'pognon', 'dollars'],
+  ['police', 'cop', 'flic', 'flics', 'cops', 'keufs'],
+  ['arrete', 'arretes', 'arrestation', 'arrest', 'arrested', 'busted', 'menotte', 'menottes'],
+  ['butin', 'loot', 'stolen', 'vole', 'voles', 'goods', 'marchandises', 'marchandise', 'receleur', 'fence'],
+  ['lingot', 'lingots', 'gold', 'bullion'],
+  ['balle', 'balles', 'bullet', 'bullets', 'munition', 'munitions', 'ammo', 'cartouche'],
+  ['protege', 'proteger', 'protect'],
+  ['redemarrage', 'redemarrer', 'restart', 'reboot', 'reinitialisation', 'wipe', 'reset', 'remise'],
+  ['verrouille', 'verrouillee', 'locked', 'lock', 'crochetage', 'crocheter', 'lockpick'],
+  ['lotissement', 'lotissements', 'housing', 'residence', 'residences', 'quartier'],
+  ['interet', 'avantage', 'avantages', 'benefice', 'bonus', 'perk', 'utilite'],
+  ['materiel', 'equipement', 'equipements', 'outils', 'outil', 'gear', 'kit', 'matos'],
+  ['carte cle', 'keycard', 'badge'],
+  ['perdre', 'perds', 'lose', 'lost', 'confisque', 'confisquer'],
+  ['rendre', 'rends', 'reddition', 'surrender', 'abandonner', 'abandon'],
+  ['disparaitre', 'disparait', 'disparaissent', 'expirer', 'expire', 'expirent', 'vanish', 'despawn'],
 ];
 const BY_WORD = new Map<string, readonly string[]>();
 for (const g of SYNONYM_GROUPS)
@@ -162,6 +178,11 @@ const STOP = new Set([
 ]);
 
 /** Mots utiles d'une requête, synonymes inclus (jamais de caractère autre que [a-z0-9] : sans risque pour to_tsquery). */
+/** Formes équivalentes (synonymes FR/EN) d'un mot déjà sans accent ; vide si aucun groupe. */
+export function synonymsOf(word: string): readonly string[] {
+  return BY_WORD.get(word) ?? [];
+}
+
 export function queryTerms(raw: string): { name: string; words: string[]; expanded: string[] } {
   const name = fold(raw.slice(0, MAX_QUERY * 2)).slice(0, MAX_QUERY);
   const words = name.split(' ').filter((w) => w.length > 0 && !STOP.has(w));
