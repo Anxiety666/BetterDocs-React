@@ -10,7 +10,7 @@ const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
 const base = { title: 'Annonce', content: 'Texte', importance: 'INFO' as const, pinned: false, publishAt: null, expiresAt: null };
 
 beforeEach(async () => {
-  await resetDb(prisma);
+  await resetDb();
   for (const [id, name] of [
     [ROLE_A, 'Capitaine'],
     [ROLE_B, 'Officier'],
