@@ -31,9 +31,12 @@ import { FakeDiscord, GUILD_ID } from '../../../test-support/fake-discord';
 import { noSleep } from '../../../test-support/noop';
 
 const prisma = testPrisma();
-// Proche de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle : une date figée trop ancienne fausse les verrous), arrondie à l'heure SUIVANTE (jamais dans le passé).
-const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
-const START = new Date('2026-12-14T19:30:00Z');
+// Dates décalées d'un nombre entier de jours pour que NOW ne soit jamais dans le passé de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle).
+const BASE = new Date('2026-12-12T10:00:00Z').getTime();
+const SHIFT = Math.max(0, Math.ceil((Date.now() - BASE) / 86_400_000)) * 86_400_000;
+const shifted = (iso: string): Date => new Date(new Date(iso).getTime() + SHIFT);
+const NOW = shifted('2026-12-12T10:00:00Z');
+const START = shifted('2026-12-14T19:30:00Z');
 const ORG = '820000000000000001'; // organisateur (events.create seulement)
 const ADM = '820000000000000002'; // events.update
 const M1 = '820000000000000011';
@@ -314,7 +317,7 @@ describe('modification, annulation, avis aux participants', () => {
   const ctxOrg = { perms: ORGANIZER, guildId: GUILD_ID };
   it('l’organisateur modifie date, heure et places ; un autre membre ne peut pas ; conflit de version', async () => {
     const ev = await newEvent({ capacity: 5 });
-    const newStart = new Date('2026-12-15T20:00:00Z');
+    const newStart = shifted('2026-12-15T20:00:00Z');
     const r = await updateEvent(prisma, actor(ORG), ev.id, ev.version, { startsAt: newStart, capacity: 8 }, NOW, ctxOrg);
     expect(r.ok && [r.event.startsAt, r.event.capacity, r.event.version]).toEqual([newStart.toISOString(), 8, 2]);
     const stale = await updateEvent(prisma, actor(ORG), ev.id, 1, { capacity: 9 }, NOW, ctxOrg);
@@ -333,7 +336,7 @@ describe('modification, annulation, avis aux participants', () => {
     expect(await prisma.clanEventNotice.count()).toBe(0);
     await updateEvent(prisma, actor(ORG), ev.id, 1, { title: 'Nouveau titre' }, NOW, ctxOrg);
     expect(await prisma.clanEventNotice.count()).toBe(0);
-    const newStart = new Date('2026-12-16T18:00:00Z');
+    const newStart = shifted('2026-12-16T18:00:00Z');
     await updateEvent(prisma, actor(ORG), ev.id, 2, { startsAt: newStart }, NOW, ctxOrg);
     const notices = await prisma.clanEventNotice.findMany();
     expect(notices).toHaveLength(1);
@@ -460,7 +463,7 @@ describe('publication Discord, boutons, avis', () => {
     await respondToEvent(prisma, person(M1), ev.id, 'PRESENT', NOW, GUILD_ID);
     await respondToEvent(prisma, person(M2), ev.id, 'ABSENT', NOW, GUILD_ID);
     await respondToEvent(prisma, person(M3), ev.id, 'MAYBE', NOW, GUILD_ID);
-    await updateEvent(prisma, actor(ORG), ev.id, 1, { startsAt: new Date('2026-12-15T20:00:00Z') }, NOW, {
+    await updateEvent(prisma, actor(ORG), ev.id, 1, { startsAt: shifted('2026-12-15T20:00:00Z') }, NOW, {
       perms: ORGANIZER,
       guildId: GUILD_ID,
     });

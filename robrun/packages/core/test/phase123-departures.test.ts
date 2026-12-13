@@ -23,9 +23,12 @@ import { FakeDiscord, GUILD_ID } from '../../../test-support/fake-discord';
 import { noSleep } from '../../../test-support/noop';
 
 const prisma = testPrisma();
-// Proche de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle : une date figée trop ancienne fausse les verrous), arrondie à l'heure SUIVANTE (jamais dans le passé).
-const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
-const START = new Date('2026-12-14T19:30:00Z');
+// Dates décalées d'un nombre entier de jours pour que NOW ne soit jamais dans le passé de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle).
+const BASE = new Date('2026-12-12T10:00:00Z').getTime();
+const SHIFT = Math.max(0, Math.ceil((Date.now() - BASE) / 86_400_000)) * 86_400_000;
+const shifted = (iso: string): Date => new Date(new Date(iso).getTime() + SHIFT);
+const NOW = shifted('2026-12-12T10:00:00Z');
+const START = shifted('2026-12-14T19:30:00Z');
 const PLANNER = '830000000000000001';
 const M1 = '830000000000000011';
 const M2 = '830000000000000012';
@@ -100,7 +103,7 @@ describe('planification du départ collectif', () => {
   it('refuse un second départ planifié (protection contre les doublons), y compris en parallèle', async () => {
     const [a, b] = await Promise.all([
       planDeparture(prisma, actor, dep(), NOW, ctx()),
-      planDeparture(prisma, actor, dep({ startsAt: new Date('2026-12-15T19:30:00Z') }), NOW, ctx()),
+      planDeparture(prisma, actor, dep({ startsAt: shifted('2026-12-15T19:30:00Z') }), NOW, ctx()),
     ]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     expect([a, b].find((x) => !x.ok)).toMatchObject({ code: 'duplicate' });
@@ -166,7 +169,7 @@ describe('publication Discord et mise à jour automatique', () => {
     await processEventDiscordQueue(env());
     await respondToEvent(prisma, person(M1), r.departure.eventId, 'PRESENT', NOW, GUILD_ID);
     await respondToEvent(prisma, person(M2), r.departure.eventId, 'ABSENT', NOW, GUILD_ID);
-    const next = new Date('2026-12-15T20:00:00Z');
+    const next = shifted('2026-12-15T20:00:00Z');
     const u = await updateDeparture(prisma, actor, r.departure.eventId, r.departure.version, { startsAt: next }, NOW, ctx());
     expect(u.ok && u.departure.startsAt).toBe(next.toISOString());
     await processEventDiscordQueue(env());

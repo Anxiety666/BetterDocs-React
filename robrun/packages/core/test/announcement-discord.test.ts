@@ -37,8 +37,11 @@ const CH_PUBLIC = '810000000000000002';
 const CH_LEAKY = '810000000000000003';
 const BOT_ROLE = '710000000000000199';
 const actor = { discordId: '820000000000000008', username: 'Aigle' };
-// Proche de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle : une date figée trop ancienne fausse les verrous), arrondie à l'heure SUIVANTE (jamais dans le passé).
-const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
+// Dates décalées d'un nombre entier de jours pour que NOW ne soit jamais dans le passé de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle).
+const BASE = new Date('2026-12-12T10:00:00Z').getTime();
+const SHIFT = Math.max(0, Math.ceil((Date.now() - BASE) / 86_400_000)) * 86_400_000;
+const shifted = (iso: string): Date => new Date(new Date(iso).getTime() + SHIFT);
+const NOW = shifted('2026-12-12T10:00:00Z');
 const input = (over: Partial<AnnouncementInput> = {}): AnnouncementInput => ({
   title: 'Sortie du soir',
   content: 'Rendez-vous à 21 h.',
