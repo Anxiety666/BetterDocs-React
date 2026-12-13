@@ -30,6 +30,7 @@ import {
   type Embed,
   type ReplyPayload,
 } from './embeds';
+import { headline } from './design';
 import type { ButtonInteractionLike, CommandInteractionLike } from './handler';
 import { wipeEmbed } from './intel-embeds';
 
@@ -101,7 +102,7 @@ export async function runWipeCommand(
       return send(
         one({
           color: COLOR.neutral,
-          title: 'Départ collectif',
+          title: headline('wipe', 'Départ collectif'),
           description: 'Aucun départ collectif n’est planifié pour le moment.',
           footer: { text: FOOTER },
         }),
@@ -224,7 +225,7 @@ async function previewAnnouncement(env: CommandEnv, i: CommandInteractionLike, p
     return i.editReply(
       one({
         color: COLOR.success,
-        title: 'Départ déjà publié',
+        title: headline('wipe', 'Départ déjà publié'),
         description: `${link ? `[Ouvrir le message](${link})` : 'Le message est publié.'}\nLes inscriptions et les modifications y sont reportées automatiquement : aucune nouvelle publication n’est nécessaire.`,
         footer: { text: FOOTER },
       }),
@@ -293,7 +294,12 @@ export async function handleWipeAnnounceButton(
   if (i.user.id !== cid.userId) return i.followUpPrivate(one(errorEmbed('Ce bouton est réservé à la personne qui a lancé la commande.')));
   if (cid.action === 'no')
     return i.editReply(
-      one({ color: COLOR.neutral, title: 'Publication annulée', description: 'Rien n’a été publié.', footer: { text: FOOTER } }),
+      one({
+        color: COLOR.neutral,
+        title: headline('warning', 'Publication annulée'),
+        description: 'Rien n’a été publié.',
+        footer: { text: FOOTER },
+      }),
     );
   const auth = await authorizeCommand(env, 'wipe', i.user.id, { fresh: true, countRate: false });
   if (!auth.ok) return i.editReply(one(errorEmbed(auth.message)));
@@ -328,7 +334,7 @@ export async function handleWipeAnnounceButton(
     return i.editReply(
       one({
         color: COLOR.success,
-        title: 'Départ publié sur Discord',
+        title: headline('success', 'Départ publié sur Discord'),
         description: `${link ? `[Ouvrir le message publié](${link})` : 'Le message est publié.'}\nSalon : <#${pub.channelId ?? cid.channelId}>. Les réponses et les modifications y sont reportées automatiquement.`,
         footer: { text: `${NOTE} · ${FOOTER}` },
       }),

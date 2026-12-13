@@ -10,6 +10,7 @@ import {
   type SourceInfo,
 } from '@robrun/core';
 import { COLOR, plain, type Embed } from './embeds';
+import { headline } from './design';
 
 /**
  * Commandes de renseignements (phase 10) : LECTURE SEULE. Les données viennent du cache partagé avec le site (actualisé au besoin, avec quota) ;
@@ -73,7 +74,7 @@ export async function serversEmbed(env: CommandEnv, filter: { region: string | n
     fields.push({ name: 'Serveur du clan', value: `${plain(o.clan.serverName)}${o.clan.closed ? ' — **fermé**' : ''}` });
   return {
     ...base(COLOR.info, [o.servers.source]),
-    title: 'Serveurs de jeu',
+    title: headline('server', 'Serveurs de jeu'),
     url: SOURCE_LINKS.metaforge,
     description: o.servers.source.status === 'unavailable' ? 'Données indisponibles pour le moment (MetaForge ne répond pas).' : undefined,
     fields,
@@ -86,7 +87,7 @@ export async function wipeEmbed(env: CommandEnv): Promise<Embed> {
   if (!clan) {
     return {
       ...base(COLOR.neutral, [o.servers.source]),
-      title: 'Wipe estimé',
+      title: headline('wipe', 'Wipe estimé'),
       description: 'Aucun serveur de clan n’est choisi. Un administrateur peut le sélectionner dans la page **Renseignements** du site.',
     };
   }
@@ -111,7 +112,12 @@ export async function wipeEmbed(env: CommandEnv): Promise<Embed> {
     } else description = 'Pas assez de serveurs fermés observés pour estimer la fin du serveur.';
   }
   if (nextOpening) fields.push({ name: 'Prochaine ouverture planifiée', value: `${when(nextOpening)} (selon MetaForge)` });
-  return { ...base(clan.closed ? COLOR.danger : COLOR.warning, [o.servers.source]), title: 'Wipe estimé', description, fields };
+  return {
+    ...base(clan.closed ? COLOR.danger : COLOR.warning, [o.servers.source]),
+    title: headline('wipe', 'Wipe estimé'),
+    description,
+    fields,
+  };
 }
 
 export async function playersEmbed(env: CommandEnv): Promise<Embed> {
@@ -120,7 +126,7 @@ export async function playersEmbed(env: CommandEnv): Promise<Embed> {
   if (p.now === null)
     return {
       ...base(COLOR.neutral, [p.source]),
-      title: 'Joueurs connectés',
+      title: headline('server', 'Joueurs connectés'),
       description: 'Données indisponibles pour le moment (Steam ne répond pas).',
     };
   const fields: NonNullable<Embed['fields']> = [{ name: 'Connectés sur Steam', value: `**${fmt(p.now)}**`, inline: true }];
@@ -129,7 +135,7 @@ export async function playersEmbed(env: CommandEnv): Promise<Embed> {
   if (p.peak24h !== null) fields.push({ name: 'Pic relevé sur 24 h', value: fmt(p.peak24h), inline: true });
   return {
     ...base(COLOR.success, [p.source]),
-    title: 'Joueurs connectés',
+    title: headline('server', 'Joueurs connectés'),
     url: SOURCE_LINKS.steam,
     description: p.change24h === null ? 'La tendance apparaîtra quand assez de relevés auront été enregistrés.' : undefined,
     fields,
@@ -143,10 +149,14 @@ export async function newsEmbed(env: CommandEnv, count: number): Promise<Embed> 
   const res = await loadSteamNews(env);
   const source: SourceInfo = { provider: 'steam', status: res.status, fetchedAt: res.fetchedAt, error: res.error };
   if (!res.data?.length)
-    return { ...base(COLOR.neutral, [source]), title: 'Actualités du jeu', description: 'Aucune actualité disponible pour le moment.' };
+    return {
+      ...base(COLOR.neutral, [source]),
+      title: headline('server', 'Actualités du jeu'),
+      description: 'Aucune actualité disponible pour le moment.',
+    };
   return {
     ...base(COLOR.info, [source]),
-    title: 'Actualités du jeu',
+    title: headline('server', 'Actualités du jeu'),
     fields: res.data.slice(0, count).map((n) => ({
       name: `${n.isUpdate ? 'Mise à jour · ' : ''}${plain(n.title)}`.slice(0, 256),
       value: `${when(n.at)}${n.summary ? `\n${plain(n.summary).slice(0, 220)}` : ''}${n.url ? `\n[Publication originale](${linkSafe(n.url)})` : ''}`,

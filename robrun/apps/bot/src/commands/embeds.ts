@@ -1,4 +1,5 @@
 import { COLOR, FOOTER, headline, subtitle } from './design';
+import { commandSheet, isStaffCommand } from './help-sheets';
 import {
   PERIOD_CHOICES,
   SORT_CHOICES,
@@ -311,7 +312,7 @@ function chunkLines(lines: string[], max = 1000): string[] {
 
 export const HELP_CID_PREFIX = 'aide';
 /** `aide:<auteur>:<groupe|home>` — réservé à l'auteur de la commande, droits revérifiés à chaque clic. */
-export type HelpView = number | 'home' | 'start';
+export type HelpView = number | 'home' | 'start' | `c:${string}`;
 /** `sel` = menu déroulant : la vue vient de la valeur choisie (`home`, `start` ou le numéro de catégorie). */
 export function parseHelpCid(customId: string): { userId: string; view: HelpView | 'sel' } | null {
   const m = /^aide:(\d{17,20}):(home|start|sel|\d{1,2})$/u.exec(customId);
@@ -323,6 +324,7 @@ export function parseHelpCid(customId: string): { userId: string; view: HelpView
 /** Valeur d'un menu déroulant d'aide -> vue ; toute valeur inconnue revient à l'accueil. */
 export function helpViewFromValue(value: string | undefined): HelpView {
   if (value === 'start') return 'start';
+  if (value !== undefined && /^c:[a-z]{2,20}$/u.test(value)) return value as `c:${string}`;
   return value !== undefined && /^\d{1,2}$/u.test(value) ? Number(value) : 'home';
 }
 
@@ -348,6 +350,9 @@ export function helpEmbed(
     (x) => x.list.length > 0,
   );
   const start = nav?.view === 'start';
+  const sheetName = nav && typeof nav.view === 'string' && nav.view.startsWith('c:') ? nav.view.slice(2) : null;
+  const sheetEntry = sheetName ? entries.find((e) => e.spec.name === sheetName) : undefined;
+  const sheetGroup = sheetEntry ? groups.find((x) => x.g.names.includes(sheetEntry.spec.name)) : undefined;
   const focus = nav && typeof nav.view === 'number' ? groups.find((x) => x.index === nav.view) : undefined;
   const shown = focus ? [focus] : start ? [] : groups;
   const essentials = entries.filter((e) => (HELP_ESSENTIALS as readonly string[]).includes(e.spec.name));
@@ -363,7 +368,10 @@ export function helpEmbed(
         ]
       : []),
     ...shown.flatMap(({ g, list }) =>
-      chunkLines(list.map((e) => e.spec.usage)).map((value, k) => ({ name: k === 0 ? g.title : `${g.title} (suite)`, value })),
+      chunkLines(list.map((e) => (isStaffCommand(e) ? `🛡️ ${e.spec.usage}` : e.spec.usage))).map((value, k) => ({
+        name: k === 0 ? g.title : `${g.title} (suite)`,
+        value,
+      })),
     ),
   ];
   const hiddenField =
@@ -375,6 +383,7 @@ export function helpEmbed(
           },
         ]
       : [];
+  const hasStaff = !start && shown.some((x) => x.list.some(isStaffCommand));
   const embed: Embed = {
     ...base(COLOR.brand),
     title: focus ? `El Zobbot — aide · ${focus.g.short}` : start ? 'El Zobbot — premiers pas' : 'El Zobbot — aide',
@@ -391,7 +400,46 @@ export function helpEmbed(
               (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
     ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
   };
+  if (hasStaff && embed.description)
+    embed.description += '\n🛡️ = commande réservée au staff. Choisissez une commande dans le menu pour voir sa fiche avec des exemples.';
   const rows: ActionRow[] = [];
+  const cmdMenu = (g: { list: HelpEntry[] } | undefined, current?: string): Button | null =>
+    nav && g && g.list.length > 0
+      ? {
+          type: 3,
+          custom_id: `${HELP_CID_PREFIX}:${nav.userId}:sel`,
+          placeholder: 'Voir la fiche d’une commande',
+          options: g.list.slice(0, 25).map((e) => ({
+            label: `/${e.spec.name}${isStaffCommand(e) ? ' · staff' : ''}`,
+            value: `c:${e.spec.name}`,
+            description: clip(e.spec.description, 100),
+            default: current === e.spec.name,
+          })),
+        }
+      : null;
+  if (nav && sheetEntry) {
+    const sheet = commandSheet(sheetEntry);
+    const sheetEmbed: Embed = {
+      ...base(isStaffCommand(sheetEntry) ? COLOR.warning : COLOR.brand),
+      title: `❓ Fiche — ${sheet.title}`,
+      description: sheet.description,
+      fields: sheet.fields,
+    };
+    const menu = cmdMenu(sheetGroup, sheetEntry.spec.name);
+    const back: Button[] = [
+      {
+        type: 2,
+        style: 2,
+        label: sheetGroup ? `← ${sheetGroup.g.short}` : '← Aide',
+        custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${sheetGroup ? sheetGroup.index : 'home'}`,
+      },
+      { type: 2, style: 2, label: 'Accueil', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:home` },
+    ];
+    return {
+      embed: sheetEmbed,
+      components: [...(menu ? [{ type: 1 as const, components: [menu] }] : []), { type: 1 as const, components: back }],
+    };
+  }
   if (nav && groups.length > 0) {
     const current = focus ? String(focus.index) : start ? 'start' : 'home';
     const menu: Button = {
@@ -410,6 +458,8 @@ export function helpEmbed(
       ],
     };
     rows.push({ type: 1, components: [menu] });
+    const catMenu = cmdMenu(focus);
+    if (catMenu) rows.push({ type: 1, components: [catMenu] });
     const cats: Button[] = [
       ...(start || focus
         ? [{ type: 2 as const, style: 2 as const, label: 'Tout', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:home` }]
@@ -417,15 +467,17 @@ export function helpEmbed(
       ...(start
         ? []
         : [{ type: 2 as const, style: 2 as const, label: 'Premiers pas', custom_id: `${HELP_CID_PREFIX}:${nav.userId}:start` }]),
-      ...groups.map(({ g, index }) => ({
-        type: 2 as const,
-        style: focus?.index === index ? (1 as const) : (2 as const),
-        label: g.short,
-        custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${index}`,
-        ...(focus?.index === index ? { disabled: true } : {}),
-      })),
+      ...[...groups]
+        .sort((x, y) => Number(y.index === focus?.index) - Number(x.index === focus?.index))
+        .map(({ g, index }) => ({
+          type: 2 as const,
+          style: focus?.index === index ? (1 as const) : (2 as const),
+          label: g.short,
+          custom_id: `${HELP_CID_PREFIX}:${nav.userId}:${index}`,
+          ...(focus?.index === index ? { disabled: true } : {}),
+        })),
     ];
-    for (let k = 0; k < cats.length && rows.length < 3; k += 5) rows.push({ type: 1, components: cats.slice(k, k + 5) });
+    for (let k = 0; k < cats.length && rows.length < (catMenu ? 3 : 4); k += 5) rows.push({ type: 1, components: cats.slice(k, k + 5) });
   }
   const available = new Set(entries.map((e) => e.spec.name as string));
   // Académie et encyclopédie : seulement dans l'aide interactive et si les commandes de savoir sont accessibles (le site revérifie les droits).
@@ -486,7 +538,7 @@ export function confirmationEmbed(p: PendingPreview): { embed: Embed; components
   return {
     embed: {
       ...base(COLOR.warning),
-      title: `Confirmer l’enregistrement d’argent ${verb}`,
+      title: headline('warning', `Confirmer l’enregistrement d’argent ${verb}`),
       description: 'Vérifiez les informations ci-dessous. **Rien n’est enregistré tant que vous n’avez pas confirmé.**',
       fields: [
         { name: 'Joueur', value: plain(p.player.displayName), inline: true },
@@ -593,7 +645,7 @@ export function treasuryConfirmationEmbed(p: TreasuryPreview): { embed: Embed; c
   return {
     embed: {
       ...base(COLOR.warning),
-      title: `Confirmer la ${treasuryVerb(p.kind)}`,
+      title: headline('warning', `Confirmer la ${treasuryVerb(p.kind)}`),
       description: 'Vérifiez les informations ci-dessous. **Rien n’est enregistré tant que vous n’avez pas confirmé.**',
       fields: [
         { name: 'Type', value: p.kind === 'INCOME' ? 'Recette' : 'Dépense', inline: true },
@@ -630,7 +682,11 @@ export function treasuryRecordedEmbed(r: TreasuryRecorded): Embed {
   };
 }
 
-export const cancelledEmbed = (): Embed => ({ ...base(COLOR.neutral), title: 'Demande annulée', description: 'Rien n’a été enregistré.' });
+export const cancelledEmbed = (): Embed => ({
+  ...base(COLOR.neutral),
+  title: '↩️ Demande annulée',
+  description: 'Rien n’a été enregistré.',
+});
 
 export function invalidEmbed(issues: { field: string; message: string }[] | undefined): Embed {
   return errorEmbed(
@@ -640,7 +696,7 @@ export function invalidEmbed(issues: { field: string; message: string }[] | unde
 }
 
 export function publishedEmbed(): Embed {
-  return { ...base(COLOR.success), title: 'Réponse publiée', description: 'La réponse a été publiée dans le salon.' };
+  return { ...base(COLOR.success), title: headline('success', 'Réponse publiée'), description: 'La réponse a été publiée dans le salon.' };
 }
 
 export type { PlayerIdentity };
