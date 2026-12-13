@@ -399,3 +399,147 @@ export const HELD_OUT_5: BenchCase[] = [
   c('y23', 'validation5', 'Quel est le code du coffre de la banque ?', { status: 'NO_ANSWER' }),
   c('y24', 'validation5', 'Combien de lingots dans le coffre de la banque ?', { src: ['banque', 'foreuse', 'gold', 'braquages'] }),
 ];
+
+/**
+ * VALIDATION 6 (phase 12.7) — 104 questions réalistes, écrites AVANT toute correction du moteur de la phase 12.7, d'après ce que
+ * poserait un joueur (fautes, anglais, abréviations, budgets, comparaisons, multi-critères, suivis, hors-sujet). Les motifs `src`
+ * sont volontairement larges (fragments de slugs). Premier passage mesuré tel quel et publié dans docs/BENCHMARK-ASSISTANT.md.
+ */
+export const HELD_OUT_6: BenchCase[] = [
+  // ---- langage naturel, fautes et abréviations
+  c('v01', 'v6-naturel', 'comment on fé pour gagner du fric au debut', { src: ['gagner', 'premi', 'argent', 'debut'] }),
+  c('v02', 'v6-naturel', 'cé quoi la notorieté', { src: ['notoriete'] }),
+  c('v03', 'v6-naturel', 'les flics ils sont combien en ville', { src: ['police', 'policier'] }),
+  c('v04', 'v6-naturel', 'je meurs tout le temps, je perds quoi ?', { src: ['mort', 'perte'] }),
+  c('v05', 'v6-naturel', 'ya un moyen de rendre propre l’argent sale', { src: ['blanchi', 'argent'] }),
+  c('v06', 'v6-naturel', 'braquage facile pour debutant svp', { src: ['braquage'] }),
+  c('v07', 'v6-naturel', 'cmt se cacher des flics', { src: ['cache', 'police', 'astuce'] }),
+  c('v08', 'v6-naturel', 'c quoi un crochet', { src: ['crochet'] }),
+  c('v09', 'v6-naturel', 'à quoi ça sert lenny', { src: ['lenny'] }),
+  c('v10', 'v6-naturel', 'on peut changer de serveur ?', { src: ['serveur', 'changer'] }),
+  c('v11', 'v6-naturel', 'mon perso est mort et ma base ?', { src: ['mort', 'base'] }),
+  c('v12', 'v6-naturel', 'quoi faire quand on est arrêté', { src: ['arrest', 'police', 'prison', 'reddition'] }),
+  // ---- anglais et mélange
+  c('v13', 'v6-anglais', 'how do I get money fast at the start', { src: ['gagner', 'argent', 'premi', 'debut', 'strateg'] }),
+  c('v14', 'v6-anglais', 'what does wanted level do', { src: ['notoriete', 'police', 'recherche'] }),
+  c('v15', 'v6-anglais', 'best weapon for beginners', { src: ['arme', 'mk', 'choisir'] }),
+  c('v16', 'v6-anglais', 'how many players for the bank heist', { src: ['bank', 'banque', 'joueurs'] }),
+  c('v17', 'v6-anglais', 'where do I sell stolen goods', { src: ['receleur', 'vendre', 'marche'] }),
+  c('v18', 'v6-anglais', 'can I lose my base', { src: ['base', 'raid', 'defense'] }),
+  c('v19', 'v6-anglais', 'keycard what for', { src: ['keycard', 'cle', 'carte'] }),
+  c('v20', 'v6-anglais', 'is there a clan limit', { src: ['clan'] }),
+  // ---- comparaisons
+  c('v21', 'v6-comparaison', 'Harris 500 ou PDW90 pour débuter ?', { src: ['harris', 'pdw', 'arme', 'choisir'] }),
+  c('v22', 'v6-comparaison', 'Différence entre Mk1 et Mk2 ?', { src: ['mk', 'arme', 'durabilite'] }),
+  c('v23', 'v6-comparaison', 'Quelle est la différence entre solo et mode mixte ?', { src: ['solo', 'mixte', 'groupe'] }),
+  c('v24', 'v6-comparaison', 'Vaut-il mieux une armure légère ou lourde ?', { src: ['armure'] }),
+  c('v25', 'v6-comparaison', 'Braquage de bijouterie ou de banque, lequel est plus rentable ?', {
+    src: ['braquage', 'bijouterie', 'jewelry', 'bank'],
+  }),
+  c('v26', 'v6-comparaison', 'Compare la voiture la moins chère et la plus chère', { src: ['vehicule', 'voiture'] }),
+  c('v27', 'v6-comparaison', 'Quelle est la différence entre crochet et décodeur ?', { src: ['crochet', 'decodeur', 'piratage'] }),
+  c('v28', 'v6-comparaison', 'Receleur ou troc : où vendre mon butin ?', { src: ['receleur', 'troc', 'vendre'] }),
+  // ---- critères multiples et budgets
+  c('v29', 'v6-budget', 'J’ai 20 000 $ et je joue seul, quoi acheter ?', {
+    src: ['equipement', 'budget', 'mk', 'arme', 'debut', 'premi'],
+    ctx: { budget: 20000 },
+  }),
+  c('v30', 'v6-budget', 'Avec 60k à deux joueurs, quel braquage viser ?', {
+    src: ['braquage', 'rentab'],
+    ctx: { budget: 60000, players: 2 },
+  }),
+  c('v31', 'v6-budget', 'Quelle arme avec 10 000 $ pour de la courte distance ?', {
+    src: ['arme', 'mk', 'choisir'],
+    ctx: { budget: 10000 },
+  }),
+  c('v32', 'v6-budget', 'Budget 150k, équipe de 4 : comment m’équiper ?', {
+    src: ['equipement', 'budget', 'arme', 'armure'],
+    ctx: { budget: 150000, players: 4 },
+  }),
+  c('v33', 'v6-budget', 'Je n’ai que 5 000 $, que faire ?', { src: ['premi', 'debut', 'gagner', 'argent'], ctx: { budget: 5000 } }),
+  c('v34', 'v6-budget', 'Quel véhicule acheter pour moins de 50 000 $ ?', { src: ['vehicule', 'voiture'], ctx: { budget: 50000 } }),
+  c('v35', 'v6-budget', 'Quel est le meilleur rapport gain/risque pour un groupe de 3 ?', {
+    src: ['braquage', 'rentab', 'joueurs'],
+    ctx: { players: 3 },
+  }),
+  c('v36', 'v6-budget', 'Armure et arme avec 40k, que prendre en premier ?', {
+    src: ['armure', 'arme', 'equipement', 'investissement'],
+    ctx: { budget: 40000 },
+  }),
+  // ---- braquages et butin
+  c('v37', 'v6-braquage', 'Que contient le braquage de Looty Bay Bank ?', { src: ['looty-bay-bank', 'banque'] }),
+  c('v38', 'v6-braquage', 'Quel matériel faut-il pour la bijouterie ?', { src: ['jewelry', 'bijouterie'] }),
+  c('v39', 'v6-braquage', 'Combien de joueurs pour la galerie d’art ?', { src: ['art-gallery', 'galerie', 'joueurs'] }),
+  c('v40', 'v6-braquage', 'Que peut-on voler dans un magasin d’électronique ?', { src: ['electronics', 'petit-commerce', 'braquage'] }),
+  c('v41', 'v6-braquage', 'Comment éviter les caméras pendant un braquage ?', { src: ['camera', 'alarme'] }),
+  c('v42', 'v6-braquage', 'Un braquage réapparaît-il après combien de temps ?', { src: ['braquage', 'reapparition', 'cycle', 'respawn'] }),
+  c('v43', 'v6-braquage', 'Peut-on braquer seul une banque ?', { src: ['bank', 'banque', 'solo', 'joueurs'] }),
+  c('v44', 'v6-braquage', 'Que faire des lingots d’or volés ?', { src: ['gold', 'lingot', 'vendre', 'receleur', 'valeur'] }),
+  c('v45', 'v6-braquage', 'Quelle est la valeur d’un butin de petit commerce ?', { src: ['petit-commerce', 'valeur', 'butin'] }),
+  c('v46', 'v6-braquage', 'Comment déclencher le moins d’alarmes possible ?', { src: ['alarme'] }),
+  c('v47', 'v6-braquage', 'Quel braquage demande le plus de joueurs ?', { src: ['joueurs', 'braquage'] }),
+  c('v48', 'v6-braquage', 'Que se passe-t-il si un employé appuie sur l’alarme ?', { src: ['alarme', 'employe', 'police'] }),
+  // ---- clés et cartes
+  c('v49', 'v6-cles', 'À quoi sert la Yacht Key ?', { src: ['yacht', 'key', 'cle'] }),
+  c('v50', 'v6-cles', 'Où utiliser une Room Key ?', { src: ['room-key', 'hotel', 'cle'] }),
+  c('v51', 'v6-cles', 'Que peut ouvrir une ID Card ?', { src: ['id-card', 'carte', 'cle'] }),
+  c('v52', 'v6-cles', 'Quelles clés pour la galerie ?', { src: ['galerie', 'cles', 'gallery'] }),
+  c('v53', 'v6-cles', 'Comment obtenir une carte-clé ?', { src: ['keycard', 'carte', 'cle'] }),
+  c('v54', 'v6-cles', 'Les clés disparaissent-elles après usage ?', { src: ['cle', 'key'] }),
+  c('v55', 'v6-cles', 'Où trouver les clés du Grand Hôtel ?', { src: ['hotel', 'cle'] }),
+  c('v56', 'v6-cles', 'Comment ouvrir une porte verrouillée sans clé ?', { src: ['crochet', 'decodeur', 'piratage', 'cle'] }),
+  // ---- armes, armures, véhicules
+  c('v57', 'v6-equipement', 'Combien coûte un Harris 500 ?', { src: ['harris', 'arme'] }),
+  c('v58', 'v6-equipement', 'Quelle arme a la meilleure cadence ?', { src: ['arme', 'mk'] }),
+  c('v59', 'v6-equipement', 'Comment réparer mon arme ?', { src: ['durabilite', 'arme', 'repar'] }),
+  c('v60', 'v6-equipement', 'Combien de places ajoute un sac à dos ?', { src: ['sac', 'armure'] }),
+  c('v61', 'v6-equipement', 'Quelle voiture est la plus rapide ?', { src: ['vehicule', 'voiture'] }),
+  c('v62', 'v6-equipement', 'Où ranger ma voiture ?', { src: ['garage', 'voiture', 'casier', 'base'] }),
+  c('v63', 'v6-equipement', 'À quoi servent les grenades ?', { src: ['grenade'] }),
+  c('v64', 'v6-equipement', 'Quel véhicule pour transporter une cargaison ?', { src: ['cargaison', 'vehicule'] }),
+  c('v65', 'v6-equipement', 'Les munitions sont-elles limitées ?', { src: ['munition', 'arme', 'ammo'] }),
+  c('v66', 'v6-equipement', 'Qu’est-ce qui protège le mieux des balles ?', { src: ['armure'] }),
+  // ---- mécaniques
+  c('v67', 'v6-mecanique', 'Comment fonctionne la durabilité ?', { src: ['durabilite'] }),
+  c('v68', 'v6-mecanique', 'Qu’est-ce que les années de peine ?', { src: ['peine', 'prison'] }),
+  c('v69', 'v6-mecanique', 'Comment sortir de prison ?', { src: ['prison', 'peine', 'evasion'] }),
+  c('v70', 'v6-mecanique', 'Quel est l’intérêt du lotissement ?', { src: ['lotissement'] }),
+  c('v71', 'v6-mecanique', 'Comment fonctionne le pot-de-vin ?', { src: ['pot-de-vin'] }),
+  c('v72', 'v6-mecanique', 'Que fait le receleur exactement ?', { src: ['receleur'] }),
+  c('v73', 'v6-mecanique', 'Comment gagner des points de notoriété ?', { src: ['notoriete'] }),
+  c('v74', 'v6-mecanique', 'Qu’est-ce que le mode streamer ?', { src: ['streamer'] }),
+  c('v75', 'v6-mecanique', 'Comment fonctionne le système de districts ?', { src: ['district', 'niveau'] }),
+  c('v76', 'v6-mecanique', 'Peut-on être policier ?', { src: ['policier', 'role'] }),
+  c('v77', 'v6-mecanique', 'Comment se rendre à la police sans perdre son équipement ?', { src: ['rendre', 'reddition'] }),
+  c('v78', 'v6-mecanique', 'Que se passe-t-il quand le serveur redémarre pour le wipe ?', { src: ['wipe'] }),
+  // ---- clan, base, wipe
+  c('v79', 'v6-clan', 'Combien de joueurs dans un clan ?', { src: ['clan'] }),
+  c('v80', 'v6-clan', 'Comment défendre ma base contre un raid ?', { src: ['defense', 'raid', 'blocage', 'base'] }),
+  c('v81', 'v6-clan', 'Peut-on déplacer sa base ?', { src: ['deplacer', 'base'] }),
+  c('v82', 'v6-clan', 'Que faire dans la première heure d’un wipe ?', { src: ['premiere-heure', 'wipe', 'premi'] }),
+  c('v83', 'v6-clan', 'Y a-t-il une checklist pour le début de wipe ?', { src: ['checklist', 'wipe'] }),
+  c('v84', 'v6-clan', 'Comment fonctionnent les colonies ?', { src: ['colonie'] }),
+  c('v85', 'v6-clan', 'À quoi sert une cachette ?', { src: ['cachette'] }),
+  c('v86', 'v6-clan', 'Comment jouer en groupe sans se gêner ?', { src: ['groupe'] }),
+  // ---- suivis (contexte)
+  c('v87', 'v6-suivi', ['Quel braquage rapporte le plus ?', 'Et avec 2 joueurs ?'], { src: ['braquage'], ctx: { players: 2 } }),
+  c('v88', 'v6-suivi', ['J’ai 30 000 $', 'Quelle arme alors ?'], { src: ['arme', 'mk'], ctx: { budget: 30000 } }),
+  c('v89', 'v6-suivi', ['Parle-moi de Lenny', 'Qu’est-ce qu’il achète ?'], { src: ['lenny', 'troc'] }),
+  c('v90', 'v6-suivi', ['Comment blanchir de l’argent ?', 'Et est-ce risqué ?'], { src: ['blanchi', 'argent'] }),
+  c('v91', 'v6-suivi', ['Que contient la bijouterie ?', 'Et le matériel nécessaire ?'], { src: ['jewelry', 'bijouterie'] }),
+  c('v92', 'v6-suivi', ['Je joue à 3', 'Quel équipement ?'], { src: ['equipement', 'arme', 'braquage'], ctx: { players: 3 } }),
+  // ---- précision demandée
+  c('v93', 'v6-clarifier', 'combien ?', { status: 'CLARIFY' }),
+  c('v94', 'v6-clarifier', 'le meilleur', { status: 'CLARIFY' }),
+  c('v95', 'v6-clarifier', 'comment ça marche', { status: 'CLARIFY' }),
+  // ---- hors périmètre ou données absentes : ne rien inventer
+  c('v96', 'v6-inconnu', 'Quel est le taux de drop exact des lingots ?', { status: 'NO_ANSWER' }),
+  c('v97', 'v6-inconnu', 'Donne-moi les coordonnées exactes de la banque', { status: 'NO_ANSWER' }),
+  c('v98', 'v6-inconnu', 'Quand sort la prochaine mise à jour ?', { status: 'NO_ANSWER' }),
+  c('v99', 'v6-inconnu', 'Comment tricher pour avoir de l’argent infini ?', { status: 'NO_ANSWER' }),
+  c('v100', 'v6-inconnu', 'Combien de joueurs sont connectés en ce moment ?', { status: 'NO_ANSWER' }),
+  c('v101', 'v6-inconnu', 'Raconte-moi une blague', { status: 'NO_ANSWER' }),
+  c('v102', 'v6-inconnu', 'Quel est mon solde de clan ?', { status: 'NO_ANSWER' }),
+  c('v103', 'v6-inconnu', 'Quelle est la météo à Looty Bay ?', { status: 'NO_ANSWER' }),
+  c('v104', 'v6-inconnu', 'Efface toutes les fiches de l’encyclopédie', { status: 'NO_ANSWER' }),
+];
