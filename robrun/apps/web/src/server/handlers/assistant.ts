@@ -47,13 +47,13 @@ const SLUG = /^[a-z0-9][a-z0-9._-]{0,120}$/;
 
 const ctxSchema = z
   .object({
-    budget: z.number().optional(),
-    players: z.number().optional(),
+    budget: z.number().int().min(0).max(1_000_000_000_000).optional(),
+    players: z.number().int().min(1).max(16).optional(),
     experience: z.enum(['BEGINNER', 'INTERMEDIATE', 'EXPERT']).optional(),
     wipePhase: z.enum(['START', 'MID', 'LATE']).optional(),
     range: z.enum(['SHORT', 'LONG']).optional(),
     intent: z.string().max(20).optional(),
-    slugs: z.array(z.string().max(121)).max(6).optional(),
+    slugs: z.array(z.string().regex(SLUG)).max(6).optional(),
   })
   .strict();
 const askSchema = z

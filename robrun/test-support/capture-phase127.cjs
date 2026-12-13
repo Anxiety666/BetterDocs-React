@@ -7,10 +7,13 @@ const BASE = 'http://localhost:3000';
 const OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 const PAGES = {
-  proprio: ['/tableau-de-bord', '/admin', '/admin/automatisation', '/admin/configuration', '/aide'],
-  recrue: ['/tableau-de-bord', '/aide'],
-  membre: ['/tableau-de-bord', '/encyclopedie'],
-  capitaine: ['/tableau-de-bord', '/finances'],
+  sansrole: ['/tableau-de-bord', '/aide'],
+  recrue: ['/tableau-de-bord', '/finances', '/academie', '/aide'],
+  membre: ['/tableau-de-bord', '/encyclopedie', '/academie', '/strategie'],
+  officier: ['/tableau-de-bord', '/admin/operations', '/membres'],
+  capitaine: ['/tableau-de-bord', '/finances', '/admin'],
+  admin: ['/admin', '/admin/automatisation', '/admin/configuration', '/admin/permissions'],
+  proprio: ['/tableau-de-bord', '/admin', '/admin/depart-collectif', '/aide'],
 };
 (async () => {
   const browser = await chromium.launch();

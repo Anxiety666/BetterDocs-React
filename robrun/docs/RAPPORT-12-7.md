@@ -1,32 +1,55 @@
-# Rapport phase 12.7 — Consolidation, ergonomie et expérience utilisateur
+# Rapport phase 12.7 — Consolidation, ergonomie et expérience utilisateur (poursuite et finalisation)
 
-## Périmètre réellement traité (honnêteté)
+Aucune règle financière, permission, règle RGPD ni migration n'a été modifiée. Aucune permission nouvelle (catalogue = 45). Aucun service payant, aucun envoi Discord réel.
 
-Cette phase était très large. Ce qui est **fait et vérifié** est listé ci-dessous ; ce qui n'a **pas** été fait est dans « Limites ».
+## Lot 1 — Administration et simplicité
 
-## Améliorations appliquées
+- Centre d'administration : bloc « Premiers réglages » (bot connecté, notifications financières, automatisation active, salon des départs, encyclopédie chargée) avec progression et boutons d'action ; chaque entrée n'apparaît que si le droit de la page cible est détenu. Sections regroupées par usage (« Au quotidien », « Bot, site et contenu »), cartes de chiffres renommées en langage clair.
+- Permissions : recherche, filtre « seulement les droits accordés », résumé « N droits dont M sensibles », avertissement « modifications non enregistrées » avec annulation, identifiant technique retiré de l'affichage (texte réservé aux lecteurs d'écran), mention « vous ne détenez pas ce droit ».
+- Configuration : navigation par ancres « Sur cette page ».
+- Point de sécurité `toDto` (annonces) : vérifié par un test (`phase127-announcement-visibility`) — un lecteur ne reçoit que auteur (nom public), contenu, dates, importance ; jamais d'identifiant Discord ni de rôles ciblés ; une annonce ciblée sur un autre rôle reste invisible.
+- Non traité : repliement des sections avancées des formulaires de configuration et pages rappels/opérations (voir limites).
 
-1. **Audit automatisé avant** (`test-support/ui-audit-phase111.cjs`, 66 pages, ordinateur + téléphone) : 117 cibles tactiles trop petites sur 23 pages ; 0 débordement horizontal, 0 image sans texte alternatif, 0 champ sans libellé, 0 page sans titre unique. Captures « avant » : `docs/captures-phase-12-7/avant/` (22 images).
-2. **Cibles tactiles** : puces de catégories et diagnostic du centre d'automatisation, filtres du journal d'audit, liens du guide des finances, questions de l'aide, « Lire la publication originale », « Voir le message » (hauteur 44 px au tactile, compacte sur grand écran).
-3. **Tableau de bord** : nouvelle section « À savoir » — dernières annonces **visibles par le rôle du membre** (importance affichée) ; alertes réservées aux administrateurs concernés (échecs d'automatisation, bot injoignable, **encyclopédie vide / index vide / import incomplet**). Texte « Serveur Serveur actuel » corrigé.
-4. **Centre d'automatisation** : sélecteur de **modèle recommandé directement sur chaque carte** (5 styles, aperçu fidèle, conseils de fréquence/horaire/seuils) qui ne fait que **charger le formulaire** : rien n'est enregistré, activé, ni salon/mention modifié ; confirmation si la carte est personnalisée. Aperçus (carte et assistant) rendus avec un **rendu Markdown Discord sûr** (`discord-text.tsx` : gras, italique, code, mentions en pastilles, aucun HTML). Aucune double validation ajoutée.
-5. **Bot** : embeds finances, bilan du clan, historique et profil avec icône et sous-titre cohérents (`design.ts`), message clair « pas la caisse du clan → /banque », médailles dans le bilan ; classement inchangé dans sa structure (tests).
-6. **Fiabilité des tests** : trois fichiers de tests (annonces Discord, départ collectif, opérations) utilisaient une date figée au 12 décembre alors que la base et le faux Discord utilisent l'horloge réelle : ils ont échoué dès le 13 (29 tests). La date de référence suit désormais l'horloge réelle (heure suivante). Aucun test supprimé ni affaibli.
-7. **Qualité** : scripts manuels de capture ajoutés à la liste ignorée d'ESLint (comme les autres scripts manuels).
+## Lot 2 — Refonte d'El Zobbot
 
-## Essais en navigateur (faux Discord, base de démonstration)
+- `/aide` : fiche détaillée pour **chacune des 34 commandes** (pour qui, droit requis, usage, exemples à copier, options, bon à savoir), menu déroulant de fiches par catégorie, commandes du staff repérées (🛡️) et distinguées des commandes joueurs.
+- Titres et hiérarchie harmonisés (`headline`) pour finances, classement, renseignements, départ collectif, confirmations et annulations ; messages d'erreur/confirmation conservés (tests).
+- Autocomplétions armes/clés/objets/braquages vérifiées sur la base de démonstration (synonymes FR/EN) ; point faible connu : « pistolet » classe un PDW avant les pistolets.
+- Tests : `phase127-help-sheets` (5), `phase4-commands-read`, `phase124/126-help`, `phase111-bot`.
 
-`test-support/trial-phase127.cjs` — ordinateur et téléphone : tableau de bord chargé, aucun débordement horizontal (automatisation, assistant), assistant : 3 salons proposés, aperçu puis confirmation atteints **sans rien enregistrer**, sélecteur de modèle visible sur la carte. Résultat : 14/14 OK (`docs/captures-phase-12-7/apres/`).
+## Lot 3 — Encyclopédie et Académie
 
-## Résultats de validation
+- Trois niveaux **Débutant / Intermédiaire / Expert** regroupant les cinq parcours (Recrue → Débutant ; Combattant, Vétéran → Intermédiaire ; Expert, Commandement → Expert), filtre par niveau, barre de progression par parcours, bandeau « Reprendre/Commencer ».
+- Fiabilité des fiches : pictogramme (✓ officiel/recoupé, ≈ testé par la communauté, ? à confirmer, ⚠ obsolète) en plus du texte et de la couleur.
+- Test : `phase127-academy-levels`.
+- Non traité : refonte du contenu des modules, nouveaux quiz, nouveaux comparateurs (le contenu existant est conservé).
 
-- Format, lint, typecheck : propres. Build : OK. `npm audit --omit=dev` : 0 vulnérabilité.
-- Tests propriétaire : 1 460 réussis sur 1 490 avant correction de l'horloge (les 29 échecs étaient les trois fichiers ci-dessus, désormais verts) ; rôle PostgreSQL restreint : 986/986.
-- Revue de sécurité : voir la fin du rapport final de session.
+## Lot 4 — ZOBIUM INTELLIGENCE
 
-## Limites (non traitées dans cette phase)
+- Jeu indépendant `HELD_OUT_6` : **104 questions écrites avant toute correction du moteur**. Premier passage publié sans retouche : **73,1 % (76/104)** (`docs/BENCHMARK-VALIDATION-6.md`).
+- Corrections structurelles (aucune exception par question) : garde « données en direct » (joueurs connectés, météo, prochaine mise à jour) et refus des effacements en masse ; lexique argot/anglais dans les groupes de synonymes ; un mot n'est plus « inconnu » si un synonyme est documenté ; nombres de joueurs écrits en lettres ; suivis à pronom ne basculent plus vers un comparatif chiffré ; rattachement d'un suivi à la fiche précédente ; un nombre de joueurs suffit à répondre.
+- Après corrections : validation 6 = **81,7 % (85/104)** (n'est plus indépendant) ; benchmark global 88,2 % → **91,2 % (362/397)** ; échecs listés dans `docs/BENCHMARK-ASSISTANT.md`. Les cas de la phase 12.6 c02 et h20 restent en échec ; x35 aussi ; x44 et x22 sont corrigés.
+- Échecs restants (publiés) : données absentes de l'encyclopédie (clés qui disparaissent, munitions limitées, redémarrage du serveur), comparaison « moins chère / plus chère », suivis dont le tour précédent n'a produit que des guides, « Quel équipement ? » sans contexte. L'assistant préfère « pas de réponse fiable » à une invention.
+- Tests : `phase127-assistant-guard`, suites assistant existantes (69 + 33).
 
-- **ZOBIUM INTELLIGENCE** : régressions c02, h20, x35, x44 non résolues ; **aucun nouveau jeu de questions indépendant** écrit ni évalué (benchmark inchangé : 93,5 % global, 79,2 % premier passage de validation 5). Le diagnostic « encyclopédie vide » existait dans l'assistant ; il est désormais aussi visible au tableau de bord des administrateurs.
-- Refonte approfondie des écrans d'administration (explications, réglages recommandés, sections avancées repliables), de l'encyclopédie/Académie (niveaux, liens) et des autres embeds du bot (opérations, Wipe, alertes, MP…), descriptions/autocomplétion des commandes, `/aide` par commande : **non faits**.
-- Audit « après » complet (66 pages) non relancé ; parcours nouveau joueur / administrateur non technique non joués de bout en bout ; revue de performances PostgreSQL non menée.
-- Aucun test avec un vrai Discord.
+## Lot 5 — Performances et solidité (audit)
+
+- Boucles du bot : toutes se replanifient après la fin de l'exécution précédente (pas de chevauchement) ; mémoire bornée (`AssistantSessions` : TTL + plafonds ; `evaluatedSlots` borné au nombre d'automatisations ; files par clé purgées). Reprise après redémarrage : écart de signal de vie enregistré, envois idempotents par repère/nonce.
+- Index : toutes les tables interrogées par les boucles ont un index `(status, nextAttemptAt|dueAt|createdAt)`.
+- N+1 : seules occurrences = importations d'encyclopédie et revue « Veille » (opérations d'administration rares, non critiques) ; non modifiées.
+- Réponse de l'assistant : moyenne ≈ 270 ms, p95 ≈ 835 ms sur 660 fiches (mesure avant/après identique : pas de régression).
+- Aucun changement de droits PostgreSQL ; tests sous rôles restreints relancés (voir validation).
+
+## Lot 6 — Validation ergonomique
+
+- Audit des 66 pages (ordinateur + téléphone) : **cibles tactiles trop petites 117 → 0**, autres mesures (petits textes, noms manquants, étiquettes, images sans alternative, débordement, un seul `h1`) = 0.
+- Parcours capturés (ordinateur + téléphone) pour : sans rôle, Recrue, membre, Officier, Capitaine, administrateur non technique, administrateur principal (`docs/captures-phase-12-7/apres-final/`). Défauts relevés et corrigés : liens du sommaire légal, résumés pliables et deux liens du tableau de bord trop petits ; barre de progression collée au texte.
+- Constats : une Recrue ou un membre sans `wiki.view` reçoit la page « Permission insuffisante » sur l'Académie (comportement voulu : les droits ne sont jamais accordés automatiquement).
+
+## Recherche externe
+
+Autorisation Reddit/YouTube redemandée une fois : refusée par le service d'environnements ; non contournée, sources accessibles uniquement.
+
+## Limites restantes
+
+Aucun test avec un vrai Discord. Sections avancées repliables, pages rappels/opérations/départ collectif, nouveau contenu pédagogique et embeds d'alertes/messages privés n'ont pas été refondus davantage. Détails des mesures : voir rapports de benchmark.

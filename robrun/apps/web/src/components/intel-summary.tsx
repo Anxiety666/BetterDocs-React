@@ -16,7 +16,7 @@ export function IntelSummary({ o, now }: { o: Overview; now: Date }) {
         <h2 id="dh-jeu" className="text-lg font-display font-medium">
           Le jeu en ce moment
         </h2>
-        <Link href="/renseignements" className="text-sm text-signal underline underline-offset-2">
+        <Link href="/renseignements" className="inline-flex min-h-11 items-center text-sm text-signal underline underline-offset-2">
           Tous les renseignements
         </Link>
       </div>

@@ -34,7 +34,7 @@ export async function LegalPage({ title, intro, sections }: { title: string; int
               <li key={s.id}>
                 <a
                   href={`#${s.id}`}
-                  className="-ml-px block border-l border-transparent py-1 pl-4 text-dim hover:border-crimson hover:text-fg"
+                  className="-ml-px flex min-h-11 items-center border-l border-transparent py-1 pl-4 text-dim hover:border-crimson hover:text-fg"
                 >
                   {i + 1}. {s.title}
                 </a>

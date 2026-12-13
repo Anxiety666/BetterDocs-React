@@ -210,7 +210,9 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
       </div>
       {cmp.incomplete.length > 0 && (
         <details className="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-dim">
-          <summary className="cursor-pointer text-fg">Statistiques manquantes ({cmp.incomplete.length} armes)</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-fg">
+            Statistiques manquantes ({cmp.incomplete.length} armes)
+          </summary>
           <ul className="mt-2 space-y-1">
             {cmp.incomplete.map((i) => (
               <li key={i.slug}>

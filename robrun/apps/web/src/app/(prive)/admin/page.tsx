@@ -23,7 +23,7 @@ export default async function AdminHome() {
 
   // Premiers réglages : seulement ce que CE responsable a le droit de configurer (mêmes droits que les pages cibles).
   const setup: SetupItem[] = [];
-  if (can('settings.view')) {
+  if (can('bot.status.view')) {
     const bot = await readBotStatus(prisma).catch(() => null);
     setup.push({
       id: 'bot',
@@ -33,6 +33,8 @@ export default async function AdminHome() {
       href: '/admin/bot',
       action: 'Vérifier le bot',
     });
+  }
+  if (can('settings.view')) {
     const fin = await prisma.financialNotificationSettings.findUnique({ where: { id: 'financial' } }).catch(() => null);
     setup.push({
       id: 'finance',

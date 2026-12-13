@@ -194,7 +194,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
             <h2 id="d-annonces" className="eyebrow">
               Annonces
             </h2>
-            <Link href="/annonces" className="text-xs text-dim underline hover:text-fg">
+            <Link href="/annonces" className="inline-flex min-h-11 items-center text-xs text-dim underline hover:text-fg">
               Tout voir
             </Link>
           </div>
@@ -229,7 +229,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
             <h2 id="d-events" className="eyebrow">
               Activité récente
             </h2>
-            <Link href="/admin/audit" className="text-xs text-dim underline hover:text-fg">
+            <Link href="/admin/audit" className="inline-flex min-h-11 items-center text-xs text-dim underline hover:text-fg">
               Journal d&apos;audit
             </Link>
           </div>

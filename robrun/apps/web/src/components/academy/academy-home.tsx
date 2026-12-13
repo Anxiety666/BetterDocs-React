@@ -170,10 +170,10 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
           <section key={t.id} aria-labelledby={`tr-${t.id}`} className="space-y-3">
             <div>
               <h2 id={`tr-${t.id}`} className="text-xl font-display font-medium">
-                {t.title} <span className="ml-2 text-xs font-normal text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
+                {t.title} <span className="ml-2 font-sans text-xs font-normal text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
               </h2>
               <div
-                className="mt-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
+                className="my-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
                 role="progressbar"
                 aria-label={`Progression du parcours ${t.title}`}
                 aria-valuemin={0}
