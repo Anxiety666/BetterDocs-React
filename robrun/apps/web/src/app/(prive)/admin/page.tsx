@@ -1,5 +1,7 @@
 import Link from 'next/link';
+import { readBotStatus, knowledgeReadiness } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { SetupChecklist, type SetupItem } from '@/components/setup-checklist';
 import { Icon } from '@/components/icons';
 import { visibleRoutes, type RouteDef } from '@/lib/routes';
 import { getDeps } from '@/server/deps';
@@ -17,18 +19,82 @@ export default async function AdminHome() {
     prisma.user.count({ where: { inGuild: true } }),
   ]);
   const visible = visibleRoutes(ctx.permissions);
+  const can = (p: string) => ctx.permissions.has(p as never);
+
+  // Premiers réglages : seulement ce que CE responsable a le droit de configurer (mêmes droits que les pages cibles).
+  const setup: SetupItem[] = [];
+  if (can('settings.view')) {
+    const bot = await readBotStatus(prisma).catch(() => null);
+    setup.push({
+      id: 'bot',
+      title: 'Le bot Discord est connecté',
+      why: 'Sans lui, aucune commande ni aucun message automatique ne fonctionne.',
+      done: bot?.state === 'connected',
+      href: '/admin/bot',
+      action: 'Vérifier le bot',
+    });
+    const fin = await prisma.financialNotificationSettings.findUnique({ where: { id: 'financial' } }).catch(() => null);
+    setup.push({
+      id: 'finance',
+      title: 'Les dépôts et retraits sont annoncés',
+      why: 'Chaque opération financière peut être signalée dans un salon réservé aux membres autorisés. Facultatif.',
+      done: Boolean(fin && (fin.additionsEnabled || fin.withdrawalsEnabled)),
+      href: '/admin/configuration',
+      action: 'Choisir les salons',
+    });
+  }
+  if (can('automation.view')) {
+    const enabled = await prisma.automationConfig.count({ where: { enabled: true } }).catch(() => 0);
+    setup.push({
+      id: 'automation',
+      title: 'Au moins une automatisation est active',
+      why: 'Rapports, rappels et veille de jeu publiés tout seuls. L’assistant « Configuration recommandée » propose des réglages prêts à l’emploi, sans rien activer sans votre accord.',
+      done: enabled > 0,
+      href: '/admin/automatisation',
+      action: 'Lancer l’assistant',
+    });
+  }
+  if (can('departures.plan')) {
+    const wipe = await prisma.wipeSettings.findUnique({ where: { id: 'wipe' } }).catch(() => null);
+    setup.push({
+      id: 'departure',
+      title: 'Le salon des départs collectifs est choisi',
+      why: 'C’est là que le bot publie l’annonce et les rappels d’un départ de clan.',
+      done: Boolean(wipe?.channelId),
+      href: '/admin/depart-collectif',
+      action: 'Choisir le salon',
+    });
+  }
+  if (can('wiki.edit')) {
+    const ready = await knowledgeReadiness(prisma).catch(() => 'READY' as const);
+    setup.push({
+      id: 'wiki',
+      title: 'L’encyclopédie est chargée',
+      why: 'Les fiches alimentent l’Académie et l’assistant ZOBIUM INTELLIGENCE.',
+      done: ready === 'READY',
+      href: '/admin/encyclopedie',
+      action: 'Ouvrir l’encyclopédie',
+    });
+  }
   // Centre d'administration : actions courantes d'un côté, réglages sensibles de l'autre. La liste des membres y est aussi rappelée.
   const pick = (hrefs: string[]) => visible.filter((r) => hrefs.includes(r.href));
   const sections: { title: string; text: string; tools: RouteDef[]; careful?: boolean }[] = [
     {
       title: 'Au quotidien',
       text: 'Les tâches courantes : sans risque pour les droits d’accès.',
-      tools: pick(['/admin/operations', '/admin/annonces', '/membres']),
+      tools: pick(['/admin/operations', '/admin/depart-collectif', '/admin/annonces', '/admin/rappels', '/membres']),
     },
     {
-      title: 'Site et bot',
-      text: 'Automatisations Discord, apparence du site et santé du bot.',
-      tools: pick(['/admin/automatisation', '/admin/configuration', '/admin/bot']),
+      title: 'Bot, site et contenu',
+      text: 'Automatisations Discord, salons, apparence du site, santé du bot, encyclopédie et Académie.',
+      tools: pick([
+        '/admin/automatisation',
+        '/admin/configuration',
+        '/admin/bot',
+        '/admin/encyclopedie',
+        '/admin/academie',
+        '/admin/veille',
+      ]),
     },
     {
       title: 'Accès et sécurité',
@@ -50,11 +116,12 @@ export default async function AdminHome() {
       title="Centre d'administration"
       subtitle="Les outils des responsables, rangés par usage. Chaque action est contrôlée côté serveur et journalisée."
     >
-      <div className="grid gap-4 sm:grid-cols-3">
+      <SetupChecklist items={setup} />
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {[
-          ['Rôles Discord synchronisés', roles],
-          ['Permissions accordées', grants],
-          ['Membres connus', members],
+          ['Rôles du serveur Discord', roles],
+          ['Droits accordés aux rôles', grants],
+          ['Membres présents', members],
         ].map(([label, value]) => (
           <div key={label as string} className="card p-5">
             <p className="eyebrow">{label}</p>

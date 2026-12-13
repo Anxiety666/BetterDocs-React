@@ -75,6 +75,8 @@ export function PermissionsAdmin({
   const [selectedId, setSelectedId] = useState<string | null>(initialRoles[0]?.id ?? null);
   const [draft, setDraft] = useState<string[]>(initialRoles[0]?.permissions ?? []);
   const [filter, setFilter] = useState('');
+  const [permQuery, setPermQuery] = useState('');
+  const [onlyGranted, setOnlyGranted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
@@ -82,6 +84,15 @@ export function PermissionsAdmin({
   const readOnly = selected ? !selected.editable : true;
   const dirty = selected ? !sameSet(draft, selected.permissions) : false;
   const visible = useMemo(() => roles.filter((r) => r.name.toLowerCase().includes(filter.trim().toLowerCase())), [roles, filter]);
+
+  const matches = (p: Group['permissions'][number]) => {
+    const q = permQuery.trim().toLowerCase();
+    if (onlyGranted && !draft.includes(p.key)) return false;
+    return !q || `${p.label} ${p.description} ${p.key}`.toLowerCase().includes(q);
+  };
+  const grantedCount = draft.length;
+  const sensitiveKeys = new Set(groups.flatMap((g) => g.permissions.filter((p) => p.sensitive).map((p) => p.key)));
+  const sensitiveCount = draft.filter((k) => sensitiveKeys.has(k)).length;
 
   function select(role: Role) {
     setSelectedId(role.id);
@@ -196,11 +207,50 @@ export function PermissionsAdmin({
                   <h2 id="matrice-titre" className="text-xl font-semibold">
                     {selected.name}
                   </h2>
+                  <p className="text-sm text-dim">
+                    {grantedCount === 0
+                      ? 'Aucun droit accordé : ce rôle ne donne accès à rien de plus.'
+                      : `${grantedCount} droit${grantedCount > 1 ? 's' : ''} accordé${grantedCount > 1 ? 's' : ''}${sensitiveCount ? `, dont ${sensitiveCount} sensible${sensitiveCount > 1 ? 's' : ''}` : ''}.`}
+                  </p>
                   <p className="font-mono text-xs text-dim">Rôle Discord · ID {selected.id}</p>
                 </div>
-                <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!dirty || busy || readOnly}>
-                  <Icon name="check" className="size-4" /> Enregistrer
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {dirty && !readOnly && (
+                    <>
+                      <span className="text-sm text-gold" role="status">
+                        Modifications non enregistrées
+                      </span>
+                      <button type="button" className="btn" onClick={() => setDraft(selected.permissions)} disabled={busy}>
+                        Annuler
+                      </button>
+                    </>
+                  )}
+                  <button type="button" className="btn btn-primary" onClick={() => void save()} disabled={!dirty || busy || readOnly}>
+                    <Icon name="check" className="size-4" /> Enregistrer
+                  </button>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <label htmlFor="perm-q" className="sr-only">
+                  Chercher un droit
+                </label>
+                <input
+                  id="perm-q"
+                  type="search"
+                  className="input min-h-11 max-w-xs flex-1 lg:min-h-9"
+                  placeholder="Chercher un droit (ex. annonces, banque)"
+                  value={permQuery}
+                  onChange={(e) => setPermQuery(e.target.value)}
+                />
+                <label className="flex min-h-11 items-center gap-2 text-sm lg:min-h-9">
+                  <input
+                    type="checkbox"
+                    className="size-4 accent-[#d92b3d]"
+                    checked={onlyGranted}
+                    onChange={(e) => setOnlyGranted(e.target.checked)}
+                  />
+                  Seulement les droits accordés
+                </label>
               </div>
 
               {readOnly && (
@@ -209,52 +259,57 @@ export function PermissionsAdmin({
                 </p>
               )}
               <div className="mt-6 space-y-6">
-                {groups.map((g) => (
-                  <fieldset key={g.kind}>
-                    <legend className="eyebrow mb-2">{g.label}</legend>
-                    <div className="space-y-2">
-                      {g.permissions.map((p) => {
-                        const allowed = delegable.includes(p.key);
-                        return (
-                          <label
-                            key={p.key}
-                            className={`flex items-start gap-3 rounded-lg border border-line bg-panel-2 p-3 ${allowed && !readOnly ? 'cursor-pointer hover:border-[#3a3a46]' : 'cursor-not-allowed opacity-55'}`}
-                          >
-                            <input
-                              type="checkbox"
-                              className="mt-1 size-4 accent-[#d92b3d]"
-                              checked={draft.includes(p.key)}
-                              disabled={!allowed || busy || readOnly}
-                              onChange={() => toggle(p.key)}
-                            />
-                            <span className="min-w-0">
-                              <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-                                {p.label}
-                                {p.sensitive && (
-                                  <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-xs font-medium text-gold">
-                                    Sensible
+                {groups
+                  .map((g) => ({ g, list: g.permissions.filter(matches) }))
+                  .filter((x) => x.list.length > 0)
+                  .map(({ g, list }) => (
+                    <fieldset key={g.kind}>
+                      <legend className="eyebrow mb-2">{g.label}</legend>
+                      <div className="space-y-2">
+                        {list.map((p) => {
+                          const allowed = delegable.includes(p.key);
+                          return (
+                            <label
+                              key={p.key}
+                              className={`flex items-start gap-3 rounded-lg border border-line bg-panel-2 p-3 ${allowed && !readOnly ? 'cursor-pointer hover:border-[#3a3a46]' : 'cursor-not-allowed opacity-55'}`}
+                            >
+                              <input
+                                type="checkbox"
+                                className="mt-1 size-4 accent-[#d92b3d]"
+                                checked={draft.includes(p.key)}
+                                disabled={!allowed || busy || readOnly}
+                                onChange={() => toggle(p.key)}
+                              />
+                              <span className="min-w-0">
+                                <span className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                                  {p.label}
+                                  {p.sensitive && (
+                                    <span className="rounded border border-gold/40 bg-gold/10 px-1.5 text-xs font-medium text-gold">
+                                      Sensible
+                                    </span>
+                                  )}
+                                  {p.sensitive && (
+                                    <Hint label="permission sensible">
+                                      Cette permission permet d’écrire, d’administrer ou de voir des données d’autres membres. Elle n’est
+                                      jamais accordée automatiquement, elle est vérifiée en direct auprès de Discord à chaque action et
+                                      chaque changement est journalisé. Ne l’accordez qu’aux rôles de confiance.
+                                    </Hint>
+                                  )}
+                                </span>
+                                <span className="block text-sm text-dim">{p.description}</span>
+                                {!allowed && (
+                                  <span className="block text-xs text-dim">
+                                    Vous ne détenez pas ce droit : vous ne pouvez pas l’accorder.
                                   </span>
                                 )}
-                                {p.sensitive && (
-                                  <Hint label="permission sensible">
-                                    Cette permission permet d’écrire, d’administrer ou de voir des données d’autres membres. Elle n’est
-                                    jamais accordée automatiquement, elle est vérifiée en direct auprès de Discord à chaque action et chaque
-                                    changement est journalisé. Ne l’accordez qu’aux rôles de confiance.
-                                  </Hint>
-                                )}
+                                <span className="sr-only">Identifiant technique : {p.key}</span>
                               </span>
-                              <span className="block text-sm text-dim">{p.description}</span>
-                              <span className="block font-mono text-xs text-dim">
-                                {p.key}
-                                {!allowed && ' · vous ne détenez pas cette permission'}
-                              </span>
-                            </span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                ))}
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+                  ))}
               </div>
             </>
           ) : (
