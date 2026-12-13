@@ -37,7 +37,8 @@ const CH_PUBLIC = '810000000000000002';
 const CH_LEAKY = '810000000000000003';
 const BOT_ROLE = '710000000000000199';
 const actor = { discordId: '820000000000000008', username: 'Aigle' };
-const NOW = new Date('2026-12-12T10:00:00Z');
+// Proche de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle : une date figée trop ancienne fausse les verrous), arrondie à l'heure SUIVANTE (jamais dans le passé).
+const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
 const input = (over: Partial<AnnouncementInput> = {}): AnnouncementInput => ({
   title: 'Sortie du soir',
   content: 'Rendez-vous à 21 h.',

@@ -14,10 +14,17 @@ const PAGES = {
 };
 (async () => {
   const browser = await chromium.launch();
-  for (const [dev, opts] of [['pc', { viewport: { width: 1440, height: 900 } }], ['tel', { ...devices['iPhone 13'] }]]) {
+  for (const [dev, opts] of [
+    ['pc', { viewport: { width: 1440, height: 900 } }],
+    ['tel', { ...devices['iPhone 13'] }],
+  ]) {
     for (const [role, pages] of Object.entries(PAGES)) {
       const ctx = await browser.newContext(opts);
-      await ctx.addInitScript(() => { try { localStorage.setItem('robrun.guide.v1', 'done'); } catch {} });
+      await ctx.addInitScript(() => {
+        try {
+          localStorage.setItem('robrun.guide.v1', 'done');
+        } catch {}
+      });
       const page = await ctx.newPage();
       page.setDefaultTimeout(15000);
       await page.goto(`${BASE}/connexion`);

@@ -31,7 +31,8 @@ import { FakeDiscord, GUILD_ID } from '../../../test-support/fake-discord';
 import { noSleep } from '../../../test-support/noop';
 
 const prisma = testPrisma();
-const NOW = new Date('2026-12-12T10:00:00Z');
+// Proche de l'horloge réelle (la base et le faux Discord utilisent l'heure réelle : une date figée trop ancienne fausse les verrous), arrondie à l'heure SUIVANTE (jamais dans le passé).
+const NOW = new Date(Math.ceil(Date.now() / 3_600_000) * 3_600_000);
 const START = new Date('2026-12-14T19:30:00Z');
 const ORG = '820000000000000001'; // organisateur (events.create seulement)
 const ADM = '820000000000000002'; // events.update

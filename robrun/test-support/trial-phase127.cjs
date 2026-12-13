@@ -8,12 +8,22 @@ const BASE = 'http://localhost:3000';
 const OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 const out = [];
-const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); console.log(out.at(-1)); };
+const check = (ok, msg) => {
+  out.push(`${ok ? 'OK ' : 'KO '} ${msg}`);
+  console.log(out.at(-1));
+};
 (async () => {
   const browser = await chromium.launch();
-  for (const [dev, opts] of [['pc', { viewport: { width: 1440, height: 900 } }], ['tel', { ...devices['iPhone 13'] }]]) {
+  for (const [dev, opts] of [
+    ['pc', { viewport: { width: 1440, height: 900 } }],
+    ['tel', { ...devices['iPhone 13'] }],
+  ]) {
     const ctx = await browser.newContext(opts);
-    await ctx.addInitScript(() => { try { localStorage.setItem('robrun.guide.v1', 'done'); } catch {} });
+    await ctx.addInitScript(() => {
+      try {
+        localStorage.setItem('robrun.guide.v1', 'done');
+      } catch {}
+    });
     const page = await ctx.newPage();
     page.setDefaultTimeout(15000);
     await page.goto(`${BASE}/connexion`);
@@ -25,7 +35,10 @@ const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); console.l
     await page.screenshot({ path: `${OUT}/${dev}-dashboard.png`, fullPage: true });
     await page.goto(`${BASE}/admin/automatisation`);
     await page.waitForTimeout(2500);
-    check((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, `${dev} automatisation : pas de débordement horizontal`);
+    check(
+      (await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1,
+      `${dev} automatisation : pas de débordement horizontal`,
+    );
     // Assistant : jusqu'à l'aperçu, rien d'enregistré
     await page.getByRole('button', { name: 'Configuration recommandée' }).click();
     await page.waitForTimeout(800);
@@ -43,9 +56,15 @@ const check = (ok, msg) => { out.push(`${ok ? 'OK ' : 'KO '} ${msg}`); console.l
     await page.waitForTimeout(1500);
     check((await page.getByText('Aperçu avec des valeurs fictives').count()) === 1, `${dev} assistant : étape aperçu atteinte`);
     await page.screenshot({ path: `${OUT}/${dev}-assistant-apercu.png`, fullPage: false });
-    check((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1, `${dev} assistant : pas de débordement horizontal`);
+    check(
+      (await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) <= 1,
+      `${dev} assistant : pas de débordement horizontal`,
+    );
     await page.getByRole('button', { name: 'Suivant' }).click();
-    check((await page.getByRole('button', { name: 'Confirmer et enregistrer' }).count()) === 1, `${dev} assistant : étape de confirmation (rien enregistré)`);
+    check(
+      (await page.getByRole('button', { name: 'Confirmer et enregistrer' }).count()) === 1,
+      `${dev} assistant : étape de confirmation (rien enregistré)`,
+    );
     await page.getByRole('button', { name: 'Fermer' }).first().click();
     // Carte : sélecteur de modèle
     await page.getByRole('button', { name: 'Configurer' }).first().click();
