@@ -15,6 +15,7 @@ import { AppShell } from '@/components/app-shell';
 import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news';
 import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard } from '@/components/dashboard-hq';
+import { MyShortcuts } from '@/components/my-shortcuts';
 import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
 import { IntelSummary } from '@/components/intel-summary';
@@ -208,6 +209,10 @@ export default async function DashboardPage() {
       }
     >
       <div className="space-y-10">
+        <MyShortcuts
+          userId={ctx.user.id}
+          routes={visibleRoutes(ctx.permissions).map((r) => ({ href: r.href, label: r.navLabel ?? r.label }))}
+        />
         <div className="grid gap-4 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <DashboardNews alerts={alerts} news={news} />

@@ -166,7 +166,18 @@ export function PageHero({
         <div className="min-w-0">
           {chip}
           <h1 className="display mt-2 text-balance text-3xl sm:mt-3 sm:text-5xl">{title}</h1>
-          {subtitle && <p className="mt-3 max-w-xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+          {subtitle && (
+            <>
+              <details className="group sm:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">À propos de cette page</span>
+                  <span className="hidden group-open:inline">Masquer</span>
+                </summary>
+                <p className="text-pretty pb-1 text-sm text-dim">{subtitle}</p>
+              </details>
+              <p className="mt-3 hidden max-w-xl text-pretty text-base text-dim sm:block">{subtitle}</p>
+            </>
+          )}
           {actions}
         </div>
         <div className="hero-side hidden md:block" aria-hidden="true">

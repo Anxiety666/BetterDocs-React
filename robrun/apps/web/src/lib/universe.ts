@@ -40,7 +40,7 @@ export type HeaderVariantId = 'immersive' | 'compact' | 'editorial' | 'functiona
 /** Composition d'en-tête par défaut d'une page (une page peut en choisir une autre via la propriété `variant` de la coquille). */
 export function headerVariantOf(href: string): HeaderVariantId {
   if (href.startsWith('/admin')) return 'functional';
-  if (['/encyclopedie', '/academie', '/live', '/renseignements'].includes(href)) return 'immersive';
+  if (['/encyclopedie', '/renseignements'].includes(href)) return 'immersive';
   if (['/annonces', '/aide'].includes(href)) return 'editorial';
   if (href === '/profil') return 'contextual';
   return 'compact';

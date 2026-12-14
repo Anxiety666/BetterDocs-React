@@ -235,7 +235,7 @@ export async function AppShell({
   return (
     <ShellFrame>
       <WelcomeGuide steps={steps} />
-      <QuickNavDialog items={quickItems} current={current} />
+      <QuickNavDialog items={quickItems} current={current} userId={ctx.user.id} />
       <a
         href="#contenu"
         className="sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text-black focus:not-sr-only focus:fixed focus:left-3 focus:top-3"

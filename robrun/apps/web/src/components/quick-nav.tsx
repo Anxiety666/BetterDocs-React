@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useNavPrefs, useRecordVisit } from '@/lib/nav-prefs';
 import { Icon } from './icons';
 
 export interface QuickNavItem {
@@ -56,21 +57,40 @@ export function QuickNavIconButton() {
  * Recherche rapide de page : Ctrl/⌘ + K, ou « / » hors d'un champ de saisie. Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer.
  * Ne propose que les pages déjà autorisées dans le menu ; le contrôle d'accès réel reste fait par chaque page, côté serveur.
  */
-export function QuickNavDialog({ items, current }: { items: QuickNavItem[]; current: string }) {
+export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem[]; current: string; userId: string }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const { pins, recents, togglePin } = useNavPrefs(userId);
+  useRecordVisit(
+    userId,
+    current,
+    items.some((i) => i.href === current),
+  );
 
   const results = useMemo(() => {
     const words = fold(q).split(/\s+/).filter(Boolean);
-    if (words.length === 0) return items;
-    return items.filter((i) => {
-      const hay = fold(`${i.label} ${i.description} ${i.group}`);
-      return words.every((w) => hay.includes(w));
-    });
-  }, [items, q]);
+    if (words.length === 0) {
+      // Sans saisie : favoris, puis pages récentes, puis le reste (uniquement des pages que le menu autorise).
+      const byHref = new Map(items.map((i) => [i.href, i]));
+      const pinned = pins.flatMap((h) => byHref.get(h) ?? []);
+      const recent = recents.flatMap((h) => (pins.includes(h) ? [] : (byHref.get(h) ?? []))).filter((i) => i.href !== current);
+      const used = new Set([...pinned, ...recent].map((i) => i.href));
+      return [
+        ...pinned.map((i) => ({ ...i, section: 'Favoris' })),
+        ...recent.map((i) => ({ ...i, section: 'Récemment consultées' })),
+        ...items.filter((i) => !used.has(i.href)).map((i) => ({ ...i, section: i.group })),
+      ];
+    }
+    return items
+      .filter((i) => {
+        const hay = fold(`${i.label} ${i.description} ${i.group}`);
+        return words.every((w) => hay.includes(w));
+      })
+      .map((i) => ({ ...i, section: i.group }));
+  }, [items, q, pins, recents, current]);
 
   const close = () => ref.current?.close();
   const go = (href: string) => {
@@ -158,13 +178,34 @@ export function QuickNavDialog({ items, current }: { items: QuickNavItem[]; curr
             }`}
           >
             <span className="min-w-0">
+              {(i === 0 || results[i - 1]?.section !== r.section) && q.trim() === '' && (
+                <span className="mb-1 block text-[11px] font-medium text-muted">{r.section}</span>
+              )}
               <span className="block truncate text-sm font-medium">{r.label}</span>
               <span className="block truncate text-xs text-muted">{r.description}</span>
             </span>
-            <span className="shrink-0 text-xs text-muted">{r.href === current ? 'Page actuelle' : r.group}</span>
+            <span className="flex shrink-0 items-center gap-2 text-xs text-muted">
+              {r.href === current ? 'Page actuelle' : q.trim() ? r.group : ''}
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={pins.includes(r.href) ? `Retirer ${r.label} des favoris` : `Épingler ${r.label} dans mes favoris`}
+                aria-pressed={pins.includes(r.href)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePin(r.href);
+                }}
+                className="grid size-9 place-items-center rounded-lg text-base hover:bg-white/10"
+              >
+                {pins.includes(r.href) ? '★' : '☆'}
+              </button>
+            </span>
           </li>
         ))}
       </ul>
+      <p className="border-t border-line px-4 py-2 text-xs text-muted">
+        ☆ épingle une page sur votre accueil. Favoris et pages récentes restent dans ce navigateur, vous seul les voyez.
+      </p>
     </dialog>
   );
 }
