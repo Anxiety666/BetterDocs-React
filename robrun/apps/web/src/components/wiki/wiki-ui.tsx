@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Emblem, emblemKindOf } from '@/components/ui/emblems';
 import { Glyph, glyphKindOf } from '@/components/ui/glyphs';
 
@@ -85,34 +85,63 @@ export interface CardEntry extends RowEntry {
 }
 const withFrom = (slug: string, from?: string) => `/encyclopedie/${slug}${from ? `?de=${encodeURIComponent(from)}` : ''}`;
 
-/** Fiche en vignette (grille) : silhouette originale pour armes et véhicules, repère de type sinon. */
+const RARITY_COLOR: Record<Reliability, string> = {
+  OFFICIAL: '#4cc38a',
+  MULTI_SOURCE: '#4cc38a',
+  COMMUNITY_TESTED: '#d9a73f',
+  TO_CONFIRM: '#8a8a92',
+  OUTDATED: '#ec6b5e',
+};
+/** Rareté LUE dans le résumé de la fiche (« rareté épique »), jamais déduite : absente = pas de couleur de rareté. */
+const RARITIES: [string, string][] = [
+  ['mythique', '#e0529c'],
+  ['légendaire', '#e3a53c'],
+  ['épique', '#a794ee'],
+  ['peu commun', '#52c48f'],
+  ['rare', '#62aee6'],
+  ['commun', '#9aa0aa'],
+];
+export function rarityOf(summary: string): { label: string; color: string } | null {
+  const m = /rareté\s+([a-zéèê ]+?)(?:\s*[·.,;]|$)/i.exec(summary);
+  const word = m?.[1]?.trim().toLowerCase();
+  const hit = RARITIES.find(([l]) => l === word);
+  return hit ? { label: hit[0], color: hit[1] } : null;
+}
+/** Fiche en vignette (grille) façon collection : scène de silhouette large, bandeau de fiabilité, nom et résumé. */
 export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
   const visual = e.kind === 'WEAPON' || e.kind === 'VEHICLE';
+  const rel = (e.reliability in RELIABILITY_LABELS_FR ? e.reliability : 'TO_CONFIRM') as Reliability;
+  const rar = rarityOf(e.summary);
   return (
     <li>
       <Link
         href={withFrom(e.slug, from)}
-        className="card group flex h-full min-h-40 flex-col gap-2 p-4 transition-colors hover:border-line-strong"
+        style={{ '--rar': rar?.color ?? RARITY_COLOR[rel] } as CSSProperties}
+        className="da-loot group h-full min-h-64"
       >
-        {visual ? (
-          <Glyph
-            kind={glyphKindOf(`${e.category ?? ''} ${e.summary.split('·')[0] ?? ''}`)}
-            className="h-12 w-full max-w-40 opacity-70 transition-opacity group-hover:opacity-100"
-          />
-        ) : (
-          <span className="flex items-center justify-between gap-2">
-            <Emblem
-              kind={emblemKindOf(e.kind)}
-              className="h-10 w-20 text-[var(--u,var(--color-dim))] opacity-70 transition-opacity group-hover:opacity-100"
+        <span className="da-loot-stage" aria-hidden="true">
+          {visual ? (
+            <Glyph
+              kind={glyphKindOf(`${e.category ?? ''} ${e.summary.split('·')[0] ?? ''}`)}
+              className="h-20 w-full max-w-60 px-4 opacity-90 transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            <span className="text-xs text-muted">{kindLabel(e.kind)}</span>
+          ) : (
+            <Emblem kind={emblemKindOf(e.kind)} className="h-16 w-32 text-[var(--rar)] opacity-80" />
+          )}
+          <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">{kindLabel(e.kind)}</span>
+          {rar && (
+            <span className="absolute right-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs" style={{ color: rar.color }}>
+              {rar.label.charAt(0).toUpperCase() + rar.label.slice(1)}
+            </span>
+          )}
+        </span>
+        <span className="flex flex-1 flex-col gap-1.5 p-4">
+          <span className="text-base font-medium leading-snug">{e.nameFr ?? e.nameEn}</span>
+          {e.nameFr && <span className="-mt-1 text-xs text-muted">{e.nameEn}</span>}
+          {e.summary && <span className="line-clamp-2 text-sm text-dim">{e.summary}</span>}
+          <span className="mt-auto pt-2">
+            <ReliabilityBadge value={e.reliability} />
           </span>
-        )}
-        <p className="font-medium leading-snug">{e.nameFr ?? e.nameEn}</p>
-        {e.nameFr && <p className="-mt-1 text-xs text-muted">{e.nameEn}</p>}
-        {e.summary && <p className="line-clamp-2 text-sm text-dim">{e.summary}</p>}
-        <span className="mt-auto pt-1">
-          <ReliabilityBadge value={e.reliability} />
         </span>
       </Link>
     </li>

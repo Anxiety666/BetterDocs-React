@@ -4,9 +4,13 @@ import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
 
 export function HeroArt({ id }: { id: UniverseId }) {
   return (
-    <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-      <SceneArt id={id} />
-    </svg>
+    <>
+      <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+        <SceneArt id={id} />
+      </svg>
+      {/* Emplacement d'illustration originale (docs/ILLUSTRATIONS-A-FOURNIR.md) : déposer public/scenes/<univers>.webp ; fichier absent = rien n'est peint. */}
+      <div className="da-photo" aria-hidden="true" style={{ backgroundImage: `url(/scenes/${id}.webp)` }} />
+    </>
   );
 }
 

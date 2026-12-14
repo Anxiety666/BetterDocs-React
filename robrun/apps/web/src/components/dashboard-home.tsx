@@ -128,7 +128,7 @@ export function DashboardHero({
       <div className="hidden sm:block" aria-hidden="true">
         <HeroArt id="home" />
       </div>
-      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_minmax(0,26rem)] lg:items-center">
+      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="display text-3xl sm:text-6xl">
@@ -164,16 +164,13 @@ export function DashboardHero({
         </div>
 
         {canSeeEvents && (
-          <div
-            className="min-w-0 rounded-2xl bg-[#0d0c0f] p-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.07)] sm:p-6"
-            aria-labelledby="dh-next"
-          >
+          <div className="da-board da-brackets min-w-0 p-5 sm:p-8" aria-labelledby="dh-next">
             {featured ? (
               <>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium u-text">{featured.kind}</p>
-                    <h2 id="dh-next" className="display mt-1 text-xl sm:text-3xl">
+                    <p className="da-label">{featured.kind.toUpperCase()}</p>
+                    <h2 id="dh-next" className="display mt-1 text-2xl sm:text-4xl">
                       {featured.title}
                     </h2>
                   </div>
@@ -181,8 +178,8 @@ export function DashboardHero({
                     <Countdown startsAt={featured.startsAt} serverNow={serverNow} large />
                   </div>
                 </div>
-                <p className="mt-1 text-sm text-dim">{featured.meta}</p>
-                <p className="mt-2 text-sm tabular-nums text-dim">
+                <p className="mt-2 text-base text-dim">{featured.meta}</p>
+                <p className="mt-2 text-base tabular-nums text-fg/80">
                   {featured.note}
                   {quick && !quick.myResponse && ' · vous n’avez pas encore répondu'}
                 </p>

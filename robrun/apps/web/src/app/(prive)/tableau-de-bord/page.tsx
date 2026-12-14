@@ -227,7 +227,7 @@ export default async function DashboardPage() {
           <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
         )}
         {(canWiki || ctx.permissions.has('contributions.view')) && (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
             {academy && <AcademyCard overview={academy} />}
             {canWiki && <AssistantCard />}
             {ctx.permissions.has('contributions.view') && <FinanceGlance csrfToken={ctx.csrfToken} />}

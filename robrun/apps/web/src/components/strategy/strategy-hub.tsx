@@ -57,8 +57,23 @@ export function StrategyHub({
   const [tab, setTab] = useState<Tab>(TABS.find(([id]) => id === initial?.tab)?.[0] ?? 'armes');
   return (
     <div className="space-y-5">
-      <div role="tablist" aria-label="Outils de stratégie" className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {TABS.map(([id, label]) => (
+      <label className="block sm:hidden">
+        <span className="da-label">Outil</span>
+        <select
+          value={tab}
+          onChange={(ev) => setTab(ev.target.value as Tab)}
+          aria-label="Choisir l’outil de stratégie"
+          className="mt-1 min-h-12 w-full rounded-xl border border-white/10 bg-[#18151a] px-4 text-base text-fg"
+        >
+          {TABS.map(([id, label], i) => (
+            <option key={id} value={id}>
+              {i + 1}. {label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div role="tablist" aria-label="Outils de stratégie" className="hidden grid-cols-4 gap-2 sm:grid xl:grid-cols-8">
+        {TABS.map(([id, label], i) => (
           <button
             key={id}
             role="tab"
@@ -66,9 +81,12 @@ export function StrategyHub({
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
             onClick={() => setTab(id)}
-            className={`min-h-11 shrink-0 rounded-full px-4 text-sm lg:min-h-9 ${tab === id ? 'u-soft font-medium text-fg shadow-[inset_0_0_0_1px_var(--u-line)]' : 'bg-white/5 text-dim hover:text-fg'}`}
+            className="da-slot"
           >
-            {label}
+            <span className="da-slot-n" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="text-sm font-medium">{label}</span>
           </button>
         ))}
       </div>

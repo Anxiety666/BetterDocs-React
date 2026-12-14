@@ -529,3 +529,136 @@ html {
   mask-image: radial-gradient(ellipse 85% 100% at 60% 55%, #000 35%, transparent 82%);
   pointer-events: none;
 }
+
+/* ===== Phase 12.9.2 — direction artistique (propositions Accueil / Encyclopédie / STRATEGY) =====
+   Signature : repères d'angle tactiques (.da-brackets). Surfaces rehaussées (.da-raised) : un cran plus clair que .card
+   pour casser l'empilement de gris sur noir. La couleur riche reste dans les « moments » (scène, fiche-trophée, emplacement). */
+.da-raised {
+  background: linear-gradient(180deg, #221e24, #1a171c);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 18px 40px -24px rgb(0 0 0 / 0.9);
+}
+.da-brackets {
+  position: relative;
+}
+.da-brackets::before,
+.da-brackets::after {
+  content: '';
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-color: var(--u, var(--color-signal));
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.da-brackets::before {
+  top: 0.625rem;
+  left: 0.625rem;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 4px;
+}
+.da-brackets::after {
+  right: 0.625rem;
+  bottom: 0.625rem;
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-bottom-right-radius: 4px;
+}
+.da-board {
+  background: linear-gradient(180deg, #1d191e, #121014);
+  border: 1px solid color-mix(in srgb, var(--u) 38%, rgb(255 255 255 / 0.08));
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 28px 60px -28px rgb(0 0 0 / 0.95);
+}
+.da-label {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--u, var(--color-signal));
+}
+/* Fiche-trophée : scène claire pour la silhouette, bandeau de fiabilité (--rar) sur le bord. */
+.da-loot {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, #221e24, #1a171c);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow: 0 16px 36px -26px rgb(0 0 0 / 0.95);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.da-loot::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--rar, var(--color-line-strong));
+  z-index: 1;
+}
+.da-loot:hover {
+  border-color: color-mix(in srgb, var(--rar, #fff) 55%, transparent);
+}
+.da-loot-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 7.5rem;
+  color: var(--rar, var(--color-dim));
+  background:
+    radial-gradient(ellipse 70% 80% at 50% 60%, rgb(255 255 255 / 0.07), transparent 70%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 12px), #15121a;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+/* Emplacement d'équipement (STRATEGY) : numéro, libellé, état actif en surface plus claire. */
+.da-slot {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: #18151a;
+  padding: 0 0.875rem;
+  color: var(--color-dim);
+  text-align: left;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.da-slot:hover {
+  color: var(--color-fg);
+  background: #201c22;
+}
+.da-slot[aria-selected='true'] {
+  color: var(--color-fg);
+  background: color-mix(in srgb, var(--u) 16%, #1d191e);
+  border-color: color-mix(in srgb, var(--u) 60%, transparent);
+}
+.da-slot-n {
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  color: var(--u);
+  opacity: 0.85;
+}
+/* Emplacement d'illustration (phase 12.9.2) : posée AU-DESSUS du motif vectoriel, sous le texte ; absente = invisible. */
+.da-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-size: cover;
+  background-position: center;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  pointer-events: none;
+}
