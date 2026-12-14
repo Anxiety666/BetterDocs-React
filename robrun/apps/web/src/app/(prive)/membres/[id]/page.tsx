@@ -45,7 +45,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   if (!/^[a-z0-9]{20,32}$/.test(id)) notFound();
   const deps = getDeps();
   const details = ctx.permissions.has('members.details.view');
-  const m = await getMember(deps.prisma, id, { detail: details, ownerDiscordIds: deps.config.adminDiscordUserIds });
+  const m = await getMember(deps.prisma, id, { detail: details });
   if (!m) notFound();
   const detail = 'discordId' in m ? m : null;
   const mine = m.id === ctx.user.id;
