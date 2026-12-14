@@ -1,36 +1,17 @@
-# Rapport phase 12.8 — Finition et consolidation
+# Rapport phase 12.8 — Finition et préparation à la mise en service
 
-Ce rapport distingue ce qui est **réellement fait** de ce qui ne l'est pas. Rien n'est présenté comme une refonte complète quand ce n'en est pas une.
+État **honnête** par priorité. Légende : terminé / partiel / non réalisé. Rien n'est validé avec un vrai Discord (voir `docs/RECETTE-DISCORD-REEL.md`). Suivi détaillé : `docs/SUIVI-12-8.md`. Ce rapport remplace les versions antérieures (qui annonçaient « non réalisé » pour des points désormais faits).
 
-## État par objectif
-
-| # | Objectif | État | Détail |
+| Priorité | État | Ce qui est fait | Limites |
 | --- | --- | --- | --- |
-| 1 | Direction artistique (revue visuelle complète) | **non réalisé** | Pas de nouvelle revue visuelle avec captures avant/après dans ce lot ; les captures 12.7 restent la référence. |
-| 2 | Simplicité par page | **partiel** | Indicateur de préparation des automatisations avec phrase d'aide ; packs de droits recommandés expliqués. Pas de passage page par page. |
-| 3 | Navigation par univers | **terminé** | Menu : Accueil, Gestion du clan, Finances, Opérations et départs, Intelligence et stratégie, Academy et encyclopédie, Aide, puis Administration (3 sous-groupes). Routes inchangées ; visibilité toujours par permission (test de navigation vert). |
-| 4 | Automatisations (26) | **partiel** | Audit automatisé des 26 (clés, bornes, horaires, tolérances, aperçus, mentions) : 105 tests ; indicateur « Prête à fonctionner / Configuration incomplète / Désactivée volontairement / En erreur / Active et opérationnelle » sur chaque carte. Aucune activation ni écrasement automatique. Sections simples/avancées des pages rappels, opérations et formulaires admin : **non réalisées**. Points à surveiller : seuil `tech_finance_failures` = 1 (peut être bruyant), `finance_alerts` sans seuil de gros retrait par défaut. |
-| 5 | Refonte visuelle d'El Zobbot | **partiel** | Inventaire complet des familles (`docs/INVENTAIRE-EMBEDS-BOT.md`). Aucun embed n'a été redessiné dans ce lot : le design 12.6 était déjà appliqué. Alertes et MP : non retravaillés (le titre du MP est figé par test). |
-| 6 | Interactions Discord (erreurs, expirations…) | **non réalisé** | Vérification non refaite dans ce lot ; couvert partiellement par la recette. |
-| 7 | ZOBIUM ACADEMY pédagogique | **non réalisé** | Les niveaux de 12.7 restent tels quels. |
-| 8 | ZOBIUM INTELLIGENCE (c02, h20, x35, v89, v91, v92) | **non réalisé** | Aucune modification du moteur ; pas de nouveau jeu de validation indépendant. Résultats conservés : premier passage `HELD_OUT_6` 73,1 %, 81,7 % après corrections 12.7, global 91,2 %. |
-| 9 | Packs de droits recommandés | **terminé** | `savoir` (`wiki.view`), `veille` (`intel.view`), `operations` (`events.view`) : permissions non sensibles uniquement (`packIsSafe`), conséquences affichées, confirmation par rôle, passage par la route existante (hiérarchie, anti-élévation, audit), jamais automatique. 3 tests. |
-| 10 | Vérification visuelle réelle des 7 parcours | **non réalisé** | Pas de nouvelle session navigateur dans ce lot. |
-| 11 | Préparation aux conditions réelles | **terminé** | `docs/RECETTE-DISCORD-REEL.md` : 18 tests, distinction sans écriture / environnement isolé. |
-| 12 | Solidité et validation | voir ci-dessous | |
+| P1 Sécurité et fiabilité | **terminé (revue statique + tests)** | Revue indépendante (`security-reviewer`) puis vérification de chaque constat dans le code avant correction : @everyone/id du serveur via `roleIds` (refus 422 à l'écriture + filtre à l'envoi), `$&` dans les rappels, notifications financières terminées dans une transaction, doublon de départ (seul `P2002`), annonce de Wipe réservée au serveur du clan, double clic de partage, identifiant de session de l'assistant aléatoire, caractères bidi et liens masqués neutralisés. 4 tests de sécurité + test du double clic. | Non corrigés (faible impact, documentés) : plafond quotidien des rappels automatiques non verrouillé, titres d'opérations restreintes dans le rappel d'inscription (cas limite), `submitFeedback` non atomique, charge de requêtes du moteur. Comportements Discord réels non vérifiés. |
+| P2 Connaissances en production | **terminé** | `knowledgeReport` / `explainSearch` (lecture seule) ; `npm run wiki:diagnostic -- --rapport [--question "…"] [--json]` : nombre de fiches/passages, catégories, types manquants, fiabilité, sources, derniers imports et erreurs, LIVE, Academy, journal des questions sans réponse, verdict en français. Procédure Railway dans la recette. Base de démonstration chargée (664 fiches, 2150 passages, 18 modules). | Pas d'accès à la base Railway réelle : la procédure est à lancer par l'utilisateur. |
+| P3 Automatisations clés en main | **partiel** | Test de bout en bout des 26 sur base de test (configuration minimale → écriture 200, test fictif, exécution, aucun `@everyone`, limites Discord, pas de variable non résolue) ; modèles jamais activés ni écrasants ; recherche « technique » corrigée (catégorie, accents, mots multiples) ; exemple de message sans fausse mention. | Vue « essentiel / avancé » des 26 cartes non remaniée en 12.8 ; revue individuelle documentée par le test, pas par une grille page à page. |
+| P4 Ergonomie | **partiel** | Bannière d'erreur dans le formulaire d'opération (les messages étaient cachés derrière la boîte de dialogue) + ouverture des réglages avancés concernés ; compositeur de l'assistant réduit sur téléphone ; boutons grisés expliqués (contributions, assistant, confidentialité) ; état vide du tableau de bord. | Revue visuelle Unslop non refaite en 12.8 ; audit des 66 pages non relancé après ces modifications. |
+| P5 Finition d'El Zobbot | **partiel** | Réponses « pas de réponse » / précision / à vérifier de l'assistant et vues serveurs, wipe estimé, joueurs, actualités passées sur `callout`, `nextStep`, `problemBlock`. Test de commandes mis à jour (libellé voulu). | `/aide`, MP et alertes déjà au bon niveau (12.6/12.8) non retouchés ; aperçus Discord générés non refaits. |
+| P6 Intelligence | **partiel** | Nouveau jeu inédit `HELD_OUT_8` (24 cas) écrit avant mesure : **premier passage 91,7 % (22/24)**, publié avec ses échecs dans `docs/BENCHMARK-VALIDATION-8.md` ; jeu n° 7 conservé à 71,2 %. Expérience « garde de couverture du sujet » **mesurée puis retirée** (95,3 % → 92,9 %). Inventaire des lacunes (moteur / données). | Aucune amélioration du moteur conservée en 12.8 : y20/y21, suites (x33, x35, v91) et comparaisons (v26, w11, v35) restent en échec. Le 95,3 % global n'est pas une mesure de généralisation. |
+| P7 Validation des interfaces | **non réalisé en fin de phase** | Captures desktop/téléphone des 7 profils faites avant les dernières corrections (voir `SUIVI-12-8.md`). | Parcours complets et audit 66 pages à rejouer après les corrections de P4. |
+| P8 Documentation | **terminé** | Ce rapport, `SUIVI-12-8.md`, `CLAUDE.md`, recette réécrite en liste ordonnée (Railway, Discord, 26 automatisations, interdits). | — |
 
-## Défauts corrigés
-- Lint : types de l'audit d'automatisation.
-- Menu : l'ancien groupe « Communauté » mélangeait membres et profil ; « Le jeu et l'aide » mélangeait IA, stratégie, Academy, aide.
-
-## Limites techniques restantes
-- Aucune validation avec un vrai Discord ni sur de vrais téléphones.
-- Les objectifs 1, 6, 7, 8, 10 restent à faire dans une prochaine phase.
-- Aucune phase 13 commencée.
-
-## Validation finale
-Voir la section « Résultat » ajoutée en fin de phase (tests, build, audit, CI).
-
-## Résultat
-- Format, lint, typecheck : propres. Tests propriétaire : 1618 verts (1 ignoré). Build OK. `npm audit --omit=dev` : 0 vulnérabilité.
-- Suite sous le rôle restreint et revue `security-reviewer` : non relancées dans ce lot (aucune écriture de droits nouvelle hors route existante).
+## Résultat de la validation
+Voir la section finale ci-dessous, complétée après exécution.

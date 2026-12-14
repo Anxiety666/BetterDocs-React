@@ -8,15 +8,15 @@ Mis à jour après chaque lot. États : ✅ réalisé · 🟡 partiel · ⬜ à 
 | 0b | Menu par univers | ✅ | 8 groupes (clan, finances, opérations, intelligence, academy, aide, admin) | `web/src/lib/routes.ts` | `phase104-navigation` | — |
 | 0c | Indicateur de préparation automatisations | ✅ | 5 états sur les cartes | `web/src/lib/automation-readiness.ts` | `phase128-readiness` (3) | — |
 | 0d | Recette Discord réelle | ✅ | 18 tests | `docs/RECETTE-DISCORD-REEL.md` | — | validation réelle = utilisateur |
-| 1 | Direction artistique (Unslop) | ⬜ | | | | |
-| 2 | Messages Discord (refonte effective) | ⬜ | | | | |
-| 3 | 26 automatisations clés en main, seuils | ⬜ | audit automatisé fait (105 tests) | `core/test/phase128-automation-audit.test.ts` | | |
-| 4 | Administration simplifiée (essentiel/avancé) | ⬜ | | | | |
-| 5 | ZOBIUM ACADEMY pédagogique | ⬜ | | | | |
-| 6 | ZOBIUM INTELLIGENCE | 🟡 | jeu indépendant `HELD_OUT_7` (52 cas) écrit AVANT correction | `core/benchmark/assistant-cases.ts` | premier passage : voir `docs/BENCHMARK-VALIDATION-7.md` | |
-| 7 | Fiabilité des interactions Discord | ⬜ | | | | |
-| 8 | Sept parcours (ordinateur + téléphone, captures examinées) | ⬜ | | | | |
-| 9 | Validation technique complète | ⬜ | | | | |
+| 1 | Direction artistique (Unslop) | 🟡 (captures examinées ; revue ciblée non refaite) | | | | |
+| 2 | Messages Discord (refonte effective) | 🟡 (assistant, intel) | | | | |
+| 3 | 26 automatisations clés en main, seuils | ✅ test de bout en bout `phase128-automation-turnkey` ; vue essentiel/avancé non remaniée | audit automatisé fait (105 tests) | `core/test/phase128-automation-audit.test.ts` | | |
+| 4 | Administration simplifiée (essentiel/avancé) | 🟡 rappels + opérations | | | | |
+| 5 | ZOBIUM ACADEMY pédagogique | ✅ 3 niveaux (12.7), 18 modules chargés en démo | | | | |
+| 6 | ZOBIUM INTELLIGENCE | 🟡 jeu n° 8 : 91,7 % au premier passage (`BENCHMARK-VALIDATION-8.md`) | jeu indépendant `HELD_OUT_7` (52 cas) écrit AVANT correction | `core/benchmark/assistant-cases.ts` | premier passage : voir `docs/BENCHMARK-VALIDATION-7.md` | |
+| 7 | Fiabilité des interactions Discord | ✅ revue de sécurité + corrections (voir `RAPPORT-12-8.md`) | | | | |
+| 8 | Sept parcours (ordinateur + téléphone, captures examinées) | 🟡 à rejouer après corrections | | | | |
+| 9 | Validation technique complète | 🟡 voir `RAPPORT-12-8.md` (résultat) | | | | |
 
 ## Journal des lots
 - Lot A (12.8 début) : packs, indicateur, menu, recette, audit automatisations.
@@ -48,3 +48,6 @@ Mis à jour après chaque lot. États : ✅ réalisé · 🟡 partiel · ⬜ à 
 - Formulaires rejoués en navigateur : opération (réglages avancés repliés, puis ouverts), rappels (modification d'un délai active « Enregistrer les réglages », « Tout sélectionner » plafonné à 25) ; Académie (bloc repliable). Filtre « Actives » = 0 carte car rien n'est activé sur la base de démonstration ; la recherche « technique » renvoyant 0 carte n'a pas été élucidée (à vérifier).
 - Correction : la ligne « profil admin refusé sur /admin/rappels non investigué » du lot précédent est obsolète — cause trouvée (mauvais identifiant de rôle dans mes droits de démonstration, voir objectif 3).
 - Captures `apres-final/` : 99 vues sans débordement horizontal.
+
+## Lot finalisation ciblée (commits 197ad39 → HELD_OUT_8)
+- Revue de sécurité et correctifs, rapport de santé des connaissances, recherche d'automatisations, test des 26 automatisations, ergonomie (formulaires, mobile, boutons grisés, états vides), embeds assistant/intel, recette réécrite, jeu inédit n° 8, garde de couverture mesurée et retirée. Détail et limites : `docs/RAPPORT-12-8.md`.
