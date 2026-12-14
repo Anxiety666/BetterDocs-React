@@ -376,13 +376,27 @@ function ReviseDialog({
             </button>
           )}
           {mode === 'cancel' ? (
-            <button type="button" className="btn btn-danger" disabled={busy || !reasonOk} onClick={() => void send()}>
-              {busy ? 'Annulation…' : `Confirmer l’annulation de ${w.noun}`}
-            </button>
+            <>
+              {!reasonOk && (
+                <p className="mr-auto self-center text-xs text-dim" role="note">
+                  Saisissez le motif de l’annulation (5 caractères minimum) pour continuer.
+                </p>
+              )}
+              <button type="button" className="btn btn-danger" disabled={busy || !reasonOk} onClick={() => void send()}>
+                {busy ? 'Annulation…' : `Confirmer l’annulation de ${w.noun}`}
+              </button>
+            </>
           ) : step === 'form' ? (
-            <button type="button" className="btn btn-primary" disabled={!anyChange || !reasonOk} onClick={() => setStep('confirm')}>
-              Vérifier la correction
-            </button>
+            <>
+              {(!anyChange || !reasonOk) && (
+                <p className="mr-auto self-center text-xs text-dim" role="note">
+                  {!anyChange ? 'Modifiez au moins un champ (montant, date ou commentaire).' : 'Saisissez le motif (5 caractères minimum).'}
+                </p>
+              )}
+              <button type="button" className="btn btn-primary" disabled={!anyChange || !reasonOk} onClick={() => setStep('confirm')}>
+                Vérifier la correction
+              </button>
+            </>
           ) : (
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void send()}>
               {busy ? 'Enregistrement…' : 'Confirmer la correction'}

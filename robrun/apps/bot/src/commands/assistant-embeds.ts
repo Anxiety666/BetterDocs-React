@@ -1,5 +1,6 @@
 import type { Answer, AnswerTable, DeepDive } from '@robrun/core';
 import { neutralizeLinks } from '@robrun/core';
+import { callout, nextStep } from './design';
 import { COLOR, clip, reply, type ActionRow, type Button, type Embed, type ReplyPayload } from './embeds';
 
 /** Texte de fiche affiché tel quel : jamais de lien masqué ni de mention (la source du lien est toujours montrée à part). */
@@ -47,8 +48,20 @@ function blocks(a: Answer): Block[] {
 
 /** Pages de la réponse : page 1 = résumé, avertissements et premier tableau ; les suivantes = sections, tableaux, hypothèses. */
 export function answerPages(a: Answer): string[] {
-  const first: string[] = [`**${clip(noLinks(a.summary), 700)}**`];
-  if (a.warnings.length) first.push('', '⚠️ **À vérifier**', ...a.warnings.slice(0, 3).map((w) => `• ${clip(noLinks(w), 300)}`));
+  const summary = clip(noLinks(a.summary), 700);
+  const first: string[] = [];
+  if (a.status === 'NO_ANSWER') {
+    // Honnêteté d'abord : pas de réponse inventée, et une piste concrète pour la suite.
+    first.push(
+      callout('help', summary),
+      '',
+      nextStep('Reformulez avec le nom exact de l’objet, de l’arme ou du braquage, ou précisez votre budget ou votre équipe.'),
+    );
+  } else if (a.status === 'CLARIFY') {
+    first.push(`**${summary}**`, '', nextStep('Choisissez une proposition avec les boutons, ou précisez votre question.'));
+  } else first.push(`**${summary}**`);
+  if (a.warnings.length)
+    first.push('', ...a.warnings.slice(0, 3).map((w) => callout('warning', `**À vérifier** — ${clip(noLinks(w), 300)}`)));
   const t0 = a.tables[0];
   if (t0) first.push('', `__${t0.caption}__`, ...tableLines(t0));
   const pages: string[] = [clip(first.join('\n'), PAGE_CHARS)];

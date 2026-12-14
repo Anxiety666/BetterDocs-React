@@ -156,7 +156,7 @@ describe('10 — commandes slash de renseignements', () => {
   });
 
   it('/wipe : sans serveur du clan ; avec estimation (dite estimation) ; fermé = aucune remise à zéro', async () => {
-    expect((await run('wipe')).text).toMatch(/Aucun serveur de clan/);
+    expect((await run('wipe')).text).toMatch(/Aucun serveur n’est choisi comme serveur du clan/);
     await recordServersPage(
       db(),
       serversPageSchema.parse(

@@ -90,6 +90,10 @@ function Editor({
   const [d, setD] = useState(draft);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // Message d'erreur affiché DANS la fenêtre : les notifications flottantes passent derrière une fenêtre modale et resteraient invisibles.
+  const [formError, setFormError] = useState<string | null>(null);
+  const [advOpen, setAdvOpen] = useState(Boolean(draft.id));
+  const bannerRef = useRef<HTMLDivElement>(null);
   useEffect(() => ref.current?.showModal(), []);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -98,6 +102,7 @@ function Editor({
     e.preventDefault();
     setBusy(true);
     setErrors({});
+    setFormError(null);
     const common = {
       title: d.title,
       description: d.description,
@@ -130,6 +135,14 @@ function Editor({
     }
     const champs = (r.body as { champs?: { field: string; message: string }[] } | null)?.champs;
     if (champs) setErrors(Object.fromEntries(champs.map((c) => [c.field, c.message])));
+    // Un champ fautif rangé dans « Réglages avancés » : la section s'ouvre pour qu'il soit visible.
+    if (champs?.some((c) => ['capacity', 'organizerId', 'roleIds', 'reminderOffsets'].includes(c.field))) setAdvOpen(true);
+    setFormError(
+      champs?.length
+        ? `${r.message} Corrigez : ${champs.map((c) => c.message).join(' · ')}`
+        : r.message || 'L’opération n’a pas pu être enregistrée. Vérifiez les champs puis réessayez.',
+    );
+    window.setTimeout(() => bannerRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0);
     fb.error(r.message);
     if (r.status === 409) onSaved();
   }
@@ -151,6 +164,12 @@ function Editor({
             <Icon name="close" className="size-4" />
           </button>
         </div>
+        {formError && (
+          <div ref={bannerRef} role="alert" className="rounded-lg border border-signal/50 bg-signal/10 p-3 text-sm text-fg">
+            <p className="font-medium">L’opération n’est pas enregistrée</p>
+            <p className="mt-1 text-dim">{formError}</p>
+          </div>
+        )}
         <div>
           <label htmlFor="o-title" className="label">
             Titre
@@ -209,7 +228,11 @@ function Editor({
             {err('durationMinutes')}
           </div>
         </div>
-        <details className="rounded-lg border border-line px-4" open={Boolean(d.id)}>
+        <details
+          className="rounded-lg border border-line px-4"
+          open={advOpen}
+          onToggle={(e) => setAdvOpen((e.currentTarget as HTMLDetailsElement).open)}
+        >
           <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
             <span aria-hidden className="mr-2 text-dim">
               +
@@ -331,8 +354,8 @@ function Editor({
           <button type="button" className="btn" onClick={() => ref.current?.close()}>
             Annuler
           </button>
-          <button type="submit" className="btn btn-primary" disabled={busy}>
-            {d.id ? 'Enregistrer' : 'Créer l’opération'}
+          <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            {busy ? 'Enregistrement…' : d.id ? 'Enregistrer' : 'Créer l’opération'}
           </button>
         </div>
       </form>

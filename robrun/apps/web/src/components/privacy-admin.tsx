@@ -369,6 +369,15 @@ export function PrivacyAdmin({ csrfToken, me, initial }: { csrfToken: string; me
               <button type="button" className="btn !py-1.5" disabled={busy} onClick={() => void settle('cancel')}>
                 Annuler la proposition
               </button>
+              {settings.pendingBy === me ? (
+                <p className="w-full text-xs text-dim" role="note">
+                  Vous avez fait cette proposition : un autre administrateur doit la confirmer.
+                </p>
+              ) : Object.keys(proposed).length > 0 && !ack ? (
+                <p className="w-full text-xs text-dim" role="note">
+                  Cochez l’accusé de réception des nombres simulés pour pouvoir confirmer.
+                </p>
+              ) : null}
             </div>
             {settings.pendingBy === me && (
               <p className="hint mt-2">Vous êtes l’auteur de cette proposition : un autre administrateur doit la confirmer.</p>

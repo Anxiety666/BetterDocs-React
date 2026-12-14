@@ -231,6 +231,14 @@ export function AutomationWizard({
   const canNext =
     step === 0 ? channelId !== '' : step === 1 ? true : step === 2 ? selected.size > 0 && (!needsRoles || roleIds.length > 0) : true;
 
+  const nextHint = canNext
+    ? null
+    : step === 0
+      ? 'Choisissez un salon pour continuer.'
+      : selected.size === 0
+        ? 'Cochez au moins une automatisation pour continuer.'
+        : 'Choisissez le rôle concerné par les rappels pour continuer.';
+
   if (error) return <ErrorBox message={error} onRetry={() => void load()} />;
   if (!presets) return <Loading />;
 
@@ -514,6 +522,11 @@ export function AutomationWizard({
           <button type="button" className="btn" disabled={step === 0 || busy} onClick={() => setStep((s) => s - 1)}>
             Précédent
           </button>
+          {nextHint && (
+            <p className="self-center text-xs text-dim" role="note">
+              {nextHint}
+            </p>
+          )}
           {step < 5 && (
             <button type="button" className="btn btn-primary" disabled={!canNext} onClick={() => setStep((s) => s + 1)}>
               Suivant

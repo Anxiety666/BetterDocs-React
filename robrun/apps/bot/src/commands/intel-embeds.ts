@@ -10,7 +10,7 @@ import {
   type SourceInfo,
 } from '@robrun/core';
 import { COLOR, plain, type Embed } from './embeds';
-import { headline } from './design';
+import { callout, headline, nextStep, problemBlock } from './design';
 
 /**
  * Commandes de renseignements (phase 10) : LECTURE SEULE. Les données viennent du cache partagé avec le site (actualisé au besoin, avec quota) ;
@@ -76,7 +76,16 @@ export async function serversEmbed(env: CommandEnv, filter: { region: string | n
     ...base(COLOR.info, [o.servers.source]),
     title: headline('server', 'Serveurs de jeu'),
     url: SOURCE_LINKS.metaforge,
-    description: o.servers.source.status === 'unavailable' ? 'Données indisponibles pour le moment (MetaForge ne répond pas).' : undefined,
+    description:
+      o.servers.source.status === 'unavailable'
+        ? problemBlock({
+            problem: 'Les données des serveurs sont indisponibles pour le moment.',
+            cause: 'MetaForge ne répond pas.',
+            fix: 'Réessayez dans quelques minutes. Les dernières données connues ne sont pas affichées pour éviter une information périmée.',
+          })
+        : fields.length === 0
+          ? `${callout('help', 'Aucun serveur ouvert ne correspond à ce filtre.')}\n${nextStep('Relancez `/serveurs` sans filtre de région ou de type.')}`
+          : undefined,
     fields,
   };
 }
@@ -88,7 +97,10 @@ export async function wipeEmbed(env: CommandEnv): Promise<Embed> {
     return {
       ...base(COLOR.neutral, [o.servers.source]),
       title: headline('wipe', 'Wipe estimé'),
-      description: 'Aucun serveur de clan n’est choisi. Un administrateur peut le sélectionner dans la page **Renseignements** du site.',
+      description: [
+        callout('help', 'Aucun serveur n’est choisi comme serveur du clan : pas d’estimation possible.'),
+        nextStep('Un administrateur le sélectionne dans la page **Renseignements** du site.'),
+      ].join('\n'),
     };
   }
   const now = env.now();
@@ -99,16 +111,25 @@ export async function wipeEmbed(env: CommandEnv): Promise<Embed> {
   ];
   let description: string;
   if (clan.sessionChanged) {
-    description = 'Une nouvelle session de jeu est active : choisissez le nouveau serveur du clan dans **Renseignements**.';
+    description = [
+      callout('warning', 'Une nouvelle session de jeu est active.'),
+      nextStep('Choisissez le nouveau serveur du clan dans **Renseignements**.'),
+    ].join('\n');
   } else if (clan.closed) {
-    description =
-      'Ce serveur est constaté **fermé**. Aucune remise à zéro financière n’a été lancée : un Wipe se décide par les administrateurs principaux.';
+    description = [
+      callout('error', 'Ce serveur est constaté **fermé**.'),
+      'Aucune remise à zéro financière n’a été lancée : un Wipe se décide par les administrateurs principaux.',
+    ].join('\n');
   } else {
     const est = await estimateWipe(env.prisma, clan.region, clan.startedAt);
     if (est) {
       const left = formatCountdown(est.likely.getTime() - now.getTime());
       fields.push({ name: 'Wipe ESTIMÉ', value: `vers le ${when(est.likely)}${left ? ` (${left})` : ' (déjà dépassé)'}`, inline: true });
-      description = `**Estimation** d’après ${est.basedOn} serveurs déjà fermés en ${REGIONS[clan.region] ?? clan.region} (durée médiane ${est.medianDays} j), fourchette du ${when(est.earliest)} au ${when(est.latest)}. Ce n’est pas une date annoncée par le jeu.`;
+      description = [
+        callout('warning', '**Estimation**, pas une date annoncée par le jeu.'),
+        `Basée sur ${est.basedOn} serveurs déjà fermés en ${REGIONS[clan.region] ?? clan.region} (durée médiane ${est.medianDays} j).`,
+        `Fourchette : du ${when(est.earliest)} au ${when(est.latest)}.`,
+      ].join('\n');
     } else description = 'Pas assez de serveurs fermés observés pour estimer la fin du serveur.';
   }
   if (nextOpening) fields.push({ name: 'Prochaine ouverture planifiée', value: `${when(nextOpening)} (selon MetaForge)` });
@@ -127,7 +148,11 @@ export async function playersEmbed(env: CommandEnv): Promise<Embed> {
     return {
       ...base(COLOR.neutral, [p.source]),
       title: headline('server', 'Joueurs connectés'),
-      description: 'Données indisponibles pour le moment (Steam ne répond pas).',
+      description: problemBlock({
+        problem: 'Le nombre de joueurs est indisponible pour le moment.',
+        cause: 'Steam ne répond pas.',
+        fix: 'Réessayez dans quelques minutes.',
+      }),
     };
   const fields: NonNullable<Embed['fields']> = [{ name: 'Connectés sur Steam', value: `**${fmt(p.now)}**`, inline: true }];
   if (p.change24h !== null)
@@ -152,7 +177,7 @@ export async function newsEmbed(env: CommandEnv, count: number): Promise<Embed> 
     return {
       ...base(COLOR.neutral, [source]),
       title: headline('server', 'Actualités du jeu'),
-      description: 'Aucune actualité disponible pour le moment.',
+      description: `${callout('help', 'Aucune actualité disponible pour le moment.')}\n${nextStep('Réessayez plus tard : les nouvelles viennent de Steam.')}`,
     };
   return {
     ...base(COLOR.info, [source]),

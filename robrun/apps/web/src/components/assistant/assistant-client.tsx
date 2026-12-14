@@ -260,7 +260,7 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
         </div>
 
         <form
-          className="sticky bottom-0 mt-4 flex items-end gap-2 border-t border-line bg-bg/95 py-3 backdrop-blur"
+          className="sticky bottom-0 mt-4 flex items-end gap-2 border-t border-line bg-bg/95 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:py-3"
           onSubmit={(e) => {
             e.preventDefault();
             void ask(input);
@@ -279,12 +279,17 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
                 void ask(input);
               }
             }}
-            rows={2}
+            rows={1}
             maxLength={400}
-            placeholder="Ex. : quelle arme acheter avec 50 000 $ ?"
-            className="field min-h-12 flex-1 resize-none"
+            placeholder="Posez votre question"
+            className="field max-h-28 min-h-11 flex-1 resize-none field-sizing-content sm:min-h-12"
           />
-          <button type="submit" className="btn btn-primary min-h-12" disabled={busy || input.trim().length < 2}>
+          <button
+            type="submit"
+            className="btn btn-primary min-h-11 sm:min-h-12"
+            disabled={busy || input.trim().length < 2}
+            title={input.trim().length < 2 ? 'Écrivez au moins 2 caractères pour envoyer' : undefined}
+          >
             {busy ? 'Recherche…' : 'Envoyer'}
           </button>
         </form>

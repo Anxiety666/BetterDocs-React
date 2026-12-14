@@ -235,7 +235,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
           </div>
           <div className="mt-4">
             {data.events.status === 'unavailable' && <Unavailable what="Événements" />}
-            {data.events.status === 'empty' && <Empty>Aucun événement enregistré.</Empty>}
+            {data.events.status === 'empty' && <Empty>Aucune activité enregistrée pour le moment.</Empty>}
             {data.events.status === 'ok' && (
               <ul className="divide-y divide-line text-sm">
                 {data.events.data.map((e) => (
