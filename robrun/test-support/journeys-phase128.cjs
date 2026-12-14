@@ -50,6 +50,7 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
       check(`${dev} automatisations : recherche « technique » > 0`, tech > 0 && tech < total, `(${tech})`);
       await page.getByPlaceholder('Nom ou description').fill('');
       const first = page.locator('article[aria-label]').first();
+      await first.locator('summary', { hasText: 'Tous les détails' }).click();
       const txt = await first.innerText();
       for (const k of ['Salon Discord', 'Prochaine exécution', 'Fréquence et horaire', 'Rôle notifié', 'Message'])
         check(`${dev} carte essentielle : « ${k} »`, txt.includes(k));
