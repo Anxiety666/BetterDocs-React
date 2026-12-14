@@ -262,7 +262,10 @@ function EventCard({
           <Icon name="members" className="size-4" /> {open ? 'Masquer les participants' : 'Qui vient ?'}
         </button>
         {canStrategy && ev.phase === 'upcoming' && (
-          <a href="/strategie?onglet=equipement" className="inline-flex min-h-11 items-center text-dim underline-offset-4 hover:text-fg hover:underline">
+          <a
+            href="/strategie?onglet=equipement"
+            className="inline-flex min-h-11 items-center text-dim underline-offset-4 hover:text-fg hover:underline"
+          >
             Préparer l’équipement
           </a>
         )}
