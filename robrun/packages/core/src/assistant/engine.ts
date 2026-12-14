@@ -1080,7 +1080,7 @@ async function askCore(
       break;
     case 'HEIST_ADVICE':
     case 'PROFIT':
-    case 'STRATEGY':
+    case 'STRATEGY': {
       if ((p.intent === 'HEIST_ADVICE' || p.intent === 'PROFIT') && p.topic) {
         // Un nom de lieu inconnu ne doit jamais produire un classement général « à peu près » : sans fiche, pas de réponse chiffrée.
         const strong = await strongName(deps, c);
@@ -1104,6 +1104,7 @@ async function askCore(
         done = true;
       }
       break;
+    }
     case 'KEY_INFO': {
       // « Quelles clés faut-il ? » après un braquage : on reprend la fiche du braquage du tour précédent.
       const prevHeist =
