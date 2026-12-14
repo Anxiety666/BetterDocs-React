@@ -108,8 +108,7 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
   },
   goals_report: {
     color: AUTOMATION_COLORS.info,
-    description:
-      'Objectif collectif : 640 000 / 1 000 000 pièces (64 %)\nRôle « Membres » : 7 membres sur 10 ont atteint l’objectif',
+    description: 'Objectif collectif : 640 000 / 1 000 000 pièces (64 %)\nRôle « Membres » : 7 membres sur 10 ont atteint l’objectif',
   },
   goals_reminders: {
     color: AUTOMATION_COLORS.warn,
