@@ -96,6 +96,53 @@ Points de contrôle propres à certaines automatisations :
 - `finance_alerts` : profil de seuils (Vigilant / Équilibré / Discret) à choisir selon la taille du clan.
 - Le champ de recherche trouve aussi par catégorie (« technique », « finances »…).
 
+
+### Fiche des 26 automatisations (à cocher une par une)
+
+Pour chacune : *Où* = Administration → Automatisation, carte indiquée. Test fictif = bouton « Envoyer un test » ; vrai message = « Exécuter maintenant ». **Un problème** = état « En erreur » sur la carte ou aucun message dans le salon au bout de 2 minutes : ouvrir « Historique » de la carte (cause + « Que faire »).
+
+| ✔ | Carte | Fréquence | Salon conseillé | Rôle | Sans risque ? |
+| --- | --- | --- | --- | --- | --- |
+| ☐ | Bilan financier quotidien (`finance_daily`) | 1 fois par jour | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Rapport financier hebdomadaire (`finance_weekly`) | 1 fois par semaine | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Évolution de la trésorerie (`treasury_trend`) | 1 fois par semaine | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Classement des meilleures contributions (`top_contributors`) | 1 fois par semaine | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Suivi des objectifs de contribution (`goals_report`) | 1 fois par semaine | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Rappels d’objectif aux membres (`goals_reminders`) | 1 fois par semaine | salon réservé aux rôles qui voient les finances | **rôle obligatoire** | Oui en test ; **mentionne le rôle** à l’envoi réel : tester sur un salon privé |
+| ☐ | Alertes de retrait important ou inhabituel (`finance_alerts`) | à chaque événement réel (rien à annoncer = aucun message) | salon réservé aux rôles qui voient les finances | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Membres qui n’ont jamais utilisé le site (`members_never_logged`) | 1 fois par semaine | salon réservé aux responsables | rôle facultatif | Oui (aperçu + test fictif sans mention) |
+| ☐ | Suivi des recrues et évaluation (`recruits_followup`) | 1 fois par jour | salon réservé aux responsables | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Inactivité constatée sur la plateforme (`members_inactivity`) | 1 fois par semaine | salon réservé aux responsables | rôle facultatif | Oui (aperçu + test fictif sans mention) |
+| ☐ | Rapport périodique de l’état-major (`staff_report`) | 1 fois par semaine | salon réservé aux responsables | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Récapitulatif des prochaines opérations (`events_digest`) | 1 fois par semaine | salon des opérations / état-major | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Rappel d’inscription aux opérations (`events_signup_reminder`) | à chaque événement réel (rien à annoncer = aucun message) | salon des opérations / état-major | **rôle obligatoire** | Oui en test ; **mentionne le rôle** à l’envoi réel : tester sur un salon privé |
+| ☐ | Opérations proches avec trop peu de participants (`events_low_participation`) | à chaque événement réel (rien à annoncer = aucun message) | salon des opérations / état-major | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Bilan des participations (`events_attendance_summary`) | à chaque événement réel (rien à annoncer = aucun message) | salon des opérations / état-major | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Nouveau serveur ouvert (`game_server_opened`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Ouverture de serveur imminente (`game_opening_soon`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | rôle facultatif | Oui (aperçu + test fictif sans mention) |
+| ☐ | Alerte avant le Wipe estimé (`game_wipe_estimate`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Fermeture du serveur du clan (`game_clan_server_closed`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Nouvelles mises à jour du jeu (`game_news`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Récapitulatif de l’état du jeu (`game_summary`) | 1 fois par jour | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Astuce ROB RUN du jour (`game_daily_tip`) | 1 fois par jour | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Fournisseurs de données indisponibles (`game_providers`) | à chaque événement réel (rien à annoncer = aucun message) | salon public possible (données publiques) ; sinon réservé | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Alertes de déconnexion du bot (`tech_bot`) | à chaque événement réel (rien à annoncer = aucun message) | salon réservé aux administrateurs | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Alertes d’échec de synchronisation Discord (`tech_sync`) | à chaque événement réel (rien à annoncer = aucun message) | salon réservé aux administrateurs | aucun rôle | Oui (aperçu + test fictif sans mention) |
+| ☐ | Alertes de notifications financières en échec (`tech_finance_failures`) | à chaque événement réel (rien à annoncer = aucun message) | salon réservé aux administrateurs | aucun rôle | Oui (aperçu + test fictif sans mention) |
+
+## En cas de problème : quoi récupérer pour le diagnostic (🟢 lecture seule)
+
+| Symptôme | Où regarder | Ce qu'il faut me transmettre |
+| --- | --- | --- |
+| L'assistant ne trouve rien | `npm run wiki:diagnostic -- --rapport --question "…"` | La sortie complète (aucune donnée de membre) |
+| Une automatisation ne part pas | Administration → Automatisation → carte → **Historique**, puis panneau **Diagnostic Discord** | Le texte de l'erreur (étape, appel, statut, code) et la clé de la carte |
+| Une commande répond une erreur | Message d'erreur (« Problème / Pourquoi / Que faire ») | La commande tapée, l'heure, une capture |
+| Le site est lent ou en erreur | `https://<site>/api/health`, journaux Railway du service `web` | Les 30 dernières lignes d'erreur (sans secret) |
+| Le bot semble hors ligne | Administration → Bot (signal de vie), journaux du service `bot` | L'heure du dernier signal et les lignes d'erreur |
+| Un membre n'a pas les bons droits | Administration → Permissions ; Discord : ses rôles | Son rôle, la page refusée, l'heure |
+
+**Actions sans risque pour les données existantes** : toutes les lectures (🟢), « Prévisualiser », « Envoyer un test » (valeurs fictives, sans mention), `wiki:diagnostic`, la page Diagnostic Discord, la consultation de l'historique. **Écrivent** : « Exécuter maintenant », l'activation d'une carte, l'import encyclopédique (`wiki:import`, idempotent, ne supprime rien et n'écrase aucune correction manuelle).
+
 ## Étape 5 — Rappels privés, départ collectif, encyclopédie
 
 | # | Test | Type | Attendu |

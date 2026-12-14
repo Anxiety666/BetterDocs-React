@@ -212,6 +212,7 @@ async function enqueue(
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('reminders-queue', 0))`;
     // Plafond quotidien relu SOUS le verrou, pour les envois manuels comme automatiques : deux instances du bot ne peuvent plus le dépasser.
+    let candidates = userIds;
     const today = await tx.reminderDelivery.count({
       where: { kind, createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
     });
@@ -219,13 +220,16 @@ async function enqueue(
     if (kind === 'AUTO') {
       const room = Math.min(AUTO_PER_CYCLE, dailyMax - today);
       if (room <= 0) return 'daily_limit' as const;
-      userIds = userIds.slice(0, room);
+      candidates = userIds.slice(0, room);
     }
     const settings = toDto(await tx.reminderSettings.findUnique({ where: { id: 'default' } }));
     const optOuts = new Set(
-      (await tx.reminderOptOut.findMany({ where: { userId: { in: userIds } }, select: { userId: true } })).map((o) => o.userId),
+      (await tx.reminderOptOut.findMany({ where: { userId: { in: candidates } }, select: { userId: true } })).map((o) => o.userId),
     );
-    const users = await tx.user.findMany({ where: { id: { in: userIds }, ...concerned(settings.graceDays, now) }, select: { id: true } });
+    const users = await tx.user.findMany({
+      where: { id: { in: candidates }, ...concerned(settings.graceDays, now) },
+      select: { id: true },
+    });
     const stats = await statsFor(
       tx as unknown as PrismaClient,
       users.map((u) => u.id),

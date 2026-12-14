@@ -51,7 +51,8 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
       await page.getByPlaceholder('Nom ou description').fill('');
       const first = page.locator('article[aria-label]').first();
       const txt = await first.innerText();
-      for (const k of ['Salon Discord', 'Prochaine exécution', 'Fréquence et horaire', 'Rôle notifié', 'Message']) check(`${dev} carte essentielle : « ${k} »`, txt.includes(k));
+      for (const k of ['Salon Discord', 'Prochaine exécution', 'Fréquence et horaire', 'Rôle notifié', 'Message'])
+        check(`${dev} carte essentielle : « ${k} »`, txt.includes(k));
       await first.scrollIntoViewIfNeeded();
       await shot(page, dev, 'automatisation-carte');
       await first.getByRole('button', { name: /Configurer/ }).click();
@@ -101,8 +102,15 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
       await page.getByRole('button', { name: /Nouvelle opération/ }).click();
       await page.waitForTimeout(500);
       const dlg = page.locator('dialog[open]');
-      await dlg.getByRole('button', { name: /Enregistrer|Créer|Publier/ }).last().click();
-      await dlg.locator('[role="alert"]').first().waitFor({ timeout: 8000 }).catch(() => {});
+      await dlg
+        .getByRole('button', { name: /Enregistrer|Créer|Publier/ })
+        .last()
+        .click();
+      await dlg
+        .locator('[role="alert"]')
+        .first()
+        .waitFor({ timeout: 8000 })
+        .catch(() => {});
       const alert = await dlg.locator('[role="alert"]').count();
       check(`${dev} opération : erreur de formulaire visible`, alert > 0);
       await shot(page, dev, 'operation-erreur');
@@ -147,5 +155,5 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
   await browser.close();
   const ko = results.filter((r) => !r.ok);
   console.log(`\n${results.length - ko.length}/${results.length} vérifications réussies`);
-  fs.writeFileSync(`${OUT}/resultats.json`, JSON.stringify(results, null, 1));
+  void 0;
 })();

@@ -447,7 +447,7 @@ const ATTRIBUTE_WORDS = new Set([
   'joueur',
   'equipe',
 ]);
-const FOLLOW_PRONOUNS = new Set(['celui', 'celle', 'ceux', 'celles', 'il', 'elle', 'ils', 'elles', 'lui', 'ci', 'la']);
+const FOLLOW_PRONOUNS = new Set(['celui', 'celle', 'ceux', 'celles', 'il', 'elle', 'ils', 'elles', 'lui']);
 async function followAttribute(d: EngineDeps, c: Ctx, prev: string[]): Promise<boolean> {
   if (prev.length === 0) return false;
   const text = fold(c.p.text).split(' ').filter(Boolean);

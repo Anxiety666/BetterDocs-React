@@ -31,7 +31,7 @@ import {
   type Embed,
   type ReplyPayload,
 } from './embeds';
-import { headline } from './design';
+import { callout, headline, nextStep } from './design';
 import type { ButtonInteractionLike, CommandInteractionLike } from './handler';
 import { wipeEmbed } from './intel-embeds';
 
@@ -104,7 +104,7 @@ export async function runWipeCommand(
         one({
           color: COLOR.neutral,
           title: headline('wipe', 'Départ collectif'),
-          description: 'Aucun départ collectif n’est planifié pour le moment.',
+          description: `${callout('help', 'Aucun départ collectif n’est planifié pour le moment.')}\n${nextStep('Un responsable peut en créer un avec `/wipe planifier`.')}`,
           footer: { text: FOOTER },
         }),
       );
@@ -315,7 +315,7 @@ async function announceButtonBody(
       one({
         color: COLOR.neutral,
         title: headline('warning', 'Publication annulée'),
-        description: 'Rien n’a été publié.',
+        description: `${callout('warning', 'Rien n’a été publié.')}\n${nextStep('Relancez `/wipe annoncer` quand vous êtes prêt.')}`,
         footer: { text: FOOTER },
       }),
     );
