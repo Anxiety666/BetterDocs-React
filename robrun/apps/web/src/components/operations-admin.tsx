@@ -229,7 +229,7 @@ function Editor({
           </div>
         </div>
         <details className="rounded-lg border border-line px-4" open={advOpen} onToggle={(e) => setAdvOpen(e.currentTarget.open)}>
-          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+          <summary className="flex py-3 cursor-pointer items-center text-sm font-medium">
             <span aria-hidden className="mr-2 text-dim">
               +
             </span>

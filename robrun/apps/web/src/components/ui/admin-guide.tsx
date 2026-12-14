@@ -34,8 +34,8 @@ export function AdminGuide({ purpose, effect, safety, actions }: AdminGuideProps
   );
   return (
     <aside aria-label="Aide sur cette page" className="mb-5 space-y-3" data-u="admin">
-      <details className="card p-4 md:hidden">
-        <summary className="min-h-11 cursor-pointer select-none text-sm font-medium">À quoi sert cette page ?</summary>
+      <details className="card px-4 py-1 md:hidden">
+        <summary className="py-3 cursor-pointer select-none text-sm font-medium">À quoi sert cette page ?</summary>
         <div className="mt-2">{body}</div>
       </details>
       <div className="card hidden p-4 md:block">{body}</div>

@@ -76,8 +76,8 @@ export function FinanceGuide({ current, compact = false }: { current?: FinanceTo
   );
   if (!compact) return list;
   return (
-    <details className="card group p-4">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+    <details className="card group px-4 py-1">
+      <summary className="flex py-3 cursor-pointer list-none items-center justify-between gap-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
         <span>Comprendre les chiffres : quelle page montre quoi ?</span>
         <span className="text-xs text-dim group-open:hidden">Afficher</span>
         <span className="hidden text-xs text-dim group-open:inline">Masquer</span>

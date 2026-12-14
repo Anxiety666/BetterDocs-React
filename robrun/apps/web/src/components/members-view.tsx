@@ -330,7 +330,7 @@ export function MembersView({
           </div>
         )}
         <details className="group text-sm">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-dim [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex py-3 cursor-pointer list-none items-center gap-2 text-dim [&::-webkit-details-marker]:hidden">
             <Icon name="chevronRight" className="size-4 transition-transform group-open:rotate-90" />
             Plus de filtres et tri
             {(status !== 'present' || usage !== 'all' || sort !== 'discord' || dir !== 'asc') && (

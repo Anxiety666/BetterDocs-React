@@ -105,7 +105,7 @@ export function Notes({ title = 'Hypothèses', items }: { title?: string; items:
   if (!items.length) return null;
   return (
     <details className="card px-4 py-3 text-sm text-dim">
-      <summary className="flex min-h-11 cursor-pointer items-center text-fg">{title}</summary>
+      <summary className="flex py-3 cursor-pointer items-center text-fg">{title}</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {items.map((i) => (
           <li key={i}>{i}</li>

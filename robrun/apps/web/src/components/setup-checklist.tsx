@@ -52,7 +52,7 @@ export function SetupChecklist({ items }: { items: SetupItem[] }) {
         </div>
       )}
       <details className="group mt-3">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+        <summary className="flex py-3 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
           <span className="group-open:hidden">Voir toutes les étapes ({items.length})</span>
           <span className="hidden group-open:inline">Masquer les étapes</span>
         </summary>

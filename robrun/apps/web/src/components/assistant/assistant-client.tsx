@@ -552,7 +552,7 @@ function TurnView({
               </section>
             ) : (
               <details key={s.heading} className="rounded-lg border border-line px-3">
-                <summary className="min-h-11 cursor-pointer select-none text-sm font-medium">{s.heading}</summary>
+                <summary className="py-3 cursor-pointer select-none text-sm font-medium">{s.heading}</summary>
                 <div className="pb-3">{body}</div>
               </details>
             );
@@ -560,7 +560,7 @@ function TurnView({
 
           {a.assumptions.length > 0 && (
             <details className="text-sm">
-              <summary className="min-h-11 cursor-pointer select-none font-medium lg:min-h-0">
+              <summary className="py-3 cursor-pointer select-none font-medium lg:py-1">
                 Hypothèses et limites ({a.assumptions.length})
               </summary>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-dim">

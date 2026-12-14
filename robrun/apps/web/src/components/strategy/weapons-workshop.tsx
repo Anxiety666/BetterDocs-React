@@ -421,7 +421,7 @@ export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData
       <GlyphNote />
       {cmp.incomplete.length > 0 && (
         <details className="card px-4 py-3 text-sm text-dim">
-          <summary className="flex min-h-11 cursor-pointer items-center text-fg">
+          <summary className="flex py-3 cursor-pointer items-center text-fg">
             Statistiques manquantes ({cmp.incomplete.length} armes)
           </summary>
           <ul className="mt-2 space-y-1">

@@ -186,8 +186,8 @@ export default async function WikiEntry({
           </article>
         ) : (
           e.body && (
-            <details className="card p-4">
-              <summary className="flex min-h-11 cursor-pointer select-none items-center text-sm font-medium">
+            <details className="card px-4 py-1">
+              <summary className="flex py-3 cursor-pointer select-none items-center text-sm font-medium">
                 Détails et description d’origine
               </summary>
               <div className="mt-3">

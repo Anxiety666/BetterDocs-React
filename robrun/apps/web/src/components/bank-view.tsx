@@ -108,7 +108,7 @@ export function BankView({ csrfToken }: { csrfToken: string }) {
       {s && (
         <>
           <details className="group rounded-xl border border-line bg-panel-2/60 px-4 text-sm text-dim">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+            <summary className="flex py-3 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
               <Icon name="info" className="size-4 shrink-0 text-gold" />
               <span>Comment ce solde est-il calculé ?</span>
             </summary>

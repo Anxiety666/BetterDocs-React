@@ -272,8 +272,8 @@ export function LeaderboardView({
           </div>
         </div>
         <details className="rounded-lg border border-line px-3">
-          <summary className="min-h-11 cursor-pointer select-none text-sm text-dim">
-            Classé par : <span className="text-fg">{SORTS.find(([k]) => k === sort)?.[1]}</span>
+          <summary className="py-3 cursor-pointer select-none text-sm text-dim">
+            Classé par : <span className="text-fg">{SORTS.find(([k]) => k === sort)?.[1].split(' (')[0]}</span>
           </summary>
           <div className="pb-3">
             <div>

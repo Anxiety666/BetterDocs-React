@@ -363,7 +363,7 @@ export function WikiAdmin({ csrfToken }: { csrfToken: string }) {
         )}
         {edit.revisions.length > 0 && (
           <details className="text-sm">
-            <summary className="min-h-11 cursor-pointer lg:min-h-0">Historique ({edit.revisions.length} dernières révisions)</summary>
+            <summary className="py-3 cursor-pointer lg:py-1">Historique ({edit.revisions.length} dernières révisions)</summary>
             <ul className="mt-2 space-y-1 text-dim">
               {edit.revisions.map((r) => (
                 <li key={r.version} className="tabular-nums">

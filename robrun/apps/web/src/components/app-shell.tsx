@@ -73,7 +73,7 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
       {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
       {adminGroups.length > 0 && (
         <details open={current.startsWith('/admin')} className="group/adm border-t border-white/5 pt-4">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-dim hover:bg-white/5 hover:text-fg lg:min-h-9 [&::-webkit-details-marker]:hidden">
+          <summary className="flex py-3 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-dim hover:bg-white/5 hover:text-fg lg:min-h-9 [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-3">
               <Icon name="shield" className="size-[18px]" />
               <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>

@@ -169,7 +169,7 @@ export function PageHero({
           {subtitle && (
             <>
               <details className="group sm:hidden">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+                <summary className="flex py-3 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
                   <span className="group-open:hidden">À propos de cette page</span>
                   <span className="hidden group-open:inline">Masquer</span>
                 </summary>
@@ -202,18 +202,8 @@ export function PageHero({
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted">{eyebrow ?? u.label}</p>
           <h1 className="display mt-1 text-balance text-2xl sm:text-3xl">{title}</h1>
-          {subtitle && (
-            <>
-              <details className="group sm:hidden">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
-                  <span className="group-open:hidden">À quoi sert cette page ?</span>
-                  <span className="hidden group-open:inline">Masquer</span>
-                </summary>
-                <p className="text-pretty pb-1 text-sm text-dim">{subtitle}</p>
-              </details>
-              <p className="mt-2 hidden max-w-2xl text-pretty text-sm text-dim sm:block">{subtitle}</p>
-            </>
-          )}
+          {/* Téléphone : pas de second dépliant ici, le bandeau d'aide (AdminGuide) explique déjà la page. */}
+          {subtitle && <p className="mt-2 hidden max-w-2xl text-pretty text-sm text-dim sm:block">{subtitle}</p>}
         </div>
         {actions}
       </header>
@@ -233,7 +223,7 @@ export function PageHero({
         {subtitle && (
           <>
             <details className="group sm:hidden">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+              <summary className="flex py-3 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
                 <span className="group-open:hidden">À propos de cette page</span>
                 <span className="hidden group-open:inline">Masquer</span>
               </summary>
@@ -255,7 +245,7 @@ export function PageHero({
           <>
             {/* Téléphone : le sous-titre est replié (jamais supprimé) pour que le contenu démarre tout de suite. */}
             <details className="group mt-1 sm:hidden">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm text-dim [&::-webkit-details-marker]:hidden">
+              <summary className="flex py-3 cursor-pointer list-none items-center gap-1 text-sm text-dim [&::-webkit-details-marker]:hidden">
                 <span className="group-open:hidden">À propos de cette page</span>
                 <span className="hidden group-open:inline">Masquer</span>
               </summary>

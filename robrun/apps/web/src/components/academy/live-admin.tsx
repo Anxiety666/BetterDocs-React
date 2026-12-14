@@ -80,7 +80,7 @@ export function LiveAdmin({ csrfToken }: { csrfToken: string }) {
   return (
     <div className="space-y-8">
       <details className="card border-ok/40 px-4 text-sm">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Règles de la veille</summary>
+        <summary className="flex py-3 cursor-pointer items-center font-medium">Règles de la veille</summary>
         <p className="pb-4" role="note">
           La veille interroge uniquement MetaForge et Steam. Les nouveautés arrivent en <strong>brouillon</strong> ; une fiche corrigée à la
           main n’est jamais écrasée ; rien n’est publié sans validation d’un responsable. Intervalle minimal : 15 minutes. Les membres

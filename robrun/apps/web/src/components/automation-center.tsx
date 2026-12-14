@@ -515,7 +515,7 @@ function AutomationCard({
           {card.enabled && card.nextRunAt ? ` · prochaine exécution ${formatDate(card.nextRunAt)}` : ''}
         </p>
         <details className="group/det text-sm">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex py-3 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
             <Icon name="plus" className="size-3.5 transition-transform group-open/det:rotate-45" /> Tous les détails
           </summary>
           <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -1478,7 +1478,7 @@ function DiagnosticPanel({ csrfToken }: { csrfToken: string }) {
   const mark = { ok: 'OK', warning: 'À surveiller', error: 'Refus', idle: 'Sans salon' } as const;
   return (
     <details className="card p-6">
-      <summary className="flex min-h-11 cursor-pointer items-center text-lg font-display font-medium">Diagnostic Discord</summary>
+      <summary className="flex py-3 cursor-pointer items-center text-lg font-display font-medium">Diagnostic Discord</summary>
       <div className="mt-3 space-y-3 text-sm">
         <p className="text-dim">
           Vérifie, sans rien envoyer, le jeton du bot, le serveur, les rôles, les salons et, pour chaque automatisation, si un envoi serait

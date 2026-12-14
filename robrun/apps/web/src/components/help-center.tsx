@@ -131,8 +131,8 @@ export function HelpCenter({
           <ul className="space-y-2">
             {shown.map((i) => (
               <li key={i.key}>
-                <details className="card group p-4" open={shown.length <= 3 && searching}>
-                  <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                <details className="card group px-4 py-1" open={shown.length <= 3 && searching}>
+                  <summary className="flex py-3 cursor-pointer list-none flex-wrap items-center justify-between gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
                     <span>{i.title}</span>
                     <span className="text-xs font-normal text-muted">{i.category}</span>
                   </summary>

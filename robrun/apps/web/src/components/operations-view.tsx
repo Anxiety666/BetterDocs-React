@@ -306,7 +306,7 @@ export function OperationsView({
   return (
     <div className="flex flex-col gap-5">
       <details className="order-last text-sm text-dim">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center">Comment ça marche ?</summary>
+        <summary className="inline-flex py-3 cursor-pointer items-center">Comment ça marche ?</summary>
         <p className="mt-1 max-w-2xl">
           Une <strong className="font-medium text-fg">opération</strong> est un rendez-vous du clan : une date, un objectif et un nombre de
           places. Répondez « Présent », « Incertain » ou « Absent » : les organisateurs savent ainsi sur qui compter. Vous pouvez changer

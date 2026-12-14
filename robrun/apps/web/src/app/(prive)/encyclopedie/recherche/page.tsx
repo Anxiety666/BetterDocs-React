@@ -112,7 +112,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   );
   const active: { label: string; href: string }[] = [
     ...(q ? [{ label: `« ${q} »`, href: link({ q: undefined }) }] : []),
-    ...(type ? [{ label: KIND_LABELS_FR[type], href: link({ type: undefined, cat: undefined }) }] : []),
+
     ...(cat ? [{ label: catLabel(cat), href: link({ cat: undefined }) }] : []),
     ...(lvl ? [{ label: DIFFICULTY_LABELS_FR[lvl], href: link({ niveau: undefined }) }] : []),
     ...(fiab ? [{ label: RELIABILITY_LABELS_FR[fiab], href: link({ fiab: undefined }) }] : []),
@@ -152,8 +152,8 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             <ul className="flex shrink-0 gap-1.5">
               {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
             </ul>
-            <span className="ml-2 text-muted">Vue</span>
-            <ul className="flex shrink-0 gap-1.5">
+            <span className="ml-2 hidden text-muted sm:inline">Vue</span>
+            <ul className="hidden shrink-0 gap-1.5 sm:flex">
               {chip('Grille', link({ vue: 'grille' }), grid)}
               {chip('Liste', link({ vue: 'liste' }), !grid)}
             </ul>
@@ -183,10 +183,8 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
           </div>
         )}
 
-        <details className="card p-4" open={filtersOpen}>
-          <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
-            Plus de filtres : niveau et fiabilité
-          </summary>
+        <details className="card px-4 py-1" open={filtersOpen}>
+          <summary className="py-3 cursor-pointer select-none text-sm font-medium lg:py-1">Plus de filtres : niveau et fiabilité</summary>
           <div className="mt-3 space-y-4">
             <div>
               <p className="text-xs text-muted">Niveau</p>

@@ -70,7 +70,7 @@ export default async function AnnouncementsPage() {
           )}
           {older.length > 0 && (
             <details className="space-y-3">
-              <summary className="min-h-11 cursor-pointer select-none text-sm font-medium">Plus anciennes ({older.length})</summary>
+              <summary className="py-3 cursor-pointer select-none text-sm font-medium">Plus anciennes ({older.length})</summary>
               <ul className="mt-3 space-y-3">
                 {older.map((a) => (
                   <li key={a.id}>

@@ -210,7 +210,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
               </p>
             </div>
             <details className="card px-4 text-sm">
-              <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+              <summary className="flex py-3 cursor-pointer items-center font-medium">
                 <span aria-hidden className="mr-2 text-dim">
                   +
                 </span>
@@ -278,7 +278,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
         ))}
 
       <details className="rounded-xl bg-ok/10 px-4 text-sm shadow-[inset_3px_0_0_var(--color-ok)]" open>
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">À savoir sur les parcours</summary>
+        <summary className="flex py-3 cursor-pointer items-center font-medium">À savoir sur les parcours</summary>
         <p className="pb-4" role="note">
           Les parcours sont des niveaux de lecture : ils <strong>n’attribuent aucun rôle Discord</strong> et ne donnent aucun droit. Votre
           progression n’est enregistrée que si vous le demandez, à la fin d’un module.
