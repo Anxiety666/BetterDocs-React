@@ -12,12 +12,7 @@ export default async function ZobiumIntelligencePage() {
   const db = getDeps().prisma;
   const [conversations, saveHistory] = await Promise.all([listConversations(db, ctx.user.id), getHistoryPreference(db, ctx.user.id)]);
   return (
-    <AppShell
-      ctx={ctx}
-      current="/zobium-intelligence"
-      title="ZOBIUM INTELLIGENCE"
-      subtitle="Posez vos questions sur ROB RUN : l’assistant croise les fiches de l’encyclopédie et cite ses sources."
-    >
+    <AppShell ctx={ctx} current="/zobium-intelligence" title="ZOBIUM INTELLIGENCE">
       <AssistantClient
         csrf={ctx.csrfToken}
         initialConversations={conversations}

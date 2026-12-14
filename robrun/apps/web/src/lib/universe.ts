@@ -34,3 +34,14 @@ export function universeOf(href: string): UniverseId {
   if (['/finances', '/classement', '/banque', '/corrections', '/sessions'].some((p) => href.startsWith(p))) return 'clan';
   return 'home';
 }
+
+export type HeaderVariantId = 'immersive' | 'compact' | 'editorial' | 'functional' | 'contextual';
+
+/** Composition d'en-tête par défaut d'une page (une page peut en choisir une autre via la propriété `variant` de la coquille). */
+export function headerVariantOf(href: string): HeaderVariantId {
+  if (href.startsWith('/admin')) return 'functional';
+  if (['/encyclopedie', '/academie', '/live', '/renseignements', '/membres'].includes(href)) return 'immersive';
+  if (['/annonces', '/aide'].includes(href)) return 'editorial';
+  if (href === '/profil') return 'contextual';
+  return 'compact';
+}

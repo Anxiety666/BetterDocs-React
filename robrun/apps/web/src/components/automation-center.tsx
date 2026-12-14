@@ -1204,10 +1204,12 @@ const searchText = (c: Card): string =>
 
 function Tile({ label, value, tone, hint }: { label: string; value: number | string; tone?: 'ok' | 'bad'; hint?: string }) {
   return (
-    <div className="card p-4">
-      <p className="eyebrow">{label}</p>
-      <p className={`mt-1 text-2xl font-medium tabular-nums ${tone === 'bad' ? 'text-signal' : tone === 'ok' ? 'text-ok' : ''}`}>{value}</p>
-      {hint && <p className="hint">{hint}</p>}
+    <div className="min-w-0 px-4 py-3">
+      <p className="whitespace-nowrap text-xs text-dim">{label}</p>
+      <p className={`mt-1 truncate text-2xl font-medium tabular-nums ${tone === 'bad' ? 'text-signal' : tone === 'ok' ? 'text-ok' : ''}`}>
+        {value}
+      </p>
+      {hint && <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">{hint}</p>}
     </div>
   );
 }
@@ -1578,11 +1580,11 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   return (
     <div className="space-y-6">
       <section aria-label="Tableau de bord" className="space-y-3">
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          <Tile label="Automatisations actives" value={activeCount} />
+        <div className="card grid grid-cols-3 divide-white/5 p-1 sm:grid-cols-6 sm:divide-x">
+          <Tile label="Actives" value={activeCount} />
           <Tile label="Désactivées" value={snap.cards.length - activeCount} />
-          <Tile label="Messages envoyés (7 j)" value={snap.stats.sent7d} />
-          <Tile label="Exécutions réussies (7 j)" value={snap.stats.ok7d} />
+          <Tile label="Envoyés · 7 j" value={snap.stats.sent7d} />
+          <Tile label="Réussis · 7 j" value={snap.stats.ok7d} />
           <Tile
             label="À traiter"
             value={attention}

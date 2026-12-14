@@ -222,6 +222,7 @@ export const ROUTES = [
   {
     href: '/aide',
     label: 'Aide et guide',
+    navLabel: 'Aide',
     description: 'Comprendre le site : à quoi sert chaque page, les mots employés, les questions fréquentes.',
     requires: [],
     section: 'general',

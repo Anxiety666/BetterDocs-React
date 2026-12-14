@@ -39,6 +39,22 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
     };
   }, [open]);
 
+  // Clavier virtuel : pendant la saisie, la barre du bas s'efface pour laisser la place au champ et aux réponses.
+  useEffect(() => {
+    const typing = (el: EventTarget | null) =>
+      el instanceof HTMLElement &&
+      (el.matches('textarea, select') || (el instanceof HTMLInputElement && !['checkbox', 'radio', 'button', 'submit'].includes(el.type)));
+    const on = (e: FocusEvent) => typing(e.target) && (document.documentElement.dataset.typing = '1');
+    const off = () => delete document.documentElement.dataset.typing;
+    document.addEventListener('focusin', on);
+    document.addEventListener('focusout', off);
+    return () => {
+      document.removeEventListener('focusin', on);
+      document.removeEventListener('focusout', off);
+      off();
+    };
+  }, []);
+
   const isActive = (t: TabItem) => (t.match ?? [t.href]).some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
@@ -62,7 +78,7 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
       )}
       <nav
         aria-label="Navigation rapide"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/5 bg-ink/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        className="tabbar fixed inset-x-0 bottom-0 z-50 border-t border-white/5 bg-ink/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
         <ul className="mx-auto grid max-w-lg grid-cols-5">
           {tabs.map((t) => {

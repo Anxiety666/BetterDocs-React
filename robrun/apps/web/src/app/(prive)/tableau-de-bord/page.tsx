@@ -202,6 +202,8 @@ export default async function DashboardPage() {
           canPlanDeparture={ctx.permissions.has('departures.plan')}
           serverNow={now.toISOString()}
           canExplore={canWiki}
+          csrf={ctx.csrfToken}
+          canRespond={ctx.permissions.has('events.respond')}
         />
       }
     >

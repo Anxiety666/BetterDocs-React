@@ -225,20 +225,24 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
   }
 
   const empty = turns.length === 0;
+  const note = (
+    <p className="mb-4 rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-dim">
+      <Icon name="info" className="mr-1 inline size-3.5 align-text-bottom" />
+      {engineLabel} Les réponses peuvent contenir des erreurs : vérifiez en jeu les données marquées « à confirmer ».
+    </p>
+  );
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <section aria-label="Conversation" className="flex min-h-[60vh] min-w-0 flex-col">
-        <p className="mb-4 rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-dim">
-          <Icon name="info" className="mr-1 inline size-3.5 align-text-bottom" />
-          {engineLabel} Les réponses peuvent contenir des erreurs : vérifiez en jeu les données marquées « à confirmer ».
-        </p>
+        {!empty && note}
 
-        <div className="flex-1 space-y-6" aria-live="polite">
+        <div className="flex-1 space-y-6 pb-4" aria-live="polite">
           {empty && (
             <div className="space-y-5 py-2">
               <h2 className="display text-2xl sm:text-3xl">Que voulez-vous savoir ?</h2>
               <p className="text-sm text-dim">
-                Donnez votre budget, le nombre de joueurs ou votre niveau : l’assistant les garde en mémoire pour vos questions suivantes.
+                L’assistant croise les fiches de l’encyclopédie et cite ses sources. Donnez votre budget, le nombre de joueurs ou votre
+                niveau : il les garde en mémoire pour vos questions suivantes.
               </p>
               <ul className="grid gap-2 sm:grid-cols-2">
                 {suggestions.map((s, i) => (
@@ -254,6 +258,7 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
                   </li>
                 ))}
               </ul>
+              {note}
             </div>
           )}
           {loadingConv && <Loading label="Chargement de la conversation…" />}
@@ -270,40 +275,43 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
           <div ref={endRef} />
         </div>
 
-        <form
-          className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 mt-4 flex items-end gap-2 rounded-2xl bg-panel-2/95 p-2 shadow-[0_-12px_30px_-12px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur lg:bottom-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ask(input);
-          }}
-        >
-          <label htmlFor="assistant-input" className="sr-only">
-            Votre question
-          </label>
-          <textarea
-            id="assistant-input"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                void ask(input);
-              }
+        {/* Barre de saisie : fond OPAQUE avec dégradé, pour que le texte qui défile dessous ne soit jamais lisible à travers. */}
+        <div className="composer-dock sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-2 px-4 pb-2 pt-6 sm:-mx-8 sm:px-8 lg:bottom-0 lg:mx-0 lg:px-0">
+          <form
+            className="flex items-end gap-2 rounded-2xl bg-panel-2 p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(255_255_255/0.05)]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void ask(input);
             }}
-            rows={1}
-            maxLength={400}
-            placeholder="Posez votre question"
-            className="field max-h-28 min-h-11 flex-1 resize-none field-sizing-content sm:min-h-12"
-          />
-          <button
-            type="submit"
-            className="btn btn-primary min-h-11 sm:min-h-12"
-            disabled={busy || input.trim().length < 2}
-            title={input.trim().length < 2 ? 'Écrivez au moins 2 caractères pour envoyer' : undefined}
           >
-            {busy ? 'Recherche…' : 'Envoyer'}
-          </button>
-        </form>
+            <label htmlFor="assistant-input" className="sr-only">
+              Votre question
+            </label>
+            <textarea
+              id="assistant-input"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  void ask(input);
+                }
+              }}
+              rows={1}
+              maxLength={400}
+              placeholder="Posez votre question"
+              className="field max-h-28 min-h-11 flex-1 resize-none field-sizing-content sm:min-h-12"
+            />
+            <button
+              type="submit"
+              className="btn btn-primary min-h-11 sm:min-h-12"
+              disabled={busy || input.trim().length < 2}
+              title={input.trim().length < 2 ? 'Écrivez au moins 2 caractères pour envoyer' : undefined}
+            >
+              {busy ? 'Recherche…' : 'Envoyer'}
+            </button>
+          </form>
+        </div>
       </section>
 
       <aside aria-label="Historique et réglages" className="space-y-4">

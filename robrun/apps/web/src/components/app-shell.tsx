@@ -2,8 +2,8 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
 import { NAV_GROUPS, navItems, visibleRoutes, type RouteDef } from '@/lib/routes';
-import { UNIVERSES, universeOf } from '@/lib/universe';
-import { PageHero } from './ui/hero';
+import { UNIVERSES, headerVariantOf, universeOf } from '@/lib/universe';
+import { PageHero, type HeaderVariant } from './ui/hero';
 import { MobileNav, type TabItem } from './mobile-nav';
 import { Avatar } from './avatar';
 import { Icon } from './icons';
@@ -28,7 +28,7 @@ function LogoutForm({ csrf }: { csrf: string }) {
   );
 }
 
-function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
+function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current: string; skip?: RouteDef['group'][] }) {
   const render = (g: (typeof NAV_GROUPS)[number]) => {
     const items = navItems(routes, g.id);
     if (items.length === 0) return null;
@@ -69,8 +69,8 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
   };
   const adminGroups = NAV_GROUPS.filter((g) => g.admin && navItems(routes, g.id).length > 0);
   return (
-    <nav aria-label="Navigation principale" className="space-y-5">
-      {NAV_GROUPS.filter((g) => !g.admin).map(render)}
+    <nav aria-label="Navigation principale" className="space-y-4">
+      {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
       {adminGroups.length > 0 && (
         <details open={current.startsWith('/admin')} className="group/adm border-t border-white/5 pt-4">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-dim hover:bg-white/5 hover:text-fg lg:min-h-9 [&::-webkit-details-marker]:hidden">
@@ -87,6 +87,31 @@ function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) 
         </details>
       )}
     </nav>
+  );
+}
+
+/** Compte et aide : toujours visibles au pied de la barre latérale (jamais cachés par le défilement). */
+function AccountLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
+  const items = navItems(routes, 'help');
+  if (items.length === 0) return null;
+  return (
+    <ul className="flex gap-1 group-data-[collapsed=true]/shell:lg:flex-col" aria-label="Compte et aide">
+      {items.map((r) => (
+        <li key={r.href} data-u={universeOf(r.href)} className="min-w-0 flex-1">
+          <Link
+            href={r.href}
+            aria-current={r.href === current ? 'page' : undefined}
+            title={r.description}
+            className={`flex min-h-9 items-center justify-center gap-2 rounded-xl px-2 text-sm font-medium transition-colors duration-150 ${
+              r.href === current ? 'u-soft text-fg' : 'text-dim hover:bg-white/5 hover:text-fg'
+            }`}
+          >
+            <Icon name={r.icon} className="size-[18px] shrink-0" />
+            <span className="truncate group-data-[collapsed=true]/shell:lg:sr-only">{r.navLabel ?? r.label}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -163,6 +188,9 @@ export async function AppShell({
   title,
   subtitle,
   hero,
+  variant,
+  back,
+  eyebrow,
   children,
 }: {
   ctx: AuthContext;
@@ -171,6 +199,10 @@ export async function AppShell({
   subtitle?: string;
   /** Remplace le bandeau standard (accueil du joueur). */
   hero?: ReactNode;
+  /** Composition de l'en-tête ; par défaut selon la nature de la page (`headerVariantOf`). */
+  variant?: HeaderVariant;
+  back?: { href: string; label: string };
+  eyebrow?: string;
   children: ReactNode;
 }) {
   const routes = visibleRoutes(ctx.permissions);
@@ -221,11 +253,12 @@ export async function AppShell({
         <div className="mt-5">
           <QuickNavButton />
         </div>
-        <div className="my-5 h-px bg-line" aria-hidden="true" />
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
-          <NavLinks routes={routes} current={current} />
+        <div className="my-3 h-px bg-line" aria-hidden="true" />
+        <div className="nav-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+          <NavLinks routes={routes} current={current} skip={['help']} />
         </div>
         <div className="space-y-3 border-t border-line pt-4">
+          <AccountLinks routes={routes} current={current} />
           <UserBadge ctx={ctx} />
           <div className="flex items-center gap-2 group-data-[collapsed=true]/shell:lg:flex-col">
             <div className="min-w-0 flex-1 group-data-[collapsed=true]/shell:lg:w-full">
@@ -268,9 +301,11 @@ export async function AppShell({
             {hero ?? (
               <PageHero
                 universe={universe}
-                eyebrow={ctx.isOwner && universe === 'admin' ? `${UNIVERSES.admin.label} · principal` : undefined}
+                eyebrow={eyebrow ?? (ctx.isOwner && universe === 'admin' ? `${UNIVERSES.admin.label} · principal` : undefined)}
                 title={title}
                 subtitle={subtitle}
+                variant={variant ?? headerVariantOf(current)}
+                back={back}
               />
             )}
           </div>

@@ -129,9 +129,16 @@ export function HeroArt({ id }: { id: UniverseId }) {
   );
 }
 
+export type HeaderVariant = 'immersive' | 'compact' | 'editorial' | 'functional' | 'contextual';
+
 /**
- * Bandeau de page : univers (teinte + motif), titre expressif, phrase d'explication, puces et actions facultatives.
- * Pas d'image officielle du jeu : le motif est un dessin vectoriel propre au site.
+ * En-tête de page, cinq compositions selon la nature de la page (jamais un décor derrière un texte) :
+ * - immersive : véritable hub (encyclopédie, Académie, LIVE) : texte à gauche, motif dans SA colonne, jamais dessous ;
+ * - compact : outil (finances, opérations, STRATEGY) : une ligne de titre, le contenu commence tout de suite ;
+ * - editorial : contenu à lire (annonces, aide) : titre typographique, simple filet d'univers ;
+ * - functional : administration : titre sobre, aucune illustration ;
+ * - contextual : fiche détaillée : fil de retour + titre, l'univers se lit dans la pastille.
+ * Le sous-titre n'est jamais tronqué : c'est souvent une information de sécurité.
  */
 export function PageHero({
   universe,
@@ -139,23 +146,81 @@ export function PageHero({
   title,
   subtitle,
   children,
-  compact = false,
+  variant = 'compact',
+  back,
 }: {
   universe: UniverseId;
   eyebrow?: string;
   title: string;
   subtitle?: string;
   children?: ReactNode;
-  compact?: boolean;
+  variant?: HeaderVariant;
+  back?: { href: string; label: string };
 }) {
   const u = UNIVERSES[universe];
+  const chip = <p className="chip chip-u">{eyebrow ?? u.label}</p>;
+  const actions = children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>;
+  if (variant === 'immersive')
+    return (
+      <header className="hero grid items-center gap-4 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+        <div className="min-w-0">
+          {chip}
+          <h1 className="display mt-3 text-balance text-3xl sm:text-5xl">{title}</h1>
+          {subtitle && <p className="mt-3 max-w-xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+          {actions}
+        </div>
+        <div className="hero-side hidden md:block" aria-hidden="true">
+          <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet" focusable="false">
+            <Art id={universe} />
+          </svg>
+        </div>
+      </header>
+    );
+  if (variant === 'editorial')
+    return (
+      <header className="border-l-2 border-[var(--u)] pl-4 sm:pl-6">
+        {chip}
+        <h1 className="display mt-3 max-w-3xl text-balance text-3xl sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+        {actions}
+      </header>
+    );
+  if (variant === 'functional')
+    return (
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/5 pb-5">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted">{eyebrow ?? u.label}</p>
+          <h1 className="display mt-1 text-balance text-2xl sm:text-3xl">{title}</h1>
+          {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim">{subtitle}</p>}
+        </div>
+        {actions}
+      </header>
+    );
+  if (variant === 'contextual')
+    return (
+      <header>
+        <div className="flex flex-wrap items-center gap-2">
+          {back && (
+            <a href={back.href} className="btn-quiet inline-flex min-h-11 items-center gap-1.5 pr-3 text-sm">
+              <span aria-hidden="true">←</span> {back.label}
+            </a>
+          )}
+          {chip}
+        </div>
+        <h1 className="display mt-2 max-w-3xl text-balance text-2xl sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+        {actions}
+      </header>
+    );
+  // compact
   return (
-    <header className={`hero ${compact ? 'px-5 py-5 sm:px-8' : 'px-5 py-5 sm:px-8 sm:py-9'}`}>
-      <HeroArt id={universe} />
-      <p className="chip chip-u">{eyebrow ?? u.label}</p>
-      <h1 className={`display mt-3 max-w-3xl text-balance ${compact ? 'text-3xl' : 'text-2xl sm:text-5xl'}`}>{title}</h1>
-      {subtitle && <p className="mt-2 max-w-xl text-pretty text-sm text-dim max-sm:line-clamp-2 sm:mt-3 sm:text-base">{subtitle}</p>}
-      {children && <div className="mt-5 flex flex-wrap items-center gap-2">{children}</div>}
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0">
+        {chip}
+        <h1 className="display mt-2 text-balance text-2xl sm:text-4xl">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+      </div>
+      {actions}
     </header>
   );
 }

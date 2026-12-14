@@ -30,6 +30,7 @@ export default tseslint.config(
       'test-support/capture-phase127.cjs',
       'test-support/capture-phase128.cjs',
       'test-support/capture-phase129.cjs',
+  'test-support/capture-phase1291.cjs',
       'test-support/journeys-phase128.cjs',
       'test-support/trial-phase127.cjs',
       'test-support/browser-trial-phase108.cjs',
