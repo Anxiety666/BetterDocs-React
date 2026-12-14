@@ -162,10 +162,10 @@ export function PageHero({
   const actions = children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>;
   if (variant === 'immersive')
     return (
-      <header className="hero grid items-center gap-4 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <header className="hero grid items-center gap-4 px-4 py-4 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
         <div className="min-w-0">
           {chip}
-          <h1 className="display mt-3 text-balance text-3xl sm:text-5xl">{title}</h1>
+          <h1 className="display mt-2 text-balance text-3xl sm:mt-3 sm:text-5xl">{title}</h1>
           {subtitle && <p className="mt-3 max-w-xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
           {actions}
         </div>

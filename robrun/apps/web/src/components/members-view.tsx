@@ -51,7 +51,19 @@ const DETAIL_SORTS = [
   ['lastLogin', 'Dernière connexion au site'],
 ] as const;
 
-function Avatar({ src, size = 40 }: { src: string; size?: number }) {
+function Avatar({ src, size = 40, name = '?' }: { src: string; size?: number; name?: string }) {
+  // Si l'image Discord ne charge pas (hors ligne, bloquée), on affiche l'initiale plutôt qu'une image cassée.
+  const [failed, setFailed] = useState(false);
+  if (failed || !src)
+    return (
+      <span
+        aria-hidden="true"
+        className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--u-soft)] font-display font-medium text-fg ring-1 ring-line"
+        style={{ width: size, height: size, fontSize: size * 0.42 }}
+      >
+        {name.trim().charAt(0).toUpperCase() || '?'}
+      </span>
+    );
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -60,6 +72,7 @@ function Avatar({ src, size = 40 }: { src: string; size?: number }) {
       width={size}
       height={size}
       referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
       className="shrink-0 rounded-full bg-panel-2 object-cover ring-1 ring-line"
       style={{ width: size, height: size }}
     />
@@ -134,7 +147,7 @@ function DetailPanel({
         {member && (
           <div className="mt-5 space-y-6">
             <div className="flex items-center gap-4">
-              <Avatar src={member.avatarUrl} size={72} />
+              <Avatar src={member.avatarUrl} size={72} name={member.displayName} />
               <div className="min-w-0">
                 <p className="truncate text-xl font-semibold">{member.displayName}</p>
                 <p className="truncate text-sm text-dim">@{member.username}</p>
@@ -192,6 +205,16 @@ function DetailPanel({
                 )}
               </div>
             </div>
+            {canContributions && (
+              <p className="flex flex-wrap gap-2 text-sm">
+                <a className="btn" href="/classement">
+                  Classement des joueurs
+                </a>
+                <a className="btn" href="/finances">
+                  Finances du clan
+                </a>
+              </p>
+            )}
             {canContributions && <ContributionsPanel memberId={member.id} memberName={member.displayName} csrf={csrf} />}
             {member.permissions && (
               <div>
@@ -277,10 +300,10 @@ export function MembersView({
 
   return (
     <div className="space-y-5">
-      <form role="search" className="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-7" onSubmit={(e) => e.preventDefault()}>
-        <div className="sm:col-span-2 lg:col-span-2">
-          <label htmlFor="m-q" className="label">
-            Rechercher
+      <form role="search" className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+        <div>
+          <label htmlFor="m-q" className="sr-only">
+            Rechercher un membre
           </label>
           <div className="relative">
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-dim" />
@@ -288,70 +311,98 @@ export function MembersView({
               id="m-q"
               type="search"
               className="input !pl-9"
-              placeholder="Pseudo Discord, nom affiché, pseudo ROB RUN"
+              placeholder="Rechercher : pseudo Discord, nom affiché, pseudo ROB RUN"
               maxLength={64}
               value={q}
               onChange={(e) => reset(setQ)(e.target.value)}
               autoComplete="off"
+              enterKeyHint="search"
             />
           </div>
         </div>
-        <div>
-          <label htmlFor="m-role" className="label">
-            Rôle
-          </label>
-          <select id="m-role" className="input" value={role} onChange={(e) => reset(setRole)(e.target.value)}>
-            <option value="">Tous les rôles</option>
-            {(data?.roles ?? []).map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="m-status" className="label">
-            Statut sur le serveur
-          </label>
-          <select id="m-status" className="input" value={status} onChange={(e) => reset(setStatus)(e.target.value as typeof status)}>
-            <option value="present">Présents</option>
-            <option value="left">Partis</option>
-            <option value="all">Tous</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="m-usage" className="label">
-            Usage du site
-          </label>
-          <select id="m-usage" className="input" value={usage} onChange={(e) => reset(setUsage)(e.target.value as typeof usage)}>
-            <option value="all">Tous</option>
-            <option value="profile">Avec profil</option>
-            <option value="never">Jamais connectés</option>
-          </select>
-        </div>
-        <div className="sm:col-span-2 lg:col-span-2">
-          <label htmlFor="m-sort" className="label">
-            Trier par
-          </label>
-          <div className="flex gap-2">
-            <select id="m-sort" className="input" value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
-              {sorts.map(([v, l]) => (
-                <option key={v} value={v}>
-                  {l}
-                </option>
-              ))}
-            </select>
+        {/* Rôles : un geste pour filtrer, sans ouvrir de menu (défilement horizontal sur téléphone). */}
+        {(data?.roles.length ?? 0) > 0 && (
+          <div role="group" aria-label="Filtrer par rôle" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
             <button
               type="button"
-              className="btn !px-3"
-              onClick={() => setDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
-              aria-label={`Ordre ${dir === 'asc' ? 'croissant' : 'décroissant'} : inverser`}
-              title="Inverser l'ordre"
+              aria-pressed={role === ''}
+              className={`btn shrink-0 whitespace-nowrap ${role === '' ? '!border-[var(--u)] !bg-[var(--u-soft)]' : ''}`}
+              onClick={() => reset(setRole)('')}
             >
-              {dir === 'asc' ? '↑' : '↓'}
+              Tous
             </button>
+            {(data?.roles ?? []).map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                aria-pressed={role === r.id}
+                className={`btn shrink-0 whitespace-nowrap ${role === r.id ? '!border-[var(--u)] !bg-[var(--u-soft)]' : ''}`}
+                onClick={() => reset(setRole)(role === r.id ? '' : r.id)}
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full"
+                  style={{ background: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : '#8b8b93' }}
+                />
+                {r.name}
+              </button>
+            ))}
           </div>
-        </div>
+        )}
+        <details className="group text-sm">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 text-dim [&::-webkit-details-marker]:hidden">
+            <Icon name="chevronRight" className="size-4 transition-transform group-open:rotate-90" />
+            Plus de filtres et tri
+            {(status !== 'present' || usage !== 'all' || sort !== 'discord' || dir !== 'asc') && (
+              <span className="rounded-full bg-[var(--u-soft)] px-2 py-0.5 text-xs text-fg">actifs</span>
+            )}
+          </summary>
+          <div className="card mt-2 grid gap-3 p-4 sm:grid-cols-3">
+            <div>
+              <label htmlFor="m-status" className="label">
+                Statut sur le serveur
+              </label>
+              <select id="m-status" className="input" value={status} onChange={(e) => reset(setStatus)(e.target.value as typeof status)}>
+                <option value="present">Présents</option>
+                <option value="left">Partis</option>
+                <option value="all">Tous</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="m-usage" className="label">
+                Usage du site
+              </label>
+              <select id="m-usage" className="input" value={usage} onChange={(e) => reset(setUsage)(e.target.value as typeof usage)}>
+                <option value="all">Tous</option>
+                <option value="profile">Avec profil</option>
+                <option value="never">Jamais connectés</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="m-sort" className="label">
+                Trier par
+              </label>
+              <div className="flex gap-2">
+                <select id="m-sort" className="input" value={sort} onChange={(e) => reset(setSort)(e.target.value)}>
+                  {sorts.map(([v, l]) => (
+                    <option key={v} value={v}>
+                      {l}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  className="btn !px-3"
+                  onClick={() => setDir((d) => (d === 'asc' ? 'desc' : 'asc'))}
+                  aria-label={`Ordre ${dir === 'asc' ? 'croissant' : 'décroissant'} : inverser`}
+                  title="Inverser l'ordre"
+                >
+                  {dir === 'asc' ? '↑' : '↓'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </details>
       </form>
 
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
@@ -359,7 +410,7 @@ export function MembersView({
 
       {data && (
         <section aria-busy={loading} aria-label="Résultats">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm text-dim">
+          <div className="mb-3 flex items-center justify-between gap-3 text-sm text-dim">
             <p aria-live="polite">
               {data.total.toLocaleString('fr-FR')} membre{data.total > 1 ? 's' : ''}
               {loading && ' · actualisation…'}
@@ -378,103 +429,37 @@ export function MembersView({
             <Empty>Aucun membre ne correspond à ces critères.</Empty>
           ) : (
             <>
-              {/* Tableau (≥ md) */}
-              <div className="card hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
-                  <caption className="sr-only">Liste des membres du serveur</caption>
-                  <thead className="border-b border-line text-xs text-dim">
-                    <tr>
-                      <th scope="col" className="px-4 py-3">
-                        Membre
-                      </th>
-                      <th scope="col" className="px-4 py-3">
-                        Pseudo ROB RUN
-                      </th>
-                      <th scope="col" className="px-4 py-3">
-                        Rôles
-                      </th>
-                      <th scope="col" className="px-4 py-3">
-                        Statut
-                      </th>
-                      {data.details && (
-                        <>
-                          <th scope="col" className="px-4 py-3">
-                            Arrivée
-                          </th>
-                          <th scope="col" className="px-4 py-3">
-                            Dernière connexion au site
-                          </th>
-                        </>
-                      )}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {data.members.map((m) => (
-                      <tr key={m.id} className="hover:bg-panel-2/60">
-                        <td className="px-4 py-3">
-                          <button
-                            type="button"
-                            className="flex items-center gap-3 text-left"
-                            onClick={() => setOpen(m.id)}
-                            aria-label={`Ouvrir la fiche de ${m.displayName}`}
-                          >
-                            <Avatar src={m.avatarUrl} />
-                            <span className="min-w-0">
-                              <span className="block truncate font-semibold">{m.displayName}</span>
-                              <span className="block truncate text-xs text-dim">@{m.username}</span>
-                            </span>
-                          </button>
-                        </td>
-                        <td className="px-4 py-3">{m.robPseudo ?? <span className="text-dim">—</span>}</td>
-                        <td className="max-w-xs px-4 py-3">
-                          <div className="flex flex-wrap gap-1.5">
-                            {m.roles.slice(0, 4).map((r) => (
-                              <RoleChip key={r.id} name={r.name} color={r.color} />
-                            ))}
-                            {m.roles.length > 4 && <span className="text-xs text-dim">+{m.roles.length - 4}</span>}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <StatusBadges m={m} />
-                        </td>
-                        {data.details && (
-                          <>
-                            <td className="whitespace-nowrap px-4 py-3 text-xs">{formatDate(m.joinedGuildAt)}</td>
-                            <td className="whitespace-nowrap px-4 py-3 text-xs">{m.lastLoginAt ? formatDate(m.lastLoginAt) : 'Jamais'}</td>
-                          </>
-                        )}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {/* Cartes (< md) */}
-              <ul className="space-y-3 md:hidden">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {data.members.map((m) => (
-                  <li key={m.id} className="card p-4">
+                  <li key={m.id}>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-3 text-left"
+                      className="card flex h-full w-full flex-col gap-3 p-4 text-left transition-colors hover:border-[var(--u)]/50"
                       onClick={() => setOpen(m.id)}
                       aria-label={`Ouvrir la fiche de ${m.displayName}`}
                     >
-                      <Avatar src={m.avatarUrl} size={44} />
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{m.displayName}</span>
-                        <span className="block truncate text-xs text-dim">
-                          @{m.username}
-                          {m.robPseudo ? ` · ${m.robPseudo}` : ''}
+                      <span className="flex items-center gap-3">
+                        <Avatar src={m.avatarUrl} size={48} name={m.displayName} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">{m.displayName}</span>
+                          <span className="block truncate text-xs text-dim">
+                            @{m.username}
+                            {m.robPseudo ? ` · ROB RUN : ${m.robPseudo}` : ''}
+                          </span>
                         </span>
                       </span>
+                      <span className="flex flex-wrap gap-1.5">
+                        {m.roles.length === 0 && <span className="text-xs text-dim">Aucun rôle</span>}
+                        {m.roles.slice(0, 3).map((r) => (
+                          <RoleChip key={r.id} name={r.name} color={r.color} />
+                        ))}
+                        {m.roles.length > 3 && <span className="text-xs text-dim">+{m.roles.length - 3}</span>}
+                      </span>
+                      <span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-xs text-dim">
+                        <StatusBadges m={m} />
+                        {data.details && m.joinedGuildAt && <span>Arrivé le {formatDate(m.joinedGuildAt)}</span>}
+                      </span>
                     </button>
-                    <div className="mt-3 flex flex-wrap gap-1.5">
-                      {m.roles.slice(0, 4).map((r) => (
-                        <RoleChip key={r.id} name={r.name} color={r.color} />
-                      ))}
-                    </div>
-                    <div className="mt-3">
-                      <StatusBadges m={m} />
-                    </div>
                   </li>
                 ))}
               </ul>
