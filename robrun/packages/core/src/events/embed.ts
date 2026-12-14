@@ -77,7 +77,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
   const places =
     i.capacity === null
       ? `${i.counts.present} présent${i.counts.present > 1 ? 's' : ''} (places illimitées)`
-      : `${i.counts.present} / ${i.capacity}${i.counts.present >= i.capacity ? ' — complet' : ''}`;
+      : `${'▰'.repeat(Math.min(10, Math.round((i.counts.present / Math.max(1, i.capacity)) * 10)))}${'▱'.repeat(10 - Math.min(10, Math.round((i.counts.present / Math.max(1, i.capacity)) * 10)))} **${i.counts.present} / ${i.capacity}**${i.counts.present >= i.capacity ? ' — complet' : ''}`;
   const fields: { name: string; value: string; inline: boolean }[] = [
     { name: 'Début', value: when, inline: false },
     ...(i.durationMinutes ? [{ name: 'Durée', value: formatDuration(i.durationMinutes), inline: true }] : []),
@@ -86,7 +86,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
     { name: 'Places', value: places, inline: true },
     {
       name: 'Réponses',
-      value: `Présents : ${i.counts.present} · Incertains : ${i.counts.maybe} · Absents : ${i.counts.absent}`,
+      value: `✅ Présents **${i.counts.present}** · ❔ Incertains **${i.counts.maybe}** · ❌ Absents **${i.counts.absent}**`,
       inline: false,
     },
   ];

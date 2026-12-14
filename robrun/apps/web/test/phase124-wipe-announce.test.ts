@@ -80,7 +80,7 @@ describe('/wipe annoncer', () => {
     for (const l of ['Présent', 'Absent', 'Incertain']) expect(labels).toContain(l);
     // L'inscription existante est conservée et comptée.
     expect(await owner().clanEventParticipation.count({ where: { eventId: dep.eventId, response: 'PRESENT' } })).toBe(1);
-    expect(JSON.stringify(msgs[0]?.embeds)).toContain('Présents : 1');
+    expect(JSON.stringify(msgs[0]?.embeds)).toContain('Présents **1**');
     expect((await owner().wipeDeparture.findFirstOrThrow()).status).toBe('SCHEDULED');
   });
 

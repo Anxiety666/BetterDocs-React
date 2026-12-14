@@ -63,6 +63,18 @@ function headline(i: FinancialMessageInput): string {
   return i.typeLabel;
 }
 
+/** Phrase de synthèse en tête du message : ce qui s'est passé, lisible sans parcourir les champs. */
+function leadLine(i: FinancialMessageInput): string {
+  const who = safe(i.subject, LIMIT.name) || '—';
+  const target = i.scope === 'MEMBER' ? `pour **${who}**` : `(${who})`;
+  const amount = formatAmountText(i.amount);
+  if (i.eventKind === 'CANCELLED') return `↩️ Opération annulée : **${amount}** ne compte plus ${target}.`;
+  if (i.eventKind === 'CORRECTED' && i.previousAmount !== null)
+    return `✏️ Montant corrigé ${target} : ~~${formatAmountText(i.previousAmount)}~~ → **${amount}**.`;
+  if (i.correctionAction === 'REDO') return `🔁 Opération reprise après annulation : **${amount}** ${target}.`;
+  return i.channelKind === 'ADDITIONS' ? `📥 **${amount}** ajoutés ${target}.` : `📤 **${amount}** retirés ${target}.`;
+}
+
 export function buildFinancialMessage(i: FinancialMessageInput): DiscordMessageBody {
   const fields: { name: string; value: string; inline: boolean }[] = [
     { name: i.scope === 'MEMBER' ? 'Joueur' : 'Catégorie', value: safe(i.subject, LIMIT.name) || '—', inline: true },
@@ -80,6 +92,7 @@ export function buildFinancialMessage(i: FinancialMessageInput): DiscordMessageB
   if (i.reason) fields.push({ name: 'Motif', value: safe(i.reason, LIMIT.reason), inline: false });
   const embed: Record<string, unknown> = {
     title: clip(headline(i), 256),
+    description: leadLine(i),
     color: colorFor(i),
     author: { name: safe(`${i.siteName} · ${i.channelKind === 'ADDITIONS' ? 'Ajout' : 'Retrait'}`, 256) },
     fields,

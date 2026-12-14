@@ -42,7 +42,7 @@ export function buildWipeMessage(i: WipeMessageInput): DiscordMessageBody {
     { name: 'Organisateur', value: clip(escapeMarkdown(i.organizerName), 100), inline: true },
     {
       name: 'Participants',
-      value: `Présents : ${i.counts.present} · Incertains : ${i.counts.maybe} · Absents : ${i.counts.absent}`,
+      value: `✅ Présents **${i.counts.present}** · ❔ Incertains **${i.counts.maybe}** · ❌ Absents **${i.counts.absent}**`,
       inline: false,
     },
   ];

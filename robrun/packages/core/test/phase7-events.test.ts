@@ -421,12 +421,12 @@ describe('publication Discord, boutons, avis', () => {
     expect(parseEventButton(`ev:${ev.id}:x`)).toBeNull();
     expect(parseEventButton(`ev:${ev.id}:p:extra`)).toBeNull();
     expect(parseEventButton('ev:../../etc:p')).toBeNull();
-    expect(JSON.stringify(msg!.embeds)).toContain('Présents : 0');
+    expect(JSON.stringify(msg!.embeds)).toContain('Présents **0**');
     await respondToEvent(prisma, person(M1), ev.id, 'PRESENT', NOW, GUILD_ID);
     await processEventDiscordQueue(env());
     expect(fake.messagesIn(CH_PRIVATE)).toHaveLength(1);
     expect(fake.messagesIn(CH_PRIVATE)[0]!.edits).toBe(1);
-    expect(JSON.stringify(fake.messagesIn(CH_PRIVATE)[0]!.embeds)).toContain('Présents : 1');
+    expect(JSON.stringify(fake.messagesIn(CH_PRIVATE)[0]!.embeds)).toContain('Présents **1**');
     expect(JSON.stringify(fake.messagesIn(CH_PRIVATE)[0]!.embeds)).toContain('1 / 4');
     // Aucune mention, aucun texte saisi interprété.
     expect(fake.messagesIn(CH_PRIVATE)[0]!.allowed_mentions).toEqual({ parse: [], roles: [] });
