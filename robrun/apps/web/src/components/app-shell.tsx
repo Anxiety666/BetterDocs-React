@@ -34,10 +34,8 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
     if (items.length === 0) return null;
     return (
       <div key={g.id} data-u={universeOf(items[0]!.href)}>
-        <p className="mb-1.5 mt-1 px-3 text-xs font-medium tracking-wide text-muted group-data-[collapsed=true]/shell:lg:sr-only">
-          {g.title}
-        </p>
-        <ul className="space-y-0.5">
+        <p className="nav-cat mb-2 mt-1 group-data-[collapsed=true]/shell:lg:sr-only">{g.title}</p>
+        <ul className="space-y-1">
           {items.map((r) => {
             const active = r.href === current;
             const label = r.navLabel ?? r.label;
@@ -47,18 +45,12 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
                   href={r.href}
                   aria-current={active ? 'page' : undefined}
                   title={r.description}
-                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-8 ${
-                    active ? 'u-soft text-fg' : 'text-dim hover:bg-white/5 hover:text-fg'
-                  }`}
+                  className={`nav-link ${active ? 'nav-link-on' : ''}`}
                 >
-                  <Icon name={r.icon} className={`size-[18px] ${active ? 'u-text' : ''}`} />
+                  <span className="nav-ico" aria-hidden="true">
+                    <Icon name={r.icon} className="size-[18px]" />
+                  </span>
                   <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
-                  {active && (
-                    <span
-                      className="absolute right-3 size-1.5 rounded-full bg-[var(--u)] group-data-[collapsed=true]/shell:lg:hidden"
-                      aria-hidden="true"
-                    />
-                  )}
                 </Link>
               </li>
             );
@@ -69,13 +61,15 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
   };
   const adminGroups = NAV_GROUPS.filter((g) => g.admin && navItems(routes, g.id).length > 0);
   return (
-    <nav aria-label="Navigation principale" className="space-y-4">
+    <nav aria-label="Navigation principale" className="space-y-6">
       {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
       {adminGroups.length > 0 && (
-        <details open={current.startsWith('/admin')} className="group/adm border-t border-white/5 pt-4">
-          <summary className="flex py-3 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-dim hover:bg-white/5 hover:text-fg lg:min-h-9 [&::-webkit-details-marker]:hidden">
+        <details open={current.startsWith('/admin')} className="nav-admin group/adm mt-6" data-u="admin">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[0.9375rem] font-medium text-dim hover:text-fg [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-3">
-              <Icon name="shield" className="size-[18px]" />
+              <span className="nav-ico" aria-hidden="true">
+                <Icon name="shield" className="size-[18px]" />
+              </span>
               <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>
             </span>
             <Icon
@@ -83,7 +77,7 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
               className="size-4 transition-transform group-open/adm:rotate-45 group-data-[collapsed=true]/shell:lg:hidden"
             />
           </summary>
-          <div className="mt-3 space-y-5">{adminGroups.map(render)}</div>
+          <div className="mt-2 space-y-5 pb-2">{adminGroups.map(render)}</div>
         </details>
       )}
     </nav>
@@ -296,7 +290,11 @@ export async function AppShell({
           </div>
         </MobileNav>
 
-        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 outline-none sm:px-8 lg:pb-12 lg:pt-8">
+        <main
+          id="contenu"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-28 pt-4 outline-none sm:px-8 lg:pb-12 lg:pt-8"
+        >
           <div className="mb-3 sm:mb-8">
             {hero ?? (
               <PageHero

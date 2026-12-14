@@ -31,7 +31,7 @@ export function ShellFrame({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{ collapsed, toggle }}>
       <div
         data-collapsed={collapsed}
-        className="group/shell min-h-screen lg:grid lg:grid-cols-[17rem_1fr] lg:transition-[grid-template-columns] lg:duration-200 lg:data-[collapsed=true]:grid-cols-[4.75rem_1fr]"
+        className="group/shell min-h-screen lg:grid lg:grid-cols-[19rem_1fr] lg:transition-[grid-template-columns] lg:duration-200 lg:data-[collapsed=true]:grid-cols-[4.75rem_1fr]"
       >
         {children}
       </div>

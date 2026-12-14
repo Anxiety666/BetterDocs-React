@@ -77,11 +77,11 @@ function gap(v: number, ref: number): string | null {
 
 function MiniBar({ label, value, max, text }: { label: string; value: number | null; max: number; text: string }) {
   return (
-    <div className="grid grid-cols-[4.5rem_1fr_auto] items-center gap-2 text-xs">
+    <div className="grid grid-cols-[5.5rem_1fr_auto] items-center gap-2 text-sm">
       <span className="text-muted">{label}</span>
-      <span className="h-1.5 rounded-full bg-white/10" aria-hidden="true">
+      <span className="h-2 rounded-full bg-white/10" aria-hidden="true">
         <span
-          className="block h-1.5 rounded-full bg-[var(--u)]"
+          className="block h-2 rounded-full bg-[var(--u)]"
           style={{ width: `${value === null ? 0 : Math.max(4, (value / max) * 100)}%` }}
         />
       </span>
@@ -104,44 +104,44 @@ function WeaponCard({
   onToggle: () => void;
 }) {
   return (
-    <li className={`card flex flex-col gap-3 p-4 ${picked ? 'shadow-[inset_0_0_0_1.5px_var(--u)]' : ''}`}>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-xs text-muted">{r.typeFr ?? r.type ?? 'Arme'}</p>
-          <h3 className="display truncate text-lg">{r.name}</h3>
+    <li className={`da-weapon ${picked ? 'da-weapon-on' : ''}`}>
+      <div className="da-loot-stage !h-28 u-text" aria-hidden="true">
+        <Glyph kind={glyphKindOf(r.type ?? r.typeFr)} className="h-16 w-full max-w-56 px-4 opacity-90" />
+        <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">{r.typeFr ?? r.type ?? 'Arme'}</span>
+        <span className="absolute right-3 top-3 rounded-md bg-black/60 px-2 py-0.5 text-sm tabular-nums text-fg">
+          {r.buy !== null ? fmtMoney(r.buy) : 'n.d.'}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <h3 className="display text-xl">{r.name}</h3>
+        <div className="space-y-2">
+          <MiniBar label="DPS soutenu" value={r.sustained} max={max.sustained} text={r.sustained !== null ? round1(r.sustained) : ''} />
+          <MiniBar label="Portée" value={r.range} max={max.range} text={r.range !== null ? round1(r.range) : ''} />
+          <MiniBar label="Par dollar" value={r.valuePerK} max={max.valuePerK} text={r.valuePerK !== null ? round1(r.valuePerK) : ''} />
         </div>
-        <p className="shrink-0 rounded-lg bg-white/5 px-2 py-1 text-sm tabular-nums">
-          {r.buy !== null ? fmtMoney(r.buy) : <span title="Prix non documenté">n.d.</span>}
-        </p>
-      </div>
-      <Glyph kind={glyphKindOf(r.type ?? r.typeFr)} className="h-14 w-full max-w-52 u-text opacity-80" />
-      <div className="space-y-1.5">
-        <MiniBar label="DPS soutenu" value={r.sustained} max={max.sustained} text={r.sustained !== null ? round1(r.sustained) : ''} />
-        <MiniBar label="Portée" value={r.range} max={max.range} text={r.range !== null ? round1(r.range) : ''} />
-        <MiniBar label="Par dollar" value={r.valuePerK} max={max.valuePerK} text={r.valuePerK !== null ? round1(r.valuePerK) : ''} />
-      </div>
-      {r.missing.length > 0 && (
-        <p className="text-xs text-gold" role="note">
-          Données manquantes : {r.missing.join(', ')}
-        </p>
-      )}
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
-        <Link
-          href={`/encyclopedie/${r.slug}`}
-          className="inline-flex min-h-11 items-center text-sm text-dim underline-offset-4 hover:text-fg hover:underline"
-        >
-          Fiche · {RELIABILITY_NOTE[r.reliability] ?? 'À confirmer'}
-        </Link>
-        <button
-          type="button"
-          aria-pressed={picked}
-          disabled={!picked && full}
-          onClick={onToggle}
-          className={`btn !min-h-11 ${picked ? 'btn-primary' : ''}`}
-          title={!picked && full ? `Quatre armes au maximum : retirez-en une` : undefined}
-        >
-          {picked ? 'Dans la comparaison' : 'Comparer'}
-        </button>
+        {r.missing.length > 0 && (
+          <p className="text-xs text-gold" role="note">
+            Données manquantes : {r.missing.join(', ')}
+          </p>
+        )}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+          <Link
+            href={`/encyclopedie/${r.slug}`}
+            className="inline-flex min-h-11 items-center text-sm text-dim underline-offset-4 hover:text-fg hover:underline"
+          >
+            Fiche · {RELIABILITY_NOTE[r.reliability] ?? 'À confirmer'}
+          </Link>
+          <button
+            type="button"
+            aria-pressed={picked}
+            disabled={!picked && full}
+            onClick={onToggle}
+            className={`btn !min-h-11 ${picked ? 'btn-primary' : ''}`}
+            title={!picked && full ? `Quatre armes au maximum : retirez-en une` : undefined}
+          >
+            {picked ? 'Dans la comparaison' : 'Comparer'}
+          </button>
+        </div>
       </div>
     </li>
   );
@@ -169,7 +169,12 @@ function CompareView({
       .slice(0, 3000),
   }).toString()}`;
   return (
-    <section id="comparaison" aria-labelledby="cmp-titre" className="card scroll-mt-24 space-y-4 p-4 sm:p-5">
+    <section
+      id="comparaison"
+      aria-labelledby="cmp-titre"
+      className="da-raised da-brackets scroll-mt-24 space-y-4 p-4 sm:p-6"
+      data-u="strategy"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="cmp-titre" className="sec-title">
           Comparaison côte à côte
@@ -185,7 +190,7 @@ function CompareView({
           <caption className="sr-only">Comparaison des armes choisies : la meilleure valeur de chaque ligne est mise en évidence</caption>
           <thead>
             <tr>
-              <td className="sticky left-0 z-10 bg-panel" />
+              <td className="sticky left-0 z-10 bg-[#1e1a20]" />
               {rows.map((r) => (
                 <th key={r.slug} scope="col" className="min-w-36 px-3 pb-3 align-bottom font-normal">
                   <span className="block text-xs text-muted">{r.typeFr ?? r.type ?? 'Arme'}</span>
@@ -208,7 +213,7 @@ function CompareView({
                 <tr key={m.id}>
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 border-t border-white/5 bg-panel px-0 py-2 pr-3 text-xs font-normal text-muted"
+                    className="sticky left-0 z-10 border-t border-white/5 bg-[#1e1a20] px-0 py-3 pr-3 text-sm font-normal text-muted"
                   >
                     {m.label}
                   </th>
@@ -219,15 +224,27 @@ function CompareView({
                     return (
                       <td
                         key={r.slug}
-                        className={`border-t border-white/5 px-3 py-2 tabular-nums ${isBest ? 'bg-[var(--u-soft)] font-medium text-fg' : 'text-dim'}`}
+                        className={`border-t border-white/5 px-3 py-3 tabular-nums ${isBest ? 'bg-[var(--u-soft)] font-medium text-fg' : 'text-dim'}`}
                       >
                         {v === null ? (
                           <span title="Non documenté dans la fiche">n.d.</span>
                         ) : (
                           <>
-                            {m.show(v)}
-                            {isBest && <span className="ml-1.5 text-xs u-text">meilleur</span>}
-                            {g && <span className="ml-1.5 text-xs text-muted">{g}</span>}
+                            <span className="block">
+                              {m.show(v)}
+                              {isBest && <span className="ml-1.5 text-xs u-text">meilleur</span>}
+                              {g && <span className="ml-1.5 text-xs text-muted">{g}</span>}
+                            </span>
+                            {k.ref !== null && v > 0 && k.ref > 0 && (
+                              <span className="mt-1 block h-1 rounded-full bg-white/10" aria-hidden="true">
+                                <span
+                                  className={`block h-1 rounded-full ${isBest ? 'bg-[var(--u)]' : 'bg-white/35'}`}
+                                  style={{
+                                    width: `${Math.max(6, Math.min(100, m.better === 'high' ? (v / k.ref) * 100 : (k.ref / v) * 100))}%`,
+                                  }}
+                                />
+                              </span>
+                            )}
                           </>
                         )}
                       </td>
@@ -320,23 +337,26 @@ export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData
           <h3 id="rec-titre" className="sec-title">
             Recommandations selon la situation
           </h3>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="scroll-snap-row -mx-4 px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
             {cmp.recommendations.map((r) => (
-              <li key={r.style} className="card flex flex-col gap-1 p-4">
-                <p className="text-xs u-text">{STYLE_LABELS[r.style]}</p>
+              <li key={r.style} className="da-reco w-[72%] sm:w-auto">
+                <p className="da-label">{STYLE_LABELS[r.style].toUpperCase()}</p>
                 <p className="display text-lg">{r.name}</p>
-                <p className="text-xs text-dim">{r.why}</p>
+                <p className="line-clamp-2 text-xs text-dim sm:line-clamp-none">{r.why}</p>
                 <button
                   type="button"
-                  className="btn mt-2 !min-h-11 self-start"
+                  className="btn mt-auto !min-h-11 self-start"
                   disabled={picked.includes(r.slug) || picked.length >= MAX_PICK}
                   onClick={() => toggle(r.slug)}
                 >
-                  {picked.includes(r.slug) ? 'Dans la comparaison' : 'Ajouter à la comparaison'}
+                  {picked.includes(r.slug) ? 'Dans la comparaison' : 'Comparer'}
                 </button>
               </li>
             ))}
           </ul>
+          <a href="#catalogue" className="inline-flex min-h-11 items-center text-sm u-text sm:hidden">
+            Aller aux filtres et au budget ↓
+          </a>
           <p className="text-xs text-muted">
             Recommandations calculées sur les armes dont toutes les statistiques nécessaires sont connues, dans votre budget.
           </p>
@@ -353,7 +373,7 @@ export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData
         )
       )}
 
-      <section aria-labelledby="cat-titre" className="space-y-4">
+      <section id="catalogue" aria-labelledby="cat-titre" className="scroll-mt-20 space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h3 id="cat-titre" className="sec-title">
             Catalogue

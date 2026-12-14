@@ -281,7 +281,7 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
         </div>
 
         {/* Barre de saisie : fond OPAQUE avec dégradé, pour que le texte qui défile dessous ne soit jamais lisible à travers. */}
-        <div className="composer-dock sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-2 px-4 pb-2 pt-6 sm:-mx-8 sm:px-8 lg:bottom-0 lg:mx-0 lg:px-0">
+        <div className="composer-dock sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-2 px-4 pb-1 pt-3 sm:pb-2 sm:pt-6 sm:-mx-8 sm:px-8 lg:bottom-0 lg:mx-0 lg:px-0">
           <form
             className="flex items-end gap-2 rounded-2xl bg-panel-2 p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(255_255_255/0.05)]"
             onSubmit={(e) => {
@@ -448,7 +448,7 @@ function TurnView({
               ZOBIUM INTELLIGENCE · {isComparison ? 'Comparaison' : isShort ? 'Réponse courte' : 'Explication'}
             </p>
             <h3 className="display mt-1 text-xl leading-snug">{a.title}</h3>
-            <p className={`mt-2 leading-relaxed ${isShort ? 'text-base' : 'text-[0.95rem] text-dim'}`}>{a.summary}</p>
+            <p className="da-answer mt-3">{a.summary}</p>
           </header>
 
           {a.status === 'CLARIFY' && a.clarify && a.clarify.choices.length > 0 && (
@@ -461,17 +461,6 @@ function TurnView({
                 </li>
               ))}
             </ul>
-          )}
-
-          {a.warnings.length > 0 && (
-            <div role="note" className="rounded-lg border border-signal/50 bg-signal/5 p-3 text-sm">
-              <p className="font-medium text-signal">À vérifier</p>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-dim">
-                {a.warnings.map((w) => (
-                  <li key={w}>{w}</li>
-                ))}
-              </ul>
-            </div>
           )}
 
           {a.tables.map((t) => (
@@ -541,6 +530,17 @@ function TurnView({
             </div>
           ))}
 
+          {a.warnings.length > 0 && (
+            <div role="note" className="rounded-lg border border-signal/50 bg-signal/5 p-3 text-sm">
+              <p className="font-medium text-signal">À vérifier</p>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-dim">
+                {a.warnings.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {a.sections.map((s, si) => {
             const body = (
               <ul className="mt-2 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[0.95rem] leading-relaxed text-dim marker:text-muted">
@@ -578,24 +578,34 @@ function TurnView({
           {a.sources.length > 0 && (
             <section>
               <h4 className="text-sm font-medium">Sources consultables dans l’encyclopédie</h4>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {a.sources
-                  .filter((s, i, all) => all.findIndex((o) => o.title === s.title) === i)
-                  .map((s) => (
-                    <li key={s.slug}>
-                      <Link
-                        href={`/encyclopedie/${s.slug}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
-                      >
-                        {s.title}
-                        <span aria-hidden="true">↗</span>
-                        <span className={`rounded border px-1.5 py-0.5 ${tone[s.reliability] ?? tone.TO_CONFIRM}`}>
-                          {s.reliabilityLabel}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-              </ul>
+              {(() => {
+                const uniq = a.sources.filter((x, i, all) => all.findIndex((o) => o.title === x.title) === i);
+                const chip = (x: (typeof uniq)[number]) => (
+                  <li key={x.slug}>
+                    <Link
+                      href={`/encyclopedie/${x.slug}`}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
+                    >
+                      {x.title}
+                      <span aria-hidden="true">↗</span>
+                      <span className={`rounded border px-1.5 py-0.5 ${tone[x.reliability] ?? tone.TO_CONFIRM}`}>{x.reliabilityLabel}</span>
+                    </Link>
+                  </li>
+                );
+                return (
+                  <>
+                    <ul className="mt-2 flex flex-wrap gap-2">{uniq.slice(0, 3).map(chip)}</ul>
+                    {uniq.length > 3 && (
+                      <details className="mt-1">
+                        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-dim">
+                          {uniq.length - 3} autre{uniq.length - 3 > 1 ? 's' : ''} source{uniq.length - 3 > 1 ? 's' : ''}
+                        </summary>
+                        <ul className="mt-1 flex flex-wrap gap-2">{uniq.slice(3).map(chip)}</ul>
+                      </details>
+                    )}
+                  </>
+                );
+              })()}
               <p className="mt-2 text-xs text-muted">{CONF[a.confidence]}.</p>
             </section>
           )}

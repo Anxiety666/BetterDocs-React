@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MemberAvatar } from './member-avatar';
+import { discordColorToHex } from './role-chip';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ContributionsPanel } from './contributions-panel';
@@ -414,7 +415,10 @@ export function MembersView({
                   <li key={m.id}>
                     <button
                       type="button"
-                      className="card flex h-full w-full flex-col gap-3 p-4 text-left transition-colors hover:border-[var(--u)]/50"
+                      className="da-player"
+                      style={
+                        { '--rar': discordColorToHex(m.roles.find((r) => r.color > 0)?.color ?? 0) ?? 'var(--u)' } as React.CSSProperties
+                      }
                       onClick={() => setOpen(m.id)}
                       aria-label={`Ouvrir la fiche de ${m.displayName}`}
                     >

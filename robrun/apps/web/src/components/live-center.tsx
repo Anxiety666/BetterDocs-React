@@ -32,7 +32,8 @@ function Badge({ n }: { n: News }) {
 
 function Featured({ n }: { n: News }) {
   return (
-    <article className="card relative overflow-hidden p-5 sm:p-7" aria-labelledby="live-une">
+    <article className="da-board da-brackets relative overflow-hidden p-6 sm:p-10" aria-labelledby="live-une">
+      <p className="da-label mb-3">À LA UNE</p>
       <div className="flex flex-wrap items-center gap-2">
         <Badge n={n} />
         <span className="text-xs text-muted">
@@ -40,7 +41,7 @@ function Featured({ n }: { n: News }) {
           {n.author ? ` · ${n.author}` : ''}
         </span>
       </div>
-      <h2 id="live-une" className="display mt-3 text-balance text-2xl sm:text-4xl">
+      <h2 id="live-une" className="display mt-3 text-balance text-3xl sm:text-5xl">
         {n.title}
       </h2>
       {n.summary && <p className="mt-3 max-w-2xl text-pretty text-dim sm:text-lg">{n.summary}</p>}
@@ -62,7 +63,8 @@ function Openings({ data }: { data: Overview }) {
   const regions = data.servers.regions;
   const planned = regions.filter((r) => r.nextOpeningAt);
   return (
-    <section className="card p-5" aria-labelledby="live-ouv">
+    <section className="da-raised p-5 sm:p-6" aria-labelledby="live-ouv">
+      <p className="da-label mb-1">SERVEURS</p>
       <h2 id="live-ouv" className="sec-title">
         Ouvertures de serveurs
       </h2>
@@ -115,7 +117,10 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
 
   const items = data.news.items;
   const [featured, ...rest] = items;
-  const shown = rest.filter((n) => (filter === 'all' ? true : filter === 'updates' ? n.isUpdate : !n.isUpdate));
+  const second = filter === 'all' ? rest.slice(0, 2) : [];
+  const shown = (filter === 'all' ? rest.slice(2) : rest).filter((n) =>
+    filter === 'all' ? true : filter === 'updates' ? n.isUpdate : !n.isUpdate,
+  );
   const open = data.servers.regions.reduce((n, r) => n + r.count, 0);
   const c = data.players.change24h;
 
@@ -148,7 +153,35 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
         </div>
       </div>
 
-      {rest.length > 0 && (
+      {second.length > 0 && (
+        <section aria-label="À lire aussi" className="space-y-3">
+          <p className="da-label">À LIRE AUSSI</p>
+          <ul className="grid gap-3 md:grid-cols-2">
+            {second.map((n) => (
+              <li key={n.id} className="da-raised flex flex-col gap-2 p-5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge n={n} />
+                  <span className="text-xs text-muted">{when(n.at)}</span>
+                </div>
+                <p className="display text-xl">{n.title}</p>
+                {n.summary && <p className="line-clamp-3 text-sm text-dim">{n.summary}</p>}
+                {n.url && (
+                  <a
+                    href={n.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto inline-flex min-h-11 items-center text-sm u-text underline underline-offset-2"
+                  >
+                    Publication originale ↗
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {rest.length > 2 && (
         <section aria-labelledby="live-flux" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="live-flux" className="sec-title">
@@ -175,7 +208,7 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
               {shown.map((n) => (
                 <li key={n.id} className="relative">
                   <span className="absolute -left-[1.6rem] top-2 size-2 rounded-full bg-[var(--u)]" aria-hidden="true" />
-                  <div className="card p-4">
+                  <div className="da-raised p-4">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge n={n} />
                       <span className="text-xs text-muted">{when(n.at)}</span>
@@ -201,7 +234,8 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
       )}
 
       <div className="grid gap-4 lg:grid-cols-12">
-        <section className="card p-5 lg:col-span-7" aria-labelledby="live-joueurs">
+        <section className="da-raised p-5 sm:p-6 lg:col-span-7" aria-labelledby="live-joueurs">
+          <p className="da-label mb-1">JOUEURS</p>
           <h2 id="live-joueurs" className="sec-title">
             Joueurs connectés, 7 jours
           </h2>
@@ -212,7 +246,8 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
           <SourceNote s={data.players.source} label="Joueurs" />
         </section>
         {canWiki && (
-          <section className="card p-5 lg:col-span-5" aria-labelledby="live-fiches">
+          <section className="da-raised p-5 sm:p-6 lg:col-span-5" aria-labelledby="live-fiches">
+            <p className="da-label mb-1">ENCYCLOPÉDIE</p>
             <h2 id="live-fiches" className="sec-title">
               Dans l’encyclopédie
             </h2>

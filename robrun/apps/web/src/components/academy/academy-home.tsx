@@ -88,7 +88,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
   return (
     <div className="space-y-6 sm:space-y-8">
       {data.next && (
-        <section className="tile !flex-row flex-wrap items-center justify-between gap-4 !p-5 sm:!p-6" aria-label="Reprendre">
+        <section className="da-board da-brackets flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8" aria-label="Reprendre">
           <div className="flex items-center gap-4">
             <div
               className="ring !w-16"
@@ -101,8 +101,8 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
               </span>
             </div>
             <div>
-              <p className="text-sm font-medium u-text">{doneCount > 0 ? 'Reprendre là où vous en étiez' : 'Votre premier pas'}</p>
-              <p className="display text-xl sm:text-2xl">{data.next.title}</p>
+              <p className="da-label">{doneCount > 0 ? 'PROCHAINE ÉTAPE' : 'VOTRE PREMIER PAS'}</p>
+              <p className="display mt-1 text-2xl sm:text-3xl">{data.next.title}</p>
               <p className="text-sm text-dim">
                 {doneCount > 0 ? 'Bien joué, la suite est prête.' : 'Quatre à cinq minutes, un quiz corrigé à la fin.'}
               </p>
@@ -113,6 +113,33 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
           </Link>
         </section>
       )}
+
+      <nav aria-label="Les cinq parcours" className="da-raised p-5 sm:p-6">
+        <p className="da-label mb-4">LES CINQ PARCOURS</p>
+        <ol className="scroll-snap-row -mx-1 items-stretch sm:!grid sm:grid-cols-5 sm:overflow-visible">
+          {data.tracks.map((t, i) => {
+            const pct = t.modules.length ? Math.round((t.done / t.modules.length) * 100) : 0;
+            const here = data.next ? t.modules.some((m) => m.slug === data.next!.slug) : false;
+            return (
+              <li key={t.id} className="relative w-[44%] px-1 sm:w-auto">
+                <a href={`#tr-${t.id}`} className={`da-step ${here ? 'da-step-on' : ''} ${pct === 100 ? 'da-step-done' : ''}`}>
+                  <span className="da-step-n" aria-hidden="true">
+                    {pct === 100 ? '✓' : i + 1}
+                  </span>
+                  <span className="block font-medium leading-snug">{t.title}</span>
+                  <span className="block text-xs text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+                    <span className="block h-full rounded-full bg-[var(--u)]" style={{ width: `${pct}%` }} />
+                  </span>
+                  <span className="mt-1 block text-xs tabular-nums text-muted">
+                    {t.done} / {t.modules.length}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
 
       <div>
         <label htmlFor="ac-search" className="label">
@@ -186,9 +213,9 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
       {data.tracks
         .filter((t) => level === 'ALL' || t.level === level)
         .map((t) => (
-          <section key={t.id} aria-labelledby={`tr-${t.id}`} className="space-y-3">
-            <div>
-              <h2 id={`tr-${t.id}`} className="display text-2xl">
+          <section key={t.id} id={`tr-${t.id}`} aria-labelledby={`tr-${t.id}-h`} className="scroll-mt-20 space-y-3">
+            <div className="da-raised p-5 sm:p-6">
+              <h2 id={`tr-${t.id}-h`} className="display text-2xl sm:text-3xl">
                 {t.title} <span className="ml-2 font-sans text-xs font-normal text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
               </h2>
               <div
@@ -252,12 +279,16 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
               {t.modules.map((m, i) => (
                 <li key={m.slug} className="relative pl-14">
                   <span
-                    className={`absolute left-0 top-3 grid size-11 place-items-center rounded-full text-sm font-semibold ${m.done ? 'bg-ok/20 text-ok' : 'bg-panel-3 text-dim'}`}
+                    className={`absolute left-0 top-3 grid size-11 place-items-center rounded-full text-sm font-semibold ${m.done ? 'bg-ok/20 text-ok' : data.next?.slug === m.slug ? 'bg-[var(--u)] text-ink' : 'bg-panel-3 text-dim'}`}
                     aria-hidden="true"
                   >
                     {m.done ? '✓' : i + 1}
                   </span>
-                  <Link href={`/academie/${m.slug}`} className="card block min-h-11 p-4 transition-colors hover:bg-panel-3">
+                  <Link
+                    href={`/academie/${m.slug}`}
+                    className={`block min-h-11 p-4 transition-colors ${data.next?.slug === m.slug ? 'da-board' : 'card hover:bg-panel-3'}`}
+                  >
+                    {!m.done && data.next?.slug === m.slug && <span className="da-label mb-1 block">PROCHAINE ÉTAPE</span>}
                     <span className="flex items-start justify-between gap-2">
                       <span className="font-medium">{m.title}</span>
                       {m.done && (

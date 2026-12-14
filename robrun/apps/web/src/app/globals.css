@@ -74,8 +74,8 @@ h3 {
 }
 
 .card {
-  background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
-  border: 1px solid rgb(255 255 255 / 0.055);
+  background: linear-gradient(180deg, #211d23, #171419);
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 0.875rem;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.04),
@@ -657,8 +657,251 @@ html {
   position: absolute;
   inset: 0;
   z-index: -1;
+  background-image: var(--photo-tel);
   background-size: cover;
   background-position: center;
   mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
   pointer-events: none;
+}
+@media (min-width: 640px) {
+  .da-photo {
+    background-image: var(--photo-wide);
+  }
+}
+
+/* ===== Phase 12.9.2 (généralisation) — navigation latérale =====
+   Catégories reconnaissables : pastille d'icône teintée par univers, libellé de catégorie en police d'affichage,
+   état actif = surface teintée + barre d'angle verticale. L'administration est un bloc distinct (acier, pas de couleur d'univers). */
+.nav-cat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.75rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--u, var(--color-dim));
+}
+.nav-cat::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--u, #fff) 40%, transparent), transparent);
+}
+.nav-link {
+  position: relative;
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.75rem;
+  border-radius: 0.75rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--color-dim);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+@media (min-width: 1024px) {
+  .nav-link {
+    min-height: 2.5rem;
+  }
+}
+.nav-link:hover {
+  background: rgb(255 255 255 / 0.05);
+  color: var(--color-fg);
+}
+.nav-ico {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-items: center;
+  border-radius: 0.625rem;
+  color: var(--u, var(--color-dim));
+  background: color-mix(in srgb, var(--u, #fff) 12%, transparent);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.nav-link-on {
+  color: var(--color-fg);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--u) 22%, transparent), color-mix(in srgb, var(--u) 6%, transparent));
+}
+.nav-link-on::before {
+  content: '';
+  position: absolute;
+  left: -0.5rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--u);
+}
+.nav-link-on .nav-ico {
+  background: var(--u);
+  color: #0b0a0c;
+}
+.nav-admin {
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.025);
+  padding: 0.25rem 0.5rem;
+}
+.nav-admin[open] {
+  background: rgb(154 166 187 / 0.06);
+}
+/* Bloc replié (statistiques secondaires) : un résumé cliquable, jamais dominant. */
+.da-fold {
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(255 255 255 / 0.02);
+  padding: 1rem 1.25rem;
+}
+.da-fold-sum {
+  display: flex;
+  min-height: 3rem;
+  cursor: pointer;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.da-fold-sum::-webkit-details-marker {
+  display: none;
+}
+.da-fold-cta {
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-dim);
+}
+/* Vue compacte du catalogue : une ligne, barre de rareté à gauche. */
+.da-compact {
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: #1a171c;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+}
+.da-compact:hover {
+  background: #211d24;
+}
+.da-compact-bar {
+  align-self: stretch;
+  width: 4px;
+  background: var(--rar, var(--color-line-strong));
+}
+/* STRATEGY — atelier : recommandations en tuiles, cartes d'arme façon casier. */
+.da-reco {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--u) 30%, rgb(255 255 255 / 0.08));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--u) 10%, #201c22), #1a171c);
+  padding: 1rem;
+}
+.da-weapon {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, #221e24, #1a171c);
+}
+.da-weapon-on {
+  border-color: var(--u);
+  box-shadow: 0 0 0 1px var(--u);
+}
+/* INTELLIGENCE — la réponse directe d'abord : grand texte, filet d'accent ; les réserves suivent, visibles. */
+.da-answer {
+  border-left: 3px solid var(--u, var(--color-signal));
+  padding: 0.25rem 0 0.25rem 1rem;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  color: var(--color-fg);
+  max-width: 68ch;
+}
+/* ACADEMY — carte des parcours (étapes numérotées, état terminé / en cours). */
+.da-step {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 0.875rem;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: #18151a;
+  padding: 1rem;
+  transition: background-color 0.15s;
+}
+.da-step:hover {
+  background: #211d24;
+}
+.da-step-on {
+  border-color: var(--u);
+  box-shadow: 0 0 0 1px var(--u);
+}
+.da-step-done .da-step-n {
+  background: rgb(76 195 138 / 0.2);
+  color: var(--color-ok);
+}
+.da-step-n {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--u);
+  color: #0b0a0c;
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+/* Profils et annuaire — carte de joueur : bandeau teinté par la couleur du rôle le plus haut (donnée Discord existante). */
+.da-banner {
+  height: 5.5rem;
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 14px),
+    linear-gradient(120deg, color-mix(in srgb, var(--rar, var(--u)) 60%, #0b0a0c), #15121a 85%);
+}
+.da-player {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, #221e24, #1a171c);
+  padding: 1.25rem 1rem 1rem;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.da-player::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--rar, var(--u));
+}
+.da-player:hover {
+  border-color: color-mix(in srgb, var(--rar, var(--u)) 60%, transparent);
+}
+/* Cellule d'information (administration) : sobre, lisible, sans couleur d'univers. */
+.da-cell {
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  background: rgb(0 0 0 / 0.22);
+  padding: 0.625rem 0.875rem;
 }

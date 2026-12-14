@@ -15,7 +15,7 @@ import {
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { WikiSearchBox } from '@/components/wiki/wiki-client';
-import { EntryCard, EntryRow, WikiNav } from '@/components/wiki/wiki-ui';
+import { EntryCard, EntryCompact, EntryRow, FamilyCard, WikiNav, familyOf, type CardEntry } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -67,11 +67,14 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
         (RELIABILITY_RANK[a.reliability] ?? 9) - (RELIABILITY_RANK[b.reliability] ?? 9) ||
         (a.nameFr ?? a.nameEn).localeCompare(b.nameFr ?? b.nameEn, 'fr'),
     );
-  const grid = viewParam
-    ? viewParam === 'grille'
-    : type
-      ? GRID_KINDS.has(type)
-      : hits.length > 0 && hits.every((h) => GRID_KINDS.has(h.kind));
+  const compact = viewParam === 'compacte';
+  const grid = compact
+    ? false
+    : viewParam
+      ? viewParam === 'grille'
+      : type
+        ? GRID_KINDS.has(type)
+        : hits.length > 0 && hits.every((h) => GRID_KINDS.has(h.kind));
 
   const cats = type
     ? facets
@@ -79,6 +82,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
         .sort((a, b) => b.count - a.count)
         .slice(0, 24)
     : [];
+  const groupOn = one(sp.grp) !== 'non';
   const link = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
     const cur: Record<string, string | undefined> = {
@@ -89,6 +93,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
       fiab,
       tri: requestedSort,
       vue: viewParam,
+      grp: one(sp.grp) === 'non' ? 'non' : undefined,
       ...patch,
     };
     for (const [k, v] of Object.entries(cur)) if (v) p.set(k, v);
@@ -117,6 +122,27 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
     ...(lvl ? [{ label: DIFFICULTY_LABELS_FR[lvl], href: link({ niveau: undefined }) }] : []),
     ...(fiab ? [{ label: RELIABILITY_LABELS_FR[fiab], href: link({ fiab: undefined }) }] : []),
   ];
+  // Regroupement VISUEL des variantes (même nom de base + suffixe Mk) : aucune donnée fusionnée, chaque fiche reste liée.
+  const cards: { key: string; entry: CardEntry; variants?: CardEntry[] }[] = [];
+  {
+    const seen = new Map<string, { key: string; entry: CardEntry; variants?: CardEntry[] }>();
+    for (const h of hits) {
+      const fam = groupOn ? familyOf(h) : null;
+      if (!fam) {
+        cards.push({ key: h.id, entry: h });
+        continue;
+      }
+      const k = `${h.kind}:${fam}`;
+      const ex = seen.get(k);
+      if (ex) ex.variants!.push(h);
+      else {
+        const c = { key: fam, entry: h, variants: [h] };
+        seen.set(k, c);
+        cards.push(c);
+      }
+    }
+    for (const c of cards) if (c.variants && c.variants.length < 2) delete c.variants;
+  }
   const title = type ? `${KIND_LABELS_FR[type]}s` : q ? `Résultats pour « ${q} »` : 'Toutes les fiches';
   const strat = type ? STRATEGY_TAB[type] : undefined;
   const filtersOpen = lvl !== undefined || fiab !== undefined;
@@ -152,11 +178,17 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             <ul className="flex shrink-0 gap-1.5">
               {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
             </ul>
-            <span className="ml-2 hidden text-muted sm:inline">Vue</span>
-            <ul className="hidden shrink-0 gap-1.5 sm:flex">
+            <span className="ml-2 text-muted">Vue</span>
+            <ul className="flex shrink-0 gap-1.5">
               {chip('Grille', link({ vue: 'grille' }), grid)}
-              {chip('Liste', link({ vue: 'liste' }), !grid)}
+              {chip('Compacte', link({ vue: 'compacte' }), compact)}
+              {chip('Liste', link({ vue: 'liste' }), !grid && !compact)}
             </ul>
+            {hits.some((h) => familyOf(h)) && (
+              <ul className="flex shrink-0 gap-1.5">
+                {chip(groupOn ? 'Variantes regroupées' : 'Variantes séparées', link({ grp: groupOn ? 'non' : undefined }), groupOn)}
+              </ul>
+            )}
           </div>
         </div>
 
@@ -244,8 +276,18 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
           </div>
         ) : grid ? (
           <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {cards.map((c) =>
+              c.variants ? (
+                <FamilyCard key={c.key} base={c.key} variants={c.variants} from={here} />
+              ) : (
+                <EntryCard key={c.entry.id} e={c.entry} from={here} />
+              ),
+            )}
+          </ul>
+        ) : compact ? (
+          <ul className="grid gap-2 sm:grid-cols-2">
             {hits.map((h) => (
-              <EntryCard key={h.id} e={h} from={here} />
+              <EntryCompact key={h.id} e={h} from={here} />
             ))}
           </ul>
         ) : (

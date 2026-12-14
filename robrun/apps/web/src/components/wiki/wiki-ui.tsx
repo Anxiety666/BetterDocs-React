@@ -73,6 +73,7 @@ export function ReliabilityBadge({ value }: { value: string }) {
 }
 
 export interface RowEntry {
+  id?: string;
   slug: string;
   kind: string;
   nameEn: string;
@@ -107,11 +108,66 @@ export function rarityOf(summary: string): { label: string; color: string } | nu
   const hit = RARITIES.find(([l]) => l === word);
   return hit ? { label: hit[0], color: hit[1] } : null;
 }
-/** Fiche en vignette (grille) façon collection : scène de silhouette large, bandeau de fiabilité, nom et résumé. */
+/** Informations structurées LUES dans le résumé (« Fusil · rareté épique · achat 29 000 · revente 11 600 · lieu : … ») ; rien n'est déduit. */
+export interface SummaryFacts {
+  subtype: string | null;
+  rarity: { label: string; color: string } | null;
+  buy: string | null;
+  sell: string | null;
+  rest: string;
+}
+export function parseFacts(summary: string): SummaryFacts {
+  const parts = summary
+    .split('·')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  let buy: string | null = null;
+  let sell: string | null = null;
+  let rarity: SummaryFacts['rarity'] = null;
+  const rest: string[] = [];
+  let subtype: string | null = null;
+  parts.forEach((part, i) => {
+    const m = /^(achat|revente)\s+(.+)$/i.exec(part);
+    if (m) {
+      if (m[1]!.toLowerCase() === 'achat') buy = m[2]!;
+      else sell = m[2]!;
+    } else if (/^rareté\s/i.test(part)) {
+      rarity = rarityOf(part);
+    } else if (i === 0 && part.length <= 32 && !part.includes(':')) {
+      subtype = part;
+    } else rest.push(part);
+  });
+  return { subtype, rarity, buy, sell, rest: rest.join(' · ') };
+}
+const COIN = (v: string) => (/[0-9]/.test(v) ? `${v} $` : v);
+function Prices({ f }: { f: SummaryFacts }) {
+  if (!f.buy && !f.sell) return null;
+  return (
+    <span className="grid grid-cols-2 gap-2 rounded-lg bg-black/25 px-3 py-2 text-sm tabular-nums">
+      <span>
+        <span className="block text-xs text-muted">Achat</span>
+        {f.buy ? COIN(f.buy) : <span className="text-muted">n.d.</span>}
+      </span>
+      <span>
+        <span className="block text-xs text-muted">Revente</span>
+        {f.sell ? COIN(f.sell) : <span className="text-muted">n.d.</span>}
+      </span>
+    </span>
+  );
+}
+const MK = /\s+Mk\s*\d+$/i;
+/** Nom de base d'une famille de variantes (« AP Scalar Mk2 » → « AP Scalar ») ; null si le nom n'a pas de suffixe Mk. */
+export const familyOf = (e: RowEntry): string | null => {
+  const n = e.nameFr ?? e.nameEn;
+  return MK.test(n) ? n.replace(MK, '') : null;
+};
+
+/** Fiche en vignette (grille) façon collection : silhouette, rareté, type, prix, fiabilité ; le résumé ne répète que le reste. */
 export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
   const visual = e.kind === 'WEAPON' || e.kind === 'VEHICLE';
   const rel = (e.reliability in RELIABILITY_LABELS_FR ? e.reliability : 'TO_CONFIRM') as Reliability;
-  const rar = rarityOf(e.summary);
+  const f = parseFacts(e.summary);
+  const rar = f.rarity;
   return (
     <li>
       <Link
@@ -122,28 +178,105 @@ export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
         <span className="da-loot-stage" aria-hidden="true">
           {visual ? (
             <Glyph
-              kind={glyphKindOf(`${e.category ?? ''} ${e.summary.split('·')[0] ?? ''}`)}
+              kind={glyphKindOf(`${e.category ?? ''} ${f.subtype ?? ''}`)}
               className="h-20 w-full max-w-60 px-4 opacity-90 transition-transform duration-200 group-hover:scale-[1.03]"
             />
           ) : (
             <Emblem kind={emblemKindOf(e.kind)} className="h-16 w-32 text-[var(--rar)] opacity-80" />
           )}
-          <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">{kindLabel(e.kind)}</span>
+          <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">
+            {f.subtype ?? kindLabel(e.kind)}
+          </span>
           {rar && (
             <span className="absolute right-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs" style={{ color: rar.color }}>
               {rar.label.charAt(0).toUpperCase() + rar.label.slice(1)}
             </span>
           )}
         </span>
-        <span className="flex flex-1 flex-col gap-1.5 p-4">
-          <span className="text-base font-medium leading-snug">{e.nameFr ?? e.nameEn}</span>
-          {e.nameFr && <span className="-mt-1 text-xs text-muted">{e.nameEn}</span>}
-          {e.summary && <span className="line-clamp-2 text-sm text-dim">{e.summary}</span>}
-          <span className="mt-auto pt-2">
+        <span className="flex flex-1 flex-col gap-2 p-4">
+          <span className="text-lg font-medium leading-snug">{e.nameFr ?? e.nameEn}</span>
+          {e.nameFr && <span className="-mt-1.5 text-xs text-muted">{e.nameEn}</span>}
+          <Prices f={f} />
+          {f.rest && <span className="line-clamp-2 text-sm text-dim">{f.rest}</span>}
+          {!f.rest && !f.buy && !f.sell && e.summary && <span className="line-clamp-2 text-sm text-dim">{e.summary}</span>}
+          <span className="mt-auto pt-1">
             <ReliabilityBadge value={e.reliability} />
           </span>
         </span>
       </Link>
+    </li>
+  );
+}
+
+/** Vue compacte (téléphone) : une ligne par fiche, repères essentiels seulement. */
+export function EntryCompact({ e, from }: { e: CardEntry; from?: string }) {
+  const rel = (e.reliability in RELIABILITY_LABELS_FR ? e.reliability : 'TO_CONFIRM') as Reliability;
+  const f = parseFacts(e.summary);
+  return (
+    <li>
+      <Link href={withFrom(e.slug, from)} style={{ '--rar': f.rarity?.color ?? RARITY_COLOR[rel] } as CSSProperties} className="da-compact">
+        <span className="da-compact-bar" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-medium">{e.nameFr ?? e.nameEn}</span>
+          <span className="block truncate text-xs text-muted">
+            {[f.subtype ?? kindLabel(e.kind), f.rarity?.label, f.buy ? `achat ${COIN(f.buy)}` : null].filter(Boolean).join(' · ')}
+          </span>
+        </span>
+        <ReliabilityBadge value={e.reliability} />
+      </Link>
+    </li>
+  );
+}
+
+/** Famille de variantes (Mk1, Mk2, Mk3…) : regroupement VISUEL ; chaque variante garde sa fiche, ses données et son lien. */
+export function FamilyCard({ base, variants, from }: { base: string; variants: CardEntry[]; from?: string }) {
+  const first = variants[0]!;
+  const f0 = parseFacts(first.summary);
+  const visual = first.kind === 'WEAPON' || first.kind === 'VEHICLE';
+  const rar = f0.rarity;
+  return (
+    <li className="min-[480px]:col-span-2 lg:col-span-1">
+      <div className="da-loot h-full min-h-64" style={{ '--rar': rar?.color ?? 'var(--color-line-strong)' } as CSSProperties}>
+        <span className="da-loot-stage" aria-hidden="true">
+          {visual ? (
+            <Glyph kind={glyphKindOf(`${first.category ?? ''} ${f0.subtype ?? ''}`)} className="h-20 w-full max-w-60 px-4 opacity-90" />
+          ) : (
+            <Emblem kind={emblemKindOf(first.kind)} className="h-16 w-32 text-[var(--rar)] opacity-80" />
+          )}
+          <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">
+            {f0.subtype ?? kindLabel(first.kind)}
+          </span>
+          {rar && (
+            <span className="absolute right-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs" style={{ color: rar.color }}>
+              {rar.label.charAt(0).toUpperCase() + rar.label.slice(1)}
+            </span>
+          )}
+        </span>
+        <span className="flex flex-1 flex-col gap-2 p-4">
+          <span className="text-lg font-medium leading-snug">
+            {base} <span className="text-sm text-muted">· {variants.length} variantes</span>
+          </span>
+          <ul className="space-y-1.5">
+            {variants.map((v) => {
+              const f = parseFacts(v.summary);
+              return (
+                <li key={v.id ?? v.slug}>
+                  <Link
+                    href={withFrom(v.slug, from)}
+                    className="flex min-h-11 flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-lg bg-black/25 px-3 py-1.5 text-sm hover:bg-black/40"
+                  >
+                    <span className="font-medium">{(v.nameFr ?? v.nameEn).slice(base.length).trim()}</span>
+                    <span className="flex flex-wrap items-center gap-2 text-xs text-dim tabular-nums">
+                      {f.buy ? `achat ${COIN(f.buy)}` : 'achat n.d.'}
+                      <ReliabilityBadge value={v.reliability} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </span>
+      </div>
     </li>
   );
 }

@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { KIND_LABELS_FR, type AcademyOverview, type Discovery } from '@robrun/core';
-import { Icon, type IconName } from './icons';
+import { Emblem, emblemKindOf } from '@/components/ui/emblems';
+import { rarityOf } from '@/components/wiki/wiki-ui';
+import { Icon } from './icons';
 import type { Shortcut } from './dashboard-home';
 
 /** Questions d'exemple proposées à l'accueil : ouvrent l'assistant avec la question déjà saisie (rien n'est envoyé sans clic sur « Envoyer »). */
@@ -9,15 +11,6 @@ export const ASSISTANT_SUGGESTIONS = [
   'Quel braquage à 3 joueurs ?',
   'Quelles sont les erreurs de débutant à éviter ?',
 ] as const;
-
-const KIND_ICON: Partial<Record<string, IconName>> = {
-  WEAPON: 'bolt',
-  VEHICLE: 'globe',
-  HEIST: 'shield',
-  KEY: 'keys',
-  GUIDE: 'scroll',
-  MECHANIC: 'cog',
-};
 
 /** Conseil du jour : une fiche « Astuce » publiée, choisie d'après la date (même sélection pour tout le monde). */
 export function TipCard({ tip }: { tip: Discovery }) {
@@ -50,16 +43,22 @@ export function DiscoverRow({ picks, canStrategy }: { picks: Discovery[]; canStr
       <ul className="scroll-snap-row -mx-4 px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {picks.map((p) => (
           <li key={p.slug} className="w-[78%] sm:w-auto">
-            <Link href={`/encyclopedie/${p.slug}`} className="tile h-full">
-              <span className="tile-icon">
-                <Icon name={KIND_ICON[p.kind] ?? 'scroll'} className="size-5" />
+            <Link
+              href={`/encyclopedie/${p.slug}`}
+              className="da-loot h-full"
+              style={{ '--rar': rarityOf(p.summary)?.color ?? 'var(--u)' } as React.CSSProperties}
+            >
+              <span className="da-loot-stage !h-24" aria-hidden="true">
+                <Emblem kind={emblemKindOf(p.kind)} className="h-14 w-28 text-[var(--rar)] opacity-85" />
+                <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">{KIND_LABELS_FR[p.kind]}</span>
               </span>
-              <span className="text-xs font-medium u-text">{KIND_LABELS_FR[p.kind]}</span>
-              <span className="display text-lg">{p.title}</span>
-              <span className="line-clamp-3 text-sm text-dim">{p.summary}</span>
-              {canStrategy && (p.kind === 'WEAPON' || p.kind === 'VEHICLE' || p.kind === 'HEIST') && (
-                <span className="mt-auto pt-2 text-sm font-medium text-fg/80">Préparer avec ZOBIUM STRATEGY →</span>
-              )}
+              <span className="flex flex-1 flex-col gap-1.5 p-4">
+                <span className="display text-xl">{p.title}</span>
+                <span className="line-clamp-3 text-sm text-dim">{p.summary}</span>
+                {canStrategy && (p.kind === 'WEAPON' || p.kind === 'VEHICLE' || p.kind === 'HEIST') && (
+                  <span className="mt-auto pt-2 text-sm font-medium text-fg/80">Préparer avec ZOBIUM STRATEGY →</span>
+                )}
+              </span>
             </Link>
           </li>
         ))}

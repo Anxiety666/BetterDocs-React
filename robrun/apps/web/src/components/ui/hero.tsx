@@ -2,14 +2,33 @@ import type { ReactNode } from 'react';
 import { UNIVERSES, type UniverseId } from '@/lib/universe';
 import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
 
+/**
+ * Emplacement d'illustration originale (docs/ILLUSTRATIONS-A-FOURNIR.md) : déposer `public/scenes/<nom>.webp` (+ `<nom>-tel.webp`
+ * pour le téléphone). Posé AU-DESSUS du motif vectoriel ; un fichier absent ne peint rien (le motif reste, aucune image cassée).
+ * Sur téléphone, `<nom>-tel.webp` prime, sinon la version large est réutilisée.
+ */
+export function ScenePhoto({ name }: { name: string }) {
+  return (
+    <div
+      className="da-photo"
+      aria-hidden="true"
+      style={
+        {
+          '--photo-wide': `url(/scenes/${name}.webp)`,
+          '--photo-tel': `url(/scenes/${name}-tel.webp), url(/scenes/${name}.webp)`,
+        } as React.CSSProperties
+      }
+    />
+  );
+}
+
 export function HeroArt({ id }: { id: UniverseId }) {
   return (
     <>
       <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
         <SceneArt id={id} />
       </svg>
-      {/* Emplacement d'illustration originale (docs/ILLUSTRATIONS-A-FOURNIR.md) : déposer public/scenes/<univers>.webp ; fichier absent = rien n'est peint. */}
-      <div className="da-photo" aria-hidden="true" style={{ backgroundImage: `url(/scenes/${id}.webp)` }} />
+      <ScenePhoto name={id} />
     </>
   );
 }
@@ -71,6 +90,7 @@ export function PageHero({
           <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid meet" focusable="false">
             <SceneArt id={universe} />
           </svg>
+          <ScenePhoto name={universe} />
           <span className="sr-only">{SCENE_NOTE}</span>
         </div>
       </header>

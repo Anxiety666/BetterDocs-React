@@ -487,7 +487,7 @@ function AutomationCard({
   const act = 'btn btn-quiet !py-1.5 inline-flex items-center justify-center gap-2 text-sm';
 
   return (
-    <article className="rounded-2xl bg-white/[0.035] shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]" aria-label={card.label}>
+    <article className="da-raised" aria-label={card.label}>
       <div className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${state.dot}`} />
@@ -511,10 +511,26 @@ function AutomationCard({
             {ready.hint}
           </p>
         )}
-        <p className="text-sm text-dim">
-          {channelName ? `#${channelName}` : 'Aucun salon'} · {ess.frequency}
-          {card.enabled && card.nextRunAt ? ` · prochaine exécution ${formatDate(card.nextRunAt)}` : ''}
-        </p>
+        <dl className="grid grid-cols-2 gap-2 text-sm lg:grid-cols-4">
+          <div className="da-cell">
+            <dt className="text-xs text-muted">État</dt>
+            <dd className={`font-medium ${state.cls}`}>{state.label}</dd>
+          </div>
+          <div className="da-cell">
+            <dt className="text-xs text-muted">Salon</dt>
+            <dd className="truncate">{channelName ? `#${channelName}` : <span className="text-gold">À choisir</span>}</dd>
+          </div>
+          <div className="da-cell">
+            <dt className="text-xs text-muted">Fréquence</dt>
+            <dd>{ess.frequency}</dd>
+          </div>
+          <div className="da-cell">
+            <dt className="text-xs text-muted">Prochaine exécution</dt>
+            <dd className="tabular-nums">
+              {card.enabled && card.nextRunAt ? formatDate(card.nextRunAt) : <span className="text-dim">—</span>}
+            </dd>
+          </div>
+        </dl>
         <details className="group/det text-sm">
           <summary className="inline-flex py-3 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
             <Icon name="plus" className="size-3.5 transition-transform group-open/det:rotate-45" /> Tous les détails

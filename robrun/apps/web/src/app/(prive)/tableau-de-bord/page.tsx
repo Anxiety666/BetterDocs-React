@@ -235,12 +235,19 @@ export default async function DashboardPage() {
         )}
         {intel && <IntelSummary o={intel} now={now} />}
         <QuickLinks title="Raccourcis" items={shortcuts} />
-        <section aria-labelledby="dh-etat" className="space-y-3">
-          <h2 id="dh-etat" className="sec-title">
-            L’état du clan
-          </h2>
-          <DashboardView csrfToken={ctx.csrfToken} />
-        </section>
+        <details className="da-fold group" data-u="admin">
+          <summary className="da-fold-sum">
+            <span>
+              <span className="sec-title">L’état du clan</span>
+              <span className="mt-1 block text-sm text-dim">Effectifs, répartition des rôles et activité récente</span>
+            </span>
+            <span className="da-fold-cta group-open:hidden">Afficher</span>
+            <span className="da-fold-cta hidden group-open:inline">Replier</span>
+          </summary>
+          <div className="mt-4">
+            <DashboardView csrfToken={ctx.csrfToken} />
+          </div>
+        </details>
         <QuickLinks title="Pour les responsables" items={adminShortcuts} />
       </div>
     </AppShell>

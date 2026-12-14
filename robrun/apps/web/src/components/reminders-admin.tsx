@@ -198,48 +198,74 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
         {data.members.length === 0 ? (
           <p className="mt-4 text-sm text-dim">Aucun membre concerné pour le moment : tout le monde a déjà utilisé le site.</p>
         ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-left text-sm">
-              <thead className="text-muted">
-                <tr>
-                  <th className="w-10 py-2" aria-label="Sélection" />
-                  <th className="py-2 pr-3 font-medium">Pseudo</th>
-                  <th className="py-2 pr-3 font-medium">Rôle</th>
-                  <th className="py-2 pr-3 font-medium">
-                    <span className="sm:hidden">Depuis</span>
-                    <span className="hidden sm:inline">Ancienneté</span>
-                  </th>
-                  <th className="py-2 font-medium">État</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.members.map((m) => (
-                  <tr key={m.id} className="border-t border-line">
-                    <td className="py-2">
-                      <input
-                        type="checkbox"
-                        aria-label={`Sélectionner ${m.name}`}
-                        checked={selected.has(m.id)}
-                        disabled={m.state !== 'eligible' || busy}
-                        onChange={() => toggle(m.id)}
-                      />
-                    </td>
-                    <td className="py-2 pr-3 font-medium">{m.name}</td>
-                    <td className="py-2 pr-3 text-dim">{m.roles.join(', ') || '—'}</td>
-                    <td className="py-2 pr-3 tabular-nums text-dim">{m.seniorityDays} j</td>
-                    <td className="py-2 text-dim">
+          <>
+            <ul className="mt-4 space-y-2 md:hidden" aria-label="Membres à rappeler">
+              {data.members.map((m) => (
+                <li key={m.id} className="da-cell flex items-start gap-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-5"
+                    aria-label={`Sélectionner ${m.name}`}
+                    checked={selected.has(m.id)}
+                    disabled={m.state !== 'eligible' || busy}
+                    onChange={() => toggle(m.id)}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium">{m.name}</span>
+                    <span className="block text-xs text-dim">
+                      {m.roles.join(', ') || '—'} · depuis {m.seniorityDays} j
+                    </span>
+                    <span className="block text-xs text-dim">
                       {STATE_LABEL[m.state]}
-                      {m.sentCount > 0 && (
-                        <span className="hint block">
-                          {m.sentCount} rappel{m.sentCount > 1 ? 's' : ''} · dernier le {formatDate(m.lastSentAt)}
-                        </span>
-                      )}
-                    </td>
+                      {m.sentCount > 0 ? ` · ${m.sentCount} rappel${m.sentCount > 1 ? 's' : ''}` : ''}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[34rem] text-left text-sm">
+                <thead className="text-muted">
+                  <tr>
+                    <th className="w-10 py-2" aria-label="Sélection" />
+                    <th className="py-2 pr-3 font-medium">Pseudo</th>
+                    <th className="py-2 pr-3 font-medium">Rôle</th>
+                    <th className="py-2 pr-3 font-medium">
+                      <span className="sm:hidden">Depuis</span>
+                      <span className="hidden sm:inline">Ancienneté</span>
+                    </th>
+                    <th className="py-2 font-medium">État</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {data.members.map((m) => (
+                    <tr key={m.id} className="border-t border-line">
+                      <td className="py-2">
+                        <input
+                          type="checkbox"
+                          aria-label={`Sélectionner ${m.name}`}
+                          checked={selected.has(m.id)}
+                          disabled={m.state !== 'eligible' || busy}
+                          onChange={() => toggle(m.id)}
+                        />
+                      </td>
+                      <td className="py-2 pr-3 font-medium">{m.name}</td>
+                      <td className="py-2 pr-3 text-dim">{m.roles.join(', ') || '—'}</td>
+                      <td className="py-2 pr-3 tabular-nums text-dim">{m.seniorityDays} j</td>
+                      <td className="py-2 text-dim">
+                        {STATE_LABEL[m.state]}
+                        {m.sentCount > 0 && (
+                          <span className="hint block">
+                            {m.sentCount} rappel{m.sentCount > 1 ? 's' : ''} · dernier le {formatDate(m.lastSentAt)}
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
@@ -341,33 +367,52 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
         {data.history.length === 0 ? (
           <p className="mt-3 text-sm text-dim">Aucun rappel envoyé pour le moment.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[34rem] text-left text-sm">
-              <thead className="text-muted">
-                <tr>
-                  <th className="py-2 pr-3 font-medium">Date</th>
-                  <th className="py-2 pr-3 font-medium">Membre</th>
-                  <th className="py-2 pr-3 font-medium">Origine</th>
-                  <th className="py-2 font-medium">Résultat</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.history.map((h) => (
-                  <tr key={h.id} className="border-t border-line">
-                    <td className="py-2 pr-3 tabular-nums text-dim">{formatDate(h.sentAt ?? h.createdAt)}</td>
-                    <td className="py-2 pr-3 font-medium">{h.name}</td>
-                    <td className="py-2 pr-3 text-dim">
-                      {h.kind === 'AUTO' ? 'Automatique' : `Manuel${h.actorName ? ` · ${h.actorName}` : ''}`}
-                    </td>
-                    <td className={`py-2 ${h.status === 'FAILED' ? 'text-signal' : h.status === 'SENT' ? 'text-ok' : 'text-dim'}`}>
+          <>
+            <ul className="mt-3 space-y-2 md:hidden" aria-label="Historique des rappels">
+              {data.history.map((h) => (
+                <li key={h.id} className="da-cell">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="font-medium">{h.name}</span>
+                    <span className={`text-xs ${h.status === 'FAILED' ? 'text-signal' : h.status === 'SENT' ? 'text-ok' : 'text-dim'}`}>
                       {STATUS_LABEL[h.status] ?? h.status}
-                      {h.errorCode && <span className="hint block">{ERROR_LABEL[h.errorCode] ?? h.errorCode}</span>}
-                    </td>
+                    </span>
+                  </span>
+                  <span className="block text-xs tabular-nums text-dim">
+                    {formatDate(h.sentAt ?? h.createdAt)} ·{' '}
+                    {h.kind === 'AUTO' ? 'Automatique' : `Manuel${h.actorName ? ` · ${h.actorName}` : ''}`}
+                  </span>
+                  {h.errorCode && <span className="hint block">{ERROR_LABEL[h.errorCode] ?? h.errorCode}</span>}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[34rem] text-left text-sm">
+                <thead className="text-muted">
+                  <tr>
+                    <th className="py-2 pr-3 font-medium">Date</th>
+                    <th className="py-2 pr-3 font-medium">Membre</th>
+                    <th className="py-2 pr-3 font-medium">Origine</th>
+                    <th className="py-2 font-medium">Résultat</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {data.history.map((h) => (
+                    <tr key={h.id} className="border-t border-line">
+                      <td className="py-2 pr-3 tabular-nums text-dim">{formatDate(h.sentAt ?? h.createdAt)}</td>
+                      <td className="py-2 pr-3 font-medium">{h.name}</td>
+                      <td className="py-2 pr-3 text-dim">
+                        {h.kind === 'AUTO' ? 'Automatique' : `Manuel${h.actorName ? ` · ${h.actorName}` : ''}`}
+                      </td>
+                      <td className={`py-2 ${h.status === 'FAILED' ? 'text-signal' : h.status === 'SENT' ? 'text-ok' : 'text-dim'}`}>
+                        {STATUS_LABEL[h.status] ?? h.status}
+                        {h.errorCode && <span className="hint block">{ERROR_LABEL[h.errorCode] ?? h.errorCode}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
