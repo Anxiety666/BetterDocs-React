@@ -86,11 +86,33 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
   }
 
   return (
-    <div className="space-y-8">
-      <p className="rounded-xl bg-ok/10 p-4 text-sm shadow-[inset_3px_0_0_var(--color-ok)]" role="note">
-        Les parcours sont des niveaux de lecture : ils <strong>n’attribuent aucun rôle Discord</strong> et ne donnent aucun droit. Votre
-        progression n’est enregistrée que si vous le demandez, à la fin d’un module.
-      </p>
+    <div className="space-y-6 sm:space-y-8">
+      {data.next && (
+        <section className="tile !flex-row flex-wrap items-center justify-between gap-4 !p-5 sm:!p-6" aria-label="Reprendre">
+          <div className="flex items-center gap-4">
+            <div
+              className="ring !w-16"
+              style={{ '--p': totalModules ? Math.round((doneCount / totalModules) * 100) : 0 } as React.CSSProperties}
+              role="img"
+              aria-label={`${doneCount} modules validés sur ${totalModules}`}
+            >
+              <span>
+                {doneCount}/{totalModules}
+              </span>
+            </div>
+            <div>
+              <p className="text-sm font-medium u-text">{doneCount > 0 ? 'Reprendre là où vous en étiez' : 'Votre premier pas'}</p>
+              <p className="display text-xl sm:text-2xl">{data.next.title}</p>
+              <p className="text-sm text-dim">
+                {doneCount > 0 ? 'Bien joué, la suite est prête.' : 'Quatre à cinq minutes, un quiz corrigé à la fin.'}
+              </p>
+            </div>
+          </div>
+          <Link href={`/academie/${data.next.slug}`} className="btn btn-primary !min-h-12 !px-5">
+            {doneCount > 0 ? 'Continuer' : 'Commencer le parcours'}
+          </Link>
+        </section>
+      )}
 
       <div>
         <label htmlFor="ac-search" className="label">
@@ -121,33 +143,6 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
           </ul>
         )}
       </div>
-
-      {data.next && (
-        <section className="tile !flex-row flex-wrap items-center justify-between gap-4 !p-5 sm:!p-6" aria-label="Reprendre">
-          <div className="flex items-center gap-4">
-            <div
-              className="ring !w-16"
-              style={{ '--p': totalModules ? Math.round((doneCount / totalModules) * 100) : 0 } as React.CSSProperties}
-              role="img"
-              aria-label={`${doneCount} modules validés sur ${totalModules}`}
-            >
-              <span>
-                {doneCount}/{totalModules}
-              </span>
-            </div>
-            <div>
-              <p className="text-sm font-medium u-text">{doneCount > 0 ? 'Reprendre là où vous en étiez' : 'Votre premier pas'}</p>
-              <p className="display text-xl sm:text-2xl">{data.next.title}</p>
-              <p className="text-sm text-dim">
-                {doneCount > 0 ? 'Bien joué, la suite est prête.' : 'Quatre à cinq minutes, un quiz corrigé à la fin.'}
-              </p>
-            </div>
-          </div>
-          <Link href={`/academie/${data.next.slug}`} className="btn btn-primary !min-h-12 !px-5">
-            {doneCount > 0 ? 'Continuer' : 'Commencer le parcours'}
-          </Link>
-        </section>
-      )}
 
       {favorites.length > 0 && (
         <section aria-labelledby="ac-fav" className="space-y-2">
@@ -281,6 +276,14 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
             </ol>
           </section>
         ))}
+
+      <details className="rounded-xl bg-ok/10 px-4 text-sm shadow-[inset_3px_0_0_var(--color-ok)]" open>
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium">À savoir sur les parcours</summary>
+        <p className="pb-4" role="note">
+          Les parcours sont des niveaux de lecture : ils <strong>n’attribuent aucun rôle Discord</strong> et ne donnent aucun droit. Votre
+          progression n’est enregistrée que si vous le demandez, à la fin d’un module.
+        </p>
+      </details>
 
       <section className="flex flex-wrap items-center gap-3 text-sm text-dim" aria-label="Ma progression">
         <span>

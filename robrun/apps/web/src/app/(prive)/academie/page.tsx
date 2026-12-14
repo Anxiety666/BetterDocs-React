@@ -17,6 +17,7 @@ export default async function AcademyPage() {
       ctx={ctx}
       current="/academie"
       title="ZOBIUM ACADEMY"
+      variant="compact"
       subtitle="Cinq parcours pour progresser dans ROB RUN, de la recrue au commandement. Contenu issu des fiches vérifiées de l’encyclopédie."
     >
       <AcademyHome initial={overview} csrfToken={ctx.csrfToken} />

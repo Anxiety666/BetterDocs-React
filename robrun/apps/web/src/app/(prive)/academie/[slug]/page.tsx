@@ -16,14 +16,15 @@ export default async function AcademyModulePage({ params }: { params: Promise<{ 
   if (!v) notFound();
   const m = v.module;
   return (
-    <AppShell ctx={ctx} current="/academie" title={m.title} subtitle={`${v.track.title} · ${m.minutes} min`}>
+    <AppShell
+      ctx={ctx}
+      current="/academie"
+      title={m.title}
+      subtitle={`${v.track.title} · ${m.minutes} min`}
+      variant="contextual"
+      back={{ href: '/academie', label: 'Académie' }}
+    >
       <div className="space-y-8">
-        <nav aria-label="Fil d’Ariane" className="text-sm text-dim">
-          <Link href="/academie" className="inline-flex min-h-11 items-center underline lg:min-h-9">
-            ZOBIUM ACADEMY
-          </Link>{' '}
-          › {v.track.title}
-        </nav>
         <p className="text-dim">{m.summary}</p>
         {m.objectives.length > 0 && (
           <section aria-labelledby="m-obj" className="card p-5">
@@ -59,6 +60,7 @@ export default async function AcademyModulePage({ params }: { params: Promise<{ 
           checklist={m.checklist}
           initialFavorite={v.favorite}
           alreadyDone={v.done}
+          next={{ following: v.following, reading: v.reading.map((r) => ({ slug: r.slug, title: r.title })) }}
         />
         {v.reading.length > 0 && (
           <section aria-labelledby="m-read" className="space-y-2">

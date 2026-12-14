@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { api } from '@/lib/client-api';
 
 interface Result {
@@ -15,10 +16,12 @@ export interface PlayerProps {
   checklist: string[];
   initialFavorite: boolean;
   alreadyDone: boolean;
+  /** Suite naturelle une fois le module terminé : module suivant et fiches à lire (jamais d'impasse). */
+  next?: { following: { slug: string; title: string } | null; reading: { slug: string; title: string }[] };
 }
 
 /** Liste de contrôle (locale), quiz corrigé avec explications, favori et enregistrement facultatif de la progression. */
-export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFavorite, alreadyDone }: PlayerProps) {
+export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFavorite, alreadyDone, next }: PlayerProps) {
   const [checked, setChecked] = useState<boolean[]>(() => checklist.map(() => false));
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);
@@ -128,6 +131,31 @@ export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFav
           </p>
         )}
         {result === null && saved && <p className="text-sm text-dim">Ce module figure déjà dans votre progression.</p>}
+        {(result !== null || saved) && next && (
+          <div className="rounded-2xl bg-[var(--u-soft)] p-4">
+            <p className="font-display text-base">Et maintenant ?</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {next.following && (
+                <Link href={`/academie/${next.following.slug}`} className="btn btn-primary min-h-11">
+                  Module suivant : {next.following.title} →
+                </Link>
+              )}
+              {!next.following && (
+                <Link href="/academie" className="btn btn-primary min-h-11">
+                  Choisir un autre parcours
+                </Link>
+              )}
+              {next.reading.slice(0, 2).map((r) => (
+                <Link key={r.slug} href={`/encyclopedie/${r.slug}`} className="btn min-h-11">
+                  Lire : {r.title}
+                </Link>
+              ))}
+              <Link href="/strategie" className="btn min-h-11">
+                Mettre en pratique dans STRATEGY
+              </Link>
+            </div>
+          </div>
+        )}
         {err && (
           <p role="alert" className="text-sm text-signal">
             {err}
