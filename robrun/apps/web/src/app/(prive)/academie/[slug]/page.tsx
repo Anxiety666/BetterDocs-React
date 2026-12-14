@@ -19,7 +19,7 @@ export default async function AcademyModulePage({ params }: { params: Promise<{ 
     <AppShell ctx={ctx} current="/academie" title={m.title} subtitle={`${v.track.title} · ${m.minutes} min`}>
       <div className="space-y-8">
         <nav aria-label="Fil d’Ariane" className="text-sm text-dim">
-          <Link href="/academie" className="underline">
+          <Link href="/academie" className="inline-flex min-h-11 items-center underline lg:min-h-9">
             ZOBIUM ACADEMY
           </Link>{' '}
           › {v.track.title}

@@ -161,7 +161,7 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
         ) : (
           e.body && (
             <details className="card p-4">
-              <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
+              <summary className="flex min-h-11 cursor-pointer select-none items-center text-sm font-medium">
                 Détails et description d’origine
               </summary>
               <div className="mt-3">

@@ -72,7 +72,7 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
                 <Link
                   href={t.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium ${active ? 'text-fg' : 'text-muted'}`}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${active ? 'text-fg' : 'text-muted'}`}
                 >
                   <span
                     className={`grid h-7 w-12 place-items-center rounded-full transition-colors ${active ? 'bg-crimson/35 text-signal' : ''}`}
@@ -91,7 +91,7 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
               aria-controls="menu-mobile"
               aria-label="Menu"
               onClick={() => setOpen((v) => !v)}
-              className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium ${open ? 'text-fg' : 'text-muted'}`}
+              className={`flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-xs font-medium ${open ? 'text-fg' : 'text-muted'}`}
             >
               <span className={`grid h-7 w-12 place-items-center rounded-full ${open ? 'bg-crimson/35 text-signal' : ''}`}>
                 <Icon name={open ? 'close' : 'menu'} className="size-[18px]" />
