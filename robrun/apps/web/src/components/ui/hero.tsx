@@ -201,7 +201,7 @@ export function PageHero({
       <header>
         <div className="flex flex-wrap items-center gap-2">
           {back && (
-            <a href={back.href} className="btn-quiet inline-flex min-h-11 items-center gap-1.5 pr-3 text-sm">
+            <a href={back.href} className="inline-flex min-h-11 items-center gap-1.5 pr-2 text-sm text-dim hover:text-fg">
               <span aria-hidden="true">←</span> {back.label}
             </a>
           )}

@@ -4,6 +4,7 @@ import {
   RELATION_LABELS_FR,
   RELIABILITY_HELP_FR,
   RELIABILITY_LABELS_FR,
+  entryExploration,
   getEntryBySlug,
   type Reliability,
   type RelationType,
@@ -84,16 +85,25 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
         back: true,
       })),
   ];
+  const explo = await entryExploration(getDeps().prisma, e);
+  const stratTab = e.kind === 'WEAPON' ? 'armes' : e.kind === 'VEHICLE' ? 'vehicules' : e.kind === 'HEIST' ? 'braquage' : null;
   const toc = e.body ? headingsOf(e.body).filter((h) => h.level === 2) : [];
   const gear = Array.isArray(d.gear) ? (d.gear as Data[]) : [];
   const slugs = new Set(related.map((r) => r.slug));
   return (
-    <AppShell ctx={ctx} current="/encyclopedie" title={name} subtitle={e.nameFr ? e.nameEn : kindLabel(e.kind)}>
+    <AppShell
+      ctx={ctx}
+      current="/encyclopedie"
+      title={name}
+      subtitle={e.nameFr ? e.nameEn : undefined}
+      variant="contextual"
+      back={{ href: '/encyclopedie', label: 'Encyclopédie' }}
+      eyebrow={kindLabel(e.kind)}
+    >
       <TrackView entry={{ slug: e.slug, name, kind: e.kind }} />
       <div className="space-y-6">
         <WikiNav active={e.kind} />
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-dim">{kindLabel(e.kind)}</span>
           <ReliabilityBadge value={reliability} />
           {e.verifiedAt && <span className="text-xs text-muted">Vérifié le {df.format(e.verifiedAt)}</span>}
           {e.gameVersion && <span className="text-xs text-muted">Version du jeu : {e.gameVersion}</span>}
@@ -191,6 +201,72 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
             </ul>
           </section>
         )}
+
+        <section aria-labelledby="wiki-next" className="space-y-3">
+          <h2 id="wiki-next" className="text-lg font-display font-medium">
+            Poursuivre l’exploration
+          </h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {explo.alternatives.length > 0 && (
+              <div className="card p-4 md:col-span-2">
+                <p className="text-sm font-medium">Alternatives et fiches voisines</p>
+                <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {explo.alternatives.map((a) => (
+                    <li key={a.slug}>
+                      <Link
+                        href={`/encyclopedie/${a.slug}`}
+                        className="block min-h-11 rounded-xl border border-line bg-panel-2 px-3 py-2 hover:border-[var(--u)]/50"
+                      >
+                        <span className="block text-sm font-medium">{a.name}</span>
+                        {a.summary && <span className="mt-0.5 line-clamp-2 text-xs text-dim">{a.summary}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {explo.modules.length > 0 && (
+              <div className="card p-4">
+                <p className="text-sm font-medium">Apprendre à l’Académie</p>
+                <ul className="mt-3 space-y-2">
+                  {explo.modules.map((m) => (
+                    <li key={m.slug}>
+                      <Link href={`/academie/${m.slug}`} className="flex min-h-11 items-center justify-between gap-3 text-sm hover:text-fg">
+                        <span>{m.title}</span>
+                        <span className="shrink-0 text-xs text-muted">{m.minutes} min</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <div className="card p-4">
+              <p className="text-sm font-medium">Aller plus loin</p>
+              <ul className="mt-3 space-y-1 text-sm">
+                {stratTab && (
+                  <li>
+                    <Link className="inline-flex min-h-11 items-center underline underline-offset-2" href={`/strategie?onglet=${stratTab}`}>
+                      {e.kind === 'HEIST' ? 'Préparer ce braquage dans ZOBIUM STRATEGY' : 'Comparer dans ZOBIUM STRATEGY'}
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link
+                    className="inline-flex min-h-11 items-center underline underline-offset-2"
+                    href={`/zobium-intelligence?q=${encodeURIComponent(`Que faut-il savoir sur ${name} ?`)}`}
+                  >
+                    Poser une question à ZOBIUM INTELLIGENCE
+                  </Link>
+                </li>
+                <li>
+                  <Link className="inline-flex min-h-11 items-center underline underline-offset-2" href="/live">
+                    Voir l’actualité dans ZOBIUM LIVE
+                  </Link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
         <section aria-labelledby="wiki-src" className="card space-y-3 p-4">
           <h2 id="wiki-src" className="text-base font-medium">

@@ -435,6 +435,38 @@ export async function getEntryBySlug(db: Db, slug: string, opts: { includeUnpubl
   return e;
 }
 
+export interface EntryExploration {
+  /** Autres fiches publiées du même type et de la même catégorie (alternatives à regarder). */
+  alternatives: { slug: string; name: string; kind: string; summary: string }[];
+  /** Modules de l'Académie qui citent cette fiche en lecture associée. */
+  modules: { slug: string; title: string; minutes: number }[];
+}
+
+/**
+ * Pistes d'exploration autour d'une fiche (lecture seule, fiches PUBLIÉES et modules PUBLIÉS) : alternatives du même type/catégorie
+ * et modules qui la citent. Ne déduit rien : uniquement des liens qui existent déjà dans les données.
+ */
+export async function entryExploration(db: Db, entry: { slug: string; kind: string; category: string }): Promise<EntryExploration> {
+  const [alt, mods] = await Promise.all([
+    db.knowledgeEntry.findMany({
+      where: { status: 'PUBLISHED', kind: entry.kind as KnowledgeKind, category: entry.category, slug: { not: entry.slug } },
+      select: { slug: true, nameEn: true, nameFr: true, kind: true, summary: true },
+      orderBy: { nameEn: 'asc' },
+      take: 6,
+    }),
+    db.academyModule.findMany({
+      where: { status: 'PUBLISHED', readingSlugs: { has: entry.slug } },
+      select: { slug: true, title: true, minutes: true },
+      orderBy: { position: 'asc' },
+      take: 4,
+    }),
+  ]);
+  return {
+    alternatives: alt.map((a) => ({ slug: a.slug, name: a.nameFr ?? a.nameEn, kind: a.kind, summary: a.summary })),
+    modules: mods,
+  };
+}
+
 /** Compte par type et par catégorie (fiches publiées) : alimente l'accueil et les filtres. */
 export async function knowledgeFacets(db: Db) {
   const rows = await db.knowledgeEntry.groupBy({ by: ['kind', 'category'], where: { status: 'PUBLISHED' }, _count: { _all: true } });
