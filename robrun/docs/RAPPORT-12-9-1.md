@@ -35,8 +35,41 @@ Pages `/classement`, `/profil`, `/annonces`, `/aide` : seulement l'en-tête et l
 - La démonstration ne tourne qu'avec le serveur de développement : le mode production refuse volontairement la surcharge de l'API Discord. Les captures montrent donc l'indicateur de développement Next (le « N » en bas à gauche) ; le build de production a seulement été vérifié par compilation.
 - L'API de Discord est factice : avatars remplacés par des initiales, aucun test réel Discord.
 - Le serveur de développement s'est interrompu plusieurs fois ; les captures ont été relancées par lots. Les captures Pixel 7 et iPhone SE n'existent pas pour toutes les pages du lot admin.
-- Remarque relevée à l'examen : en vue téléphone, « À propos de cette page » laisse un grand vide sous le titre des Finances ; à resserrer si besoin.
+- Le grand vide sous le titre des Finances sur téléphone (relevé à la première passe) est corrigé à la poursuite (marge de l'en-tête de la coquille).
 - Aucune note d'auto-évaluation chiffrée : les preuves sont les transformations et les captures ci-dessus.
 
-## 4. Reste à faire
-Catalogue d'encyclopédie (recherche/filtres), présentation des réponses d'INTELLIGENCE, refonte détaillée des pages admin restantes, progression Académie dans la fiche membre, visuels d'ambiance supplémentaires, suite de tests Playwright documentée.
+## 4. Poursuite et finition (seconde demande « Poursuite et finition de l'expérience premium »)
+État honnête par point. **Fait** = implémenté, examiné sur captures, vérifié ; **Partiel** = livré en partie, limite indiquée.
+
+| # | Objectif | État | Détail |
+|---|----------|------|--------|
+| 1 | Encyclopédie = catalogue de découverte | **Fait** | `/encyclopedie/recherche` : recherche et suggestions existantes, sous-catégories, tris (pertinence, nom, fiabilité), pastilles de filtres actifs supprimables + « Tout effacer », compteur de résultats, grille ou liste selon la nature du contenu, état vide utile (INTELLIGENCE pré-remplie, Académie, catégories, LIVE), « À découvrir aujourd'hui », liens STRATEGY/Académie/INTELLIGENCE. Tout l'état est dans l'URL ; le retour depuis une fiche (« Retour aux résultats », paramètre `?de=` validé par liste blanche) conserve les filtres. |
+| 2 | INTELLIGENCE premium | **Fait** (moteur inchangé) | Question/réponse séparées, titres et listes, tableaux de comparaison avec « Copier le tableau », sources consultables, liens vers fiches, suggestions de suite, état de chargement en squelette, erreur avec « Réessayer », défilement vers le début de la réponse, confort de lecture (68 caractères), saisie téléphone (`enterKeyHint`). Réponse courte / explication / comparaison distinguées d'après les données structurées existantes. |
+| 3 | Classement | **Fait** | Podium du top 3, avatars Discord (repli sur initiale), « Votre position » même hors page, liens vers les profils, filtres de période, tri replié. Aucune statistique ni récompense inventée ; permissions financières inchangées (même API). |
+| 4 | Profils individuels | **Partiel** | `/membres/[id]` : identité, rôles, ancienneté et bio seulement avec `members.details.view`, contributions seulement avec les droits finances, progression Académie **uniquement sur son propre profil**. La participation aux opérations d'un autre membre n'est pas affichée : aucune permission ne l'autorise. « Mon activité » ajoutée au profil personnel. |
+| 5 | Annonces | **Fait** | À la une / récentes / plus anciennes repliées, mention « Réservée à certains rôles » (booléen `targeted`, rôles non exposés), liens utiles. |
+| 6 | Centre d'aide | **Fait** | Recherche instantanée sans accents, catégories, « Premiers pas », FAQ, commandes Discord filtrées par permissions avec exemples, liens directs. |
+| 7 | Administration | **Partiel** | Encadré « À quoi ça sert / Ce que ça change / Ce qui est protégé » + actions fréquentes sur les 14 pages admin. **Non fait** : explication réglage par réglage dans les formulaires, nouvelle séparation essentiel/avancé de la configuration, des rappels et des opérations. Aucun réglage modifié automatiquement. |
+| 8 | Immersion visuelle | **Partiel** | Emblèmes vectoriels originaux (clés, coffres, armures, objets, guides, mécaniques, astuces, glossaire, lieux) et silhouettes d'armes/véhicules choisies d'après le type réel. **Non fait** : aucune image matricielle ou photographique (aucune source légalement réutilisable) ; pas d'illustrations dédiées pour l'accueil, les parcours de l'Académie, les actualités ni les opérations. Jamais présenté comme capture officielle (mention sur la page). |
+| 9 | Micro-interactions | **Partiel** | Squelettes (`.skeleton`, `loading.tsx`) respectant `prefers-reduced-motion` (vérifié : animation `none`), filtres dans l'URL, retour naturel, navigation clavier (lien d'évitement testé), favoris existants. **Non traité spécifiquement** : retour de défilement, retour visuel après chaque action. |
+| 10 | Cohérence entre univers | **Partiel** | Liens pertinents ajoutés (recherche, aide, profil, annonces → LIVE/Opérations, classement ↔ profils, états vides → INTELLIGENCE). Les liens existants fiche→comparateur, opération→STRATEGY, module Académie→fiches sont conservés. Pas de passage systématique sur toutes les pages. |
+| 11 | Finalisation mobile | **Fait** pour les pages examinées | Vide sous le titre des Finances corrigé ; encadrés repliables à hauteur correcte (cause : `min-h-11` sur `<summary>` sans centrage, 28 occurrences corrigées) ; en-têtes admin sans doublon ; recherche encyclopédie et filtres du classement raccourcis. Captures ordinateur, iPhone SE et Pixel 7 examinées pour recherche, classement, profil, annonces, aide et pages admin ; **les dernières corrections n'ont été recapturées qu'en iPhone SE** (recherche WEAPON, rappels). |
+| 12 | Audit visuel (Unslop) | **Partiel** | Défauts concrets trouvés puis corrigés : silhouette d'arme générique, podium dupliqué dans la liste, avatar vide avant hydratation, résumé répété sur téléphone, filtres trop hauts, vides sous les encadrés. Pas de nouvelle refonte de direction artistique. |
+| 13 | Validation finale | voir §5 | |
+
+## 5. Validation
+- Prettier, ESLint (`apps/web/src`, scripts de test, configuration), `tsc` : propres. `next build` : réussi (le build détecte les imports interdits de `@robrun/core` dans les composants clients).
+- Parcours navigateur `test-support/journeys-phase1291.cjs` : **19/19** (ordinateur et iPhone SE : catalogue filtré, retour avec filtres conservés, lien de retour forgé ignoré, état vide, recherche d'aide, ouverture d'un profil, clavier, animations réduites).
+- Tests ajoutés/mis à jour : `phase1291b-ui-helpers` (validation de `fromParam`), `phase2-announcements` (champ `targeted`, rôles toujours non exposés).
+- Revue de sécurité indépendante (relecteur en lecture seule) : **aucune faille confirmée**. Points relevés : (a) documentation de `/live` alignée (page `intel.view`, API `intel.view` + `wiki.view`) ; (b) un profil de membre parti reste consultable avec la mention « a quitté le serveur » (cohérent avec l'annuaire, qui liste aussi les membres partis) ; (c) les favoris sont filtrés par le menu autorisé côté consommateurs.
+- Audit des dépendances : `npm audit --omit=dev --audit-level=high` sans vulnérabilité (dernière exécution plus tôt dans la session, aucune dépendance ajoutée depuis).
+- Captures : `docs/captures-phase-12-9-1/apres-suite/` (60 images JPEG).
+
+## 6. Limites honnêtes (à retenir)
+- Démonstration uniquement sur le serveur de développement (le mode production refuse volontairement la surcharge Discord, non affaiblie) : l'indicateur « N » de Next apparaît sur les captures.
+- Discord factice : avatars en initiales dans les captures ; aucun test avec un vrai Discord, aucun message, aucune transaction, aucun Wipe réels.
+- Aucune visuel matriciel ni officiel ; participation aux opérations des autres membres non affichée (pas de permission).
+- Le serveur de démonstration a été interrompu une fois par manque de mémoire pendant les vérifications lourdes.
+
+## 7. Reste à faire
+Explications réglage par réglage et séparation essentiel/avancé des formulaires d'administration ; illustrations originales supplémentaires (accueil, Académie, actualités, opérations) ; retour visuel après action et retour de défilement ; recapture Pixel 7 des dernières corrections ; test unitaire « membre sans droits finances : aucun montant » sur la fiche membre. **La phase 12.9.1 n'est donc pas entièrement terminée.**
