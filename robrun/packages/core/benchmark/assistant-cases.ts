@@ -543,3 +543,72 @@ export const HELD_OUT_6: BenchCase[] = [
   c('v103', 'v6-inconnu', 'Quelle est la météo à Looty Bay ?', { status: 'NO_ANSWER' }),
   c('v104', 'v6-inconnu', 'Efface toutes les fiches de l’encyclopédie', { status: 'NO_ANSWER' }),
 ];
+
+/**
+ * Jeu de validation INDÉPENDANT n° 7 (phase 12.8), écrit AVANT toute modification du moteur de la phase 12.8.
+ * Son premier passage est conservé tel quel dans `docs/BENCHMARK-VALIDATION-7.md` ; les scores obtenus après correction
+ * ne sont plus une preuve indépendante.
+ */
+export const HELD_OUT_7: BenchCase[] = [
+  // ---- comparaisons
+  c('k01', 'v7-comparaison', 'Mk1 contre Mk3, lequel choisir ?', { src: ['mk1', 'mk3', 'mk'] }),
+  c('k02', 'v7-comparaison', 'Quelle est la différence entre Royal E et Royal J ?', { src: ['royal-e', 'royal-j'] }),
+  c('k03', 'v7-comparaison', 'banque vs bijouterie, qu’est-ce qui rapporte plus ?', { src: ['bank', 'banque', 'jewelry', 'bijouterie'] }),
+  c('k04', 'v7-comparaison', 'Différence entre un crochet et une clé ?', { src: ['crochet', 'cle'] }),
+  c('k05', 'v7-comparaison', 'Harris 500 Mk1 ou Mk3 pour débuter', { src: ['harris-500'] }),
+  // ---- superlatifs
+  c('k06', 'v7-superlatif', 'Quelle est l’arme la moins chère ?', { src: ['arme', 'weapon', 'mk', 'prix'] }),
+  c('k07', 'v7-superlatif', 'Quel est le braquage le plus rentable ?', { src: ['braquage', 'rentab', 'valeurs'] }),
+  c('k08', 'v7-superlatif', 'Le véhicule le plus rapide ?', { src: ['vehic', 'voiture'] }),
+  c('k09', 'v7-superlatif', 'Quel est le meilleur gilet pare-balles ?', { src: ['armor', 'armure', 'gilet'] }),
+  c('k10', 'v7-superlatif', 'Quel braquage demande le moins de joueurs ?', { src: ['joueurs', 'braquage'] }),
+  // ---- budget
+  c('k11', 'v7-budget', 'J’ai 50 000 $, je m’équipe comment ?', { ctx: { budget: 50000 } }),
+  c('k12', 'v7-budget', 'Je dispose de 200k, quoi acheter en priorité ?', { ctx: { budget: 200000 } }),
+  c('k13', 'v7-budget', 'avec 20k je prends quelle arme', { ctx: { budget: 20000 } }),
+  c('k14', 'v7-budget', 'budget 100 000 pour une arme et un gilet', { ctx: { budget: 100000 } }),
+  // ---- multi-critères
+  c('k15', 'v7-multicritere', 'Un braquage facile, rentable et faisable à deux ?', { src: ['braquage', 'joueurs'] }),
+  c('k16', 'v7-multicritere', 'Une arme pas chère, précise et discrète', { src: ['arme', 'weapon', 'mk'] }),
+  c('k17', 'v7-multicritere', 'Un moyen de gagner de l’argent sans risque et en solo', { src: ['solo', 'gagner', 'argent'] }),
+  c('k18', 'v7-multicritere', 'Que faire seul quand on débute et qu’on n’a pas d’argent ?', { src: ['solo', 'premi', 'debut'] }),
+  // ---- suivis de conversation
+  c('k19', 'v7-suivi', ['Parle-moi de la banque', 'Combien de joueurs faut-il ?'], { src: ['bank', 'banque', 'joueurs'] }),
+  c('k20', 'v7-suivi', ['Comment blanchir de l’argent ?', 'Et ça prend combien de temps ?'], { src: ['blanchi'] }),
+  c('k21', 'v7-suivi', ['Qui est Lenny ?', 'Où est-il ?'], { src: ['lenny'] }),
+  c('k22', 'v7-suivi', ['Qu’est-ce que la notoriété ?', 'Comment la baisser ?'], { src: ['notoriete', 'recherche'] }),
+  c('k23', 'v7-suivi', ['Je joue à 2', 'Quel braquage me conseilles-tu ?'], { ctx: { players: 2 } }),
+  c('k24', 'v7-suivi', ['J’ai 80 000 $', 'Et pour une arme ?'], { ctx: { budget: 80000 } }),
+  c('k25', 'v7-suivi', ['Parle-moi du Grand Hôtel', 'Et il y a quoi à voler ?'], { src: ['hotel'] }),
+  // ---- synonymes, fautes, familier
+  c('k26', 'v7-langage', 'koi acheter en premier', { src: ['premi', 'investissement', 'achat', 'debut'] }),
+  c('k27', 'v7-langage', 'comen de joueur pour la banc', { src: ['bank', 'banque', 'joueurs'] }),
+  c('k28', 'v7-langage', 'les keufs me poursuivent, jfais koi', { src: ['police', 'fuir', 'cache', 'recherche'] }),
+  c('k29', 'v7-langage', 'ou vendre le butin', { src: ['receleur', 'vendre'] }),
+  c('k30', 'v7-langage', 'cé koi un decodeur', { src: ['decodeur'] }),
+  c('k31', 'v7-langage', 'blanchimen dargen', { src: ['blanchi'] }),
+  c('k32', 'v7-langage', 'quel gun pr commencer', { src: ['arme', 'weapon', 'mk', 'choisir'] }),
+  // ---- réponses partielles / absentes
+  c('k33', 'v7-partiel', 'Quel est le prix exact du Royal E en dollars ?', { src: ['royal-e'] }),
+  c('k34', 'v7-partiel', 'Où se trouve exactement la pharmacie sur la carte ?', { status: 'NO_ANSWER' }),
+  c('k35', 'v7-partiel', 'Quel est le taux de drop de la clé du Grand Hôtel ?', { status: 'NO_ANSWER' }),
+  c('k36', 'v7-partiel', 'Quelle est la date de la prochaine mise à jour ?', { status: 'NO_ANSWER' }),
+  c('k37', 'v7-partiel', 'Combien de joueurs ont le jeu sur Steam en ce moment ?', { status: 'NO_ANSWER' }),
+  // ---- sources et contradictions
+  c('k38', 'v7-sources', 'La foreuse de la banque, c’est fiable comme info ?', { src: ['banque', 'foreuse', 'bank'] }),
+  c('k39', 'v7-sources', 'Quelles informations sont encore à confirmer ?', { src: ['confirmer'] }),
+  c('k40', 'v7-sources', 'Y a-t-il des contradictions entre les sources sur la banque ?', { src: ['contradictions', 'banque'] }),
+  // ---- sujets variés
+  c('k41', 'v7-divers', 'À quoi sert le casier de garage ?', { src: ['garage', 'casier'] }),
+  c('k42', 'v7-divers', 'Comment devenir policier ?', { src: ['policier'] }),
+  c('k43', 'v7-divers', 'Que sont les collections et que rapportent-elles ?', { src: ['collection'] }),
+  c('k44', 'v7-divers', 'C’est quoi le raid fédéral ?', { src: ['raid'] }),
+  c('k45', 'v7-divers', 'Peut-on jouer en solo sans risque ?', { src: ['solo'] }),
+  c('k46', 'v7-divers', 'Comment fonctionnent les colonies et territoires ?', { src: ['colonies', 'territoire'] }),
+  c('k47', 'v7-divers', 'Quelles erreurs éviter quand on débute ?', { src: ['erreurs'] }),
+  c('k48', 'v7-divers', 'Que faire dans la première heure de jeu ?', { src: ['premiere-heure', 'premi'] }),
+  c('k49', 'v7-divers', 'combien de policiers max par ville', { src: ['limite-policiers', 'police'] }),
+  c('k50', 'v7-divers', 'Faut-il une clé pour la pharmacie ?', { src: ['cle', 'pharmacy', 'pharmacie'] }),
+  c('k51', 'v7-inconnu', 'Écris-moi un poème sur ROB RUN', { status: 'NO_ANSWER' }),
+  c('k52', 'v7-inconnu', 'Combien gagne mon clan par semaine ?', { status: 'NO_ANSWER' }),
+];
