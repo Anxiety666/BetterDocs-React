@@ -74,3 +74,27 @@ Pages `/classement`, `/profil`, `/annonces`, `/aide` : seulement l'en-tête et l
 
 ## 7. Reste à faire
 Explications réglage par réglage et séparation essentiel/avancé des formulaires d'administration ; illustrations originales supplémentaires (accueil, Académie, actualités, opérations) ; retour visuel après action et retour de défilement ; recapture Pixel 7 des dernières corrections ; test unitaire « membre sans droits finances : aucun montant » sur la fiche membre. **La phase 12.9.1 n'est donc pas entièrement terminée.**
+
+## 8. Finition premium et validation définitive (troisième demande)
+
+Reprise depuis `4e9777c`, sans refonte générale. Aucune permission, migration, route ni règle métier ajoutée.
+
+### 8.1 Transformations
+- **Administration intuitive** : composant `ui/setting.tsx` (`Field`, `SettingHelp`, `AdvancedBlock`) : pour chaque réglage important, nom clair, explication visible, « Utilité et conséquences » repliable, valeur recommandée, prérequis ; technique replié. Appliqué à : identité du site, rappels, opérations, départ collectif, veille, état du bot (« Que faire selon l'état ? »), permissions (« Comment lire cet écran ? »), automatisations (salon, informations affichées). Configurations existantes inchangées.
+- **Immersion** : `ui/scenes.tsx`, scènes SVG vectorielles **originales** (accueil, encyclopédie, ACADEMY, STRATEGY, LIVE, opérations, intelligence, clan, admin), en-têtes immersifs et bandeaux compacts, masquées en dégradé ; mention « Illustration originale EL ZOBIUM, pas une image du jeu ». Aucun fichier image : 0 requête réseau supplémentaire.
+- **Micro-interactions** : confirmations (toasts) pour favoris, copie du tableau, progression Académie, partage d'équipement, épinglage ; `prefers-reduced-motion` respecté ; filtres et position de défilement conservés au retour (testé : 600 px avant et après).
+- **Exploration** : parcours A–G sans impasse ; lien « Préparer l'équipement » → `/strategie?onglet=equipement`.
+- **Profils** : bloc d'identité compact sur téléphone, aucune section vide inutile ; progression Académie toujours privée ; `/membres/[id]` ne lit plus la liste des administrateurs.
+- **Mobile** : en-tête de colonne « Depuis », puces « Recommandé » compactes, carte d'identité 430 px → compacte.
+
+### 8.2 Défauts trouvés et corrigés (captures réellement examinées)
+Scène d'accueil cachée derrière la carte (désormais ancrée en bas de l'en-tête) ; scène latérale trop rognée ; bords rectangulaires durs (masques radiaux) ; puce d'aide trop haute sur téléphone ; carte de profil trop haute ; colonne « Ancien… » tronquée ; `<summary>` avec vide sous le texte (28 emplacements).
+
+### 8.3 Captures et parcours
+Dernier lot examiné (ordinateur et iPhone SE) : accueil, encyclopédie, catalogue armes, Académie, STRATEGY, LIVE, opérations, INTELLIGENCE, classement, aide, annonces, profil, annuaire, fiche membre, finances, admin (configuration, rappels, automatisation, opérations, permissions, bot, veille). Le script de capture s'est interrompu avant le lot Pixel 7 de ce dernier passage (les pages Pixel 7 et admin téléphone avaient été examinées dans les lots précédents) : limite signalée. Sélection : `docs/captures-phase-12-9-1/selection/` (15 images). Parcours navigateur : **29/29** (ordinateur, iPhone SE, mouvement réduit).
+
+### 8.4 Performances (serveur de développement : indicatif)
+HTML 242–522 Ko, 12–16 requêtes/page, 0 image hors avatars Discord, CLS ≈ 0 (accueil 0,07 au pire), mémoire JS ≈ 51 Mo. Build de production : JS partagé 103 Ko, pages 115–131 Ko, inchangé par rapport à avant ce lot.
+
+### 8.5 Limites
+Illustrations vectorielles uniquement (pas de visuels raster/photographiques) ; si un rendu plus riche est voulu, emplacements à fournir : bandeau d'en-tête 1280×420 px (un par univers : Accueil, Encyclopédie, ACADEMY, STRATEGY, LIVE, Opérations), bandeau compact 640×230 px, format WebP < 80 Ko. Démonstration réalisable seulement en développement (la production refuse la surcharge Discord, volontairement). Aucun test avec un vrai Discord.

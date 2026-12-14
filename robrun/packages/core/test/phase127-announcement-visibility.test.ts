@@ -24,7 +24,17 @@ describe('annonces visibles par un lecteur (phase 12.7)', () => {
     expect(r.ok).toBe(true);
     const list = await listVisibleAnnouncements(prisma, { roleIds: [ROLE_A], now: NOW });
     expect(list).toHaveLength(1);
-    expect(Object.keys(list[0]!).sort()).toEqual(['author', 'content', 'expiresAt', 'id', 'importance', 'pinned', 'publishAt', 'targeted', 'title']);
+    expect(Object.keys(list[0]!).sort()).toEqual([
+      'author',
+      'content',
+      'expiresAt',
+      'id',
+      'importance',
+      'pinned',
+      'publishAt',
+      'targeted',
+      'title',
+    ]);
     // L'auteur est le pseudo affiché publiquement (« Publié par … »), jamais l'identifiant Discord.
     expect(list[0]!.author).toBe('Aigle');
     expect(JSON.stringify(list)).not.toContain(actor.discordId);
