@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
 import { Icon, type IconName } from './icons';
 import { DiscordText } from './discord-text';
+import { readinessOf } from '@/lib/automation-readiness';
 import { ModelPicker, type ModelItem, type ModelStyle } from './automation-models';
 import { AutomationWizard } from './automation-wizard';
 import { ErrorBox, Loading } from './ui/states';
@@ -413,11 +414,24 @@ function AutomationCard({
   }
 
   const channelName = snap.channels.find((c) => c.id === card.channelId)?.name ?? null;
-  const state = card.lastError
-    ? { label: 'Erreur', cls: 'text-signal', dot: 'bg-signal' }
-    : card.enabled
-      ? { label: 'Active', cls: 'text-ok', dot: 'bg-ok' }
-      : { label: 'Désactivée', cls: 'text-dim', dot: 'bg-line-strong' };
+  const channelInfo = snap.channels.find((c) => c.id === card.channelId);
+  const ready = readinessOf({
+    enabled: card.enabled,
+    channelId: card.channelId,
+    channelUsable: card.channelId ? (channelInfo ? channelInfo.botCanPost : false) : null,
+    rolesRequired: card.roles === 'required',
+    roleCount: card.roleIds.length,
+    lastError: card.lastError,
+    hasRun: card.lastRun !== null,
+    customized: card.customized,
+  });
+  const TONES = {
+    ok: { cls: 'text-ok', dot: 'bg-ok' },
+    warn: { cls: 'text-gold', dot: 'bg-gold' },
+    bad: { cls: 'text-signal', dot: 'bg-signal' },
+    dim: { cls: 'text-dim', dot: 'bg-line-strong' },
+  } as const;
+  const state = { label: ready.label, ...TONES[ready.tone] };
   const switchBlocked = !can || busy || (!channelId && !enabled) || (needsRoles && roleIds.length === 0 && !enabled);
   async function quickToggle(next: boolean) {
     setEnabled(next);
@@ -458,6 +472,11 @@ function AutomationCard({
             onChange={(next) => void quickToggle(next)}
           />
         </div>
+        {ready.hint && (
+          <p className={`text-sm ${state.cls}`} role="note">
+            {ready.hint}
+          </p>
+        )}
         <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <dt className="text-xs text-muted">Salon Discord</dt>
@@ -484,7 +503,7 @@ function AutomationCard({
           </div>
           <div>
             <dt className="text-xs text-muted">État</dt>
-            <dd className={state.cls}>{card.lastError ? card.lastError.label : state.label}</dd>
+            <dd className={state.cls}>{state.label}</dd>
           </div>
         </dl>
         {card.lastRun?.detail && <p className="break-words text-sm text-signal">{card.lastRun.detail}</p>}
