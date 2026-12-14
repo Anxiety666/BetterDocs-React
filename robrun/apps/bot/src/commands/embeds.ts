@@ -1,4 +1,4 @@
-import { COLOR, FOOTER, headline, subtitle } from './design';
+import { COLOR, FOOTER, callout, headline, inlineStats, meter, nextStep, problemBlock, subtitle } from './design';
 import { commandSheet, isStaffCommand } from './help-sheets';
 import {
   PERIOD_CHOICES,
@@ -87,8 +87,8 @@ export function reply(embeds: Embed[], components: ActionRow[] = []): ReplyPaylo
 
 const base = (color: number): Embed => ({ color, footer: { text: FOOTER } });
 
-export function errorEmbed(message: string, title = 'Action impossible'): Embed {
-  return { ...base(COLOR.danger), title: `⛔ ${title}`, description: message };
+export function errorEmbed(message: string, title = 'Action impossible', fix?: string): Embed {
+  return { ...base(COLOR.danger), title: `⛔ ${title}`, description: fix ? problemBlock({ problem: message, fix }) : message };
 }
 export function warningEmbed(message: string, title: string): Embed {
   return { ...base(COLOR.warning), title: `⚠️ ${title}`, description: message };
@@ -172,8 +172,15 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
     { name: 'Ratio du clan', value: ratioText(s.ratioKind, s.ratio), inline: true },
     {
       name: 'Joueurs',
-      value: `Rentables : ${s.profitable}\nÉquilibrés : ${s.balanced}\nDéficitaires : ${s.deficit}\nNon classés : ${s.unclassified}`,
-      inline: true,
+      value: [
+        `${meter(s.profitable, s.profitable + s.balanced + s.deficit)} **${s.profitable}** rentables`,
+        inlineStats([
+          ['Équilibrés', String(s.balanced)],
+          ['Déficitaires', String(s.deficit)],
+          ['Non classés', String(s.unclassified)],
+        ]),
+      ].join('\n'),
+      inline: false,
     },
   ];
   const list = (entries: FinanceEntry[], line: (e: FinanceEntry) => string) =>
@@ -187,12 +194,12 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
   const net = BigInt(s.net);
   const verdict =
     s.contributionCount + s.expenseCount === 0
-      ? '**Aucune transaction sur cette période.**'
+      ? callout('help', '**Aucune transaction sur cette période.**')
       : net > 0n
-        ? '**✅ Période bénéficiaire** : le clan a plus rapporté que dépensé.'
+        ? callout('success', '**Période bénéficiaire** : le clan a plus rapporté que dépensé.')
         : net < 0n
-          ? '**⚠️ Période déficitaire** : le clan a plus dépensé que rapporté.'
-          : '**Période à l’équilibre.**';
+          ? callout('warning', '**Période déficitaire** : le clan a plus dépensé que rapporté.')
+          : callout('help', '**Période à l’équilibre.**');
   return {
     ...base(COLOR.brand),
     title: headline('finance', `Bilan financier du clan — ${periodLabel(data.period.kind).toLowerCase()}`),
@@ -579,7 +586,12 @@ export function recordedEmbed(r: Recorded): Embed {
   return {
     ...base(COLOR.success),
     title: r.duplicate ? '✅ Déjà enregistré' : `✅ Argent ${verb} enregistré`,
-    description: r.duplicate ? 'Cette demande avait déjà été enregistrée : **rien n’a été écrit une seconde fois**.' : undefined,
+    description: r.duplicate
+      ? callout('success', 'Cette demande avait déjà été enregistrée : **rien n’a été écrit une seconde fois**.')
+      : [
+          callout('success', `**${formatAmountText(r.contribution.amount)}** ${verb} pour **${plain(r.player.displayName)}**.`),
+          nextStep('/profil montre son bilan mis à jour ; une erreur se corrige depuis le site, avec un motif.'),
+        ].join('\n'),
     fields: [
       { name: 'Joueur', value: plain(r.player.displayName), inline: true },
       { name: 'Type', value: kindLabel(r.kind), inline: true },
@@ -685,7 +697,12 @@ export function treasuryRecordedEmbed(r: TreasuryRecorded): Embed {
   return {
     ...base(COLOR.success),
     title: r.duplicate ? '✅ Déjà enregistré' : `✅ ${treasuryVerb(r.kind).replace(/^./, (c) => c.toUpperCase())} enregistrée`,
-    description: r.duplicate ? 'Cette demande avait déjà été enregistrée : **rien n’a été écrit une seconde fois**.' : undefined,
+    description: r.duplicate
+      ? callout('success', 'Cette demande avait déjà été enregistrée : **rien n’a été écrit une seconde fois**.')
+      : [
+          callout('success', `**${formatAmountText(r.entry.amount)}** ${treasuryVerb(r.kind)} dans la caisse du clan.`),
+          nextStep('/banque affiche le solde calculé mis à jour ; une erreur se corrige depuis le site, avec un motif.'),
+        ].join('\n'),
     fields: [
       { name: 'Montant', value: formatAmountText(r.entry.amount), inline: true },
       { name: 'Catégorie', value: plain(r.entry.categoryName ?? '—'), inline: true },
@@ -699,13 +716,16 @@ export function treasuryRecordedEmbed(r: TreasuryRecorded): Embed {
 export const cancelledEmbed = (): Embed => ({
   ...base(COLOR.neutral),
   title: '↩️ Demande annulée',
-  description: 'Rien n’a été enregistré.',
+  description: ['**Rien n’a été enregistré.**', nextStep('refaites la commande si vous voulez recommencer.')].join(
+    '\n',
+  ),
 });
 
 export function invalidEmbed(issues: { field: string; message: string }[] | undefined): Embed {
   return errorEmbed(
     issues?.length ? issues.map((i) => `• **${i.field}** : ${i.message}`).join('\n') : 'Certaines informations sont invalides.',
     'Informations invalides',
+    'corrigez le champ indiqué puis relancez la commande ; rien n’a été enregistré.',
   );
 }
 

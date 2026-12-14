@@ -104,7 +104,7 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
   },
   top_contributors: {
     color: AUTOMATION_COLORS.good,
-    description: '1. Joueur A — 210 000 pièces\n2. Joueur B — 180 000 pièces\n3. Joueur C — 95 000 pièces',
+    description: '🥇 Joueur A — **210 000 pièces**\n🥈 Joueur B — **180 000 pièces**\n🥉 Joueur C — **95 000 pièces**',
   },
   goals_report: {
     color: AUTOMATION_COLORS.info,
@@ -155,14 +155,24 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
   },
   events_low_participation: {
     color: AUTOMATION_COLORS.warn,
-    description: '« Raid » commence dans 10 h avec 1 présent annoncé (minimum souhaité : 3).',
+    description:
+      '« Raid » commence dans **10 h** avec **1 présent** annoncé (minimum souhaité : 3).\n**Que faire :** relancez les inscriptions ou décalez l’opération depuis le site.',
   },
   events_attendance_summary: { color: AUTOMATION_COLORS.good, description: '« Raid » : 6 présents, 1 absent sans prévenir.' },
-  tech_bot: { color: AUTOMATION_COLORS.alert, description: 'Le bot a été interrompu pendant 12 minutes puis redémarré.' },
-  tech_sync: { color: AUTOMATION_COLORS.alert, description: 'La synchronisation Discord échoue depuis 20 minutes.' },
+  tech_bot: {
+    color: AUTOMATION_COLORS.alert,
+    description:
+      'Le bot a été interrompu pendant **12 minutes** puis redémarré.\n**Que faire :** vérifiez l’hébergement du bot ; aucune donnée n’est perdue.',
+  },
+  tech_sync: {
+    color: AUTOMATION_COLORS.alert,
+    description:
+      'La synchronisation Discord échoue depuis **20 minutes**.\n**Que faire :** contrôlez les droits du bot sur le serveur puis relancez la synchronisation.',
+  },
   tech_finance_failures: {
     color: AUTOMATION_COLORS.alert,
-    description: '2 notifications financières n’ont pas pu être publiées. Les opérations restent enregistrées.',
+    description:
+      '**2 notifications financières** n’ont pas pu être publiées. Les opérations restent enregistrées.\n**Que faire :** vérifiez le salon choisi dans Configuration et les droits du bot dessus.',
   },
   game_server_opened: {
     color: AUTOMATION_COLORS.good,

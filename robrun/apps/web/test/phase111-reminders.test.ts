@@ -328,8 +328,8 @@ describe('11.1 — envoi automatique, réglages, aperçu', () => {
     const d = (m.embeds[0] as { description: string }).description;
     expect(d).not.toContain('@everyone');
     expect(d).not.toContain('<@');
-    expect(d).toContain('Tu n’as pas encore activé ton accès à l’espace membre du clan.');
-    expect(d).toContain('La connexion est gratuite, sécurisée et s’effectue directement avec ton compte Discord.');
+    expect(d).toContain('Ton accès à l’espace membre du clan n’est pas encore activé.');
+    expect(d).toContain('C’est gratuit, sécurisé, sans mot de passe');
     expect(validateReminderText('ok')).toBeNull();
   });
 });

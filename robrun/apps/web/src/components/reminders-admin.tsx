@@ -241,53 +241,8 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
 
       <section className="card space-y-4 p-4 md:p-5" aria-labelledby="rem-settings">
         <h2 id="rem-settings" className="text-base font-medium">
-          Message et envoi automatique
+          Envoi automatique
         </h2>
-        <div>
-          <label htmlFor="rem-msg" className="label">
-            Message personnalisé
-          </label>
-          <textarea
-            id="rem-msg"
-            className="input min-h-32"
-            maxLength={data.limits.maxCustomLength}
-            placeholder="Laisser vide pour utiliser le message par défaut. {pseudo} est remplacé par le pseudo du membre."
-            value={draft.customMessage ?? ''}
-            onChange={(e) => setDraft({ ...draft, customMessage: e.target.value || null })}
-          />
-          <p className="hint">
-            Ni lien ni mention : les boutons « Se connecter », conditions et confidentialité sont ajoutés automatiquement.
-          </p>
-          <button type="button" className="btn mt-2" onClick={() => void showPreview(draft.customMessage ?? null)}>
-            Aperçu avec ce texte
-          </button>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <NumberField
-            id="rem-interval"
-            label="Délai entre deux rappels (jours)"
-            value={draft.minIntervalDays}
-            min={1}
-            max={90}
-            onChange={(v) => setDraft({ ...draft, minIntervalDays: v })}
-          />
-          <NumberField
-            id="rem-max"
-            label="Nombre maximal de rappels par membre"
-            value={draft.maxReminders}
-            min={1}
-            max={10}
-            onChange={(v) => setDraft({ ...draft, maxReminders: v })}
-          />
-          <NumberField
-            id="rem-grace"
-            label="Délai d’accueil (jours)"
-            value={draft.graceDays}
-            min={0}
-            max={365}
-            onChange={(v) => setDraft({ ...draft, graceDays: v })}
-          />
-        </div>
         <label className="flex items-start gap-2 text-sm">
           <input
             type="checkbox"
@@ -298,15 +253,76 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
           <span>
             Envoyer automatiquement les rappels
             <span className="hint block">
-              Désactivé par défaut. Quelques membres par jour au plus, avec le délai et le maximum ci-dessus ; ceux qui refusent ne sont
-              jamais relancés. Votre droit est revérifié à chaque envoi.
+              Désactivé par défaut. Avec les réglages recommandés : un rappel tous les {draft.minIntervalDays} jours au plus,{' '}
+              {draft.maxReminders} rappels maximum par membre, aucun envoi pendant les {draft.graceDays} premiers jours. Ceux qui refusent
+              ne sont jamais relancés ; votre droit est revérifié à chaque envoi.
             </span>
           </span>
         </label>
+        <details className="rounded-lg border border-line px-4">
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+            <span aria-hidden className="mr-2 text-dim">
+              +
+            </span>
+            Réglages avancés : message et fréquence
+          </summary>
+          <div className="space-y-4 pb-4 pt-1">
+            <div>
+              <label htmlFor="rem-msg" className="label">
+                Message personnalisé
+              </label>
+              <textarea
+                id="rem-msg"
+                className="input min-h-32"
+                maxLength={data.limits.maxCustomLength}
+                placeholder="Laisser vide pour utiliser le message par défaut. {pseudo} est remplacé par le pseudo du membre."
+                value={draft.customMessage ?? ''}
+                onChange={(e) => setDraft({ ...draft, customMessage: e.target.value || null })}
+              />
+              <p className="hint">
+                Recommandé : laisser vide, le message par défaut explique le site en deux phrases. Ni lien ni mention : les boutons « Se
+                connecter », conditions et confidentialité sont ajoutés automatiquement.
+              </p>
+              <button type="button" className="btn mt-2" onClick={() => void showPreview(draft.customMessage ?? null)}>
+                Aperçu avec ce texte
+              </button>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <NumberField
+                id="rem-interval"
+                label="Délai entre deux rappels (jours)"
+                hint="Recommandé : 7. Plus court = plus de dérangement pour le membre."
+                value={draft.minIntervalDays}
+                min={1}
+                max={90}
+                onChange={(v) => setDraft({ ...draft, minIntervalDays: v })}
+              />
+              <NumberField
+                id="rem-max"
+                label="Nombre maximal de rappels par membre"
+                hint="Recommandé : 3. Au-delà, le membre n’est plus sollicité."
+                value={draft.maxReminders}
+                min={1}
+                max={10}
+                onChange={(v) => setDraft({ ...draft, maxReminders: v })}
+              />
+              <NumberField
+                id="rem-grace"
+                label="Délai d’accueil (jours)"
+                hint="Recommandé : 7. Un nouvel arrivant n’est pas relancé avant ce délai."
+                value={draft.graceDays}
+                min={0}
+                max={365}
+                onChange={(v) => setDraft({ ...draft, graceDays: v })}
+              />
+            </div>
+          </div>
+        </details>
         <div>
           <button type="button" className="btn btn-primary" onClick={() => void saveSettings()} disabled={!dirty || busy}>
-            Enregistrer
+            Enregistrer les réglages
           </button>
+          {!dirty && <span className="hint ml-3">Aucune modification à enregistrer.</span>}
         </div>
       </section>
 
@@ -388,7 +404,15 @@ function Stat({ label, value }: { label: string; value: number | string }) {
   );
 }
 
-function NumberField(p: { id: string; label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+function NumberField(p: {
+  id: string;
+  label: string;
+  hint?: string;
+  value: number;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
   return (
     <div>
       <label htmlFor={p.id} className="label">
@@ -404,6 +428,7 @@ function NumberField(p: { id: string; label: string; value: number; min: number;
         value={p.value}
         onChange={(e) => p.onChange(Number.parseInt(e.target.value, 10) || p.min)}
       />
+      {p.hint && <p className="hint">{p.hint}</p>}
     </div>
   );
 }

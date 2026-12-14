@@ -183,7 +183,10 @@ const topContributors: Builder = async (env) => {
   });
   const byId = new Map(users.map((u) => [u.discordId, u]));
   const label = p === 'month' ? 'du mois' : p === 'session' ? 'de la session' : 'de la semaine';
-  const lines = ranked.map(([id, v], i) => `${i + 1}. ${byId.has(id) ? name(byId.get(id)!) : 'Ancien membre'} — ${amount(v)}`);
+  const medals = ['🥇', '🥈', '🥉'];
+  const lines = ranked.map(
+    ([id, v], i) => `${medals[i] ?? `**${i + 1}.**`} ${byId.has(id) ? name(byId.get(id)!) : 'Ancien membre'} — **${amount(v)}**`,
+  );
   return send(
     buildEmbedMessage({
       title: `Meilleures contributions ${label}`,
@@ -657,6 +660,18 @@ export const INCIDENT_KINDS: Record<string, string[]> = {
   tech_finance_failures: ['finance_notification_failed'],
 };
 
+/** Ce que l'administrateur peut faire face à chaque incident : un message d'alerte sans issue ne sert à rien. */
+export const INCIDENT_FIXES: Record<string, string> = {
+  bot_gateway: 'vérifiez que le bot tourne (page Administration, état du bot) ; il se reconnecte seul dès que Discord répond.',
+  bot_gap: 'vérifiez l’hébergement du bot ; aucune donnée n’est perdue, la synchronisation reprend au redémarrage.',
+  sync_failure: 'contrôlez les droits du bot sur le serveur (Gérer les rôles, voir les membres) puis relancez la synchronisation.',
+  finance_notification_failed:
+    'vérifiez le salon choisi dans Configuration → Notifications financières et les droits du bot dessus ; les opérations restent enregistrées.',
+  intel_metaforge:
+    'rien à faire côté clan : les fiches se mettent à jour dès que MetaForge répond. Vérifiez en jeu les données importantes.',
+  intel_steam: 'rien à faire côté clan : les chiffres se mettent à jour dès que Steam répond.',
+};
+
 export const INCIDENT_LABELS: Record<string, string> = {
   bot_gateway: 'Connexion du bot à Discord coupée',
   bot_gap: 'Bot interrompu puis redémarré',
@@ -684,7 +699,7 @@ function technical(automationKey: string): Builder {
         description: incidents
           .map(
             (i) =>
-              `• ${INCIDENT_LABELS[i.kind] ?? 'Incident'} — depuis ${formatParis(i.openedAt)}${i.status === 'RESOLVED' ? ' (rétabli)' : ''}${i.detail ? `\n  ${safe(i.detail, 160)}` : ''}`,
+              `• **${INCIDENT_LABELS[i.kind] ?? 'Incident'}** — depuis ${formatParis(i.openedAt)}${i.status === 'RESOLVED' ? ' (rétabli)' : ''}${i.detail ? `\n  ${safe(i.detail, 160)}` : ''}${i.status !== 'RESOLVED' && INCIDENT_FIXES[i.kind] ? `\n  **Que faire :** ${INCIDENT_FIXES[i.kind]}` : ''}`,
           )
           .join('\n'),
       }),

@@ -9,13 +9,13 @@ export const REMINDER_MAX_CUSTOM = 1200;
 export const DEFAULT_REMINDER_TEXT = [
   'Salut {pseudo},',
   '',
-  'Tu n’as pas encore activé ton accès à l’espace membre du clan.',
+  'Ton accès à l’espace membre du clan n’est pas encore activé.',
   '',
-  'Cette connexion est importante pour nous permettre de gérer correctement tes contributions, tes finances, les opérations du clan et les différentes sessions de jeu.',
+  '**Ce que tu y trouves** : tes contributions et ton bilan, les opérations du clan (réponds Présent en un clic), les annonces du staff et l’Académie pour progresser.',
   '',
-  'La connexion est gratuite, sécurisée et s’effectue directement avec ton compte Discord.',
+  '**Comment faire** : clique sur « Se connecter » ci-dessous et autorise ton compte Discord. C’est gratuit, sécurisé, sans mot de passe, et ça prend moins d’une minute.',
   '',
-  'Merci de prendre quelques instants pour te connecter afin de faciliter l’organisation du clan.',
+  'Tu ne souhaites plus recevoir ces rappels ? Utilise le bouton gris : plus aucun message ne te sera envoyé.',
 ].join('\n');
 
 /** Pseudo sans mise en forme ni mention possible. */

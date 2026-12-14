@@ -56,3 +56,27 @@ export function siteButton(
   if (!siteUrl || !/^https?:\/\//u.test(siteUrl)) return null;
   return { type: 2, style: 5, label: label.slice(0, 80), url: `${siteUrl.replace(/\/+$/u, '')}${path}` };
 }
+
+/* ── Composants réutilisables (phase 12.8) ─────────────────────────────────────────────────────────────────────────────────────
+ * Tous les messages du bot se composent avec ces briques : même vocabulaire visuel partout, textes courts, rien de dépendant de Discord. */
+
+/** Encart d'information : une ligne en citation, avec l'icône du sens (✅ succès, ⚠️ attention, ⛔ erreur, 💡 conseil). */
+export const callout = (kind: MessageKind, text: string): string => `> ${KIND_ICON[kind]} ${text}`;
+
+/** Jauge de 10 crans (▰ plein, ▱ vide) pour montrer une part ; valeurs négatives ou nulles = jauge vide. */
+export function meter(part: number, total: number, width = 10): string {
+  const ratio = total > 0 && part > 0 ? Math.min(1, part / total) : 0;
+  const filled = Math.round(ratio * width);
+  return '▰'.repeat(filled) + '▱'.repeat(width - filled);
+}
+
+/** Pas suivant : une phrase qui dit quoi faire ensuite (commande ou page), toujours en fin de description. */
+export const nextStep = (text: string): string => `**Et ensuite ?** ${text}`;
+
+/** Bloc « problème / cause / solution » des messages d'erreur : jamais un code brut, toujours une issue. */
+export function problemBlock(p: { problem: string; cause?: string; fix: string }): string {
+  return [p.problem, p.cause ? `**Pourquoi :** ${p.cause}` : null, `**Que faire :** ${p.fix}`].filter(Boolean).join('\n');
+}
+
+/** Légende d'une rangée de chiffres : « Libellé : valeur » séparés par des points médians (une seule ligne sur mobile). */
+export const inlineStats = (pairs: readonly (readonly [string, string])[]): string => pairs.map(([k, v]) => `${k} **${v}**`).join(' · ');
