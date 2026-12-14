@@ -78,13 +78,15 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
   const [loadingConv, setLoadingConv] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [reporting, setReporting] = useState<{ turn: Turn; messageId?: string } | null>(null);
-  const endRef = useRef<HTMLDivElement>(null);
   const seq = useRef(0);
 
   useEffect(() => {
     // Pas de défilement tant qu’il n’y a aucun échange : le titre et les suggestions restent visibles à l’ouverture.
+    // La réponse se lit depuis son début (une réponse longue ne doit pas s’ouvrir sur ses dernières lignes).
     if (turns.length === 0) return;
-    endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    const last = turns[turns.length - 1]!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(`turn-${last.id}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }, [turns]);
 
   const reloadHistory = useCallback(async () => {
@@ -269,10 +271,13 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
               onFollowUp={(q) => void ask(q)}
               onCopy={() => void copy(t)}
               onReport={() => setReporting({ turn: t })}
+              onRetry={() => {
+                setTurns((all) => all.filter((x) => x.id !== t.id));
+                void ask(t.question);
+              }}
               disabled={busy}
             />
           ))}
-          <div ref={endRef} />
         </div>
 
         {/* Barre de saisie : fond OPAQUE avec dégradé, pour que le texte qui défile dessous ne soit jamais lisible à travers. */}
@@ -298,6 +303,8 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
                 }
               }}
               rows={1}
+              enterKeyHint="send"
+              autoCapitalize="sentences"
               maxLength={400}
               placeholder="Posez votre question"
               className="field max-h-28 min-h-11 flex-1 resize-none field-sizing-content sm:min-h-12"
@@ -392,27 +399,55 @@ function TurnView({
   onFollowUp,
   onCopy,
   onReport,
+  onRetry,
   disabled,
 }: {
   turn: Turn;
   onFollowUp: (q: string) => void;
   onCopy: () => void;
   onReport: () => void;
+  onRetry: () => void;
   disabled: boolean;
 }) {
   const a = turn.answer;
+  // Présentation selon la nature de la réponse (d’après les données structurées existantes) :
+  // comparaison = tableau d’abord ; réponse courte = texte seul, sans cadre de sections.
+  const isComparison = !!a && a.tables.length > 0;
+  const isShort = !!a && a.tables.length === 0 && a.sections.length === 0;
   return (
-    <article className="space-y-3">
-      <div className="ml-auto max-w-[90%] rounded-2xl rounded-br-sm border border-line bg-panel-3 px-4 py-2 text-sm sm:max-w-[75%]">
-        {turn.question}
+    <article id={`turn-${turn.id}`} className="scroll-mt-20 space-y-3">
+      <div className="ml-auto max-w-[90%] sm:max-w-[75%]">
+        <p className="mb-1 text-right text-xs text-muted">Vous</p>
+        <div className="rounded-2xl rounded-br-sm border border-line bg-panel-3 px-4 py-2.5 text-[0.95rem] leading-relaxed">
+          {turn.question}
+        </div>
       </div>
-      {turn.pending && <Loading label="L’assistant consulte l’encyclopédie…" />}
-      {turn.error && <ErrorBox message={turn.error} />}
+      {turn.pending && (
+        <div className="card space-y-3 p-5" role="status" aria-label="L’assistant consulte l’encyclopédie">
+          <p className="text-xs text-muted">ZOBIUM INTELLIGENCE consulte l’encyclopédie…</p>
+          <div className="space-y-2 motion-safe:animate-pulse" aria-hidden="true">
+            <div className="h-4 w-2/3 rounded bg-white/[0.08]" />
+            <div className="h-3 w-full rounded bg-white/[0.05]" />
+            <div className="h-3 w-5/6 rounded bg-white/[0.05]" />
+          </div>
+        </div>
+      )}
+      {turn.error && (
+        <div className="space-y-2">
+          <ErrorBox message={turn.error} />
+          <button type="button" className="btn min-h-11 lg:min-h-9" disabled={disabled} onClick={onRetry}>
+            Réessayer la question
+          </button>
+        </div>
+      )}
       {a && (
-        <div className="card space-y-4 p-4 sm:p-5">
-          <header>
-            <h3 className="text-base font-medium">{a.title}</h3>
-            <p className="mt-1 text-sm">{a.summary}</p>
+        <div className="card space-y-5 border-l-2 border-l-[var(--u,var(--color-signal))] p-4 sm:p-6" data-u="intel">
+          <header className="max-w-[68ch]">
+            <p className="text-xs text-muted">
+              ZOBIUM INTELLIGENCE · {isComparison ? 'Comparaison' : isShort ? 'Réponse courte' : 'Explication'}
+            </p>
+            <h3 className="display mt-1 text-xl leading-snug">{a.title}</h3>
+            <p className={`mt-2 leading-relaxed ${isShort ? 'text-base' : 'text-[0.95rem] text-dim'}`}>{a.summary}</p>
           </header>
 
           {a.status === 'CLARIFY' && a.clarify && a.clarify.choices.length > 0 && (
@@ -440,10 +475,22 @@ function TurnView({
 
           {a.tables.map((t) => (
             <div key={t.caption}>
-              <p className="mb-1 text-xs text-muted">
-                {t.caption}
-                <span className="sm:hidden"> · faites défiler le tableau horizontalement</span>
-              </p>
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-fg">
+                  {t.caption}
+                  <span className="text-xs font-normal text-muted sm:hidden"> · tableau défilant</span>
+                </p>
+                <button
+                  type="button"
+                  className="min-h-11 rounded px-2 text-xs text-dim underline underline-offset-2 hover:text-fg lg:min-h-8"
+                  onClick={() => {
+                    const tsv = [t.columns.join('\t'), ...t.rows.map((r) => r.cells.join('\t'))].join('\n');
+                    void navigator.clipboard.writeText(tsv).catch(() => undefined);
+                  }}
+                >
+                  Copier le tableau
+                </button>
+              </div>
               <div className="overflow-x-auto rounded-lg border border-line">
                 <table className="w-full min-w-max text-left text-sm tabular-nums">
                   <thead className="bg-panel-3 text-xs text-dim">
@@ -490,16 +537,26 @@ function TurnView({
             </div>
           ))}
 
-          {a.sections.map((s) => (
-            <section key={s.heading}>
-              <h4 className="text-sm font-medium">{s.heading}</h4>
-              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-dim">
+          {a.sections.map((s, si) => {
+            const body = (
+              <ul className="mt-2 max-w-[68ch] list-disc space-y-1.5 pl-5 text-[0.95rem] leading-relaxed text-dim marker:text-muted">
                 {s.lines.map((l, i) => (
                   <li key={i}>{l}</li>
                 ))}
               </ul>
-            </section>
-          ))}
+            );
+            return si < 3 || a.sections.length <= 4 ? (
+              <section key={s.heading}>
+                <h4 className="text-sm font-medium text-fg">{s.heading}</h4>
+                {body}
+              </section>
+            ) : (
+              <details key={s.heading} className="rounded-lg border border-line px-3">
+                <summary className="min-h-11 cursor-pointer select-none text-sm font-medium">{s.heading}</summary>
+                <div className="pb-3">{body}</div>
+              </details>
+            );
+          })}
 
           {a.assumptions.length > 0 && (
             <details className="text-sm">
@@ -516,7 +573,7 @@ function TurnView({
 
           {a.sources.length > 0 && (
             <section>
-              <h4 className="text-sm font-medium">Sources dans l’encyclopédie</h4>
+              <h4 className="text-sm font-medium">Sources consultables dans l’encyclopédie</h4>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {a.sources
                   .filter((s, i, all) => all.findIndex((o) => o.title === s.title) === i)
@@ -527,6 +584,7 @@ function TurnView({
                         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
                       >
                         {s.title}
+                        <span aria-hidden="true">↗</span>
                         <span className={`rounded border px-1.5 py-0.5 ${tone[s.reliability] ?? tone.TO_CONFIRM}`}>
                           {s.reliabilityLabel}
                         </span>
@@ -539,15 +597,18 @@ function TurnView({
           )}
 
           {a.followUps.length > 0 && (
-            <ul className="flex flex-wrap gap-2" aria-label="Questions suivantes suggérées">
-              {a.followUps.map((f) => (
-                <li key={f}>
-                  <button type="button" className="btn min-h-11 text-left lg:min-h-9" disabled={disabled} onClick={() => onFollowUp(f)}>
-                    {f}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <div className="space-y-2">
+              <p className="text-xs text-muted">Pour aller plus loin</p>
+              <ul className="flex flex-wrap gap-2" aria-label="Questions suivantes suggérées">
+                {a.followUps.map((f) => (
+                  <li key={f}>
+                    <button type="button" className="btn min-h-11 text-left lg:min-h-9" disabled={disabled} onClick={() => onFollowUp(f)}>
+                      {f}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           <footer className="flex flex-wrap gap-2 border-t border-line pt-3">

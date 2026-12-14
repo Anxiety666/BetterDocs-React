@@ -1,8 +1,6 @@
-import Link from 'next/link';
+import { COMMANDS } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
-import { FinanceGuide } from '@/components/finance-guide';
-import { Icon } from '@/components/icons';
-import { GuideButton } from '@/components/welcome-guide';
+import { HelpCenter, type HelpItem } from '@/components/help-center';
 import { visibleRoutes } from '@/lib/routes';
 import { requireRoute } from '@/server/page-guard';
 
@@ -58,112 +56,90 @@ const FAQ: [string, string][] = [
 
 export default async function HelpPage() {
   const ctx = await requireRoute('/aide');
-  const pages = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/aide');
-  const memberPages = pages.filter((r) => r.section === 'general');
-  const adminPages = pages.filter((r) => r.section === 'admin');
+  const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/aide');
+  const has = (href: string) => routes.some((r) => r.href === href);
+  const items: HelpItem[] = [];
+  for (const r of routes)
+    items.push({
+      key: `page-${r.href}`,
+      category: 'Pages du site',
+      title: r.navLabel ?? r.label,
+      text: r.description,
+      href: r.href,
+      hrefLabel: `Ouvrir « ${r.navLabel ?? r.label} »`,
+    });
+  const usable = COMMANDS.filter((c) => c.required.every((p) => ctx.permissions.has(p)));
+  for (const c of usable)
+    items.push({
+      key: `cmd-${c.name}`,
+      category: 'Commandes Discord',
+      title: `/${c.name}`,
+      text: `${c.description}.${c.writes ? ' Cette commande écrit : une confirmation est toujours demandée.' : ' La réponse est privée.'}`,
+      example: c.usage.replace(/`/g, '').split(' — ')[0],
+    });
+  const hidden = COMMANDS.length - usable.length;
+  if (hidden > 0)
+    items.push({
+      key: 'cmd-hidden',
+      category: 'Commandes Discord',
+      title: `${hidden} autres commandes existent`,
+      text: 'Elles sont réservées à d’autres rôles : vos rôles actuels ne leur donnent pas accès. Tapez /aide sur Discord pour voir la liste exacte qui vous est ouverte.',
+    });
+  items.push(
+    {
+      key: 'ops-1',
+      category: 'Opérations',
+      title: 'Répondre à une opération',
+      text: 'Ouvrez « Opérations », choisissez Présent, Incertain ou Absent. Vous pouvez changer d’avis jusqu’au début. Sur Discord, les mêmes boutons sont sous le message de l’opération et un rappel est envoyé avant le départ.',
+      ...(has('/operations') ? { href: '/operations', hrefLabel: 'Voir les opérations' } : {}),
+    },
+    {
+      key: 'ops-2',
+      category: 'Opérations',
+      title: 'Que se passe-t-il si une opération change ?',
+      text: 'Si la date, l’heure ou le nombre de places change, ou si l’opération est annulée, les personnes concernées sont prévenues sur Discord.',
+    },
+    {
+      key: 'argent-1',
+      category: 'Clan et argent',
+      title: 'D’où viennent les chiffres de finances ?',
+      text: 'Ils viennent uniquement de ce qui est enregistré sur le site : argent rapporté, argent dépensé, bénéfice net et ratio de rentabilité. Ce n’est pas le solde réel du jeu, et le site ne communique pas avec le jeu.',
+      ...(has('/finances') ? { href: '/finances', hrefLabel: 'Ouvrir les finances' } : {}),
+    },
+    {
+      key: 'savoir-1',
+      category: 'Explorer le jeu',
+      title: 'Trouver une information sur le jeu',
+      text: 'L’encyclopédie regroupe armes, clés, braquages, guides et astuces, chacune avec sa source et son niveau de fiabilité. ZOBIUM STRATEGY compare et planifie ; ZOBIUM INTELLIGENCE répond en citant ses sources.',
+      ...(has('/encyclopedie') ? { href: '/encyclopedie', hrefLabel: 'Ouvrir l’encyclopédie' } : {}),
+    },
+    {
+      key: 'savoir-2',
+      category: 'Explorer le jeu',
+      title: 'Apprendre pas à pas',
+      text: 'L’Académie propose des parcours courts avec quiz corrigés. Suivre sa progression est facultatif et ne donne aucun rôle Discord.',
+      ...(has('/academie') ? { href: '/academie', hrefLabel: 'Ouvrir l’Académie' } : {}),
+    },
+  );
+  for (const [t, d] of GLOSSARY) items.push({ key: `g-${t}`, category: 'Glossaire', title: t, text: d });
+  for (const [q, a] of FAQ) items.push({ key: `f-${q}`, category: 'Questions fréquentes', title: q, text: a });
+  const categories = [...new Set(items.map((i) => i.category))];
+  const steps = [
+    { title: 'Découvrir le site', text: 'Un tour en quelques étapes des pages ouvertes à vos rôles.', href: '/tableau-de-bord' },
+    ...(has('/encyclopedie')
+      ? [{ title: 'Explorer les connaissances', text: 'Armes, clés, braquages, guides.', href: '/encyclopedie' }]
+      : []),
+    ...(has('/academie') ? [{ title: 'Suivre un parcours', text: 'Un premier module de quelques minutes.', href: '/academie' }] : []),
+    ...(has('/operations') ? [{ title: 'Répondre à une opération', text: 'Présent, incertain ou absent.', href: '/operations' }] : []),
+  ].slice(0, 4);
   return (
-    <AppShell ctx={ctx} current="/aide" title="Aide et guide" subtitle="Tout pour comprendre le site, sans avoir besoin du staff.">
-      <div className="space-y-10">
-        <section className="card flex flex-wrap items-center justify-between gap-4 p-5" aria-labelledby="h-guide">
-          <div>
-            <h2 id="h-guide" className="text-lg font-display font-medium">
-              Guide de bienvenue
-            </h2>
-            <p className="mt-1 max-w-xl text-sm text-dim">
-              Un tour en quelques étapes des pages qui vous sont ouvertes. Vous pouvez le relancer quand vous voulez.
-            </p>
-          </div>
-          <GuideButton className="btn btn-primary">
-            <Icon name="info" className="size-4" /> Lancer le guide
-          </GuideButton>
-        </section>
-
-        <section aria-labelledby="h-pages" className="space-y-3">
-          <h2 id="h-pages" className="text-lg font-display font-medium">
-            À quoi sert chaque page
-          </h2>
-          <p className="text-sm text-dim">Seules les pages auxquelles vos rôles donnent accès sont listées.</p>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {[...memberPages, ...adminPages].map((r) => (
-              <li key={r.href}>
-                <Link href={r.href} className="card flex h-full gap-3 p-4 transition-colors hover:border-line-strong">
-                  <Icon name={r.icon} className="mt-0.5 size-[18px] shrink-0 text-signal" />
-                  <span>
-                    <span className="block text-sm font-medium">{r.navLabel ?? r.label}</span>
-                    <span className="mt-0.5 block text-sm text-dim">{r.description}</span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="h-argent" className="space-y-3">
-          <h2 id="h-argent" className="text-lg font-display font-medium">
-            L’argent du clan, expliqué
-          </h2>
-          <FinanceGuide />
-        </section>
-
-        <section aria-labelledby="h-ops" className="space-y-3">
-          <h2 id="h-ops" className="text-lg font-display font-medium">
-            Les opérations
-          </h2>
-          <ol className="list-decimal space-y-2 pl-5 text-sm text-dim">
-            <li>Ouvrez la page « Opérations » : les rendez-vous à venir s’affichent avec un compte à rebours.</li>
-            <li>Répondez « Présent », « Incertain » ou « Absent ». Vous pouvez changer d’avis jusqu’au début.</li>
-            <li>Sur Discord, les mêmes boutons sont sous le message de l’opération, et un rappel est envoyé avant le départ.</li>
-            <li>
-              Si la date, l’heure ou le nombre de places change, ou si l’opération est annulée, les personnes concernées sont prévenues sur
-              Discord.
-            </li>
-          </ol>
-        </section>
-
-        <section aria-labelledby="h-discord" className="space-y-3">
-          <h2 id="h-discord" className="text-lg font-display font-medium">
-            Sur Discord
-          </h2>
-          <p className="text-sm text-dim">
-            Le bot El Zobbot répond en privé à des commandes comme{' '}
-            <code className="rounded bg-panel-2 px-1.5 py-0.5 font-mono text-xs">/profil</code>,{' '}
-            <code className="rounded bg-panel-2 px-1.5 py-0.5 font-mono text-xs">/classement</code> ou{' '}
-            <code className="rounded bg-panel-2 px-1.5 py-0.5 font-mono text-xs">/banque</code>. Tapez{' '}
-            <code className="rounded bg-panel-2 px-1.5 py-0.5 font-mono text-xs">/aide</code> pour voir celles qui vous sont ouvertes. Les
-            commandes qui écrivent (saisir une contribution, une dépense) demandent toujours une confirmation.
-          </p>
-        </section>
-
-        <section aria-labelledby="h-glossaire" className="space-y-3">
-          <h2 id="h-glossaire" className="text-lg font-display font-medium">
-            Glossaire
-          </h2>
-          <dl className="divide-y divide-line card">
-            {GLOSSARY.map(([t, d]) => (
-              <div key={t} className="grid gap-1 p-4 sm:grid-cols-[12rem_1fr] sm:gap-4">
-                <dt className="text-sm font-medium">{t}</dt>
-                <dd className="text-sm text-dim">{d}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <section aria-labelledby="h-faq" className="space-y-3">
-          <h2 id="h-faq" className="text-lg font-display font-medium">
-            Questions fréquentes
-          </h2>
-          <div className="space-y-2">
-            {FAQ.map(([q, a]) => (
-              <details key={q} className="card group p-4">
-                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-medium [&::-webkit-details-marker]:hidden">
-                  {q}
-                </summary>
-                <p className="mt-2 text-sm text-dim">{a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+    <AppShell
+      ctx={ctx}
+      current="/aide"
+      title="Centre d’aide"
+      subtitle="Cherchez un sujet, ou suivez les premiers pas : tout est expliqué sans avoir besoin du staff."
+    >
+      <HelpCenter items={items} categories={categories} steps={steps} />
     </AppShell>
   );
 }

@@ -14,9 +14,15 @@ export default async function LeaderboardPage() {
       current="/classement"
       title="Classement de rentabilité"
       subtitle="Qui rapporte le plus au clan par rapport à ce qu’il coûte. Choisissez une période pour comparer."
+      variant="compact"
     >
       <div className="space-y-6">
-        <LeaderboardView csrfToken={ctx.csrfToken} canOpenMembers={ctx.permissions.has('members.view')} />
+        <LeaderboardView
+          csrfToken={ctx.csrfToken}
+          canOpenMembers={ctx.permissions.has('members.view')}
+          meId={ctx.user.id}
+          meUsername={ctx.user.username}
+        />
         <FinanceGuide current="ranking" compact />
       </div>
     </AppShell>

@@ -26,6 +26,8 @@ export interface AnnouncementDto {
   publishAt: string;
   expiresAt: string | null;
   author: string;
+  /** Annonce réservée à certains rôles (le DTO ne dit PAS lesquels). */
+  targeted: boolean;
 }
 
 export interface ManagedAnnouncementDto extends AnnouncementDto {
@@ -119,6 +121,7 @@ const toDto = (r: Row): AnnouncementDto => ({
   publishAt: r.publishAt.toISOString(),
   expiresAt: r.expiresAt?.toISOString() ?? null,
   author: r.createdBy,
+  targeted: r.roles.length > 0,
 });
 
 async function toManaged(prisma: PrismaClient, rows: Row[], now: Date, guildId: string | null = null): Promise<ManagedAnnouncementDto[]> {

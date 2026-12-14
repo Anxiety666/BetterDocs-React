@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MemberAvatar } from './member-avatar';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ContributionsPanel } from './contributions-panel';
@@ -51,33 +52,7 @@ const DETAIL_SORTS = [
   ['lastLogin', 'Dernière connexion au site'],
 ] as const;
 
-function Avatar({ src, size = 40, name = '?' }: { src: string; size?: number; name?: string }) {
-  // Si l'image Discord ne charge pas (hors ligne, bloquée), on affiche l'initiale plutôt qu'une image cassée.
-  const [failed, setFailed] = useState(false);
-  if (failed || !src)
-    return (
-      <span
-        aria-hidden="true"
-        className="inline-flex shrink-0 items-center justify-center rounded-full bg-[var(--u-soft)] font-display font-medium text-fg ring-1 ring-line"
-        style={{ width: size, height: size, fontSize: size * 0.42 }}
-      >
-        {name.trim().charAt(0).toUpperCase() || '?'}
-      </span>
-    );
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className="shrink-0 rounded-full bg-panel-2 object-cover ring-1 ring-line"
-      style={{ width: size, height: size }}
-    />
-  );
-}
+const Avatar = MemberAvatar;
 
 function StatusBadges({ m }: { m: MemberRow }) {
   return (
@@ -205,6 +180,11 @@ function DetailPanel({
                 )}
               </div>
             </div>
+            <p className="flex flex-wrap gap-2 text-sm">
+              <a className="btn btn-primary" href={`/membres/${member.id}`}>
+                Ouvrir le profil complet
+              </a>
+            </p>
             {canContributions && (
               <p className="flex flex-wrap gap-2 text-sm">
                 <a className="btn" href="/classement">

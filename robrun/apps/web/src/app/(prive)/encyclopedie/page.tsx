@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ITEM_CATEGORY_LABELS_FR, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
+import { ITEM_CATEGORY_LABELS_FR, dailyDiscoveries, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { Icon, type IconName } from '@/components/icons';
 import type { UniverseId } from '@/lib/universe';
@@ -25,6 +25,15 @@ const LOOK: Record<KnowledgeKind, { u: UniverseId; icon: IconName }> = {
   GLOSSARY: { u: 'admin', icon: 'scroll' },
   LOCATION: { u: 'live', icon: 'globe' },
 };
+const KIND_FR_HUB: Partial<Record<string, string>> = {
+  WEAPON: 'Arme',
+  HEIST: 'Braquage',
+  GUIDE: 'Guide',
+  VEHICLE: 'Véhicule',
+  MECHANIC: 'Mécanique',
+  KEY: 'Clé',
+  TIP: 'Astuce',
+};
 const FEATURED = new Set<KnowledgeKind>(['WEAPON', 'HEIST', 'VEHICLE', 'GUIDE']);
 
 const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
@@ -42,7 +51,7 @@ const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
 
 export default async function WikiHome() {
   const ctx = await requireRoute('/encyclopedie');
-  const facets = await knowledgeFacets(getDeps().prisma);
+  const [facets, disco] = await Promise.all([knowledgeFacets(getDeps().prisma), dailyDiscoveries(getDeps().prisma, new Date(), 3)]);
   const count = (k: string) => facets.filter((f) => f.kind === k).reduce((n, f) => n + f.count, 0);
   const total = facets.reduce((n, f) => n + f.count, 0);
   const itemCats = facets.filter((f) => f.kind === 'ITEM').sort((a, b) => b.count - a.count);
@@ -57,6 +66,26 @@ export default async function WikiHome() {
         <WikiNav />
         <WikiSearchBox />
         <MyShortcuts />
+        {(disco.tip !== null || disco.picks.length > 0) && (
+          <section aria-labelledby="wiki-disco" className="space-y-3" data-u="wiki">
+            <h2 id="wiki-disco" className="sec-title">
+              À découvrir aujourd’hui
+            </h2>
+            <ul className="grid gap-3 md:grid-cols-3">
+              {[...(disco.tip ? [disco.tip] : []), ...disco.picks].slice(0, 3).map((d, i) => (
+                <li key={d.slug}>
+                  <Link href={`/encyclopedie/${d.slug}`} className="tile h-full min-h-32">
+                    <span className="chip chip-u self-start">
+                      {i === 0 && disco.tip ? 'Astuce du jour' : (KIND_FR_HUB[d.kind] ?? 'Fiche')}
+                    </span>
+                    <span className="display mt-2 text-lg leading-snug">{d.title}</span>
+                    <span className="line-clamp-2 text-sm text-dim">{d.summary}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {total === 0 ? (
           <div className="card p-6">
             <p className="font-medium">L’encyclopédie est vide pour l’instant.</p>
@@ -129,6 +158,20 @@ export default async function WikiHome() {
             )}
           </section>
         )}
+        <section aria-label="Aller plus loin" className="flex flex-wrap gap-2">
+          <Link href="/strategie" className="chip chip-u !min-h-11 lg:!min-h-9">
+            Comparer dans STRATEGY
+          </Link>
+          <Link href="/academie" className="chip !min-h-11 hover:text-fg lg:!min-h-9">
+            Apprendre à l’Académie
+          </Link>
+          <Link href="/zobium-intelligence" className="chip !min-h-11 hover:text-fg lg:!min-h-9">
+            Poser une question à ZOBIUM INTELLIGENCE
+          </Link>
+          <Link href="/live" className="chip !min-h-11 hover:text-fg lg:!min-h-9">
+            Dernières mises à jour
+          </Link>
+        </section>
         <p className="text-sm text-muted">
           Données structurées de{' '}
           <a href="https://metaforge.app/rob-run" className="underline underline-offset-2" rel="noreferrer noopener" target="_blank">

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { Amount } from './coin';
+import { MemberAvatar } from './member-avatar';
 import { FinanceDisclaimer, NetAmount, PeriodBar, RatioValue, StatusBadge, type Figures, type PeriodKind } from './finance-ui';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
@@ -45,19 +46,8 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number][0];
 
-function Avatar({ src, size = 40 }: { src: string; size?: number }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={src}
-      alt=""
-      width={size}
-      height={size}
-      referrerPolicy="no-referrer"
-      className="shrink-0 rounded-full bg-panel-2 object-cover ring-1 ring-line"
-      style={{ width: size, height: size }}
-    />
-  );
+function Avatar({ src, size = 40, name = '?' }: { src: string; size?: number; name?: string }) {
+  return <MemberAvatar src={src} size={size} name={name} />;
 }
 
 const MEDAL: Record<number, string> = { 1: 'text-gold', 2: 'text-[#c4c7d0]', 3: 'text-[#c98a5a]' };
@@ -75,15 +65,22 @@ export function RankBadge({ rank }: { rank: number }) {
 }
 
 /** Ligne de classement : rang, identité, quatre chiffres clés. Réutilisée par le tableau de bord financier. */
-export function EntryRow({ e }: { e: Entry }) {
+export function EntryRow({ e, me = false, profile = false }: { e: Entry; me?: boolean; profile?: boolean }) {
   return (
-    <li className="card overflow-hidden p-3 sm:p-4">
+    <li className={`card overflow-hidden p-3 sm:p-4 ${me ? 'ring-1 ring-signal' : ''}`}>
       <div className="flex flex-wrap items-center gap-3">
         <RankBadge rank={e.rank} />
-        <Avatar src={e.avatarUrl} />
+        <Avatar src={e.avatarUrl} name={e.displayName} />
         <div className="min-w-0 flex-1 basis-40">
           <p className="truncate font-semibold">
-            {e.displayName}
+            {profile ? (
+              <a href={`/membres/${e.memberId}`} className="hover:underline">
+                {e.displayName}
+              </a>
+            ) : (
+              e.displayName
+            )}
+            {me && <span className="ml-2 text-xs font-normal text-signal">vous</span>}
             {!e.inGuild && <span className="ml-2 text-xs font-normal text-dim">(parti du serveur)</span>}
           </p>
           <p className="truncate text-xs text-dim">
@@ -125,7 +122,59 @@ export function EntryRow({ e }: { e: Entry }) {
   );
 }
 
-export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: string; canOpenMembers: boolean }) {
+/** Podium des trois premiers (même ordre de lecture que le classement : 1er au centre sur grand écran). */
+function Podium({ top, meId, profile }: { top: Entry[]; meId: string; profile: boolean }) {
+  const order = top.length === 3 ? [top[1]!, top[0]!, top[2]!] : top;
+  return (
+    <ol aria-label="Podium" className="grid grid-cols-3 items-end gap-2 sm:gap-4" data-u="clan">
+      {order.map((e) => {
+        const first = e.rank === 1;
+        const inner = (
+          <>
+            <span className={`${MEDAL[e.rank] ?? ''} mb-1`}>
+              <Icon name="trophy" className={first ? 'size-7' : 'size-5'} />
+              <span className="sr-only">{e.rank}</span>
+            </span>
+            <Avatar src={e.avatarUrl} size={first ? 72 : 52} name={e.displayName} />
+            <span className="mt-2 w-full truncate text-sm font-medium">{e.displayName}</span>
+            <span className="stat-num u-text text-base">
+              <RatioValue kind={e.ratioKind} ratio={e.ratio} />
+            </span>
+            <span className="text-xs text-dim">
+              <NetAmount value={e.net} />
+            </span>
+          </>
+        );
+        return (
+          <li
+            key={e.memberId}
+            className={`card flex min-w-0 flex-col items-center px-2 text-center ${first ? 'pb-5 pt-4 sm:pt-6' : 'pb-3 pt-3'} ${e.memberId === meId ? 'ring-1 ring-signal' : ''}`}
+          >
+            {profile ? (
+              <a href={`/membres/${e.memberId}`} className="flex w-full min-w-0 flex-col items-center">
+                {inner}
+              </a>
+            ) : (
+              inner
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function LeaderboardView({
+  csrfToken,
+  canOpenMembers,
+  meId,
+  meUsername,
+}: {
+  csrfToken: string;
+  canOpenMembers: boolean;
+  meId: string;
+  meUsername: string;
+}) {
   const [period, setPeriod] = useState<PeriodKind>('all');
   const [sort, setSort] = useState<Sort>('ratio');
   const [from, setFrom] = useState('');
@@ -137,6 +186,7 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const seq = useRef(0);
+  const [mine, setMine] = useState<Entry | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebounced(q.trim()), 250);
@@ -169,6 +219,24 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
+
+  // Ma position : rang réel (le classement conserve le rang même quand la recherche filtre), cherché une fois si je ne suis pas sur la page.
+  const onPage = data?.entries.some((e) => e.memberId === meId) ?? false;
+  useEffect(() => {
+    if (!data || onPage || !customReady) return;
+    let alive = true;
+    const params = new URLSearchParams({ period, sort, page: '1', pageSize: '5', q: meUsername });
+    if (period === 'custom') {
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+    }
+    void api<Board>(`/api/finance/leaderboard?${params}`, csrfToken).then((r) => {
+      if (alive) setMine(r.ok ? (r.data.entries.find((e) => e.memberId === meId) ?? null) : null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [data, onPage, customReady, period, sort, from, to, csrfToken, meId, meUsername]);
 
   return (
     <div className="space-y-5">
@@ -233,11 +301,26 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
           {data.entries.length === 0 ? (
             <Empty>Aucune transaction ne correspond à ces critères.</Empty>
           ) : (
-            <ol className="space-y-2" aria-label="Joueurs classés">
-              {data.entries.map((e) => (
-                <EntryRow key={e.memberId} e={e} />
-              ))}
-            </ol>
+            <>
+              {data.page === 1 && debounced === '' && sort !== 'spent' && data.entries.length >= 3 && (
+                <div className="mb-4">
+                  <Podium top={data.entries.slice(0, 3)} meId={meId} profile={canOpenMembers} />
+                </div>
+              )}
+              {!onPage && mine && (
+                <div className="mb-4">
+                  <p className="mb-1 text-xs text-dim">Votre position</p>
+                  <ol>
+                    <EntryRow e={mine} me profile={canOpenMembers} />
+                  </ol>
+                </div>
+              )}
+              <ol className="space-y-2" aria-label="Joueurs classés" start={data.entries[0]?.rank}>
+                {data.entries.map((e) => (
+                  <EntryRow key={e.memberId} e={e} me={e.memberId === meId} profile={canOpenMembers} />
+                ))}
+              </ol>
+            </>
           )}
 
           <nav aria-label="Pagination" className="mt-4 flex items-center justify-between gap-3">
@@ -267,7 +350,7 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
                     key={u.memberId}
                     className="flex items-center gap-2 rounded-full border border-line bg-panel-2 py-1 pl-1 pr-3 text-sm"
                   >
-                    <Avatar src={u.avatarUrl} size={24} />
+                    <Avatar src={u.avatarUrl} size={24} name={u.displayName} />
                     {u.displayName}
                   </li>
                 ))}
@@ -284,7 +367,7 @@ export function LeaderboardView({ csrfToken, canOpenMembers }: { csrfToken: stri
       )}
 
       <FinanceDisclaimer />
-      {canOpenMembers && <p className="text-xs text-dim">Ouvrez la page Membres pour consulter la fiche financière d’un joueur.</p>}
+      {canOpenMembers && <p className="text-xs text-dim">Cliquez sur le nom d’un joueur pour ouvrir son profil.</p>}
     </div>
   );
 }

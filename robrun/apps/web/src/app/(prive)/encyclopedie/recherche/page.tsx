@@ -7,6 +7,7 @@ import {
   KNOWLEDGE_KINDS,
   RELIABILITIES,
   RELIABILITY_LABELS_FR,
+  knowledgeFacets,
   searchKnowledge,
   type Difficulty,
   type KnowledgeKind,
@@ -14,7 +15,7 @@ import {
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { WikiSearchBox } from '@/components/wiki/wiki-client';
-import { EntryRow, WikiNav } from '@/components/wiki/wiki-ui';
+import { EntryCard, EntryRow, WikiNav } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -24,6 +25,24 @@ export const metadata = { title: 'Recherche — Encyclopédie ROB RUN' };
 type Params = Promise<Record<string, string | string[] | undefined>>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+/** Natures de contenu présentées en vignettes ; les autres (guides, astuces, glossaire…) se lisent mieux en liste. */
+const GRID_KINDS = new Set<string>(['WEAPON', 'VEHICLE', 'KEY', 'ITEM', 'ARMOR', 'HEIST', 'LOCATION']);
+const SORTS = [
+  ['pertinence', 'Pertinence'],
+  ['nom', 'Nom (A → Z)'],
+  ['fiabilite', 'Fiabilité'],
+] as const;
+type Sort = (typeof SORTS)[number][0];
+const RELIABILITY_RANK: Record<string, number> = { OFFICIAL: 0, MULTI_SOURCE: 1, COMMUNITY_TESTED: 2, TO_CONFIRM: 3, OUTDATED: 4 };
+const humanize = (c: string) => c.replace(/[-_]+/g, ' ').replace(/^./, (m) => m.toUpperCase());
+const catLabel = (c: string) => ITEM_CATEGORY_LABELS_FR[c] ?? humanize(c);
+
+const STRATEGY_TAB: Partial<Record<string, [string, string]>> = {
+  WEAPON: ['armes', 'Comparer les armes'],
+  VEHICLE: ['vehicules', 'Comparer les véhicules'],
+  HEIST: ['braquage', 'Planifier un braquage'],
+};
+
 export default async function WikiSearch({ searchParams }: { searchParams: Params }) {
   const ctx = await requireRoute('/encyclopedie');
   const sp = await searchParams;
@@ -32,56 +51,143 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   const cat = /^[a-z0-9-]{1,40}$/.test(one(sp.cat) ?? '') ? one(sp.cat) : undefined;
   const lvl = (DIFFICULTIES as readonly string[]).includes(one(sp.niveau) ?? '') ? (one(sp.niveau) as Difficulty) : undefined;
   const fiab = (RELIABILITIES as readonly string[]).includes(one(sp.fiab) ?? '') ? (one(sp.fiab) as Reliability) : undefined;
-  const hits = await searchKnowledge(getDeps().prisma, q, {
-    kinds: type ? [type] : undefined,
-    category: cat,
-    difficulty: lvl,
-    reliability: fiab,
-    limit: 50,
-  });
+  const requestedSort = SORTS.find(([k]) => k === one(sp.tri))?.[0];
+  const sort: Sort = requestedSort ?? (q ? 'pertinence' : 'nom');
+  const viewParam = one(sp.vue);
+  const prisma = getDeps().prisma;
+  const [raw, facets] = await Promise.all([
+    searchKnowledge(prisma, q, { kinds: type ? [type] : undefined, category: cat, difficulty: lvl, reliability: fiab, limit: 50 }),
+    knowledgeFacets(prisma),
+  ]);
+  const hits = [...raw];
+  if (sort === 'nom') hits.sort((a, b) => (a.nameFr ?? a.nameEn).localeCompare(b.nameFr ?? b.nameEn, 'fr'));
+  else if (sort === 'fiabilite')
+    hits.sort(
+      (a, b) =>
+        (RELIABILITY_RANK[a.reliability] ?? 9) - (RELIABILITY_RANK[b.reliability] ?? 9) ||
+        (a.nameFr ?? a.nameEn).localeCompare(b.nameFr ?? b.nameEn, 'fr'),
+    );
+  const grid = viewParam
+    ? viewParam === 'grille'
+    : type
+      ? GRID_KINDS.has(type)
+      : hits.length > 0 && hits.every((h) => GRID_KINDS.has(h.kind));
+
+  const cats = type
+    ? facets
+        .filter((f) => f.kind === type)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 24)
+    : [];
   const link = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams();
-    const cur: Record<string, string | undefined> = { q: q || undefined, type, cat, niveau: lvl, fiab, ...patch };
+    const cur: Record<string, string | undefined> = {
+      q: q || undefined,
+      type,
+      cat,
+      niveau: lvl,
+      fiab,
+      tri: requestedSort,
+      vue: viewParam,
+      ...patch,
+    };
     for (const [k, v] of Object.entries(cur)) if (v) p.set(k, v);
     const s = p.toString();
     return `/encyclopedie/recherche${s ? `?${s}` : ''}`;
   };
-  const chip = (label: string, href: string, on: boolean) => (
+  const here = link({});
+  const chip = (label: string, href: string, on: boolean, count?: number) => (
     <li key={label}>
       <Link
         href={href}
         aria-current={on ? 'true' : undefined}
-        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-sm lg:min-h-9 ${
+        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm lg:min-h-9 ${
           on ? 'border-signal bg-panel-3 text-fg' : 'border-line bg-panel text-dim hover:text-fg'
         }`}
       >
         {label}
+        {count !== undefined && <span className="text-xs text-muted tabular-nums">{count}</span>}
       </Link>
     </li>
   );
+  const active: { label: string; href: string }[] = [
+    ...(q ? [{ label: `« ${q} »`, href: link({ q: undefined }) }] : []),
+    ...(type ? [{ label: KIND_LABELS_FR[type], href: link({ type: undefined, cat: undefined }) }] : []),
+    ...(cat ? [{ label: catLabel(cat), href: link({ cat: undefined }) }] : []),
+    ...(lvl ? [{ label: DIFFICULTY_LABELS_FR[lvl], href: link({ niveau: undefined }) }] : []),
+    ...(fiab ? [{ label: RELIABILITY_LABELS_FR[fiab], href: link({ fiab: undefined }) }] : []),
+  ];
   const title = type ? `${KIND_LABELS_FR[type]}s` : q ? `Résultats pour « ${q} »` : 'Toutes les fiches';
+  const strat = type ? STRATEGY_TAB[type] : undefined;
+  const filtersOpen = lvl !== undefined || fiab !== undefined;
   return (
     <AppShell
       ctx={ctx}
       current="/encyclopedie"
       title={title}
       subtitle="Recherche tolérante aux fautes de frappe ; les synonymes français et anglais sont compris."
+      variant="contextual"
+      back={{ href: '/encyclopedie', label: 'Encyclopédie' }}
     >
-      <div className="space-y-6">
+      <div className="space-y-5">
         <WikiNav active={type} />
         <WikiSearchBox initial={q} />
-        <details className="card p-4" open={cat !== undefined || lvl !== undefined || fiab !== undefined}>
-          <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">Filtres</summary>
-          <div className="mt-3 space-y-4">
-            {type === 'ITEM' && (
-              <div>
-                <p className="text-xs text-muted">Famille</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {chip('Toutes', link({ cat: undefined }), !cat)}
-                  {Object.entries(ITEM_CATEGORY_LABELS_FR).map(([k, v]) => chip(v, link({ cat: k }), cat === k))}
-                </ul>
-              </div>
+
+        {cats.length > 1 && (
+          <nav aria-label="Sous-catégories">
+            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+              {chip('Toutes', link({ cat: undefined }), !cat)}
+              {cats.map((c) => chip(catLabel(c.category), link({ cat: c.category }), cat === c.category, c.count))}
+            </ul>
+          </nav>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-dim tabular-nums" aria-live="polite">
+            <strong className="text-fg">{hits.length === 50 ? '50' : hits.length}</strong>{' '}
+            {hits.length === 50 ? 'premiers résultats' : `résultat${hits.length > 1 ? 's' : ''}`}
+          </p>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-muted">Trier</span>
+            <ul className="flex gap-1.5">
+              {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
+            </ul>
+            <span className="ml-2 text-muted">Vue</span>
+            <ul className="flex gap-1.5">
+              {chip('Grille', link({ vue: 'grille' }), grid)}
+              {chip('Liste', link({ vue: 'liste' }), !grid)}
+            </ul>
+          </div>
+        </div>
+
+        {active.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Filtres actifs">
+            {active.map((a) => (
+              <Link
+                key={a.label}
+                href={a.href}
+                className="chip chip-u !min-h-11 gap-1.5 hover:brightness-125 lg:!min-h-9"
+                aria-label={`Retirer le filtre ${a.label}`}
+              >
+                {a.label} <span aria-hidden="true">✕</span>
+              </Link>
+            ))}
+            {active.length > 1 && (
+              <Link
+                href="/encyclopedie/recherche"
+                className="inline-flex min-h-11 items-center px-2 text-sm text-dim underline underline-offset-2 lg:min-h-9"
+              >
+                Tout effacer
+              </Link>
             )}
+          </div>
+        )}
+
+        <details className="card p-4" open={filtersOpen}>
+          <summary className="min-h-11 cursor-pointer select-none text-sm font-medium lg:min-h-0">
+            Plus de filtres : niveau et fiabilité
+          </summary>
+          <div className="mt-3 space-y-4">
             <div>
               <p className="text-xs text-muted">Niveau</p>
               <ul className="mt-2 flex flex-wrap gap-2">
@@ -98,19 +204,77 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             </div>
           </div>
         </details>
-        <p className="text-sm text-muted tabular-nums" aria-live="polite">
-          {hits.length === 50 ? '50 premiers résultats' : `${hits.length} résultat${hits.length > 1 ? 's' : ''}`}
-        </p>
+
         {hits.length === 0 ? (
-          <div className="card p-6 text-sm text-dim">
-            Aucune fiche ne correspond. Essayez un mot plus court, retirez un filtre ou cherchez le nom anglais de l’objet.
+          <div className="card space-y-4 p-6" data-u="wiki">
+            <div>
+              <p className="display text-lg">Aucune fiche ne correspond</p>
+              <p className="mt-1 text-sm text-dim">
+                {active.length > 1
+                  ? 'La combinaison de filtres est trop étroite : retirez-en un ci-dessus.'
+                  : 'Essayez un mot plus court, le nom anglais, ou parcourez une catégorie.'}
+              </p>
+            </div>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {q && (
+                <li>
+                  <Link href={`/zobium-intelligence?q=${encodeURIComponent(q)}`} className="tile min-h-14 p-3 text-sm">
+                    <span className="font-medium">Poser la question à ZOBIUM INTELLIGENCE</span>
+                    <span className="text-xs text-dim">« {q} » sera pré-rempli, sans envoi automatique.</span>
+                  </Link>
+                </li>
+              )}
+              <li>
+                <Link href="/academie" className="tile min-h-14 p-3 text-sm">
+                  <span className="font-medium">Apprendre à l’Académie</span>
+                  <span className="text-xs text-dim">Des parcours pour progresser pas à pas.</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/encyclopedie" className="tile min-h-14 p-3 text-sm">
+                  <span className="font-medium">Parcourir les catégories</span>
+                  <span className="text-xs text-dim">Armes, clés, braquages, guides…</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/live" className="tile min-h-14 p-3 text-sm">
+                  <span className="font-medium">Voir les dernières mises à jour</span>
+                  <span className="text-xs text-dim">ZOBIUM LIVE : ce qui vient de changer.</span>
+                </Link>
+              </li>
+            </ul>
           </div>
+        ) : grid ? (
+          <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3">
+            {hits.map((h) => (
+              <EntryCard key={h.id} e={h} from={here} />
+            ))}
+          </ul>
         ) : (
           <ul className="space-y-3">
             {hits.map((h) => (
-              <EntryRow key={h.id} e={h} />
+              <EntryRow key={h.id} e={h} from={here} />
             ))}
           </ul>
+        )}
+
+        {hits.length > 0 && (
+          <section aria-label="Poursuivre" className="flex flex-wrap gap-2 border-t border-line pt-4 text-sm">
+            {strat && (
+              <Link href={`/strategie?onglet=${strat[0]}`} className="chip chip-u !min-h-11 hover:brightness-125 lg:!min-h-9">
+                {strat[1]}
+              </Link>
+            )}
+            <Link href="/academie" className="chip !min-h-11 hover:text-fg lg:!min-h-9">
+              Apprendre à l’Académie
+            </Link>
+            <Link
+              href={q ? `/zobium-intelligence?q=${encodeURIComponent(q)}` : '/zobium-intelligence'}
+              className="chip !min-h-11 hover:text-fg lg:!min-h-9"
+            >
+              {q ? 'Demander à ZOBIUM INTELLIGENCE' : 'Poser une question'}
+            </Link>
+          </section>
         )}
       </div>
     </AppShell>

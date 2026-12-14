@@ -14,7 +14,7 @@ const BAR = { INFO: 'bg-line', IMPORTANT: 'bg-gold', URGENT: 'bg-crimson' } as c
 export function AnnouncementCard({
   a,
 }: {
-  a: Pick<AnnouncementDto, 'title' | 'content' | 'importance' | 'pinned' | 'publishAt' | 'expiresAt' | 'author'>;
+  a: Pick<AnnouncementDto, 'title' | 'content' | 'importance' | 'pinned' | 'publishAt' | 'expiresAt' | 'author'> & { targeted?: boolean };
 }) {
   return (
     <article className="card relative overflow-hidden p-5 pl-6">
@@ -23,6 +23,7 @@ export function AnnouncementCard({
         <span className={`rounded-full border px-2 py-0.5 font-semibold ${IMPORTANCE_STYLE[a.importance]}`}>
           {IMPORTANCE_LABEL[a.importance]}
         </span>
+        {a.targeted && <span className="rounded-full border border-line px-2 py-0.5 text-dim">Réservée à certains rôles</span>}
         {a.pinned && (
           <span className="inline-flex items-center gap-1 text-gold">
             <Icon name="pin" className="size-3.5" /> Épinglée

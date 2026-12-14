@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
 import type { ReactNode } from 'react';
+import { Glyph, glyphKindOf } from '@/components/ui/glyphs';
 
 const nf = new Intl.NumberFormat('fr-FR');
 export const df = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium' });
@@ -78,10 +79,46 @@ export interface RowEntry {
   summary: string;
   reliability: string;
 }
-export function EntryRow({ e }: { e: RowEntry }) {
+export interface CardEntry extends RowEntry {
+  category?: string;
+}
+/** Chemin de retour accepté depuis une fiche : uniquement une recherche de l'encyclopédie (jamais une URL externe). */
+export const fromParam = (from: string | undefined): string | undefined =>
+  from && /^\/encyclopedie\/recherche(\?[A-Za-z0-9_=&%.\-+]{0,300})?$/.test(from) ? from : undefined;
+const withFrom = (slug: string, from?: string) => `/encyclopedie/${slug}${from ? `?de=${encodeURIComponent(from)}` : ''}`;
+
+/** Fiche en vignette (grille) : silhouette originale pour armes et véhicules, repère de type sinon. */
+export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
+  const visual = e.kind === 'WEAPON' || e.kind === 'VEHICLE';
   return (
     <li>
-      <Link href={`/encyclopedie/${e.slug}`} className="card block min-h-14 p-4 transition-colors hover:border-line-strong">
+      <Link
+        href={withFrom(e.slug, from)}
+        className="card group flex h-full min-h-40 flex-col gap-2 p-4 transition-colors hover:border-line-strong"
+      >
+        {visual ? (
+          <Glyph
+            kind={glyphKindOf(e.category ?? e.kind)}
+            className="h-12 w-full max-w-40 opacity-70 transition-opacity group-hover:opacity-100"
+          />
+        ) : (
+          <span className="text-xs text-muted">{kindLabel(e.kind)}</span>
+        )}
+        <p className="font-medium leading-snug">{e.nameFr ?? e.nameEn}</p>
+        {e.nameFr && <p className="-mt-1 text-xs text-muted">{e.nameEn}</p>}
+        {e.summary && <p className="line-clamp-2 text-sm text-dim">{e.summary}</p>}
+        <span className="mt-auto pt-1">
+          <ReliabilityBadge value={e.reliability} />
+        </span>
+      </Link>
+    </li>
+  );
+}
+
+export function EntryRow({ e, from }: { e: RowEntry; from?: string }) {
+  return (
+    <li>
+      <Link href={withFrom(e.slug, from)} className="card block min-h-14 p-4 transition-colors hover:border-line-strong">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-medium">
             {e.nameFr ?? e.nameEn}

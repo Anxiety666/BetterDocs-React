@@ -13,7 +13,7 @@ import { AppShell } from '@/components/app-shell';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
 import { Glyph, GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
-import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
+import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, fromParam, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -64,9 +64,17 @@ function essentials(kind: string, d: Data): Fact[] {
   return out;
 }
 
-export default async function WikiEntry({ params }: { params: Promise<{ slug: string }> }) {
+export default async function WikiEntry({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ de?: string | string[] }>;
+}) {
   const ctx = await requireRoute('/encyclopedie');
   const { slug } = await params;
+  const deRaw = (await searchParams).de;
+  const backTo = fromParam(Array.isArray(deRaw) ? deRaw[0] : deRaw);
   const e = await getEntryBySlug(getDeps().prisma, slug);
   if (!e) notFound();
   const d = (e.data ?? {}) as Data;
@@ -98,7 +106,7 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
       title={name}
       subtitle={e.nameFr ? e.nameEn : undefined}
       variant="contextual"
-      back={{ href: '/encyclopedie', label: 'Encyclopédie' }}
+      back={backTo ? { href: backTo, label: 'Retour aux résultats' } : { href: '/encyclopedie', label: 'Encyclopédie' }}
       eyebrow={kindLabel(e.kind)}
     >
       <TrackView entry={{ slug: e.slug, name, kind: e.kind }} />
