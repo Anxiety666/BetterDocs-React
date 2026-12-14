@@ -75,7 +75,7 @@ interface TestResult {
   latencyMs: number;
 }
 
-const field = 'min-h-11 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg lg:min-h-10';
+const field = 'min-h-11 w-full card px-3 text-sm text-fg lg:min-h-10';
 const STATUS_FR: Record<string, string> = {
   ANSWER: 'Répondu',
   CLARIFY: 'Précision demandée',
@@ -95,7 +95,7 @@ const fmt = (n: number | null, unit = '') => (n === null ? '—' : `${n.toLocale
 
 function Tile({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border border-line bg-panel p-4">
+    <div className="card p-4">
       <p className="text-xs text-fg-muted">{label}</p>
       <p className="mt-1 text-2xl font-medium tabular-nums">{value}</p>
       {hint ? <p className="mt-1 text-xs text-fg-muted">{hint}</p> : null}
@@ -283,7 +283,7 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
             ) : null}
           </div>
 
-          <div className="space-y-3 rounded-xl border border-line bg-panel p-4">
+          <div className="space-y-3 card p-4">
             <h3 className="text-base font-medium">Réglages</h3>
             {!data.canManage ? <p className="text-sm text-fg-muted">Modification réservée aux administrateurs de l’encyclopédie.</p> : null}
             <fieldset disabled={!data.canManage || busy} className="grid gap-3 sm:grid-cols-2">
@@ -357,10 +357,7 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
             ) : (
               <ul className="space-y-2">
                 {data.unanswered.map((u) => (
-                  <li
-                    key={u.question}
-                    className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-line bg-panel p-3 text-sm"
-                  >
+                  <li key={u.question} className="flex flex-wrap items-baseline justify-between gap-2 card p-3 text-sm">
                     <span>{u.question}</span>
                     <span className="text-xs text-fg-muted tabular-nums">
                       {u.count} × · {STATUS_FR[u.status] ?? u.status}
@@ -400,7 +397,7 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
             </div>
           </div>
 
-          <form onSubmit={(e) => void test(e)} className="space-y-3 rounded-xl border border-line bg-panel p-4">
+          <form onSubmit={(e) => void test(e)} className="space-y-3 card p-4">
             <h3 className="text-base font-medium">Tester une réponse</h3>
             <p className="text-sm text-fg-muted">Pose la question comme un membre. Rien n’est enregistré dans une conversation.</p>
             <div className="flex flex-col gap-2 sm:flex-row">

@@ -228,22 +228,27 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
       <section aria-label="Conversation" className="flex min-h-[60vh] min-w-0 flex-col">
-        <p className="mb-4 rounded-lg border border-line bg-panel px-3 py-2 text-xs text-dim">
+        <p className="mb-4 rounded-xl bg-white/[0.04] px-3 py-2 text-xs text-dim">
           <Icon name="info" className="mr-1 inline size-3.5 align-text-bottom" />
           {engineLabel} Les réponses peuvent contenir des erreurs : vérifiez en jeu les données marquées « à confirmer ».
         </p>
 
         <div className="flex-1 space-y-6" aria-live="polite">
           {empty && (
-            <div className="card space-y-4 p-5">
-              <h2 className="text-lg font-medium">Que voulez-vous savoir ?</h2>
+            <div className="space-y-5 py-2">
+              <h2 className="display text-2xl sm:text-3xl">Que voulez-vous savoir ?</h2>
               <p className="text-sm text-dim">
                 Donnez votre budget, le nombre de joueurs ou votre niveau : l’assistant les garde en mémoire pour vos questions suivantes.
               </p>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid gap-2 sm:grid-cols-2">
                 {suggestions.map((s, i) => (
                   <li key={s} className={i >= 4 ? 'hidden sm:block' : undefined}>
-                    <button type="button" className="btn min-h-11 text-left text-sm lg:min-h-9" onClick={() => void ask(s)} disabled={busy}>
+                    <button
+                      type="button"
+                      className="chip chip-u !min-h-12 !w-full !justify-start !whitespace-normal !rounded-xl !px-4 !py-2 text-left text-sm transition-transform hover:-translate-y-0.5"
+                      onClick={() => void ask(s)}
+                      disabled={busy}
+                    >
                       {s}
                     </button>
                   </li>
@@ -266,7 +271,7 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
         </div>
 
         <form
-          className="sticky bottom-0 mt-4 flex items-end gap-2 border-t border-line bg-bg/95 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:py-3"
+          className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 mt-4 flex items-end gap-2 rounded-2xl bg-panel-2/95 p-2 shadow-[0_-12px_30px_-12px_rgb(0_0_0/0.8),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur lg:bottom-4"
           onSubmit={(e) => {
             e.preventDefault();
             void ask(input);

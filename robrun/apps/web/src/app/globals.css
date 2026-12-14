@@ -84,17 +84,40 @@ h3 {
 
 /* ===== Système de design EL ZOBIUM (phase 12.9) ===== */
 /* Chaque univers a sa teinte : --u (accent) ; le rouge profond reste l'identité commune (boutons, sélection, logo). */
-[data-u='home'] { --u: #e5483a; }
-[data-u='wiki'] { --u: #e3a53c; }
-[data-u='intel'] { --u: #62aee6; }
-[data-u='academy'] { --u: #52c48f; }
-[data-u='strategy'] { --u: #ef7d3c; }
-[data-u='live'] { --u: #36c2b4; }
-[data-u='clan'] { --u: #a794ee; }
-[data-u='admin'] { --u: #9aa6bb; }
-[data-u] { --u-soft: color-mix(in srgb, var(--u) 16%, transparent); --u-line: color-mix(in srgb, var(--u) 38%, transparent); }
-.u-text { color: var(--u); }
-.u-soft { background: var(--u-soft); }
+[data-u='home'] {
+  --u: #e5483a;
+}
+[data-u='wiki'] {
+  --u: #e3a53c;
+}
+[data-u='intel'] {
+  --u: #62aee6;
+}
+[data-u='academy'] {
+  --u: #52c48f;
+}
+[data-u='strategy'] {
+  --u: #ef7d3c;
+}
+[data-u='live'] {
+  --u: #36c2b4;
+}
+[data-u='clan'] {
+  --u: #a794ee;
+}
+[data-u='admin'] {
+  --u: #9aa6bb;
+}
+[data-u] {
+  --u-soft: color-mix(in srgb, var(--u) 16%, transparent);
+  --u-line: color-mix(in srgb, var(--u) 38%, transparent);
+}
+.u-text {
+  color: var(--u);
+}
+.u-soft {
+  background: var(--u-soft);
+}
 
 /* Bandeau d'univers : surface teintée, motif vectoriel original, texte sur la zone calme. */
 .hero {
@@ -102,8 +125,12 @@ h3 {
   isolation: isolate;
   overflow: hidden;
   border-radius: 1.25rem;
-  background:
-    linear-gradient(115deg, color-mix(in srgb, var(--u) 20%, var(--color-panel)) 0%, var(--color-panel) 58%, var(--color-ink) 100%);
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--u) 20%, var(--color-panel)) 0%,
+    var(--color-panel) 58%,
+    var(--color-ink) 100%
+  );
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.06),
     0 24px 60px -30px rgb(0 0 0 / 0.9);
@@ -119,15 +146,19 @@ h3 {
 .hero-art {
   position: absolute;
   inset: 0 0 0 auto;
-  width: min(62%, 40rem);
+  width: min(50%, 34rem);
   z-index: -2;
   color: var(--u);
-  opacity: 0.9;
+  opacity: 0.7;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
 }
 @media (max-width: 640px) {
-  .hero-art { width: 100%; opacity: 0.35; mask-image: linear-gradient(180deg, transparent 0%, #000 100%); }
+  .hero-art {
+    width: 100%;
+    opacity: 0.35;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+  }
 }
 .display {
   font-family: var(--font-display);
@@ -162,8 +193,18 @@ h3 {
   background: rgb(255 255 255 / 0.06);
   color: var(--color-dim);
 }
-.chip-u { background: var(--u-soft); color: var(--u); }
-.stat-num { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.chip-u {
+  background: var(--u-soft);
+  color: var(--u);
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
 .tile {
   position: relative;
   display: flex;
@@ -173,10 +214,19 @@ h3 {
   border-radius: 1rem;
   padding: 1.25rem;
   background: linear-gradient(160deg, color-mix(in srgb, var(--u) 13%, var(--color-panel-2)), var(--color-panel) 70%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 30px -20px rgb(0 0 0 / 0.9);
-  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 12px 30px -20px rgb(0 0 0 / 0.9);
+  transition:
+    transform 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
 }
-a.tile:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 36px -20px color-mix(in srgb, var(--u) 55%, black); }
+a.tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 18px 36px -20px color-mix(in srgb, var(--u) 55%, black);
+}
 .tile-icon {
   display: grid;
   place-items: center;
@@ -186,11 +236,40 @@ a.tile:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 25
   background: var(--u-soft);
   color: var(--u);
 }
-.ring { --p: 0; width: 3.5rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--u) calc(var(--p) * 1%), rgb(255 255 255 / 0.08) 0); }
-.ring > span { display: grid; place-items: center; width: calc(100% - 0.5rem); aspect-ratio: 1; border-radius: 50%; background: var(--color-panel); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.scroll-snap-row { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.scroll-snap-row > * { scroll-snap-align: start; flex: none; }
-.scroll-snap-row::-webkit-scrollbar { display: none; }
+.ring {
+  --p: 0;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--u) calc(var(--p) * 1%), rgb(255 255 255 / 0.08) 0);
+}
+.ring > span {
+  display: grid;
+  place-items: center;
+  width: calc(100% - 0.5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-panel);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.scroll-snap-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.scroll-snap-row > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+.scroll-snap-row::-webkit-scrollbar {
+  display: none;
+}
 
 /* Libellé de contexte : phrase courte, atténuée (jamais de capitales espacées). */
 .eyebrow {
@@ -239,6 +318,14 @@ a.tile:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 25
 .btn-primary:hover:not(:disabled) {
   background: var(--color-crimson-deep);
   border-color: var(--color-crimson-deep);
+}
+.btn-quiet {
+  background: rgb(255 255 255 / 0.05);
+  border-color: transparent;
+}
+.btn-quiet:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.1);
+  border-color: transparent;
 }
 .btn-danger {
   background: transparent;

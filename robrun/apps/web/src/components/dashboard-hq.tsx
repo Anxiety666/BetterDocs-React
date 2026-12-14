@@ -93,7 +93,10 @@ export function AcademyCard({ overview }: { overview: AcademyOverview }) {
           <li key={t.id} className="grid grid-cols-[minmax(0,7rem)_1fr_2.5rem] items-center gap-3 text-sm">
             <span className="truncate text-dim">{t.title}</span>
             <span className="h-1.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
-              <span className="block h-full rounded-full bg-[var(--u)]" style={{ width: `${t.modules.length ? (t.done / t.modules.length) * 100 : 0}%` }} />
+              <span
+                className="block h-full rounded-full bg-[var(--u)]"
+                style={{ width: `${t.modules.length ? (t.done / t.modules.length) * 100 : 0}%` }}
+              />
             </span>
             <span className="text-right text-xs tabular-nums text-muted">
               {t.done}/{t.modules.length}

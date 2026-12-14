@@ -64,7 +64,7 @@ export function StrategyHub({
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
             onClick={() => setTab(id)}
-            className={`min-h-11 shrink-0 rounded-full border px-4 text-sm lg:min-h-9 ${tab === id ? 'border-fg bg-surface text-fg' : 'border-line text-dim hover:text-fg'}`}
+            className={`min-h-11 shrink-0 rounded-full px-4 text-sm lg:min-h-9 ${tab === id ? 'u-soft font-medium text-fg shadow-[inset_0_0_0_1px_var(--u-line)]' : 'bg-white/5 text-dim hover:text-fg'}`}
           >
             {label}
           </button>
@@ -133,7 +133,7 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
       {cmp.recommendations.length > 0 && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {cmp.recommendations.map((r) => (
-            <div key={r.style} className="rounded-xl border border-line bg-panel px-4 py-3">
+            <div key={r.style} className="card px-4 py-3">
               <p className="text-xs text-muted">{STYLE_LABELS[r.style]}</p>
               <p className="mt-1 text-fg">{r.name}</p>
               <p className="mt-1 text-xs text-dim">{r.why}</p>
@@ -211,7 +211,7 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
         </table>
       </div>
       {cmp.incomplete.length > 0 && (
-        <details className="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-dim">
+        <details className="card px-4 py-3 text-sm text-dim">
           <summary className="flex min-h-11 cursor-pointer items-center text-fg">
             Statistiques manquantes ({cmp.incomplete.length} armes)
           </summary>
@@ -332,7 +332,7 @@ function ProfitPanel() {
       />
       <div className="space-y-4">
         {list.map((a, i) => (
-          <fieldset key={i} className="rounded-xl border border-line bg-panel p-4">
+          <fieldset key={i} className="card p-4">
             <legend className="px-1 text-sm text-dim">Activité {i + 1}</legend>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
               <div className="col-span-2 lg:col-span-1">
@@ -478,7 +478,7 @@ function HeistPanel({ data, canPlanOperation }: { data: StrategyData; canPlanOpe
       {plan.unconfirmed && <Warn items={['Données non confirmées : à vérifier en jeu.']} />}
       <Warn items={plan.warnings.filter((w) => !w.startsWith('Données non confirmées'))} />
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-line bg-panel p-4">
+        <div className="card p-4">
           <h3 className="text-sm text-dim">Checklist</h3>
           <ul className="mt-2 space-y-1 text-sm text-fg">
             {plan.checklist.map((c) => (
@@ -490,7 +490,7 @@ function HeistPanel({ data, canPlanOperation }: { data: StrategyData; canPlanOpe
             ))}
           </ul>
         </div>
-        <div className="rounded-xl border border-line bg-panel p-4">
+        <div className="card p-4">
           <h3 className="text-sm text-dim">Responsabilités</h3>
           <ul className="mt-2 space-y-1 text-sm text-fg">
             {plan.responsibilities.map((r) => (
@@ -520,7 +520,7 @@ function HeistPanel({ data, canPlanOperation }: { data: StrategyData; canPlanOpe
         </div>
       </div>
       {canPlanOperation ? (
-        <div className="rounded-xl border border-line bg-panel p-4 text-sm">
+        <div className="card p-4 text-sm">
           <p className="text-dim">
             Ouvre le formulaire d’une opération du clan prérempli. Rien n’est enregistré ni publié tant que vous n’avez pas validé.
           </p>
@@ -672,7 +672,7 @@ function ProgressionPanel({ data }: { data: StrategyData }) {
         title="Planificateur de progression"
         text="Choisissez vos objectifs (jusqu’à 12) : l’ordre proposé va du moins cher au plus cher, avec le coût cumulé et les prérequis documentés."
       />
-      <div className="max-h-64 overflow-y-auto rounded-xl border border-line bg-panel p-3">
+      <div className="max-h-64 overflow-y-auto card p-3">
         <ul className="grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
           {options.map((o) => (
             <li key={o.slug}>
@@ -689,7 +689,7 @@ function ProgressionPanel({ data }: { data: StrategyData }) {
           <Stat label="Coût total connu" value={fmtMoney(plan.total)} />
           <ol className="space-y-2">
             {plan.steps.map((s) => (
-              <li key={s.slug} className="rounded-xl border border-line bg-panel px-4 py-3 text-sm">
+              <li key={s.slug} className="card px-4 py-3 text-sm">
                 <span className="text-muted tabular-nums">{s.order}.</span> <span className="text-fg">{s.name}</span>
                 <span className="ml-2 tabular-nums text-dim">{fmtMoney(s.subtotal)}</span>
                 <span className="block text-xs text-dim">{s.note}</span>
@@ -758,7 +758,7 @@ function WipePanel({ data }: { data: StrategyData }) {
       </div>
       <ol className="space-y-3">
         {plan.phases.map((p) => (
-          <li key={p.title} className="rounded-xl border border-line bg-panel p-4">
+          <li key={p.title} className="card p-4">
             <h3 className="text-fg">{p.title}</h3>
             <p className="text-xs text-dim tabular-nums">Budget alloué : {fmtMoney(p.budget)}</p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-dim">
@@ -816,7 +816,7 @@ function PlacesPanel({ data }: { data: StrategyData }) {
         </Field>
       </div>
       {located.length > 1 && (
-        <figure className="rounded-xl border border-line bg-panel p-4">
+        <figure className="card p-4">
           <figcaption className="mb-2 text-sm text-dim">Positions relatives (unités MetaForge, échelle non garantie)</figcaption>
           <svg viewBox="0 0 400 300" role="img" aria-label="Nuage de points des lieux documentés" className="h-auto w-full max-w-2xl">
             <rect x="0" y="0" width="400" height="300" rx="12" className="fill-panel-3" />

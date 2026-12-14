@@ -60,7 +60,7 @@ export function AssistantFeedbackAdmin({ csrfToken }: { csrfToken: string }) {
       {items?.length === 0 ? <p className="text-sm text-fg-muted">Aucun signalement en attente.</p> : null}
       <ul className="space-y-3">
         {(items ?? []).map((it) => (
-          <li key={it.id} className="rounded-xl border border-line bg-panel p-4">
+          <li key={it.id} className="card p-4">
             <p className="text-sm font-medium">{it.question}</p>
             <p className="mt-1 text-xs text-fg-muted">
               {REASONS[it.reason] ?? it.reason} · {new Date(it.createdAt).toLocaleString('fr-FR')}

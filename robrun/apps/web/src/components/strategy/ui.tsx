@@ -52,7 +52,7 @@ export function parseAmount(v: string): number | undefined {
 
 export function Stat({ label, value, sub }: { label: string; value: string; sub?: string | undefined }) {
   return (
-    <div className="rounded-xl border border-line bg-panel px-4 py-3">
+    <div className="card px-4 py-3">
       <p className="text-xs text-muted">{label}</p>
       <p className="mt-1 text-xl tabular-nums text-fg">{value}</p>
       {sub ? <p className="mt-0.5 text-xs text-dim">{sub}</p> : null}
@@ -74,7 +74,7 @@ export function Bars({
 }) {
   const max = Math.max(1, ...rows.map((r) => r.value ?? 0));
   return (
-    <figure className="rounded-xl border border-line bg-panel p-4">
+    <figure className="card p-4">
       <figcaption className="mb-3 text-sm text-dim">{title}</figcaption>
       <ul className="space-y-2">
         {rows.map((r) => (
@@ -104,7 +104,7 @@ export function Bars({
 export function Notes({ title = 'Hypothèses', items }: { title?: string; items: string[] }) {
   if (!items.length) return null;
   return (
-    <details className="rounded-xl border border-line bg-panel px-4 py-3 text-sm text-dim">
+    <details className="card px-4 py-3 text-sm text-dim">
       <summary className="flex min-h-11 cursor-pointer items-center text-fg">{title}</summary>
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {items.map((i) => (

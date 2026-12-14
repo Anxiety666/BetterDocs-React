@@ -29,7 +29,7 @@ export interface UnlockRow {
 const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
 const money = (n: number) => `${new Intl.NumberFormat('fr-FR').format(Math.round(n))} $`;
 const dps = (w: WeaponRow) => (w.damage !== null && w.cooldownMs ? (w.damage * (w.pellets ?? 1) * 1000) / w.cooldownMs : null);
-const field = 'min-h-11 w-full rounded-lg border border-line bg-panel px-3 text-sm text-fg lg:min-h-10';
+const field = 'min-h-11 w-full card px-3 text-sm text-fg lg:min-h-10';
 
 const TABS = [
   ['armes', 'Armes'],

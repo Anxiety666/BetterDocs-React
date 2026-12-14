@@ -150,11 +150,11 @@ export function PageHero({
 }) {
   const u = UNIVERSES[universe];
   return (
-    <header className={`hero ${compact ? 'px-5 py-5 sm:px-8' : 'px-5 py-7 sm:px-8 sm:py-9'}`}>
+    <header className={`hero ${compact ? 'px-5 py-5 sm:px-8' : 'px-5 py-5 sm:px-8 sm:py-9'}`}>
       <HeroArt id={universe} />
       <p className="chip chip-u">{eyebrow ?? u.label}</p>
-      <h1 className={`display mt-3 max-w-3xl text-balance ${compact ? 'text-3xl' : 'text-3xl sm:text-5xl'}`}>{title}</h1>
-      {subtitle && <p className="mt-3 max-w-2xl text-pretty text-base text-dim">{subtitle}</p>}
+      <h1 className={`display mt-3 max-w-3xl text-balance ${compact ? 'text-3xl' : 'text-2xl sm:text-5xl'}`}>{title}</h1>
+      {subtitle && <p className="mt-2 max-w-xl text-pretty text-sm text-dim max-sm:line-clamp-2 sm:mt-3 sm:text-base">{subtitle}</p>}
       {children && <div className="mt-5 flex flex-wrap items-center gap-2">{children}</div>}
     </header>
   );

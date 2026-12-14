@@ -45,6 +45,7 @@ const DEVICES = [
       for (const p of pages) {
         const res = await page.goto(`${BASE}${p}`, { waitUntil: 'load', timeout: 60000 });
         await page.waitForTimeout(1500);
+        await page.waitForFunction(() => !/Chargement/.test(document.body.innerText), null, { timeout: 12000 }).catch(() => {});
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         console.log(dev, role, p, res && res.status(), overflow > 1 ? `DEBORDEMENT ${overflow}px` : 'ok');
         await page.screenshot({ path: `${OUT}/${dev}-${role}-${p.replace(/\W+/g, '_')}.png`, fullPage: process.env.FULL === '1' });

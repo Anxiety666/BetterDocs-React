@@ -28,7 +28,7 @@ export function QuickNavButton() {
       onClick={() => window.dispatchEvent(new Event(EVENT))}
       aria-haspopup="dialog"
       title="Aller à une page (Ctrl + K)"
-      className="flex min-h-11 w-full items-center gap-3 rounded-lg border border-line bg-panel px-3 text-sm text-dim transition-colors hover:text-fg lg:min-h-9"
+      className="flex min-h-11 w-full items-center gap-3 card px-3 text-sm text-dim transition-colors hover:text-fg lg:min-h-9"
     >
       <Icon name="search" className="size-4 shrink-0" />
       <span className="flex-1 text-left">Aller à une page</span>
@@ -108,7 +108,7 @@ export function QuickNavDialog({ items, current }: { items: QuickNavItem[]; curr
       ref={ref}
       aria-label="Aller à une page"
       onClick={(e) => e.target === ref.current && close()}
-      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-1.5rem))] rounded-xl border border-line bg-panel p-0 text-fg shadow-2xl backdrop:bg-black/60"
+      className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-1.5rem))] card p-0 text-fg shadow-2xl backdrop:bg-black/60"
     >
       <div className="flex items-center gap-3 border-b border-line px-4">
         <Icon name="search" className="size-4 shrink-0 text-dim" />

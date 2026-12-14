@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ITEM_CATEGORY_LABELS_FR, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { Icon, type IconName } from '@/components/icons';
+import type { UniverseId } from '@/lib/universe';
 import { MyShortcuts, WikiSearchBox } from '@/components/wiki/wiki-client';
 import { WikiNav } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
@@ -8,6 +10,22 @@ import { requireRoute } from '@/server/page-guard';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Encyclopédie ROB RUN' };
+
+/** Teinte et icône de chaque catégorie : repères visuels (aucune image du jeu). */
+const LOOK: Record<KnowledgeKind, { u: UniverseId; icon: IconName }> = {
+  KEY: { u: 'wiki', icon: 'keys' },
+  WEAPON: { u: 'strategy', icon: 'bolt' },
+  HEIST: { u: 'home', icon: 'shield' },
+  ITEM: { u: 'wiki', icon: 'coin' },
+  ARMOR: { u: 'clan', icon: 'shield' },
+  VEHICLE: { u: 'live', icon: 'globe' },
+  GUIDE: { u: 'academy', icon: 'scroll' },
+  MECHANIC: { u: 'intel', icon: 'cog' },
+  TIP: { u: 'live', icon: 'flask' },
+  GLOSSARY: { u: 'admin', icon: 'scroll' },
+  LOCATION: { u: 'live', icon: 'globe' },
+};
+const FEATURED = new Set<KnowledgeKind>(['WEAPON', 'HEIST', 'VEHICLE', 'GUIDE']);
 
 const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
   { kind: 'KEY', label: 'Clés et cartes', text: 'Où elles s’utilisent, combien elles valent.' },
@@ -45,23 +63,33 @@ export default async function WikiHome() {
             <p className="mt-1 text-sm text-dim">Un administrateur de l’encyclopédie doit lancer le premier import des données.</p>
           </div>
         ) : (
-          <section aria-labelledby="wiki-cats" className="space-y-3">
+          <section aria-labelledby="wiki-cats" className="space-y-4" data-u="wiki">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 id="wiki-cats" className="text-lg font-display font-medium">
+              <h2 id="wiki-cats" className="sec-title">
                 Parcourir par catégorie
               </h2>
               <p className="text-sm text-muted tabular-nums">{total.toLocaleString('fr-FR')} fiches publiées</p>
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {TILES.map((t) => (
-                <li key={t.kind}>
-                  <Link href={`/encyclopedie/recherche?type=${t.kind}`} className="card block min-h-24 p-4 hover:border-line-strong">
-                    <p className="font-medium">{t.label}</p>
-                    <p className="mt-1 text-2xl tabular-nums">{count(t.kind).toLocaleString('fr-FR')}</p>
-                    <p className="mt-1 text-xs text-muted">{t.text}</p>
-                  </Link>
-                </li>
-              ))}
+            <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[...TILES]
+                .sort((x, y) => Number(FEATURED.has(y.kind)) - Number(FEATURED.has(x.kind)))
+                .map((t) => {
+                  const big = FEATURED.has(t.kind);
+                  return (
+                    <li key={t.kind} data-u={LOOK[t.kind].u} className={big ? 'lg:row-span-1' : undefined}>
+                      <Link href={`/encyclopedie/recherche?type=${t.kind}`} className={`tile h-full ${big ? 'min-h-44' : 'min-h-32'}`}>
+                        <span className="flex items-start justify-between">
+                          <span className="tile-icon">
+                            <Icon name={LOOK[t.kind].icon} className="size-5" />
+                          </span>
+                          <span className="stat-num u-text">{count(t.kind).toLocaleString('fr-FR')}</span>
+                        </span>
+                        <span className="display mt-auto text-lg">{t.label}</span>
+                        <span className="line-clamp-2 text-xs text-dim">{t.text}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
             </ul>
             <div>
               <h3 className="text-sm font-medium text-dim">Commencer ici</h3>
@@ -74,10 +102,7 @@ export default async function WikiHome() {
                   ['Outils et comparateurs', '/encyclopedie/outils'],
                 ].map(([label, href]) => (
                   <li key={href}>
-                    <Link
-                      href={href!}
-                      className="inline-flex min-h-11 items-center rounded-full border border-line bg-panel px-3 text-sm text-dim hover:text-fg lg:min-h-9"
-                    >
+                    <Link href={href!} className="chip chip-u !min-h-11 hover:brightness-125 lg:!min-h-9">
                       {label}
                     </Link>
                   </li>
@@ -92,7 +117,7 @@ export default async function WikiHome() {
                     <li key={c.category}>
                       <Link
                         href={`/encyclopedie/recherche?type=ITEM&cat=${encodeURIComponent(c.category)}`}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-sm text-dim hover:text-fg lg:min-h-9"
+                        className="chip !min-h-11 hover:text-fg lg:!min-h-9"
                       >
                         {ITEM_CATEGORY_LABELS_FR[c.category] ?? c.category}
                         <span className="text-xs text-muted tabular-nums">{c.count}</span>

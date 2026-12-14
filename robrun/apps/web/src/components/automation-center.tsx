@@ -483,10 +483,10 @@ function AutomationCard({
     }
   }
   const ess = essentials(card, snap.roles);
-  const act = 'btn !py-1.5 inline-flex items-center justify-center gap-2 text-sm';
+  const act = 'btn btn-quiet !py-1.5 inline-flex items-center justify-center gap-2 text-sm';
 
   return (
-    <article className="rounded-xl border border-line bg-panel-2/40" aria-label={card.label}>
+    <article className="rounded-2xl bg-white/[0.035] shadow-[inset_0_1px_0_rgb(255_255_255/0.04)]" aria-label={card.label}>
       <div className="space-y-3 p-4">
         <div className="flex items-start gap-3">
           <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${state.dot}`} />
@@ -510,59 +510,68 @@ function AutomationCard({
             {ready.hint}
           </p>
         )}
-        <dl className="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt className="text-xs text-muted">Salon Discord</dt>
-            <dd>{channelName ? `#${channelName}` : <span className="text-dim">Aucun salon</span>}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Dernière exécution</dt>
-            <dd>
-              {card.lastRun ? (
-                <>
-                  {STATUS[card.lastRun.status]} ·{' '}
-                  <span className="tabular-nums text-dim">{formatDate(card.lastRun.sentAt ?? card.lastRun.scheduledFor)}</span>
-                </>
-              ) : (
-                <span className="text-dim">Jamais</span>
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Prochaine exécution</dt>
-            <dd className="tabular-nums">
-              {card.enabled && card.nextRunAt ? formatDate(card.nextRunAt) : <span className="text-dim">—</span>}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">État</dt>
-            <dd className={state.cls}>{state.label}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Fréquence et horaire</dt>
-            <dd>{ess.frequency}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Rôle notifié</dt>
-            <dd>{ess.role}</dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-xs text-muted">Message</dt>
-            <dd className="break-words">{ess.message}</dd>
-          </div>
-          {ess.key.length > 0 && (
-            <div className="sm:col-span-2 lg:col-span-4">
-              <dt className="text-xs text-muted">Réglages indispensables</dt>
-              <dd className="text-dim">{ess.key.join(' · ')}</dd>
+        <p className="text-sm text-dim">
+          {channelName ? `#${channelName}` : 'Aucun salon'} · {ess.frequency}
+          {card.enabled && card.nextRunAt ? ` · prochaine exécution ${formatDate(card.nextRunAt)}` : ''}
+        </p>
+        <details className="group/det text-sm">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
+            <Icon name="plus" className="size-3.5 transition-transform group-open/det:rotate-45" /> Tous les détails
+          </summary>
+          <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <dt className="text-xs text-muted">Salon Discord</dt>
+              <dd>{channelName ? `#${channelName}` : <span className="text-dim">Aucun salon</span>}</dd>
             </div>
-          )}
-        </dl>
+            <div>
+              <dt className="text-xs text-muted">Dernière exécution</dt>
+              <dd>
+                {card.lastRun ? (
+                  <>
+                    {STATUS[card.lastRun.status]} ·{' '}
+                    <span className="tabular-nums text-dim">{formatDate(card.lastRun.sentAt ?? card.lastRun.scheduledFor)}</span>
+                  </>
+                ) : (
+                  <span className="text-dim">Jamais</span>
+                )}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Prochaine exécution</dt>
+              <dd className="tabular-nums">
+                {card.enabled && card.nextRunAt ? formatDate(card.nextRunAt) : <span className="text-dim">—</span>}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">État</dt>
+              <dd className={state.cls}>{state.label}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Fréquence et horaire</dt>
+              <dd>{ess.frequency}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Rôle notifié</dt>
+              <dd>{ess.role}</dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-xs text-muted">Message</dt>
+              <dd className="break-words">{ess.message}</dd>
+            </div>
+            {ess.key.length > 0 && (
+              <div className="sm:col-span-2 lg:col-span-4">
+                <dt className="text-xs text-muted">Réglages indispensables</dt>
+                <dd className="text-dim">{ess.key.join(' · ')}</dd>
+              </div>
+            )}
+          </dl>
+        </details>
         {card.lastRun?.detail && <p className="break-words text-sm text-signal">{card.lastRun.detail}</p>}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={`Actions de « ${card.label} »`}>
           {can && (
             <button
               type="button"
-              className={`${act} btn-primary`}
+              className={`${act} !bg-crimson !text-white`}
               disabled={busy || !card.channelId || dirty || confirmRun}
               title={
                 dirty

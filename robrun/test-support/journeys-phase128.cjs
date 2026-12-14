@@ -126,12 +126,12 @@ const overflow = (page) => page.evaluate(() => document.documentElement.scrollWi
         await shot(page, dev, p.replace(/\W+/g, '_'));
       }
       if (dev !== 'pc') {
-        const menu = page.locator('header summary').first();
+        const menu = page.getByRole('button', { name: 'Menu', exact: true });
         if (await menu.count()) {
           await menu.click();
           await page.waitForTimeout(500);
           await shot(page, dev, 'menu-telephone');
-          check(`${dev} menu téléphone ouvert`, true);
+          check(`${dev} menu téléphone ouvert (feuille)`, await page.getByRole('dialog', { name: 'Menu' }).isVisible());
         } else check(`${dev} menu téléphone : bouton trouvé`, false);
       }
       await ctx.close();

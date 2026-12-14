@@ -68,6 +68,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
 
   const favorites = data.tracks.flatMap((t) => t.modules.filter((m) => m.favorite));
   const doneCount = data.tracks.reduce((s, t) => s + t.done, 0);
+  const totalModules = data.tracks.reduce((s, t) => s + t.modules.length, 0);
 
   async function reset() {
     const r = await api<{ deleted: number }>('/api/academy/progress', csrfToken, { method: 'DELETE' });
@@ -86,7 +87,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
 
   return (
     <div className="space-y-8">
-      <p className="card border-ok/40 p-4 text-sm" role="note">
+      <p className="rounded-xl bg-ok/10 p-4 text-sm shadow-[inset_3px_0_0_var(--color-ok)]" role="note">
         Les parcours sont des niveaux de lecture : ils <strong>n’attribuent aucun rôle Discord</strong> et ne donnent aucun droit. Votre
         progression n’est enregistrée que si vous le demandez, à la fin d’un module.
       </p>
@@ -122,12 +123,27 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
       </div>
 
       {data.next && (
-        <section className="card flex flex-wrap items-center justify-between gap-3 p-5" aria-label="Reprendre">
-          <div>
-            <p className="eyebrow">{doneCount > 0 ? 'Reprendre' : 'Commencer'}</p>
-            <p className="text-lg font-display font-medium">{data.next.title}</p>
+        <section className="tile !flex-row flex-wrap items-center justify-between gap-4 !p-5 sm:!p-6" aria-label="Reprendre">
+          <div className="flex items-center gap-4">
+            <div
+              className="ring !w-16"
+              style={{ '--p': totalModules ? Math.round((doneCount / totalModules) * 100) : 0 } as React.CSSProperties}
+              role="img"
+              aria-label={`${doneCount} modules validés sur ${totalModules}`}
+            >
+              <span>
+                {doneCount}/{totalModules}
+              </span>
+            </div>
+            <div>
+              <p className="text-sm font-medium u-text">{doneCount > 0 ? 'Reprendre là où vous en étiez' : 'Votre premier pas'}</p>
+              <p className="display text-xl sm:text-2xl">{data.next.title}</p>
+              <p className="text-sm text-dim">
+                {doneCount > 0 ? 'Bien joué, la suite est prête.' : 'Quatre à cinq minutes, un quiz corrigé à la fin.'}
+              </p>
+            </div>
           </div>
-          <Link href={`/academie/${data.next.slug}`} className="btn btn-primary min-h-11">
+          <Link href={`/academie/${data.next.slug}`} className="btn btn-primary !min-h-12 !px-5">
             {doneCount > 0 ? 'Continuer' : 'Commencer le parcours'}
           </Link>
         </section>
@@ -135,7 +151,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
 
       {favorites.length > 0 && (
         <section aria-labelledby="ac-fav" className="space-y-2">
-          <h2 id="ac-fav" className="text-lg font-display font-medium">
+          <h2 id="ac-fav" className="sec-title">
             Mes favoris
           </h2>
           <ul className="flex flex-wrap gap-2">
@@ -177,11 +193,11 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
         .map((t) => (
           <section key={t.id} aria-labelledby={`tr-${t.id}`} className="space-y-3">
             <div>
-              <h2 id={`tr-${t.id}`} className="text-xl font-display font-medium">
+              <h2 id={`tr-${t.id}`} className="display text-2xl">
                 {t.title} <span className="ml-2 font-sans text-xs font-normal text-dim">{LEVELS.find((l) => l.id === t.level)?.label}</span>
               </h2>
               <div
-                className="my-2 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-line"
+                className="my-3 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-white/10"
                 role="progressbar"
                 aria-label={`Progression du parcours ${t.title}`}
                 aria-valuemin={0}
@@ -189,7 +205,7 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
                 aria-valuenow={t.done}
               >
                 <div
-                  className="h-full bg-ok"
+                  className="h-full rounded-full bg-[var(--u)]"
                   style={{ width: `${t.modules.length ? Math.round((t.done / t.modules.length) * 100) : 0}%` }}
                 />
               </div>
@@ -237,20 +253,26 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
                 </p>
               </div>
             </details>
-            <ol className="grid gap-3 sm:grid-cols-2">
-              {t.modules.map((m) => (
-                <li key={m.slug}>
-                  <Link href={`/academie/${m.slug}`} className="card block h-full min-h-11 p-4 hover:border-signal">
+            <ol className="relative space-y-3 before:absolute before:bottom-6 before:left-[1.4rem] before:top-6 before:w-px before:bg-white/10">
+              {t.modules.map((m, i) => (
+                <li key={m.slug} className="relative pl-14">
+                  <span
+                    className={`absolute left-0 top-3 grid size-11 place-items-center rounded-full text-sm font-semibold ${m.done ? 'bg-ok/20 text-ok' : 'bg-panel-3 text-dim'}`}
+                    aria-hidden="true"
+                  >
+                    {m.done ? '✓' : i + 1}
+                  </span>
+                  <Link href={`/academie/${m.slug}`} className="card block min-h-11 p-4 transition-colors hover:bg-panel-3">
                     <span className="flex items-start justify-between gap-2">
                       <span className="font-medium">{m.title}</span>
                       {m.done && (
                         <span className="shrink-0 text-xs text-ok" title="Terminé">
-                          ✓ terminé
+                          terminé
                         </span>
                       )}
                     </span>
                     <span className="mt-1 block text-sm text-dim">{m.summary}</span>
-                    <span className="mt-2 block text-xs tabular-nums text-dim">
+                    <span className="mt-2 block text-xs tabular-nums text-muted">
                       {m.minutes} min{m.bestScore !== null && m.bestMax ? ` · quiz ${m.bestScore}/${m.bestMax}` : ''}
                     </span>
                   </Link>

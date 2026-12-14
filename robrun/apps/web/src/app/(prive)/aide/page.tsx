@@ -138,7 +138,7 @@ export default async function HelpPage() {
           <h2 id="h-glossaire" className="text-lg font-display font-medium">
             Glossaire
           </h2>
-          <dl className="divide-y divide-line rounded-xl border border-line bg-panel">
+          <dl className="divide-y divide-line card">
             {GLOSSARY.map(([t, d]) => (
               <div key={t} className="grid gap-1 p-4 sm:grid-cols-[12rem_1fr] sm:gap-4">
                 <dt className="text-sm font-medium">{t}</dt>
