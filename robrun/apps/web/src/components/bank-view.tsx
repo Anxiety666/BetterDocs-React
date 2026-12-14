@@ -91,37 +91,34 @@ export function BankView({ csrfToken }: { csrfToken: string }) {
   const refresh = () => setRev((n) => n + 1);
   const s = data;
   const cap = s?.capabilities;
+  const periodCard = (
+    <section className="card p-3 sm:p-4" aria-label="Période analysée">
+      <p className="mb-2 text-xs text-dim">Période analysée (recettes, dépenses, graphiques et historique)</p>
+      <PeriodBar idPrefix="bk" period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
+    </section>
+  );
 
   return (
     <div className="space-y-5">
-      <div className="card space-y-4 p-4">
-        <PeriodBar idPrefix="bk" period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
-        {cap?.canCreate && s?.initialized && (
-          <div className="flex flex-wrap gap-3 border-t border-line pt-4">
-            <button type="button" className="btn btn-primary" onClick={() => setDialog({ type: 'entry', kind: 'INCOME' })}>
-              <Icon name="coin" className="size-4" /> Enregistrer une recette
-            </button>
-            <button type="button" className="btn" onClick={() => setDialog({ type: 'entry', kind: 'EXPENSE' })}>
-              <Icon name="coin" className="size-4" /> Enregistrer une dépense
-            </button>
-          </div>
-        )}
-      </div>
+      {!s && periodCard}
 
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
       {!s && !error && ready && <Loading label="Calcul du solde…" />}
 
       {s && (
         <>
-          <aside className="flex gap-3 rounded-lg border border-line bg-panel-2/60 p-4 text-sm text-dim">
-            <Icon name="info" className="mt-0.5 size-4 shrink-0 text-gold" />
-            <p>
+          <details className="group rounded-xl border border-line bg-panel-2/60 px-4 text-sm text-dim">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden">
+              <Icon name="info" className="size-4 shrink-0 text-gold" />
+              <span>Comment ce solde est-il calculé ?</span>
+            </summary>
+            <p className="pb-4">
               Le solde est <strong className="text-fg">calculé par le site</strong> : montant déclaré à l’initialisation, plus les
               opérations saisies depuis cette date (argent rapporté et dépensé sur les fiches des joueurs, recettes et dépenses collectives,
               régularisations). Le site <strong className="text-fg">ne lit pas le jeu</strong> et ne connaît pas automatiquement l’argent
               réellement disponible : seul un rapprochement manuel du fondateur les compare.
             </p>
-          </aside>
+          </details>
 
           {!s.initialized ? (
             <div className="card border-gold/40 p-5">
@@ -134,17 +131,32 @@ export function BankView({ csrfToken }: { csrfToken: string }) {
             </div>
           ) : (
             <>
-              <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Indicateurs de la banque">
-                <Tile
-                  label="Solde calculé actuel"
-                  tone="!border-gold/50"
-                  className="col-span-2 lg:col-span-1"
-                  hint="Initial + opérations comptées jusqu’à maintenant"
-                >
-                  <span className="text-2xl">
+              <section
+                aria-label="La caisse du clan"
+                className="card grid gap-4 border-gold/40 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
+              >
+                <div>
+                  <p className="text-sm text-dim">Solde calculé actuel de la caisse</p>
+                  <p className="display mt-1 text-4xl sm:text-5xl">
                     <NetAmount value={s.balance ?? '0'} />
-                  </span>
-                </Tile>
+                  </p>
+                  <p className="mt-2 text-xs text-dim">
+                    Initial + opérations comptées jusqu’à maintenant. Ce n’est pas le solde réel du jeu.
+                  </p>
+                </div>
+                {cap?.canCreate && (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn btn-primary" onClick={() => setDialog({ type: 'entry', kind: 'INCOME' })}>
+                      <Icon name="coin" className="size-4" /> Enregistrer une recette
+                    </button>
+                    <button type="button" className="btn" onClick={() => setDialog({ type: 'entry', kind: 'EXPENSE' })}>
+                      <Icon name="coin" className="size-4" /> Enregistrer une dépense
+                    </button>
+                  </div>
+                )}
+              </section>
+              {periodCard}
+              <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3" aria-label="Indicateurs de la période">
                 <Tile
                   label="Solde initial déclaré"
                   hint={s.initialization ? `au ${formatDate(s.initialization.effectiveAt)}, par ${s.initialization.recordedBy}` : undefined}
