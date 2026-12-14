@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
-import { NAV_GROUPS, visibleRoutes, type RouteDef } from '@/lib/routes';
+import { NAV_GROUPS, navItems, visibleRoutes, type RouteDef } from '@/lib/routes';
+import { UNIVERSES, universeOf } from '@/lib/universe';
+import { PageHero } from './ui/hero';
+import { MobileNav, type TabItem } from './mobile-nav';
 import { Avatar } from './avatar';
 import { Icon } from './icons';
 import { Logo } from './logo';
@@ -11,7 +14,7 @@ import { countFailedFinancialNotifications } from '@robrun/core';
 import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
-import { QuickNavButton, QuickNavDialog, type QuickNavItem } from './quick-nav';
+import { QuickNavButton, QuickNavDialog, QuickNavIconButton, type QuickNavItem } from './quick-nav';
 
 function LogoutForm({ csrf }: { csrf: string }) {
   return (
@@ -26,45 +29,63 @@ function LogoutForm({ csrf }: { csrf: string }) {
 }
 
 function NavLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
-  const firstAdminId = NAV_GROUPS.find((g) => g.admin && routes.some((r) => r.group === g.id))?.id;
+  const render = (g: (typeof NAV_GROUPS)[number]) => {
+    const items = navItems(routes, g.id);
+    if (items.length === 0) return null;
+    return (
+      <div key={g.id} data-u={universeOf(items[0]!.href)}>
+        <p className="mb-1.5 mt-1 px-3 text-xs font-medium tracking-wide text-muted group-data-[collapsed=true]/shell:lg:sr-only">
+          {g.title}
+        </p>
+        <ul className="space-y-0.5">
+          {items.map((r) => {
+            const active = r.href === current;
+            const label = r.navLabel ?? r.label;
+            return (
+              <li key={r.href} data-u={universeOf(r.href)}>
+                <Link
+                  href={r.href}
+                  aria-current={active ? 'page' : undefined}
+                  title={r.description}
+                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-9 ${
+                    active ? 'u-soft text-fg' : 'text-dim hover:bg-white/5 hover:text-fg'
+                  }`}
+                >
+                  <Icon name={r.icon} className={`size-[18px] ${active ? 'u-text' : ''}`} />
+                  <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
+                  {active && (
+                    <span
+                      className="absolute right-3 size-1.5 rounded-full bg-[var(--u)] group-data-[collapsed=true]/shell:lg:hidden"
+                      aria-hidden="true"
+                    />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+  };
+  const adminGroups = NAV_GROUPS.filter((g) => g.admin && navItems(routes, g.id).length > 0);
   return (
-    <nav aria-label="Navigation principale" className="space-y-4">
-      {NAV_GROUPS.map((g) => {
-        const items = routes.filter((r) => r.group === g.id);
-        if (items.length === 0) return null;
-        const firstAdmin = g.id === firstAdminId;
-        return (
-          <div key={g.id} className={firstAdmin ? 'border-t border-line pt-4' : undefined}>
-            {firstAdmin && (
-              <p className="mb-3 px-3 text-xs font-medium text-signal group-data-[collapsed=true]/shell:lg:sr-only">Administration</p>
-            )}
-            {!g.admin && <p className="eyebrow mb-1.5 px-3 !text-xs group-data-[collapsed=true]/shell:lg:sr-only">{g.title}</p>}
-            <ul className="space-y-0.5">
-              {items.map((r) => {
-                const active = r.href === current;
-                const label = r.navLabel ?? r.label;
-                return (
-                  <li key={r.href}>
-                    <Link
-                      href={r.href}
-                      aria-current={active ? 'page' : undefined}
-                      title={r.description}
-                      className={`relative flex min-h-11 items-center gap-3 rounded-lg px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-8 ${
-                        active
-                          ? 'bg-panel-2 text-fg before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-crimson'
-                          : 'text-dim hover:bg-panel hover:text-fg'
-                      }`}
-                    >
-                      <Icon name={r.icon} className={`size-[18px] ${active ? 'text-signal' : ''}`} />
-                      <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
+    <nav aria-label="Navigation principale" className="space-y-5">
+      {NAV_GROUPS.filter((g) => !g.admin).map(render)}
+      {adminGroups.length > 0 && (
+        <details open={current.startsWith('/admin')} className="group/adm border-t border-white/5 pt-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-sm font-medium text-dim hover:bg-white/5 hover:text-fg lg:min-h-9 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-3">
+              <Icon name="shield" className="size-[18px]" />
+              <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>
+            </span>
+            <Icon
+              name="plus"
+              className="size-4 transition-transform group-open/adm:rotate-45 group-data-[collapsed=true]/shell:lg:hidden"
+            />
+          </summary>
+          <div className="mt-3 space-y-5">{adminGroups.map(render)}</div>
+        </details>
+      )}
     </nav>
   );
 }
@@ -141,12 +162,15 @@ export async function AppShell({
   current,
   title,
   subtitle,
+  hero,
   children,
 }: {
   ctx: AuthContext;
   current: string;
   title: string;
   subtitle?: string;
+  /** Remplace le bandeau standard (accueil du joueur). */
+  hero?: ReactNode;
   children: ReactNode;
 }) {
   const routes = visibleRoutes(ctx.permissions);
@@ -157,6 +181,19 @@ export async function AppShell({
     group: NAV_GROUPS.find((g) => g.id === r.group)?.title ?? 'Administration',
   }));
   const site = await loadPublicSettings();
+  const universe = universeOf(current);
+  const has = (h: string) => routes.some((r) => r.href === h);
+  const candidates: (TabItem | null)[] = [
+    has('/tableau-de-bord') ? { href: '/tableau-de-bord', label: 'Accueil', icon: 'dashboard' } : null,
+    has('/encyclopedie')
+      ? { href: '/encyclopedie', label: 'Explorer', icon: 'globe', match: ['/encyclopedie', '/academie', '/renseignements'] }
+      : null,
+    has('/zobium-intelligence')
+      ? { href: '/zobium-intelligence', label: 'ZOBIUM', icon: 'bot', match: ['/zobium-intelligence', '/strategie'] }
+      : null,
+    has('/operations') ? { href: '/operations', label: 'Opérations', icon: 'calendar' } : null,
+  ];
+  const tabs = candidates.filter((t): t is TabItem => t !== null);
   const steps = guideSteps(ctx, routes);
   // Alerte visible pour qui peut administrer : des notifications financières n'ont pas pu être publiées sur Discord.
   const failedNotifications =
@@ -176,7 +213,7 @@ export async function AppShell({
       {/* Barre latérale (≥ lg), repliable */}
       <aside
         id="navigation-principale"
-        className="sticky top-0 hidden h-screen min-w-0 flex-col border-r border-line bg-panel/60 p-5 lg:flex group-data-[collapsed=true]/shell:lg:px-3"
+        className="sticky top-0 hidden h-screen min-w-0 flex-col bg-gradient-to-b from-panel/80 to-ink/80 p-5 shadow-[1px_0_0_rgb(255_255_255/0.05)] lg:flex group-data-[collapsed=true]/shell:lg:px-3"
       >
         <div className="flex items-center justify-between gap-2">
           <Logo site={site} />
@@ -202,39 +239,40 @@ export async function AppShell({
         </div>
       </aside>
 
-      <div className="min-w-0">
-        {/* Barre supérieure mobile : menu déroulant sans JavaScript */}
-        <header className="sticky top-0 z-20 border-b border-line bg-ink/90 backdrop-blur lg:hidden">
-          <details className="group">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 [&::-webkit-details-marker]:hidden">
-              <Logo site={site} />
-              <span className="btn !p-2" role="img" aria-label="Ouvrir le menu">
-                <Icon name="menu" />
-              </span>
-            </summary>
-            <div className="max-h-[calc(100dvh-4.5rem)] space-y-5 overflow-y-auto overscroll-contain border-t border-line p-4">
-              <QuickNavButton />
-              <NavLinks routes={routes} current={current} />
-              <div className="space-y-3 border-t border-line pt-4">
-                <UserBadge ctx={ctx} />
-                <div className="flex items-center gap-2">
-                  <div className="min-w-0 flex-1">
-                    <LogoutForm csrf={ctx.csrfToken} />
-                  </div>
-                  <GuideButton className="btn !p-2.5" label="Revoir le guide de bienvenue">
-                    <Icon name="info" className="size-4" />
-                  </GuideButton>
+      <div className="min-w-0" data-u={universe}>
+        {/* Barre supérieure mobile : logo et recherche ; la navigation est en bas (zone du pouce). */}
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-ink/85 px-4 py-2.5 backdrop-blur-xl lg:hidden">
+          <Logo site={site} />
+          <QuickNavIconButton />
+        </header>
+        <MobileNav tabs={tabs}>
+          <div className="space-y-5">
+            <QuickNavButton />
+            <NavLinks routes={routes} current={current} />
+            <div className="space-y-3 border-t border-white/5 pt-4">
+              <UserBadge ctx={ctx} />
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <LogoutForm csrf={ctx.csrfToken} />
                 </div>
+                <GuideButton className="btn !p-2.5" label="Revoir le guide de bienvenue">
+                  <Icon name="info" className="size-4" />
+                </GuideButton>
               </div>
             </div>
-          </details>
-        </header>
+          </div>
+        </MobileNav>
 
-        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 py-8 outline-none sm:px-8 lg:py-12">
+        <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 outline-none sm:px-8 lg:pb-12 lg:pt-8">
           <div className="mb-8">
-            <p className="eyebrow">{ctx.isOwner ? 'Administrateur principal' : 'Espace privé'}</p>
-            <h1 className="mt-1 text-3xl font-display font-medium sm:text-4xl">{title}</h1>
-            {subtitle && <p className="mt-2 max-w-2xl text-dim">{subtitle}</p>}
+            {hero ?? (
+              <PageHero
+                universe={universe}
+                eyebrow={ctx.isOwner && universe === 'admin' ? `${UNIVERSES.admin.label} · principal` : undefined}
+                title={title}
+                subtitle={subtitle}
+              />
+            )}
           </div>
           {failedNotifications > 0 && (
             <Link

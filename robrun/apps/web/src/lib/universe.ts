@@ -1,0 +1,36 @@
+/**
+ * Univers d'EL ZOBIUM : chacun a sa teinte et son motif, dans une identité commune (rouge profond).
+ * Données pures (aucun accès serveur) : utilisées par la coquille, le bandeau de page et la navigation mobile.
+ */
+export type UniverseId = 'home' | 'wiki' | 'intel' | 'academy' | 'strategy' | 'live' | 'clan' | 'admin';
+
+export interface Universe {
+  id: UniverseId;
+  /** Nom court affiché au-dessus du titre. */
+  label: string;
+  /** Une phrase qui dit à quoi sert cet espace (affichée quand la page n'en fournit pas). */
+  tagline: string;
+}
+
+export const UNIVERSES: Record<UniverseId, Universe> = {
+  home: { id: 'home', label: 'Communauté', tagline: 'Le quartier général du clan : opérations, annonces et membres.' },
+  wiki: { id: 'wiki', label: 'Encyclopédie', tagline: 'Les connaissances du jeu, sourcées et vérifiées.' },
+  intel: { id: 'intel', label: 'ZOBIUM INTELLIGENCE', tagline: 'L’assistant du clan : posez une question, obtenez une réponse sourcée.' },
+  academy: { id: 'academy', label: 'ZOBIUM ACADEMY', tagline: 'Des parcours courts pour progresser, de la recrue au commandement.' },
+  strategy: { id: 'strategy', label: 'ZOBIUM STRATEGY', tagline: 'Comparez, chiffrez et préparez vos opérations.' },
+  live: { id: 'live', label: 'ZOBIUM LIVE', tagline: 'Le jeu en direct : serveurs, joueurs, actualités.' },
+  clan: { id: 'clan', label: 'Clan et finances', tagline: 'Les comptes du clan, en toute rigueur.' },
+  admin: { id: 'admin', label: 'Administration', tagline: 'Les réglages du site, du bot et des accès.' },
+};
+
+/** Univers d'une page, d'après son adresse. */
+export function universeOf(href: string): UniverseId {
+  if (href.startsWith('/admin')) return 'admin';
+  if (href.startsWith('/encyclopedie')) return 'wiki';
+  if (href.startsWith('/zobium-intelligence')) return 'intel';
+  if (href.startsWith('/academie')) return 'academy';
+  if (href.startsWith('/strategie')) return 'strategy';
+  if (href.startsWith('/renseignements')) return 'live';
+  if (['/finances', '/classement', '/banque', '/corrections', '/sessions'].some((p) => href.startsWith(p))) return 'clan';
+  return 'home';
+}

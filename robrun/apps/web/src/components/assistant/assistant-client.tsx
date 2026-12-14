@@ -69,6 +69,12 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
   const [save, setSave] = useState(initialSaveHistory);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
+  // Lien « question d'exemple » (?q=…) : la question est seulement pré-saisie, jamais envoyée sans clic.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('q');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (q) setInput(q.slice(0, 500));
+  }, []);
   const [loadingConv, setLoadingConv] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [reporting, setReporting] = useState<{ turn: Turn; messageId?: string } | null>(null);

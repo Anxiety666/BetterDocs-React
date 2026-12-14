@@ -39,18 +39,12 @@ interface Dashboard {
 
 const BOT_LABEL = { connected: 'Connecté', disconnected: 'Déconnecté', unknown: 'Inconnu' } as const;
 const BOT_STYLE = { connected: 'text-ok', disconnected: 'text-signal', unknown: 'text-gold' } as const;
-const IMPORTANCE = { INFO: 'Information', IMPORTANT: 'Important', URGENT: 'Urgent' } as const;
-const IMPORTANCE_STYLE = {
-  INFO: 'border-line text-dim',
-  IMPORTANT: 'border-gold/50 text-gold',
-  URGENT: 'border-crimson/60 text-signal',
-} as const;
 
 function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
   return (
-    <div className="rounded-lg border border-line bg-panel-2 p-4">
+    <div className="rounded-xl bg-white/[0.04] p-4">
       <p className="eyebrow">{label}</p>
-      <p className="mt-2 text-3xl font-semibold">{value.toLocaleString('fr-FR')}</p>
+      <p className="stat-num mt-3">{value.toLocaleString('fr-FR')}</p>
       {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
     </div>
   );
@@ -161,7 +155,7 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
       )}
 
       {data.roles && (
-        <section className="card p-6 lg:col-span-2" aria-labelledby="d-roles">
+        <section className="card p-6 lg:col-span-3" aria-labelledby="d-roles">
           <h2 id="d-roles" className="eyebrow">
             Qui a quel rôle
           </h2>
@@ -182,41 +176,6 @@ export function DashboardView({ csrfToken }: { csrfToken: string }) {
                     </li>
                   ));
                 })()}
-              </ul>
-            )}
-          </div>
-        </section>
-      )}
-
-      {data.announcements && (
-        <section className="card p-6" aria-labelledby="d-annonces">
-          <div className="flex items-center justify-between">
-            <h2 id="d-annonces" className="eyebrow">
-              Annonces
-            </h2>
-            <Link href="/annonces" className="inline-flex min-h-11 items-center text-xs text-dim underline hover:text-fg">
-              Tout voir
-            </Link>
-          </div>
-          <div className="mt-4">
-            {data.announcements.status === 'unavailable' && <Unavailable what="Annonces" />}
-            {data.announcements.status === 'empty' && <Empty>Aucune annonce en cours.</Empty>}
-            {data.announcements.status === 'ok' && (
-              <ul className="space-y-3">
-                {data.announcements.data.map((a) => (
-                  <li key={a.id} className="text-sm">
-                    <p className="flex items-center gap-2 font-semibold">
-                      {a.pinned && <Icon name="pin" className="size-3.5 text-gold" />}
-                      {a.title}
-                    </p>
-                    <p className="mt-1 flex items-center gap-2 text-xs text-dim">
-                      <span className={`rounded-full border px-2 py-0.5 ${IMPORTANCE_STYLE[a.importance]}`}>
-                        {IMPORTANCE[a.importance]}
-                      </span>
-                      {formatDate(a.publishAt)}
-                    </p>
-                  </li>
-                ))}
               </ul>
             )}
           </div>

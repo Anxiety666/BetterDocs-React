@@ -6,6 +6,7 @@ import { loadPublicSettings } from '@/server/site';
 import '@fontsource-variable/geist';
 import '@fontsource-variable/geist-mono';
 import '@fontsource-variable/newsreader';
+import '@fontsource-variable/oxanium';
 import './globals.css';
 
 // L'identité visuelle (nom, couleur, logo) vient de la base : le rendu ne peut donc pas être figé au moment de la construction.

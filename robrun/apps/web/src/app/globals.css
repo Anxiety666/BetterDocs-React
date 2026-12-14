@@ -6,12 +6,12 @@
  * (texte) est une version éclaircie calculée pour rester lisible (voir lib/site-theme.ts). Aucun dégradé de teinte, aucune lueur.
  */
 @theme {
-  --color-ink: #0a0a0b;
-  --color-panel: #121214;
-  --color-panel-2: #1a1a1d;
-  --color-panel-3: #232327;
-  --color-line: #262629;
-  --color-line-strong: #3a3a40;
+  --color-ink: #09080a;
+  --color-panel: #131114;
+  --color-panel-2: #1b181c;
+  --color-panel-3: #262228;
+  --color-line: #29252b;
+  --color-line-strong: #3d383f;
   --color-fg: #ededee;
   --color-dim: #a6a6ad;
   --color-muted: #8a8a92;
@@ -22,7 +22,7 @@
   --color-ok: #4cc38a;
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-display: 'Newsreader Variable', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-display: 'Oxanium Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -33,6 +33,10 @@ html {
 body {
   min-height: 100vh;
   background-color: var(--color-ink);
+  background-image:
+    radial-gradient(900px 520px at 6% -8%, rgb(160 34 24 / 0.2), transparent 62%),
+    radial-gradient(760px 480px at 104% 4%, rgb(80 24 44 / 0.16), transparent 60%);
+  background-repeat: no-repeat;
   color: var(--color-fg);
   font-family: var(--font-sans);
   font-size: 0.9375rem;
@@ -70,10 +74,123 @@ h3 {
 }
 
 .card {
-  background: var(--color-panel);
-  border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
+  background: linear-gradient(180deg, var(--color-panel-2), var(--color-panel));
+  border: 1px solid rgb(255 255 255 / 0.055);
+  border-radius: 0.875rem;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.04),
+    0 10px 30px -18px rgb(0 0 0 / 0.8);
 }
+
+/* ===== Système de design EL ZOBIUM (phase 12.9) ===== */
+/* Chaque univers a sa teinte : --u (accent) ; le rouge profond reste l'identité commune (boutons, sélection, logo). */
+[data-u='home'] { --u: #e5483a; }
+[data-u='wiki'] { --u: #e3a53c; }
+[data-u='intel'] { --u: #62aee6; }
+[data-u='academy'] { --u: #52c48f; }
+[data-u='strategy'] { --u: #ef7d3c; }
+[data-u='live'] { --u: #36c2b4; }
+[data-u='clan'] { --u: #a794ee; }
+[data-u='admin'] { --u: #9aa6bb; }
+[data-u] { --u-soft: color-mix(in srgb, var(--u) 16%, transparent); --u-line: color-mix(in srgb, var(--u) 38%, transparent); }
+.u-text { color: var(--u); }
+.u-soft { background: var(--u-soft); }
+
+/* Bandeau d'univers : surface teintée, motif vectoriel original, texte sur la zone calme. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(115deg, color-mix(in srgb, var(--u) 20%, var(--color-panel)) 0%, var(--color-panel) 58%, var(--color-ink) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 60px -30px rgb(0 0 0 / 0.9);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgb(9 8 10 / 0.55), transparent 55%);
+  pointer-events: none;
+}
+.hero-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(62%, 40rem);
+  z-index: -2;
+  color: var(--u);
+  opacity: 0.9;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 38%);
+}
+@media (max-width: 640px) {
+  .hero-art { width: 100%; opacity: 0.35; mask-image: linear-gradient(180deg, transparent 0%, #000 100%); }
+}
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+.sec-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.sec-title::before {
+  content: '';
+  width: 0.25rem;
+  height: 1.1em;
+  border-radius: 2px;
+  background: var(--u, var(--color-crimson));
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 1.75rem;
+  border-radius: 999px;
+  padding: 0.125rem 0.75rem;
+  font-size: 0.8125rem;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--color-dim);
+}
+.chip-u { background: var(--u-soft); color: var(--u); }
+.stat-num { font-family: var(--font-display); font-weight: 600; font-size: 2rem; line-height: 1; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  padding: 1.25rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--u) 13%, var(--color-panel-2)), var(--color-panel) 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 12px 30px -20px rgb(0 0 0 / 0.9);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+}
+a.tile:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 18px 36px -20px color-mix(in srgb, var(--u) 55%, black); }
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: var(--u-soft);
+  color: var(--u);
+}
+.ring { --p: 0; width: 3.5rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--u) calc(var(--p) * 1%), rgb(255 255 255 / 0.08) 0); }
+.ring > span { display: grid; place-items: center; width: calc(100% - 0.5rem); aspect-ratio: 1; border-radius: 50%; background: var(--color-panel); font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.scroll-snap-row { display: flex; gap: 0.75rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.scroll-snap-row > * { scroll-snap-align: start; flex: none; }
+.scroll-snap-row::-webkit-scrollbar { display: none; }
 
 /* Libellé de contexte : phrase courte, atténuée (jamais de capitales espacées). */
 .eyebrow {

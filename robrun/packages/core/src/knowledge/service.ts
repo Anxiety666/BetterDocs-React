@@ -440,3 +440,40 @@ export async function knowledgeFacets(db: Db) {
   const rows = await db.knowledgeEntry.groupBy({ by: ['kind', 'category'], where: { status: 'PUBLISHED' }, _count: { _all: true } });
   return rows.map((r) => ({ kind: r.kind, category: r.category, count: r._count._all }));
 }
+
+export interface Discovery {
+  slug: string;
+  kind: KnowledgeKind;
+  title: string;
+  summary: string;
+}
+
+const DISCOVERY_KINDS: readonly KnowledgeKind[] = ['WEAPON', 'HEIST', 'GUIDE', 'VEHICLE', 'MECHANIC', 'KEY'];
+
+async function pickOne(db: Db, kind: KnowledgeKind, seed: number): Promise<Discovery | null> {
+  const where = { status: 'PUBLISHED', kind };
+  const count = await db.knowledgeEntry.count({ where });
+  if (count === 0) return null;
+  const e = await db.knowledgeEntry.findFirst({
+    where,
+    orderBy: { slug: 'asc' },
+    skip: seed % count,
+    select: { slug: true, kind: true, nameFr: true, nameEn: true, summary: true },
+  });
+  return e ? { slug: e.slug, kind: e.kind as KnowledgeKind, title: e.nameFr ?? e.nameEn, summary: e.summary } : null;
+}
+
+/**
+ * Conseil du jour et fiches à découvrir : choix déterministe d'après la date (le même jour, tout le monde voit la même sélection),
+ * dans les seules fiches PUBLIÉES. Aucune donnée de membre, aucun tirage aléatoire ni statistique inventée.
+ */
+export async function dailyDiscoveries(db: Db, now: Date, picks = 3): Promise<{ tip: Discovery | null; picks: Discovery[] }> {
+  const seed = Math.floor(now.getTime() / 86_400_000);
+  const tip = await pickOne(db, 'TIP', seed);
+  const found: Discovery[] = [];
+  for (let i = 0; i < DISCOVERY_KINDS.length && found.length < picks; i++) {
+    const d = await pickOne(db, DISCOVERY_KINDS[(seed + i) % DISCOVERY_KINDS.length]!, seed + i);
+    if (d) found.push(d);
+  }
+  return { tip, picks: found };
+}

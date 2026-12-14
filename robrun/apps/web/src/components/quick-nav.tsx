@@ -37,6 +37,21 @@ export function QuickNavButton() {
   );
 }
 
+/** Bouton-icône de la barre supérieure du téléphone. */
+export function QuickNavIconButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new Event(EVENT))}
+      aria-haspopup="dialog"
+      aria-label="Rechercher une page"
+      className="btn !min-h-11 !min-w-11 !rounded-full !p-0"
+    >
+      <Icon name="search" className="size-[18px]" />
+    </button>
+  );
+}
+
 /**
  * Recherche rapide de page : Ctrl/⌘ + K, ou « / » hors d'un champ de saisie. Flèches pour choisir, Entrée pour ouvrir, Échap pour fermer.
  * Ne propose que les pages déjà autorisées dans le menu ; le contrôle d'accès réel reste fait par chaque page, côté serveur.

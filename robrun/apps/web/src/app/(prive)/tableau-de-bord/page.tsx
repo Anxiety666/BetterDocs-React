@@ -1,5 +1,7 @@
 import {
+  academyOverview,
   buildOverview,
+  dailyDiscoveries,
   countRecentAutomationFailures,
   getActiveSession,
   getNextDeparture,
@@ -9,10 +11,11 @@ import {
   readBotStatus,
   type Overview,
 } from '@robrun/core';
-import { formatDate } from '@/lib/format';
 import { AppShell } from '@/components/app-shell';
 import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news';
-import { DashboardHome, type NextEvent, type Shortcut } from '@/components/dashboard-home';
+import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashboard-home';
+import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard } from '@/components/dashboard-hq';
+import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
 import { IntelSummary } from '@/components/intel-summary';
 import { visibleRoutes } from '@/lib/routes';
@@ -155,6 +158,11 @@ export default async function DashboardPage() {
       });
   }
 
+  // Découvertes et progression : lecture seule des fiches PUBLIÉES et de la progression du membre lui-même (droit wiki.view).
+  const canWiki = ctx.permissions.has('wiki.view');
+  const discoveries = canWiki ? await dailyDiscoveries(deps.prisma, now).catch(() => null) : null;
+  const academy = canWiki ? await academyOverview(deps.prisma, ctx.user.id).catch(() => null) : null;
+
   const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/tableau-de-bord' && r.href !== '/admin');
   const toShortcut = (r: (typeof routes)[number]): Shortcut => ({
     href: r.href,
@@ -162,7 +170,18 @@ export default async function DashboardPage() {
     description: SHORT[r.href] ?? r.description,
     icon: r.icon,
   });
-  const shortcuts = routes.filter((r) => r.section === 'general').map(toShortcut);
+  // Les « espaces » (encyclopédie, assistant, académie…) ont leur propre carte ; ici seulement le reste.
+  const SPACES = new Set([
+    '/encyclopedie',
+    '/academie',
+    '/zobium-intelligence',
+    '/strategie',
+    '/renseignements',
+    '/aide',
+    '/annonces',
+    '/operations',
+  ]);
+  const shortcuts = routes.filter((r) => r.section === 'general' && !SPACES.has(r.href)).map(toShortcut);
   const adminShortcuts = routes
     .filter((r) => r.section === 'admin' && SHORT[r.href])
     .slice(0, 6)
@@ -173,36 +192,49 @@ export default async function DashboardPage() {
       ctx={ctx}
       current="/tableau-de-bord"
       title={`Bonjour ${name}`}
-      subtitle="Votre point de départ : la prochaine opération, vos raccourcis et l’état du clan."
-    >
-      <div className="space-y-10">
-        {session && (
-          <p className="card flex flex-wrap items-center gap-x-3 gap-y-1 p-3 text-sm" aria-label="Session de jeu active">
-            <span className="rounded-full border border-ok/40 px-2 py-0.5 text-xs text-ok">Session active</span>
-            <strong>{session.name}</strong>
-            <span className="text-dim">
-              Serveur : {session.serverName} · depuis le {formatDate(session.startedAt)} — les chiffres du clan ci-dessous ne comptent que
-              cette session.
-            </span>
-          </p>
-        )}
-        <DashboardHome
+      hero={
+        <DashboardHero
+          name={name}
+          session={session ? { name: session.name, serverName: session.serverName } : null}
           next={next}
           canSeeEvents={ctx.permissions.has('events.view')}
           departure={departure}
           canPlanDeparture={ctx.permissions.has('departures.plan')}
           serverNow={now.toISOString()}
-          shortcuts={shortcuts}
-          adminShortcuts={adminShortcuts}
+          canExplore={canWiki}
         />
-        <DashboardNews alerts={alerts} news={news} />
+      }
+    >
+      <div className="space-y-10">
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <DashboardNews alerts={alerts} news={news} />
+          </div>
+          {discoveries?.tip && (
+            <div className={news && news.length + alerts.length > 0 ? 'lg:col-span-5' : 'lg:col-span-12'}>
+              <TipCard tip={discoveries.tip} />
+            </div>
+          )}
+        </div>
+        {discoveries && discoveries.picks.length > 0 && (
+          <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
+        )}
+        {(canWiki || ctx.permissions.has('contributions.view')) && (
+          <div className="grid gap-4 lg:grid-cols-3">
+            {academy && <AcademyCard overview={academy} />}
+            {canWiki && <AssistantCard />}
+            {ctx.permissions.has('contributions.view') && <FinanceGlance csrfToken={ctx.csrfToken} />}
+          </div>
+        )}
         {intel && <IntelSummary o={intel} now={now} />}
+        <QuickLinks title="Raccourcis" items={shortcuts} />
         <section aria-labelledby="dh-etat" className="space-y-3">
-          <h2 id="dh-etat" className="text-lg font-display font-medium">
+          <h2 id="dh-etat" className="sec-title">
             L’état du clan
           </h2>
           <DashboardView csrfToken={ctx.csrfToken} />
         </section>
+        <QuickLinks title="Pour les responsables" items={adminShortcuts} />
       </div>
     </AppShell>
   );

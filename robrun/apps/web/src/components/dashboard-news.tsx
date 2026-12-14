@@ -20,8 +20,8 @@ type NewsItem = Pick<AnnouncementDto, 'id' | 'title' | 'importance' | 'pinned' |
 export function DashboardNews({ alerts, news }: { alerts: DashboardAlert[]; news: NewsItem[] | null }) {
   if (alerts.length === 0 && (news === null || news.length === 0)) return null;
   return (
-    <section aria-labelledby="dh-savoir" className="space-y-3">
-      <h2 id="dh-savoir" className="text-lg font-display font-medium">
+    <section aria-labelledby="dh-savoir" className="space-y-3" data-u="home">
+      <h2 id="dh-savoir" className="sec-title">
         À savoir
       </h2>
       {alerts.length > 0 && (
@@ -29,7 +29,7 @@ export function DashboardNews({ alerts, news }: { alerts: DashboardAlert[]; news
           {alerts.map((a) => (
             <li
               key={a.id}
-              className={`flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${a.tone === 'bad' ? 'border-crimson/60' : 'border-gold/50'}`}
+              className={`flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm ${a.tone === 'bad' ? 'bg-crimson/15 shadow-[inset_3px_0_0_var(--color-crimson)]' : 'bg-gold/10 shadow-[inset_3px_0_0_var(--color-gold)]'}`}
             >
               <span>{a.text}</span>
               <Link href={a.href} className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-signal lg:min-h-9">

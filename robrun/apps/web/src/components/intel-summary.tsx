@@ -11,9 +11,9 @@ export function IntelSummary({ o, now }: { o: Overview; now: Date }) {
   const stale = o.players.source.status !== 'fresh';
   const left = clan?.wipe ? new Date(clan.wipe.likely).getTime() - now.getTime() : null;
   return (
-    <section aria-labelledby="dh-jeu" className="space-y-3">
+    <section aria-labelledby="dh-jeu" className="space-y-3" data-u="live">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="dh-jeu" className="text-lg font-display font-medium">
+        <h2 id="dh-jeu" className="sec-title">
           Le jeu en ce moment
         </h2>
         <Link href="/renseignements" className="inline-flex min-h-11 items-center text-sm text-signal underline underline-offset-2">
