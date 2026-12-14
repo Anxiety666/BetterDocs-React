@@ -1,5 +1,9 @@
 import type { Answer, AnswerTable, DeepDive } from '@robrun/core';
+import { neutralizeLinks } from '@robrun/core';
 import { COLOR, clip, reply, type ActionRow, type Button, type Embed, type ReplyPayload } from './embeds';
+
+/** Texte de fiche affiché tel quel : jamais de lien masqué ni de mention (la source du lien est toujours montrée à part). */
+const noLinks = (t: string): string => neutralizeLinks(t);
 
 /**
  * Mise en forme Discord des réponses de ZOBIUM INTELLIGENCE. Limites respectées : description ≤ 4 000 caractères (on vise 3 500),
@@ -43,14 +47,14 @@ function blocks(a: Answer): Block[] {
 
 /** Pages de la réponse : page 1 = résumé, avertissements et premier tableau ; les suivantes = sections, tableaux, hypothèses. */
 export function answerPages(a: Answer): string[] {
-  const first: string[] = [`**${clip(a.summary, 700)}**`];
-  if (a.warnings.length) first.push('', '⚠️ **À vérifier**', ...a.warnings.slice(0, 3).map((w) => `• ${clip(w, 300)}`));
+  const first: string[] = [`**${clip(noLinks(a.summary), 700)}**`];
+  if (a.warnings.length) first.push('', '⚠️ **À vérifier**', ...a.warnings.slice(0, 3).map((w) => `• ${clip(noLinks(w), 300)}`));
   const t0 = a.tables[0];
   if (t0) first.push('', `__${t0.caption}__`, ...tableLines(t0));
   const pages: string[] = [clip(first.join('\n'), PAGE_CHARS)];
   let cur = '';
   for (const b of blocks(a)) {
-    const text = `**${b.title}**\n${b.lines.map((l) => clip(l, 480)).join('\n')}`;
+    const text = `**${b.title}**\n${b.lines.map((l) => clip(noLinks(l), 480)).join('\n')}`;
     if (cur && cur.length + text.length + 2 > PAGE_CHARS) {
       pages.push(cur);
       cur = '';

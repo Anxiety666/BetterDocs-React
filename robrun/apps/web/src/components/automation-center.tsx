@@ -1137,6 +1137,11 @@ const CATEGORIES: { id: string; label: string; icon: IconName }[] = [
 /** Rapports de synthèse et actualités : présentés dans « Communication » (présentation seulement, la logique ne change pas). */
 const COMMUNICATION = new Set(['staff_report', 'game_news', 'game_summary', 'game_daily_tip']);
 const categoryOf = (c: Card): string => (COMMUNICATION.has(c.key) ? 'communication' : c.group);
+/** Minuscules sans accents : « technique » et « Opérations » se trouvent quelle que soit la saisie. */
+const foldText = (t: string): string => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Texte interrogé par la recherche : nom, description ET catégorie affichée (sinon « technique » ne trouve rien). */
+const searchText = (c: Card): string =>
+  foldText(`${c.label} ${c.description} ${CATEGORIES.find((x) => x.id === categoryOf(c))?.label ?? ''} ${c.key.replace(/_/g, ' ')}`);
 
 function Tile({ label, value, tone, hint }: { label: string; value: number | string; tone?: 'ok' | 'bad'; hint?: string }) {
   return (
@@ -1494,13 +1499,15 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
 
   if (error) return <ErrorBox message={error} onRetry={() => void load()} />;
   if (!snap) return <Loading />;
-  const needle = query.trim().toLowerCase();
+  const needles = foldText(query).split(/\s+/).filter(Boolean);
   const visible = snap.cards.filter((c) => {
     if (category !== 'all' && categoryOf(c) !== category) return false;
     if (statusFilter === 'active' && !c.enabled) return false;
     if (statusFilter === 'inactive' && c.enabled) return false;
     if (statusFilter === 'error' && !c.lastError) return false;
-    return needle === '' || `${c.label} ${c.description}`.toLowerCase().includes(needle);
+    if (needles.length === 0) return true;
+    const hay = searchText(c);
+    return needles.every((n) => hay.includes(n));
   });
   const activeCount = snap.cards.filter((c) => c.enabled).length;
   const upcoming = snap.cards

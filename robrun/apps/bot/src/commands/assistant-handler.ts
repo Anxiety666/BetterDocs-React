@@ -117,8 +117,18 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
         await i.followUpPrivate(
           one(errorEmbed('La publication de cette commande dans le salon n’est pas autorisée par les administrateurs.')),
         );
+      } else if (sess.shared) {
+        await i.followUpPrivate(one(warningEmbed('Cette réponse a déjà été publiée dans le salon.', 'Déjà publiée')));
+      } else if (!i.followUpPublic) {
+        await i.followUpPrivate(one(errorEmbed('La publication dans le salon n’est pas possible depuis ce message.')));
       } else {
-        await i.followUpPublic?.(reply([answerEmbed(sess.answer, pages, 0)]));
+        sess.shared = true;
+        try {
+          await i.followUpPublic(reply([answerEmbed(sess.answer, pages, 0)]));
+        } catch (e) {
+          sess.shared = false;
+          throw e;
+        }
         await i.followUpPrivate(one(publishedEmbed()));
       }
     } else {

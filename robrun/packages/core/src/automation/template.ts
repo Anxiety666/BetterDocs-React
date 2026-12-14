@@ -35,10 +35,14 @@ export function checkTemplate(text: string): TemplateCheck {
 
 /** Neutralise mentions et balisage dangereux d'une valeur ou d'un texte : jamais @everyone/@here, jamais de mention brute. */
 export function neutralize(text: string): string {
-  return text
-    .replace(/[<>]/g, '')
-    .replace(/@/g, '@​')
-    .replace(/‮|‭|⁦|⁧|⁨|⁩/g, '');
+  return (
+    text
+      .replace(/[<>]/g, '')
+      // Pas de lien masqué « [texte](adresse) » dans un message automatique : les crochets sont affichés tels quels.
+      .replace(/[[\]]/g, (c) => `\\${c}`)
+      .replace(/@/g, '@​')
+      .replace(/‮|‭|⁦|⁧|⁨|⁩/g, '')
+  );
 }
 
 export function renderTemplate(text: string, vars: Partial<Record<TemplateVariable, string>>, max = 800): string {

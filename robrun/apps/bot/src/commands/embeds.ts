@@ -67,7 +67,8 @@ export const clip = (text: string, max: number): string => (text.length <= max ?
 /** Neutralise le Markdown et les mentions d'un texte saisi par un utilisateur (pseudo, commentaire) avant de l'afficher. */
 export function plain(text: string): string {
   return text
-    .replace(/[\\*_~`|>[\]()#]/g, (c) => `\\${c}`)
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '')
+    .replace(/[\\*_~`|>[\]()#<]/g, (c) => `\\${c}`)
     .replace(/@/g, '@​')
     .replace(/[\r\n]+/g, ' ');
 }

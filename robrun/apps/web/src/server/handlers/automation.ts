@@ -181,6 +181,9 @@ export async function handlePutAutomation(deps: Deps, req: Request, key: string)
     return apiError(403, 'acces_refuse', 'Les réglages avancés sont réservés aux administrateurs autorisés.');
   const advanced = validateAdvanced(def, body.data);
   if (!advanced.ok) return apiError(422, 'donnees_invalides', `Réglage avancé invalide : ${advanced.field}.`);
+  // Les rôles de destinataires ou à mentionner : jamais l'identifiant du serveur (@everyone), toujours des rôles existants.
+  if (body.data.roleIds?.length && !(await mentionableRoles(deps, body.data.roleIds)))
+    return apiError(422, 'donnees_invalides', 'Rôle inconnu ou non autorisé : choisissez un rôle de la liste.');
   if (body.data.mentionRoleIds?.length && !(await mentionableRoles(deps, body.data.mentionRoleIds)))
     return apiError(422, 'donnees_invalides', 'Réglage avancé invalide : rôle à mentionner inconnu.');
   const configs = await listAutomationConfigs(deps.prisma);

@@ -13,3 +13,4 @@ export {
   type KnowledgeState,
   type EnsureResult,
 } from './bootstrap';
+export { knowledgeReport, explainSearch, type KnowledgeReport } from './report';

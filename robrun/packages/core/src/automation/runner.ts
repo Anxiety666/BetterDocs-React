@@ -242,7 +242,8 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       now: env.now(),
       // Manuel : la dernière occurrence prévue donne sa période naturelle au message (jamais d'événement inventé).
       occurrence: manual ? (latestOccurrence(def.schedule, cfg.params, env.now()) ?? env.now()) : row.scheduledFor,
-      cfg,
+      // Jamais l'identifiant du serveur (= @everyone) parmi les rôles : filtré aussi pour les automatisations qui mentionnent leurs rôles.
+      cfg: { ...cfg, roleIds: cfg.roleIds.filter((id) => id !== env.guildId) },
       siteName: await siteName(env.prisma),
       manual,
     });

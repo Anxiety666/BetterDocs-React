@@ -205,6 +205,17 @@ describe('commandes ZOBIUM INTELLIGENCE (Discord)', () => {
     expect(denied.publics).toHaveLength(0);
   });
 
+  it('publication : un second clic sur « Partager » ne republie rien (anti-doublon) et le dit', async () => {
+    await db().discordCommandSetting.create({ data: { command: 'arme', allowPublic: true } });
+    const i = await slash(c, 'arme', alice.id, { budget: '50000' });
+    const share = ids(i.last).find((x) => x.endsWith(':share'))!;
+    const first = await click(share, alice.id);
+    expect(first.publics).toHaveLength(1);
+    const again = await click(share, alice.id);
+    expect(again.publics).toHaveLength(0);
+    expect(again.text).toContain('déjà été publiée');
+  });
+
   it('option « publier » : publie le contenu sans bouton de session', async () => {
     await db().discordCommandSetting.create({ data: { command: 'arme', allowPublic: true } });
     const i = await slash(c, 'arme', alice.id, { budget: '50000', publier: true });

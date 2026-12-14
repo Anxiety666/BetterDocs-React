@@ -307,6 +307,8 @@ async function announceButtonBody(
   i: ButtonInteractionLike,
   cid: NonNullable<ReturnType<typeof parseWipeAnnounceCid>>,
 ): Promise<void> {
+  if (i.guildId !== env.guildId)
+    return i.followUpPrivate(one(errorEmbed('Cette action ne peut être utilisée que sur le serveur du clan.')));
   if (i.user.id !== cid.userId) return i.followUpPrivate(one(errorEmbed('Ce bouton est réservé à la personne qui a lancé la commande.')));
   if (cid.action === 'no')
     return i.editReply(

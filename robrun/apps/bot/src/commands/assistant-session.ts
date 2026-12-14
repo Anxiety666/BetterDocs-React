@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import type { Answer, AssistantContext } from '@robrun/core';
 
 /**
@@ -16,12 +17,13 @@ export interface AnswerSession {
   answer: Answer;
   page: number;
   at: number;
+  /** Déjà publiée dans le salon : un second clic ne republie rien. */
+  shared?: boolean;
 }
 
 export class AssistantSessions {
   private contexts = new Map<string, { ctx: AssistantContext; at: number }>();
   private answers = new Map<string, AnswerSession>();
-  private seq = 0;
   constructor(private readonly clock: () => number = Date.now) {}
 
   private sweep(): void {
@@ -48,11 +50,9 @@ export class AssistantSessions {
   /** Identifiant court (10 caractères a-z0-9) : le `custom_id` complet reste très en dessous de la limite de 100 caractères. */
   put(s: Omit<AnswerSession, 'at' | 'page'>): string {
     this.sweep();
-    const sid =
-      `${(this.clock() % 1_679_616).toString(36)}${(++this.seq % 1_679_616).toString(36)}${Math.random().toString(36).slice(2, 8)}`
-        .replace(/[^a-z0-9]/g, '')
-        .padEnd(10, '0')
-        .slice(0, 10);
+    // Identifiant aléatoire (10 caractères hexadécimaux), jamais déjà utilisé ; l'auteur est de toute façon revérifié à chaque clic.
+    let sid = randomBytes(5).toString('hex');
+    while (this.answers.has(sid)) sid = randomBytes(5).toString('hex');
     this.answers.set(sid, { ...s, page: 0, at: this.clock() });
     return sid;
   }

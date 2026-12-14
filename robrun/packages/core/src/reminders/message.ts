@@ -19,13 +19,15 @@ export const DEFAULT_REMINDER_TEXT = [
 ].join('\n');
 
 /** Pseudo sans mise en forme ni mention possible. */
-const safeName = (name: string) => escapeMarkdown(name.replace(/[@<>#`]/g, '').trim() || 'membre').slice(0, 64);
+const safeName = (name: string) =>
+  escapeMarkdown(name.replace(/[@<>#`\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, '').trim() || 'membre').slice(0, 64);
 
 /** Remplace `{pseudo}` ; toute autre variable est laissée telle quelle (aucune donnée du membre n'est injectée). */
 export function renderReminderText(template: string | null | undefined, name: string): string {
   // Défense en profondeur : un texte enregistré avant le durcissement de la validation n'est jamais envoyé s'il contient un lien.
   const usable = template?.trim() && validateReminderText(template) === null ? template : DEFAULT_REMINDER_TEXT;
-  return usable.replaceAll('{pseudo}', safeName(name));
+  const who = safeName(name);
+  return usable.replaceAll('{pseudo}', () => who);
 }
 
 /** Extensions de domaine reconnues dans un texte (une adresse sans schéma, ou avec des points déguisés, reste un lien pour Discord). */

@@ -32,16 +32,20 @@ async function finish(
   extra: { messageId?: string } = {},
 ) {
   // Conditionné à l'état « en attente » : une relance ou une désactivation survenue pendant l'envoi n'est jamais écrasée.
-  await env.prisma.financialNotification.updateMany({
-    where: { id, status: 'PENDING' },
-    data: { status, lastError: code, lockedUntil: null, ...(status === 'SENT' ? { sentAt: env.now(), ...extra } : {}) },
-  });
-  await writeAudit(env.prisma, {
-    category: 'SYSTEM',
-    action: `finance_notification.${status.toLowerCase()}`,
-    targetType: 'finance_notification',
-    targetId: id,
-    details: code ? { code } : {},
+  // Changement d'état et audit dans UNE transaction ; rien n'est audité si un autre traitement a déjà conclu (aucun audit trompeur).
+  await env.prisma.$transaction(async (tx) => {
+    const r = await tx.financialNotification.updateMany({
+      where: { id, status: 'PENDING' },
+      data: { status, lastError: code, lockedUntil: null, ...(status === 'SENT' ? { sentAt: env.now(), ...extra } : {}) },
+    });
+    if (r.count !== 1) return;
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: `finance_notification.${status.toLowerCase()}`,
+      targetType: 'finance_notification',
+      targetId: id,
+      details: code ? { code } : {},
+    });
   });
 }
 

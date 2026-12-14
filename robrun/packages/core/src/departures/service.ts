@@ -285,8 +285,11 @@ export async function planDeparture(
       });
       return eid;
     });
-  } catch {
-    return { ok: false, code: 'duplicate' }; // course perdue contre un autre départ (index unique) : rien n'est enregistré
+  } catch (error) {
+    // Course perdue contre un autre départ (index unique) : rien n'est enregistré. Toute autre erreur remonte (jamais un faux « doublon »).
+    if (typeof error === 'object' && error !== null && (error as { code?: string }).code === 'P2002')
+      return { ok: false, code: 'duplicate' };
+    throw error;
   }
   if (outcome === 'duplicate') return { ok: false, code: 'duplicate' };
   if (outcome === 'forbidden') return { ok: false, code: 'forbidden' };
