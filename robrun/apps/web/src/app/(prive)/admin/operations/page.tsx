@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/app-shell';
+import { AdminGuide } from '@/components/ui/admin-guide';
 import { OperationsAdmin } from '@/components/operations-admin';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -31,6 +32,12 @@ export default async function OperationsAdminPage({
       title="Gestion des opérations"
       subtitle="Créez, modifiez et annulez les opérations du clan, marquez les présences et réglez la publication sur Discord."
     >
+      <AdminGuide
+        purpose="Créer et modifier les opérations du clan, marquer les présences, régler la publication Discord."
+        effect="Une opération publiée est visible des membres ciblés ; les membres inscrits sont prévenus des changements importants."
+        safety="Une opération ciblée n’est publiée que dans un salon privé ; une opération n’est publiée sur Discord que si la publication est activée dans le formulaire."
+        actions={[{ label: 'Voir les opérations', href: '/operations' }]}
+      />
       <OperationsAdmin
         csrfToken={ctx.csrfToken}
         roles={roles}

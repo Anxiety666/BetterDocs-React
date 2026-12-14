@@ -19,6 +19,7 @@ interface Ann {
   version: number;
   status: string;
   roles: { id: string; name: string; missing: boolean }[];
+  targeted?: boolean;
 }
 const visible = async (s: LoginResult) =>
   (await json<{ announcements: Ann[] }>(await handleListAnnouncements(env.deps, request('/api/announcements', { cookie: s.cookie! }))))
@@ -113,6 +114,9 @@ describe('annonces ciblées par rôle', () => {
     expect((await managed(manager.session)).announcements.map((a) => a.title).sort()).toEqual(['Pour tous', 'Réservée']);
     const text = JSON.stringify(await visible(targeted.session));
     expect(text).not.toContain(R.TARGET); // la liste des rôles visés n'est jamais exposée aux simples lecteurs
+    const seen = await visible(targeted.session);
+    expect(seen.find((a) => a.title === 'Réservée')?.targeted).toBe(true); // seul le FAIT d'être réservée est indiqué
+    expect(seen.find((a) => a.title === 'Pour tous')?.targeted).toBe(false);
     expect(text).not.toContain(open.id.length ? '"version"' : '');
     expect(secret.roles).toEqual([{ id: R.TARGET, name: 'Rôle 09', missing: false }]);
   });

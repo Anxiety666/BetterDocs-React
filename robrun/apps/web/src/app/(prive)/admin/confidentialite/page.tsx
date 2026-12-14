@@ -8,6 +8,7 @@ import {
   simulateChange,
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { AdminGuide } from '@/components/ui/admin-guide';
 import { PrivacyAdmin } from '@/components/privacy-admin';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -35,6 +36,11 @@ export default async function PrivacyAdminPage() {
       title="Confidentialité et RGPD"
       subtitle="Demandes des membres, échéances légales, conservation des données et purges. Chaque traitement est journalisé."
     >
+      <AdminGuide
+        purpose="Traiter les demandes RGPD des membres (accès, effacement) et régler la conservation des données."
+        effect="Un effacement approuvé anonymise définitivement les données personnelles d’un membre ; une purge supprime les anciens journaux techniques."
+        safety="Deux administrateurs distincts sont requis pour les actions irréversibles, avec un délai de rétractation ; les finances et les permissions ne sont jamais purgées."
+      />
       <PrivacyAdmin
         csrfToken={ctx.csrfToken}
         me={ctx.user.discordId}

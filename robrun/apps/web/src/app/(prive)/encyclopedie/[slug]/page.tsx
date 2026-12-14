@@ -13,7 +13,8 @@ import { AppShell } from '@/components/app-shell';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
 import { Glyph, GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
-import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, fromParam, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
+import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
+import { fromParam } from '@/lib/wiki-links';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 

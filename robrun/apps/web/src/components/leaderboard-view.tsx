@@ -221,6 +221,7 @@ export function LeaderboardView({
   }, [load]);
 
   // Ma position : rang réel (le classement conserve le rang même quand la recherche filtre), cherché une fois si je ne suis pas sur la page.
+  const showPodium = !!data && data.page === 1 && debounced === '' && sort !== 'spent' && data.entries.length >= 3;
   const onPage = data?.entries.some((e) => e.memberId === meId) ?? false;
   useEffect(() => {
     if (!data || onPage || !customReady) return;
@@ -250,19 +251,7 @@ export function LeaderboardView({
           onFrom={(v) => (setFrom(v), setPage(1))}
           onTo={(v) => (setTo(v), setPage(1))}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="lb-sort" className="label">
-              Classer par
-            </label>
-            <select id="lb-sort" className="input" value={sort} onChange={(e) => (setSort(e.target.value as Sort), setPage(1))}>
-              {SORTS.map(([k, label]) => (
-                <option key={k} value={k}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div>
           <div>
             <label htmlFor="lb-q" className="label">
               Rechercher un membre
@@ -282,7 +271,28 @@ export function LeaderboardView({
             </div>
           </div>
         </div>
-        <p className="hint">Le rang affiché est le rang réel dans le classement, même quand la recherche filtre la liste.</p>
+        <details className="rounded-lg border border-line px-3">
+          <summary className="min-h-11 cursor-pointer select-none text-sm text-dim">
+            Classé par : <span className="text-fg">{SORTS.find(([k]) => k === sort)?.[1]}</span>
+          </summary>
+          <div className="pb-3">
+            <div>
+              <label htmlFor="lb-sort" className="label">
+                Classer par
+              </label>
+              <select id="lb-sort" className="input" value={sort} onChange={(e) => (setSort(e.target.value as Sort), setPage(1))}>
+                {SORTS.map(([k, label]) => (
+                  <option key={k} value={k}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </details>
+        <p className="hint hidden sm:block">
+          Le rang affiché est le rang réel dans le classement, même quand la recherche filtre la liste.
+        </p>
       </div>
 
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
@@ -302,7 +312,7 @@ export function LeaderboardView({
             <Empty>Aucune transaction ne correspond à ces critères.</Empty>
           ) : (
             <>
-              {data.page === 1 && debounced === '' && sort !== 'spent' && data.entries.length >= 3 && (
+              {showPodium && (
                 <div className="mb-4">
                   <Podium top={data.entries.slice(0, 3)} meId={meId} profile={canOpenMembers} />
                 </div>
@@ -315,8 +325,8 @@ export function LeaderboardView({
                   </ol>
                 </div>
               )}
-              <ol className="space-y-2" aria-label="Joueurs classés" start={data.entries[0]?.rank}>
-                {data.entries.map((e) => (
+              <ol className="space-y-2" aria-label="Joueurs classés" start={(showPodium ? data.entries[3] : data.entries[0])?.rank}>
+                {(showPodium ? data.entries.slice(3) : data.entries).map((e) => (
                   <EntryRow key={e.memberId} e={e} me={e.memberId === meId} profile={canOpenMembers} />
                 ))}
               </ol>

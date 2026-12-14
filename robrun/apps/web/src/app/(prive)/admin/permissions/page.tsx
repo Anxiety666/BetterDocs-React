@@ -1,5 +1,6 @@
 import { PERMISSION_DEFINITIONS, RECOMMENDED_PACKS, groupPermissionsByKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { AdminGuide } from '@/components/ui/admin-guide';
 import { PermissionsWorkspace } from '@/components/permissions-workspace';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -32,6 +33,11 @@ export default async function PermissionsPage() {
       title="Permissions"
       subtitle="Associez des permissions du site aux rôles Discord. Discord reste la source de vérité des rôles détenus par chaque membre."
     >
+      <AdminGuide
+        purpose="Décider quelles permissions du site reçoit chaque rôle Discord."
+        effect="Un changement s’applique à tous les membres qui détiennent le rôle, dès leur prochaine action."
+        safety="Vous ne pouvez accorder que ce que vous détenez, ni modifier un rôle égal ou supérieur au vôtre ; les packs recommandés ne contiennent jamais de permission sensible."
+      />
       <PermissionsWorkspace packs={packs} initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
     </AppShell>
   );

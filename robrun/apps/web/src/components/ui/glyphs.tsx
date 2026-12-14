@@ -114,6 +114,8 @@ export function Glyph({ kind, className = '' }: { kind: GlyphKind; className?: s
 /** Mention à placer près des silhouettes : on ne présente jamais un dessin générique comme une image officielle. */
 export function GlyphNote() {
   return (
-    <p className="text-xs text-muted">Silhouettes : illustrations originales d’une classe d’arme ou de véhicule, pas des images du jeu.</p>
+    <p className="text-xs text-muted">
+      Silhouettes et emblèmes : illustrations originales d’une classe d’arme, de véhicule ou d’une catégorie, pas des images du jeu.
+    </p>
   );
 }

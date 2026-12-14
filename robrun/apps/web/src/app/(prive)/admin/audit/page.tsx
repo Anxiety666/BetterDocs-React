@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { AUDIT_CATEGORIES } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { AdminGuide } from '@/components/ui/admin-guide';
 import { formatDate } from '@/lib/format';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -70,6 +71,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       title="Journal d'audit"
       subtitle="Historique en lecture seule des connexions, synchronisations et modifications de permissions."
     >
+      <AdminGuide
+        purpose="Relire qui a fait quoi sur le site : connexions, synchronisations, changements de permissions."
+        effect="Rien : cette page est en lecture seule."
+        safety="Le journal ne peut être ni modifié ni effacé, y compris par un administrateur ; il ne contient jamais de montant ni de secret."
+      />
       <nav aria-label="Filtrer par catégorie" className="mb-5 flex flex-wrap gap-2">
         {[null, ...AUDIT_CATEGORIES].map((c) => (
           <Link

@@ -147,13 +147,13 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             <strong className="text-fg">{hits.length === 50 ? '50' : hits.length}</strong>{' '}
             {hits.length === 50 ? 'premiers résultats' : `résultat${hits.length > 1 ? 's' : ''}`}
           </p>
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0">
             <span className="text-muted">Trier</span>
-            <ul className="flex gap-1.5">
+            <ul className="flex shrink-0 gap-1.5">
               {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
             </ul>
             <span className="ml-2 text-muted">Vue</span>
-            <ul className="flex gap-1.5">
+            <ul className="flex shrink-0 gap-1.5">
               {chip('Grille', link({ vue: 'grille' }), grid)}
               {chip('Liste', link({ vue: 'liste' }), !grid)}
             </ul>

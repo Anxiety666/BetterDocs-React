@@ -297,7 +297,7 @@ export async function AppShell({
         </MobileNav>
 
         <main id="contenu" tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-28 pt-4 outline-none sm:px-8 lg:pb-12 lg:pt-8">
-          <div className="mb-8">
+          <div className="mb-3 sm:mb-8">
             {hero ?? (
               <PageHero
                 universe={universe}

@@ -1,4 +1,5 @@
 import { AppShell } from '@/components/app-shell';
+import { AdminGuide } from '@/components/ui/admin-guide';
 import { AssistantAdmin } from '@/components/wiki/assistant-admin';
 import { AssistantFeedbackAdmin } from '@/components/wiki/assistant-feedback-admin';
 import { WikiAdmin } from '@/components/wiki/wiki-admin';
@@ -16,6 +17,12 @@ export default async function WikiAdminPage() {
       title="Gestion de l’encyclopédie"
       subtitle="Les brouillons ne sont visibles que des rédacteurs ; publier, archiver, modifier une fiche publiée et importer exigent « Administrer l’encyclopédie »."
     >
+      <AdminGuide
+        purpose="Relire, corriger et publier les fiches de connaissances du jeu ; suivre les signalements."
+        effect="Une fiche publiée est visible par tous les lecteurs de l’encyclopédie et utilisée par l’assistant ; un brouillon reste privé."
+        safety="Une correction manuelle est protégée contre les imports automatiques ; chaque modification garde son historique."
+        actions={[{ label: 'Voir l’encyclopédie', href: '/encyclopedie' }]}
+      />
       <WikiAdmin csrfToken={ctx.csrfToken} />
       <AssistantAdmin csrfToken={ctx.csrfToken} />
       <AssistantFeedbackAdmin csrfToken={ctx.csrfToken} />

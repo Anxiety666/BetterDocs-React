@@ -227,10 +227,21 @@ export function PageHero({
               <span aria-hidden="true">←</span> {back.label}
             </a>
           )}
-          {chip}
+          <span className={back ? 'hidden sm:inline' : undefined}>{chip}</span>
         </div>
-        <h1 className="display mt-2 max-w-3xl text-balance text-2xl sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+        <h1 className="display mt-1 max-w-3xl text-balance text-2xl sm:mt-2 sm:text-4xl">{title}</h1>
+        {subtitle && (
+          <>
+            <details className="group sm:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">À propos de cette page</span>
+                <span className="hidden group-open:inline">Masquer</span>
+              </summary>
+              <p className="text-pretty pb-1 text-sm text-dim">{subtitle}</p>
+            </details>
+            <p className="mt-2 hidden max-w-2xl text-pretty text-base text-dim sm:block">{subtitle}</p>
+          </>
+        )}
         {actions}
       </header>
     );

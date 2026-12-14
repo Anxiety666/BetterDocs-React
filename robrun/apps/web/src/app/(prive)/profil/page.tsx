@@ -1,4 +1,5 @@
-import { PERMISSION_DEFINITIONS, exportMemberData, listOwnRequests } from '@robrun/core';
+import Link from 'next/link';
+import { PERMISSION_DEFINITIONS, academyOverview, exportMemberData, listOwnRequests } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { Avatar } from '@/components/avatar';
 import { PrivacyMyData } from '@/components/privacy-my-data';
@@ -33,6 +34,9 @@ export default async function ProfilePage() {
   const name = ctx.user.globalName ?? ctx.user.username;
   const order = new Map(PERMISSION_DEFINITIONS.map((p, i) => [p.key as string, i]));
   const perms = [...ctx.permissions].sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0));
+  const academy = ctx.permissions.has('wiki.view') ? await academyOverview(deps.prisma, ctx.user.id) : null;
+  const doneModules = academy ? academy.tracks.reduce((n, t) => n + t.done, 0) : 0;
+  const totalModules = academy ? academy.tracks.reduce((n, t) => n + t.modules.length, 0) : 0;
   const [data, myRequests] = await Promise.all([
     exportMemberData(deps.prisma, ctx.user.discordId, deps.now()),
     listOwnRequests(deps.prisma, ctx.user.discordId, deps.now()),
@@ -94,6 +98,36 @@ export default async function ProfilePage() {
               roles.map((r) => <RoleChip key={r.id} name={r.name} color={r.color} />)
             ) : (
               <p className="text-sm text-dim">Aucun rôle connu.</p>
+            )}
+          </div>
+        </section>
+
+        <section className="card p-6 lg:col-span-3" aria-labelledby="profil-activite">
+          <h2 id="profil-activite" className="eyebrow">
+            Mon activité
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {academy && (
+              <div data-u="academy" className="rounded-xl border border-line bg-panel-2 p-4">
+                <p className="text-sm text-dim">Progression à l’Académie (visible de vous seul)</p>
+                <p className="stat-num u-text mt-1">
+                  {doneModules} <span className="text-base text-dim">/ {totalModules} modules</span>
+                </p>
+                <Link href={academy.next ? `/academie/${academy.next.slug}` : '/academie'} className="btn btn-primary mt-3 min-h-11">
+                  {academy.next ? `Continuer : ${academy.next.title}` : 'Voir les parcours'}
+                </Link>
+              </div>
+            )}
+            {ctx.permissions.has('members.view') && (
+              <div className="rounded-xl border border-line bg-panel-2 p-4">
+                <p className="text-sm text-dim">Ce que les autres membres voient de vous</p>
+                <p className="mt-1 text-sm">
+                  Votre profil dans l’annuaire : avatar, rôles et pseudo ROB RUN ; le reste dépend des droits du lecteur.
+                </p>
+                <Link href={`/membres/${ctx.user.id}`} className="btn mt-3 min-h-11">
+                  Voir mon profil comme les autres
+                </Link>
+              </div>
             )}
           </div>
         </section>

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { ITEM_CATEGORY_LABELS_FR, dailyDiscoveries, knowledgeFacets, type KnowledgeKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
-import { Icon, type IconName } from '@/components/icons';
+import type { IconName } from '@/components/icons';
+import { Emblem, emblemKindOf } from '@/components/ui/emblems';
+import { Glyph, GlyphNote } from '@/components/ui/glyphs';
 import type { UniverseId } from '@/lib/universe';
 import { MyShortcuts, WikiSearchBox } from '@/components/wiki/wiki-client';
 import { WikiNav } from '@/components/wiki/wiki-ui';
@@ -108,9 +110,11 @@ export default async function WikiHome() {
                     <li key={t.kind} data-u={LOOK[t.kind].u} className={big ? 'lg:row-span-1' : undefined}>
                       <Link href={`/encyclopedie/recherche?type=${t.kind}`} className={`tile h-full ${big ? 'min-h-44' : 'min-h-32'}`}>
                         <span className="flex items-start justify-between">
-                          <span className="tile-icon">
-                            <Icon name={LOOK[t.kind].icon} className="size-5" />
-                          </span>
+                          {t.kind === 'WEAPON' || t.kind === 'VEHICLE' ? (
+                            <Glyph kind={t.kind === 'WEAPON' ? 'rifle' : 'car'} className="h-9 w-20 u-text opacity-80" />
+                          ) : (
+                            <Emblem kind={emblemKindOf(t.kind)} className="h-9 w-[4.5rem] u-text opacity-80" />
+                          )}
                           <span className="stat-num u-text">{count(t.kind).toLocaleString('fr-FR')}</span>
                         </span>
                         <span className="display mt-auto text-lg">{t.label}</span>
@@ -120,6 +124,7 @@ export default async function WikiHome() {
                   );
                 })}
             </ul>
+            <GlyphNote />
             <div>
               <h3 className="text-sm font-medium text-dim">Commencer ici</h3>
               <ul className="mt-2 flex flex-wrap gap-2">

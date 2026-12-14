@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
 import type { ReactNode } from 'react';
+import { Emblem, emblemKindOf } from '@/components/ui/emblems';
 import { Glyph, glyphKindOf } from '@/components/ui/glyphs';
 
 const nf = new Intl.NumberFormat('fr-FR');
@@ -82,9 +83,6 @@ export interface RowEntry {
 export interface CardEntry extends RowEntry {
   category?: string;
 }
-/** Chemin de retour accepté depuis une fiche : uniquement une recherche de l'encyclopédie (jamais une URL externe). */
-export const fromParam = (from: string | undefined): string | undefined =>
-  from && /^\/encyclopedie\/recherche(\?[A-Za-z0-9_=&%.\-+]{0,300})?$/.test(from) ? from : undefined;
 const withFrom = (slug: string, from?: string) => `/encyclopedie/${slug}${from ? `?de=${encodeURIComponent(from)}` : ''}`;
 
 /** Fiche en vignette (grille) : silhouette originale pour armes et véhicules, repère de type sinon. */
@@ -98,11 +96,17 @@ export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
       >
         {visual ? (
           <Glyph
-            kind={glyphKindOf(e.category ?? e.kind)}
+            kind={glyphKindOf(`${e.category ?? ''} ${e.summary.split('·')[0] ?? ''}`)}
             className="h-12 w-full max-w-40 opacity-70 transition-opacity group-hover:opacity-100"
           />
         ) : (
-          <span className="text-xs text-muted">{kindLabel(e.kind)}</span>
+          <span className="flex items-center justify-between gap-2">
+            <Emblem
+              kind={emblemKindOf(e.kind)}
+              className="h-10 w-20 text-[var(--u,var(--color-dim))] opacity-70 transition-opacity group-hover:opacity-100"
+            />
+            <span className="text-xs text-muted">{kindLabel(e.kind)}</span>
+          </span>
         )}
         <p className="font-medium leading-snug">{e.nameFr ?? e.nameEn}</p>
         {e.nameFr && <p className="-mt-1 text-xs text-muted">{e.nameEn}</p>}
