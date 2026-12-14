@@ -55,6 +55,128 @@ function Participants({ id, csrf }: { id: string; csrf: string }) {
   );
 }
 
+function useAnswer(ev: EventView, csrf: string, onChanged: () => void) {
+  const fb = useFeedback();
+  const [busy, setBusy] = useState(false);
+  async function answer(response: Response) {
+    setBusy(true);
+    const r = await api(`/api/events/${ev.id}/respond`, csrf, { method: 'POST', json: { response } });
+    setBusy(false);
+    if (r.ok) fb.success(`Réponse enregistrée : ${RESPONSE_LABEL[response].toLowerCase()}.`);
+    else fb.error(r.message);
+    onChanged();
+  }
+  return { busy, answer };
+}
+
+/** Places : jauge des présents sur la capacité (ou simple décompte sans limite), plus incertains et absents. */
+function PlacesMeter({ ev }: { ev: EventView }) {
+  const { present, maybe, absent } = ev.counts;
+  const cap = ev.capacity;
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm tabular-nums">
+        <p>
+          <span className="font-display text-2xl">{present}</span>
+          <span className="text-dim">
+            {' '}
+            présent{present > 1 ? 's' : ''}
+            {cap !== null ? ` sur ${cap} places` : ''}
+          </span>
+        </p>
+        <p className="text-dim">
+          {maybe} incertain{maybe > 1 ? 's' : ''} · {absent} absent{absent > 1 ? 's' : ''}
+        </p>
+      </div>
+      {cap !== null && cap > 0 && (
+        <div
+          className="h-2 overflow-hidden rounded-full bg-white/10"
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={cap}
+          aria-valuenow={Math.min(present, cap)}
+          aria-label="Places prises"
+        >
+          <div className="h-2 rounded-full bg-[var(--u)]" style={{ width: `${Math.min(100, (present / cap) * 100)}%` }} />
+        </div>
+      )}
+      {ev.spotsLeft === 0 && <p className="text-xs text-gold">Complet : répondez « Incertain » ou revenez si quelqu’un se désiste.</p>}
+    </div>
+  );
+}
+
+/** Ligne compacte d'une opération à venir : réponse en un geste, détails au besoin. */
+function EventRow({
+  ev,
+  serverNow,
+  csrf,
+  canRespond,
+  onChanged,
+}: {
+  ev: EventView;
+  serverNow: string;
+  csrf: string;
+  canRespond: boolean;
+  onChanged: () => void;
+}) {
+  const { busy, answer } = useAnswer(ev, csrf, onChanged);
+  const [open, setOpen] = useState(false);
+  const full = ev.spotsLeft === 0;
+  return (
+    <li className={`card space-y-3 p-4 ${ev.phase === 'cancelled' ? 'opacity-70' : ''}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-display text-base font-medium">
+            {ev.title}
+            {ev.phase === 'cancelled' && <span className="ml-2 text-sm text-signal">Annulée</span>}
+          </h3>
+          <p className="text-xs text-dim">
+            {formatParis(ev.startsAt)} · {ev.counts.present}
+            {ev.capacity !== null ? `/${ev.capacity}` : ''} présent{ev.counts.present > 1 ? 's' : ''}
+          </p>
+        </div>
+        {ev.phase === 'upcoming' && <Countdown startsAt={ev.startsAt} serverNow={serverNow} />}
+      </div>
+      {ev.canRespond && canRespond && (
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={`Votre réponse pour ${ev.title}`}>
+          {RESPONSES.map((k) => (
+            <button
+              key={k}
+              type="button"
+              disabled={busy || (k === 'PRESENT' && full && ev.myResponse !== 'PRESENT')}
+              aria-pressed={ev.myResponse === k}
+              className={`btn !min-h-11 justify-center ${ev.myResponse === k ? 'btn-primary' : ''}`}
+              onClick={() => void answer(k)}
+            >
+              {RESPONSE_LABEL[k]}
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center text-sm text-dim underline-offset-4 hover:text-fg hover:underline"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? 'Masquer les détails' : 'Détails et participants'}
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-white/5 pt-3">
+          {ev.objective && (
+            <p className="text-sm">
+              <span className="label mr-2">Objectif</span>
+              {ev.objective}
+            </p>
+          )}
+          {ev.description && <p className="whitespace-pre-line text-sm text-dim">{ev.description}</p>}
+          <Participants id={ev.id} csrf={csrf} />
+        </div>
+      )}
+    </li>
+  );
+}
+
 function EventCard({
   ev,
   serverNow,
@@ -62,6 +184,7 @@ function EventCard({
   canRespond,
   onChanged,
   first,
+  canStrategy = false,
 }: {
   ev: EventView;
   serverNow: string;
@@ -69,20 +192,11 @@ function EventCard({
   canRespond: boolean;
   onChanged: () => void;
   first: boolean;
+  canStrategy?: boolean;
 }) {
-  const fb = useFeedback();
-  const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(false);
+  const { busy, answer } = useAnswer(ev, csrf, onChanged);
+  const [open, setOpen] = useState(first);
   const full = ev.spotsLeft === 0;
-  async function answer(response: Response) {
-    setBusy(true);
-    const r = await api(`/api/events/${ev.id}/respond`, csrf, { method: 'POST', json: { response } });
-    setBusy(false);
-    if (r.ok) {
-      fb.success(`Réponse enregistrée : ${RESPONSE_LABEL[response].toLowerCase()}.`);
-    } else fb.error(r.message);
-    onChanged();
-  }
   return (
     <article className={`card space-y-4 p-5 ${ev.phase === 'cancelled' ? 'opacity-70' : ''}`} aria-labelledby={`ev-${ev.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -110,22 +224,17 @@ function EventCard({
         </p>
       )}
       {ev.description && <p className="whitespace-pre-line text-sm text-dim">{ev.description}</p>}
-      <p className="text-sm tabular-nums text-dim">
-        {ev.counts.present} présent{ev.counts.present > 1 ? 's' : ''} · {ev.counts.maybe} incertain{ev.counts.maybe > 1 ? 's' : ''} ·{' '}
-        {ev.counts.absent} absent
-        {ev.counts.absent > 1 ? 's' : ''}
-        {ev.capacity !== null && ` · ${ev.counts.present}/${ev.capacity} places prises`}
-      </p>
+      <PlacesMeter ev={ev} />
       {ev.canRespond && canRespond && (
         <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Votre réponse">
+          <div className="grid grid-cols-3 gap-2 sm:max-w-md" role="group" aria-label="Votre réponse">
             {RESPONSES.map((k) => (
               <button
                 key={k}
                 type="button"
                 disabled={busy || (k === 'PRESENT' && full && ev.myResponse !== 'PRESENT')}
                 aria-pressed={ev.myResponse === k}
-                className={`btn ${ev.myResponse === k ? 'btn-primary' : ''}`}
+                className={`btn !min-h-12 justify-center ${ev.myResponse === k ? 'btn-primary' : ''}`}
                 onClick={() => void answer(k)}
               >
                 {RESPONSE_LABEL[k]}
@@ -143,15 +252,37 @@ function EventCard({
       {ev.phase !== 'upcoming' && ev.myResponse && (
         <p className="text-sm text-dim">Votre réponse : {RESPONSE_LABEL[ev.myResponse].toLowerCase()}.</p>
       )}
-      <button type="button" className="btn !py-1.5" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="members" className="size-4" /> {open ? 'Masquer les participants' : 'Qui vient ?'}
-      </button>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/5 pt-3 text-sm">
+        <button
+          type="button"
+          className="inline-flex min-h-11 items-center gap-2 text-dim hover:text-fg"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          <Icon name="members" className="size-4" /> {open ? 'Masquer les participants' : 'Qui vient ?'}
+        </button>
+        {canStrategy && ev.phase === 'upcoming' && (
+          <a href="/strategie" className="inline-flex min-h-11 items-center text-dim underline-offset-4 hover:text-fg hover:underline">
+            Préparer l’équipement
+          </a>
+        )}
+      </div>
       {open && <Participants id={ev.id} csrf={csrf} />}
     </article>
   );
 }
 
-export function OperationsView({ csrfToken, canRespond, canHistory }: { csrfToken: string; canRespond: boolean; canHistory: boolean }) {
+export function OperationsView({
+  csrfToken,
+  canRespond,
+  canHistory,
+  canStrategy = false,
+}: {
+  csrfToken: string;
+  canRespond: boolean;
+  canHistory: boolean;
+  canStrategy?: boolean;
+}) {
   const [tab, setTab] = useState<'next' | 'history'>('next');
   const [up, setUp] = useState<Upcoming | null>(null);
   const [hist, setHist] = useState<History | null>(null);
@@ -174,13 +305,14 @@ export function OperationsView({ csrfToken, canRespond, canHistory }: { csrfToke
 
   return (
     <div className="space-y-5">
-      <div className="card p-4 text-sm text-dim">
-        <p>
+      <details className="text-sm text-dim">
+        <summary className="inline-flex min-h-11 cursor-pointer items-center">Comment ça marche ?</summary>
+        <p className="mt-1 max-w-2xl">
           Une <strong className="font-medium text-fg">opération</strong> est un rendez-vous du clan : une date, un objectif et un nombre de
-          places. Répondez « Présent », « Incertain » ou « Absent » : les organisateurs savent ainsi sur qui compter. Les heures sont celles
-          de Paris.
+          places. Répondez « Présent », « Incertain » ou « Absent » : les organisateurs savent ainsi sur qui compter. Vous pouvez changer
+          d’avis jusqu’au début. Les heures sont celles de Paris.
         </p>
-      </div>
+      </details>
       {canHistory && (
         <div className="flex gap-2" role="tablist">
           {(
@@ -212,18 +344,40 @@ export function OperationsView({ csrfToken, canRespond, canHistory }: { csrfToke
             compte à rebours.
           </Empty>
         ) : (
-          <div className="space-y-4">
-            {up.events.map((e, i) => (
+          <div className="grid gap-5 lg:grid-cols-12">
+            <div className="min-w-0 space-y-3 lg:col-span-8">
+              <h2 className="sec-title">Prochaine opération</h2>
               <EventCard
-                key={e.id}
-                ev={e}
+                ev={up.events[0]!}
                 serverNow={up.serverNow}
                 csrf={csrfToken}
                 canRespond={canRespond}
                 onChanged={() => void load()}
-                first={i === 0}
+                first
+                canStrategy={canStrategy}
               />
-            ))}
+            </div>
+            <aside className="min-w-0 space-y-3 lg:col-span-4" aria-label="Autres opérations à venir">
+              <h2 className="sec-title">Ensuite</h2>
+              {up.events.length > 1 ? (
+                <ul className="space-y-3">
+                  {up.events.slice(1).map((e) => (
+                    <EventRow
+                      key={e.id}
+                      ev={e}
+                      serverNow={up.serverNow}
+                      csrf={csrfToken}
+                      canRespond={canRespond}
+                      onChanged={() => void load()}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="rounded-xl border border-dashed border-line p-4 text-sm text-dim">
+                  Aucune autre opération n’est prévue pour le moment.
+                </p>
+              )}
+            </aside>
           </div>
         ))}
       {tab === 'history' &&

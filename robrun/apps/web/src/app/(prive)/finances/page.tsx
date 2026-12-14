@@ -17,7 +17,7 @@ export default async function FinancesPage() {
     >
       <div className="space-y-6">
         <FinanceGuide current="finances" compact />
-        <FinanceDashboard csrfToken={ctx.csrfToken} />
+        <FinanceDashboard csrfToken={ctx.csrfToken} canBank={ctx.permissions.has('treasury.view')} />
       </div>
     </AppShell>
   );

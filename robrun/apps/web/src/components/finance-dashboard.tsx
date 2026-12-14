@@ -30,22 +30,51 @@ interface Dashboard {
   period: { kind: string; from: string | null; to: string | null };
 }
 
-function Tile({ label, hint, tone = 'border-line', children }: { label: string; hint?: string; tone?: string; children: React.ReactNode }) {
+/** Part (en points de base) de `a` dans `a + b`, en BigInt : jamais de calcul d'argent en nombre flottant. */
+function shareBp(a: string, b: string): number | null {
+  try {
+    const x = BigInt(a);
+    const y = BigInt(b);
+    return x + y === 0n ? null : Number((x * 10000n) / (x + y));
+  } catch {
+    return null;
+  }
+}
+
+function Seg({ parts }: { parts: { label: string; n: number; cls: string }[] }) {
+  const total = parts.reduce((t, p) => t + p.n, 0);
   return (
-    <div className={`card border px-4 py-3 ${tone}`}>
-      <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold">{children}</dd>
-      {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
+    <div className="space-y-3">
+      <div
+        className="flex h-3 overflow-hidden rounded-full bg-white/10"
+        role="img"
+        aria-label={parts.map((p) => `${p.label} : ${p.n}`).join(', ')}
+      >
+        {total > 0 &&
+          parts.filter((p) => p.n > 0).map((p) => <span key={p.label} className={p.cls} style={{ width: `${(p.n / total) * 100}%` }} />)}
+      </div>
+      <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+        {parts.map((p) => (
+          <li key={p.label} className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 text-dim">
+              <span className={`size-2 rounded-full ${p.cls}`} aria-hidden="true" />
+              {p.label}
+            </span>
+            <span className="tabular-nums">{p.n.toLocaleString('fr-FR')}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
 
-export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
+export function FinanceDashboard({ csrfToken, canBank = false }: { csrfToken: string; canBank?: boolean }) {
   const [period, setPeriod] = useState<PeriodKind>('all');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
   const [data, setData] = useState<Dashboard | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [board, setBoard] = useState<'top' | 'rent'>('top');
   const seq = useRef(0);
   const ready = period !== 'custom' || from !== '' || to !== '';
 
@@ -70,92 +99,151 @@ export function FinanceDashboard({ csrfToken }: { csrfToken: string }) {
   }, [load]);
 
   const s = data?.summary;
+  const bp = s ? shareBp(s.earned, s.spent) : null;
+  const list = board === 'top' ? data?.topContributors : data?.topProfitability;
   return (
-    <div className="space-y-5">
-      <div className="card p-4">
+    <div className="space-y-6">
+      <div className="card p-3 sm:p-4">
         <PeriodBar idPrefix="fd" period={period} from={from} to={to} onPeriod={setPeriod} onFrom={setFrom} onTo={setTo} />
       </div>
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
       {!data && !error && ready && <Loading label="Chargement du bilan…" />}
       {s && (
         <>
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Bilan financier du clan">
-            <Tile
-              label="Total rapporté par les membres"
-              tone="!border-ok/40"
-              hint={`${s.contributionCount.toLocaleString('fr-FR')} contribution(s)`}
-            >
-              <Amount value={s.earned} strong className="text-ok" />
-            </Tile>
-            <Tile
-              label="Total dépensé pour les membres"
-              tone="!border-crimson/40"
-              hint={`${s.expenseCount.toLocaleString('fr-FR')} dépense(s)`}
-            >
-              <Amount value={s.spent} strong className="text-signal" />
-            </Tile>
-            <Tile label="Bilan financier net" hint="Rapporté − dépensé (transactions saisies)">
-              <NetAmount value={s.net} />
-            </Tile>
-            <Tile label="Ratio global de rentabilité" hint="Rapporté ÷ dépensé">
-              <RatioValue kind={s.ratioKind} ratio={s.ratio} />
-            </Tile>
-          </dl>
-          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Répartition des joueurs">
-            <Tile label="Joueurs rentables">
-              <span className="text-ok tabular-nums">{s.profitable.toLocaleString('fr-FR')}</span>
-            </Tile>
-            <Tile label="Joueurs équilibrés">
-              <span className="tabular-nums text-gold">{s.balanced.toLocaleString('fr-FR')}</span>
-            </Tile>
-            <Tile label="Joueurs déficitaires">
-              <span className="text-signal tabular-nums">{s.deficit.toLocaleString('fr-FR')}</span>
-            </Tile>
-            <Tile label="Non classés (aucune transaction)">
-              <span className="tabular-nums text-dim">{s.unclassified.toLocaleString('fr-FR')}</span>
-            </Tile>
-          </dl>
-          <FinanceDisclaimer clan />
+          {/* 1. La situation : bilan net en grand, entrées et sorties en regard. */}
+          <section
+            aria-labelledby="fd-situation"
+            className="card grid gap-5 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-center"
+          >
+            <div>
+              <h2 id="fd-situation" className="text-sm text-dim">
+                Bilan financier net · rapporté − dépensé
+              </h2>
+              <p className="display mt-1 text-4xl sm:text-5xl">
+                <NetAmount value={s.net} />
+              </p>
+              <p className="mt-2 text-sm text-dim">
+                Ratio global de rentabilité : <RatioValue kind={s.ratioKind} ratio={s.ratio} /> (rapporté ÷ dépensé)
+              </p>
+            </div>
+            <dl className="space-y-3">
+              <div>
+                <dt className="flex items-baseline justify-between text-sm text-dim">
+                  <span>Rapporté par les membres</span>
+                  <span className="text-xs">{s.contributionCount.toLocaleString('fr-FR')} contribution(s)</span>
+                </dt>
+                <dd className="text-xl">
+                  <Amount value={s.earned} strong className="text-ok" />
+                </dd>
+              </div>
+              <div>
+                <dt className="flex items-baseline justify-between text-sm text-dim">
+                  <span>Dépensé pour les membres</span>
+                  <span className="text-xs">{s.expenseCount.toLocaleString('fr-FR')} dépense(s)</span>
+                </dt>
+                <dd className="text-xl">
+                  <Amount value={s.spent} strong className="text-signal" />
+                </dd>
+              </div>
+              {bp !== null && (
+                <div
+                  className="h-2 overflow-hidden rounded-full bg-signal/60"
+                  role="img"
+                  aria-label={`${Math.round(bp / 100)} % des flux sont des entrées`}
+                >
+                  <div className="h-2 bg-ok" style={{ width: `${bp / 100}%` }} />
+                </div>
+              )}
+            </dl>
+          </section>
 
-          {data.topContributors === null ? (
-            <p className="text-sm text-dim">Les classements ne sont pas accessibles avec vos permissions.</p>
-          ) : (
-            <>
-              <section aria-labelledby="fd-top">
-                <h2 id="fd-top" className="eyebrow">
-                  Ceux qui ont le plus rapporté (montant total)
+          {/* 2. Contributions individuelles ≠ caisse du clan : dit clairement, avec la suite logique. */}
+          <aside
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--u-soft)] px-5 py-4 text-sm"
+            aria-label="À ne pas confondre"
+          >
+            <p className="min-w-0 max-w-2xl">
+              <strong className="font-medium">Ce bilan n’est pas la caisse du clan.</strong> Il additionne ce que les joueurs ont rapporté
+              et ce qui a été dépensé pour eux, d’après les transactions saisies sur le site. L’argent détenu par le clan se lit dans la
+              banque.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {canBank && (
+                <Link href="/banque" className="btn !min-h-11">
+                  Voir la banque du clan
+                </Link>
+              )}
+              <Link href="/classement" className="btn !min-h-11">
+                Contributions par joueur
+              </Link>
+            </div>
+          </aside>
+
+          {/* 3. Les joueurs : répartition + classements. */}
+          <div className="grid gap-5 lg:grid-cols-12">
+            <section className="card p-5 lg:col-span-4" aria-labelledby="fd-rep">
+              <h2 id="fd-rep" className="sec-title mb-4">
+                Répartition des joueurs
+              </h2>
+              <Seg
+                parts={[
+                  { label: 'Rentables', n: s.profitable, cls: 'bg-ok' },
+                  { label: 'Équilibrés', n: s.balanced, cls: 'bg-gold' },
+                  { label: 'Déficitaires', n: s.deficit, cls: 'bg-signal' },
+                  { label: 'Non classés', n: s.unclassified, cls: 'bg-white/30' },
+                ]}
+              />
+              <p className="hint mt-3">« Non classés » : aucune transaction sur la période.</p>
+            </section>
+            <section className="card p-5 lg:col-span-8" aria-labelledby="fd-top">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="fd-top" className="sec-title">
+                  Classements
                 </h2>
-                {data.topContributors.length === 0 ? (
-                  <p className="mt-2 text-sm text-dim">Aucun argent rapporté sur cette période.</p>
-                ) : (
-                  <ol className="mt-3 space-y-2">
-                    {data.topContributors.map((e) => (
-                      <EntryRow key={e.memberId} e={e} />
-                    ))}
-                  </ol>
+                {data.topContributors !== null && (
+                  <div className="flex gap-2" role="group" aria-label="Choisir le classement">
+                    <button
+                      type="button"
+                      aria-pressed={board === 'top'}
+                      className={`btn !min-h-11 ${board === 'top' ? 'btn-primary' : ''}`}
+                      onClick={() => setBoard('top')}
+                    >
+                      Plus rapporté
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={board === 'rent'}
+                      className={`btn !min-h-11 ${board === 'rent' ? 'btn-primary' : ''}`}
+                      onClick={() => setBoard('rent')}
+                    >
+                      Plus rentables
+                    </button>
+                  </div>
                 )}
-              </section>
-              <section aria-labelledby="fd-rent">
-                <h2 id="fd-rent" className="eyebrow">
-                  Les plus rentables (rapporté ÷ dépensé)
-                </h2>
-                {data.topProfitability && data.topProfitability.length > 0 ? (
-                  <ol className="mt-3 space-y-2">
-                    {data.topProfitability.map((e) => (
-                      <EntryRow key={e.memberId} e={e} />
-                    ))}
-                  </ol>
-                ) : (
-                  <p className="mt-2 text-sm text-dim">Aucune transaction sur cette période.</p>
-                )}
-                <p className="mt-3 text-sm">
-                  <Link className="underline" href="/classement">
-                    Voir le classement complet
-                  </Link>
+              </div>
+              {data.topContributors === null ? (
+                <p className="text-sm text-dim">Les classements ne sont pas accessibles avec vos permissions.</p>
+              ) : !list || list.length === 0 ? (
+                <p className="text-sm text-dim">
+                  {board === 'top' ? 'Aucun argent rapporté sur cette période.' : 'Aucune transaction sur cette période.'}
                 </p>
-              </section>
-            </>
-          )}
+              ) : (
+                <>
+                  <ol className="space-y-2">
+                    {list.map((e) => (
+                      <EntryRow key={e.memberId} e={e} />
+                    ))}
+                  </ol>
+                  <p className="mt-3 text-sm">
+                    <Link className="underline underline-offset-4" href="/classement">
+                      Voir le classement complet
+                    </Link>
+                  </p>
+                </>
+              )}
+            </section>
+          </div>
+          <FinanceDisclaimer clan />
         </>
       )}
     </div>

@@ -8,7 +8,6 @@ import {
   STYLE_LABELS,
   compareActivities,
   compareVehicles,
-  compareWeapons,
   fmtMoney,
   placesDirectory,
   planHeist,
@@ -20,6 +19,7 @@ import {
   type PlayStyle,
 } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
+import { WeaponsWorkshop } from './weapons-workshop';
 import { Bars, Field, NumberInput, Notes, Stat, ToolHeader, Warn, parseAmount } from './ui';
 
 const TABS = [
@@ -71,7 +71,7 @@ export function StrategyHub({
         ))}
       </div>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-5">
-        {tab === 'armes' && <WeaponsPanel data={data} />}
+        {tab === 'armes' && <WeaponsWorkshop data={data} canPlanOperation={canPlanOperation} />}
         {tab === 'vehicules' && <VehiclesPanel data={data} />}
         {tab === 'rentabilite' && <ProfitPanel />}
         {tab === 'braquage' && <HeistPanel data={data} canPlanOperation={canPlanOperation} />}
@@ -88,144 +88,6 @@ export function StrategyHub({
         (MetaForge et sources recoupées). Aucune donnée du clan n’est utilisée ni envoyée ; les calculs se font dans votre navigateur.
       </p>
     </div>
-  );
-}
-
-// ---------------------------------------------------------------- armes
-
-function WeaponsPanel({ data }: { data: StrategyData }) {
-  const [budget, setBudget] = useState('');
-  const [type, setType] = useState('');
-  const [picked, setPicked] = useState<string[]>([]);
-  const types = useMemo(() => [...new Set(data.weapons.map((w) => w.type).filter((t): t is string => t !== null))].sort(), [data.weapons]);
-  const cmp = useMemo(
-    () => compareWeapons(data.weapons, { budget: parseAmount(budget), type: type || undefined, slugs: picked.length ? picked : undefined }),
-    [data.weapons, budget, type, picked],
-  );
-  const toggle = (slug: string) => setPicked((p) => (p.includes(slug) ? p.filter((s) => s !== slug) : [...p, slug].slice(-8)));
-  return (
-    <>
-      <ToolHeader
-        title="Comparateur d’armes"
-        text="Classement par dégâts soutenus (rechargement compris). Cochez jusqu’à 8 armes pour les isoler. Une statistique absente de la fiche n’est jamais estimée."
-      />
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field id="w-budget" label="Budget maximum ($)" hint="Vide = sans limite">
-          <NumberInput id="w-budget" value={budget} onChange={setBudget} step={1000} />
-        </Field>
-        <Field id="w-type" label="Type">
-          <select id="w-type" className="input" value={type} onChange={(e) => setType(e.target.value)}>
-            <option value="">Tous</option>
-            {types.map((t) => (
-              <option key={t} value={t}>
-                {data.weapons.find((w) => w.type === t)?.typeFr ?? t}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <div className="flex items-end">
-          <button type="button" className="btn" onClick={() => setPicked([])} disabled={!picked.length}>
-            Tout afficher ({picked.length} choisie{picked.length > 1 ? 's' : ''})
-          </button>
-        </div>
-      </div>
-      {cmp.excludedByBudget > 0 && <p className="text-sm text-dim">{cmp.excludedByBudget} arme(s) hors budget masquée(s).</p>}
-      {cmp.recommendations.length > 0 && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {cmp.recommendations.map((r) => (
-            <div key={r.style} className="card px-4 py-3">
-              <p className="text-xs text-muted">{STYLE_LABELS[r.style]}</p>
-              <p className="mt-1 text-fg">{r.name}</p>
-              <p className="mt-1 text-xs text-dim">{r.why}</p>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Bars
-          title="DPS théorique (tir continu)"
-          unit="dps"
-          rows={[...cmp.rows]
-            .sort((a, b) => (b.dps ?? -1) - (a.dps ?? -1))
-            .slice(0, 12)
-            .map((r) => ({ key: r.slug, label: r.name, value: r.dps }))}
-          highlight={[...cmp.rows].sort((a, b) => (b.dps ?? -1) - (a.dps ?? -1))[0]?.slug}
-        />
-        <Bars
-          title="Dégâts soutenus par 1 000 $"
-          unit="/1000 $"
-          rows={[...cmp.rows]
-            .sort((a, b) => (b.valuePerK ?? -1) - (a.valuePerK ?? -1))
-            .slice(0, 12)
-            .map((r) => ({ key: r.slug, label: r.name, value: r.valuePerK }))}
-        />
-      </div>
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[46rem] text-left text-sm">
-          <caption className="sr-only">Comparaison des armes</caption>
-          <thead className="bg-panel-3 text-xs text-muted">
-            <tr>
-              <th scope="col" className="sticky left-0 bg-panel-3 px-3 py-2">
-                Arme
-              </th>
-              {['Achat', 'Déblocage', 'Dégâts/tir', 'Cadence', 'DPS', 'Soutenu', 'Portée', 'Chargeur'].map((h) => (
-                <th key={h} scope="col" className="px-3 py-2 text-right font-normal">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {cmp.rows.map((r) => (
-              <tr key={r.slug} className="border-t border-line">
-                <th scope="row" className="sticky left-0 bg-panel px-3 py-2 font-normal text-fg">
-                  <label className="flex min-h-11 items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(r.slug)}
-                      onChange={() => toggle(r.slug)}
-                      aria-label={`Isoler ${r.name}`}
-                    />
-                    <Link href={`/encyclopedie/${r.slug}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">
-                      {r.name}
-                    </Link>
-                  </label>
-                </th>
-                {[
-                  r.buy !== null ? fmtMoney(r.buy) : null,
-                  r.unlock !== null ? fmtMoney(r.unlock) : null,
-                  r.perShot,
-                  r.fireRate !== null ? `${Math.round(r.fireRate * 10) / 10}/s` : null,
-                  r.dps !== null ? Math.round(r.dps * 10) / 10 : null,
-                  r.sustained !== null ? Math.round(r.sustained * 10) / 10 : null,
-                  r.range,
-                  r.magazine,
-                ].map((v, i) => (
-                  <td key={i} className="px-3 py-2 text-right tabular-nums text-dim">
-                    {v ?? <span title="Non documenté">n.d.</span>}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {cmp.incomplete.length > 0 && (
-        <details className="card px-4 py-3 text-sm text-dim">
-          <summary className="flex min-h-11 cursor-pointer items-center text-fg">
-            Statistiques manquantes ({cmp.incomplete.length} armes)
-          </summary>
-          <ul className="mt-2 space-y-1">
-            {cmp.incomplete.map((i) => (
-              <li key={i.slug}>
-                {i.name} : {i.missing.join(', ')}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <Notes items={cmp.assumptions} />
-    </>
   );
 }
 

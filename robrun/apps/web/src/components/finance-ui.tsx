@@ -117,12 +117,16 @@ export function PeriodBar({
 }) {
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Période" className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Période"
+        className="nav-scroll-x -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
+      >
         {PERIODS.map(([k, label]) => (
           <button
             key={k}
             type="button"
-            className={`btn ${period === k ? '!border-crimson/60 !bg-crimson/15' : ''}`}
+            className={`btn shrink-0 whitespace-nowrap ${period === k ? '!border-crimson/60 !bg-crimson/15' : ''}`}
             aria-pressed={period === k}
             onClick={() => onPeriod(k)}
           >
