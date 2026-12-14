@@ -76,6 +76,8 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
   const seq = useRef(0);
 
   useEffect(() => {
+    // Pas de défilement tant qu’il n’y a aucun échange : le titre et les suggestions restent visibles à l’ouverture.
+    if (turns.length === 0) return;
     endRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
   }, [turns]);
 
@@ -233,9 +235,9 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
                 Donnez votre budget, le nombre de joueurs ou votre niveau : l’assistant les garde en mémoire pour vos questions suivantes.
               </p>
               <ul className="flex flex-wrap gap-2">
-                {suggestions.map((s) => (
-                  <li key={s}>
-                    <button type="button" className="btn min-h-11 text-left lg:min-h-9" onClick={() => void ask(s)} disabled={busy}>
+                {suggestions.map((s, i) => (
+                  <li key={s} className={i >= 4 ? 'hidden sm:block' : undefined}>
+                    <button type="button" className="btn min-h-11 text-left text-sm lg:min-h-9" onClick={() => void ask(s)} disabled={busy}>
                       {s}
                     </button>
                   </li>

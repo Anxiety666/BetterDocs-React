@@ -198,9 +198,14 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
                 Pour : {t.audience} · {t.done} / {t.modules.length} terminé{t.done > 1 ? 's' : ''}
               </p>
             </div>
-            <details className="card p-4 text-sm">
-              <summary className="min-h-11 cursor-pointer font-medium">Objectif, méthode et suite du parcours</summary>
-              <div className="mt-3 space-y-3">
+            <details className="card px-4 text-sm">
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+                <span aria-hidden className="mr-2 text-dim">
+                  +
+                </span>
+                Objectif, méthode et suite du parcours
+              </summary>
+              <div className="space-y-3 pb-4 pt-1">
                 <p>
                   <span className="font-medium">À la fin, vous saurez :</span> {t.guide.objective}
                 </p>

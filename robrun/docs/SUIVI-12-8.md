@@ -21,3 +21,12 @@ Mis à jour après chaque lot. États : ✅ réalisé · 🟡 partiel · ⬜ à 
 ## Journal des lots
 - Lot A (12.8 début) : packs, indicateur, menu, recette, audit automatisations.
 - Lot B : jeu de validation n° 7 écrit avant toute correction du moteur.
+
+## Lot parcours navigateur (objectif 8 / objectif 1) — état
+
+- Base de démonstration isolée `robrun_ui127_test` : droits de lecture accordés par SQL **sur cette base de test uniquement** (wiki.view, intel.view, events.*, admin.access pour l'Officier…) ; aucune migration, aucun droit accordé dans le code.
+- Script `test-support/capture-phase128.cjs` : 7 profils × ordinateur 1440×900, iPhone SE, Pixel 7 ; relève aussi le débordement horizontal (aucun détecté sur les 105 vues).
+- Captures « avant » : `docs/captures-phase-12-8/avant/` ; « après » (pages modifiées) : `docs/captures-phase-12-8/apres/`. Toutes examinées à l'œil (Read), pas seulement générées.
+- Défauts constatés puis corrigés : (1) ZOBIUM INTELLIGENCE sur téléphone défilait automatiquement au bas de page à l'ouverture et cachait le titre → défilement seulement après un premier échange ; suggestions limitées à 4 sur petit écran ; (2) Académie : bloc « Objectif, méthode et suite » trop haut une fois replié → ligne unique avec indicateur « + ».
+- Refus attendus vérifiés visuellement : Officier sans `automation.view` → 403 sur `/admin/automatisation` ; Capitaine sans `reminders.manage` → 403 sur `/admin/rappels`. Limite : le profil « admin » (rôle 710…004) reste refusé sur `/admin/rappels` malgré l'ajout SQL de `reminders.manage` (droit sensible, revérification directe auprès du faux Discord) ; non investigué, parcours « administrateur principal » couvert par le profil `proprio`.
+- Reste à faire : parcours complets cliquables (formulaires), reprise après correction pour les 7 profils, audit 66 pages.
