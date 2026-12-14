@@ -16,6 +16,7 @@ const PAGES = {
     '/encyclopedie',
     '/encyclopedie/guide-premiers-pas-evasion-lenny',
     '/academie',
+    '/live',
     '/renseignements',
     '/zobium-intelligence',
     '/strategie',

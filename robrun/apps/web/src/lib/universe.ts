@@ -30,7 +30,7 @@ export function universeOf(href: string): UniverseId {
   if (href.startsWith('/zobium-intelligence')) return 'intel';
   if (href.startsWith('/academie')) return 'academy';
   if (href.startsWith('/strategie')) return 'strategy';
-  if (href.startsWith('/renseignements')) return 'live';
+  if (href.startsWith('/renseignements') || href.startsWith('/live')) return 'live';
   if (['/finances', '/classement', '/banque', '/corrections', '/sessions'].some((p) => href.startsWith(p))) return 'clan';
   return 'home';
 }

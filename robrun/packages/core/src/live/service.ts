@@ -395,3 +395,46 @@ export async function liveDashboard(db: Db, now: Date): Promise<LiveDashboard> {
 }
 
 export { diffEntry, diffData, describeChange } from './diff';
+
+/** Fiche de l'encyclopédie mise à jour ou ajoutée après VALIDATION humaine d'un changement détecté (lecture seule, fiches PUBLIÉES). */
+export interface PublishedUpdate {
+  slug: string;
+  title: string;
+  kind: string;
+  change: 'NEW' | 'UPDATED';
+  fields: string[];
+  at: Date;
+}
+
+/** Historique des publications visibles par les membres : seulement des changements VALIDÉS et des fiches PUBLIÉES. */
+export async function recentPublishedUpdates(db: Db, take = 20): Promise<PublishedUpdate[]> {
+  const changes = await db.knowledgeChange.findMany({
+    where: { state: 'VALIDATED', change: { in: ['NEW', 'UPDATED'] } },
+    orderBy: [{ reviewedAt: 'desc' }, { detectedAt: 'desc' }],
+    take: take * 3,
+    select: { slug: true, change: true, fields: true, reviewedAt: true, detectedAt: true },
+  });
+  if (changes.length === 0) return [];
+  const entries = await db.knowledgeEntry.findMany({
+    where: { slug: { in: [...new Set(changes.map((c) => c.slug))] }, status: 'PUBLISHED' },
+    select: { slug: true, nameFr: true, nameEn: true, kind: true },
+  });
+  const bySlug = new Map(entries.map((e) => [e.slug, e]));
+  const out: PublishedUpdate[] = [];
+  const seen = new Set<string>();
+  for (const c of changes) {
+    const e = bySlug.get(c.slug);
+    if (!e || seen.has(c.slug)) continue;
+    seen.add(c.slug);
+    out.push({
+      slug: c.slug,
+      title: e.nameFr ?? e.nameEn,
+      kind: e.kind,
+      change: c.change as 'NEW' | 'UPDATED',
+      fields: c.fields,
+      at: c.reviewedAt ?? c.detectedAt,
+    });
+    if (out.length >= take) break;
+  }
+  return out;
+}

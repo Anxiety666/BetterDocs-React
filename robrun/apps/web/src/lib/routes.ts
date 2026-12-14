@@ -54,6 +54,7 @@ const NAV_RANK = [
   '/membres',
   '/encyclopedie',
   '/academie',
+  '/live',
   '/renseignements',
   '/zobium-intelligence',
   '/strategie',
@@ -207,6 +208,17 @@ export const ROUTES = [
     group: 'explore',
     navLabel: 'Encyclopédie',
     icon: 'scroll',
+  },
+  {
+    href: '/live',
+    label: 'ZOBIUM LIVE',
+    description:
+      'Le jeu en direct : à la une, ouvertures de serveurs avec compte à rebours, mises à jour, actualités et fiches publiées, avec leurs sources et dates de vérification.',
+    requires: ['intel.view'],
+    section: 'general',
+    group: 'explore',
+    navLabel: 'ZOBIUM LIVE',
+    icon: 'megaphone',
   },
   {
     href: '/renseignements',

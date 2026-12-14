@@ -6,14 +6,14 @@ import { useFeedback } from './feedback';
 import { ErrorBox, Loading } from './ui/states';
 
 /** Page « Renseignements » : données PUBLIQUES du jeu (MetaForge, Steam). Chaque bloc indique sa source, sa date d'actualisation et son état. */
-interface Source {
+export interface Source {
   provider: 'metaforge' | 'steam';
   status: 'fresh' | 'stale' | 'unavailable';
   fetchedAt: string | null;
   error: { code: string; label: string } | null;
   link: string;
 }
-interface News {
+export interface News {
   id: string;
   title: string;
   url: string | null;
@@ -34,7 +34,7 @@ interface Clan {
   closedDetectedAt: string | null;
   wipe: { basedOn: number; medianDays: number; earliest: string; likely: string; latest: string } | null;
 }
-interface Overview {
+export interface Overview {
   canManage: boolean;
   players: { now: number | null; change24h: number | null; peak24h: number | null; source: Source };
   servers: {
@@ -107,21 +107,21 @@ interface Heist {
 
 const REGIONS: Record<string, string> = { eu: 'Europe', na: 'Amérique du Nord' };
 const TYPES: Record<string, string> = { 'first-timers': 'Nouveaux joueurs', veterans: 'Vétérans' };
-const regionName = (id: string) => REGIONS[id] ?? id.toUpperCase();
+export const regionName = (id: string) => REGIONS[id] ?? id.toUpperCase();
 const typeName = (id: string | null) => (id ? (TYPES[id] ?? id) : '—');
 const nf = new Intl.NumberFormat('fr-FR');
-const fmt = (n: number | null | undefined) => (n === null || n === undefined ? '—' : nf.format(n));
+export const fmt = (n: number | null | undefined) => (n === null || n === undefined ? '—' : nf.format(n));
 const df = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' });
-const when = (v: string | number | null) => (v ? df.format(new Date(v)) : '—');
+export const when = (v: string | number | null) => (v ? df.format(new Date(v)) : '—');
 const DAY = 86_400_000;
-function age(from: string | null, now = Date.now()): string {
+export function age(from: string | null, now = Date.now()): string {
   if (!from) return '—';
   const ms = now - new Date(from).getTime();
   if (ms < 3_600_000) return `${Math.max(1, Math.round(ms / 60_000))} min`;
   if (ms < 2 * DAY) return `${Math.round(ms / 3_600_000)} h`;
   return `${Math.round(ms / DAY)} j`;
 }
-function countdown(to: string, now = Date.now()): string {
+export function countdown(to: string, now = Date.now()): string {
   const ms = new Date(to).getTime() - now;
   if (ms <= 0) return 'échéance estimée dépassée';
   const d = Math.floor(ms / DAY);
@@ -132,7 +132,7 @@ function countdown(to: string, now = Date.now()): string {
 const occupancyLabel = (n: number) => (n <= 0 ? 'Calme' : `Niveau ${n}`);
 
 /** Source, date d'actualisation et état : affichés sous chaque bloc de données externes. */
-function SourceNote({ s, label }: { s: Source; label?: string }) {
+export function SourceNote({ s, label }: { s: Source; label?: string }) {
   const name = s.provider === 'metaforge' ? 'MetaForge' : 'Steam';
   const state =
     s.status === 'fresh'
@@ -164,7 +164,7 @@ function Stat({ label, value, note }: { label: string; value: string; note?: str
 }
 
 /** Courbe simple (une seule série, accent unique) : repères en abscisse et en ordonnée, jamais de point inventé. */
-function LineChart({ points, label }: { points: { at: number; v: number }[]; label: string }) {
+export function LineChart({ points, label }: { points: { at: number; v: number }[]; label: string }) {
   if (points.length < 2)
     return (
       <p className="rounded-lg border border-dashed border-line p-4 text-sm text-dim">

@@ -47,7 +47,7 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
                   href={r.href}
                   aria-current={active ? 'page' : undefined}
                   title={r.description}
-                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-9 ${
+                  className={`relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-1 text-sm font-medium transition-colors duration-150 lg:min-h-8 ${
                     active ? 'u-soft text-fg' : 'text-dim hover:bg-white/5 hover:text-fg'
                   }`}
                 >
