@@ -205,7 +205,10 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
                   <th className="w-10 py-2" aria-label="Sélection" />
                   <th className="py-2 pr-3 font-medium">Pseudo</th>
                   <th className="py-2 pr-3 font-medium">Rôle</th>
-                  <th className="py-2 pr-3 font-medium">Ancienneté</th>
+                  <th className="py-2 pr-3 font-medium">
+                    <span className="sm:hidden">Depuis</span>
+                    <span className="hidden sm:inline">Ancienneté</span>
+                  </th>
                   <th className="py-2 font-medium">État</th>
                 </tr>
               </thead>

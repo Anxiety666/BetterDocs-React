@@ -19,14 +19,10 @@ export function SettingHelp({ info, id }: { info: SettingInfo; id?: string }) {
   const hasMore = Boolean(info.why ?? info.effect ?? info.requires);
   return (
     <div id={id} className="mt-1 text-xs text-dim">
-      <p>
-        {info.what}
-        {info.recommended && (
-          <span className="ml-2 inline-flex items-center rounded-full border border-ok/40 px-2 py-0.5 text-[11px] text-ok">
-            Recommandé : {info.recommended}
-          </span>
-        )}
-      </p>
+      <p>{info.what}</p>
+      {info.recommended && (
+        <p className="mt-1.5 rounded-md border border-ok/40 px-2 py-1 text-[11px] leading-snug text-ok">Recommandé : {info.recommended}</p>
+      )}
       {hasMore && (
         <details className="group mt-1">
           <summary className="inline-flex cursor-pointer select-none items-center gap-1 py-1 text-[11px] text-muted hover:text-fg">

@@ -66,22 +66,22 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
       eyebrow={mine ? 'Votre profil vu par les autres membres' : 'Profil de membre'}
     >
       <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]" data-u="clan">
-        <aside className="card flex flex-col items-center gap-3 p-6 text-center lg:sticky lg:top-4 lg:self-start">
-          <MemberAvatar src={m.avatarUrl} size={112} name={m.displayName} />
-          <div>
-            <p className="display text-xl">{m.displayName}</p>
+        <aside className="card flex flex-wrap items-center gap-x-4 gap-y-3 p-4 text-left lg:sticky lg:top-4 lg:flex-col lg:self-start lg:p-6 lg:text-center">
+          <MemberAvatar src={m.avatarUrl} size={80} name={m.displayName} />
+          <div className="min-w-0 flex-1 lg:flex-none">
+            <p className="display truncate text-xl">{m.displayName}</p>
             <p className="text-sm text-dim">@{m.username}</p>
+            {!m.inGuild && <span className="chip mt-1">A quitté le serveur</span>}
           </div>
-          {!m.inGuild && <span className="chip">A quitté le serveur</span>}
           {m.robPseudo && (
-            <p className="text-sm">
+            <p className="w-full text-sm">
               <span className="text-dim">Pseudo ROB RUN</span>
               <br />
               <strong>{m.robPseudo}</strong>
               <span className="block text-xs text-muted">Déclaratif, non vérifié</span>
             </p>
           )}
-          {since && <p className="text-sm text-dim">{since}</p>}
+          {since && <p className="w-full text-sm text-dim">{since}</p>}
           {mine && (
             <Link href="/profil" className="btn btn-primary min-h-11 w-full">
               Modifier mon profil

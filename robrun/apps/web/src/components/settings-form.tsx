@@ -140,7 +140,7 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={(e) => void save(e)} className="card space-y-5 p-6 lg:col-span-2" noValidate>
         <fieldset disabled={!canManage || busy} className="space-y-5">
-          <legend className="eyebrow mb-2">Identité du site : ce que voient les membres</legend>
+          <legend className="eyebrow mb-2">Identité du site</legend>
           <Field
             label="Nom du site"
             htmlFor="s-name"
