@@ -294,3 +294,9 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Menu : `NAV_GROUPS` = Communauté / Explorer / Préparer / Clan et finances / Compte et aide + 3 groupes admin (repliables) ; `navItems()` ordonne ; mobile = barre d'onglets du bas + feuille « Menu » (`components/mobile-nav.tsx`).
 - Accueil = QG du joueur (`dashboard-hq.tsx`, `finance-glance.tsx`) : données réelles uniquement ; carte finances seulement avec `contributions.view` (la route `guardApi` décide). `dailyDiscoveries` (core/knowledge) : lecture seule, fiches PUBLIÉES, déterministe par date. Assistant : `?q=` pré-remplit seulement (≤ 500 car., jamais d'envoi automatique).
 - Parcours `test-support/journeys-phase128.cjs` adapté volontairement (bouton « Menu », « Tous les détails » des cartes d'automatisation). Captures avant/après : `docs/captures-phase-12-9/`. Détails et limites : `docs/RAPPORT-12-9.md`.
+
+## Phase 12.9.1 — EL ZOBIUM EXPERIENCE PREMIUM (règles critiques)
+- Aucune permission, migration ni règle métier ajoutée (catalogue = 45). Variantes d'en-tête `PageHero` (`headerVariantOf` dans `lib/universe.ts`) ; sur téléphone le sous-titre est replié dans un `<details>`.
+- Nouvelle page `/live` (`wiki.view`) et `GET /api/live/updates` : seulement les modifications VALIDÉES de fiches PUBLIÉES, sans donnée de membre (`recentPublishedUpdates`). `entryExploration` (core/knowledge) : alternatives et modules Académie liés, fiches publiées seulement.
+- Favoris et pages récentes : `localStorage` (`robrun.nav.v1.<userId>`), jamais envoyés au serveur, limités aux pages déjà autorisées par le menu (`lib/nav-prefs.ts`). Silhouettes `components/ui/glyphs.tsx` : originales, jamais présentées comme des images du jeu.
+- Un composant client ne doit importer que les sous-chemins purs `@robrun/core/src/strategy/calculators|types`. Démonstration impossible en mode production (surcharge Discord refusée). Détails et limites : `docs/RAPPORT-12-9-1.md`.
