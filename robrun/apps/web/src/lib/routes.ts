@@ -14,7 +14,7 @@ export interface RouteDef {
   anyOf?: readonly PermissionKey[];
   section: 'general' | 'admin';
   /** Catégorie d'affichage dans le menu (compréhensible par un nouveau membre). */
-  group: 'home' | 'money' | 'people' | 'help' | 'admin-content' | 'admin-access' | 'admin-site';
+  group: 'home' | 'clan' | 'money' | 'ops' | 'intelligence' | 'academy' | 'help' | 'admin-content' | 'admin-access' | 'admin-site';
   /** Libellé court du menu, si différent du titre de la page. */
   navLabel?: string;
   icon:
@@ -37,9 +37,12 @@ export interface RouteDef {
 /** Catégories du menu, dans l'ordre d'affichage. Chaque `group` de ROUTES doit y figurer (test) : sinon la page n'apparaît pas dans le menu. */
 export const NAV_GROUPS: readonly { id: RouteDef['group']; title: string; admin?: boolean }[] = [
   { id: 'home', title: 'Accueil' },
-  { id: 'money', title: 'Argent du clan' },
-  { id: 'people', title: 'Communauté' },
-  { id: 'help', title: 'Le jeu et l’aide' },
+  { id: 'clan', title: 'Gestion du clan' },
+  { id: 'money', title: 'Finances' },
+  { id: 'ops', title: 'Opérations et départs' },
+  { id: 'intelligence', title: 'Intelligence et stratégie' },
+  { id: 'academy', title: 'Academy et encyclopédie' },
+  { id: 'help', title: 'Aide' },
   { id: 'admin-content', title: 'Gérer le contenu', admin: true },
   { id: 'admin-access', title: 'Accès et sécurité', admin: true },
   { id: 'admin-site', title: 'Site et bot', admin: true },
@@ -61,7 +64,7 @@ export const ROUTES = [
     description: 'Annuaire des membres du serveur : rôles, pseudos, statut.',
     requires: ['members.view'],
     section: 'general',
-    group: 'people',
+    group: 'clan',
     navLabel: 'Annuaire des membres',
     icon: 'members',
   },
@@ -133,7 +136,7 @@ export const ROUTES = [
     description: 'Calendrier des opérations du clan : s’inscrire, voir les participants, consulter l’historique.',
     requires: ['events.view'],
     section: 'general',
-    group: 'home',
+    group: 'ops',
     icon: 'calendar',
   },
   {
@@ -143,7 +146,7 @@ export const ROUTES = [
       'L’assistant du clan : posez vos questions sur ROB RUN en français, il croise les fiches de l’encyclopédie, calcule (armes, véhicules, braquages) et cite ses sources. Assistant à règles, sans modèle de langage.',
     requires: ['wiki.view'],
     section: 'general',
-    group: 'help',
+    group: 'intelligence',
     navLabel: 'ZOBIUM INTELLIGENCE',
     icon: 'bot',
   },
@@ -154,7 +157,7 @@ export const ROUTES = [
       'Centre de stratégie : comparateur d’armes et de véhicules, rentabilité, planificateur de braquage, équipement, progression et début de Wipe. Calculs exacts à partir des fiches publiées, hypothèses affichées, aucune donnée inventée.',
     requires: ['wiki.view'],
     section: 'general',
-    group: 'help',
+    group: 'intelligence',
     navLabel: 'ZOBIUM STRATEGY',
     icon: 'trophy',
   },
@@ -165,7 +168,7 @@ export const ROUTES = [
       'Cinq parcours pour progresser dans ROB RUN, de la recrue au commandement : modules courts, objectifs, astuces, listes de contrôle et quiz corrigés. Suivi facultatif, aucun rôle Discord attribué.',
     requires: ['wiki.view'],
     section: 'general',
-    group: 'help',
+    group: 'academy',
     navLabel: 'ZOBIUM ACADEMY',
     icon: 'scroll',
   },
@@ -176,7 +179,7 @@ export const ROUTES = [
       'Objets, clés, armes, braquages et guides du jeu, avec sources, date de vérification et niveau de fiabilité. Recherche tolérante aux fautes, favoris et consultation confortable sur téléphone.',
     requires: ['wiki.view'],
     section: 'general',
-    group: 'help',
+    group: 'academy',
     navLabel: 'Encyclopédie',
     icon: 'scroll',
   },
@@ -187,7 +190,7 @@ export const ROUTES = [
       'Le jeu en un coup d’œil : joueurs connectés, serveurs, serveur du clan, Wipe estimé, actualités et fiches du jeu (données publiques MetaForge et Steam).',
     requires: ['intel.view'],
     section: 'general',
-    group: 'help',
+    group: 'intelligence',
     navLabel: 'Renseignements',
     icon: 'info',
   },
@@ -206,7 +209,7 @@ export const ROUTES = [
     description: 'Votre identité Discord, vos rôles et vos accès.',
     requires: ['profile.view'],
     section: 'general',
-    group: 'people',
+    group: 'clan',
     icon: 'profile',
   },
   {
