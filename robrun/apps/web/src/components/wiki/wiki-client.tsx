@@ -1,5 +1,6 @@
 'use client';
 
+import { useFeedback } from '../feedback';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
@@ -48,12 +49,16 @@ const useStored = (store: string): Ref[] => {
 
 export function FavoriteButton({ entry }: { entry: Ref }) {
   const favs = useStored(FAV_STORE);
+  const fb = useFeedback();
   const on = favs.some((f) => f.slug === entry.slug);
   return (
     <button
       type="button"
       aria-pressed={on}
-      onClick={() => write(FAV_STORE, on ? favs.filter((f) => f.slug !== entry.slug) : [entry, ...favs])}
+      onClick={() => {
+        write(FAV_STORE, on ? favs.filter((f) => f.slug !== entry.slug) : [entry, ...favs]);
+        fb.success(on ? 'Retirée de vos favoris.' : 'Ajoutée à vos favoris (enregistrés sur cet appareil).');
+      }}
       className="btn min-h-11"
     >
       {on ? '★ Dans mes favoris' : '☆ Ajouter aux favoris'}

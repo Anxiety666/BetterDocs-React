@@ -149,7 +149,7 @@ h3 {
   min-height: 9rem;
   color: var(--u);
   opacity: 0.85;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 28%);
+  mask-image: radial-gradient(ellipse 80% 90% at 62% 55%, #000 35%, transparent 80%);
 }
 .hero-side svg {
   position: absolute;
@@ -159,19 +159,19 @@ h3 {
 }
 .hero-art {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: min(50%, 34rem);
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 78%;
   z-index: -2;
   color: var(--u);
-  opacity: 0.7;
+  opacity: 0.75;
   pointer-events: none;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 45%);
+  mask-image: linear-gradient(0deg, #000 0%, #000 35%, transparent 100%);
 }
 @media (max-width: 640px) {
   .hero-art {
-    width: 100%;
-    opacity: 0.35;
-    mask-image: linear-gradient(180deg, transparent 0%, #000 100%);
+    height: 55%;
+    opacity: 0.5;
   }
 }
 .display {
@@ -525,7 +525,7 @@ html {
 
 /* Illustration d'ambiance à droite d'un en-tête compact : fondue vers le contenu, ordinateur seulement. */
 .scene-side {
-  opacity: 0.8;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
+  opacity: 0.85;
+  mask-image: radial-gradient(ellipse 85% 100% at 60% 55%, #000 35%, transparent 82%);
   pointer-events: none;
 }

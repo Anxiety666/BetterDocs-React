@@ -82,6 +82,100 @@ async function login(browser, opts, role) {
     check(`${dev} clavier : premier Tab sur un élément nommé`, focused.length > 0, `« ${focused} »`);
     await ctx.close();
   }
+  // 5. Parcours de découverte : chaque étape doit offrir une suite pertinente (jamais d'impasse)
+  {
+    const { ctx, page } = await login(browser, { viewport: { width: 1440, height: 900 } }, 'membre');
+    const hrefs = async (sel) => page.locator(sel).evaluateAll((els) => els.map((e) => e.getAttribute('href') || ''));
+    // A. Accueil -> découverte du jour -> fiche -> suite (STRATEGY / INTELLIGENCE / modules)
+    await page.goto(`${BASE}/tableau-de-bord`);
+    const disco = page.locator('a[href^="/encyclopedie/"]').first();
+    check('parcours A : l’accueil propose une découverte', (await disco.count()) > 0);
+    await disco.click();
+    await page.waitForURL(/\/encyclopedie\//);
+    await page.waitForLoadState('networkidle');
+    const onward = (await hrefs('main a')).filter((h) => /^\/(strategie|zobium-intelligence|academie|live|encyclopedie)/.test(h));
+    check('parcours A : la fiche offre au moins 2 suites', onward.length >= 2, `(${onward.length}, ${page.url().replace(BASE, '')})`);
+    // B. Fiche d'arme -> comparateur STRATEGY préchargé / question INTELLIGENCE préremplie
+    await page.goto(`${BASE}/encyclopedie/recherche?type=WEAPON&tri=nom`);
+    await page.locator('main ul li a[href*="de="]').first().click();
+    await page.waitForURL(/\/encyclopedie\/[^?]+\?de=/);
+    const wl = await hrefs('main a');
+    check(
+      'parcours B : fiche d’arme -> STRATEGY ou INTELLIGENCE',
+      wl.some((h) => h.startsWith('/strategie')) && wl.some((h) => h.startsWith('/zobium-intelligence')),
+    );
+    // C. Académie -> module -> suite
+    await page.goto(`${BASE}/academie`);
+    const mod = page.locator('a[href^="/academie/"]').first();
+    check('parcours C : l’Académie propose un module', (await mod.count()) > 0);
+    await mod.click();
+    await page.waitForURL(/\/academie\/[^/]+$/);
+    const ml = await hrefs('main a');
+    check(
+      'parcours C : le module renvoie vers fiches ou module suivant',
+      ml.some((h) => /^\/(encyclopedie|academie)/.test(h) && h !== '/academie'),
+      `(${ml.length} liens)`,
+    );
+    // D. LIVE -> actualité -> encyclopédie
+    await page.goto(`${BASE}/live`);
+    await page.waitForLoadState('networkidle');
+    const ll = await hrefs('main a');
+    check(
+      'parcours D : LIVE renvoie vers l’encyclopédie ou STRATEGY',
+      ll.some((h) => /^\/(encyclopedie|strategie|renseignements)/.test(h)),
+      `(${ll.length} liens)`,
+    );
+    // E. INTELLIGENCE -> réponse -> source -> fiche
+    await page.goto(`${BASE}/zobium-intelligence`);
+    await page.locator('textarea').first().fill('Quelle est la différence entre un fusil à pompe et un fusil d’assaut ?');
+    await page.keyboard.press('Enter');
+    await page
+      .getByText(/Sources consultables/)
+      .first()
+      .waitFor({ timeout: 25000 })
+      .catch(() => undefined);
+    const src = await hrefs('section[aria-label="Conversation"] a[href^="/encyclopedie/"]');
+    check('parcours E : la réponse cite des fiches ouvrables', src.length > 0, `(${src.length} sources)`);
+    // F. Annuaire -> profil -> classement
+    await page.goto(`${BASE}/membres`);
+    await page.waitForTimeout(1200);
+    await page
+      .getByRole('button', { name: /Ouvrir la fiche de/ })
+      .first()
+      .click();
+    await page.getByRole('link', { name: /Ouvrir le profil complet/ }).click();
+    await page.waitForURL(/\/membres\/[a-z0-9]{20,}/);
+    const pl = await hrefs('main a');
+    check(
+      'parcours F : le profil renvoie vers le classement',
+      pl.some((h) => h.startsWith('/classement')) || (await page.getByText(/classement/i).count()) > 0,
+    );
+    // G. Opération -> préparation -> STRATEGY
+    await page.goto(`${BASE}/operations`);
+    await page.waitForLoadState('networkidle');
+    const ol = await hrefs('main a');
+    check(
+      'parcours G : l’opération renvoie vers STRATEGY (équipement)',
+      ol.some((h) => h.startsWith('/strategie')),
+      `(${ol.filter((h) => h.startsWith('/strategie')).join(' ')})`,
+    );
+    // Retour naturel : filtre conservé et défilement restauré
+    await page.goto(`${BASE}/encyclopedie/recherche?type=WEAPON&tri=nom`);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    const y0 = await page.evaluate(() => window.scrollY);
+    await page.locator('main ul li a[href*="de="]').nth(8).click();
+    await page.waitForURL(/\/encyclopedie\/[^?]+\?de=/);
+    await page.goBack();
+    await page.waitForURL(/tri=nom/);
+    await page.waitForTimeout(600);
+    const y1 = await page.evaluate(() => window.scrollY);
+    check(
+      'retour natif : filtres et position de défilement conservés',
+      page.url().includes('type=WEAPON') && Math.abs(y1 - y0) < 120,
+      `(avant ${y0}, après ${y1})`,
+    );
+    await ctx.close();
+  }
   // 6. Réduction des animations
   const rm = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1280, height: 800 } });
   const p = await rm.newPage();

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useNavPrefs } from '@/lib/nav-prefs';
+import { useFeedback } from './feedback';
 
 export interface ShortcutRoute {
   href: string;
@@ -13,6 +14,7 @@ export interface ShortcutRoute {
  * N'affiche que des pages que le menu autorise déjà : les préférences ne donnent aucun droit.
  */
 export function MyShortcuts({ userId, routes }: { userId: string; routes: ShortcutRoute[] }) {
+  const fb = useFeedback();
   const { pins, recents, togglePin } = useNavPrefs(userId);
   const byHref = new Map(routes.map((r) => [r.href, r]));
   const pinned = pins.flatMap((h) => byHref.get(h) ?? []);
@@ -36,7 +38,10 @@ export function MyShortcuts({ userId, routes }: { userId: string; routes: Shortc
               <button
                 type="button"
                 aria-label={`Retirer ${r.label} des favoris`}
-                onClick={() => togglePin(r.href)}
+                onClick={() => {
+                  togglePin(r.href);
+                  fb.info(`« ${r.label} » retiré de vos raccourcis.`);
+                }}
                 className="grid min-h-11 min-w-9 place-items-center pr-1 text-xs text-muted hover:text-fg"
               >
                 ✕

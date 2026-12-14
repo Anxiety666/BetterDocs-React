@@ -4,7 +4,7 @@ import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
 
 export function HeroArt({ id }: { id: UniverseId }) {
   return (
-    <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+    <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
       <SceneArt id={id} />
     </svg>
   );
@@ -141,8 +141,8 @@ export function PageHero({
       </div>
       {actions}
       {scene && (
-        <div className="scene-side relative hidden h-20 w-72 lg:block" style={{ color: 'var(--u)' }} aria-hidden="true">
-          <svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" focusable="false">
+        <div className="scene-side relative hidden h-24 w-80 lg:block" style={{ color: 'var(--u)' }} aria-hidden="true">
+          <svg viewBox="0 70 640 230" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" focusable="false">
             <SceneArt id={scene} />
           </svg>
         </div>

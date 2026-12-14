@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavPrefs, useRecordVisit } from '@/lib/nav-prefs';
+import { useFeedback } from './feedback';
 import { Icon } from './icons';
 
 export interface QuickNavItem {
@@ -63,6 +64,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const fb = useFeedback();
   const { pins, recents, togglePin } = useNavPrefs(userId);
   useRecordVisit(
     userId,
@@ -194,6 +196,11 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
                 onClick={(e) => {
                   e.stopPropagation();
                   togglePin(r.href);
+                  fb.info(
+                    pins.includes(r.href)
+                      ? `« ${r.label} » retiré de vos raccourcis.`
+                      : `« ${r.label} » ajouté à vos raccourcis (cet appareil).`,
+                  );
                 }}
                 className="grid size-9 place-items-center rounded-lg text-base hover:bg-white/10"
               >

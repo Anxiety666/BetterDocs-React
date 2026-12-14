@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/client-api';
+import { useFeedback } from '../feedback';
 
 interface Result {
   score: number;
@@ -22,6 +23,7 @@ export interface PlayerProps {
 
 /** Liste de contrôle (locale), quiz corrigé avec explications, favori et enregistrement facultatif de la progression. */
 export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFavorite, alreadyDone, next }: PlayerProps) {
+  const fb = useFeedback();
   const [checked, setChecked] = useState<boolean[]>(() => checklist.map(() => false));
   const [answers, setAnswers] = useState<(number | null)[]>(() => questions.map(() => null));
   const [result, setResult] = useState<Result | null>(null);
@@ -42,12 +44,17 @@ export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFav
     setBusy(false);
     if (!r.ok) return setErr(r.message);
     setResult(r.data.result);
-    if (r.data.saved) setSaved(true);
+    if (r.data.saved) {
+      setSaved(true);
+      fb.success('Progression enregistrée.');
+    }
   }
   async function toggleFav() {
     const r = await api(`/api/academy/favorites`, csrfToken, { method: 'POST', json: { kind: 'MODULE', ref: slug, on: !fav } });
-    if (r.ok) setFav(!fav);
-    else setErr(r.message);
+    if (r.ok) {
+      setFav(!fav);
+      fb.success(fav ? 'Module retiré de vos favoris.' : 'Module ajouté à vos favoris.');
+    } else setErr(r.message);
   }
 
   return (

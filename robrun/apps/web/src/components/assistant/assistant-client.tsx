@@ -409,6 +409,7 @@ function TurnView({
   onRetry: () => void;
   disabled: boolean;
 }) {
+  const fb = useFeedback();
   const a = turn.answer;
   // Présentation selon la nature de la réponse (d’après les données structurées existantes) :
   // comparaison = tableau d’abord ; réponse courte = texte seul, sans cadre de sections.
@@ -485,7 +486,10 @@ function TurnView({
                   className="min-h-11 rounded px-2 text-xs text-dim underline underline-offset-2 hover:text-fg lg:min-h-8"
                   onClick={() => {
                     const tsv = [t.columns.join('\t'), ...t.rows.map((r) => r.cells.join('\t'))].join('\n');
-                    void navigator.clipboard.writeText(tsv).catch(() => undefined);
+                    void navigator.clipboard.writeText(tsv).then(
+                      () => fb.success('Tableau copié : collez-le dans un tableur.'),
+                      () => fb.error('Copie impossible : autorisez l’accès au presse-papiers.'),
+                    );
                   }}
                 >
                   Copier le tableau

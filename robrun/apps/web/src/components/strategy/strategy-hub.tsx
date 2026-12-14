@@ -20,6 +20,7 @@ import {
   type PlayStyle,
 } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
+import { useFeedback } from '../feedback';
 import { WeaponsWorkshop } from './weapons-workshop';
 import { Bars, Field, NumberInput, Notes, Stat, ToolHeader, Warn, parseAmount } from './ui';
 
@@ -404,6 +405,7 @@ function HeistPanel({ data, canPlanOperation }: { data: StrategyData; canPlanOpe
 // ---------------------------------------------------------------- équipement
 
 function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: StrategyInitial | undefined }) {
+  const fb = useFeedback();
   const [budget, setBudget] = useState(initial?.budget && parseAmount(initial.budget) !== undefined ? initial.budget : '50000');
   const [style, setStyle] = useState<PlayStyle>(STYLES.find((x) => x === initial?.style) ?? 'polyvalent');
   const [shared, setShared] = useState('');
@@ -435,7 +437,10 @@ function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: Strateg
     const url = `${window.location.origin}/strategie?onglet=equipement&budget=${amount}&style=${style}`;
     setShared(url);
     void navigator.clipboard.writeText(url).then(
-      () => setNote('Lien copié. Il ne contient que le budget et le style, aucune donnée personnelle.'),
+      () => {
+        setNote('Lien copié. Il ne contient que le budget et le style, aucune donnée personnelle.');
+        fb.success('Lien copié.');
+      },
       () => setNote('Copiez le lien affiché ci-dessous.'),
     );
   };
