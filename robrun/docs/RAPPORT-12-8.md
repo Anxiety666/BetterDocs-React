@@ -21,3 +21,25 @@ Voir la section finale ci-dessous, complétée après exécution.
 - Revue de sécurité : une revue indépendante en lecture seule (`security-reviewer`) en cours de phase, constats vérifiés puis corrigés ; pas de seconde passe après les derniers changements (ergonomie/embeds, sans écriture de droits).
 - Docker / CI GitHub : voir l'état du dernier commit (job `docker` exécuté par la CI, jamais en local).
 - Non fait : validation avec un vrai Discord, parcours navigateur et audit 66 pages rejoués après les dernières corrections.
+
+
+## Dernier chantier (commits après e887906)
+| Objectif | État | Détail |
+| --- | --- | --- |
+| 1. Automatisations : vue essentielle | **terminé** | Chaque carte affiche objectif, état, salon, **rôle notifié**, **fréquence et horaire**, **message** (préconfiguré ou titre), **réglages indispensables**, dernière/prochaine exécution et actions ; le reste reste dans « Configurer » (Simple / Avancé). Aucune configuration existante modifiée. |
+| 1b. Plafond quotidien des rappels automatiques | **défaut confirmé et corrigé** | Le plafond AUTO était relu hors verrou : deux instances pouvaient le dépasser. Relu désormais sous le verrou advisory dans `enqueue` ; test de concurrence (`phase111-reminders`). |
+| 2. Finition esthétique | **partiel** | Revue sur captures desktop + iPhone SE + Pixel 7 (tableau de bord, automatisations, assistant, encyclopédie, stratégie, finances, admin, menu mobile). Défauts corrigés : cibles tactiles < 44 px sur `/strategie` (69 liens), classement « DPS théorique » non trié. Messages `/wipe` (état vide, annulation) passés sur `callout` + `nextStep`. Pas de nouvelle refonte. |
+| 3. ZOBIUM INTELLIGENCE | **partiel** | Un défaut structurel corrigé : suivi par pronom (« celui-là ») sur la fiche d'un braquage/arme/véhicule (x33). Banc complet 95,3 % (451/473), **aucune régression**. **Jeu indépendant n° 9 (100 questions)**, corrections figées avant : 84 % acceptables (69 correctes, 10 partielles, 6 incorrectes, 4 clarifications pertinentes, 11 refus justifiés), publié avec ses échecs (`docs/BENCHMARK-VALIDATION-9.md`). Non corrigé : questions ambiguës (4/8), suivis sans sujet, comparaison Mk2/Mk3. |
+| 4. Interfaces | **terminé (base de démonstration)** | Script `test-support/journeys-phase128.cjs` : 53 vérifications sur 3 appareils (recherche « technique », cartes, assistant avec sources, recherche encyclopédie, état vide, erreur de formulaire d'opération, menu téléphone, pages principales) : 53/53. Audit des 66 pages : 0 débordement, 0 défaut sauf les 69 cibles `/strategie` (corrigées). Captures dans `docs/captures-phase-12-8/final/`. |
+| 5. Recette personnelle | **terminé** | `docs/RECETTE-DISCORD-REEL.md` : étapes Railway, fiche des 26 automatisations (cases à cocher), tableau « symptôme → où regarder → quoi transmettre », liste des actions sans risque. |
+| 6. Validation | voir ci-dessous | |
+
+### Résultat de la validation finale
+- Format, lint, typecheck propres ; build OK ; `npm audit --omit=dev` : 0 vulnérabilité.
+- Suite complète sous les rôles restreints `robrun_app` / `robrun_bot` : **1704 tests verts**. Un lancement avait montré 4 échecs de `railway-config.test.ts` causés uniquement par des variables `POSTGRES_*` que j'avais exportées dans mon shell pour initialiser les rôles (le test contrôle ces variables) : relancé sans elles, 17/17.
+- Revue `security-reviewer` ciblée (rappels, suivi par pronom, essentiels des cartes) : 0 faille ; 2 risques mineurs traités (audit `requested` conservé avec le nombre demandé, pronoms « la/ci » retirés).
+- Services de démonstration arrêtés par PID.
+
+### Défauts bloquants / améliorations facultatives
+- **Bloquants pour une mise en service progressive : aucun connu.** Restent à vérifier sur votre Discord réel : mentions, liens, limites réelles, MP.
+- **Facultatifs (après premiers retours)** : questions ambiguës et suivis sans sujet de l'assistant (jeu n° 9), comparaison d'armes Mk2/Mk3, réponse surdimensionnée sur un sujet absent (« hélicoptère à quatre rotors »), cinq familles de messages Discord seulement partiellement retravaillées (MP, alertes secondaires), revue visuelle Unslop poussée au-delà des défauts concrets.

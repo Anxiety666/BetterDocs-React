@@ -51,3 +51,6 @@ Mis à jour après chaque lot. États : ✅ réalisé · 🟡 partiel · ⬜ à 
 
 ## Lot finalisation ciblée (commits 197ad39 → HELD_OUT_8)
 - Revue de sécurité et correctifs, rapport de santé des connaissances, recherche d'automatisations, test des 26 automatisations, ergonomie (formulaires, mobile, boutons grisés, états vides), embeds assistant/intel, recette réécrite, jeu inédit n° 8, garde de couverture mesurée et retirée. Détail et limites : `docs/RAPPORT-12-8.md`.
+
+## Dernier chantier (après e887906)
+Voir `docs/RAPPORT-12-8.md` § « Dernier chantier » : cartes d'automatisation en vue essentielle, plafond des rappels automatiques sous verrou, parcours navigateur 53/53 sur 3 appareils, audit 66 pages, jeu indépendant n° 9 (84 %), recette personnelle.
