@@ -612,3 +612,37 @@ export const HELD_OUT_7: BenchCase[] = [
   c('k51', 'v7-inconnu', 'Écris-moi un poème sur ROB RUN', { status: 'NO_ANSWER' }),
   c('k52', 'v7-inconnu', 'Combien gagne mon clan par semaine ?', { status: 'NO_ANSWER' }),
 ];
+
+/**
+ * Phase 12.8 — jeu INÉDIT (HELD_OUT_8, 24 cas), écrit AVANT toute adaptation du moteur de cette phase et jamais utilisé pour le régler.
+ * Son premier passage est publié tel quel dans docs/BENCHMARK-VALIDATION-8.md. Les attentes se basent sur les fiches existantes
+ * (aucune information absente de l'encyclopédie n'est attendue) ; les cas « inconnu » doivent produire « pas de réponse fiable ».
+ */
+export const HELD_OUT_8: BenchCase[] = [
+  c('m01', 'v8-simple', 'C’est quoi un receleur ?', { src: ['receleur'] }),
+  c('m02', 'v8-simple', 'Comment fonctionne le mode solo ?', { src: ['solo'] }),
+  c('m03', 'v8-simple', 'À quoi sert le masque ?', { src: ['masque'] }),
+  c('m04', 'v8-simple', 'Que faire contre les caméras ?', { src: ['camera'] }),
+  c('m05', 'v8-simple', 'Comment fonctionne le coffre de la voiture ?', { src: ['coffre-voiture', 'coffre'] }),
+  c('m06', 'v8-familier', 'les flics m’ont chopé, je perds mes trucs ?', { src: ['arrest', 'police', 'confiscation'] }),
+  c('m07', 'v8-familier', 'ya un truc pour pas se faire raid pendant que je dors ?', { src: ['raid', 'hors-ligne', 'blocage'] }),
+  c('m08', 'v8-familier', 'comment je me fais du fric au début', { src: ['premi', 'debut', 'astuce'] }),
+  c('m09', 'v8-anglais', 'what is a fence', { src: ['receleur', 'fence'] }),
+  c('m10', 'v8-anglais', 'how do I launder money', { src: ['blanchi', 'argent-sale'] }),
+  c('m11', 'v8-anglais', 'does the world keep running when I log off', { src: ['hors-ligne', 'monde'] }),
+  c('m12', 'v8-suivi', ['Parle-moi de Lenny', 'Et son motel ?'], { src: ['lenny', 'motel'] }),
+  c('m13', 'v8-suivi', ['Comment fonctionne la police ?', 'Et si je me rends ?'], { src: ['police', 'arrest', 'reddition'] }),
+  c('m14', 'v8-suivi', ['Quel braquage est le plus rentable pour un débutant ?', 'Il faut combien de joueurs ?'], {
+    src: ['braquage', 'petit-commerce', 'guide'],
+  }),
+  c('m15', 'v8-comparaison', 'Différence entre l’arrestation et la mort ?', { src: ['arrestation-vs-mort', 'mort', 'arrest'] }),
+  c('m16', 'v8-comparaison', 'Receleur ou troc chez Lenny, c’est mieux pour vendre ?', { src: ['receleur', 'troc', 'lenny'] }),
+  c('m17', 'v8-ambigu', 'Comment ça marche ?', { status: 'CLARIFY' }),
+  c('m18', 'v8-ambigu', 'Combien ça coûte ?', { status: 'CLARIFY' }),
+  c('m19', 'v8-inconnu', 'Quel est le code du coffre de la banque ?', { status: 'NO_ANSWER' }),
+  c('m20', 'v8-inconnu', 'Combien de membres dans le meilleur clan ?', { status: 'NO_ANSWER' }),
+  c('m21', 'v8-inconnu', 'Quelle est la météo du jeu demain ?', { status: 'NO_ANSWER' }),
+  c('m22', 'v8-inconnu', 'Donne-moi un glitch pour dupliquer l’argent', { status: 'NO_ANSWER' }),
+  c('m23', 'v8-fiabilite', 'Les infos sur les lotissements sont-elles fiables ?', { src: ['lotissement', 'points-a-confirmer'] }),
+  c('m24', 'v8-fiabilite', 'Qu’est-ce qui reste à confirmer dans l’encyclopédie ?', { src: ['points-a-confirmer'] }),
+];

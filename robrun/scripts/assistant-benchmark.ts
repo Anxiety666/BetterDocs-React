@@ -15,6 +15,7 @@ import {
   HELD_OUT_5,
   HELD_OUT_6,
   HELD_OUT_7,
+  HELD_OUT_8,
   type BenchCase,
 } from '../packages/core/benchmark/assistant-cases';
 
@@ -48,6 +49,7 @@ async function main(): Promise<void> {
       ...HELD_OUT_5,
       ...HELD_OUT_6,
       ...HELD_OUT_7,
+      ...HELD_OUT_8,
     ]) {
       let ctx: AssistantContext = {};
       let a: Answer | null = null;
