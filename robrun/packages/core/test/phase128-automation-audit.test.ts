@@ -42,12 +42,12 @@ describe('phase 12.8 — audit des automatisations', () => {
 
   it.each(AUTOMATIONS.map((a) => [a.key, a] as const))('%s : l’aperçu respecte les limites Discord et ne mentionne personne', (_key, a) => {
     const m = buildSampleMessage(a, 'ROB RUN');
-    const embed = m.embeds?.[0];
-    expect(embed?.title?.length ?? 0).toBeLessThanOrEqual(256);
-    expect((embed?.description ?? '').length).toBeLessThanOrEqual(4096);
-    expect(embed?.fields?.length ?? 0).toBeLessThanOrEqual(25);
+    const embed = (m.embeds as { title?: string; description?: string; fields?: unknown[] }[])[0] ?? {};
+    expect((embed.title ?? '').length).toBeLessThanOrEqual(256);
+    expect((embed.description ?? '').length).toBeLessThanOrEqual(4096);
+    expect((embed.fields ?? []).length).toBeLessThanOrEqual(25);
     const all = JSON.stringify(m);
     expect(all).not.toMatch(/@everyone|@here/);
-    expect(m.allowed_mentions?.parse ?? []).toEqual([]);
+    expect((m.allowed_mentions as { parse?: string[] } | undefined)?.parse ?? []).toEqual([]);
   });
 });
