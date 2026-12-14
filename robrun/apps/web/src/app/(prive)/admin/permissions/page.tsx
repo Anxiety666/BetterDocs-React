@@ -1,4 +1,4 @@
-import { groupPermissionsByKind } from '@robrun/core';
+import { PERMISSION_DEFINITIONS, RECOMMENDED_PACKS, groupPermissionsByKind } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { PermissionsWorkspace } from '@/components/permissions-workspace';
 import { getDeps } from '@/server/deps';
@@ -17,6 +17,14 @@ export default async function PermissionsPage() {
     permissions: g.permissions.map((p) => ({ key: p.key, label: p.label, description: p.description, sensitive: p.sensitive })),
   }));
 
+  const packs = RECOMMENDED_PACKS.map((pk) => ({
+    id: pk.id,
+    label: pk.label,
+    summary: pk.summary,
+    consequences: [...pk.consequences],
+    permissions: pk.permissions.map((perm) => ({ id: perm, label: PERMISSION_DEFINITIONS.find((d) => d.key === perm)?.label ?? perm })),
+  }));
+
   return (
     <AppShell
       ctx={ctx}
@@ -24,7 +32,7 @@ export default async function PermissionsPage() {
       title="Permissions"
       subtitle="Associez des permissions du site aux rôles Discord. Discord reste la source de vérité des rôles détenus par chaque membre."
     >
-      <PermissionsWorkspace initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
+      <PermissionsWorkspace packs={packs} initialRoles={roles} groups={groups} delegable={[...ctx.permissions]} csrfToken={ctx.csrfToken} />
     </AppShell>
   );
 }
