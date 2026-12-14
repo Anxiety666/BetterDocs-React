@@ -79,14 +79,50 @@ export function LiveAdmin({ csrfToken }: { csrfToken: string }) {
 
   return (
     <div className="space-y-8">
-      <details className="card border-ok/40 px-4 text-sm">
-        <summary className="flex py-3 cursor-pointer items-center font-medium">Règles de la veille</summary>
-        <p className="pb-4" role="note">
-          La veille interroge uniquement MetaForge et Steam. Les nouveautés arrivent en <strong>brouillon</strong> ; une fiche corrigée à la
-          main n’est jamais écrasée ; rien n’est publié sans validation d’un responsable. Intervalle minimal : 15 minutes. Les membres
-          consultent le résultat dans la page publique ZOBIUM LIVE.
-        </p>
-      </details>
+      <section className="card p-5 text-sm" aria-label="Comment ça marche">
+        <h2 className="text-base font-display font-medium">Comment ça marche, en trois temps</h2>
+        <ol className="mt-3 grid gap-3 sm:grid-cols-3">
+          <li className="rounded-lg border border-line p-3">
+            <p className="font-medium">1. Lancer la veille</p>
+            <p className="mt-1 text-dim">
+              Le site va chercher les données du jeu (MetaForge et Steam uniquement) et les compare à vos fiches. Ça ne change rien de
+              visible.
+            </p>
+          </li>
+          <li className="rounded-lg border border-line p-3">
+            <p className="font-medium">2. Relire les changements</p>
+            <p className="mt-1 text-dim">
+              Chaque différence arrive en brouillon. Vous voyez l’avant et l’après, puis vous choisissez Valider ou Refuser.
+            </p>
+          </li>
+          <li className="rounded-lg border border-line p-3">
+            <p className="font-medium">3. Les membres voient le résultat</p>
+            <p className="mt-1 text-dim">
+              Seuls les changements validés apparaissent dans ZOBIUM LIVE. Une fiche que vous avez corrigée à la main n’est jamais écrasée.
+            </p>
+          </li>
+        </ol>
+        <details className="mt-3 text-dim">
+          <summary className="cursor-pointer select-none py-2 text-xs text-muted hover:text-fg">
+            Que signifient « nouvelle », « modifiée », « absente » ?
+          </summary>
+          <ul className="space-y-1 pb-1 text-xs">
+            <li>
+              <strong className="text-fg">Nouvelle fiche</strong> : un élément existe dans la source mais pas chez vous. Valider crée la
+              fiche (en brouillon à publier).
+            </li>
+            <li>
+              <strong className="text-fg">Donnée modifiée</strong> : une valeur a changé dans la source (par exemple un chiffre). Valider
+              met la fiche à jour.
+            </li>
+            <li>
+              <strong className="text-fg">Absente de la source</strong> : l’élément n’est plus dans la source. Rien n’est supprimé : la
+              fiche est seulement signalée « à revérifier ».
+            </li>
+          </ul>
+          <p className="mt-2 text-xs">Recommandé : lancer la veille une fois par jour au plus (intervalle minimal : 15 minutes).</p>
+        </details>
+      </section>
       <section className="card flex flex-wrap items-center justify-between gap-3 p-5" aria-labelledby="lv-run">
         <div>
           <h2 id="lv-run" className="text-lg font-display font-medium">

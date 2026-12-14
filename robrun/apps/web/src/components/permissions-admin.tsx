@@ -253,6 +253,32 @@ export function PermissionsAdmin({
                 </label>
               </div>
 
+              <details className="mt-4 rounded-lg border border-line px-4 text-sm">
+                <summary className="cursor-pointer select-none py-3 font-medium">Comment lire cet écran ?</summary>
+                <ul className="space-y-1.5 pb-4 text-dim">
+                  <li>
+                    <strong className="text-fg">Cocher un droit</strong> l’accorde à tous les membres qui ont ce rôle Discord. Les droits
+                    s’additionnent : un membre cumule ceux de tous ses rôles.
+                  </li>
+                  <li>
+                    <strong className="text-fg">Rien ne change avant « Enregistrer »</strong>. Ensuite l’effet est immédiat (au plus
+                    quelques secondes) et le changement est écrit dans le journal d’audit.
+                  </li>
+                  <li>
+                    <strong className="text-fg">Droit grisé</strong> : vous ne pouvez pas accorder ce que vous n’avez pas vous-même, ni
+                    modifier un rôle égal ou supérieur au vôtre. C’est une protection, pas un bug.
+                  </li>
+                  <li>
+                    <strong className="text-fg">Droit « sensible »</strong> : il touche aux données d’autres membres ou à l’administration.
+                    À réserver aux rôles de confiance ; jamais accordé automatiquement.
+                  </li>
+                  <li>
+                    <strong className="text-fg">Conseil</strong> : commencez par les « packs recommandés » (droits non sensibles) puis
+                    ajustez rôle par rôle.
+                  </li>
+                </ul>
+              </details>
+
               {readOnly && (
                 <p className="mt-4 rounded-lg border border-gold/40 bg-gold/10 p-3 text-sm text-gold" role="note">
                   Ce rôle est égal ou supérieur à votre rôle le plus élevé : vous pouvez le consulter, pas le modifier.

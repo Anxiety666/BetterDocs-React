@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
+import { Field } from './ui/setting';
 import { Hint } from './hint';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
@@ -170,25 +171,37 @@ function Editor({
             <p className="mt-1 text-dim">{formError}</p>
           </div>
         )}
-        <div>
-          <label htmlFor="o-title" className="label">
-            Titre
-          </label>
+        <Field
+          label="Titre de l’opération"
+          htmlFor="o-title"
+          info={{
+            what: 'Le nom que les membres voient dans la liste et sur Discord.',
+            why: 'Permettre de reconnaître l’opération d’un coup d’œil.',
+            recommended: 'court et précis, par exemple « Braquage de la banque, soirée »',
+          }}
+        >
           <input id="o-title" className="input" maxLength={120} value={d.title} onChange={(e) => set('title', e.target.value)} />
           {err('title')}
-        </div>
-        <div>
-          <label htmlFor="o-obj" className="label">
-            Objectif
-          </label>
+        </Field>
+        <Field
+          label="Objectif"
+          htmlFor="o-obj"
+          info={{
+            what: 'Ce que le clan doit accomplir, en une phrase.',
+            why: 'Les membres décident de venir ou non d’après cette phrase.',
+          }}
+        >
           <input id="o-obj" className="input" maxLength={400} value={d.objective} onChange={(e) => set('objective', e.target.value)} />
-          <p className="hint">Ce que le clan doit accomplir, en une phrase.</p>
           {err('objective')}
-        </div>
-        <div>
-          <label htmlFor="o-desc" className="label">
-            Détails (facultatif)
-          </label>
+        </Field>
+        <Field
+          label="Détails (facultatif)"
+          htmlFor="o-desc"
+          info={{
+            what: 'Consignes, équipement à prévoir, point de rendez-vous.',
+            effect: 'Affiché sur la fiche de l’opération et dans le message Discord s’il est publié.',
+          }}
+        >
           <textarea
             id="o-desc"
             className="input min-h-24"
@@ -197,7 +210,10 @@ function Editor({
             onChange={(e) => set('description', e.target.value)}
           />
           {err('description')}
-        </div>
+        </Field>
+        <p className="hint -mb-2">
+          Date et heure : toujours à l’heure de Paris. Les membres voient l’heure et un compte à rebours ; une date passée est refusée.
+        </p>
         <div className="grid gap-4 sm:grid-cols-4">
           <div className="sm:col-span-2">
             <label htmlFor="o-date" className="label">

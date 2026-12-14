@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from './feedback';
+import { SettingHelp } from './ui/setting';
 import { ErrorBox, Loading } from './ui/states';
 
 type State = 'eligible' | 'too_soon' | 'max_reached' | 'dm_closed' | 'pending';
@@ -250,21 +251,25 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
             checked={draft.autoEnabled}
             onChange={(e) => setDraft({ ...draft, autoEnabled: e.target.checked })}
           />
-          <span>
-            Envoyer automatiquement les rappels
-            <span className="hint block">
-              Désactivé par défaut. Avec les réglages recommandés : un rappel tous les {draft.minIntervalDays} jours au plus,{' '}
-              {draft.maxReminders} rappels maximum par membre, aucun envoi pendant les {draft.graceDays} premiers jours. Ceux qui refusent
-              ne sont jamais relancés ; votre droit est revérifié à chaque envoi.
-            </span>
-          </span>
+          <span className="font-medium">Envoyer automatiquement les rappels</span>
         </label>
+        <SettingHelp
+          info={{
+            what: `Le bot écrit en message privé aux membres qui ne se sont jamais connectés au site : au plus un rappel tous les ${draft.minIntervalDays} jours, ${draft.maxReminders} rappels maximum par membre, rien pendant les ${draft.graceDays} premiers jours.`,
+            why: 'Faire venir sur le site les membres qui ne l’ont jamais ouvert, sans que vous ayez à les relancer à la main.',
+            effect:
+              'Activé : des messages privés partent seuls, dans les limites ci-dessus. Désactivé : rien ne part sans votre clic sur « Envoyer ». Un membre qui refuse n’est jamais relancé.',
+            recommended: 'laisser désactivé tant que vous n’avez pas vu l’aperçu du message',
+            requires: 'Le droit « rappels » et la liste des membres ; votre droit est revérifié à chaque envoi.',
+          }}
+        />
         <details className="rounded-lg border border-line px-4">
-          <summary className="flex py-3 cursor-pointer items-center text-sm font-medium">
+          <summary className="flex cursor-pointer items-center py-3 text-sm font-medium">
             <span aria-hidden className="mr-2 text-dim">
               +
             </span>
-            Réglages avancés : message et fréquence
+            Réglages avancés : texte du message et fréquence
+            <span className="ml-2 text-xs font-normal text-dim">· les valeurs par défaut conviennent à la plupart des clans</span>
           </summary>
           <div className="space-y-4 pb-4 pt-1">
             <div>
@@ -291,7 +296,7 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
               <NumberField
                 id="rem-interval"
                 label="Délai entre deux rappels (jours)"
-                hint="Recommandé : 7. Plus court = plus de dérangement pour le membre."
+                hint="Recommandé : 7 jours. Plus court = le membre est dérangé plus souvent ; plus long = il est relancé plus rarement."
                 value={draft.minIntervalDays}
                 min={1}
                 max={90}
@@ -300,7 +305,7 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
               <NumberField
                 id="rem-max"
                 label="Nombre maximal de rappels par membre"
-                hint="Recommandé : 3. Au-delà, le membre n’est plus sollicité."
+                hint="Recommandé : 3. Une fois ce nombre atteint, le membre n’est plus jamais sollicité."
                 value={draft.maxReminders}
                 min={1}
                 max={10}
@@ -309,7 +314,7 @@ export function RemindersAdmin({ csrfToken }: { csrfToken: string }) {
               <NumberField
                 id="rem-grace"
                 label="Délai d’accueil (jours)"
-                hint="Recommandé : 7. Un nouvel arrivant n’est pas relancé avant ce délai."
+                hint="Recommandé : 7 jours. Laisse à un nouvel arrivant le temps de découvrir le site seul avant tout rappel."
                 value={draft.graceDays}
                 min={0}
                 max={365}

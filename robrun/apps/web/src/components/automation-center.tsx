@@ -9,6 +9,7 @@ import { DiscordText } from './discord-text';
 import { readinessOf } from '@/lib/automation-readiness';
 import { ModelPicker, type ModelItem, type ModelStyle } from './automation-models';
 import { AutomationWizard } from './automation-wizard';
+import { SettingHelp } from './ui/setting';
 import { ErrorBox, Loading } from './ui/states';
 
 type ParamValue = string | number | boolean;
@@ -729,8 +730,17 @@ function AutomationCard({
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor={`ch-${card.key}`} className="label">
-                Salon Discord
+                Où publier le message
               </label>
+              <SettingHelp
+                info={{
+                  what: 'Le salon Discord où le bot enverra ce message.',
+                  why: 'Choisir l’endroit où le clan le verra, sans que vous ayez à poster vous-même.',
+                  effect:
+                    'Changer de salon déplace les prochains envois ; les anciens messages restent où ils sont. Rien ne part tant que l’automatisation est désactivée.',
+                  requires: 'Le bot doit pouvoir écrire dans ce salon (sinon un avertissement s’affiche).',
+                }}
+              />
               <select
                 id={`ch-${card.key}`}
                 className="input"
@@ -791,8 +801,17 @@ function AutomationCard({
           {canAdv && (
             <div>
               <label htmlFor={`dl-${card.key}`} className="label">
-                Mode de diffusion
+                Quelles informations afficher
               </label>
+              <SettingHelp
+                info={{
+                  what: 'Complet : les noms et montants apparaissent. Anonymisé : aucune donnée de membre.',
+                  why: 'Protéger la vie privée si le salon est ouvert à beaucoup de monde.',
+                  effect:
+                    'Le mode complet dans un salon non réservé demande la confirmation d’un administrateur principal à l’enregistrement.',
+                  recommended: 'anonymisé dans un salon ouvert à tous',
+                }}
+              />
               <select
                 id={`dl-${card.key}`}
                 className="input"
@@ -884,6 +903,10 @@ function AutomationCard({
           {advanced && canAdv && (
             <div className="space-y-4 rounded-md border border-line p-3" aria-label="Réglages avancés">
               <p className="text-sm font-medium">Réglages avancés</p>
+              <p className="hint">
+                Facultatif : titre, texte, couleur, jours et horaires. Les valeurs par défaut conviennent à la plupart des clans ; le bouton
+                de restauration remet les défauts. Un aperçu ou un test n’envoie jamais de vraies données ni de mention.
+              </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label htmlFor={`ti-${card.key}`} className="label">

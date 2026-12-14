@@ -134,6 +134,29 @@ export function BotStatusView({ csrfToken }: { csrfToken: string }) {
           </dl>
         </section>
       </div>
+      <section className="card p-5 text-sm" aria-labelledby="b-aide">
+        <h2 id="b-aide" className="text-base font-display font-medium">
+          Que faire selon l’état ?
+        </h2>
+        <ul className="mt-3 space-y-2 text-dim">
+          <li>
+            <strong className="text-fg">Connecté, synchronisation réussie</strong> : tout va bien, il n’y a rien à faire.
+          </li>
+          <li>
+            <strong className="text-fg">Déconnecté ou inconnu</strong> : le bot est arrêté ou ne joint pas Discord. Les messages (annonces,
+            opérations, rappels, automatisations) ne partent plus, mais rien n’est perdu : ils reprennent au redémarrage. Redémarrez le
+            service du bot sur votre hébergement.
+          </li>
+          <li>
+            <strong className="text-fg">Synchronisation en erreur</strong> : les listes de membres et de rôles peuvent être en retard. Les
+            droits, eux, sont toujours revérifiés auprès de Discord ; en cas d’échec, l’accès est refusé par sécurité.
+          </li>
+        </ul>
+        <p className="mt-3 text-xs text-dim">
+          Ce qui se règle ailleurs : salons et rôles dans « Automatisation », « Configuration » et « Opérations » ; le jeton du bot et
+          l’accès à la base se configurent uniquement sur le serveur, jamais depuis le site.
+        </p>
+      </section>
       <p className="flex flex-wrap items-center justify-between gap-3 text-xs text-dim">
         <span>
           Actualisé automatiquement toutes les 15 s{loadedAt ? ` · dernière lecture ${formatDate(loadedAt)}` : ''}. Un signal de vie périmé

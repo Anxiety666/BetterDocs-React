@@ -45,3 +45,10 @@ export function headerVariantOf(href: string): HeaderVariantId {
   if (href === '/profil') return 'contextual';
   return 'compact';
 }
+
+/** Illustration d'ambiance d'une page à en-tête compact (ordinateur seulement) ; null = aucune (finances, administration…). */
+export function sceneOf(href: string): UniverseId | 'ops' | null {
+  if (href.startsWith('/operations')) return 'ops';
+  const u = universeOf(href);
+  return u === 'academy' || u === 'strategy' || u === 'live' || u === 'intel' ? u : null;
+}

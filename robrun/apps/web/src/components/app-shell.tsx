@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
 import { NAV_GROUPS, navItems, visibleRoutes, type RouteDef } from '@/lib/routes';
-import { UNIVERSES, headerVariantOf, universeOf } from '@/lib/universe';
+import { UNIVERSES, headerVariantOf, sceneOf, universeOf } from '@/lib/universe';
 import { PageHero, type HeaderVariant } from './ui/hero';
 import { MobileNav, type TabItem } from './mobile-nav';
 import { Avatar } from './avatar';
@@ -306,6 +306,7 @@ export async function AppShell({
                 subtitle={subtitle}
                 variant={variant ?? headerVariantOf(current)}
                 back={back}
+                scene={sceneOf(current)}
               />
             )}
           </div>

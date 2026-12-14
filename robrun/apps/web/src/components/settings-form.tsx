@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/format';
 import { themeVars } from '@/lib/site-theme';
 import { useFeedback } from './feedback';
 import { Icon } from './icons';
+import { Field } from './ui/setting';
 
 interface Settings {
   displayName: string;
@@ -139,11 +140,17 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
     <div className="grid gap-6 lg:grid-cols-3">
       <form onSubmit={(e) => void save(e)} className="card space-y-5 p-6 lg:col-span-2" noValidate>
         <fieldset disabled={!canManage || busy} className="space-y-5">
-          <legend className="eyebrow mb-2">Identité du site</legend>
-          <div>
-            <label htmlFor="s-name" className="label">
-              Nom d&apos;affichage
-            </label>
+          <legend className="eyebrow mb-2">Identité du site : ce que voient les membres</legend>
+          <Field
+            label="Nom du site"
+            htmlFor="s-name"
+            info={{
+              what: 'Le nom affiché en haut de chaque page et dans l’onglet du navigateur.',
+              why: 'Donner une identité au site de votre clan.',
+              effect: 'Change immédiatement le nom que voient tous les membres, y compris sur la page de connexion.',
+              recommended: 'le nom de votre clan, 40 caractères au plus',
+            }}
+          >
             <input
               id="s-name"
               className="input"
@@ -153,11 +160,18 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
               aria-invalid={Boolean(errors.displayName)}
             />
             {errors.displayName && <p className="hint !text-signal">{errors.displayName}</p>}
-          </div>
-          <div>
-            <label htmlFor="s-color" className="label">
-              Couleur principale
-            </label>
+          </Field>
+          <Field
+            label="Couleur du site"
+            htmlFor="s-color"
+            info={{
+              what: 'La couleur des boutons principaux et des mises en avant.',
+              why: 'Faire ressembler le site aux couleurs de votre clan.',
+              effect:
+                'Tous les membres voient la nouvelle couleur au prochain chargement. Une couleur trop sombre est refusée : le texte deviendrait illisible.',
+              recommended: 'une couleur vive, le contrôle de lisibilité ci-dessous doit rester vert',
+            }}
+          >
             <div className="flex items-center gap-3">
               <input
                 type="color"
@@ -184,11 +198,16 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
                     ? `Contraste ${ratio.toFixed(1)}:1 avec le fond : trop sombre (minimum ${MIN_ACCENT_CONTRAST}:1).`
                     : `Contraste ${ratio.toFixed(1)}:1 avec le fond : lisible.`)}
             </p>
-          </div>
-          <div>
-            <label htmlFor="s-welcome" className="label">
-              Message d&apos;accueil
-            </label>
+          </Field>
+          <Field
+            label="Message d’accueil"
+            htmlFor="s-welcome"
+            info={{
+              what: 'Un court texte affiché sur la page d’accueil de chaque membre.',
+              why: 'Souhaiter la bienvenue, rappeler une règle ou une priorité du moment.',
+              effect: 'Visible par tous les membres connectés dès l’enregistrement. Laissez vide pour ne rien afficher.',
+            }}
+          >
             <textarea
               id="s-welcome"
               className="input min-h-24"
@@ -196,12 +215,17 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
               maxLength={500}
               onChange={(e) => set('welcomeMessage', e.target.value)}
             />
-            <p className="hint">Affiché sur le tableau de bord de tous les membres. {[...form.welcomeMessage].length} / 500</p>
-          </div>
-          <div>
-            <label htmlFor="s-desc" className="label">
-              Description du serveur
-            </label>
+            <p className="hint">{[...form.welcomeMessage].length} / 500 caractères</p>
+          </Field>
+          <Field
+            label="Présentation du clan"
+            htmlFor="s-desc"
+            info={{
+              what: 'Une description plus longue de votre clan ou de votre serveur.',
+              why: 'Présenter le clan aux nouveaux membres.',
+              effect: 'Affichée aux membres ; aucun effet sur les droits, les finances ni le bot.',
+            }}
+          >
             <textarea
               id="s-desc"
               className="input min-h-28"
@@ -209,8 +233,8 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
               maxLength={1000}
               onChange={(e) => set('serverDescription', e.target.value)}
             />
-            <p className="hint">{[...form.serverDescription].length} / 1000</p>
-          </div>
+            <p className="hint">{[...form.serverDescription].length} / 1000 caractères</p>
+          </Field>
         </fieldset>
         {canManage ? (
           <div className="flex items-center gap-3">

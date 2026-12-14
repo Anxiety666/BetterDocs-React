@@ -1,5 +1,6 @@
 'use client';
 
+import { Field } from './ui/setting';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
@@ -340,10 +341,16 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
               {err('region')}
             </div>
           </div>
-          <div>
-            <label htmlFor="d-server" className="label">
-              Serveur (facultatif)
-            </label>
+          <Field
+            label="Serveur de jeu (facultatif)"
+            htmlFor="d-server"
+            info={{
+              what: 'Le nom du serveur ROB RUN où le clan se retrouve au départ.',
+              why: 'Dire aux membres où aller. Tant qu’il est inconnu, « À déterminer » est affiché.',
+              effect: 'Si le départ est déjà publié sur Discord, le message existant est mis à jour : rien n’est renvoyé.',
+              recommended: 'laisser vide tant que le serveur n’est pas connu',
+            }}
+          >
             <input
               id="d-server"
               className="input"
@@ -352,15 +359,16 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
               onChange={(e) => set('serverName', e.target.value)}
               placeholder="À déterminer"
             />
-            <p className="hint">
-              Laissez vide tant que le serveur n’est pas connu : vous pourrez le renseigner plus tard, le message Discord se mettra à jour.
-            </p>
             {err('serverName')}
-          </div>
-          <div>
-            <label htmlFor="d-msg" className="label">
-              Message personnalisé (facultatif)
-            </label>
+          </Field>
+          <Field
+            label="Message pour le clan (facultatif)"
+            htmlFor="d-msg"
+            info={{
+              what: 'Une consigne courte ajoutée au message du départ.',
+              effect: 'Visible sur la fiche et dans le message Discord. Ne change ni la date, ni les rappels.',
+            }}
+          >
             <textarea
               id="d-msg"
               className="input min-h-20"
@@ -369,12 +377,19 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
               onChange={(e) => set('message', e.target.value)}
             />
             {err('message')}
-          </div>
+          </Field>
           {!next && (
-            <div>
-              <label htmlFor="d-role" className="label">
-                Rôle à notifier à la publication (facultatif)
-              </label>
+            <Field
+              label="Rôle à prévenir (facultatif)"
+              htmlFor="d-role"
+              info={{
+                what: 'Le rôle Discord mentionné quand le départ est publié.',
+                why: 'Faire apparaître une notification chez les membres de ce rôle.',
+                effect:
+                  'La mention n’est envoyée qu’une seule fois, à la première publication. Modifier le départ ensuite ne re-mentionne personne.',
+                requires: 'Le rôle doit être mentionnable sur Discord.',
+              }}
+            >
               <select id="d-role" className="input" value={form.mentionRoleId} onChange={(e) => set('mentionRoleId', e.target.value)}>
                 <option value="">Aucun</option>
                 {roles.map((r) => (
@@ -383,8 +398,7 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
                   </option>
                 ))}
               </select>
-              <p className="hint">Le rôle doit être mentionnable ; il n’est notifié qu’une fois, à la publication.</p>
-            </div>
+            </Field>
           )}
           <div className="flex flex-wrap gap-2">
             <button className="btn btn-primary" disabled={busy || !form.date}>
@@ -414,10 +428,17 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
           Publication Discord et rappels
         </h2>
         <div className="mt-4 space-y-4">
-          <div>
-            <label htmlFor="d-channel" className="label">
-              Salon de publication
-            </label>
+          <Field
+            label="Salon de publication"
+            htmlFor="d-channel"
+            info={{
+              what: 'Le salon Discord où le bot publie l’annonce du départ.',
+              why: 'Prévenir le clan là où il discute déjà.',
+              effect:
+                'Rien n’est publié tant que vous ne cliquez pas sur « Publier sur Discord ». Choisir « Aucun » désactive les messages.',
+              requires: 'Le bot doit avoir le droit d’écrire dans ce salon (les salons impossibles sont grisés).',
+            }}
+          >
             <select
               id="d-channel"
               className="input"
@@ -434,9 +455,12 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
               ))}
             </select>
             {!data.available && <p className="hint">Discord est injoignable : la liste des salons n’est pas disponible.</p>}
-          </div>
+          </Field>
           <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
-            <legend className="label px-1">Rappels (avant le départ)</legend>
+            <legend className="label px-1">Rappels avant le départ</legend>
+            <p className="hint mb-2">
+              Recommandé : 24 h, 1 h et 15 min. Chaque rappel est un message dans le salon, une seule fois, avec mention des présents.
+            </p>
             <div className="flex flex-wrap gap-4">
               {data.offsets.map((o) => (
                 <label key={o.value} className="flex items-center gap-1.5 text-sm">
