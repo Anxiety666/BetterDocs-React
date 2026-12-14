@@ -59,6 +59,7 @@ import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
+import { explainDiscordError } from './discord-errors';
 
 /**
  * Traitement des interactions Discord. Aucune dépendance à discord.js : les interactions sont décrites par de petites interfaces
@@ -141,7 +142,8 @@ export async function handleCommandInteraction(env: CommandEnv, i: CommandIntera
     await runCommand(env, i);
   } catch (error) {
     env.logger?.error('Erreur dans une commande Discord', { error, command: i.commandName });
-    await i.editReply(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
+    const why = explainDiscordError(error);
+    await i.editReply(one(errorEmbed(why.message, why.title))).catch(() => undefined);
   }
 }
 

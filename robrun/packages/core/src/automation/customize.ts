@@ -25,6 +25,15 @@ function variables(def: AutomationDef, siteName: string, now: Date, count: strin
   return { site: siteName, automatisation: def.label, date, heure, nombre: count };
 }
 
+/** Icône unique par famille d'automatisation (alignée sur `KIND_ICON` du bot). */
+const GROUP_ICON: Record<AutomationDef['group'], string> = {
+  finance: '💰',
+  members: '👥',
+  events: '⚔️',
+  game: '🌐',
+  tech: '🛠️',
+};
+
 /**
  * Applique la personnalisation. Les variables sont une liste fermée (jamais de donnée de membre ni de montant) ; le texte libre est neutralisé
  * (aucune mention brute). Mode anonyme : AUCUNE donnée du message d'origine (ni champs, ni noms, ni mentions de membres).
@@ -47,6 +56,9 @@ export function applyCustomization(
     embed.description = NEUTRAL_TEXT;
   }
   if (c.title) embed.title = clip(renderTemplate(c.title, vars, 100), 256);
+  else if (typeof embed.title === 'string' && !/^\p{Extended_Pictographic}/u.test(embed.title))
+    // Un seul emoji par famille (finances, membres, opérations, jeu, technique) : on reconnaît le type de message d'un coup d'œil.
+    embed.title = clip(`${GROUP_ICON[def.group]} ${embed.title}`, 256);
   if (c.color !== null) embed.color = c.color;
   if (c.body) {
     const intro = renderTemplate(c.body, vars, 800);

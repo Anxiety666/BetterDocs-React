@@ -38,6 +38,7 @@ export interface AutomationCard {
   description: string;
   schedule: AutomationDef['schedule'];
   params: AutomationDef['params'];
+  profiles: NonNullable<AutomationDef['profiles']>;
   roles: AutomationDef['roles'];
   rolesLabel: string | null;
   mentionRole: boolean;
@@ -117,6 +118,7 @@ export async function getAutomationOverview(prisma: PrismaClient, now: Date): Pr
       description: def.description,
       schedule: def.schedule,
       params: def.params,
+      profiles: def.profiles ?? [],
       roles: def.roles,
       rolesLabel: def.rolesLabel ?? null,
       mentionRole: def.mentionRole === true,

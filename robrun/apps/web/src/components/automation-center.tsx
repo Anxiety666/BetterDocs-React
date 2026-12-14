@@ -41,6 +41,7 @@ interface Card {
   description: string;
   schedule: 'daily' | 'weekly' | 'interval';
   params: ParamSpec[];
+  profiles: { id: string; label: string; hint: string; params: Record<string, ParamValue> }[];
   roles: 'none' | 'optional' | 'required';
   rolesLabel: string | null;
   mentionRole: boolean;
@@ -779,6 +780,36 @@ function AutomationCard({
                 </button>
               )}
             </p>
+          )}
+          {card.profiles.length > 0 && (
+            <div className="space-y-2 rounded-md border border-line p-3" aria-label="Profils recommandés">
+              <p className="text-sm font-medium">Profils recommandés</p>
+              <p className="text-sm text-dim">
+                Aucun seuil ne convient à tous les clans : choisissez un profil, il remplit les champs ci-dessous. Rien n’est enregistré
+                avant « Enregistrer ».
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {card.profiles.map((pr) => (
+                  <button
+                    key={pr.id}
+                    type="button"
+                    className="btn !py-1"
+                    disabled={!can || busy}
+                    title={pr.hint}
+                    onClick={() => setValues((prev) => ({ ...prev, ...pr.params }))}
+                  >
+                    {pr.label}
+                  </button>
+                ))}
+              </div>
+              <ul className="space-y-1 text-sm text-dim">
+                {card.profiles.map((pr) => (
+                  <li key={pr.id}>
+                    <span className="text-ink">{pr.label}</span> : {pr.hint}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2">
             {card.params.map((spec) => (

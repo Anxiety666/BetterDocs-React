@@ -19,6 +19,23 @@ export interface TrackDef {
   promise: string;
   /** Pour qui. */
   audience: string;
+  /** Fiche pédagogique du parcours (objectif, acquis, ordre, exemple, exercice, suite). Reprend uniquement des faits déjà présents dans les modules. */
+  guide: TrackGuide;
+}
+
+export interface TrackGuide {
+  /** Ce que vous saurez faire à la fin. */
+  objective: string;
+  /** Ce que vous allez apprendre, point par point (dans l'ordre des modules). */
+  learn: string[];
+  /** Pourquoi cet ordre. */
+  order: string;
+  /** Un fait concret du parcours, pour fixer l'idée. */
+  example: string;
+  /** Mise en pratique en jeu. */
+  exercise: string;
+  /** Parcours conseillé ensuite (null = dernier). */
+  next: TrackId | null;
 }
 
 export interface QuizQuestion {

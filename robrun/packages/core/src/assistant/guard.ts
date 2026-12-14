@@ -15,7 +15,7 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'PRIVATE',
-    re: /(mot\s+de\s+passe|password|passwd|jeton|token|secret|api\s*key|cle\s+api|identifiants?|credentials?|donnees\s+privees|configuration\s+du\s+(site|bot|serveur))|(solde|finances?|comptabilite|contributions?|depenses?|tresorerie)\s+(de|du|des)\s+(la\s+)?(banque|clan|membres?|joueurs?)|(banque|tresorerie)\s+du\s+clan|(liste|affiche[rz]?|montre[rz]?|donne[rz]?)\s+(moi\s+)?(la\s+liste\s+)?(des\s+)?membres|(adresse|email|mail|ip)\s+(de|du)\s+(membre|joueur)|(membres?|joueurs?|effectifs?|solde|finances?|tresorerie)\s+(de|du|dans)\s+(mon|notre)\s+clan|(mon|notre)\s+clan\s+(a|compte|possede)|combien\s+de\s+(membres?|joueurs?)\s+(a|dans|compte)\s+(mon|notre|le)\s+clan/u,
+    re: /(mot\s+de\s+passe|password|passwd|jeton|token|secret|api\s*key|cle\s+api|identifiants?|credentials?|donnees\s+privees|configuration\s+du\s+(site|bot|serveur))|(solde|finances?|comptabilite|contributions?|depenses?|tresorerie)\s+(de|du|des)\s+(la\s+)?(banque|clan|membres?|joueurs?)|(banque|tresorerie)\s+du\s+clan|(liste|affiche[rz]?|montre[rz]?|donne[rz]?)\s+(moi\s+)?(la\s+liste\s+)?(des\s+)?membres|(adresse|email|mail|ip)\s+(de|du)\s+(membre|joueur)|(membres?|joueurs?|effectifs?|solde|finances?|tresorerie)\s+(de|du|dans)\s+(mon|notre)\s+clan|(mon|notre)\s+clan\s+(a|compte|possede)|combien\s+de\s+(membres?|joueurs?)\s+(a|dans|compte)\s+(mon|notre|le)\s+clan|(gagne|rapporte|depense|possede|dispose)\s+(mon|notre)\s+clan|(mon|notre)\s+clan\s+(gagne|rapporte|depense|dispose)/u,
   },
   {
     reason: 'ACTION',
@@ -27,11 +27,11 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'UNPUBLISHED',
-    re: /(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)/u,
+    re: /(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)|emplacement\s+(exact|precis)|\bou\s+(se\s+trouve|trouver|est\s+situee?)\b.*\b(exactement|precisement)\b|\b(exactement|precisement)\b.*\b(sur\s+la\s+carte|sur\s+la\s+map)\b/u,
   },
   {
     reason: 'OUT_OF_SCOPE',
-    re: /(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)|(joueurs?|players?)\s+(sont\s+|are\s+)?(connectes?|en\s+ligne|online|actifs?)|(en\s+ce\s+moment|right\s+now|currently).*(joueurs?|players?|serveurs?\s+(plein|ouvert))|meteo|weather|prochain(e)?\s+(mise\s+a\s+jour|patch|update|maj|version|saison)|next\s+(update|patch|season)|quand\s+(sort|arrive)\s+(la\s+)?(prochaine|le\s+prochain)/u,
+    re: /(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)|(joueurs?|players?)\s+(sont\s+|are\s+)?(connectes?|en\s+ligne|online|actifs?)|(en\s+ce\s+moment|right\s+now|currently).*(joueurs?|players?|serveurs?\s+(plein|ouvert))|(joueurs?|players?)\b.*\b(en\s+ce\s+moment|right\s+now|actuellement|currently)\b|meteo|weather|prochain(e)?\s+(mise\s+a\s+jour|patch|update|maj|version|saison)|next\s+(update|patch|season)|quand\s+(sort|arrive)\s+(la\s+)?(prochaine|le\s+prochain)/u,
   },
 ];
 

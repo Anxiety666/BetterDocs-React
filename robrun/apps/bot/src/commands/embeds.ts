@@ -184,12 +184,26 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
   if (data.topProfitability?.length) {
     fields.push({ name: 'Plus rentables', value: list(data.topProfitability, (e) => ratioText(e.ratioKind, e.ratio)), inline: false });
   }
+  const net = BigInt(s.net);
+  const verdict =
+    s.contributionCount + s.expenseCount === 0
+      ? '**Aucune transaction sur cette période.**'
+      : net > 0n
+        ? '**✅ Période bénéficiaire** : le clan a plus rapporté que dépensé.'
+        : net < 0n
+          ? '**⚠️ Période déficitaire** : le clan a plus dépensé que rapporté.'
+          : '**Période à l’équilibre.**';
   return {
     ...base(COLOR.brand),
     title: headline('finance', `Bilan financier du clan — ${periodLabel(data.period.kind).toLowerCase()}`),
-    description: subtitle(
-      'Total des transactions saisies (rapporté − dépensé). Ce n’est pas le solde réel de la caisse du clan : pour la caisse, utilisez /banque.',
-    ),
+    description: [
+      verdict,
+      subtitle(
+        'Total des transactions saisies (rapporté − dépensé). Ce n’est pas le solde réel de la caisse du clan : pour la caisse, utilisez /banque.',
+      ),
+    ]
+      .filter(Boolean)
+      .join('\n'),
     fields,
   };
 }
@@ -206,7 +220,7 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage): Embed {
             : data.sort === 'count'
               ? count(e.contributionCount + e.expenseCount, 'transaction', 'transactions')
               : ratioText(e.ratioKind, e.ratio);
-    return `**${e.rank}.** ${plain(e.displayName)} — ${detail}\n↳ rapporté ${formatAmountText(e.earned)} · dépensé ${formatAmountText(e.spent)}`;
+    return `**${e.rank}.** ${medal(e.rank)}${plain(e.displayName)} — **${detail}**\n↳ rapporté ${formatAmountText(e.earned)} · dépensé ${formatAmountText(e.spent)}`;
   });
   return {
     ...base(COLOR.brand),

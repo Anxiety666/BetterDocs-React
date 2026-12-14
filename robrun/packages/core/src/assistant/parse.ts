@@ -113,9 +113,11 @@ export function extractPlayers(raw: string): number | undefined {
     if (n >= 1 && n <= 16) return n;
   }
   const end = /\ba\s+(\d)\s*\??\s*$/u.exec(f);
-  if (end?.[1] && Number(end[1]) >= 1 && /rentab|gagn|braqu|heist|equipe|faire|jouer/u.test(f)) return Number(end[1]);
+  if (end?.[1] && Number(end[1]) >= 1 && /rentab|gagn|braqu|heist|equipe|faire|jou/u.test(f)) return Number(end[1]);
   const on = /\bon\s+(?:est|sera|serait|sommes)\s+(\d{1,2})\b/u.exec(f);
   if (on?.[1] && Number(on[1]) >= 1 && Number(on[1]) <= 16) return Number(on[1]);
+  const play = /\b(?:je|on|nous|j)\s*(?:joue|jouons|joues|suis|sommes|sera|serons)\s+(?:a|en)\s+(\d{1,2})\b/u.exec(f);
+  if (play?.[1] && Number(play[1]) >= 1 && Number(play[1]) <= 16) return Number(play[1]);
   const m2 = /(?<!\p{L})à\s*(\d{1,2})(?!\d)/u.exec(raw.toLowerCase());
   if (m2?.[1] && /braqu|heist|equipe/u.test(f)) {
     const n = Number(m2[1]);
@@ -232,6 +234,7 @@ const RULES: readonly Rule[] = [
     rank: 50,
   },
   { intent: 'TIP', keys: ['astuce', 'astuces', 'tip', 'tips', 'conseil'], rank: 45 },
+  { intent: 'GUIDE', keys: ['blanchi*', 'blanchir', 'laundering', 'launder'], rank: 70 },
   { intent: 'GUIDE', keys: ['guide', 'guides', 'tutoriel', 'apprendre', 'expliquer', 'explique', 'fonctionne'], rank: 30 },
 ];
 
@@ -435,9 +438,11 @@ export function detectIntent(words: string[]): Intent | null {
 /** Sépare « A vs B », « A ou B », « A contre B », « entre A et B ». */
 export function splitCompare(raw: string): string[] {
   const t = raw
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .replace(/[?!.]+$/u, '')
     .replace(
-      /^(?:(?:quelle|quel)\s+(?:est\s+la\s+)?)?(?:compare[rz]?|comparaison|difference|quel est le meilleur|lequel est mieux)\s*(?:entre\s+)?/iu,
+      /^(?:(?:quelle|quel)\s+(?:est\s+)?(?:la\s+|le\s+)?)?(?:(?:la\s+)?compare[rz]?|comparaison|difference|quel est le meilleur|lequel est mieux)\s*(?:entre\s+)?/iu,
       '',
     )
     .replace(/^entre\s+/iu, '')
@@ -480,6 +485,13 @@ export function parseQuestion(rawInput: string, ctx: AssistantContext = {}): Par
     intent = 'GENERAL';
   if (/(que|quoi) faire|par (ou|quoi) commencer|comment (bien )?(demarrer|debuter)/u.test(f) && (intent === null || intent === 'STRATEGY'))
     intent = 'STRATEGY';
+  // « Quoi acheter en premier ? » sans budget : ordre de priorité des investissements, pas un comparatif chiffré.
+  if (
+    budget === null &&
+    !/\b(vehicules?|voitures?|armes?|gun|sacs?|armures?|gilets?|cles?)\b/u.test(f) &&
+    /\b(achet\w*|invest\w*|depens\w*)\b.*\b(premier|premiere|priorite|d abord)\b/u.test(f)
+  )
+    intent = 'BEGINNER';
   let inherited = false;
   const fromContext: (keyof AssistantContext)[] = [];
   // Une question sans intention ou qui commence par « et… » prolonge la précédente.

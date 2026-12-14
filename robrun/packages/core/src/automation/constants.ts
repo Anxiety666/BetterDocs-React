@@ -18,8 +18,19 @@ export interface ParamSpec {
   default: string | number | boolean;
 }
 
+/** Profil recommandé : un jeu de réglages prêt à l'emploi avec son explication (rien n'est enregistré avant « Enregistrer »). */
+export interface AutomationProfile {
+  id: string;
+  label: string;
+  /** Pour quel usage, et ce que cela change (notifications plus ou moins fréquentes). */
+  hint: string;
+  params: Record<string, string | number | boolean>;
+}
+
 export interface AutomationDef {
   key: string;
+  /** Profils recommandés quand aucune valeur ne convient à tous les clans (seuils). */
+  profiles?: AutomationProfile[];
   group: AutomationGroup;
   label: string;
   description: string;
@@ -198,6 +209,26 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     roles: 'none',
     audience: { perms: FIN },
     graceMinutes: 60,
+    profiles: [
+      {
+        id: 'strict',
+        label: 'Vigilant',
+        hint: 'Alerte dès qu’un retrait dépasse 3 fois la moyenne. Pour un clan qui veut tout voir ; plus de messages.',
+        params: { everyMinutes: 15, unusualFactor: 3 },
+      },
+      {
+        id: 'balanced',
+        label: 'Équilibré (recommandé)',
+        hint: 'Alerte au-delà de 5 fois la moyenne, sans seuil de montant. Un bon départ pour la plupart des clans.',
+        params: { everyMinutes: 15, unusualFactor: 5 },
+      },
+      {
+        id: 'discreet',
+        label: 'Discret',
+        hint: 'Alerte seulement au-delà de 10 fois la moyenne : uniquement les retraits vraiment hors norme.',
+        params: { everyMinutes: 30, unusualFactor: 10 },
+      },
+    ],
   },
   // ------------------------------------------------------------------------------------------------ membres
   {
@@ -500,10 +531,40 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     label: 'Alertes de notifications financières en échec',
     description: 'Signale des notifications financières non publiées (les opérations, elles, restent enregistrées).',
     schedule: 'interval',
-    params: [every(15), int('threshold', 'À partir de N échecs', 1, 1, 1000)],
+    params: [
+      every(30),
+      int(
+        'threshold',
+        'À partir de N échecs',
+        3,
+        1,
+        1000,
+        'Un échec isolé est réessayé automatiquement ; 3 ou plus signale un vrai problème (salon, droits du bot).',
+      ),
+    ],
     roles: 'none',
     audience: { perms: ['settings.view'] },
     graceMinutes: 60,
+    profiles: [
+      {
+        id: 'reactive',
+        label: 'Réactif',
+        hint: 'Alerte dès le premier échec, vérifié toutes les 15 minutes. Pour une phase de mise en service ; peut être bruyant.',
+        params: { everyMinutes: 15, threshold: 1 },
+      },
+      {
+        id: 'balanced',
+        label: 'Équilibré (recommandé)',
+        hint: 'Alerte à partir de 3 échecs, vérifié toutes les 30 minutes : ignore une panne passagère de Discord.',
+        params: { everyMinutes: 30, threshold: 3 },
+      },
+      {
+        id: 'calm',
+        label: 'Calme',
+        hint: 'Alerte à partir de 10 échecs, vérifié toutes les heures. Pour un salon technique peu surveillé.',
+        params: { everyMinutes: 60, threshold: 10 },
+      },
+    ],
   },
 ];
 

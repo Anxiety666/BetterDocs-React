@@ -26,6 +26,14 @@ interface Track {
   title: string;
   promise: string;
   audience: string;
+  guide: {
+    objective: string;
+    learn: string[];
+    order: string;
+    example: string;
+    exercise: string;
+    next: string | null;
+  };
   modules: Mod[];
   done: number;
 }
@@ -190,6 +198,40 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
                 Pour : {t.audience} · {t.done} / {t.modules.length} terminé{t.done > 1 ? 's' : ''}
               </p>
             </div>
+            <details className="card p-4 text-sm">
+              <summary className="min-h-11 cursor-pointer font-medium">Objectif, méthode et suite du parcours</summary>
+              <div className="mt-3 space-y-3">
+                <p>
+                  <span className="font-medium">À la fin, vous saurez :</span> {t.guide.objective}
+                </p>
+                <div>
+                  <p className="font-medium">Au programme, dans l’ordre</p>
+                  <ol className="ml-5 list-decimal text-dim">
+                    {t.guide.learn.map((l) => (
+                      <li key={l}>{l}</li>
+                    ))}
+                  </ol>
+                  <p className="mt-1 text-dim">{t.guide.order}</p>
+                </div>
+                <p>
+                  <span className="font-medium">Exemple concret :</span> {t.guide.example}
+                </p>
+                <p>
+                  <span className="font-medium">À essayer en jeu :</span> {t.guide.exercise}
+                </p>
+                <p className="text-dim">
+                  Chaque module se termine par un quiz corrigé et une liste de contrôle. Ce parcours ne reprend que des informations
+                  recoupées de l’encyclopédie ; les points encore incertains sont signalés dans la fiche « Points à confirmer ».
+                  {t.guide.next && (
+                    <>
+                      {' '}
+                      <span className="text-ink">Ensuite :</span> parcours{' '}
+                      {data.tracks.find((x) => x.id === t.guide.next)?.title ?? t.guide.next}.
+                    </>
+                  )}
+                </p>
+              </div>
+            </details>
             <ol className="grid gap-3 sm:grid-cols-2">
               {t.modules.map((m) => (
                 <li key={m.slug}>

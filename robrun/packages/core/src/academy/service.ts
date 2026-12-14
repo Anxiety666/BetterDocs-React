@@ -10,6 +10,7 @@ import {
   type AcademyLevel,
   type ModuleDef,
   type QuizQuestion,
+  type TrackGuide,
   type TrackId,
 } from './types';
 
@@ -119,6 +120,7 @@ export interface TrackView {
   title: string;
   promise: string;
   audience: string;
+  guide: TrackGuide;
   modules: {
     slug: string;
     title: string;

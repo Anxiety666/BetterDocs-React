@@ -97,6 +97,10 @@ const INTENT_QUERY: Partial<Record<Intent, string>> = {
 
 interface Ctx {
   p: ParsedQuestion;
+  /** Fiches du tour précédent quand la question est un suivi : leurs passages passent en premier. */
+  anchorSlugs?: string[];
+  /** Radicaux (5 lettres) du nom de la fiche suivie : les fiches voisines (« police » → « policiers ») sont favorisées. */
+  anchorStems?: string[];
   now: Date;
   used: Map<string, EntryLite>;
   sections: AnswerSection[];
@@ -372,6 +376,41 @@ const mentions = (h: PassageHit, word: string): boolean => {
   return queryTerms(word).expanded.some((x) => hay.includes(x));
 };
 
+/**
+ * Langage familier et SMS → forme courante (jamais lié à une question précise : table de vocabulaire générale).
+ * Appliqué mot entier, après la correction des fautes.
+ */
+const FAMILIAR: Record<string, string> = {
+  keuf: 'police',
+  keufs: 'police',
+  poulets: 'police',
+  koi: 'quoi',
+  kwa: 'quoi',
+  pr: 'pour',
+  pk: 'pourquoi',
+  pcq: 'parce que',
+  jfais: 'je fais',
+  jfé: 'je fais',
+  jpeux: 'je peux',
+  jsuis: 'je suis',
+  gun: 'arme',
+  guns: 'armes',
+  flingue: 'arme',
+  flingues: 'armes',
+  pétoire: 'arme',
+  fric: 'argent',
+  thune: 'argent',
+  dargen: 'd’argent',
+  dargent: 'd’argent',
+  blanchimen: 'blanchiment',
+  bcp: 'beaucoup',
+  qq: 'quelques',
+  tt: 'tout',
+};
+export function familiarize(text: string): string {
+  return text.replace(/(?:gilet\s+)?pare[-\s]balles?/giu, 'gilet').replace(/[\p{L}]+/gu, (w) => FAMILIAR[w.toLowerCase()] ?? w);
+}
+
 /** Suivi sans sujet propre : commence par « et… », contient un pronom (« il », « celui-là ») ou se réduit à un mot ou deux. */
 function isFollowUpOfEntity(p: ParsedQuestion, question: string): boolean {
   const f = fold(question);
@@ -414,14 +453,95 @@ async function followAttribute(d: EngineDeps, c: Ctx, prev: string[]): Promise<b
 const SLUG_TOPIC: Partial<Record<Intent, RegExp>> = {
   PRISON: /peine|prison|evasion|arrest|jail/u,
   POLICE: /police|arrest|peine|wanted|corrupt|pot-de-vin|confisc/u,
+  KEY_INFO: /(?:^|-)cles?(?:-|$)|keycard|decodeur/u,
 };
+/** Mots trop courants pour désigner une fiche à eux seuls. */
+/** Demande d'une valeur chiffrée précise : jamais de fiche « approchante » choisie sur son seul titre. */
+const QUANTITY_RE = /\b(taux|pourcentage|probabilite|chances?|exact|exacte|exactement|combien de temps)\b/u;
+/** Intentions documentaires : seules à choisir une fiche d'après un mot de son identifiant (les autres passent par les tableaux et noms). */
+const TITLE_BOOST_INTENTS = new Set<Intent>([
+  'GENERAL',
+  'GUIDE',
+  'BEGINNER',
+  'STRATEGY',
+  'TIP',
+  'POLICE',
+  'PRISON',
+  'BASE',
+  'RESEARCH',
+  'KEY_INFO',
+]);
+const GENERIC_WORDS = new Set([
+  // trop présents dans les identifiants pour désigner une fiche précise
+  'braquage',
+  'braquages',
+  'armes',
+  'vehicule',
+  'vehicules',
+  'police',
+  'banque',
+  'joueurs',
+  'joueur',
+  'argent',
+  'equipement',
+  'debutant',
+  'debute',
+  // demande d'une valeur exacte : jamais de fiche « approchante »
+  'exact',
+  'exacte',
+  'exactement',
+  'pourcentage',
+  'probabilite',
+  'precis',
+  'precise',
+  'precisement',
+  'quelle',
+  'quelles',
+  'faire',
+  'comment',
+  'quand',
+  'combien',
+  'pourquoi',
+  'jouer',
+  'avoir',
+  'peut',
+  'faut',
+]);
+
 async function passagesFor(d: EngineDeps, c: Ctx, query: string, max = 3): Promise<PassageHit[]> {
+  // Mots de la question (≥ 6 lettres) présents dans l'identifiant d'une fiche (« erreurs » → guide-erreurs-courantes) : la fiche porte sur ce sujet.
+  const qWords =
+    QUANTITY_RE.test(fold(c.p.text)) || !TITLE_BOOST_INTENTS.has(c.p.intent)
+      ? []
+      : fold(c.p.text)
+          .split(' ')
+          .filter((w) => w.length >= 6 && !GENERIC_WORDS.has(w));
   const raw = await searchPassages(d.prisma, query, 20, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']);
+  // Fiches dont l'identifiant reprend un mot de la question (« erreurs » → guide-erreurs-courantes) : ajoutées aux candidates.
+  const own = qWords;
+  if (c.anchorSlugs?.length) {
+    const prior = await loadSlugs(d.prisma, c.anchorSlugs);
+    const name = prior[0] ? (prior[0].nameFr ?? prior[0].nameEn) : '';
+    if (name)
+      for (const h of await searchPassages(d.prisma, `${name} ${c.p.topic}`.trim(), 12, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']))
+        if (c.anchorSlugs.includes(h.slug) || c.anchorStems?.some((w) => h.slug.includes(w))) raw.push(h);
+    for (const h of await searchPassages(d.prisma, name, 6, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']))
+      if (c.anchorSlugs.includes(h.slug)) raw.push(h);
+  }
+  if (own.length) {
+    const extra = await searchPassages(d.prisma, own.join(' '), 10, ['GUIDE', 'TIP', 'MECHANIC', 'GLOSSARY']);
+    for (const h of extra)
+      if (own.some((w) => h.slug.includes(w)) && !raw.some((r) => r.slug === h.slug && r.heading === h.heading)) raw.push(h);
+  }
   const topicWords = fold(c.p.topic)
     .split(' ')
     .filter((w) => w.length >= 4);
   const slugRe = SLUG_TOPIC[c.p.intent];
-  const slugBoost = (slug: string): number => (slugRe?.test(slug) ? 2 : 0);
+  const slugBoost = (slug: string): number =>
+    (slugRe?.test(slug) ? 2 : 0) +
+    (c.anchorSlugs?.includes(slug) ? 4 : 0) +
+    (c.anchorStems?.some((w) => slug.includes(w)) ? 3 : 0) +
+    (qWords.some((w) => slug.includes(w)) ? 3 : 0);
   const score = (h: PassageHit) => {
     const hay = fold(`${h.nameEn} ${h.nameFr ?? ''} ${h.heading} ${h.text}`);
     return topicWords.filter((w) => queryTerms(w).expanded.some((x) => hay.includes(x))).length + slugBoost(h.slug);
@@ -877,6 +997,7 @@ async function askCore(
     /\b(gun shop|equipment store|jewelry store|electronics store|armurerie|bijouterie)\s+(est|ouest)\b/giu,
     (_m, a: string, b: string) => `${a} ${b.toLowerCase() === 'est' ? 'east' : 'west'}`,
   );
+  fixed.text = familiarize(fixed.text);
   const p0 = parseQuestion(fixed.text, ctx);
   const p: ParsedQuestion = opts.forceIntent ? { ...p0, intent: opts.forceIntent, inherited: false } : p0;
   if (!p.text) return noAnswer(p, ctx);
@@ -892,7 +1013,16 @@ async function askCore(
     title: '',
   };
 
-  if (p.intent === 'GENERAL' && !p.inherited && !p.topic && p.names.length === 0 && p.budget === undefined && p.players === undefined) {
+  if (
+    p.intent === 'GENERAL' &&
+    !p.inherited &&
+    !p.topic &&
+    p.names.length === 0 &&
+    p.budget === undefined &&
+    p.players === undefined &&
+    // Suivi (« Où est-il ? », « Combien de joueurs faut-il ? ») : le sujet est celui de la réponse précédente, pas de précision à demander.
+    !(ctx.slugs?.length && fold(question).split(' ').length >= 2)
+  ) {
     return clarify(
       p,
       'Sur quel sujet voulez-vous des informations ? Donnez le nom d’une arme, d’un braquage, d’une clé ou d’une mécanique du jeu.',
@@ -958,7 +1088,9 @@ async function askCore(
         else done = await heistFamily(deps, c, p.topic);
         byName = done;
       }
-      if (!done) {
+      // « Que faire dans la première heure ? » : question de démarrage (guides), pas un classement de braquages.
+      const startOnly = p.intent === 'STRATEGY' && p.budget === undefined && !/braqu|heist|rentab|butin|gain|argent/u.test(fold(p.text));
+      if (!done && !startOnly) {
         await heists(deps, c, false);
         done = c.tables.length > 0;
       }
@@ -1008,6 +1140,11 @@ async function askCore(
     const anchor = prior.find((e) => e.kind !== 'GUIDE' && e.kind !== 'TIP' && e.kind !== 'MECHANIC') ?? prior[0];
     if (anchor && !(await strongName(deps, c))) {
       docQuery = `${anchor.nameFr ?? anchor.nameEn} ${docQuery}`;
+      c.anchorSlugs = [anchor.slug];
+      c.anchorStems = fold(`${anchor.nameFr ?? anchor.nameEn}`)
+        .split(' ')
+        .filter((w) => w.length >= 5)
+        .map((w) => w.slice(0, 5));
       c.assumptions.push(`Question comprise comme portant sur « ${anchor.nameFr ?? anchor.nameEn} » (sujet de votre question précédente).`);
     }
   }
