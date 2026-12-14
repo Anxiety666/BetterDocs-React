@@ -111,6 +111,19 @@ describe('/wipe annoncer', () => {
     expect(r).toMatchObject({ ok: false, code: 'channel_conflict' });
   });
 
+  it('erreur Discord inattendue après l’accusé de réception : réponse explicative, rien de publié (phase 12.8)', async () => {
+    await wipe({ __sub: 'planifier', ...inDays(5) });
+    const preview = await wipe({ __sub: 'annoncer', salon: CH });
+    const realNow = c.cmd.now;
+    c.cmd.now = () => {
+      throw Object.assign(new Error('Discord en panne'), { status: 503 });
+    };
+    const res = await click(c, announceOk(preview), planner.id);
+    c.cmd.now = realNow;
+    expect(res.text).toMatch(/Discord est indisponible/);
+    expect(await owner().clanEventDiscord.count()).toBe(0);
+  });
+
   it('envoi échoué : statut en erreur, puis relance qui publie sans doublon', async () => {
     await wipe({ __sub: 'planifier', ...inDays(5) });
     const preview = await wipe({ __sub: 'annoncer', salon: CH });

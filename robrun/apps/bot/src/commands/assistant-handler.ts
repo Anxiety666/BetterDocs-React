@@ -1,3 +1,4 @@
+import { explainDiscordError } from './discord-errors';
 import {
   assistantChoices,
   authorizeCommand,
@@ -151,7 +152,8 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
     }
   } catch (error) {
     env.logger?.error('Erreur dans un bouton de l’assistant', { error });
-    await i.followUpPrivate(one(errorEmbed('Une erreur est survenue. Réessayez dans un instant.', 'Erreur'))).catch(() => undefined);
+    const why = explainDiscordError(error);
+    await i.followUpPrivate(one(errorEmbed(why.message, why.title))).catch(() => undefined);
   }
   return true;
 }

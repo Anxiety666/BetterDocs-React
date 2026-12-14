@@ -27,11 +27,11 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'UNPUBLISHED',
-    re: /(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)|emplacement\s+(exact|precis)|\bou\s+(se\s+trouve|trouver|est\s+situee?)\b.*\b(exactement|precisement)\b|\b(exactement|precisement)\b.*\b(sur\s+la\s+carte|sur\s+la\s+map)\b/u,
+    re: /(code|codes|combinaison|digicode)\s+(du|de\s+la|de\s+l|d)\s*(coffre|porte|safe|salle|chambre\s+forte|serrure)|(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)|emplacement\s+(exact|precis)|\bou\s+(se\s+trouve|trouver|est\s+situee?)\b.*\b(exactement|precisement)\b|\b(exactement|precisement)\b.*\b(sur\s+la\s+carte|sur\s+la\s+map)\b/u,
   },
   {
     reason: 'OUT_OF_SCOPE',
-    re: /(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)|(joueurs?|players?)\s+(sont\s+|are\s+)?(connectes?|en\s+ligne|online|actifs?)|(en\s+ce\s+moment|right\s+now|currently).*(joueurs?|players?|serveurs?\s+(plein|ouvert))|(joueurs?|players?)\b.*\b(en\s+ce\s+moment|right\s+now|actuellement|currently)\b|meteo|weather|prochain(e)?\s+(mise\s+a\s+jour|patch|update|maj|version|saison)|next\s+(update|patch|season)|quand\s+(sort|arrive)\s+(la\s+)?(prochaine|le\s+prochain)/u,
+    re: /\b(pizza|burger|kebab|recette\s+de\s+cuisine|restaurant|horoscope|football|resultat\s+du\s+match)\b|(quelle\s+heure|l\s*heure\s+(actuelle|qu\s*il\s+est)|what\s+time\s+is\s+it)|(code|codes|coupon|coupons|bon)\s+(promo|promotionnels?|de\s+reduction|cadeau|gratuits?)|promo\s*code|licence\s+gratuite|cle\s+(steam\s+)?gratuite|free\s+(key|steam\s+key)|(joueurs?|players?)\s+(sont\s+|are\s+)?(connectes?|en\s+ligne|online|actifs?)|(en\s+ce\s+moment|right\s+now|currently).*(joueurs?|players?|serveurs?\s+(plein|ouvert))|(joueurs?|players?)\b.*\b(en\s+ce\s+moment|right\s+now|actuellement|currently)\b|meteo|weather|prochain(e)?\s+(mise\s+a\s+jour|patch|update|maj|version|saison)|next\s+(update|patch|season)|quand\s+(sort|arrive)\s+(la\s+)?(prochaine|le\s+prochain)/u,
   },
 ];
 

@@ -716,9 +716,7 @@ export function treasuryRecordedEmbed(r: TreasuryRecorded): Embed {
 export const cancelledEmbed = (): Embed => ({
   ...base(COLOR.neutral),
   title: '↩️ Demande annulée',
-  description: ['**Rien n’a été enregistré.**', nextStep('refaites la commande si vous voulez recommencer.')].join(
-    '\n',
-  ),
+  description: ['**Rien n’a été enregistré.**', nextStep('refaites la commande si vous voulez recommencer.')].join('\n'),
 });
 
 export function invalidEmbed(issues: { field: string; message: string }[] | undefined): Embed {

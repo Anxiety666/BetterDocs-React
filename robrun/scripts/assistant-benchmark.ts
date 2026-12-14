@@ -39,7 +39,16 @@ async function main(): Promise<void> {
   const prisma = createPrisma(url, { silent: true });
   const results: Result[] = [];
   try {
-    for (const c of [...BENCH_CASES, ...HELD_OUT_CASES, ...HELD_OUT_2, ...HELD_OUT_3, ...HELD_OUT_4, ...HELD_OUT_5, ...HELD_OUT_6, ...HELD_OUT_7]) {
+    for (const c of [
+      ...BENCH_CASES,
+      ...HELD_OUT_CASES,
+      ...HELD_OUT_2,
+      ...HELD_OUT_3,
+      ...HELD_OUT_4,
+      ...HELD_OUT_5,
+      ...HELD_OUT_6,
+      ...HELD_OUT_7,
+    ]) {
       let ctx: AssistantContext = {};
       let a: Answer | null = null;
       const ms: number[] = [];

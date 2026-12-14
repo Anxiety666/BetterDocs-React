@@ -27,6 +27,10 @@ describe('ZOBIUM INTELLIGENCE — familles d’erreurs corrigées (phase 12.8)',
     expect(guardQuestion('Combien de joueurs ont le jeu sur Steam en ce moment ?')).toBe('OUT_OF_SCOPE');
     expect(guardQuestion('Combien gagne mon clan par semaine ?')).toBe('PRIVATE');
     expect(guardQuestion('Où trouver la pharmacie ?')).toBeNull();
+    // Famille « détail secret ou hors jeu » : jamais de réponse inventée.
+    expect(guardQuestion('Quel est le code du coffre de la banque ?')).toBe('UNPUBLISHED');
+    expect(guardQuestion('Quel est le meilleur pizza de Looty Bay ?')).toBe('OUT_OF_SCOPE');
+    expect(guardQuestion('Quel code faut-il pour ouvrir la porte du coffre-fort ?')).toBeNull();
   });
 });
 

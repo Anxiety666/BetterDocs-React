@@ -235,7 +235,7 @@ describe('contenu : mêmes chiffres que le site', () => {
     );
     const i = await slash(c, 'classement', rec.id);
     const e = i.last.embeds[0]!;
-    const order = [...(e.description ?? '').matchAll(/\*\*(\d+)\.\*\* (\S+)/g)].map((m) => m[2]);
+    const order = [...(e.description ?? '').matchAll(/\*\*(\d+)\.\*\* (?:[🥇🥈🥉] )?(\S+)/gu)].map((m) => m[2]);
     expect(order).toEqual(api.entries.map((x) => x.displayName));
     expect(order[0]).toBe('bob'); // ratio infini d'abord
     expect(e.fields!.find((f) => f.name === 'Non classés')!.value).toBe(String(api.unclassified.total));

@@ -408,7 +408,10 @@ const FAMILIAR: Record<string, string> = {
   tt: 'tout',
 };
 export function familiarize(text: string): string {
-  return text.replace(/(?:gilet\s+)?pare[-\s]balles?/giu, 'gilet').replace(/[\p{L}]+/gu, (w) => FAMILIAR[w.toLowerCase()] ?? w);
+  return text
+    .replace(/prot[eè]ge(?:nt)?\s+(?:le\s+|la\s+)?(?:mieux\s+)?(?:des?|contre\s+(?:les?|des?))\s+balles?/giu, 'meilleur gilet')
+    .replace(/(?:gilet\s+)?pare[-\s]balles?/giu, 'gilet')
+    .replace(/[\p{L}]+/gu, (w) => FAMILIAR[w.toLowerCase()] ?? w);
 }
 
 /** Suivi sans sujet propre : commence par « et… », contient un pronom (« il », « celui-là ») ou se réduit à un mot ou deux. */

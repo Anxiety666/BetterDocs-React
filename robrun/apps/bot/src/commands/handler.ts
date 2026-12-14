@@ -308,7 +308,10 @@ async function handleHelpButton(
     await i.editReply(one(help.embed, help.components));
   } catch (error) {
     env.logger?.error('Échec du bouton d’aide', { error });
-    await i.followUpPrivate(one(errorEmbed('Une erreur est survenue. Relancez `/aide`.'))).catch(() => undefined);
+    const why = explainDiscordError(error);
+    await i
+      .followUpPrivate(one(errorEmbed(`${why.message} Relancez \`/aide\` si le menu ne répond plus.`, why.title)))
+      .catch(() => undefined);
   }
 }
 
@@ -396,7 +399,8 @@ async function handleEventButton(
     await i.followUpPrivate(one(embed));
   } catch (error) {
     env.logger?.error('Erreur dans un bouton d’opération', { error });
-    await i.followUpPrivate(one(errorEmbed(GENERIC_ERROR, 'Erreur'))).catch(() => undefined);
+    const why = explainDiscordError(error);
+    await i.followUpPrivate(one(errorEmbed(why.message, why.title))).catch(() => undefined);
   }
 }
 

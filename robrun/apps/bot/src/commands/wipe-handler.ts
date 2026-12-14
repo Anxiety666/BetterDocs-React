@@ -1,3 +1,4 @@
+import { explainDiscordError } from './discord-errors';
 import {
   PUBLICATION_ERRORS,
   announceDeparture,
@@ -291,6 +292,21 @@ export async function handleWipeAnnounceButton(
     env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
     return;
   }
+  // Toute erreur après l'accusé de réception (Discord, base) est expliquée : sinon le bouton resterait « en cours » sans réponse.
+  try {
+    await announceButtonBody(env, i, cid);
+  } catch (error) {
+    env.logger?.error('Erreur dans le bouton d’annonce du départ', { error });
+    const why = explainDiscordError(error);
+    await i.editReply(one(errorEmbed(why.message, why.title))).catch(() => undefined);
+  }
+}
+
+async function announceButtonBody(
+  env: CommandEnv,
+  i: ButtonInteractionLike,
+  cid: NonNullable<ReturnType<typeof parseWipeAnnounceCid>>,
+): Promise<void> {
   if (i.user.id !== cid.userId) return i.followUpPrivate(one(errorEmbed('Ce bouton est réservé à la personne qui a lancé la commande.')));
   if (cid.action === 'no')
     return i.editReply(

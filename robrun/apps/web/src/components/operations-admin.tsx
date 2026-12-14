@@ -209,89 +209,105 @@ function Editor({
             {err('durationMinutes')}
           </div>
         </div>
-        {organizers && (
-          <div>
-            <label htmlFor="o-org" className="label">
-              Organisateur
-            </label>
-            <select id="o-org" className="input" value={d.organizerId} onChange={(e) => set('organizerId', e.target.value)}>
-              <option value="">{d.id ? 'Inchangé' : 'Moi'}</option>
-              {organizers.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
-            <p className="hint">La personne qui anime l’opération. Elle pourra la modifier et l’annuler.</p>
-          </div>
-        )}
-        <div className="max-w-48">
-          <label htmlFor="o-cap" className="label">
-            Nombre de places
-            <Hint label="nombre de places">
-              Limite les réponses « Présent ». Quand c’est complet, personne d’autre ne peut s’inscrire (pas de liste d’attente). Vous
-              pouvez augmenter le nombre de places plus tard : les participants sont prévenus sur Discord.
-            </Hint>
-          </label>
-          <input
-            id="o-cap"
-            type="number"
-            min={1}
-            max={500}
-            className="input"
-            placeholder="Illimité"
-            value={d.capacity}
-            onChange={(e) => set('capacity', e.target.value)}
-          />
-          <p className="hint">Quand c’est complet, les réponses « Présent » sont refusées. Laissez vide pour ne pas limiter.</p>
-          {err('capacity')}
-        </div>
-        <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
-          <legend className="label px-1">
-            Qui peut voir l’opération
-            <Hint label="visibilité">
-              Sans rôle coché, tous les membres autorisés à voir les opérations la voient. Avec des rôles cochés, seuls les détenteurs de
-              ces rôles la voient, et elle ne peut être publiée que dans un salon Discord réservé aux mêmes personnes.
-            </Hint>
-          </legend>
-          <p className="hint mb-2">Sans rôle coché : tous les membres autorisés. Avec des rôles : seulement les détenteurs de ces rôles.</p>
-          <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
-            {roles.map((r) => (
-              <label key={r.id} className="flex items-center gap-1.5 text-sm">
-                <input
-                  type="checkbox"
-                  className="accent-[var(--color-crimson)]"
-                  checked={d.roleIds.includes(r.id)}
-                  onChange={() => set('roleIds', toggle(d.roleIds, r.id))}
-                />
-                {r.name}
+        <details className="rounded-lg border border-line px-4" open={Boolean(d.id)}>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">
+            <span aria-hidden className="mr-2 text-dim">
+              +
+            </span>
+            Réglages avancés : organisateur, places, visibilité, rappels
+          </summary>
+          <div className="space-y-5 pb-4 pt-1">
+            <p className="hint">
+              Valeurs recommandées : vous comme organisateur, places illimitées, visible par tous les membres autorisés, rappels cochés par
+              défaut. Vous n’avez rien à changer ici pour une opération classique.
+            </p>
+            {organizers && (
+              <div>
+                <label htmlFor="o-org" className="label">
+                  Organisateur
+                </label>
+                <select id="o-org" className="input" value={d.organizerId} onChange={(e) => set('organizerId', e.target.value)}>
+                  <option value="">{d.id ? 'Inchangé' : 'Moi'}</option>
+                  {organizers.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="hint">La personne qui anime l’opération. Elle pourra la modifier et l’annuler.</p>
+              </div>
+            )}
+            <div className="max-w-48">
+              <label htmlFor="o-cap" className="label">
+                Nombre de places
+                <Hint label="nombre de places">
+                  Limite les réponses « Présent ». Quand c’est complet, personne d’autre ne peut s’inscrire (pas de liste d’attente). Vous
+                  pouvez augmenter le nombre de places plus tard : les participants sont prévenus sur Discord.
+                </Hint>
               </label>
-            ))}
+              <input
+                id="o-cap"
+                type="number"
+                min={1}
+                max={500}
+                className="input"
+                placeholder="Illimité"
+                value={d.capacity}
+                onChange={(e) => set('capacity', e.target.value)}
+              />
+              <p className="hint">Quand c’est complet, les réponses « Présent » sont refusées. Laissez vide pour ne pas limiter.</p>
+              {err('capacity')}
+            </div>
+            <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
+              <legend className="label px-1">
+                Qui peut voir l’opération
+                <Hint label="visibilité">
+                  Sans rôle coché, tous les membres autorisés à voir les opérations la voient. Avec des rôles cochés, seuls les détenteurs
+                  de ces rôles la voient, et elle ne peut être publiée que dans un salon Discord réservé aux mêmes personnes.
+                </Hint>
+              </legend>
+              <p className="hint mb-2">
+                Sans rôle coché : tous les membres autorisés. Avec des rôles : seulement les détenteurs de ces rôles.
+              </p>
+              <div className="flex max-h-40 flex-wrap gap-2 overflow-y-auto">
+                {roles.map((r) => (
+                  <label key={r.id} className="flex items-center gap-1.5 text-sm">
+                    <input
+                      type="checkbox"
+                      className="accent-[var(--color-crimson)]"
+                      checked={d.roleIds.includes(r.id)}
+                      onChange={() => set('roleIds', toggle(d.roleIds, r.id))}
+                    />
+                    {r.name}
+                  </label>
+                ))}
+              </div>
+              {err('roleIds')}
+            </fieldset>
+            <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
+              <legend className="label px-1">
+                Rappels sur Discord
+                <Hint label="rappels">
+                  Un message est envoyé dans le salon de l’opération avant le départ, avec une mention des personnes présentes ou
+                  incertaines. Il n’est envoyé que si l’opération est publiée sur Discord.
+                </Hint>
+              </legend>
+              <div className="flex flex-wrap gap-4">
+                {REMINDER_OFFSETS.map((o) => (
+                  <label key={o} className="flex items-center gap-1.5 text-sm">
+                    <input
+                      type="checkbox"
+                      className="accent-[var(--color-crimson)]"
+                      checked={d.reminderOffsets.includes(o)}
+                      onChange={() => set('reminderOffsets', toggle(d.reminderOffsets, o))}
+                    />
+                    {REMINDER_LABEL[o]}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </div>
-          {err('roleIds')}
-        </fieldset>
-        <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
-          <legend className="label px-1">
-            Rappels sur Discord
-            <Hint label="rappels">
-              Un message est envoyé dans le salon de l’opération avant le départ, avec une mention des personnes présentes ou incertaines.
-              Il n’est envoyé que si l’opération est publiée sur Discord.
-            </Hint>
-          </legend>
-          <div className="flex flex-wrap gap-4">
-            {REMINDER_OFFSETS.map((o) => (
-              <label key={o} className="flex items-center gap-1.5 text-sm">
-                <input
-                  type="checkbox"
-                  className="accent-[var(--color-crimson)]"
-                  checked={d.reminderOffsets.includes(o)}
-                  onChange={() => set('reminderOffsets', toggle(d.reminderOffsets, o))}
-                />
-                {REMINDER_LABEL[o]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        </details>
         {!d.id && canPublish && (
           <label className="flex items-start gap-3 text-sm">
             <input
