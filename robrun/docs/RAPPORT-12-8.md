@@ -15,3 +15,9 @@
 
 ## Résultat de la validation
 Voir la section finale ci-dessous, complétée après exécution.
+
+### Résultat (dernier commit de code)
+- Format, lint, typecheck : propres. Tests propriétaire : 112 fichiers, **1702 verts** (1 ignoré). Tests web + bot sous les rôles restreints `robrun_app` / `robrun_bot` : 73 fichiers, **1086 verts**. Build OK. `npm audit --omit=dev` : 0 vulnérabilité.
+- Revue de sécurité : une revue indépendante en lecture seule (`security-reviewer`) en cours de phase, constats vérifiés puis corrigés ; pas de seconde passe après les derniers changements (ergonomie/embeds, sans écriture de droits).
+- Docker / CI GitHub : voir l'état du dernier commit (job `docker` exécuté par la CI, jamais en local).
+- Non fait : validation avec un vrai Discord, parcours navigateur et audit 66 pages rejoués après les dernières corrections.
