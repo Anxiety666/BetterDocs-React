@@ -12,6 +12,7 @@ import {
 import { AppShell } from '@/components/app-shell';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
+import { Glyph, GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
 import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -113,6 +114,12 @@ export default async function WikiEntry({ params }: { params: Promise<{ slug: st
         </div>
         {e.summary && <p className="text-base text-dim">{e.summary}</p>}
         {e.outdatedNote && <p className="card border-signal/60 p-4 text-sm">{e.outdatedNote}</p>}
+        {(e.kind === 'WEAPON' || e.kind === 'VEHICLE') && (
+          <div className="card flex flex-wrap items-center gap-4 p-4">
+            <Glyph kind={glyphKindOf(s(d.type) ?? s(d.typeFr))} className="h-14 w-40 u-text" />
+            <GlyphNote />
+          </div>
+        )}
         <FactGrid facts={essentials(e.kind, d)} />
 
         {e.kind === 'HEIST' && gear.length > 0 && (

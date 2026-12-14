@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph, GlyphNote } from '../ui/glyphs';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
@@ -106,6 +107,11 @@ function VehiclesPanel({ data }: { data: StrategyData }) {
         <Field id="v-budget" label="Budget maximum ($)" hint="Vide = sans limite">
           <NumberInput id="v-budget" value={budget} onChange={setBudget} step={1000} />
         </Field>
+      </div>
+      <div className="flex flex-wrap items-center gap-4 text-dim">
+        <Glyph kind="car" className="h-12 w-28 u-text" />
+        <Glyph kind="helicopter" className="h-12 w-28 u-text" />
+        <GlyphNote />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Stat label="Moins cher à l’achat" value={cmp.cheapest ?? 'n.d.'} />

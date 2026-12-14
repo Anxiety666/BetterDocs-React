@@ -1,5 +1,5 @@
 import 'server-only';
-import { KIND_LABELS_FR, recentPublishedUpdates, type KnowledgeKind } from '@robrun/core';
+import { KIND_LABELS_FR, recentPublishedUpdates } from '@robrun/core';
 import type { Deps } from '../deps';
 import { guardApi, jsonResponse } from '../guard';
 
@@ -12,6 +12,6 @@ export async function handleLiveUpdates(deps: Deps, req: Request): Promise<Respo
   if (!g.ok) return g.response;
   const items = await recentPublishedUpdates(deps.prisma, 12);
   return jsonResponse({
-    items: items.map((i) => ({ ...i, kindLabel: KIND_LABELS_FR[i.kind as KnowledgeKind] ?? 'Fiche', at: i.at.toISOString() })),
+    items: items.map((i) => ({ ...i, kindLabel: (KIND_LABELS_FR as Record<string, string>)[i.kind] ?? 'Fiche', at: i.at.toISOString() })),
   });
 }

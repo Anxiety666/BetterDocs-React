@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { Glyph, GlyphNote, glyphKindOf } from '../ui/glyphs';
 import { createPortal } from 'react-dom';
 import { STYLE_LABELS, compareWeapons, fmtMoney, weaponMetrics, type WeaponMetrics } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
@@ -113,6 +114,7 @@ function WeaponCard({
           {r.buy !== null ? fmtMoney(r.buy) : <span title="Prix non documenté">n.d.</span>}
         </p>
       </div>
+      <Glyph kind={glyphKindOf(r.type ?? r.typeFr)} className="h-14 w-full max-w-52 u-text opacity-80" />
       <div className="space-y-1.5">
         <MiniBar label="DPS soutenu" value={r.sustained} max={max.sustained} text={r.sustained !== null ? round1(r.sustained) : ''} />
         <MiniBar label="Portée" value={r.range} max={max.range} text={r.range !== null ? round1(r.range) : ''} />
@@ -416,6 +418,7 @@ export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData
         )}
       </section>
 
+      <GlyphNote />
       {cmp.incomplete.length > 0 && (
         <details className="card px-4 py-3 text-sm text-dim">
           <summary className="flex min-h-11 cursor-pointer items-center text-fg">

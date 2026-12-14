@@ -22,14 +22,14 @@ const isHref = (v: unknown): v is string => typeof v === 'string' && /^\/[a-z0-9
 const clean = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(isHref))] : []);
 
 function read(userId: string): NavPrefs {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = window.localStorage.getItem(keyOf(userId));
   } catch {
     return EMPTY;
   }
   const hit = cache.get(userId);
-  if (hit && hit.raw === raw) return hit.value;
+  if (hit?.raw === raw) return hit.value;
   let value = EMPTY;
   if (raw) {
     try {
