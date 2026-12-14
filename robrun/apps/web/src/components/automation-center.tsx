@@ -216,6 +216,37 @@ const DEFAULT_COLOR = 0xc0392b;
 /** Dernier résultat de « Exécuter maintenant » par automatisation : conservé quand la liste se recharge après l'exécution. */
 const lastRunResults = new Map<string, { ok: boolean; text: string }>();
 
+const SCHEDULE_LABEL = { daily: 'Chaque jour', weekly: 'Chaque semaine', interval: 'À intervalle régulier' } as const;
+
+/** Valeur d'un réglage telle que l'on veut la lire (pas la valeur technique). */
+function paramText(spec: ParamSpec, v: ParamValue | undefined): string {
+  if (v === undefined || v === '') return 'non défini';
+  if (spec.type === 'bool') return v === true || v === 'true' ? 'oui' : 'non';
+  if (spec.type === 'weekday') return WEEKDAYS[Number(v)] ?? String(v);
+  if (spec.type === 'select') return spec.options?.find((o) => o.value === String(v))?.label ?? String(v);
+  return String(v);
+}
+
+/** Résumé « vue essentielle » d'une carte : fréquence, rôle notifié, message, réglages indispensables. */
+function essentials(card: Card, roles: { id: string; name: string }[]) {
+  const name = (id: string) => roles.find((r) => r.id === id)?.name ?? 'Rôle supprimé';
+  const time = card.params.find((p) => p.type === 'time');
+  const day = card.params.find((p) => p.type === 'weekday');
+  const parts: string[] = [SCHEDULE_LABEL[card.schedule]];
+  if (day) parts[0] = `Chaque ${paramText(day, card.values[day.name]).toLowerCase()}`;
+  if (time) parts.push(`à ${paramText(time, card.values[time.name])}`);
+  else if (card.windowStart && card.windowEnd) parts.push(`entre ${card.windowStart} et ${card.windowEnd}`);
+  const notified = card.mentionRoleIds.length > 0 ? card.mentionRoleIds : card.mentionRole ? card.roleIds : [];
+  return {
+    frequency: parts.join(' '),
+    role: notified.length > 0 ? notified.map(name).join(', ') : card.mentionRole ? 'Aucun (au choix)' : 'Personne n’est mentionné',
+    message: card.title ?? 'Message préconfiguré (modifiable dans « Configurer » → Avancé)',
+    key: card.params
+      .filter((p) => p.type !== 'time' && p.type !== 'weekday')
+      .map((p) => `${p.label} : ${paramText(p, card.values[p.name])}`),
+  };
+}
+
 function AutomationCard({
   card,
   snap,
@@ -451,6 +482,7 @@ function AutomationCard({
       fb.error(r.message);
     }
   }
+  const ess = essentials(card, snap.roles);
   const act = 'btn !py-1.5 inline-flex items-center justify-center gap-2 text-sm';
 
   return (
@@ -506,6 +538,24 @@ function AutomationCard({
             <dt className="text-xs text-muted">État</dt>
             <dd className={state.cls}>{state.label}</dd>
           </div>
+          <div>
+            <dt className="text-xs text-muted">Fréquence et horaire</dt>
+            <dd>{ess.frequency}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Rôle notifié</dt>
+            <dd>{ess.role}</dd>
+          </div>
+          <div className="sm:col-span-2">
+            <dt className="text-xs text-muted">Message</dt>
+            <dd className="break-words">{ess.message}</dd>
+          </div>
+          {ess.key.length > 0 && (
+            <div className="sm:col-span-2 lg:col-span-4">
+              <dt className="text-xs text-muted">Réglages indispensables</dt>
+              <dd className="text-dim">{ess.key.join(' · ')}</dd>
+            </div>
+          )}
         </dl>
         {card.lastRun?.detail && <p className="break-words text-sm text-signal">{card.lastRun.detail}</p>}
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label={`Actions de « ${card.label} »`}>

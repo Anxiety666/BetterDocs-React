@@ -292,6 +292,16 @@ describe('11.1 — envoi automatique, réglages, aperçu', () => {
     expect(await db().reminderDelivery.count({ where: { status: 'SENT' } })).toBe(0);
   });
 
+  it('plafond quotidien automatique : deux instances simultanées ne le dépassent jamais (relu sous verrou)', async () => {
+    for (let i = 0; i < 30; i++) await newcomer();
+    await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', owner, { autoEnabled: true, minIntervalDays: 14 }));
+    // 12 cycles lancés par paires en parallèle : sans verrou, la lecture du plafond serait périmée.
+    for (let i = 0; i < 6; i++) await Promise.all([planAutoReminders(remindEnv()), planAutoReminders(remindEnv())]);
+    const n = await db().reminderDelivery.count({ where: { kind: 'AUTO', status: { not: 'CANCELLED' } } });
+    expect(n).toBeLessThanOrEqual(20);
+    expect(n).toBeGreaterThan(0);
+  });
+
   it('réglages : valeurs bornées, message sans lien ni mention, journal sans le texte', async () => {
     const bad = async (patch: Record<string, unknown>) =>
       (await handlePutReminderSettings(env.deps, put('/api/admin/reminders/settings', owner, patch))).status;

@@ -211,11 +211,15 @@ async function enqueue(
   const batchId = randomBytes(8).toString('hex');
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('reminders-queue', 0))`;
-    if (kind === 'MANUAL') {
-      const today = await tx.reminderDelivery.count({
-        where: { kind, createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
-      });
-      if (today + userIds.length > dailyMax) return 'daily_limit' as const;
+    // Plafond quotidien relu SOUS le verrou, pour les envois manuels comme automatiques : deux instances du bot ne peuvent plus le dépasser.
+    const today = await tx.reminderDelivery.count({
+      where: { kind, createdAt: { gt: new Date(now.getTime() - DAY) }, status: { not: 'CANCELLED' } },
+    });
+    if (kind === 'MANUAL' && today + userIds.length > dailyMax) return 'daily_limit' as const;
+    if (kind === 'AUTO') {
+      const room = Math.min(AUTO_PER_CYCLE, dailyMax - today);
+      if (room <= 0) return 'daily_limit' as const;
+      userIds = userIds.slice(0, room);
     }
     const settings = toDto(await tx.reminderSettings.findUnique({ where: { id: 'default' } }));
     const optOuts = new Set(
