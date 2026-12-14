@@ -3,8 +3,10 @@ import type { PublicSettingsDto } from '@robrun/core';
 export function Logo({
   size = 'md',
   site,
+  compact = false,
 }: {
   size?: 'md' | 'lg';
+  compact?: boolean;
   site?: Pick<PublicSettingsDto, 'displayName' | 'hasLogo' | 'logoVersion'>;
 }) {
   const big = size === 'lg';
@@ -33,7 +35,7 @@ export function Logo({
             name
           )}
         </div>
-        <div className="eyebrow mt-1.5 !text-xs">Espace privé</div>
+        <div className={`eyebrow mt-1.5 !text-xs ${compact ? 'hidden' : ''}`}>Espace privé</div>
       </div>
     </div>
   );

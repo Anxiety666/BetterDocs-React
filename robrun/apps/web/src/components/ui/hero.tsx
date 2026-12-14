@@ -216,9 +216,21 @@ export function PageHero({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
-        {chip}
-        <h1 className="display mt-2 text-balance text-2xl sm:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim sm:text-base">{subtitle}</p>}
+        <div className="hidden sm:block">{chip}</div>
+        <h1 className="display text-balance text-2xl sm:mt-2 sm:text-4xl">{title}</h1>
+        {subtitle && (
+          <>
+            {/* Téléphone : le sous-titre est replié (jamais supprimé) pour que le contenu démarre tout de suite. */}
+            <details className="group mt-1 sm:hidden">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 text-sm text-dim [&::-webkit-details-marker]:hidden">
+                <span className="group-open:hidden">À propos de cette page</span>
+                <span className="hidden group-open:inline">Masquer</span>
+              </summary>
+              <p className="text-pretty pb-2 text-sm text-dim">{subtitle}</p>
+            </details>
+            <p className="mt-2 hidden max-w-2xl text-pretty text-base text-dim sm:block">{subtitle}</p>
+          </>
+        )}
       </div>
       {actions}
     </header>

@@ -304,8 +304,8 @@ export function OperationsView({
   }, [tab, hist, csrfToken]);
 
   return (
-    <div className="space-y-5">
-      <details className="text-sm text-dim">
+    <div className="flex flex-col gap-5">
+      <details className="order-last text-sm text-dim">
         <summary className="inline-flex min-h-11 cursor-pointer items-center">Comment ça marche ?</summary>
         <p className="mt-1 max-w-2xl">
           Une <strong className="font-medium text-fg">opération</strong> est un rendez-vous du clan : une date, un objectif et un nombre de

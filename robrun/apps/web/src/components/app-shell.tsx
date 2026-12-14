@@ -274,8 +274,8 @@ export async function AppShell({
 
       <div className="min-w-0" data-u={universe}>
         {/* Barre supérieure mobile : logo et recherche ; la navigation est en bas (zone du pouce). */}
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-ink/85 px-4 py-2.5 backdrop-blur-xl lg:hidden">
-          <Logo site={site} />
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 bg-ink/85 px-4 py-1.5 backdrop-blur-xl lg:hidden">
+          <Logo site={site} compact />
           <QuickNavIconButton />
         </header>
         <MobileNav tabs={tabs}>

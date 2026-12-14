@@ -16,8 +16,8 @@ export default async function FinancesPage() {
       subtitle="Le bilan de ce que les joueurs ont rapporté au clan et de ce qui a été dépensé pour eux. Ce n’est pas la caisse du clan."
     >
       <div className="space-y-6">
-        <FinanceGuide current="finances" compact />
         <FinanceDashboard csrfToken={ctx.csrfToken} canBank={ctx.permissions.has('treasury.view')} />
+        <FinanceGuide current="finances" compact />
       </div>
     </AppShell>
   );
