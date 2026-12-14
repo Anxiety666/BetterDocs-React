@@ -103,7 +103,6 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
     [data.weapons, budget, type, picked],
   );
   const toggle = (slug: string) => setPicked((p) => (p.includes(slug) ? p.filter((s) => s !== slug) : [...p, slug].slice(-8)));
-  const top = cmp.rows[0]?.slug;
   return (
     <>
       <ToolHeader
@@ -146,8 +145,11 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
         <Bars
           title="DPS théorique (tir continu)"
           unit="dps"
-          rows={cmp.rows.slice(0, 12).map((r) => ({ key: r.slug, label: r.name, value: r.dps }))}
-          highlight={top}
+          rows={[...cmp.rows]
+            .sort((a, b) => (b.dps ?? -1) - (a.dps ?? -1))
+            .slice(0, 12)
+            .map((r) => ({ key: r.slug, label: r.name, value: r.dps }))}
+          highlight={[...cmp.rows].sort((a, b) => (b.dps ?? -1) - (a.dps ?? -1))[0]?.slug}
         />
         <Bars
           title="Dégâts soutenus par 1 000 $"
@@ -177,14 +179,14 @@ function WeaponsPanel({ data }: { data: StrategyData }) {
             {cmp.rows.map((r) => (
               <tr key={r.slug} className="border-t border-line">
                 <th scope="row" className="sticky left-0 bg-panel px-3 py-2 font-normal text-fg">
-                  <label className="flex min-h-9 items-center gap-2">
+                  <label className="flex min-h-11 items-center gap-2">
                     <input
                       type="checkbox"
                       checked={picked.includes(r.slug)}
                       onChange={() => toggle(r.slug)}
                       aria-label={`Isoler ${r.name}`}
                     />
-                    <Link href={`/encyclopedie/${r.slug}`} className="underline-offset-2 hover:underline">
+                    <Link href={`/encyclopedie/${r.slug}`} className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">
                       {r.name}
                     </Link>
                   </label>

@@ -1,0 +1,214 @@
+[
+ {
+  "name": "pc automatisations : 26 cartes",
+  "ok": true
+ },
+ {
+  "name": "pc automatisations : recherche « technique » > 0",
+  "ok": true
+ },
+ {
+  "name": "pc carte essentielle : « Salon Discord »",
+  "ok": true
+ },
+ {
+  "name": "pc carte essentielle : « Prochaine exécution »",
+  "ok": true
+ },
+ {
+  "name": "pc carte essentielle : « Fréquence et horaire »",
+  "ok": true
+ },
+ {
+  "name": "pc carte essentielle : « Rôle notifié »",
+  "ok": true
+ },
+ {
+  "name": "pc carte essentielle : « Message »",
+  "ok": true
+ },
+ {
+  "name": "pc automatisations : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "pc assistant : réponse affichée avec sources",
+  "ok": true
+ },
+ {
+  "name": "pc assistant : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "pc encyclopédie : recherche « wipe » renvoie des fiches",
+  "ok": true
+ },
+ {
+  "name": "pc opération : erreur de formulaire visible",
+  "ok": true
+ },
+ {
+  "name": "pc /tableau-de-bord : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "pc /academie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "pc /strategie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "pc finances : 200",
+  "ok": true
+ },
+ {
+  "name": "pc administration : 200",
+  "ok": true
+ },
+ {
+  "name": "se automatisations : 26 cartes",
+  "ok": true
+ },
+ {
+  "name": "se automatisations : recherche « technique » > 0",
+  "ok": true
+ },
+ {
+  "name": "se carte essentielle : « Salon Discord »",
+  "ok": true
+ },
+ {
+  "name": "se carte essentielle : « Prochaine exécution »",
+  "ok": true
+ },
+ {
+  "name": "se carte essentielle : « Fréquence et horaire »",
+  "ok": true
+ },
+ {
+  "name": "se carte essentielle : « Rôle notifié »",
+  "ok": true
+ },
+ {
+  "name": "se carte essentielle : « Message »",
+  "ok": true
+ },
+ {
+  "name": "se automatisations : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "se assistant : réponse affichée avec sources",
+  "ok": true
+ },
+ {
+  "name": "se assistant : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "se encyclopédie : recherche « wipe » renvoie des fiches",
+  "ok": true
+ },
+ {
+  "name": "se opération : erreur de formulaire visible",
+  "ok": true
+ },
+ {
+  "name": "se /tableau-de-bord : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "se /academie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "se /strategie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "se menu téléphone ouvert",
+  "ok": true
+ },
+ {
+  "name": "se finances : 200",
+  "ok": true
+ },
+ {
+  "name": "se administration : 200",
+  "ok": true
+ },
+ {
+  "name": "px automatisations : 26 cartes",
+  "ok": true
+ },
+ {
+  "name": "px automatisations : recherche « technique » > 0",
+  "ok": true
+ },
+ {
+  "name": "px carte essentielle : « Salon Discord »",
+  "ok": true
+ },
+ {
+  "name": "px carte essentielle : « Prochaine exécution »",
+  "ok": true
+ },
+ {
+  "name": "px carte essentielle : « Fréquence et horaire »",
+  "ok": true
+ },
+ {
+  "name": "px carte essentielle : « Rôle notifié »",
+  "ok": true
+ },
+ {
+  "name": "px carte essentielle : « Message »",
+  "ok": true
+ },
+ {
+  "name": "px automatisations : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "px assistant : réponse affichée avec sources",
+  "ok": true
+ },
+ {
+  "name": "px assistant : pas de débordement",
+  "ok": true
+ },
+ {
+  "name": "px encyclopédie : recherche « wipe » renvoie des fiches",
+  "ok": true
+ },
+ {
+  "name": "px opération : erreur de formulaire visible",
+  "ok": true
+ },
+ {
+  "name": "px /tableau-de-bord : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "px /academie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "px /strategie : 200 et sans débordement",
+  "ok": true
+ },
+ {
+  "name": "px menu téléphone ouvert",
+  "ok": true
+ },
+ {
+  "name": "px finances : 200",
+  "ok": true
+ },
+ {
+  "name": "px administration : 200",
+  "ok": true
+ }
+]

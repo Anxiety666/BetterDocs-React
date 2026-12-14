@@ -29,6 +29,7 @@ export default tseslint.config(
       'test-support/ui-audit-phase111.cjs',
       'test-support/capture-phase127.cjs',
       'test-support/capture-phase128.cjs',
+      'test-support/journeys-phase128.cjs',
       'test-support/trial-phase127.cjs',
       'test-support/browser-trial-phase108.cjs',
       'test-support/browser-trial-phase125.cjs',

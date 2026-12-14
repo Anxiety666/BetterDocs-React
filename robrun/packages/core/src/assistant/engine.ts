@@ -443,11 +443,21 @@ const ATTRIBUTE_WORDS = new Set([
   'rapporte',
   'loot',
   'serrure',
+  'joueurs',
+  'joueur',
+  'equipe',
 ]);
+const FOLLOW_PRONOUNS = new Set(['celui', 'celle', 'ceux', 'celles', 'il', 'elle', 'ils', 'elles', 'lui', 'ci', 'la']);
 async function followAttribute(d: EngineDeps, c: Ctx, prev: string[]): Promise<boolean> {
-  if (prev.length === 0 || c.p.topic === '') return false;
+  if (prev.length === 0) return false;
+  const text = fold(c.p.text).split(' ').filter(Boolean);
+  const pronoun = FOLLOWUP_RE.test(fold(c.p.text)) || text.some((w) => FOLLOW_PRONOUNS.has(w));
   const words = fold(c.p.topic).split(' ').filter(Boolean);
-  if (!words.every((w) => ATTRIBUTE_WORDS.has(w))) return false;
+  const onlyAttributes = words.length > 0 && words.every((w) => ATTRIBUTE_WORDS.has(w));
+  // « Combien de joueurs faut-il pour celui-là ? » : un pronom renvoie à la fiche précédente et la question porte sur une de ses caractéristiques.
+  const pronounAttribute =
+    pronoun && text.some((w) => ATTRIBUTE_WORDS.has(w)) && words.every((w) => ATTRIBUTE_WORDS.has(w) || FOLLOW_PRONOUNS.has(w));
+  if (!onlyAttributes && !pronounAttribute) return false;
   const e = (await loadSlugs(d.prisma, prev)).find((x) => x.kind === 'HEIST' || x.kind === 'WEAPON' || x.kind === 'VEHICLE');
   return e ? itemInfo(d, c, undefined, e.slug) : false;
 }
