@@ -202,7 +202,18 @@ export function PageHero({
         <div className="min-w-0">
           <p className="text-xs font-medium text-muted">{eyebrow ?? u.label}</p>
           <h1 className="display mt-1 text-balance text-2xl sm:text-3xl">{title}</h1>
-          {subtitle && <p className="mt-2 max-w-2xl text-pretty text-sm text-dim">{subtitle}</p>}
+          {subtitle && (
+            <>
+              <details className="group sm:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">À quoi sert cette page ?</span>
+                  <span className="hidden group-open:inline">Masquer</span>
+                </summary>
+                <p className="text-pretty pb-1 text-sm text-dim">{subtitle}</p>
+              </details>
+              <p className="mt-2 hidden max-w-2xl text-pretty text-sm text-dim sm:block">{subtitle}</p>
+            </>
+          )}
         </div>
         {actions}
       </header>

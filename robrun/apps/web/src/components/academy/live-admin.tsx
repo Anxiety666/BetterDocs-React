@@ -79,10 +79,14 @@ export function LiveAdmin({ csrfToken }: { csrfToken: string }) {
 
   return (
     <div className="space-y-8">
-      <p className="card border-ok/40 p-4 text-sm" role="note">
-        La veille interroge uniquement MetaForge et Steam. Les nouveautés arrivent en <strong>brouillon</strong> ; une fiche corrigée à la
-        main n’est jamais écrasée ; rien n’est publié sans validation d’un responsable. Intervalle minimal : 15 minutes.
-      </p>
+      <details className="card border-ok/40 px-4 text-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium">Règles de la veille</summary>
+        <p className="pb-4" role="note">
+          La veille interroge uniquement MetaForge et Steam. Les nouveautés arrivent en <strong>brouillon</strong> ; une fiche corrigée à la
+          main n’est jamais écrasée ; rien n’est publié sans validation d’un responsable. Intervalle minimal : 15 minutes. Les membres
+          consultent le résultat dans la page publique ZOBIUM LIVE.
+        </p>
+      </details>
       <section className="card flex flex-wrap items-center justify-between gap-3 p-5" aria-labelledby="lv-run">
         <div>
           <h2 id="lv-run" className="text-lg font-display font-medium">
