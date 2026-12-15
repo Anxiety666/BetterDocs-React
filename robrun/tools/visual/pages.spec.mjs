@@ -38,7 +38,8 @@ for (const [role, path, name] of list) {
         await page.waitForLoadState('load'); // navigation en cours (redirection) : on réessaie
       }
     }
-    await page.waitForTimeout(600);
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); // données chargées côté navigateur (ex. banque)
+    await page.waitForTimeout(1200);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       mask: [page.locator('time, [data-volatile], nextjs-portal, .skeleton')],
       maskColor: '#808080',
