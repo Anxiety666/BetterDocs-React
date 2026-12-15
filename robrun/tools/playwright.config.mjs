@@ -1,4 +1,5 @@
 // Régression visuelle EL ZOBIUM — Playwright Test.
+// Émulation Chromium des téléphones (taille, ratio, agent, tactile) : ce n'est PAS le moteur WebKit réel d'un iPhone.
 // Les références (visual/pages.spec.mjs-snapshots/) ne sont JAMAIS mises à jour automatiquement :
 //   - `updateSnapshots: 'none'` : une référence manquante ou différente fait ÉCHOUER le test ;
 //   - créer ou accepter des références = action explicite : `npm run visual:update` (revue humaine des images ensuite).
@@ -20,7 +21,7 @@ export default defineConfig({
   use: { baseURL: process.env.BASE || 'http://localhost:3000', trace: 'off', locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: 'dark', reducedMotion: 'reduce' },
   projects: [
     { name: 'pc', use: { ...DEVICE_OPTS.pc } },
-    { name: 'iphone-se', use: { ...DEVICE_OPTS.se } },
-    { name: 'pixel-7', use: { ...DEVICE_OPTS.p7 } },
+    { name: 'iphone-se', use: { ...DEVICE_OPTS.se, browserName: 'chromium', defaultBrowserType: 'chromium' } },
+    { name: 'pixel-7', use: { ...DEVICE_OPTS.p7, browserName: 'chromium', defaultBrowserType: 'chromium' } },
   ],
 });

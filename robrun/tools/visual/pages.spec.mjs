@@ -30,7 +30,14 @@ for (const [role, path, name] of list) {
     }
     await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'load' });
     await page.waitForFunction(() => !/Chargement/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
-    await page.evaluate(() => document.fonts.ready);
+    for (let i = 0; i < 3; i += 1) {
+      try {
+        await page.evaluate(() => document.fonts.ready);
+        break;
+      } catch {
+        await page.waitForLoadState('load'); // navigation en cours (redirection) : on réessaie
+      }
+    }
     await page.waitForTimeout(600);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       mask: [page.locator('time, [data-volatile], nextjs-portal, .skeleton')],
