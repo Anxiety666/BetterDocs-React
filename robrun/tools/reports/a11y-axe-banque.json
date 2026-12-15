@@ -12,31 +12,14 @@
     "Pixel 7"
   ],
   "base": "http://localhost:3000",
-  "generatedAt": "2026-12-15T01:50:22.794Z",
+  "generatedAt": "2026-12-15T06:19:05.305Z",
   "results": [
     {
       "page": "banque",
       "path": "/banque",
       "device": "pc",
       "status": 200,
-      "violations": [
-        {
-          "id": "definition-list",
-          "impact": "serious",
-          "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
-          "tags": [
-            "wcag2a",
-            "wcag131"
-          ],
-          "nodes": 1,
-          "samples": [
-            {
-              "target": ".grid-cols-2",
-              "summary": "  dl element has direct children that are not allowed: div > p"
-            }
-          ]
-        }
-      ],
+      "violations": [],
       "needsReview": [
         {
           "id": "color-contrast",
@@ -63,31 +46,14 @@
           ]
         }
       ],
-      "passes": 32
+      "passes": 33
     },
     {
       "page": "banque",
       "path": "/banque",
       "device": "se",
       "status": 200,
-      "violations": [
-        {
-          "id": "definition-list",
-          "impact": "serious",
-          "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
-          "tags": [
-            "wcag2a",
-            "wcag131"
-          ],
-          "nodes": 1,
-          "samples": [
-            {
-              "target": ".grid-cols-2",
-              "summary": "  dl element has direct children that are not allowed: div > p"
-            }
-          ]
-        }
-      ],
+      "violations": [],
       "needsReview": [
         {
           "id": "color-contrast",
@@ -114,31 +80,14 @@
           ]
         }
       ],
-      "passes": 32
+      "passes": 33
     },
     {
       "page": "banque",
       "path": "/banque",
       "device": "p7",
       "status": 200,
-      "violations": [
-        {
-          "id": "definition-list",
-          "impact": "serious",
-          "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
-          "tags": [
-            "wcag2a",
-            "wcag131"
-          ],
-          "nodes": 1,
-          "samples": [
-            {
-              "target": ".grid-cols-2",
-              "summary": "  dl element has direct children that are not allowed: div > p"
-            }
-          ]
-        }
-      ],
+      "violations": [],
       "needsReview": [
         {
           "id": "color-contrast",
@@ -165,7 +114,7 @@
           ]
         }
       ],
-      "passes": 32
+      "passes": 33
     }
   ]
 }

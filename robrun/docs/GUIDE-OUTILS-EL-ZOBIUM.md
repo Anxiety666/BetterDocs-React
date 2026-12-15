@@ -116,10 +116,10 @@ Comparaison : en développement la même page pèse ≈ 1,9 Mo de JS ; en produc
 ## 7. Illustrations (Sharp + SVGO)
 
 - Commande : `cd tools && node illustrations.mjs [--in=../assets/illustrations/originaux] [--out=../apps/web/public/scenes] [--check] [--force]` ; tests : `node --test test/illustrations.test.mjs` (7/7).
-- Dépôt des originaux : `assets/illustrations/originaux/` (vide pour l'instant ; noms attendus : home, login, wiki, academy, strategy, live, intel, ops, admin, clan ; variante téléphone facultative `<nom>-tel.png`).
+- Dépôt des originaux : `assets/illustrations/originaux/` (alimenté par `tools/imagegen`, avec fournisseur, modèle, graine et prompt conservés en `.json` ; noms attendus : home, login, wiki, academy, strategy, live, intel, ops, admin, clan ; variante téléphone facultative `<nom>-tel.png`).
 - Traitement : conversion WebP, redimensionnement (2560 px max, jamais d'agrandissement ; alerte sous 1920 px), variante téléphone 1200×700 (recadrage centré « à relire » si aucune variante fournie), suppression des métadonnées, rotation EXIF appliquée, sRGB, qualité recherchée de 80 à 45 jusqu'au budget (80 Ko large, 60 Ko téléphone, 500 Ko total), contrôle de fidélité (PSNR ≥ 32 dB), SVG optimisé avec `viewBox` conservé et refus de `<script>`, `<foreignObject>`, gestionnaires `on*`, URL externes.
 - **Les originaux ne sont jamais modifiés ni écrasés** : empreinte SHA-256 vérifiée avant/après, sortie refusée dans le dossier des originaux.
-- Limite : EL ZOBIUM ne dispose d'aucun outil de génération d'images ; les illustrations doivent être fournies.
+- Génération : `tools/imagegen/` (file persistante, Pollinations en priorité, jamais de dépense sans accord, aucun SVG/Canvas de substitution) : voir `docs/GUIDE-GENERATION-IMAGES.md`. Manifeste des 10 univers : `docs/MANIFESTE-ILLUSTRATIONS.md`.
 
 ## 8. Skills, agents et connecteurs : quand les utiliser
 

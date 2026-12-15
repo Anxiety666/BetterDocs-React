@@ -1,3 +1,5 @@
+> **Remplacé** par `docs/MANIFESTE-ILLUSTRATIONS.md` (manifeste final des 10 univers) et `docs/GUIDE-GENERATION-IMAGES.md`. Conservé pour mémoire.
+
 # Illustrations à fournir pour enrichir l'immersion (EL ZOBIUM)
 
 État actuel : chaque univers a une **scène vectorielle originale** (`apps/web/src/components/ui/scenes.tsx`, 0 octet réseau).
