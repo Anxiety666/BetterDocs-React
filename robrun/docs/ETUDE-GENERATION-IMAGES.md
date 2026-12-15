@@ -76,3 +76,21 @@ Voies réalistes :
 1. **Clé API Google AI Studio avec facturation que VOUS activez** (plafond de dépense + crédits AI Pro) : clé saisie via `request_credential` pour `generativelanguage.googleapis.com` (déjà autorisé). Je génère en autonome avec Nano Banana / Imagen, avec un plafond d'images annoncé d'avance.
 2. **Génération manuelle dans l'application Gemini** (quota d'abonnement, sans frais API) : je fournis les prompts et dimensions, vous déposez les images dans `assets/illustrations/originaux/` ; je retouche, optimise et intègre. Pas d'autonomie, mais aucun coût supplémentaire.
 3. Repli : Pollinations (limité à 1 image / 45 s par réseau partagé : plusieurs refus constatés) ou ComfyUI local.
+
+## 6. Décision du 15/12 : Pollinations gratuit abandonné, étude Hugging Face et Pollinations payant
+
+**Pollinations gratuit** : désactivé dans `tools/imagegen/imagegen.config.json` (`disabled: true`) ; plus aucune tentative automatique. Motif : `402 FREE_LIMIT` systématique (quota « 1 image / 45 s / réseau » partagé), alors que la clé est valide.
+
+### Hugging Face (vérifié sur la documentation officielle)
+- **Inference Providers (API `router.huggingface.co`) : PAS gratuit.** Page officielle de tarification : comptes gratuits = « Monthly Credits : None », usage uniquement en achetant des crédits ; PRO = 2,00 $ de crédits/mois. Coût identique au fournisseur, sans marge.
+- **Voie gratuite réelle : les Spaces ZeroGPU** (clients Gradio). Quota GPU quotidien officiel : 2 min sans compte, **5 min compte gratuit**, 40 min PRO. Un FLUX.1-schnell prend quelques secondes de GPU par image : de l'ordre de plusieurs dizaines d'images/jour, sans garantie (file d'attente, Space pouvant disparaître).
+- Modèles populaires : FLUX.1-schnell (Apache-2.0, usage commercial OK), FLUX.1-dev (licence NON commerciale : à éviter pour le site), Z-Image-Turbo, Qwen-Image, Stable Diffusion 3.5 Large, Krea-2-Turbo.
+- **Non vérifié** : aucune génération réelle (pas de jeton ; chaque Space a son propre hôte `*.hf.space`, à autoriser un par un, les jokers étant refusés).
+- Connexion : créer un jeton fin (lecture) sur huggingface.co → Settings → Access Tokens, l'ajouter aux secrets réseau de l'environnement pour `huggingface.co` et pour l'hôte du Space retenu (en-tête `Authorization`). Jamais dans le chat ni le dépôt.
+
+### Pollinations payant (code du tableau de bord officiel + API)
+- 1 pollen = 1 dollar américain (documentation de l'API). Recharge de **5 $ minimum à 100 $** (Stripe, frais de service et taxes inclus au paiement ; conversion en euros au taux de la carte, non vérifiée).
+- **Recharge automatique : option désactivée tant qu'elle n'est pas activée** (« Auto top-up », 5 $ ou plus).
+- **Plafond strict** : clé secrète avec `pollenBudget` (budget restant, estimation vérifiée avant chaque requête ; la facturation finale peut le dépasser légèrement) ; garde locale de l'outil en plus.
+- Prix par image (pollen) : flux.2-pro 0,011 ; seedream-5.0-flash 0,019 ; nano-banana-2.1 (via chigwell) 0,032 ; flux.1.1-pro 0,03 ; seedream-5.0-pro 0,035 ; flux-3-image 0,051 ; gpt-image-2 (chigwell) 0,05 ; gpt-image-2.6 0,055 ; gpt-image-2.5 0,065 ; gemini-3-pro-image (Nano Banana Pro, chigwell) 0,05.
+- Images par 1 $ / 5 $ / 10 $ (avant frais et taxes) : à 0,03 → 33 / 166 / 333 ; à 0,05 → 20 / 100 / 200 ; à 0,065 → 15 / 76 / 153.

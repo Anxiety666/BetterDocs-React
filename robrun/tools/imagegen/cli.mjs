@@ -90,6 +90,10 @@ async function main() {
         if (!['pending', 'waiting'].includes(job.status)) continue;
         const prov = PROVIDERS[job.provider];
         const st = (q.providers[job.provider] ??= { strikes: 0, pausedUntil: 0, lastCall: 0 });
+        if (cfg.providers[job.provider]?.disabled) {
+          console.log(`${job.id}: ${job.provider} désactivé (${cfg.providers[job.provider].disabledReason ?? 'config'}) — ignoré`);
+          continue;
+        }
         if (prov.paid && !confirmPaid) {
           console.log(`${job.id}: fournisseur payant ${job.provider} — ignoré sans --confirm-paid`);
           continue;

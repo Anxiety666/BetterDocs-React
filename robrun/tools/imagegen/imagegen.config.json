@@ -1,29 +1,56 @@
 {
   "_note": "Outil de développement uniquement (jamais importé par le site ni le bot). Aucune clé ici : voir docs/GUIDE-GENERATION-IMAGES.md.",
-  "providerOrder": ["pollinations", "huggingface", "comfyui", "gemini"],
+  "providerOrder": [
+    "huggingface",
+    "comfyui",
+    "pollinations",
+    "gemini"
+  ],
   "maxAttempts": 4,
   "maxRateLimitStrikes": 3,
   "rateLimitPauseMinutes": 20,
-  "minQuality": { "minWidth": 1280, "minHeight": 720, "minBytes": 60000, "minLumaStdDev": 18, "maxMeanLuma": 150 },
+  "minQuality": {
+    "minWidth": 1280,
+    "minHeight": 720,
+    "minBytes": 60000,
+    "minLumaStdDev": 18,
+    "maxMeanLuma": 150
+  },
   "providers": {
     "pollinations": {
       "paid": false,
       "minIntervalSec": 50,
       "defaultModel": "black-forest-labs/flux.1-schnell",
-      "hosts": ["gen.pollinations.ai", "image.pollinations.ai"]
+      "hosts": [
+        "gen.pollinations.ai",
+        "image.pollinations.ai"
+      ],
+      "disabled": true,
+      "disabledReason": "Désactivé sur décision de l'utilisateur : quota gratuit partagé refusé systématiquement (402 FREE_LIMIT). Réactiver seulement après décision explicite (gratuit ou payant)."
     },
     "huggingface": {
       "paid": false,
       "minIntervalSec": 20,
       "defaultModel": "black-forest-labs/FLUX.1-schnell",
-      "hosts": ["router.huggingface.co"]
+      "hosts": [
+        "router.huggingface.co"
+      ]
     },
-    "comfyui": { "paid": false, "minIntervalSec": 5, "defaultModel": "workflow-defaut", "hosts": ["127.0.0.1:8188"] },
+    "comfyui": {
+      "paid": false,
+      "minIntervalSec": 5,
+      "defaultModel": "workflow-defaut",
+      "hosts": [
+        "127.0.0.1:8188"
+      ]
+    },
     "gemini": {
       "paid": true,
       "minIntervalSec": 10,
       "defaultModel": "gemini-2.5-flash-image",
-      "hosts": ["generativelanguage.googleapis.com"]
+      "hosts": [
+        "generativelanguage.googleapis.com"
+      ]
     }
   }
 }
