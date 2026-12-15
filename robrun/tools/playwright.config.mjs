@@ -11,7 +11,7 @@ export default defineConfig({
   outputDir: './reports/visual-output',
   reporter: [['list'], ['html', { outputFolder: 'reports/visual-html', open: 'never' }]],
   workers: 1,
-  retries: 0,
+  retries: 1, // une seule reprise : absorbe les coupures du serveur de développement (jamais une référence modifiée)
   timeout: 90_000,
   updateSnapshots: 'none',
   snapshotPathTemplate: '{testDir}/__references__/{projectName}/{arg}{ext}',

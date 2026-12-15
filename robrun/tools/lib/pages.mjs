@@ -22,7 +22,7 @@ export const PAGES = [
   ['membre', '/classement', 'classement'],
   ['membre', '/aide', 'aide'],
   ['capitaine', '/finances', 'finances'],
-  ['capitaine', '/banque', 'banque'],
+  ['proprio', '/banque', 'banque'],
   ['proprio', '/admin', 'admin'],
   ['proprio', '/admin/automatisation', 'admin-automatisation'],
   ['proprio', '/admin/rappels', 'admin-rappels'],
