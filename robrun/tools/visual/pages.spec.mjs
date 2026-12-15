@@ -8,6 +8,7 @@ import { DEMO_MEMBER_ID } from '../lib/session.mjs';
 const BASE = process.env.BASE || 'http://localhost:3000';
 // Les 16 pages demandées (clé = nom court de lib/pages.mjs).
 const KEEP = ['connexion', 'accueil', 'encyclopedie', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'live', 'intelligence', 'membres', 'profil-membre', 'classement', 'finances', 'banque', 'operations', 'admin-automatisation', 'admin'];
+const sessions = new Map();
 const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
 
 test.beforeEach(async ({ context }) => {
@@ -21,12 +22,18 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const [role, path, name] of list) {
-  test(`${name}`, async ({ page }, info) => {
+  test(`${name}`, async ({ page, context }, info) => {
     if (role) {
-      await page.goto(`${BASE}/connexion`);
-      await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
-      await page.locator(`#as-${role}`).click();
-      await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
+      // Une seule connexion par rôle (cookies réutilisés) : évite la limitation de débit des connexions du faux Discord.
+      const saved = sessions.get(role);
+      if (saved) await context.addCookies(saved);
+      else {
+        await page.goto(`${BASE}/connexion`);
+        await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
+        await page.locator(`#as-${role}`).click();
+        await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
+        sessions.set(role, await context.cookies());
+      }
     }
     await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'load' });
     await page.waitForFunction(() => !/Chargement/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
