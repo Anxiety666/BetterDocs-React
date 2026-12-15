@@ -63,3 +63,16 @@ Pour avancer, il me faut votre choix parmi : (1) autoriser un ou des hôtes pré
 - Aucune donnée privée dans les prompts ; aucune dépense, souscription ou création de compte sans accord ; aucun contournement du réseau.
 - Originaux conservés (`assets/illustrations/originaux/`) avec prompt, modèle, version, paramètres, graine, licence et date ; les images ne sont **jamais** présentées comme des captures officielles ROB RUN, et aucun aspect d'équipement non documenté n'est inventé.
 - Première démonstration (3 images : connexion, QG d'accueil, atelier d'équipement STRATEGY) à valider avant toute généralisation ; prompts prêts dans le manifeste.
+
+## 5. Complément — abonnement Google AI Pro de l'utilisateur (étude)
+
+Constats (sources web, à confirmer sur les pages officielles) :
+- **Application Gemini (gemini.google.com)** : l'abonnement AI Pro donne des quotas quotidiens de génération d'images Nano Banana (chiffres variables selon les sources : ~100/jour pour Pro ; limites changeantes, voir la [page d'aide Google](https://support.google.com/gemini/answer/16275805)). C'est une **interface web utilisateur** : la génération s'y fait par vous, dans votre navigateur.
+- **API Gemini (clé)** : facturée **séparément** de l'abonnement ([plans Google AI](https://ai.google.dev/gemini-api/docs/google-ai-plans)). Un abonnement Pro ne donne pas de quota d'API image (erreurs 429 « limit 0 » rapportées : [forum](https://discuss.ai.google.dev/t/pro-subscription-gemini-advanced-vs-api-quota-0-resource-exhausted/113011)). AI Pro inclut en revanche des **crédits Google Cloud mensuels** (~10 $/mois d'après Google, à vérifier) utilisables sur l'API, mais l'utilisation de l'API avec facturation Cloud exige l'activation de la facturation et un prépaiement minimal (~5 $) : **action financière réservée à l'utilisateur**.
+- **Gemini CLI** : se connecte avec « Se connecter avec Google » (OAuth officiel, navigateur). L'extension [nanobanana](https://github.com/gemini-cli-extensions/nanobanana) génère/édite des images mais lit une **clé API** (`NANOBANANA_API_KEY`/`GEMINI_API_KEY`), pas l'OAuth du compte → même facturation API que ci-dessus. Aucun MCP officiel n'utilise le quota de l'application Gemini.
+- **Utiliser le compte via cookies/mots de passe/automatisation de l'interface web** : exclu (contraire aux conditions de Google et à vos consignes).
+
+Voies réalistes :
+1. **Clé API Google AI Studio avec facturation que VOUS activez** (plafond de dépense + crédits AI Pro) : clé saisie via `request_credential` pour `generativelanguage.googleapis.com` (déjà autorisé). Je génère en autonome avec Nano Banana / Imagen, avec un plafond d'images annoncé d'avance.
+2. **Génération manuelle dans l'application Gemini** (quota d'abonnement, sans frais API) : je fournis les prompts et dimensions, vous déposez les images dans `assets/illustrations/originaux/` ; je retouche, optimise et intègre. Pas d'autonomie, mais aucun coût supplémentaire.
+3. Repli : Pollinations (limité à 1 image / 45 s par réseau partagé : plusieurs refus constatés) ou ComfyUI local.
