@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Clavier : 40 tabulations sur le QG, focus toujours visible",
+    "ok": true,
+    "detail": "37 éléments distincts atteints"
+  },
+  {
+    "name": "Clavier : le premier arrêt est un lien d’évitement ou un élément du contenu principal",
+    "ok": true,
+    "detail": "premier : Aller au contenu"
+  },
+  {
+    "name": "Ctrl+K : la fenêtre s’ouvre, annoncée comme dialogue, focus à l’intérieur",
+    "ok": true,
+    "detail": "{\"open\":true,\"modal\":false,\"focusInside\":true,\"label\":\"Aller à une page\"}"
+  },
+  {
+    "name": "Ctrl+K : Échap ferme la fenêtre et rend le focus au bouton d’origine",
+    "ok": true,
+    "detail": "{\"open\":false,\"active\":\"BUTTON\",\"back\":true}"
+  },
+  {
+    "name": "Menu mobile : bouton « Menu » présent dans la barre du bas",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Menu mobile : s’ouvre au clavier comme dialogue modal, focus à l’intérieur",
+    "ok": true,
+    "detail": "{\"open\":true,\"focusInside\":true,\"items\":17}"
+  },
+  {
+    "name": "Menu mobile : Échap ferme et le focus revient au bouton Menu",
+    "ok": true,
+    "detail": "{\"open\":false,\"active\":\"Menu\"}"
+  },
+  {
+    "name": "Reflow 320 px (reflow) : aucun défilement horizontal sur 9 pages clés",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Reflow zoom 200 % (640 px) : aucun défilement horizontal sur 9 pages clés",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "Cibles tactiles ≥ 44 px (boutons, champs, liens de navigation) sur le Pixel 7",
+    "ok": true,
+    "detail": ""
+  }
+]

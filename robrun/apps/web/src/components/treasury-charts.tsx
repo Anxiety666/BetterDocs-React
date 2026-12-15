@@ -83,7 +83,7 @@ export function BalanceChart({ series, granularity }: { series: SeriesPoint[]; g
         ))}
       </svg>
       <details className="text-xs text-dim">
-        <summary className="flex py-3 cursor-pointer select-none items-center">Voir les valeurs du graphique</summary>
+        <summary className="flex min-h-11 cursor-pointer select-none items-center">Voir les valeurs du graphique</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[22rem] text-left">
             <caption className="sr-only">Solde calculé à la fin de chaque pas</caption>

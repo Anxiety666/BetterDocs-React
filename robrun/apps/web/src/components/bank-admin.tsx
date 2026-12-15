@@ -101,7 +101,7 @@ function InitPanel({ csrf, data, initialized, onChanged }: { csrf: string; data:
 
   return (
     <details className="card p-4" open={!initialized}>
-      <summary className="cursor-pointer select-none font-semibold">
+      <summary className="cursor-pointer select-none py-3 font-semibold">
         {initialized ? 'Réinitialiser la caisse (montant de départ)' : 'Initialiser la caisse'}
       </summary>
       <div className="mt-4 space-y-4">
@@ -287,7 +287,7 @@ function ReconcilePanel({ csrf, history, onChanged }: { csrf: string; history: R
   const gap = preview ? BigInt(preview.gap) : 0n;
   return (
     <details className="card p-4">
-      <summary className="cursor-pointer select-none font-semibold">Rapprochement de la caisse avec le jeu</summary>
+      <summary className="cursor-pointer select-none py-3 font-semibold">Rapprochement de la caisse avec le jeu</summary>
       <div className="mt-4 space-y-4">
         <p className="text-sm text-dim">
           Comparez le solde calculé par le site avec l’argent <strong className="text-fg">réellement disponible en jeu</strong>, que vous
@@ -542,7 +542,7 @@ function CategoriesPanel({ csrf, onChanged }: { csrf: string; onChanged: () => v
 
   return (
     <details className="card p-4">
-      <summary className="cursor-pointer select-none font-semibold">Catégories d’opérations</summary>
+      <summary className="cursor-pointer select-none py-3 font-semibold">Catégories d’opérations</summary>
       <div className="mt-4 space-y-4">
         <p className="text-sm text-dim">
           Les catégories sont personnalisables. Une catégorie n’est jamais supprimée : désactivez-la pour ne plus la proposer (les

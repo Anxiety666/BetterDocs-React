@@ -532,7 +532,7 @@ function AutomationCard({
           </div>
         </dl>
         <details className="group/det text-sm">
-          <summary className="inline-flex py-3 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted hover:text-fg lg:min-h-8 [&::-webkit-details-marker]:hidden">
             <Icon name="plus" className="size-3.5 transition-transform group-open/det:rotate-45" /> Tous les détails
           </summary>
           <dl className="mt-2 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -1189,9 +1189,14 @@ function Switch({
       title={title}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-8 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-50 ${checked ? 'border-crimson bg-crimson-deep' : 'border-line-strong bg-panel-3'}`}
+      className="relative inline-flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-crimson disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span className={`inline-block size-5 rounded-full bg-fg transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+      {/* Zone tactile de 44 px de haut ; la piste visible garde 32 px. */}
+      <span
+        className={`relative inline-flex h-8 w-12 items-center rounded-full border transition-colors ${checked ? 'border-crimson bg-crimson-deep' : 'border-line-strong bg-panel-3'}`}
+      >
+        <span className={`inline-block size-5 rounded-full bg-fg transition-transform ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
+      </span>
     </button>
   );
 }

@@ -11,6 +11,7 @@ import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
 import { PAGES, PUBLIC_PAGES } from './lib/pages.mjs';
 import { DEMO_MEMBER_ID } from './lib/session.mjs';
+import { mintSession } from './lib/prod-session.mjs';
 
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
 const MODE = arg('mode', 'dev');
@@ -21,6 +22,9 @@ const OUT = arg('out', `reports/lighthouse-${MODE}.json`);
 if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE))
   throw new Error('--base refusé : seul localhost/127.0.0.1 est autorisé (session de démonstration).');
 const PORT = 9333;
+// --auth=minted (mode prod seulement) : session de membre créée en base de DÉMONSTRATION (voir lib/prod-session.mjs). Variables : MINT_DB_PASSWORD, MINT_SESSION_SECRET.
+const MINTED = arg('auth', '') === 'minted';
+if (MINTED && MODE !== 'prod') throw new Error("--auth=minted n'a de sens qu'avec --mode=prod");
 // Échantillon représentatif (pages publiques et pages lourdes) ; en production seule la connexion est atteignable sans Discord réel.
 const SAMPLE = new Set([
   'connexion',
@@ -46,22 +50,45 @@ const page = ctx.pages()[0] ?? (await ctx.newPage());
 const rolePages = new Map();
 for (const [role, p, name] of [...PUBLIC_PAGES, ...PAGES]) {
   if (!SAMPLE.has(name) || !FILTER.test(name)) continue;
-  if (MODE === 'prod' && role) continue; // pas de session sans Discord réel en production
+  if (MODE === 'prod' && role && !(MINTED && role === 'membre')) continue; // production : seules les pages de membre (permissions ordinaires) avec une session fabriquée
   if (!rolePages.has(role)) rolePages.set(role, []);
   rolePages.get(role).push([p.replace('@premier', DEMO_MEMBER_ID), name]);
 }
 
 const rows = [];
+let activeMint = null;
 for (const [role, pages] of rolePages) {
   await ctx.clearCookies();
-  if (role) {
+  activeMint?.stop();
+  let minted = null;
+  if (role && MODE === 'prod') {
+    minted = mintSession({
+      conn: {
+        host: 'localhost',
+        port: 5432,
+        user: 'robrun_app',
+        password: process.env.MINT_DB_PASSWORD ?? '',
+        db: arg('db', 'robrun_ui127_test'),
+      },
+      secret: process.env.MINT_SESSION_SECRET ?? '',
+      userId: DEMO_MEMBER_ID,
+    });
+    activeMint = minted;
+    await ctx.addCookies([{ name: '__Host-rr_session', value: minted.token, url: BASE, secure: true, httpOnly: true, sameSite: 'Lax' }]);
+  } else if (role) {
     await page.goto(`${BASE}/connexion`);
     await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
     await page.locator(`#as-${role}`).click();
     await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
   }
   for (const [p, name] of pages) {
-    await page.goto(`${BASE}${p}`, { waitUntil: 'load', timeout: 90000 }).catch(() => {}); // échauffement (compilation en dev, caches en prod)
+    const warm = await page.goto(`${BASE}${p}`, { waitUntil: 'load', timeout: 90000 }).catch(() => null); // échauffement (compilation en dev, caches en prod)
+    if (role && warm && (warm.status() !== 200 || /\/connexion|acces-refuse/.test(page.url()))) {
+      console.log(
+        `ignoré ${name} : ${warm.status()} ${new URL(page.url()).pathname} (session ou droits insuffisants : la mesure serait celle d'une page d'erreur)`,
+      );
+      continue;
+    }
     for (const [factor, def] of Object.entries(FORM)) {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) {
@@ -124,6 +151,7 @@ for (const [role, pages] of rolePages) {
     }
   }
 }
+activeMint?.stop(); // la session de mesure est supprimée de la base
 await ctx.close();
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(

@@ -906,3 +906,12 @@ html {
   background: rgb(0 0 0 / 0.22);
   padding: 0.625rem 0.875rem;
 }
+
+/* Cibles tactiles ≥ 44 px sur écran tactile (boutons et champs courants ; le bureau garde la hauteur compacte).
+   Placé en fin de fichier : `.btn`/`.input` sont hors couche et l'emportent sinon sur ce min-height à égalité de spécificité. */
+@media (pointer: coarse) {
+  .btn,
+  .input {
+    min-height: 2.75rem;
+  }
+}
