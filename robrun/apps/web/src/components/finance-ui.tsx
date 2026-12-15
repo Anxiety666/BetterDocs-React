@@ -70,8 +70,11 @@ function Indicator({ label, tone, children, hint }: { label: string; tone: strin
   return (
     <div className={`rounded-lg border bg-panel-2 px-3 py-3 ${tone}`}>
       <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-lg font-semibold sm:text-xl">{children}</dd>
-      {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
+      <dd className="mt-1 text-lg font-semibold sm:text-xl">
+        {children}
+        {/* Dans le <dd> : un <dl> n'accepte que dt/dd comme enfants des groupes (WCAG 1.3.1). */}
+        {hint && <p className="mt-1 text-xs font-normal text-dim">{hint}</p>}
+      </dd>
     </div>
   );
 }

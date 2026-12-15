@@ -89,7 +89,7 @@ function WeaponTool({ weapons }: { weapons: WeaponRow[] }) {
         ))}
       </div>
       {rows.length > 0 && (
-        <div className="overflow-x-auto rounded-lg border border-line">
+        <div tabIndex={0} role="region" aria-label="Tableau de résultats" className="overflow-x-auto rounded-lg border border-line">
           <table className="w-full min-w-[28rem] text-left text-sm">
             <thead className="bg-surface text-fg">
               <tr>
@@ -138,7 +138,7 @@ function VehicleTool({ vehicles }: { vehicles: VehicleRow[] }) {
       <button className="min-h-11 rounded-full border border-line px-4 text-sm lg:min-h-9" onClick={() => setAsc(!asc)}>
         Trier par prix : {asc ? 'croissant' : 'décroissant'}
       </button>
-      <div className="overflow-x-auto rounded-lg border border-line">
+      <div tabIndex={0} role="region" aria-label="Tableau de résultats" className="overflow-x-auto rounded-lg border border-line">
         <table className="w-full min-w-[22rem] text-left text-sm tabular-nums">
           <thead className="bg-surface text-fg">
             <tr>

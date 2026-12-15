@@ -420,8 +420,9 @@ export function MembersView({
                         { '--rar': discordColorToHex(m.roles.find((r) => r.color > 0)?.color ?? 0) ?? 'var(--u)' } as React.CSSProperties
                       }
                       onClick={() => setOpen(m.id)}
-                      aria-label={`Ouvrir la fiche de ${m.displayName}`}
                     >
+                      {/* Nom accessible = texte visible précédé de l'action (WCAG 2.5.3 : le texte visible doit faire partie du nom). */}
+                      <span className="sr-only">Ouvrir la fiche de </span>
                       <span className="flex items-center gap-3">
                         <Avatar src={m.avatarUrl} size={48} name={m.displayName} />
                         <span className="min-w-0">

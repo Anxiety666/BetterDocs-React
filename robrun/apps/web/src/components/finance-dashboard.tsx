@@ -126,25 +126,27 @@ export function FinanceDashboard({ csrfToken, canBank = false }: { csrfToken: st
                 Ratio global de rentabilité : <RatioValue kind={s.ratioKind} ratio={s.ratio} /> (rapporté ÷ dépensé)
               </p>
             </div>
-            <dl className="space-y-3">
-              <div>
-                <dt className="flex items-baseline justify-between text-sm text-dim">
-                  <span>Rapporté par les membres</span>
-                  <span className="text-xs">{s.contributionCount.toLocaleString('fr-FR')} contribution(s)</span>
-                </dt>
-                <dd className="text-xl">
-                  <Amount value={s.earned} strong className="text-ok" />
-                </dd>
-              </div>
-              <div>
-                <dt className="flex items-baseline justify-between text-sm text-dim">
-                  <span>Dépensé pour les membres</span>
-                  <span className="text-xs">{s.expenseCount.toLocaleString('fr-FR')} dépense(s)</span>
-                </dt>
-                <dd className="text-xl">
-                  <Amount value={s.spent} strong className="text-signal" />
-                </dd>
-              </div>
+            <div className="space-y-3">
+              <dl className="space-y-3">
+                <div>
+                  <dt className="flex items-baseline justify-between text-sm text-dim">
+                    <span>Rapporté par les membres</span>
+                    <span className="text-xs">{s.contributionCount.toLocaleString('fr-FR')} contribution(s)</span>
+                  </dt>
+                  <dd className="text-xl">
+                    <Amount value={s.earned} strong className="text-ok" />
+                  </dd>
+                </div>
+                <div>
+                  <dt className="flex items-baseline justify-between text-sm text-dim">
+                    <span>Dépensé pour les membres</span>
+                    <span className="text-xs">{s.expenseCount.toLocaleString('fr-FR')} dépense(s)</span>
+                  </dt>
+                  <dd className="text-xl">
+                    <Amount value={s.spent} strong className="text-signal" />
+                  </dd>
+                </div>
+              </dl>
               {bp !== null && (
                 <div
                   className="h-2 overflow-hidden rounded-full bg-signal/60"
@@ -154,7 +156,7 @@ export function FinanceDashboard({ csrfToken, canBank = false }: { csrfToken: st
                   <div className="h-2 bg-ok" style={{ width: `${bp / 100}%` }} />
                 </div>
               )}
-            </dl>
+            </div>
           </section>
 
           {/* 2. Contributions individuelles ≠ caisse du clan : dit clairement, avec la suite logique. */}

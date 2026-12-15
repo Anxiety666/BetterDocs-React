@@ -371,7 +371,12 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
           <div className="space-y-3">
             <h3 className="text-base font-medium">Couverture de l’encyclopédie</h3>
             <p className="text-sm text-fg-muted">Les types les moins documentés sont en tête : ce sont les premiers à enrichir.</p>
-            <div className="overflow-x-auto rounded-xl border border-line">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Couverture de l’encyclopédie"
+              className="overflow-x-auto rounded-xl border border-line"
+            >
               <table className="w-full min-w-[480px] text-sm">
                 <thead className="text-left text-xs text-fg-muted">
                   <tr>
