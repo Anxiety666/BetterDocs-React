@@ -31,3 +31,11 @@ Le **jugement artistique** (cohérence avec la direction EL ZOBIUM, absence de t
 
 ## Intégration
 `ScenePhoto` (`components/ui/hero.tsx`) ne demande une image que si elle figure dans `apps/web/src/lib/scenes-manifest.ts` (généré par `tools/illustrations.mjs`) : aucune ressource 404 tant qu'une illustration n'existe pas. Noms : `login`, `home`, `wiki`, `academy`, `strategy`, `live`, `intel`, `ops`, `admin`, `clan` (variante `-tel`).
+
+## Mode budget payant (Pollinations, phase 12.9.3)
+
+- Fournisseur gratuit Pollinations **désactivé** (`402 FREE_LIMIT` systématique). Mode payant : `node imagegen/cli.mjs run --paid-budget [--max=N]` (depuis `tools/`).
+- Plafond cumulé `budget.maxSpendPollen` (1,0) moins marge de sécurité (0,15) ; avant chaque appel, réserve = coût mesuré ×1,25 (ou catalogue ×4 pour un modèle jamais mesuré). Dépense = solde payé de départ − solde payé mesuré ; écart > tolérance = arrêt (code 5). Aucune recharge automatique.
+- Commandes : `balance`, `catalog`, `spend` (historique), `status`, `history`. Journal : `assets/illustrations/imagegen/depenses.jsonl`. Coûts mesurés (pollen) : flux.2-pro 0,03375 ; seedream-5.0-pro 0,09 ; gpt-image-2 0,05 ; gpt-image-2.5 0,065.
+- Un refus de modération (422) n'est pas facturé ; ne pas contourner : changer le sujet ou le modèle.
+- Vérification d'intégration : `node imagegen/verify.mjs` (3 écrans × 3 appareils, axe contraste, défilement horizontal).
