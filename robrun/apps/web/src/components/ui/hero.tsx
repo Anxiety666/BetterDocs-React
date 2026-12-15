@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { UNIVERSES, type UniverseId } from '@/lib/universe';
 import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
+import { SCENE_PHOTOS } from '@/lib/scenes-manifest';
 
 /**
  * Emplacement d'illustration originale (docs/ILLUSTRATIONS-A-FOURNIR.md) : déposer `public/scenes/<nom>.webp` (+ `<nom>-tel.webp`
@@ -8,6 +9,8 @@ import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
  * Sur téléphone, `<nom>-tel.webp` prime, sinon la version large est réutilisée.
  */
 export function ScenePhoto({ name }: { name: string }) {
+  const photo = SCENE_PHOTOS[name];
+  if (!photo) return null; // pas d'illustration : aucune requête (évite une ressource 404 dans la console)
   return (
     <div
       className="da-photo"
@@ -15,7 +18,7 @@ export function ScenePhoto({ name }: { name: string }) {
       style={
         {
           '--photo-wide': `url(/scenes/${name}.webp)`,
-          '--photo-tel': `url(/scenes/${name}-tel.webp), url(/scenes/${name}.webp)`,
+          '--photo-tel': photo.tel ? `url(/scenes/${name}-tel.webp), url(/scenes/${name}.webp)` : `url(/scenes/${name}.webp)`,
         } as React.CSSProperties
       }
     />

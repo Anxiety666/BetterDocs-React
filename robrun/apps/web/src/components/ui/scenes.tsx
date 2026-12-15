@@ -9,10 +9,14 @@ import type { UniverseId } from '@/lib/universe';
  */
 export type SceneId = UniverseId | 'ops';
 
-/** Pseudo-aléatoire déterministe (le rendu serveur et client doit rester identique). */
+/**
+ * Pseudo-aléatoire déterministe (le rendu serveur et client doit rester identique).
+ * `Math.sin` n'est pas identique à la dernière décimale entre Node et le navigateur (écart ~1e-9 mesuré :
+ * erreur d'hydratation sur les attributs SVG) : le résultat est donc arrondi à 1e-5, bien au-delà de cet écart.
+ */
 function rnd(seed: number): number {
   const x = Math.sin(seed * 9301 + 49297) * 233280;
-  return x - Math.floor(x);
+  return Math.round((x - Math.floor(x)) * 1e5) / 1e5;
 }
 
 function Defs({ id }: { id: string }) {

@@ -1,0 +1,21 @@
+{
+  "_note": "Prompts originaux EL ZOBIUM. Aucun texte, logo ni capture du jeu : scènes d'ambiance inspirées, jamais présentées comme officielles ROB RUN. Équipement générique, aucun aspect d'objet du jeu inventé.",
+  "style": "photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+  "scenes": {
+    "login": {
+      "width": 1536,
+      "height": 1024,
+      "subject": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, the subject on the right third, calm dark empty space on the left for text"
+    },
+    "home": {
+      "width": 1536,
+      "height": 1024,
+      "subject": "interior of a dark underground military command room, large table with a glowing tactical map, metal crates, hanging amber lamps, haze, the subject on the right, calm dark empty space on the left for text"
+    },
+    "strategy": {
+      "width": 1536,
+      "height": 1024,
+      "subject": "gritty equipment workshop bench with generic rifle parts, tools, ammunition boxes and body armor on hooks, warm work lamp, dust particles, the subject on the right, calm dark empty space on the left for text"
+    }
+  }
+}
