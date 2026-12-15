@@ -296,7 +296,17 @@ export function LeaderboardView({
       </div>
 
       {error && <ErrorBox message={error} onRetry={() => void load()} />}
-      {!data && !error && customReady && <Loading label="Chargement du classement…" />}
+      {!data && !error && customReady && (
+        <div aria-busy="true">
+          <Loading label="Chargement du classement…" />
+          {/* Hauteur réservée (podium + lignes) : le contenu arrive côté client, sans décaler le pied de page (CLS). */}
+          <div className="space-y-2" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="skeleton h-16" />
+            ))}
+          </div>
+        </div>
+      )}
 
       {data && (
         <section aria-busy={loading} aria-label="Classement">
