@@ -51,17 +51,25 @@ test('variante téléphone : 1200×700', async () => {
 test('psnr : identique = 99, très différent = faible', async () => {
   const a = await synthetic(64, 64);
   assert.equal(await psnr(a, a), 99);
-  const b = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } }).png().toBuffer();
+  const b = await sharp({ create: { width: 64, height: 64, channels: 3, background: '#ffffff' } })
+    .png()
+    .toBuffer();
   assert.ok((await psnr(a, b)) < 15);
 });
 
 test('SVG : optimisé, viewBox conservé ; dangereux refusé', () => {
-  const ok = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><!-- c --><metadata>x</metadata><circle cx="32" cy="32" r="20" fill="#e5483a"/></svg>';
+  const ok =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><!-- c --><metadata>x</metadata><circle cx="32" cy="32" r="20" fill="#e5483a"/></svg>';
   const r = processSvg(ok);
   assert.deepEqual(r.problems, []);
   assert.ok(r.bytes < Buffer.byteLength(ok));
   assert.match(r.text, /viewBox/);
-  for (const bad of ['<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>', '<svg viewBox="0 0 1 1" onload="x()"></svg>', '<svg viewBox="0 0 1 1"><image href="https://exemple.test/a.png"/></svg>', '<svg viewBox="0 0 1 1"><foreignObject/></svg>']) {
+  for (const bad of [
+    '<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>',
+    '<svg viewBox="0 0 1 1" onload="x()"></svg>',
+    '<svg viewBox="0 0 1 1"><image href="https://exemple.test/a.png"/></svg>',
+    '<svg viewBox="0 0 1 1"><foreignObject/></svg>',
+  ]) {
     assert.ok(svgDangers(bad).length > 0, bad);
     assert.equal(processSvg(bad).text, null);
   }

@@ -18,7 +18,9 @@ if (!fs.existsSync(IN)) {
   console.log(`Aucun dossier d'originaux (${IN}). Rien à faire.`);
   process.exit(0);
 }
-const files = fs.readdirSync(IN).filter((f) => !f.startsWith('.') && (RASTER_EXT.has(path.extname(f).toLowerCase()) || path.extname(f).toLowerCase() === '.svg'));
+const files = fs
+  .readdirSync(IN)
+  .filter((f) => !f.startsWith('.') && (RASTER_EXT.has(path.extname(f).toLowerCase()) || path.extname(f).toLowerCase() === '.svg'));
 if (files.length === 0) {
   console.log(`Aucune illustration dans ${IN}.`);
   process.exit(0);
@@ -45,12 +47,29 @@ for (const f of files) {
     const input = fs.readFileSync(path.join(IN, f));
     const r = await processRaster(input, isTel ? 'tel' : 'wide');
     if (!CHECK) fs.writeFileSync(path.join(OUT, `${name}.webp`), r.buffer);
-    row = { fichier: f, sortie: `${name}.webp`, dims: `${r.width}×${r.height}`, avant: input.length, apres: r.bytes, detail: `q${r.quality}, ${r.psnr} dB`, problems: r.problems };
+    row = {
+      fichier: f,
+      sortie: `${name}.webp`,
+      dims: `${r.width}×${r.height}`,
+      avant: input.length,
+      apres: r.bytes,
+      detail: `q${r.quality}, ${r.psnr} dB`,
+      problems: r.problems,
+    };
     // Variante téléphone dérivée si aucune version dédiée n'est fournie (recadrage centré : à relire).
     if (!isTel && !stems.has(`${name}-tel`)) {
       const t = await processRaster(input, 'tel');
       if (!CHECK) fs.writeFileSync(path.join(OUT, `${name}-tel.webp`), t.buffer);
-      rows.push({ fichier: `${f} (dérivée)`, sortie: `${name}-tel.webp`, dims: `${t.width}×${t.height}`, avant: input.length, apres: t.bytes, detail: `q${t.quality}, ${t.psnr} dB — recadrage centré, à relire`, problems: t.problems, notes: [] });
+      rows.push({
+        fichier: `${f} (dérivée)`,
+        sortie: `${name}-tel.webp`,
+        dims: `${t.width}×${t.height}`,
+        avant: input.length,
+        apres: t.bytes,
+        detail: `q${t.quality}, ${t.psnr} dB — recadrage centré, à relire`,
+        problems: t.problems,
+        notes: [],
+      });
     }
   }
   row.notes = notes;
@@ -59,11 +78,15 @@ for (const f of files) {
 const total = rows.reduce((n, r) => n + r.apres, 0);
 for (const r of rows) {
   failures += r.problems.length ? 1 : 0;
-  console.log(`${r.problems.length ? 'ÉCHEC' : 'ok   '} ${r.fichier.padEnd(34)} → ${r.sortie.padEnd(20)} ${r.dims.padEnd(10)} ${(r.avant / 1024).toFixed(0).padStart(6)} Ko → ${(r.apres / 1024).toFixed(1).padStart(6)} Ko  ${r.detail}`);
+  console.log(
+    `${r.problems.length ? 'ÉCHEC' : 'ok   '} ${r.fichier.padEnd(34)} → ${r.sortie.padEnd(20)} ${r.dims.padEnd(10)} ${(r.avant / 1024).toFixed(0).padStart(6)} Ko → ${(r.apres / 1024).toFixed(1).padStart(6)} Ko  ${r.detail}`,
+  );
   for (const p of r.problems) console.log(`      ✗ ${p}`);
   for (const n of r.notes) console.log(`      ! ${n}`);
 }
-console.log(`Total sorties : ${(total / 1024).toFixed(1)} Ko (budget conseillé ${TOTAL_BUDGET / 1024} Ko)${total > TOTAL_BUDGET ? ' — DÉPASSÉ' : ''}`);
+console.log(
+  `Total sorties : ${(total / 1024).toFixed(1)} Ko (budget conseillé ${TOTAL_BUDGET / 1024} Ko)${total > TOTAL_BUDGET ? ' — DÉPASSÉ' : ''}`,
+);
 if (total > TOTAL_BUDGET) failures += 1;
 // Les originaux doivent être strictement inchangés.
 for (const [f, h] of before) {
@@ -72,5 +95,9 @@ for (const [f, h] of before) {
     failures += 1;
   }
 }
-console.log(CHECK ? 'Mode contrôle : aucun fichier écrit.' : `Sorties écrites dans ${OUT} (${FORCE ? 'écrasement des sorties autorisé' : 'sorties régénérables'}). Originaux intacts.`);
+console.log(
+  CHECK
+    ? 'Mode contrôle : aucun fichier écrit.'
+    : `Sorties écrites dans ${OUT} (${FORCE ? 'écrasement des sorties autorisé' : 'sorties régénérables'}). Originaux intacts.`,
+);
 process.exit(failures ? 1 : 0);

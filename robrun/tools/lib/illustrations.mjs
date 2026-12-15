@@ -62,12 +62,18 @@ export async function processRaster(input, kind, options = {}) {
   const oriented = await sharp(input).rotate().toColourspace('srgb').toBuffer({ resolveWithObject: true });
   const srcW = oriented.info.width;
   if (kind === 'wide' && srcW < opts.minWideWidth) problems.push(`largeur ${srcW}px < ${opts.minWideWidth}px minimum`);
-  const target = kind === 'wide' ? { width: Math.min(srcW, opts.wideWidth) } : { width: opts.telWidth, height: opts.telHeight, fit: 'cover' };
+  const target =
+    kind === 'wide' ? { width: Math.min(srcW, opts.wideWidth) } : { width: opts.telWidth, height: opts.telHeight, fit: 'cover' };
   if (kind === 'tel' && srcW < opts.telWidth) target.width = srcW;
-  const resized = await sharp(oriented.data).resize({ ...target, withoutEnlargement: true }).toBuffer({ resolveWithObject: true });
+  const resized = await sharp(oriented.data)
+    .resize({ ...target, withoutEnlargement: true })
+    .toBuffer({ resolveWithObject: true });
   const budget = kind === 'wide' ? opts.budgetWide : opts.budgetTel;
   const enc = await encodeWithinBudget(resized.data, budget, opts);
-  if (!enc.withinBudget) problems.push(`poids ${(enc.out.length / 1024).toFixed(1)} Ko > budget ${(budget / 1024).toFixed(0)} Ko (qualité minimale ${opts.qualityMin} atteinte)`);
+  if (!enc.withinBudget)
+    problems.push(
+      `poids ${(enc.out.length / 1024).toFixed(1)} Ko > budget ${(budget / 1024).toFixed(0)} Ko (qualité minimale ${opts.qualityMin} atteinte)`,
+    );
   const decoded = await sharp(enc.out).png().toBuffer();
   const reference = await sharp(resized.data).png().toBuffer();
   const quality = await psnr(reference, decoded);

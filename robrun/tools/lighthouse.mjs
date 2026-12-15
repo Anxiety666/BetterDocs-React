@@ -18,13 +18,27 @@ const BASE = arg('base', 'http://localhost:3000');
 const RUNS = Number(arg('runs', '3'));
 const FILTER = new RegExp(arg('filter', '.'));
 const OUT = arg('out', `reports/lighthouse-${MODE}.json`);
-if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE)) throw new Error('--base refusé : seul localhost/127.0.0.1 est autorisé (session de démonstration).');
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE))
+  throw new Error('--base refusé : seul localhost/127.0.0.1 est autorisé (session de démonstration).');
 const PORT = 9333;
 // Échantillon représentatif (pages publiques et pages lourdes) ; en production seule la connexion est atteignable sans Discord réel.
-const SAMPLE = new Set(['connexion', 'accueil', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'intelligence', 'classement', 'admin-automatisation']);
+const SAMPLE = new Set([
+  'connexion',
+  'accueil',
+  'encyclopedie-armes',
+  'fiche-guide',
+  'academy',
+  'strategy',
+  'intelligence',
+  'classement',
+  'admin-automatisation',
+]);
 
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
-const FORM = { desktop: { config: desktopConfig, label: 'ordinateur' }, mobile: { config: undefined, label: 'téléphone (émulation Moto G Power, 4G simulée)' } };
+const FORM = {
+  desktop: { config: desktopConfig, label: 'ordinateur' },
+  mobile: { config: undefined, label: 'téléphone (émulation Moto G Power, 4G simulée)' },
+};
 
 const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lh-'));
 const ctx = await chromium.launchPersistentContext(userDataDir, { args: [`--remote-debugging-port=${PORT}`, '--no-sandbox'] });
@@ -51,7 +65,17 @@ for (const [role, pages] of rolePages) {
     for (const [factor, def] of Object.entries(FORM)) {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) {
-        const r = await lighthouse(`${BASE}${p}`, { port: PORT, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices'], disableStorageReset: Boolean(role) }, def.config);
+        const r = await lighthouse(
+          `${BASE}${p}`,
+          {
+            port: PORT,
+            output: 'json',
+            logLevel: 'error',
+            onlyCategories: ['performance', 'accessibility', 'best-practices'],
+            disableStorageReset: Boolean(role),
+          },
+          def.config,
+        );
         const a = r.lhr.audits;
         const sum = a['resource-summary']?.details?.items ?? [];
         const by = (t) => sum.find((x) => x.resourceType === t) ?? { transferSize: 0, requestCount: 0 };
@@ -72,13 +96,49 @@ for (const [role, pages] of rolePages) {
         });
       }
       const m = (k) => median(runs.map((x) => x[k]));
-      const row = { page: name, path: p, factor, label: def.label, mode: MODE, runs: RUNS, perf: m('perf'), a11y: m('a11y'), bp: m('bp'), fcp: Math.round(m('fcp')), lcp: Math.round(m('lcp')), cls: Number(m('cls').toFixed(3)), tbt: Math.round(m('tbt')), si: Math.round(m('si')), tti: Math.round(m('load') ?? 0), jsKB: Math.round(m('jsKB')), totalKB: Math.round(m('totalKB')), requests: m('requests'), errors: runs.filter((x) => x.runtimeError).length };
+      const row = {
+        page: name,
+        path: p,
+        factor,
+        label: def.label,
+        mode: MODE,
+        runs: RUNS,
+        perf: m('perf'),
+        a11y: m('a11y'),
+        bp: m('bp'),
+        fcp: Math.round(m('fcp')),
+        lcp: Math.round(m('lcp')),
+        cls: Number(m('cls').toFixed(3)),
+        tbt: Math.round(m('tbt')),
+        si: Math.round(m('si')),
+        tti: Math.round(m('load') ?? 0),
+        jsKB: Math.round(m('jsKB')),
+        totalKB: Math.round(m('totalKB')),
+        requests: m('requests'),
+        errors: runs.filter((x) => x.runtimeError).length,
+      };
       rows.push(row);
-      console.log(`${MODE} ${factor.padEnd(7)} ${name.padEnd(22)} perf=${row.perf} a11y=${row.a11y} bp=${row.bp} LCP=${row.lcp}ms CLS=${row.cls} TBT=${row.tbt}ms JS=${row.jsKB}Ko total=${row.totalKB}Ko req=${row.requests}`);
+      console.log(
+        `${MODE} ${factor.padEnd(7)} ${name.padEnd(22)} perf=${row.perf} a11y=${row.a11y} bp=${row.bp} LCP=${row.lcp}ms CLS=${row.cls} TBT=${row.tbt}ms JS=${row.jsKB}Ko total=${row.totalKB}Ko req=${row.requests}`,
+      );
     }
   }
 }
 await ctx.close();
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ mode: MODE, base: BASE, runs: RUNS, host: { cpus: os.cpus().length, node: process.version }, generatedAt: new Date().toISOString(), rows }, null, 2));
+fs.writeFileSync(
+  OUT,
+  JSON.stringify(
+    {
+      mode: MODE,
+      base: BASE,
+      runs: RUNS,
+      host: { cpus: os.cpus().length, node: process.version },
+      generatedAt: new Date().toISOString(),
+      rows,
+    },
+    null,
+    2,
+  ),
+);
 console.log('Écrit', OUT);

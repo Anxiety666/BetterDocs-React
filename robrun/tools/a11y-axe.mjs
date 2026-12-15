@@ -47,15 +47,24 @@ for (const dev of DEVICES) {
         help: v.help,
         tags: v.tags.filter((t) => t.startsWith('wcag') || t === 'best-practice'),
         nodes: v.nodes.length,
-        samples: v.nodes.slice(0, 3).map((n) => ({ target: n.target.join(' '), summary: (n.failureSummary || '').split('\n').slice(1, 3).join(' ').slice(0, 220) })),
+        samples: v.nodes
+          .slice(0, 3)
+          .map((n) => ({ target: n.target.join(' '), summary: (n.failureSummary || '').split('\n').slice(1, 3).join(' ').slice(0, 220) })),
       });
       results.push({
-        page: name, path, device: dev, status: res?.status(),
+        page: name,
+        path,
+        device: dev,
+        status: res?.status(),
         violations: axe.violations.map(slim),
         needsReview: axe.incomplete.map(slim),
         passes: axe.passes.length,
       });
-      console.log(dev.padEnd(3), name.padEnd(24), `violations=${axe.violations.length} (nœuds ${axe.violations.reduce((n, v) => n + v.nodes.length, 0)})  à-vérifier=${axe.incomplete.length}`);
+      console.log(
+        dev.padEnd(3),
+        name.padEnd(24),
+        `violations=${axe.violations.length} (nœuds ${axe.violations.reduce((n, v) => n + v.nodes.length, 0)})  à-vérifier=${axe.incomplete.length}`,
+      );
     }
     await ctx.close();
   }
@@ -64,5 +73,12 @@ for (const dev of DEVICES) {
 }
 await browser.close();
 fs.mkdirSync('reports', { recursive: true });
-fs.writeFileSync(OUT, JSON.stringify({ tags: TAGS, devices: DEVICES.map((d) => DEVICE_LABEL[d]), base: BASE, generatedAt: new Date().toISOString(), results }, null, 2));
+fs.writeFileSync(
+  OUT,
+  JSON.stringify(
+    { tags: TAGS, devices: DEVICES.map((d) => DEVICE_LABEL[d]), base: BASE, generatedAt: new Date().toISOString(), results },
+    null,
+    2,
+  ),
+);
 console.log('Écrit', OUT);

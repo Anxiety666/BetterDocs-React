@@ -2,56 +2,26 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": [
-        "scripts/*.ts",
-        "test-support/*.{ts,cjs,mjs}",
-        "vitest.config.*"
-      ],
-      "project": [
-        "scripts/**",
-        "test-support/**"
-      ]
+      "entry": ["scripts/*.ts", "test-support/*.{ts,cjs,mjs}", "vitest.config.*"],
+      "project": ["scripts/**", "test-support/**"]
     },
     "packages/db": {
       "entry": [],
-      "project": [
-        "src/**"
-      ]
+      "project": ["src/**"]
     },
     "packages/core": {
-      "entry": [
-        "src/**/index.ts",
-        "benchmark/*.ts",
-        "test/**/*.test.ts"
-      ],
-      "project": [
-        "src/**",
-        "benchmark/**"
-      ]
+      "entry": ["src/**/index.ts", "benchmark/*.ts", "test/**/*.test.ts"],
+      "project": ["src/**", "benchmark/**"]
     },
     "apps/web": {
-      "entry": [
-        "next.config.*",
-        "test/**/*.test.ts"
-      ],
-      "project": [
-        "src/**"
-      ]
+      "entry": ["next.config.*", "test/**/*.test.ts"],
+      "project": ["src/**"]
     },
     "apps/bot": {
-      "entry": [
-        "src/index.ts",
-        "test/**/*.test.ts"
-      ],
-      "project": [
-        "src/**"
-      ]
+      "entry": ["src/index.ts", "test/**/*.test.ts"],
+      "project": ["src/**"]
     }
   },
-  "ignoreBinaries": [
-    "psql"
-  ],
-  "ignoreDependencies": [
-    "playwright"
-  ]
+  "ignoreBinaries": ["psql"],
+  "ignoreDependencies": ["playwright"]
 }

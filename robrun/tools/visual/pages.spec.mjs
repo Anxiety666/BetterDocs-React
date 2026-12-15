@@ -7,7 +7,25 @@ import { DEMO_MEMBER_ID } from '../lib/session.mjs';
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 // Les 16 pages demandées (clé = nom court de lib/pages.mjs).
-const KEEP = ['connexion', 'accueil', 'encyclopedie', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'live', 'intelligence', 'membres', 'profil-membre', 'classement', 'finances', 'banque', 'operations', 'admin-automatisation', 'admin'];
+const KEEP = [
+  'connexion',
+  'accueil',
+  'encyclopedie',
+  'encyclopedie-armes',
+  'fiche-guide',
+  'academy',
+  'strategy',
+  'live',
+  'intelligence',
+  'membres',
+  'profil-membre',
+  'classement',
+  'finances',
+  'banque',
+  'operations',
+  'admin-automatisation',
+  'admin',
+];
 const sessions = new Map();
 const COMPTE_A_REBOURS = /^\s*(\d{1,2}\s*j\s*)?\d{1,2}\s*h\s*\d{1,2}\s*min(\s*\d{1,2}\s*s)?\s*$/;
 const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
@@ -34,7 +52,12 @@ for (const [role, path, name] of list) {
           await page.goto(`${BASE}/connexion`);
           await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
           await page.locator(`#as-${role}`).click();
-          const ok = await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 20000 }).then(() => true, () => false);
+          const ok = await page
+            .waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 20000 })
+            .then(
+              () => true,
+              () => false,
+            );
           if (ok) break;
           if (essai === 3) throw new Error(`connexion impossible pour le rôle ${role}`);
           await page.waitForTimeout(20000);

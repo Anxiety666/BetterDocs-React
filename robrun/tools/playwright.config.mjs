@@ -18,7 +18,14 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: { animations: 'disabled', caret: 'hide', scale: 'css', maxDiffPixelRatio: 0.01, threshold: 0.2 },
   },
-  use: { baseURL: process.env.BASE || 'http://localhost:3000', trace: 'off', locale: 'fr-FR', timezoneId: 'Europe/Paris', colorScheme: 'dark', reducedMotion: 'reduce' },
+  use: {
+    baseURL: process.env.BASE || 'http://localhost:3000',
+    trace: 'off',
+    locale: 'fr-FR',
+    timezoneId: 'Europe/Paris',
+    colorScheme: 'dark',
+    reducedMotion: 'reduce',
+  },
   projects: [
     { name: 'pc', use: { ...DEVICE_OPTS.pc } },
     { name: 'iphone-se', use: { ...DEVICE_OPTS.se, browserName: 'chromium', defaultBrowserType: 'chromium' } },

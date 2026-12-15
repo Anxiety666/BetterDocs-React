@@ -6,3 +6,7 @@ packages/db/prisma/migrations
 *.md
 
 .vitest
+
+# Rapports et sorties générés par les outils (tools/)
+tools/reports
+tools/node_modules
