@@ -53,3 +53,18 @@ Mêmes garanties : aucune règle métier, permission, route, migration, donnée,
 - Les captures sont prises sur le serveur de démonstration (données fictives) ; avatars Discord en initiales (hôte bloqué).
 - Prix et rareté sont **lus** dans le résumé des fiches ; une fiche sans ces mentions n'affiche pas de bloc de prix.
 - Le regroupement des variantes ne s'applique qu'aux noms se terminant par « Mk + nombre ».
+
+## Validation technique complète après généralisation
+| Contrôle | Résultat |
+| --- | --- |
+| Prettier (`apps/web/src`, docs) | propre |
+| ESLint (`apps/web/src apps/web/test test-support scripts eslint.config.mjs`) | 0 erreur |
+| `tsc --noEmit` (web) | 0 erreur |
+| Suite complète sous rôles restreints (`robrun_app`, `robrun_bot`) | **1712/1712**, 115 fichiers |
+| `npm run build` | OK |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnérabilité |
+| Parcours navigateur `journeys-phase1291.cjs` (ordinateur + iPhone SE) | **29/29** (aucune assertion modifiée) |
+| Captures finales (ordinateur, iPhone SE, Pixel 7 ; membre/capitaine/propriétaire) | 111 images, aucun débordement horizontal, aucun délai dépassé |
+| `git diff` depuis le début de la 12.9.2 sur `packages/`, `apps/bot`, routes API, `routes.ts` | **vide** (aucune règle, permission, migration, route ni donnée modifiée) |
+
+INTELLIGENCE : recapturée sur la version finale (réponse complète sourcée). La recommandation affichée (ORDR-12 Mk3 = plus de dégâts soutenus, DP-9 Mk1 = meilleur rapport dégâts/prix) est cohérente avec le tableau (ORDR-12 Mk3 en tête à 182,9 dégâts/s rechargement inclus) et avec la section « Les trois profils » ; DP-9 Mk1 n'apparaît pas dans les six lignes du tableau trié par dégâts soutenus mais est détaillé dans les profils. Aucun Wipe réel, message Discord réel ni transaction réelle pendant les essais.
