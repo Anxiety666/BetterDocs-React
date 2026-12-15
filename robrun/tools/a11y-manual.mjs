@@ -106,7 +106,11 @@ const browser = await launch();
       open: Boolean(document.querySelector('[role="dialog"][aria-modal="true"]')),
       active: document.activeElement?.getAttribute('aria-label') || document.activeElement?.textContent?.trim().slice(0, 20),
     }));
-    check('Menu mobile : Échap ferme et le focus revient au bouton Menu', !after.open && /Menu/.test(after.active ?? ''), JSON.stringify(after));
+    check(
+      'Menu mobile : Échap ferme et le focus revient au bouton Menu',
+      !after.open && /Menu/.test(after.active ?? ''),
+      JSON.stringify(after),
+    );
   }
   await ctx.close();
 }

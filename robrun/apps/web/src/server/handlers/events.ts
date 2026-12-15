@@ -348,7 +348,7 @@ export async function handleUpdateEvent(deps: Deps, req: Request, id: string): P
     // Droit de gérer CETTE opération vérifié AVANT tout appel Discord : 404 uniforme, aucun indice d'existence.
     const ev = await deps.prisma.clanEvent.findUnique({ where: { id }, select: { organizerId: true } });
     if (!ev || !canManageEvent(g.ctx.permissions, g.ctx.user.discordId, ev)) {
-      return respond({ ok: false, code: 'not_found' } as EventResult);
+      return respond({ ok: false, code: 'not_found' });
     }
     const d = await deps.prisma.clanEventDiscord.findUnique({ where: { eventId: id }, select: { channelId: true } });
     if (d) {

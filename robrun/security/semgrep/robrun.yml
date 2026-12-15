@@ -132,7 +132,7 @@ rules:
   - id: robrun-prisma-raw-fragment
     languages: [typescript, javascript]
     severity: ERROR
-    message: "Prisma.raw(...) insère du SQL non échappé : réservé à des constantes littérales. Utiliser Prisma.sql avec paramètres."
+    message: 'Prisma.raw(...) insère du SQL non échappé : réservé à des constantes littérales. Utiliser Prisma.sql avec paramètres.'
     patterns:
       - pattern: Prisma.raw($X)
       - pattern-not: Prisma.raw("...")
@@ -142,21 +142,21 @@ rules:
   - id: robrun-set-cookie-header-manual
     languages: [typescript, javascript]
     severity: WARNING
-    message: "En-tête Set-Cookie écrit à la main : utiliser les helpers de cookies du projet (HttpOnly, SameSite=Lax, Secure + __Host- en production)."
+    message: 'En-tête Set-Cookie écrit à la main : utiliser les helpers de cookies du projet (HttpOnly, SameSite=Lax, Secure + __Host- en production).'
     pattern-either:
       - pattern: $H.set('Set-Cookie', ...)
       - pattern: $H.append('Set-Cookie', ...)
       - pattern: $H.set('set-cookie', ...)
       - pattern: $H.append('set-cookie', ...)
     # Les valeurs produites par serializeCookie (HttpOnly, SameSite=Lax, Secure + __Host- en production) sont conformes.
-    pattern-not-regex: "serializeCookie"
+    pattern-not-regex: 'serializeCookie'
     paths:
       exclude: ['**/test/**', '**/*.test.ts', '**/test-support/**']
 
   - id: robrun-next-cookies-set-without-httponly
     languages: [typescript, javascript]
     severity: WARNING
-    message: "cookies().set(...) sans httpOnly:true : tout cookie de session ou de sécurité doit être HttpOnly (voir lib/cookies)."
+    message: 'cookies().set(...) sans httpOnly:true : tout cookie de session ou de sécurité doit être HttpOnly (voir lib/cookies).'
     patterns:
       - pattern: $C.set($NAME, $VAL, { ... })
       - pattern-not: '$C.set($NAME, $VAL, { ..., httpOnly: true, ... })'
@@ -182,7 +182,7 @@ rules:
   - id: robrun-child-process-import
     languages: [typescript, javascript]
     severity: ERROR
-    message: "Import de node:child_process dans le code applicatif : interdit (exécution de commandes). Réservé aux scripts et au test-support."
+    message: 'Import de node:child_process dans le code applicatif : interdit (exécution de commandes). Réservé aux scripts et au test-support.'
     pattern-either:
       - pattern: import $X from 'node:child_process'
       - pattern: import $X from 'child_process'
