@@ -28,10 +28,16 @@ for (const [role, path, name] of list) {
       const saved = sessions.get(role);
       if (saved) await context.addCookies(saved);
       else {
-        await page.goto(`${BASE}/connexion`);
-        await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
-        await page.locator(`#as-${role}`).click();
-        await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
+        // Limitation de débit des connexions : en cas d'échec, on attend puis on réessaie (jusqu'à 3 fois).
+        for (let essai = 1; essai <= 3; essai += 1) {
+          await page.goto(`${BASE}/connexion`);
+          await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
+          await page.locator(`#as-${role}`).click();
+          const ok = await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 20000 }).then(() => true, () => false);
+          if (ok) break;
+          if (essai === 3) throw new Error(`connexion impossible pour le rôle ${role}`);
+          await page.waitForTimeout(20000);
+        }
         sessions.set(role, await context.cookies());
       }
     }
