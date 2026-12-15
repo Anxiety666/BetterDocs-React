@@ -1,0 +1,2 @@
+/* Éléments propres au serveur de développement : jamais dans une capture de référence. */
+nextjs-portal { display: none !important; }

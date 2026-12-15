@@ -18,6 +18,7 @@ const BASE = arg('base', 'http://localhost:3000');
 const RUNS = Number(arg('runs', '3'));
 const FILTER = new RegExp(arg('filter', '.'));
 const OUT = arg('out', `reports/lighthouse-${MODE}.json`);
+if (!/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/.test(BASE)) throw new Error('--base refusé : seul localhost/127.0.0.1 est autorisé (session de démonstration).');
 const PORT = 9333;
 // Échantillon représentatif (pages publiques et pages lourdes) ; en production seule la connexion est atteignable sans Discord réel.
 const SAMPLE = new Set(['connexion', 'accueil', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'intelligence', 'classement', 'admin-automatisation']);

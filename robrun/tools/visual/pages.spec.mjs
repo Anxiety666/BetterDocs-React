@@ -9,6 +9,7 @@ const BASE = process.env.BASE || 'http://localhost:3000';
 // Les 16 pages demandées (clé = nom court de lib/pages.mjs).
 const KEEP = ['connexion', 'accueil', 'encyclopedie', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'live', 'intelligence', 'membres', 'profil-membre', 'classement', 'finances', 'banque', 'operations', 'admin-automatisation', 'admin'];
 const sessions = new Map();
+const COMPTE_A_REBOURS = /^\s*(\d{1,2}\s*j\s*)?\d{1,2}\s*h\s*\d{1,2}\s*min(\s*\d{1,2}\s*s)?\s*$/;
 const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
 
 test.beforeEach(async ({ context }) => {
@@ -54,7 +55,9 @@ for (const [role, path, name] of list) {
     await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); // données chargées côté navigateur (ex. banque)
     await page.waitForTimeout(1200);
     await expect(page).toHaveScreenshot(`${name}.png`, {
-      mask: [page.locator('time, [data-volatile], nextjs-portal, .skeleton')],
+      stylePath: './visual/stable.css',
+      // Seuls éléments réellement variables : heures relatives, squelettes et compte à rebours (ex. « 01 j 10 h 00 min »).
+      mask: [page.locator('time, [data-volatile], .skeleton'), page.locator('span, div, p').filter({ hasText: COMPTE_A_REBOURS })],
       maskColor: '#808080',
     });
     void info;
