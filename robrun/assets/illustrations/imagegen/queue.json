@@ -73,8 +73,8 @@
       "height": 1024,
       "prompt": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, the subject on the right third, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
       "status": "waiting",
-      "attempts": 2,
-      "nextAt": 1797316565467,
+      "attempts": 3,
+      "nextAt": 1797317985097,
       "createdAt": "2026-12-15T06:08:48.706Z"
     },
     {
@@ -108,9 +108,9 @@
   ],
   "providers": {
     "pollinations": {
-      "strikes": 4,
-      "pausedUntil": 1797317525467,
-      "lastCall": 1797316322626
+      "strikes": 5,
+      "pausedUntil": 1797318885098,
+      "lastCall": 1797317682690
     }
   }
 }
