@@ -115,6 +115,18 @@ describe('administration : permission dédiée', () => {
     expect(sim.status).toBe(200);
     expect(await env.deps.prisma.user.count({ where: { discordId: a.id } })).toBe(1);
   });
+  it('simulation et export administrateur : rôle retiré sur Discord = refus immédiat (vérification en direct), et trace écrite avant la lecture', async () => {
+    const a = await member(env, 'alice', [R.PROFILE]);
+    const p = await member(env, 'priv', [ROLE_PRIV]);
+    const c = await json<{ request: { id: string } }>(await create(a.session, { type: 'ERASURE' }));
+    const url = `/api/admin/privacy/requests/${c.request.id}/simulate`;
+    expect((await handleAdminSimulate(env.deps, request(url, { cookie: p.session.cookie! }), c.request.id)).status).toBe(200);
+    expect(await env.deps.prisma.privacyLog.count({ where: { kind: 'erasure.simulated', requestId: c.request.id } })).toBe(1);
+    env.fake.members.get(p.id)!.roles = []; // rôle retiré, aucun événement reçu : le cache de la base est inchangé
+    const after = await handleAdminSimulate(env.deps, request(url, { cookie: p.session.cookie! }), c.request.id);
+    expect(after.status).toBe(403);
+    expect(await env.deps.prisma.privacyLog.count({ where: { kind: 'erasure.simulated', requestId: c.request.id } })).toBe(1);
+  });
   it('exécution refusée sans confirmation explicite ni validations ; auto-validation refusée', async () => {
     const a = await member(env, 'alice', [ROLE_PRIV]);
     const p = await member(env, 'priv', [ROLE_PRIV]);

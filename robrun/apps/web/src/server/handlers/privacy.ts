@@ -53,8 +53,9 @@ const download = (data: unknown, name: string): Response =>
 export async function handleOwnExport(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: [], userLimit: { name: 'privacy-export', limit: 5, windowMs: 3_600_000 } });
   if (!g.ok) return g.response;
-  const data = await exportMemberData(deps.prisma, g.ctx.user.discordId, deps.now());
+  // Trace AVANT la lecture : sans trace écrite, aucune donnée n'est exportée.
   await deps.prisma.privacyLog.create({ data: { kind: 'export.generated', actor: g.ctx.user.discordId, details: { source: 'self' } } });
+  const data = await exportMemberData(deps.prisma, g.ctx.user.discordId, deps.now());
   return download(data, `mes-donnees-${deps.now().toISOString().slice(0, 10)}.json`);
 }
 
@@ -197,29 +198,33 @@ export async function handleAdminAction(deps: Deps, req: Request, id: string): P
 
 /** GET /api/admin/privacy/requests/{id}/simulate — simulation d'effacement (lecture seule). */
 export async function handleAdminSimulate(deps: Deps, req: Request, id: string): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ADMIN, userLimit: { name: 'privacy-admin', limit: 30, windowMs: 60_000 } });
+  const g = await guardApi(deps, req, { required: ADMIN, fresh: true, userLimit: { name: 'privacy-admin', limit: 30, windowMs: 60_000 } });
   if (!g.ok) return g.response;
   if (!ID.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
   const r = await deps.prisma.privacyRequest.findUnique({ where: { id }, select: { type: true, subjectDiscordId: true, status: true } });
   if (r?.type !== 'ERASURE' || r.subjectDiscordId.startsWith('anon_'))
     return apiError(404, 'demande_introuvable', "Demande d'effacement introuvable.");
-  const simulation = await simulateErasure(deps.prisma, r.subjectDiscordId);
   await deps.prisma.privacyLog.create({ data: { kind: 'erasure.simulated', requestId: id, actor: g.ctx.user.discordId } });
+  const simulation = await simulateErasure(deps.prisma, r.subjectDiscordId);
   return jsonResponse({ simulation: { ...simulation, subjectDiscordId: undefined } });
 }
 
 /** GET /api/admin/privacy/requests/{id}/export — export de la personne pour une demande d'accès ou de portabilité en cours. */
 export async function handleAdminExport(deps: Deps, req: Request, id: string): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ADMIN, userLimit: { name: 'privacy-admin-export', limit: 10, windowMs: 3_600_000 } });
+  const g = await guardApi(deps, req, {
+    required: ADMIN,
+    fresh: true,
+    userLimit: { name: 'privacy-admin-export', limit: 10, windowMs: 3_600_000 },
+  });
   if (!g.ok) return g.response;
   if (!ID.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
   const r = await deps.prisma.privacyRequest.findUnique({ where: { id }, select: { type: true, status: true, subjectDiscordId: true } });
   if (!r || !['ACCESS', 'PORTABILITY'].includes(r.type) || !['RECEIVED', 'IN_PROGRESS'].includes(r.status))
     return apiError(404, 'demande_introuvable', "Demande d'accès ou de portabilité en cours introuvable.");
-  const data = await exportMemberData(deps.prisma, r.subjectDiscordId, deps.now());
   await deps.prisma.privacyLog.create({
     data: { kind: 'export.generated', requestId: id, actor: g.ctx.user.discordId, details: { source: 'admin' } },
   });
+  const data = await exportMemberData(deps.prisma, r.subjectDiscordId, deps.now());
   return download(data, `export-demande-${id}.json`);
 }
 

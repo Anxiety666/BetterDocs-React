@@ -104,6 +104,8 @@ export interface ApiGuardOptions {
   consider?: readonly PermissionKey[];
   /** Requête modifiante : contrôle d'origine + jeton CSRF obligatoires. */
   mutate?: boolean;
+  /** Force la vérification Discord EN DIRECT même sans écriture (lecture de données personnelles complètes : export, simulation). */
+  fresh?: boolean;
   /** Limite par utilisateur authentifié (en plus de la limite par IP). */
   userLimit?: { name: string; limit: number; windowMs: number };
 }
@@ -128,7 +130,7 @@ export async function guardApi(deps: Deps, req: Request, opts: ApiGuardOptions):
   }
 
   // Action modifiante portant sur du sensible : vérification Discord EN DIRECT juste avant d'agir (pas de cache).
-  const fresh = Boolean(opts.mutate) && [...opts.required, ...(opts.anyOf ?? [])].some(isSensitive);
+  const fresh = Boolean(opts.fresh) || (Boolean(opts.mutate) && [...opts.required, ...(opts.anyOf ?? [])].some(isSensitive));
   const outcome = await authenticate(deps, req.headers.get('cookie'), opts.required, { fresh, anyOf: opts.anyOf, consider: opts.consider });
   switch (outcome.status) {
     case 'unauthenticated':
