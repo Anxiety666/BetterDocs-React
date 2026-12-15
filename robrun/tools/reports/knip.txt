@@ -1,0 +1,64 @@
+Unused exports (46)
+ZI_PREFIX                             apps/bot/src/commands/assistant-embeds.ts:13:14           
+PAGE_CHARS                            apps/bot/src/commands/assistant-embeds.ts:14:14           
+ZI_FOOTER                             apps/bot/src/commands/assistant-embeds.ts:15:14           
+tableLines                  function  apps/bot/src/commands/assistant-embeds.ts:25:17           
+sourcesField                function  apps/bot/src/commands/assistant-embeds.ts:81:17           
+cid                                   apps/bot/src/commands/assistant-embeds.ts:105:14          
+answerComponents            function  apps/bot/src/commands/assistant-embeds.ts:139:17          
+SESSION_TTL_MS                        apps/bot/src/commands/assistant-session.ts:9:14           
+KIND_ICON                             apps/bot/src/commands/design.ts:21:14                     
+SEPARATOR                             apps/bot/src/commands/design.ts:41:14                     
+statLine                              apps/bot/src/commands/design.ts:48:14                     
+siteButton                  function  apps/bot/src/commands/design.ts:51:17                     
+HELP_GROUPS                           apps/bot/src/commands/embeds.ts:275:14                    
+HELP_CID_PREFIX                       apps/bot/src/commands/embeds.ts:335:14                    
+confirmId                             apps/bot/src/commands/embeds.ts:555:14                    
+cancelId                              apps/bot/src/commands/embeds.ts:556:14                    
+treasuryConfirmId                     apps/bot/src/commands/embeds.ts:609:14                    
+treasuryCancelId                      apps/bot/src/commands/embeds.ts:610:14                    
+departureEmbed              function  apps/bot/src/commands/wipe-handler.ts:47:17               
+WIPE_ANNOUNCE_PREFIX                  apps/bot/src/commands/wipe-handler.ts:191:14              
+ASSISTANT_SUGGESTIONS                 apps/web/src/components/dashboard-hq.tsx:9:14             
+PERIODS                               apps/web/src/components/finance-ui.tsx:17:14              
+age                         function  apps/web/src/components/intel-center.tsx:117:17           
+RankBadge                   function  apps/web/src/components/leaderboard-view.tsx:55:17        
+SceneBand                   function  apps/web/src/components/ui/scenes.tsx:391:17              
+AdvancedBlock               function  apps/web/src/components/ui/setting.tsx:71:17              
+slugifyHeading                        apps/web/src/components/wiki/markdown-parse.ts:12:14      
+headingsOf                            apps/web/src/components/wiki/markdown.tsx:4:10            
+parseMarkdown                         apps/web/src/components/wiki/markdown.tsx:4:22            
+slugifyHeading                        apps/web/src/components/wiki/markdown.tsx:4:37            
+parseFacts                  function  apps/web/src/components/wiki/wiki-ui.tsx:119:17           
+ratioText              web  function  apps/web/src/lib/money.ts:48:17                           
+darken                      function  apps/web/src/lib/site-theme.ts:4:17                       
+signalColor                 function  apps/web/src/lib/site-theme.ts:28:17                      
+setDepsForTests             function  apps/web/src/server/deps.ts:46:17                         
+toParisLocal                          apps/web/src/server/handlers/events.ts:441:10             
+activeSessionBrief                    apps/web/src/server/handlers/sessions.ts:180:14           
+requirePage                 function  apps/web/src/server/page-guard.ts:13:23                   
+hmac                        function  apps/web/src/server/security.ts:11:17                     
+UNKNOWN_IP                            apps/web/src/server/security.ts:101:14                    
+MODULE_STATUSES                       packages/core/src/academy/types.ts:66:14                  
+hasWord                     function  packages/core/src/assistant/parse.ts:19:17                
+INCIDENT_FIXES                        packages/core/src/automation/reports.ts:664:14            
+CROSSCHECK_SLUGS                      packages/core/src/knowledge/editorial/crosscheck.ts:135:14
+SOURCES                               packages/core/src/knowledge/editorial/sources.ts:19:14    
+flatten                     function  packages/core/src/live/diff.ts:9:17                       
+Unused exported types (12)
+ComponentOptions     interface  apps/bot/src/commands/assistant-embeds.ts:119:18          
+MaybeDiscordError    interface  apps/bot/src/commands/discord-errors.ts:5:18              
+PlayerIdentity       type       apps/bot/src/commands/embeds.ts:735:15                    
+BaseInteractionLike  interface  apps/bot/src/commands/handler.ts:74:18                    
+Block                type       apps/web/src/components/wiki/markdown.tsx:4:58            
+Readiness            type       apps/web/src/lib/automation-readiness.ts:2:13             
+DiscordRequestBody   type       apps/web/src/server/handlers/announcement-discord.ts:34:13
+Block                type       apps/web/src/server/services/dashboard.ts:21:13           
+MembersBlock         interface  apps/web/src/server/services/dashboard.ts:23:18           
+RoleDistributionRow  interface  apps/web/src/server/services/dashboard.ts:34:18           
+SourceDef            interface  packages/core/src/knowledge/editorial/sources.ts:6:18     
+Json                 type       packages/core/src/live/diff.ts:3:13                       
+Duplicate exports (1)
+TREASURY_PERMISSIONS|TREASURY_FOUNDER_PERMISSIONS  packages/core/src/treasury/constants.ts
+Configuration hints (1)
+**/*.d.ts  Remove from knip.json → ignore (no issues)

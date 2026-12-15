@@ -1,0 +1,4 @@
+node_modules
+reports/visual-output
+reports/visual-html
+reports/*.log
