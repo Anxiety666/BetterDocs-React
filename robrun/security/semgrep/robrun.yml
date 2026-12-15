@@ -127,3 +127,82 @@ rules:
     severity: WARNING
     message: 'Cookie posé sans HttpOnly/SameSite explicites : les cookies de session sont HttpOnly, SameSite=Lax, Secure (CLAUDE.md, modèle de sécurité n° 7).'
     pattern: document.cookie = $X
+
+  # --- Phase 12.9.3 : règles élargies ---------------------------------------------------------------------------------
+  - id: robrun-prisma-raw-fragment
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Prisma.raw(...) insère du SQL non échappé : réservé à des constantes littérales. Utiliser Prisma.sql avec paramètres."
+    patterns:
+      - pattern: Prisma.raw($X)
+      - pattern-not: Prisma.raw("...")
+    paths:
+      exclude: ['**/test/**', '**/*.test.ts', '**/test-support/**']
+
+  - id: robrun-set-cookie-header-manual
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "En-tête Set-Cookie écrit à la main : utiliser les helpers de cookies du projet (HttpOnly, SameSite=Lax, Secure + __Host- en production)."
+    pattern-either:
+      - pattern: $H.set('Set-Cookie', ...)
+      - pattern: $H.append('Set-Cookie', ...)
+      - pattern: $H.set('set-cookie', ...)
+      - pattern: $H.append('set-cookie', ...)
+    # Les valeurs produites par serializeCookie (HttpOnly, SameSite=Lax, Secure + __Host- en production) sont conformes.
+    pattern-not-regex: "serializeCookie"
+    paths:
+      exclude: ['**/test/**', '**/*.test.ts', '**/test-support/**']
+
+  - id: robrun-next-cookies-set-without-httponly
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "cookies().set(...) sans httpOnly:true : tout cookie de session ou de sécurité doit être HttpOnly (voir lib/cookies)."
+    patterns:
+      - pattern: $C.set($NAME, $VAL, { ... })
+      - pattern-not: '$C.set($NAME, $VAL, { ..., httpOnly: true, ... })'
+      - metavariable-regex:
+          metavariable: $C
+          regex: '(cookies\(\)|cookieStore|jar)'
+    paths:
+      exclude: ['**/test/**', '**/*.test.ts', '**/test-support/**']
+
+  - id: robrun-node-http-request
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Appel réseau bas niveau (http/https.request|get, net.connect) : tout appel sortant passe par les clients à liste d'hôtes exacte (intel/http.ts, DiscordClient)."
+    pattern-either:
+      - pattern: http.request(...)
+      - pattern: https.request(...)
+      - pattern: http.get(...)
+      - pattern: https.get(...)
+      - pattern: net.connect(...)
+    paths:
+      exclude: ['**/test/**', '**/*.test.ts', '**/test-support/**', '**/scripts/**']
+
+  - id: robrun-child-process-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Import de node:child_process dans le code applicatif : interdit (exécution de commandes). Réservé aux scripts et au test-support."
+    pattern-either:
+      - pattern: import $X from 'node:child_process'
+      - pattern: import $X from 'child_process'
+      - pattern: require('node:child_process')
+      - pattern: require('child_process')
+    paths:
+      include: ['apps/**', 'packages/**']
+      exclude: ['**/test/**', '**/*.test.ts', '**/scripts/**']
+
+  - id: robrun-write-route-without-mutate
+    languages: [typescript]
+    severity: WARNING
+    message: "Gestionnaire POST/PATCH/PUT/DELETE appelant guardApi sans mutate:true : contrôle d'origine, jeton CSRF et limitation de débit absents. Vérifier que la route ne modifie rien."
+    patterns:
+      - pattern-inside: |
+          export async function $FN(...) { ... }
+      - pattern: 'guardApi($D, $REQ, { required: [...], ... })'
+      - pattern-not: 'guardApi($D, $REQ, { ..., mutate: true, ... })'
+      - metavariable-regex:
+          metavariable: $FN
+          regex: '^handle(Create|Update|Delete|Cancel|Set|Save|Apply|Publish|Archive|Import|Reconcile|Approve|Revoke|Run|Plan|Announce|Respond|Mark)'
+    paths:
+      include: ['apps/web/src/server/handlers/**']

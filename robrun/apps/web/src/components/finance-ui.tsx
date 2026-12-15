@@ -14,7 +14,7 @@ export interface Figures {
   expenseCount: number;
 }
 
-export const PERIODS = [
+const PERIODS = [
   ['today', 'Aujourd’hui'],
   ['week', 'Cette semaine'],
   ['month', 'Ce mois-ci'],

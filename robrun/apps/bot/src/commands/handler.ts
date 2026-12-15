@@ -71,7 +71,7 @@ import { explainDiscordError } from './discord-errors';
  *  - les droits sont revérifiés à chaque utilisation (`authorizeCommand`) ;
  *  - aucune écriture sans confirmation (bouton) ; la confirmation revérifie tout.
  */
-export interface BaseInteractionLike {
+interface BaseInteractionLike {
   id: string;
   guildId: string | null;
   user: { id: string; bot: boolean };

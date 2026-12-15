@@ -1,5 +1,5 @@
 /** État de préparation d'une automatisation (phase 12.8) : calcul pur, sans effet, partagé par la carte et les tests. */
-export type Readiness = 'active' | 'ready' | 'incomplete' | 'paused' | 'error';
+type Readiness = 'active' | 'ready' | 'incomplete' | 'paused' | 'error';
 
 export interface ReadinessInput {
   enabled: boolean;

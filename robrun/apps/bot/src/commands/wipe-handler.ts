@@ -44,7 +44,7 @@ const NO_RIGHT = DENIAL_MESSAGES.forbidden;
 const NOTE = 'Planification uniquement : aucun Wipe n’est lancé et les finances ne changent pas.';
 const unix = (iso: string) => Math.floor(new Date(iso).getTime() / 1000);
 
-export function departureEmbed(d: DepartureDto, siteUrl: string | null, title = 'Départ collectif — Wipe', note = NOTE): Embed {
+function departureEmbed(d: DepartureDto, siteUrl: string | null, title = 'Départ collectif — Wipe', note = NOTE): Embed {
   const cancelled = d.status === 'CANCELLED';
   return {
     color: cancelled ? COLOR.neutral : COLOR.brand,
@@ -188,7 +188,7 @@ export async function runWipeCommand(
 
 // ------------------------------------------------------------------ /wipe annoncer : aperçu, confirmation, lien
 
-export const WIPE_ANNOUNCE_PREFIX = 'wpa';
+const WIPE_ANNOUNCE_PREFIX = 'wpa';
 const SNOWFLAKE = /^\d{17,20}$/;
 const CUID = /^[A-Za-z0-9_-]{10,40}$/;
 

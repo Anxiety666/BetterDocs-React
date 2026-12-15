@@ -16,7 +16,7 @@ function within1(a: string, b: string): boolean {
 }
 
 /** Vrai si un des mots correspond (exactement, par préfixe pour les racines `x*`, ou à une faute près) à l'un des mots-clés. */
-export function hasWord(words: string[], keys: readonly string[]): boolean {
+function hasWord(words: string[], keys: readonly string[]): boolean {
   return keys.some((k) => {
     if (k.endsWith('*')) {
       const root = k.slice(0, -1);

@@ -75,6 +75,31 @@ export const PROVIDERS = {
         .map((m) => (typeof m === 'string' ? m : (m.name ?? m.id)))
         .filter((n) => !/video|seedance|kling|veo|wan-|heygen|sfx|lipsync|happy|ltx|kandinsky-6|omni/i.test(n));
     },
+    /** Catalogue complet (prix en « pollen », paid_only) — jamais de clé affichée. */
+    async catalog() {
+      const r = curl('https://gen.pollinations.ai/image/models', { headers: bearer('POLLINATIONS_API_KEY'), timeout: 30 });
+      classify(r, 'pollinations');
+      return JSON.parse(r.buf.toString('utf8')).filter((m) => m.category === 'image' && (m.output_modalities ?? []).includes('image'));
+    },
+    /** Solde : palier gratuit (tier) et solde payant (paid) séparés. */
+    async balance() {
+      const r = curl('https://gen.pollinations.ai/account/balance', { headers: bearer('POLLINATIONS_API_KEY'), timeout: 30 });
+      classify(r, 'pollinations');
+      const j = JSON.parse(r.buf.toString('utf8'));
+      return { total: j.balance, tier: j.accountBalance?.tier ?? null, paid: j.accountBalance?.paid ?? null };
+    },
+    /** Refuse tout modèle payant (paid_only) ou au coût incertain/trop élevé pour le palier gratuit, sauf --confirm-paid. */
+    async guard(job, confirmPaid) {
+      const m = (await this.catalog()).find((x) => x.name === job.model);
+      if (!m) throw new Error(`modèle inconnu : ${job.model}`);
+      const price = Number(m.pricing?.completionImageTokens);
+      if (m.paid_only && !confirmPaid) throw new Error(`${job.model} est réservé au solde PAYANT : refusé sans --confirm-paid`);
+      if (!m.flat_rate && !confirmPaid) throw new Error(`${job.model} : tarif à la consommation (coût incertain) : refusé sans --confirm-paid`);
+      if (!Number.isFinite(price)) throw new Error(`${job.model} : prix inconnu, refusé`);
+      const b = await this.balance();
+      if (!confirmPaid && (b.tier ?? 0) < price) throw new Error(`palier gratuit insuffisant (${b.tier} < ${price} pollen) : rien n'est dépensé`);
+      return { price, balance: b };
+    },
     async generate({ prompt, width, height, seed, model }) {
       const q = `model=${encodeURIComponent(model)}&width=${width}&height=${height}&seed=${seed}&nologo=true`;
       const r = curl(`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}`, { headers: bearer('POLLINATIONS_API_KEY') });

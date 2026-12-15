@@ -6,7 +6,7 @@ import type { Answer, AssistantContext } from '@robrun/core';
  * de l'assistant). Contexte par utilisateur (budget, équipe…) et réponses affichées (pour les boutons), tous deux perdus après 15 minutes
  * d'inactivité ou au redémarrage du bot : le bouton répond alors « réponse expirée ».
  */
-export const SESSION_TTL_MS = 15 * 60_000;
+const SESSION_TTL_MS = 15 * 60_000;
 const MAX_CONTEXTS = 2000;
 const MAX_ANSWERS = 2000;
 

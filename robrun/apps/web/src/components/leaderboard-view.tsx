@@ -52,7 +52,7 @@ function Avatar({ src, size = 40, name = '?' }: { src: string; size?: number; na
 
 const MEDAL: Record<number, string> = { 1: 'text-gold', 2: 'text-[#c4c7d0]', 3: 'text-[#c98a5a]' };
 
-export function RankBadge({ rank }: { rank: number }) {
+function RankBadge({ rank }: { rank: number }) {
   return (
     <span
       className={`inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-sm font-semibold tabular-nums ${MEDAL[rank] ?? 'text-dim'}`}

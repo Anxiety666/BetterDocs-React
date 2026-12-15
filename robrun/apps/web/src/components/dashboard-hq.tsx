@@ -6,7 +6,7 @@ import { Icon } from './icons';
 import type { Shortcut } from './dashboard-home';
 
 /** Questions d'exemple proposées à l'accueil : ouvrent l'assistant avec la question déjà saisie (rien n'est envoyé sans clic sur « Envoyer »). */
-export const ASSISTANT_SUGGESTIONS = [
+const ASSISTANT_SUGGESTIONS = [
   'Quelle arme acheter avec 50 000 $ ?',
   'Quel braquage à 3 joueurs ?',
   'Quelles sont les erreurs de débutant à éviter ?',

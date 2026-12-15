@@ -18,7 +18,7 @@ export const COLOR = {
 export const FOOTER = 'EL ZOBIUM · argent virtuel du jeu';
 
 /** Icône unique par type de message (jamais plusieurs emojis dans un même titre). */
-export const KIND_ICON = {
+const KIND_ICON = {
   finance: '💰',
   bank: '🏦',
   ranking: '🏆',

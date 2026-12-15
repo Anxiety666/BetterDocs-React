@@ -3,7 +3,7 @@ import type { SourceInput } from '../service';
 /** Date de la recherche documentaire de la phase 12 (toutes les sources ci-dessous ont été relues ce jour-là). */
 export const RESEARCH_DATE = new Date('2026-12-10T12:00:00Z');
 
-export interface SourceDef {
+interface SourceDef {
   publisher: string;
   title: string;
   url: string;
@@ -16,7 +16,7 @@ export interface SourceDef {
  * Registre des sources consultées pour le contenu rédigé. Aucun texte n'est recopié : chaque fiche est une rédaction originale en français
  * qui renvoie à la page d'origine. Les adresses sont celles des pages réellement lues (pas d'adresse déduite).
  */
-export const SOURCES = {
+const SOURCES = {
   'kefir-aide': {
     publisher: 'Kefir — centre d’aide ROB RUN',
     title: 'Centre d’aide officiel (articles de la section ROB RUN)',

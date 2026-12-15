@@ -661,7 +661,7 @@ export const INCIDENT_KINDS: Record<string, string[]> = {
 };
 
 /** Ce que l'administrateur peut faire face à chaque incident : un message d'alerte sans issue ne sert à rien. */
-export const INCIDENT_FIXES: Record<string, string> = {
+const INCIDENT_FIXES: Record<string, string> = {
   bot_gateway: 'vérifiez que le bot tourne (page Administration, état du bot) ; il se reconnecte seul dès que Discord répond.',
   bot_gap: 'vérifiez l’hébergement du bot ; aucune donnée n’est perdue, la synchronisation reprend au redémarrage.',
   sync_failure: 'contrôlez les droits du bot sur le serveur (Gérer les rôles, voir les membres) puis relancez la synchronisation.',

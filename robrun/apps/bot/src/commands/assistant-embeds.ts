@@ -10,9 +10,9 @@ const noLinks = (t: string): string => neutralizeLinks(t);
  * Mise en forme Discord des réponses de ZOBIUM INTELLIGENCE. Limites respectées : description ≤ 4 000 caractères (on vise 3 500),
  * valeur de champ ≤ 1 000, 5 rangées de 5 boutons maximum, `custom_id` ≤ 100 caractères (ici ≤ 20), libellé de bouton ≤ 80.
  */
-export const ZI_PREFIX = 'zi';
-export const PAGE_CHARS = 3500;
-export const ZI_FOOTER = 'ZOBIUM INTELLIGENCE · assistant à règles (pas un modèle de langage)';
+const ZI_PREFIX = 'zi';
+const PAGE_CHARS = 3500;
+const ZI_FOOTER = 'ZOBIUM INTELLIGENCE · assistant à règles (pas un modèle de langage)';
 
 const CONF: Record<string, string> = {
   HIGH: 'Confiance élevée : données recoupées',
@@ -22,7 +22,7 @@ const CONF: Record<string, string> = {
 const stripParens = (h: string): string => h.replace(/\s*\(.*\)/, '').replace(/\*/g, '');
 
 /** Tableau → lignes lisibles (Discord n'affiche pas de tableau) : nom en gras puis jusqu'à 4 colonnes « libellé valeur ». */
-export function tableLines(t: AnswerTable, maxRows = 6): string[] {
+function tableLines(t: AnswerTable, maxRows = 6): string[] {
   const head = t.columns.map(stripParens);
   return t.rows.slice(0, maxRows).map((r) => {
     const rest = r.cells
@@ -78,7 +78,7 @@ export function answerPages(a: Answer): string[] {
   return pages;
 }
 
-export function sourcesField(a: Answer): { name: string; value: string } | null {
+function sourcesField(a: Answer): { name: string; value: string } | null {
   if (a.sources.length === 0) return null;
   return {
     name: 'Sources (encyclopédie)',
@@ -102,7 +102,7 @@ export function answerEmbed(a: Answer, pages: string[], page: number): Embed {
   };
 }
 
-export const cid = (sid: string, action: string): string => `${ZI_PREFIX}:${sid}:${action}`;
+const cid = (sid: string, action: string): string => `${ZI_PREFIX}:${sid}:${action}`;
 export function parseCid(id: string): { sid: string; action: string } | null {
   const m = /^zi:([a-z0-9]{10}):(prev|next|deep|share|f[0-3]|c[0-3])$/.exec(id);
   return m ? { sid: m[1]!, action: m[2]! } : null;
@@ -116,7 +116,7 @@ const btn = (label: string, id: string, style: 1 | 2 | 3 = 2, disabled = false):
   ...(disabled ? { disabled: true } : {}),
 });
 
-export interface ComponentOptions {
+interface ComponentOptions {
   sid: string;
   page: number;
   pages: number;
@@ -136,7 +136,7 @@ const STRATEGY_TAB: Record<string, string> = {
   loot: 'braquage',
   carte: 'lieux',
 };
-export function answerComponents(o: ComponentOptions): ActionRow[] {
+function answerComponents(o: ComponentOptions): ActionRow[] {
   const rows: ActionRow[] = [];
   const nav: Button[] = [];
   if (o.pages > 1) {

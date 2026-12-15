@@ -18,9 +18,9 @@ import { listAuditEntries, type AuditEntryView } from './admin';
  *   empty       aucune donnée (jamais de valeur inventée) ;
  *   unavailable la source n'a pas pu être lue (erreur) — jamais un zéro.
  */
-export type Block<T> = { status: 'ok'; data: T } | { status: 'empty' } | { status: 'unavailable' };
+type Block<T> = { status: 'ok'; data: T } | { status: 'empty' } | { status: 'unavailable' };
 
-export interface MembersBlock {
+interface MembersBlock {
   /** Membres présents sur le serveur selon la dernière synchronisation (pas une valeur en direct). */
   guildMembers: number;
   withProfile: number;
@@ -31,7 +31,7 @@ export interface MembersBlock {
   joinDateUnknown: number;
   lastSyncAt: string | null;
 }
-export interface RoleDistributionRow {
+interface RoleDistributionRow {
   roleId: string;
   name: string;
   color: number;

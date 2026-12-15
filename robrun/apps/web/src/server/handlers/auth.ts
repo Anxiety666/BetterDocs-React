@@ -36,6 +36,7 @@ function redirect(deps: Deps, path: string, cookies: string[] = []): Response {
     'Cache-Control': 'no-store',
     'Referrer-Policy': 'no-referrer',
   });
+  // nosemgrep: robrun-set-cookie-header-manual -- `cookies` vient exclusivement de serializeCookie (HttpOnly, SameSite=Lax, Secure).
   for (const c of cookies) headers.append('Set-Cookie', c);
   return new Response(null, { status: 303, headers });
 }
@@ -54,6 +55,7 @@ export async function handleLogin(deps: Deps, req: Request): Promise<Response> {
   url.searchParams.set('state', state);
 
   const headers = new Headers({ Location: url.toString(), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  // nosemgrep: robrun-set-cookie-header-manual -- valeur produite par serializeCookie (HttpOnly, SameSite=Lax, Secure).
   headers.append(
     'Set-Cookie',
     serializeCookie(STATE_COOKIE, state, { maxAgeSeconds: STATE_TTL_SECONDS, secure: deps.config.isProduction }),

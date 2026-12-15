@@ -114,7 +114,7 @@ export const fmt = (n: number | null | undefined) => (n === null || n === undefi
 const df = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' });
 export const when = (v: string | number | null) => (v ? df.format(new Date(v)) : '—');
 const DAY = 86_400_000;
-export function age(from: string | null, now = Date.now()): string {
+function age(from: string | null, now = Date.now()): string {
   if (!from) return '—';
   const ms = now - new Date(from).getTime();
   if (ms < 3_600_000) return `${Math.max(1, Math.round(ms / 60_000))} min`;

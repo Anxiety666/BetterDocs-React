@@ -134,6 +134,10 @@ describe('opérations : gestion et confidentialité', () => {
     const patch = (s: LoginResult, body: unknown) => handleUpdateEvent(env.deps, R(`/api/events/${ev.id}`, s, 'PATCH', body), ev.id);
     const refused = await patch(org2.session, { expectedVersion: ev.version, capacity: 5 });
     expect(refused.status).toBe(404); // jamais 403 : n'indique pas l'existence
+    // Avec `roleIds`, le droit de gérer est vérifié AVANT tout appel Discord : même 404, aucun indice d'existence.
+    const refusedRoles = await patch(org2.session, { expectedVersion: ev.version, roleIds: [ROLE_TARGET] });
+    expect(refusedRoles.status).toBe(404);
+    expect(await json(refusedRoles)).toEqual(await json(refused));
     const ok = await patch(org1.session, { expectedVersion: ev.version, capacity: 5 });
     expect(ok.status).toBe(200);
     const stale = await patch(org1.session, { expectedVersion: ev.version, capacity: 6 });

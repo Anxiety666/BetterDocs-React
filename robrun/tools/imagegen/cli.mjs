@@ -43,6 +43,15 @@ async function main() {
       }
       return;
     }
+    case 'balance': {
+      const b = await PROVIDERS.pollinations.balance();
+      return console.log(`Solde Pollinations : palier gratuit ${b.tier} pollen, payant ${b.paid} pollen (total ${b.total}).`);
+    }
+    case 'catalog': {
+      const rows = (await PROVIDERS.pollinations.catalog()).filter((m) => !m.community);
+      for (const m of rows.sort((a, b) => Number(a.paid_only) - Number(b.paid_only))) console.log(`${m.paid_only ? 'PAYANT ' : 'gratuit'} ${m.flat_rate ? 'forfait' : 'conso  '} ${String(m.pricing?.completionImageTokens ?? '?').padEnd(12)} ${m.health?.status?.padEnd(8)} ${m.name}`);
+      return;
+    }
     case 'add': {
       const scene = arg('scene', '');
       const s = scenes.scenes[scene];
@@ -97,6 +106,18 @@ async function main() {
         }
         const gap = cfg.providers[job.provider].minIntervalSec * 1000 - (now() - st.lastCall);
         if (gap > 0) await sleep(gap);
+        let before = null;
+        if (prov.guard) {
+          try {
+            before = (await prov.guard(job, confirmPaid)).balance;
+          } catch (e) {
+            if (e instanceof AuthRequired) { st.pausedUntil = now() + 6 * 3600_000; console.log(`${job.id}: ${e.message}`); continue; }
+            job.status = 'blocked';
+            job.error = e.message;
+            console.log(`${job.id}: bloqué — ${e.message}`);
+            continue;
+          }
+        }
         job.attempts += 1;
         st.lastCall = now();
         try {
@@ -113,6 +134,11 @@ async function main() {
             finishedAt: new Date().toISOString(),
           });
           st.strikes = 0;
+          if (before && prov.balance) {
+            const after = await prov.balance().catch(() => null);
+            job.cost = after ? { tierDelta: Number((after.tier - before.tier).toFixed(6)), paidDelta: Number((after.paid - before.paid).toFixed(6)) } : undefined;
+            if (after && after.paid < before.paid) { console.error('ALERTE : le solde PAYANT a baissé. Arrêt immédiat.'); log({ event: 'paid_balance_used', job: job.id, before, after }); saveQueue(q); process.exit(4); }
+          }
           fs.writeFileSync(
             path.join(ALTERNATIVES, `${job.scene}-${job.id}.json`),
             `${JSON.stringify({ ...job, licence: 'À confirmer auprès du fournisseur', note: 'Image générée par IA, jamais une capture officielle ROB RUN.' }, null, 2)}\n`,

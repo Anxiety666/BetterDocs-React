@@ -34,8 +34,11 @@ function Tile({
   return (
     <div className={`card border px-4 py-3 ${tone} ${className}`}>
       <dt className="text-xs text-dim">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold">{children}</dd>
-      {hint && <p className="mt-1 text-xs text-dim">{hint}</p>}
+      <dd className="mt-1 text-xl font-semibold">
+        {children}
+        {/* Le texte d'aide reste DANS le <dd> : un <dl> n'admet que dt/dd dans ses groupes (WCAG 1.3.1). */}
+        {hint && <span className="mt-1 block text-xs font-normal text-dim">{hint}</span>}
+      </dd>
     </div>
   );
 }

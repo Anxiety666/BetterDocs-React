@@ -63,5 +63,5 @@ export interface ModuleDef {
   minutes: number;
 }
 
-export const MODULE_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+const MODULE_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
 export type ModuleStatus = (typeof MODULE_STATUSES)[number];

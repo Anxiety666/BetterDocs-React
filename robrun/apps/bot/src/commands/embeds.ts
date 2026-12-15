@@ -272,7 +272,7 @@ export function historyEmbed(data: HistoryData, kind: string): Embed {
 }
 
 /** Regroupement des commandes dans /aide (présentation seulement : les droits restent ceux du catalogue). */
-export const HELP_GROUPS: { title: string; short: string; names: readonly string[] }[] = [
+const HELP_GROUPS: { title: string; short: string; names: readonly string[] }[] = [
   {
     title: '👤 Profil et finances des joueurs',
     short: 'Profil',
@@ -332,7 +332,7 @@ function chunkLines(lines: string[], max = 1000): string[] {
   return out;
 }
 
-export const HELP_CID_PREFIX = 'aide';
+const HELP_CID_PREFIX = 'aide';
 /** `aide:<auteur>:<groupe|home>` — réservé à l'auteur de la commande, droits revérifiés à chaque clic. */
 export type HelpView = number | 'home' | 'start' | `c:${string}`;
 /** `sel` = menu déroulant : la vue vient de la valeur choisie (`home`, `start` ou le numéro de catégorie). */
@@ -552,8 +552,8 @@ export function siteEmbed(url: string | null, canOpen: boolean): { embed: Embed;
 }
 
 export const CONFIRM_PREFIX = 'rr';
-export const confirmId = (pendingId: string) => `${CONFIRM_PREFIX}:ok:${pendingId}`;
-export const cancelId = (pendingId: string) => `${CONFIRM_PREFIX}:no:${pendingId}`;
+const confirmId = (pendingId: string) => `${CONFIRM_PREFIX}:ok:${pendingId}`;
+const cancelId = (pendingId: string) => `${CONFIRM_PREFIX}:no:${pendingId}`;
 
 export function confirmationEmbed(p: PendingPreview): { embed: Embed; components: ActionRow[] } {
   const verb = p.kind === 'CONTRIBUTION' ? 'rapporté' : 'dépensé';
@@ -606,8 +606,8 @@ export function recordedEmbed(r: Recorded): Embed {
 // ------------------------------------------------------------------------------------------------------ trésorerie (phase 5)
 
 export const TREASURY_CONFIRM_PREFIX = 'rt';
-export const treasuryConfirmId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:ok:${pendingId}`;
-export const treasuryCancelId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:no:${pendingId}`;
+const treasuryConfirmId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:ok:${pendingId}`;
+const treasuryCancelId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:no:${pendingId}`;
 
 const BANK_NOTE =
   'Solde **calculé par le site** à partir de la caisse déclarée et des opérations saisies : ce n’est pas le solde lu dans ROB RUN (le jeu n’est pas interrogé).';

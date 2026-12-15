@@ -1,12 +1,12 @@
 /** Comparaison pure de deux versions d'une fiche (ZOBIUM LIVE). Aucune écriture : on décrit seulement ce qui a changé. */
 
-export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
+type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
 const MAX_PATHS = 40;
 const MAX_VALUE = 200;
 
 /** Aplatit un JSON en chemins → valeur (« gear.0.buy » → 5000 ). Les valeurs longues sont tronquées. */
-export function flatten(v: unknown, prefix = '', out: Record<string, Json> = {}): Record<string, Json> {
+function flatten(v: unknown, prefix = '', out: Record<string, Json> = {}): Record<string, Json> {
   if (v === null || v === undefined) {
     if (prefix) out[prefix] = null;
     return out;

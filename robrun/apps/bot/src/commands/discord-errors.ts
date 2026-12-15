@@ -2,7 +2,7 @@
  * Explique en français une erreur renvoyée par Discord (ou par le réseau) à la personne qui a lancé la commande.
  * Ne révèle jamais de détail technique (identifiants, trace) : le détail va dans les journaux, jamais dans la réponse.
  */
-export interface MaybeDiscordError {
+interface MaybeDiscordError {
   code?: unknown;
   status?: unknown;
   name?: unknown;
