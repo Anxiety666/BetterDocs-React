@@ -6,6 +6,12 @@
 //   node imagegen/cli.mjs run --paid-budget [--max=1]            # modèles payants de config.budget.allowedModels, budget plafonné et mesuré
 //   node imagegen/cli.mjs spend                                   # dépenses mesurées
 //   node imagegen/cli.mjs status | history | review
+//   node imagegen/cli.mjs plan [--attempts=2] [--embeds]         # coût anticipé de la généralisation (aucun appel, aucune dépense)
+//   node imagegen/cli.mjs add --universe=<id> | --embed=<id> [--model=] [--moderation-fallback] [--seed=] [--count=]  # prompt composé depuis universes.json
+//   node imagegen/cli.mjs compare --universe=<id> --models=a,b,c [--seed=]   # mêmes sujet et graine, un job par modèle, coût total affiché
+//   node imagegen/cli.mjs rate --job=<id> --scores=photoréalisme:4,cinéma:5,… [--note=""]   # évaluation visuelle consignée
+//   node imagegen/cli.mjs allow-model --model=<id> --reason="…"  # autorise explicitement un autre modèle payant (consigné dans budget.json)
+//   node imagegen/cli.mjs provenance                              # registre assets/illustrations/PROVENANCE.md
 //   node imagegen/cli.mjs retry --job=<id> [--note="raison"]    # régénère (nouvelle graine) ; l'ancien reste conservé
 //   node imagegen/cli.mjs pick --job=<id> [--replace]           # copie l'image retenue dans assets/illustrations/originaux/<scène>.<ext>
 // Aucune dépense automatique : les fournisseurs payants exigent --confirm-paid ; crédits épuisés (402) = arrêt immédiat.
@@ -16,10 +22,24 @@ import { ALTERNATIVES, DIR, ORIGINALS, loadQueue, log, readHistory, saveQueue } 
 import { AuthRequired, OutOfCredits, PROVIDERS, RateLimit, Unavailable } from './lib/providers.mjs';
 import { inspect } from './lib/quality.mjs';
 import { checkBudget, learnCost, ledger, readLedger, readState, spentSoFar } from './lib/budget.mjs';
+import {
+  CRITERIA,
+  chooseModel,
+  compareJobs,
+  composePrompt,
+  estimatePlan,
+  expectedCost,
+  isAllowedModel,
+  renderProvenance,
+  scoreReview,
+} from './lib/workshop.mjs';
+import { spawnSync } from 'node:child_process';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'imagegen.config.json'), 'utf8'));
 const scenes = JSON.parse(fs.readFileSync(path.join(here, 'prompts.json'), 'utf8'));
+const universes = JSON.parse(fs.readFileSync(path.join(here, 'universes.json'), 'utf8'));
+const budgetCfg = () => ({ ...cfg.budget, allowedModels: [...cfg.budget.allowedModels, ...(readState()?.extraModels ?? [])] });
 const [cmd = 'status', ...rest] = process.argv.slice(2);
 const arg = (n, d) => (rest.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
 const flag = (n) => rest.includes(`--${n}`);
@@ -70,11 +90,135 @@ async function main() {
         );
       return;
     }
+    case 'plan': {
+      const st = readState();
+      const b = await PROVIDERS.pollinations.balance().catch(() => null);
+      const spent = st && b ? spentSoFar(st, b.paid) : readLedger().reduce((n, r) => n + (r.measured ?? 0), 0);
+      const include = flag('embeds') ? ['planned', 'embeds'] : ['planned'];
+      const p = estimatePlan(universes, {
+        costs: st?.costs,
+        attempts: Number(arg('attempts', '2')),
+        include,
+        spent,
+        cap: cfg.budget.maxSpendPollen - cfg.budget.safetyMarginPollen,
+        maxSpend: cfg.budget.maxSpendPollen,
+      });
+      for (const r of p.rows)
+        console.log(
+          `${r.id.padEnd(16)} ${r.model.padEnd(34)} ${r.price}${r.known ? ' (mesuré)' : ' (estimé)'} × ${r.attempts} = ${r.total}`,
+        );
+      console.log(
+        `Total anticipé : ${p.total} pollen. Déjà dépensé : ${p.spent}. Reste sous le plafond effectif : ${p.remainingUnderCap} ; sous le plafond autorisé : ${p.remainingUnderUserMax}.`,
+      );
+      console.log(
+        p.fitsUserMax
+          ? p.fitsCap
+            ? 'Rentre dans le budget.'
+            : 'Dépasse la marge de sécurité : arrêt probable, nouvel accord nécessaire.'
+          : 'DÉPASSE le budget autorisé : aucun lancement sans nouvelle autorisation.',
+      );
+      return;
+    }
+    case 'allow-model': {
+      const model = arg('model', '');
+      const reason = arg('reason', '');
+      if (!model || reason.length < 10) throw new Error('--model=<id> et --reason="…" (≥ 10 caractères) requis');
+      const st = readState();
+      if (!st) throw new Error("budget non initialisé (lancer d'abord une génération budgétée)");
+      st.extraModels = [...new Set([...(st.extraModels ?? []), model])];
+      st.extraModelsLog = [...(st.extraModelsLog ?? []), { model, reason, at: new Date().toISOString() }];
+      fs.writeFileSync(path.join(DIR, 'budget.json'), `${JSON.stringify(st, null, 2)}\n`);
+      log({ event: 'model_allowed', model, reason });
+      return console.log(`${model} autorisé pour le budget payant. Son coût reste vérifié avant chaque appel (catalogue puis mesure).`);
+    }
+    case 'compare': {
+      const id = arg('universe', arg('scene', ''));
+      const models = arg('models', '').split(',').filter(Boolean);
+      if (!id || models.length < 2) throw new Error('--universe=<id> --models=a,b[,c…] (au moins deux)');
+      const st = readState();
+      const seed = Number(arg('seed', String(3000 + q.jobs.length)));
+      const uni = universes.universes[id];
+      if (!uni) throw new Error(`Univers inconnu : ${id}`);
+      const base = {
+        scene: id,
+        provider: 'pollinations',
+        seed,
+        width: uni.size[0],
+        height: uni.size[1],
+        prompt: composePrompt(universes, id),
+        status: 'pending',
+        attempts: 0,
+        nextAt: 0,
+        createdAt: new Date().toISOString(),
+        comparison: `cmp-${Date.now()}`,
+      };
+      let total = 0;
+      for (const j of compareJobs(base, models)) {
+        const e = expectedCost({ costs: st?.costs }, j.model);
+        total += e.price ?? 0;
+        const job = { ...j, id: newId() };
+        q.jobs.push(job);
+        log({
+          event: 'job_added',
+          job: job.id,
+          scene: id,
+          provider: job.provider,
+          model: job.model,
+          seed,
+          prompt: job.prompt,
+          comparison: job.comparison,
+        });
+        console.log(
+          `Ajouté ${job.id} : ${id} / ${job.model} / graine ${seed} — coût attendu ${e.price ?? 'inconnu'}${e.known ? ' (mesuré)' : ' (estimé : réserve ×4)'}`,
+        );
+      }
+      saveQueue(q);
+      return console.log(
+        `Comparaison planifiée, coût anticipé ≈ ${Number(total.toFixed(5))} pollen. Rien n'est lancé : « run --paid-budget » après accord.`,
+      );
+    }
+    case 'rate': {
+      const job = q.jobs.find((j) => j.id === arg('job', ''));
+      if (!job) throw new Error('--job=<id> introuvable');
+      const scores = Object.fromEntries(
+        arg('scores', '')
+          .split(',')
+          .filter(Boolean)
+          .map((kv) => {
+            const [k, v] = kv.split(':');
+            return [k, Number(v)];
+          }),
+      );
+      job.review = { ...scoreReview(scores), note: arg('note', ''), at: new Date().toISOString(), criteria: CRITERIA };
+      log({ event: 'rated', job: job.id, mean: job.review.mean });
+      saveQueue(q);
+      return console.log(`${job.id} : moyenne ${job.review.mean}/5 (critères : ${Object.keys(scores).join(', ')}).`);
+    }
+    case 'provenance': {
+      const selected = {};
+      for (const j of q.jobs) if (j.status === 'selected') selected[j.scene] = j.id;
+      const out = path.join(DIR, '../PROVENANCE.md');
+      fs.writeFileSync(
+        out,
+        `# Provenance des images générées\n\nImages produites par IA (jamais des captures officielles ROB RUN). Registre régénéré par \`node imagegen/cli.mjs provenance\`. La colonne licence reste « à confirmer » tant que les conditions d'usage du fournisseur et du modèle n'ont pas été relues pour l'usage prévu.\n\n${renderProvenance(q.jobs, { selected })}`,
+      );
+      return console.log(`Registre écrit : ${path.relative(process.cwd(), out)} (${q.jobs.length} lignes).`);
+    }
     case 'add': {
-      const scene = arg('scene', '');
-      const s = scenes.scenes[scene];
-      if (!s) throw new Error(`Scène inconnue : ${scene} (connues : ${Object.keys(scenes.scenes).join(', ')})`);
-      const provider = arg('provider', cfg.providerOrder[0]);
+      const universeId = arg('universe', '') || arg('embed', '');
+      const isEmbed = Boolean(arg('embed', ''));
+      const scene = arg('scene', universeId);
+      let s = scenes.scenes[scene];
+      if (universeId) {
+        const src = isEmbed ? universes.embeds?.[universeId] : universes.universes?.[universeId];
+        if (!src) throw new Error(`Univers/embed inconnu : ${universeId}`);
+        s = { width: src.size[0], height: src.size[1], composed: composePrompt(universes, universeId, { embed: isEmbed }) };
+      }
+      if (!s)
+        throw new Error(
+          `Scène inconnue : ${scene} (connues : ${Object.keys(scenes.scenes).join(', ')} ; univers : ${Object.keys(universes.universes).join(', ')})`,
+        );
+      const provider = arg('provider', universeId ? 'pollinations' : cfg.providerOrder[0]);
       if (!PROVIDERS[provider]) throw new Error(`Fournisseur inconnu : ${provider}`);
       const count = Number(arg('count', '1'));
       const base = Number(arg('seed', String(1000 + q.jobs.length * 7)));
@@ -83,11 +227,14 @@ async function main() {
           id: newId(),
           scene,
           provider,
-          model: arg('model', cfg.providers[provider].defaultModel),
+          model: universeId
+            ? chooseModel(universes, universeId, { model: arg('model', ''), moderationFallback: flag('moderation-fallback') })
+            : arg('model', cfg.providers[provider].defaultModel),
           seed: base + i,
           width: s.width,
           height: s.height,
-          prompt: promptFor(scene),
+          prompt: s.composed ?? promptFor(scene),
+          ...(isEmbed ? { kind: 'embed' } : {}),
           status: 'pending',
           attempts: 0,
           nextAt: 0,
@@ -95,7 +242,10 @@ async function main() {
         };
         q.jobs.push(job);
         log({ event: 'job_added', job: job.id, scene, provider, model: job.model, seed: job.seed, prompt: job.prompt });
-        console.log(`Ajouté ${job.id} : ${scene} / ${provider} / ${job.model} / graine ${job.seed}`);
+        const est = expectedCost({ costs: readState()?.costs }, job.model);
+        console.log(
+          `Ajouté ${job.id} : ${scene} / ${provider} / ${job.model} / graine ${job.seed} — coût attendu ${est.price ?? 'inconnu'}${est.known ? ' (mesuré)' : ''}`,
+        );
       }
       return saveQueue(q);
     }
@@ -108,7 +258,7 @@ async function main() {
         if (!['pending', 'waiting'].includes(job.status)) continue;
         const prov = PROVIDERS[job.provider];
         const st = (q.providers[job.provider] ??= { strikes: 0, pausedUntil: 0, lastCall: 0 });
-        const budgeted = job.provider === 'pollinations' && cfg.budget.allowedModels.includes(job.model);
+        const budgeted = job.provider === 'pollinations' && isAllowedModel(cfg.budget, readState(), job.model);
         if (!budgeted && cfg.providers[job.provider]?.disabled) {
           console.log(`${job.id}: ${job.provider} désactivé (${cfg.providers[job.provider].disabledReason ?? 'config'}) — ignoré`);
           continue;
@@ -139,7 +289,7 @@ async function main() {
           try {
             const entry = (await prov.catalog()).find((x) => x.name === job.model);
             before = await prov.balance();
-            planned = checkBudget({ cfg: cfg.budget, model: job.model, entry, paidNow: before.paid });
+            planned = checkBudget({ cfg: budgetCfg(), model: job.model, entry, paidNow: before.paid });
             console.log(
               `${job.id}: budget OK — prix ${planned.price}${planned.learned ? ' (mesuré)' : ' (catalogue, réserve ×4)'}, réserve ${planned.reserve}, dépensé ${planned.spent}, plafond effectif ${planned.cap}`,
             );
@@ -315,6 +465,8 @@ async function main() {
       return console.log(`Régénération planifiée : ${job.id} (graine ${job.seed}) ; ${old.id} reste conservé.`);
     }
     case 'pick': {
+      // Remplacement sans perte : l'ancien original, sa provenance et ses sorties optimisées sont archivés dans
+      // assets/illustrations/versions/<scène>/<horodatage>/ ; rien n'est jamais détruit.
       const job = q.jobs.find((j) => j.id === arg('job', ''));
       if (!job?.file) throw new Error('--job=<id> sans fichier généré');
       const src = path.resolve(DIR, '../../..', job.file);
@@ -322,19 +474,33 @@ async function main() {
       const existing = fs.readdirSync(ORIGINALS).find((f) => path.parse(f).name === job.scene && f !== path.basename(src));
       if (existing && !flag('replace'))
         throw new Error(`${existing} existe déjà : --replace pour le remplacer (l'ancien est archivé, jamais détruit)`);
-      if (existing)
-        fs.renameSync(
-          path.join(ORIGINALS, existing),
-          path.join(ALTERNATIVES, `${job.scene}-remplace-${Date.now()}${path.extname(existing)}`),
-        );
+      if (existing) {
+        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+        const vdir = path.join(DIR, '../versions', job.scene, stamp);
+        fs.mkdirSync(vdir, { recursive: true });
+        fs.renameSync(path.join(ORIGINALS, existing), path.join(vdir, existing));
+        const prov = path.join(DIR, `provenance-${job.scene}.json`);
+        if (fs.existsSync(prov)) fs.copyFileSync(prov, path.join(vdir, `provenance-${job.scene}.json`));
+        const pub = path.resolve(DIR, '../../../apps/web/public/scenes');
+        for (const f of [`${job.scene}.webp`, `${job.scene}-tel.webp`])
+          if (fs.existsSync(path.join(pub, f))) fs.copyFileSync(path.join(pub, f), path.join(vdir, f));
+        log({ event: 'replaced', scene: job.scene, archivedIn: path.relative(path.resolve(DIR, '../../..'), vdir) });
+        console.log(`Ancienne version archivée : ${path.relative(path.resolve(DIR, '../../..'), vdir)}`);
+      }
       fs.copyFileSync(src, dest);
       fs.copyFileSync(src.replace(/\.[a-z]+$/, '.json'), path.join(DIR, `provenance-${job.scene}.json`));
+      for (const o of q.jobs) if (o.scene === job.scene && o.status === 'selected') o.status = 'generated';
       job.status = 'selected';
       log({ event: 'picked', job: job.id, scene: job.scene });
       saveQueue(q);
-      return console.log(
-        `Retenue : ${path.relative(ORIGINALS, dest)} (original conservé). Suite : node illustrations.mjs puis node imagegen/verify.mjs`,
-      );
+      console.log(`Retenue : ${path.relative(ORIGINALS, dest)} (original conservé).`);
+      if (flag('optimize')) {
+        // Optimisation automatique (Sharp) : budget de poids et dimensions de l'outil, originaux jamais modifiés.
+        const r = spawnSync(process.execPath, [path.join(here, '../illustrations.mjs')], { stdio: 'inherit', cwd: path.join(here, '..') });
+        if (r.status !== 0)
+          throw new Error("optimisation en échec (voir ci-dessus) : l'original est retenu mais les sorties web ne sont pas à jour");
+      } else console.log('Suite : node illustrations.mjs (ou --optimize) puis node imagegen/verify.mjs');
+      return;
     }
     case 'history':
       return readHistory()

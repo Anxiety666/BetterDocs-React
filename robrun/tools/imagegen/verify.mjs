@@ -11,7 +11,7 @@ import { launch, newContext, login, settle } from '../lib/session.mjs';
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
 const SCENES = arg('scenes', 'login,home,strategy').split(',');
 const WHERE = { login: ['', '/connexion'], home: ['proprio', '/tableau-de-bord'], strategy: ['proprio', '/strategie'] };
-const OUT = 'reports/imagegen';
+const OUT = arg('out', 'reports/imagegen');
 fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await launch();

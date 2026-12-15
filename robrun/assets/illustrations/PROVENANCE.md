@@ -1,0 +1,26 @@
+# Provenance des images générées
+
+Images produites par IA (jamais des captures officielles ROB RUN). Registre régénéré par `node imagegen/cli.mjs provenance`. La colonne licence reste « à confirmer » tant que les conditions d'usage du fournisseur et du modèle n'ont pas été relues pour l'usage prévu.
+
+| Job | Écran | Statut | Modèle | Graine | Taille | Coût (pollen) | Notes | Licence / usage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| j001 | login | rejected | black-forest-labs/flux.1-schnell | 1291 | 1536×1024 | — |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j002 | home | cancelled | black-forest-labs/flux.1-schnell | 1292 | 1536×1024 | — | remplacé par flux.1.1-pro | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j003 | strategy | cancelled | black-forest-labs/flux.1-schnell | 1293 | 1536×1024 | — | remplacé par flux.1.1-pro | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j004 | login | cancelled | black-forest-labs/flux.1.1-pro | 2044 | 1536×1024 | — | remplacé par la comparaison payante budgétée (Pollinations gratuit désactivé) | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j005 | home | cancelled | black-forest-labs/flux.1.1-pro | 2029 | 1536×1024 | — | remplacé par la comparaison payante budgétée (Pollinations gratuit désactivé) | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j006 | strategy | cancelled | black-forest-labs/flux.1.1-pro | 2066 | 1536×1024 | — | remplacé par la comparaison payante budgétée (Pollinations gratuit désactivé) | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j007 | login | generated | black-forest-labs/flux.2-pro | 3001 | 1536×1024 | 0.03375 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j008 | login | generated | bytedance/seedream-5.0-pro | 3001 | 1536×1024 | 0.09 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j009 | login | failed | community/chigwell/gemini-3.0-pro-image | 3001 | 1536×1024 | — | pollinations: HTTP 400 {"success":false,"error":{"message":"Community image endpoint responded 400: Invalid request.","code":"BAD_REQUEST","timestamp":"2026-12-15T19:29:45.401Z","details":{"name":"UpstreamError","upstreamStatus":400,"upstreamHost":"api.llm7.io","upstreamBody":"{\"error\":{\"message\":\"Invalid request.\", | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j010 | login | generated | community/chigwell/gpt-image-2 | 3001 | 1536×1024 | 0.05 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j011 | login | generated | community/chigwell/gpt-image-2.5 | 3001 | 1536×1024 | 0.065 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j012 | login | generated | black-forest-labs/flux.2-pro | 3101 | 1536×1024 | 0.03375 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j013 | home | selected **retenue** | black-forest-labs/flux.2-pro | 3201 | 1536×1024 | 0.03375 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j014 | strategy | cancelled | black-forest-labs/flux.2-pro | 3301 | 1536×1024 | — | refus de modération (armes) : remplacé par un prompt sans armes | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j015 | strategy | cancelled | black-forest-labs/flux.2-pro | 3302 | 1536×1024 | — | refus de modération | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j016 | strategy | cancelled | black-forest-labs/flux.2-pro | 3303 | 1536×1024 | — | refus de modération | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j017 | strategy | cancelled | black-forest-labs/flux.2-pro | 3304 | 1536×1024 | — | refus de modération (style commun) | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j018 | strategy | waiting | black-forest-labs/flux.2-pro | 3305 | 1536×1024 | — | pollinations: HTTP 422 {"success":false,"error":{"message":"Your request was rejected by content moderation. The prompt, input, or generated content was flagged as disallowed — adjust your input and try again. (Reason: Provider reported stop_reason=refusal)","code":"content_policy_violation","timestamp":"2026-12-15T19:37: | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j019 | strategy | selected **retenue** | bytedance/seedream-5.0-pro | 3306 | 1536×1024 | 0.09 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |
+| j020 | login | selected **retenue** | black-forest-labs/flux.2-pro | 3401 | 1536×1024 | 0.03375 |  | Générée par IA ; conditions du fournisseur et du modèle à confirmer avant tout usage commercial |

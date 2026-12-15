@@ -25,6 +25,6 @@
     "knip": "knip --no-progress --config ../knip.json",
     "guards": "node check-guards.mjs",
     "illustrations": "node illustrations.mjs",
-    "test": "node --test test/illustrations.test.mjs"
+    "test": "node --test test/illustrations.test.mjs test/workshop.test.mjs"
   }
 }

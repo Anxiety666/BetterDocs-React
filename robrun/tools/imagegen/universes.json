@@ -1,0 +1,231 @@
+{
+  "_note": "Direction artistique EL ZOBIUM, source de vérité lisible par l'outil (cli.mjs `plan`, `add --universe`). Le texte de référence est docs/DIRECTION-ARTISTIQUE-UNIVERS.md. Aucune génération n'est lancée par ce fichier : il décrit seulement des sujets, des modèles préférés et des coûts attendus. Jamais de texte lisible, de logo, de capture du jeu ni d'équipement inventé.",
+  "world": {
+    "name": "Le Complexe",
+    "premise": "Un ancien site industriel et militaire fortifié, repris et réaménagé par un clan. Chaque univers du site est un lieu différent de ce même complexe, à une heure différente de la nuit.",
+    "commonStyle": "photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture",
+    "constants": [
+      "Une lampe ambrée est toujours visible dans le cadre (fil conducteur du monde).",
+      "Chaque univers ajoute UNE seconde lumière de sa teinte (liseré, voyant, reflet), jamais davantage.",
+      "Noirs légèrement relevés (jamais écrasés) pour que le texte du site reste lisible par-dessus.",
+      "Zone calme et sombre à gauche (bureau) / en haut (téléphone) ; sujet à droite ou en bas.",
+      "Personne au premier plan ; silhouettes lointaines autorisées seulement pour le clan et les opérations."
+    ],
+    "bannedCliches": [
+      "cerveau, hologramme, robot humanoïde brillant, circuits imprimés lumineux (Intelligence)",
+      "pièces d'or, cadenas, graphiques boursiers (Finances)",
+      "mortier universitaire, ampoule, livre ouvert lumineux (Académie)",
+      "globe terrestre, ondes sinusoïdales, tableau de bord à jauges (Live)",
+      "néon cyberpunk, ville futuriste, lens flare bleu orangé (tous)",
+      "poignées de main, silhouettes d'équipe en cercle stylisées (Clan)",
+      "engrenages, cadenas et boucliers (Administration)"
+    ]
+  },
+  "negativeAddendum": "no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+  "models": {
+    "default": "black-forest-labs/flux.2-pro",
+    "fallbackModeration": "bytedance/seedream-5.0-pro",
+    "avoidForThisWorld": ["community/chigwell/gpt-image-2", "community/chigwell/gpt-image-2.5"],
+    "note": "Les autres modèles restent utilisables au cas par cas (essai comparatif) ; le choix est consigné dans la provenance."
+  },
+  "universes": {
+    "login": {
+      "label": "Connexion",
+      "accent": "#e5483a",
+      "secondLight": "rouge de balise sur le portail",
+      "moment": "le seuil, nuit, pluie",
+      "camera": "grand angle 24 mm, légère contre-plongée",
+      "subject": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, a faint red beacon lamp on the gate, the subject on the right third, calm dark empty space on the left for text",
+      "status": "generated",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "home": {
+      "label": "Quartier général",
+      "accent": "#e5483a",
+      "secondLight": "rouge discret d'un voyant sur la table tactique",
+      "moment": "salle de commandement, avant l'aube",
+      "camera": "35 mm à hauteur d'yeux, plan large",
+      "subject": "interior of a dark underground military command room, large table with a glowing tactical map, metal crates, hanging amber lamps, haze, the subject on the right, calm dark empty space on the left for text",
+      "status": "generated",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "wiki": {
+      "label": "Encyclopédie",
+      "accent": "#e3a53c",
+      "secondLight": "ambre plus chaud et plus bas, lampe de bureau",
+      "moment": "salle d'archives, hors du temps",
+      "camera": "50 mm, plan rapproché, très faible profondeur de champ",
+      "subject": "quiet archive room inside the compound, rows of steel flat-file drawers and weathered map cabinets, a worn steel table with rolled blank blueprint tubes, an old brass compass and a magnifying glass, dust motes in the beam of a green-shaded desk lamp, blank unreadable paper only, the subject on the right, calm dark empty wall on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "academy": {
+      "label": "ZOBIUM ACADEMY",
+      "accent": "#52c48f",
+      "secondLight": "vert froid des projecteurs de la cour",
+      "moment": "aube, première lumière",
+      "camera": "28 mm, plongée légère, composition ascendante",
+      "subject": "training yard of the compound at first light, a rough concrete staircase of many steps climbing toward a lit gantry, painted-over concrete barriers, worn rope-and-tire obstacle course in soft focus, cold green work floodlights mixing with a thin amber dawn glow, mist, the subject on the right, calm dark sky on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "strategy": {
+      "label": "ZOBIUM STRATEGY",
+      "accent": "#ef7d3c",
+      "secondLight": "orange chaud d'une baladeuse d'atelier",
+      "moment": "atelier, soirée de préparation",
+      "camera": "35 mm, plan serré sur l'établi",
+      "subject": "dim industrial equipment workshop interior, sturdy steel workbench with tools and a hanging work lamp, metal lockers and shelves of crates, warm light and haze, the subject on the right, calm dark empty space on the left for text",
+      "status": "generated",
+      "model": "bytedance/seedream-5.0-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.09
+    },
+    "live": {
+      "label": "ZOBIUM LIVE",
+      "accent": "#36c2b4",
+      "secondLight": "turquoise de voyants d'état sur des racks radio",
+      "moment": "crépuscule, la veille",
+      "camera": "40 mm, plan moyen depuis une plateforme élevée",
+      "subject": "rooftop radio relay post of the compound at dusk, tall steel antenna mast, racks of old rugged radio equipment with small turquoise status lamps, a lantern-lit desk, a vast dark plain with a few distant amber lights on the horizon, thin low clouds, the subject on the right, calm dark sky on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "intel": {
+      "label": "ZOBIUM INTELLIGENCE",
+      "accent": "#62aee6",
+      "secondLight": "bleu froid d'une fenêtre à l'heure bleue",
+      "moment": "heure bleue, calme absolu",
+      "camera": "85 mm, plan serré, très faible profondeur de champ",
+      "subject": "analyst's quiet workroom at blue hour, a heavy steel desk with a pair of old binoculars, a drafting lamp, stacks of blank index cards and a wooden card catalogue with many small drawers, cold blue window light on one side and a single amber lamp, the subject on the right, calm dark wall on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "ops": {
+      "label": "Opérations",
+      "accent": "#e5483a",
+      "secondLight": "feux arrière rouges de véhicules",
+      "moment": "avant le départ, 4 h du matin",
+      "camera": "35 mm, au ras du sol, profondeur échelonnée",
+      "subject": "vehicle depot of the compound before a night departure, several generic rugged utility trucks and a pickup lined up in the yard with red tail lamps glowing, crates being loaded under amber floodlights, breath-fog in cold air, distant tiny silhouettes, the subject on the right, calm dark empty asphalt on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "clan": {
+      "label": "Clan et membres",
+      "accent": "#a794ee",
+      "secondLight": "violet du ciel crépusculaire par la porte du hangar",
+      "moment": "soirée, le réfectoire",
+      "camera": "35 mm, plan large chaleureux",
+      "subject": "communal hangar of the compound in the evening, a long rough wooden table with mismatched mugs, a barrel stove burning with amber glow, rows of worn jackets and gear hanging on hooks along a wall, blank unreadable fabric patches, violet dusk light through the open hangar door, empty chairs, the subject on the right, calm dark space on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "finance": {
+      "label": "Finances et banque",
+      "accent": "#a794ee",
+      "secondLight": "violet sourd, très discret",
+      "moment": "économat, lumière sobre",
+      "camera": "50 mm, symétrique, frontal",
+      "subject": "quartermaster's storeroom of the compound, a steel mesh cage with neatly stacked sealed supply crates and ordered metal shelving, a heavy brass balance scale on a counter, one hanging amber lamp, orderly and austere, the subject on the right, calm dark wall on the left for text",
+      "status": "planned-optional",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034,
+      "note": "Page de chiffres : bandeau très sombre et réduit, décor facultatif. Rien qui évoque de l'argent réel (pas de pièces, pas de billets)."
+    },
+    "admin": {
+      "label": "Administration",
+      "accent": "#9aa6bb",
+      "secondLight": "aucune",
+      "moment": "salle technique",
+      "camera": "100 mm macro, plan très serré",
+      "subject": "macro close-up of an old industrial control panel with heavy toggle switches and unlabeled round indicator lamps, brushed steel, a single amber lamp, extremely shallow depth of field, very dark and calm, the subject at the far right",
+      "status": "not-planned-by-default",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034,
+      "note": "En-tête fonctionnel par défaut : aucune illustration ; à envisager seulement si l'identité d'administration paraît trop vide."
+    },
+    "help": {
+      "label": "Aide et compte",
+      "accent": "#9aa6bb",
+      "secondLight": "ambre plus clair, plus accueillant",
+      "moment": "poste d'accueil, lumière douce",
+      "camera": "50 mm, plan moyen, plus lumineux que les autres",
+      "subject": "welcome desk of the compound at night, a sturdy steel counter with a lit amber lamp, a tidy field first-aid kit, a thermos and a blank unreadable logbook, a wall of pigeonhole shelves behind, warmer and softer light than other scenes, the subject on the right, calm dark space on the left for text",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034
+    },
+    "zobbot": {
+      "label": "El Zobbot",
+      "accent": "#e5483a",
+      "secondLight": "voyant ambre-rouge de la lanterne",
+      "moment": "tous les moments : c'est l'objet récurrent",
+      "camera": "85 mm, nature morte",
+      "subject": "hero still life of a rugged hand-built signal lantern: a riveted steel lamp housing with a round amber lens glowing like a single watchful eye, a short antenna, a leather carrying strap, set on a worn steel table in the compound, dark background, the subject on the right",
+      "status": "planned",
+      "model": "black-forest-labs/flux.2-pro",
+      "size": [1536, 1024],
+      "expectedCost": 0.034,
+      "note": "Mascotte-objet d'El Zobbot : la « lanterne de signal » à lentille ambrée. Un objet, pas un robot humanoïde. Sert de motif récurrent des embeds (pastille 256 × 256 recadrée)."
+    }
+  },
+  "embeds": {
+    "_format": "Bandeau 1200 × 400 (3:1), WebP ≤ 150 Ko, même monde que le site, zone de texte libre à gauche non nécessaire (l'embed a son propre texte) ; pastille 256 × 256 pour le thumbnail. Hébergement à trancher : pièce jointe `attachment://` (aucune dépendance externe) ou chemin public du site.",
+    "announcement": {
+      "label": "Annonces",
+      "accent": "#e3a53c",
+      "subject": "old steel notice frame mounted on a concrete wall under a single amber lamp, completely blank pinned paper, rain streaks on the metal, shallow depth of field",
+      "size": [1200, 400]
+    },
+    "departure": {
+      "label": "Départ collectif",
+      "accent": "#e5483a",
+      "subject": "line of generic rugged trucks in a gate tunnel at night, red tail lamps, headlights cutting through fog toward the open gate, tiny silhouettes loading crates",
+      "size": [1200, 400]
+    },
+    "leaderboard": {
+      "label": "Classements",
+      "accent": "#ef7d3c",
+      "subject": "three worn steel podium crates of different heights under a hanging work lamp in a dark yard, dust in the light, blank surfaces",
+      "size": [1200, 400]
+    },
+    "finance": {
+      "label": "Bilans financiers",
+      "accent": "#a794ee",
+      "subject": "orderly shelves of sealed supply crates in a quartermaster storeroom, one hanging amber lamp, symmetrical, austere, no coins no money",
+      "size": [1200, 400]
+    },
+    "dailyTip": {
+      "label": "Conseil du jour",
+      "accent": "#52c48f",
+      "subject": "workbench at first light with a hand-drawn blank sketch sheet, a pencil, a thermos and a small lantern, soft green dawn light through a window",
+      "size": [1200, 400]
+    },
+    "serverOpening": {
+      "label": "Alerte d'ouverture des serveurs",
+      "accent": "#36c2b4",
+      "subject": "heavy steel blast door slightly ajar with bright turquoise light spilling through the gap onto wet concrete, dark corridor, atmospheric haze",
+      "size": [1200, 400]
+    }
+  }
+}
