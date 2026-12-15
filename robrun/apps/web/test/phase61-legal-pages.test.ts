@@ -26,6 +26,12 @@ describe('phase 6.1 : pages légales publiques', () => {
       expect(isPublicPath(p), p).toBe(false);
   });
 
+  it('les illustrations statiques /scenes/ sont publiques (page de connexion), sans rendre un faux chemin privé public', () => {
+    expect(isPublicPath('/scenes/login.webp')).toBe(true);
+    expect(middleware(new NextRequest('http://localhost:3000/scenes/login.webp')).status).toBe(200);
+    for (const p of ['/scenes', '/scene', '/scenesx/login.webp', '/membres/scenes/x']) expect(isPublicPath(p), p).toBe(false);
+  });
+
   it('le middleware ne redirige pas les pages légales sans cookie, mais redirige toujours les pages privées', () => {
     for (const p of ['/conditions-utilisation', '/confidentialite']) {
       const res = middleware(new NextRequest(`http://localhost:3000${p}`));

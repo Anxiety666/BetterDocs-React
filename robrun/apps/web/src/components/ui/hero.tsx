@@ -18,7 +18,7 @@ export function ScenePhoto({ name }: { name: string }) {
       style={
         {
           '--photo-wide': `url(/scenes/${name}.webp)`,
-          '--photo-tel': photo.tel ? `url(/scenes/${name}-tel.webp), url(/scenes/${name}.webp)` : `url(/scenes/${name}.webp)`,
+          '--photo-tel': photo.tel ? `url(/scenes/${name}-tel.webp)` : `url(/scenes/${name}.webp)`,
         } as React.CSSProperties
       }
     />
@@ -146,9 +146,14 @@ export function PageHero({
         {actions}
       </header>
     );
-  // compact
+  // compact : si une vraie illustration existe pour l'univers (ordinateur et téléphone), l'en-tête devient un bandeau `hero`
+  // (texte à gauche sur la zone calme de l'image, sujet à droite) ; sinon rien ne change.
+  const photo = scene ? SCENE_PHOTOS[scene] : undefined;
   return (
-    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+    <header
+      className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3${photo ? ' hero min-h-40 px-4 py-5 sm:min-h-48 sm:px-8 sm:py-8' : ''}`}
+    >
+      {photo && scene && <ScenePhoto name={scene} />}
       <div className="min-w-0">
         <div className="hidden sm:block">{chip}</div>
         <h1 className="display text-balance text-2xl sm:mt-2 sm:text-4xl">{title}</h1>
@@ -167,7 +172,7 @@ export function PageHero({
         )}
       </div>
       {actions}
-      {scene && (
+      {scene && !photo && (
         <div className="scene-side relative hidden h-24 w-80 lg:block" style={{ color: 'var(--u)' }} aria-hidden="true">
           <svg viewBox="0 70 640 230" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" focusable="false">
             <SceneArt id={scene} />

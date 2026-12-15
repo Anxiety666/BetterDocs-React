@@ -36,7 +36,7 @@ for (const dev of ['pc', 'se', 'p7']) {
     const contrast = axe.violations.filter((v) => v.id === 'color-contrast').reduce((n, v) => n + v.nodes.length, 0);
     const horizontalScroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     await page.screenshot({ path: `${OUT}/${scene}-${dev}.png` });
-    const bad = loaded.filter((l) => l.status !== 200);
+    const bad = loaded.filter((l) => l.status !== 200 && l.status !== 304);
     const problems = [];
     if (!present) problems.push('calque .da-photo absent (illustration non référencée dans scenes-manifest.ts ?)');
     if (present && loaded.length === 0) problems.push('aucune image /scenes/ chargée');

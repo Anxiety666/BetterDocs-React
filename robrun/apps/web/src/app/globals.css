@@ -657,7 +657,8 @@ html {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: var(--photo-tel);
+  /* Voile sombre dégradé : le texte posé sur l'illustration garde toujours un contraste suffisant (vérifié visuellement, axe ne mesure pas les images). */
+  background-image: linear-gradient(90deg, rgb(8 8 10 / 0.78) 0%, rgb(8 8 10 / 0.55) 55%, rgb(8 8 10 / 0.12) 100%), var(--photo-tel);
   background-size: cover;
   background-position: center;
   mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
@@ -665,7 +666,7 @@ html {
 }
 @media (min-width: 640px) {
   .da-photo {
-    background-image: var(--photo-wide);
+    background-image: linear-gradient(90deg, rgb(8 8 10 / 0.78) 0%, rgb(8 8 10 / 0.55) 55%, rgb(8 8 10 / 0.12) 100%), var(--photo-wide);
   }
 }
 
