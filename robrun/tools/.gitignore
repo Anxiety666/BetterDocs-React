@@ -2,3 +2,6 @@ node_modules
 reports/visual-output
 reports/visual-html
 reports/*.log
+reports/*.done
+reports/*.err
+reports/.last-run.json
