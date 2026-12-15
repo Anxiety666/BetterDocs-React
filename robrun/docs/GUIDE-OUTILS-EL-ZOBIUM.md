@@ -70,7 +70,16 @@ Base dont le nom contient `test`, faux Discord (port 4010), `next dev` (port 300
 
 Lecture prudente : le poids JS (≈ 2 Mo) et le TBT sont **gonflés par le mode développement** ; des LCP téléphone de 14 s sont des artefacts de compilation/ralentissement simulé à ne pas retenir sans mesure en production. Le seul signal probablement réel à surveiller : le **CLS du classement (0,2–0,3)**, déjà visible en développement (à reconfirmer en production).
 
-PRODUCTION_LOCALE_ICI
+### Résultats « production locale » (`next build` + `next start`, cette machine — **pas Railway**)
+
+Seule la page publique `/connexion` est mesurable : le mode production refuse la surcharge du faux Discord (`DISCORD_API_BASE_URL`), impose un `DISCORD_REDIRECT_URI` en HTTPS et des secrets non « factices », donc aucune session de démonstration n'existe en production. Cache vidé avant chaque passe, médiane de 3 passes. Une première série (cache réchauffé par un chargement préalable) affichait 0 Ko de JS : écartée, elle était faussée.
+
+| Page | Appareil | Perf | Accessibilité | Bonnes pratiques | LCP | CLS | TBT | JS | Total | Requêtes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Connexion | ordinateur | 100 | 100 | 96 | 0,22 s | 0 | 0 ms | 114 Ko | 201 Ko | 18 |
+| Connexion | téléphone (4G simulée) | 100 | 100 | 96 | 0,84 s | 0,004 | 57 ms | 114 Ko | 203 Ko | 22 |
+
+Comparaison : en développement la même page pèse ≈ 1,9 Mo de JS ; en production, 114 Ko. Les autres pages ne peuvent être mesurées en production qu'avec un compte réel sur l'URL Railway (hors de portée ici) ; cette mesure Railway reste à faire.
 
 ## 4. Régression visuelle (Playwright Test)
 

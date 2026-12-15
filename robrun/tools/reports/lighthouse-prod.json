@@ -1,0 +1,54 @@
+{
+  "mode": "prod",
+  "base": "http://localhost:3100",
+  "runs": 3,
+  "host": {
+    "cpus": 4,
+    "node": "v22.23.5"
+  },
+  "generatedAt": "2026-12-15T03:34:55.745Z",
+  "rows": [
+    {
+      "page": "connexion",
+      "path": "/connexion",
+      "factor": "desktop",
+      "label": "ordinateur",
+      "mode": "prod",
+      "runs": 3,
+      "perf": 100,
+      "a11y": 100,
+      "bp": 96,
+      "fcp": 219,
+      "lcp": 219,
+      "cls": 0,
+      "tbt": 0,
+      "si": 221,
+      "tti": 219,
+      "jsKB": 114,
+      "totalKB": 201,
+      "requests": 18,
+      "errors": 0
+    },
+    {
+      "page": "connexion",
+      "path": "/connexion",
+      "factor": "mobile",
+      "label": "téléphone (émulation Moto G Power, 4G simulée)",
+      "mode": "prod",
+      "runs": 3,
+      "perf": 100,
+      "a11y": 100,
+      "bp": 96,
+      "fcp": 840,
+      "lcp": 840,
+      "cls": 0.004,
+      "tbt": 57,
+      "si": 840,
+      "tti": 2538,
+      "jsKB": 114,
+      "totalKB": 203,
+      "requests": 22,
+      "errors": 0
+    }
+  ]
+}

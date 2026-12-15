@@ -51,7 +51,7 @@ for (const [role, pages] of rolePages) {
     for (const [factor, def] of Object.entries(FORM)) {
       const runs = [];
       for (let i = 0; i < RUNS; i += 1) {
-        const r = await lighthouse(`${BASE}${p}`, { port: PORT, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices'], disableStorageReset: true }, def.config);
+        const r = await lighthouse(`${BASE}${p}`, { port: PORT, output: 'json', logLevel: 'error', onlyCategories: ['performance', 'accessibility', 'best-practices'], disableStorageReset: Boolean(role) }, def.config);
         const a = r.lhr.audits;
         const sum = a['resource-summary']?.details?.items ?? [];
         const by = (t) => sum.find((x) => x.resourceType === t) ?? { transferSize: 0, requestCount: 0 };
