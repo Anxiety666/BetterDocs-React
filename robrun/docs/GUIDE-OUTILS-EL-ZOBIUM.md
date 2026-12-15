@@ -135,8 +135,20 @@ Comparaison : en développement la même page pèse ≈ 1,9 Mo de JS ; en produc
 | Règles et vérification du projet | `rob-run-conventions` (charger le fichier du domaine), `rob-run-check` (à la validation) | Avant de toucher un domaine ; vérification complète à la demande | Conventions respectées (aucun domaine touché) |
 | Navigateur | Playwright direct (`tools/`) | Captures, audits, journées de test | Utilisé |
 
-### UI UX Pro Max — étude **non terminée, pas installé**
-Dépôt visé : `nextlevelbuilder/ui-ux-pro-max-skill` (métadonnées publiques : licence MIT, activité récente, très populaire, **absent du répertoire officiel Anthropic**). Son contenu (instructions, scripts, `package.json`/`plugin.json`, accès réseau, permissions, dépendances) **n'a pas pu être lu** : l'ajout du dépôt à la session a été refusé. Je ne l'ai pas contourné et rien n'est installé. Pour finir l'étude, au choix : (a) autoriser l'ajout du dépôt à la session ; (b) fournir le dépôt en archive ZIP (dans le dossier du projet) ou coller `README`, `SKILL.md`, fichiers de scripts et manifestes. Points à vérifier ensuite : scripts d'installation, appels réseau, commandes exécutées, instructions intégrées, complémentarité avec `frontend-design` (conseils généraux) et `unslop` (correction du « look IA »).
+### UI UX Pro Max — étudié (code lu, rien exécuté), **non installé**
+Dépôt `nextlevelbuilder/ui-ux-pro-max-skill`, commit lu `8b1c526` (15/12/2026), version 2.15.0, licence **MIT**, 794 fichiers, très actif, **absent du répertoire officiel Anthropic**. Lecture seule en clone superficiel hors du projet ; aucun script lancé.
+
+| Question | Constat |
+|---|---|
+| Contenu | Skill principal `ui-ux-pro-max` (SKILL.md ≈ 19 Ko) + bases CSV locales (80 styles, 194 palettes, 74 associations de polices, 141 règles UX, 23 piles techniques) interrogées par `scripts/search.py` (Python, stdlib) ; 6 sous-skills (`design`, `design-system`, `brand`, `slides`, `banner-design`, `ui-styling`) ; une CLI npm `uipro` (copie les fichiers vers 16 assistants) |
+| Scripts du skill principal | Python local : aucun appel réseau, aucun `subprocess` hors tests ; seules URL = liens de polices Google dans l'aperçu HTML optionnel (`--preview`) |
+| Écritures | `--persist` écrit `design-system/MASTER.md` (et jetons) dans le projet : à ne **pas** utiliser ici (il créerait une direction concurrente de la direction EL ZOBIUM validée) |
+| Sous-skill `design` (logos) | `logo/generate.py` appelle des API d'images externes (Gemini, AtlasCloud, MuAPI, UberLLM) avec clés d'API : **contraire à notre règle** (aucun service d'IA payant ni donnée envoyée à un fournisseur externe) → à exclure |
+| Instructions intégrées | Aucune instruction suspecte repérée dans le SKILL.md (pas d'installation, de `curl`, d'`sudo`, d'envoi de données) ; lecture non exhaustive des 794 fichiers |
+| Compatibilité | Plugin Claude Code (`.claude-plugin`), skills au format standard ; pas de crochet (hook) automatique repéré |
+| Complémentarité | Chevauche `frontend-design` (conseils généraux) et `unslop` (correction du « look IA ») ; apporte surtout des **bases de référence consultables** (palettes, polices, règles UX/accessibilité) |
+
+Décision : **ne pas installer maintenant** (pas de besoin avéré tant qu'aucune refonte n'est demandée, et risque de dérive de direction artistique). Si vous le souhaitez plus tard : copier **uniquement** le dossier `ui-ux-pro-max` (SKILL.md + `data` + `scripts`, sans `design/logo`, sans la CLI npm) dans `.claude/skills/` à l'identique, avec un `UPSTREAM.md`, l'utiliser **sans** `--persist`, en lecture seule, et trancher toute divergence au profit de la direction EL ZOBIUM validée.
 
 ## 9. Documentation Discord et sources communautaires
 
@@ -173,6 +185,6 @@ Dépôt visé : `nextlevelbuilder/ui-ux-pro-max-skill` (métadonnées publiques 
 - Aucune mesure sur Railway ; production locale ≠ Railway.
 - Émulation Chromium des téléphones (pas de WebKit).
 - Défauts d'accessibilité confirmés mais non corrigés ; contrastes sur images à vérifier à la main.
-- UI UX Pro Max non étudié (dépôt non lu).
+- UI UX Pro Max : étudié mais non installé (voir §8).
 - `check-guards` ne vérifie pas `mutate:true` ; Semgrep local = règles écrites par nous (couverture limitée).
 - `tools/node_modules` (≈ 190 Mo) et le venv Semgrep sont à recréer après un redémarrage.
