@@ -95,13 +95,14 @@ for (const [f, h] of before) {
     failures += 1;
   }
 }
-if (!CHECK) {
+const MANIFEST = path.resolve(OUT, '../../src/lib/scenes-manifest.ts');
+if (!CHECK && fs.existsSync(path.dirname(MANIFEST))) {
   // Manifeste lu par ScenePhoto : seules les illustrations réellement présentes sont demandées au navigateur.
   const present = fs.readdirSync(OUT).filter((f) => f.endsWith('.webp'));
   const names = [...new Set(present.map((f) => f.replace(/(-tel)?\.webp$/, '')))].sort();
   const body = names.map((n) => `  ${JSON.stringify(n)}: { tel: ${present.includes(`${n}-tel.webp`)} },`).join('\n');
   fs.writeFileSync(
-    path.resolve(OUT, '../../src/lib/scenes-manifest.ts'),
+    MANIFEST,
     `/**\n * Illustrations photographiques disponibles dans \`public/scenes/\` (généré par \`node tools/illustrations.mjs\`, ne pas éditer à la main).\n * \`ScenePhoto\` ne demande une image que si elle figure ici : aucun appel réseau en 404 tant qu'une illustration n'existe pas.\n * \`tel\` = variante téléphone dédiée ou dérivée disponible.\n */\nexport const SCENE_PHOTOS: Readonly<Record<string, { tel: boolean }>> = {${body ? `\n${body}\n` : ''}};\n`,
   );
 }

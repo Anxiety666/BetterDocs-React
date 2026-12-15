@@ -94,16 +94,18 @@ export const PROVIDERS = {
       if (!m) throw new Error(`modèle inconnu : ${job.model}`);
       const price = Number(m.pricing?.completionImageTokens);
       if (m.paid_only && !confirmPaid) throw new Error(`${job.model} est réservé au solde PAYANT : refusé sans --confirm-paid`);
-      if (!m.flat_rate && !confirmPaid) throw new Error(`${job.model} : tarif à la consommation (coût incertain) : refusé sans --confirm-paid`);
+      if (!m.flat_rate && !confirmPaid)
+        throw new Error(`${job.model} : tarif à la consommation (coût incertain) : refusé sans --confirm-paid`);
       if (!Number.isFinite(price)) throw new Error(`${job.model} : prix inconnu, refusé`);
       const b = await this.balance();
-      if (!confirmPaid && (b.tier ?? 0) < price) throw new Error(`palier gratuit insuffisant (${b.tier} < ${price} pollen) : rien n'est dépensé`);
+      if (!confirmPaid && (b.tier ?? 0) < price)
+        throw new Error(`palier gratuit insuffisant (${b.tier} < ${price} pollen) : rien n'est dépensé`);
       return { price, balance: b };
     },
-    async generate({ prompt, width, height, seed, model }) {
+    async generate({ prompt, width, height, seed, model, paidModel }) {
       const q = `model=${encodeURIComponent(model)}&width=${width}&height=${height}&seed=${seed}&nologo=true`;
       const r = curl(`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?${q}`, { headers: bearer('POLLINATIONS_API_KEY') });
-      if (r.status === 404 || r.status === 400) {
+      if ((r.status === 404 || r.status === 400) && !paidModel) {
         // Ancien point d'entrée (sans clé, limité) en repli explicite.
         const r2 = curl(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?${q.replace(/model=[^&]+/, 'model=flux')}`);
         classify(r2, 'pollinations');

@@ -1,0 +1,14 @@
+{"at":"2026-12-15T19:27:39.049Z","job":"j007","scene":"login","model":"black-forest-labs/flux.2-pro","seed":3001,"expected":0.01125,"measured":0.03375,"paidBefore":2,"paidAfter":1.96625,"cumulative":0.03375}
+{"at":"2026-12-15T19:29:35.557Z","job":"j008","scene":"login","model":"bytedance/seedream-5.0-pro","seed":3001,"expected":0.035,"measured":0.09,"paidBefore":1.96625,"paidAfter":1.87625,"cumulative":0.12375}
+{"at":"2026-12-15T19:29:45.875Z","job":"j009","model":"community/chigwell/gemini-3.0-pro-image","error":"Unavailable","expected":0.05,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:30:59.987Z","job":"j010","scene":"login","model":"community/chigwell/gpt-image-2","seed":3001,"expected":0.05,"measured":0.05,"paidBefore":1.87625,"paidAfter":1.82625,"cumulative":0.17375}
+{"at":"2026-12-15T19:31:51.882Z","job":"j011","scene":"login","model":"community/chigwell/gpt-image-2.5","seed":3001,"expected":0.065,"measured":0.065,"paidBefore":1.82625,"paidAfter":1.76125,"cumulative":0.23875}
+{"at":"2026-12-15T19:32:42.231Z","job":"j012","scene":"login","model":"black-forest-labs/flux.2-pro","seed":3101,"expected":0.03375,"measured":0.03375,"paidBefore":1.76125,"paidAfter":1.7275,"cumulative":0.2725}
+{"at":"2026-12-15T19:33:23.034Z","job":"j013","scene":"home","model":"black-forest-labs/flux.2-pro","seed":3201,"expected":0.03375,"measured":0.03375,"paidBefore":1.7275,"paidAfter":1.69375,"cumulative":0.30625}
+{"at":"2026-12-15T19:34:10.592Z","job":"j014","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:35:01.939Z","job":"j015","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:35:58.816Z","job":"j016","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:36:44.813Z","job":"j017","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:37:33.707Z","job":"j018","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-15T19:39:36.933Z","job":"j019","scene":"strategy","model":"bytedance/seedream-5.0-pro","seed":3306,"expected":0.09,"measured":0.09,"paidBefore":1.69375,"paidAfter":1.60375,"cumulative":0.39625}
+{"at":"2026-12-15T19:39:59.639Z","job":"j020","scene":"login","model":"black-forest-labs/flux.2-pro","seed":3401,"expected":0.03375,"measured":0.03375,"paidBefore":1.60375,"paidAfter":1.57,"cumulative":0.43}

@@ -11,10 +11,10 @@ export const RASTER_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.avif', '.
 
 export const DEFAULTS = {
   wideWidth: 2560, // largeur du bandeau large (@2x, affiché ≈ 1280)
-  minWideWidth: 1920, // en dessous : refusé (image floue une fois étirée)
+  minWideWidth: 1536, // en dessous : refusé. 1536 = résolution native de FLUX.2 Pro ; aucun agrandissement artificiel (withoutEnlargement)
   telWidth: 1200,
   telHeight: 700,
-  budgetWide: 80 * 1024,
+  budgetWide: 120 * 1024, // scène photographique sombre (pluie, brume) : 80 Ko imposait une qualité trop basse ; total site toujours ≤ 500 Ko
   budgetTel: 60 * 1024,
   minPsnr: 32, // dB, comparaison avec l'original redimensionné à la même taille
   qualityMax: 80,

@@ -1,0 +1,32 @@
+{
+  "id": "j008",
+  "scene": "login",
+  "provider": "pollinations",
+  "model": "bytedance/seedream-5.0-pro",
+  "seed": 3001,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, the subject on the right third, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-15T19:27:15.142Z",
+  "file": "assets/illustrations/originaux/alternatives/login-j008.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2448,
+    "height": 1632,
+    "format": "jpeg",
+    "bytes": 323618,
+    "meanLuma": 37,
+    "contrastSd": 25.9
+  },
+  "finishedAt": "2026-12-15T19:29:34.933Z",
+  "cost": {
+    "paidSpent": 0.09,
+    "priceExpected": 0.035
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

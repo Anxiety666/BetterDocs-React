@@ -52,5 +52,19 @@
         "generativelanguage.googleapis.com"
       ]
     }
+  },
+  "budget": {
+    "authorizedBy": "utilisateur, 2026-12-15 : budget cumulé maximal 1 pollen (≈1 $), aucune recharge automatique, aucun dépassement sans nouvel accord",
+    "maxSpendPollen": 1.0,
+    "safetyMarginPollen": 0.15,
+    "tolerancePct": 30,
+    "autoTopUp": "jamais",
+    "allowedModels": [
+      "black-forest-labs/flux.2-pro",
+      "community/chigwell/gemini-3.0-pro-image",
+      "bytedance/seedream-5.0-pro",
+      "community/chigwell/gpt-image-2",
+      "community/chigwell/gpt-image-2.5"
+    ]
   }
 }

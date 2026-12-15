@@ -1,0 +1,32 @@
+{
+  "id": "j019",
+  "scene": "strategy",
+  "provider": "pollinations",
+  "model": "bytedance/seedream-5.0-pro",
+  "seed": 3306,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "dim industrial equipment workshop interior, sturdy steel workbench with tools and a hanging work lamp, metal lockers and shelves of crates, warm light and haze, the subject on the right, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark gritty industrial atmosphere, volumetric haze, warm amber work lights against deep charcoal shadows, detailed worn steel and wood textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no signs, no people",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-15T19:37:37.632Z",
+  "file": "assets/illustrations/originaux/alternatives/strategy-j019.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2448,
+    "height": 1632,
+    "format": "jpeg",
+    "bytes": 309430,
+    "meanLuma": 33,
+    "contrastSd": 26.6
+  },
+  "finishedAt": "2026-12-15T19:39:35.617Z",
+  "cost": {
+    "paidSpent": 0.09,
+    "priceExpected": 0.09
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

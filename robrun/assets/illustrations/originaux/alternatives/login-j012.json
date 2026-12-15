@@ -1,0 +1,32 @@
+{
+  "id": "j012",
+  "scene": "login",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 3101,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, the subject on the right third, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus, modern industrial military architecture only, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-15T19:32:01.569Z",
+  "file": "assets/illustrations/originaux/alternatives/login-j012.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1536,
+    "height": 1024,
+    "format": "jpeg",
+    "bytes": 337976,
+    "meanLuma": 52,
+    "contrastSd": 28.4
+  },
+  "finishedAt": "2026-12-15T19:32:41.595Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

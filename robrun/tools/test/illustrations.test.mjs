@@ -28,7 +28,7 @@ test('raster large : WebP sous budget, sans métadonnées, fidèle, jamais agran
   const input = await synthetic(2400, 800, true);
   const r = await processRaster(input, 'wide');
   assert.deepEqual(r.problems, []);
-  assert.ok(r.bytes <= 80 * 1024, `poids ${r.bytes}`);
+  assert.ok(r.bytes <= 120 * 1024, `poids ${r.bytes}`);
   assert.equal(r.width, 2400); // pas d'agrandissement vers 2560
   assert.ok(r.psnr >= 32);
   const m = await sharp(r.buffer).metadata();

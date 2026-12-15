@@ -3,6 +3,8 @@
 //   node imagegen/cli.mjs models [--provider=pollinations]
 //   node imagegen/cli.mjs add --scene=login [--provider=] [--model=] [--seed=] [--count=1]
 //   node imagegen/cli.mjs run [--confirm-paid] [--max=3]        # traite la file, respecte les quotas, s'arrête seul
+//   node imagegen/cli.mjs run --paid-budget [--max=1]            # modèles payants de config.budget.allowedModels, budget plafonné et mesuré
+//   node imagegen/cli.mjs spend                                   # dépenses mesurées
 //   node imagegen/cli.mjs status | history | review
 //   node imagegen/cli.mjs retry --job=<id> [--note="raison"]    # régénère (nouvelle graine) ; l'ancien reste conservé
 //   node imagegen/cli.mjs pick --job=<id> [--replace]           # copie l'image retenue dans assets/illustrations/originaux/<scène>.<ext>
@@ -13,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { ALTERNATIVES, DIR, ORIGINALS, loadQueue, log, readHistory, saveQueue } from './lib/store.mjs';
 import { AuthRequired, OutOfCredits, PROVIDERS, RateLimit, Unavailable } from './lib/providers.mjs';
 import { inspect } from './lib/quality.mjs';
+import { checkBudget, learnCost, ledger, readLedger, readState, spentSoFar } from './lib/budget.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'imagegen.config.json'), 'utf8'));
@@ -23,7 +26,7 @@ const flag = (n) => rest.includes(`--${n}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const now = () => Date.now();
 
-const promptFor = (scene) => `${scenes.scenes[scene].subject}, ${scenes.style}`;
+const promptFor = (scene) => `${scenes.scenes[scene].subject}, ${scenes.scenes[scene].style ?? scenes.style}`;
 const q = loadQueue();
 q.providers ??= {};
 const newId = () => `j${String(q.jobs.length + 1).padStart(3, '0')}`;
@@ -47,9 +50,24 @@ async function main() {
       const b = await PROVIDERS.pollinations.balance();
       return console.log(`Solde Pollinations : palier gratuit ${b.tier} pollen, payant ${b.paid} pollen (total ${b.total}).`);
     }
+    case 'spend': {
+      const st = readState();
+      const b = await PROVIDERS.pollinations.balance();
+      const rows = readLedger();
+      for (const r of rows)
+        console.log(`${r.at} ${r.job} ${r.model} attendu ${r.expected} mesuré ${r.measured}${r.error ? ` (${r.error})` : ''}`);
+      const spent = st ? spentSoFar(st, b.paid) : 0;
+      console.log(
+        `Dépense cumulée mesurée : ${spent} pollen sur ${cfg.budget.maxSpendPollen} autorisé (marge de sécurité ${cfg.budget.safetyMarginPollen}) ; solde payant actuel ${b.paid} ; recharge automatique : ${cfg.budget.autoTopUp}.`,
+      );
+      return;
+    }
     case 'catalog': {
       const rows = (await PROVIDERS.pollinations.catalog()).filter((m) => !m.community);
-      for (const m of rows.sort((a, b) => Number(a.paid_only) - Number(b.paid_only))) console.log(`${m.paid_only ? 'PAYANT ' : 'gratuit'} ${m.flat_rate ? 'forfait' : 'conso  '} ${String(m.pricing?.completionImageTokens ?? '?').padEnd(12)} ${m.health?.status?.padEnd(8)} ${m.name}`);
+      for (const m of rows.sort((a, b) => Number(a.paid_only) - Number(b.paid_only)))
+        console.log(
+          `${m.paid_only ? 'PAYANT ' : 'gratuit'} ${m.flat_rate ? 'forfait' : 'conso  '} ${String(m.pricing?.completionImageTokens ?? '?').padEnd(12)} ${m.health?.status?.padEnd(8)} ${m.name}`,
+        );
       return;
     }
     case 'add': {
@@ -90,8 +108,13 @@ async function main() {
         if (!['pending', 'waiting'].includes(job.status)) continue;
         const prov = PROVIDERS[job.provider];
         const st = (q.providers[job.provider] ??= { strikes: 0, pausedUntil: 0, lastCall: 0 });
-        if (cfg.providers[job.provider]?.disabled) {
+        const budgeted = job.provider === 'pollinations' && cfg.budget.allowedModels.includes(job.model);
+        if (!budgeted && cfg.providers[job.provider]?.disabled) {
           console.log(`${job.id}: ${job.provider} désactivé (${cfg.providers[job.provider].disabledReason ?? 'config'}) — ignoré`);
+          continue;
+        }
+        if (budgeted && !flag('paid-budget')) {
+          console.log(`${job.id}: ${job.model} est payant (budget autorisé) — ignoré sans --paid-budget`);
           continue;
         }
         if (prov.paid && !confirmPaid) {
@@ -111,11 +134,30 @@ async function main() {
         const gap = cfg.providers[job.provider].minIntervalSec * 1000 - (now() - st.lastCall);
         if (gap > 0) await sleep(gap);
         let before = null;
-        if (prov.guard) {
+        let planned = null;
+        if (budgeted) {
+          try {
+            const entry = (await prov.catalog()).find((x) => x.name === job.model);
+            before = await prov.balance();
+            planned = checkBudget({ cfg: cfg.budget, model: job.model, entry, paidNow: before.paid });
+            console.log(
+              `${job.id}: budget OK — prix ${planned.price}${planned.learned ? ' (mesuré)' : ' (catalogue, réserve ×4)'}, réserve ${planned.reserve}, dépensé ${planned.spent}, plafond effectif ${planned.cap}`,
+            );
+          } catch (e) {
+            job.status = 'blocked';
+            job.error = e.message;
+            console.log(`${job.id}: bloqué (aucune dépense) — ${e.message}`);
+            continue;
+          }
+        } else if (prov.guard) {
           try {
             before = (await prov.guard(job, confirmPaid)).balance;
           } catch (e) {
-            if (e instanceof AuthRequired) { st.pausedUntil = now() + 6 * 3600_000; console.log(`${job.id}: ${e.message}`); continue; }
+            if (e instanceof AuthRequired) {
+              st.pausedUntil = now() + 6 * 3600_000;
+              console.log(`${job.id}: ${e.message}`);
+              continue;
+            }
             job.status = 'blocked';
             job.error = e.message;
             console.log(`${job.id}: bloqué — ${e.message}`);
@@ -125,7 +167,7 @@ async function main() {
         job.attempts += 1;
         st.lastCall = now();
         try {
-          const out = await prov.generate(job);
+          const out = await prov.generate({ ...job, paidModel: budgeted });
           const ext = out.mime?.includes('png') ? 'png' : out.mime?.includes('webp') ? 'webp' : 'jpg';
           const report = await inspect(out.buffer, cfg.minQuality, job);
           fs.mkdirSync(ALTERNATIVES, { recursive: true });
@@ -138,10 +180,46 @@ async function main() {
             finishedAt: new Date().toISOString(),
           });
           st.strikes = 0;
-          if (before && prov.balance) {
+          if (budgeted) {
+            const after = await prov.balance();
+            const delta = Number((before.paid - after.paid).toFixed(6));
+            job.cost = { paidSpent: delta, priceExpected: planned.price };
+            ledger({
+              job: job.id,
+              scene: job.scene,
+              model: job.model,
+              seed: job.seed,
+              expected: planned.price,
+              measured: delta,
+              paidBefore: before.paid,
+              paidAfter: after.paid,
+              cumulative: spentSoFar(readState(), after.paid),
+            });
+            const off = (Math.abs(delta - planned.price) / planned.price) * 100;
+            const anomaly = planned.learned ? off > cfg.budget.tolerancePct : delta > planned.reserve || delta <= 0;
+            if (anomaly) {
+              console.error(
+                `ALERTE : coût mesuré ${delta} hors prévision (attendu ${planned.price}, réserve ${planned.reserve}). Arrêt immédiat, rien d'autre n'est lancé.`,
+              );
+              log({ event: 'budget_anomaly', job: job.id, expected: planned.price, measured: delta });
+              saveQueue(q);
+              process.exit(5);
+            }
+            if (!planned.learned) {
+              learnCost(job.model, delta);
+              console.log(`${job.id}: coût réel de ${job.model} mesuré : ${delta} pollen (catalogue ${planned.price}).`);
+            }
+          } else if (before && prov.balance) {
             const after = await prov.balance().catch(() => null);
-            job.cost = after ? { tierDelta: Number((after.tier - before.tier).toFixed(6)), paidDelta: Number((after.paid - before.paid).toFixed(6)) } : undefined;
-            if (after && after.paid < before.paid) { console.error('ALERTE : le solde PAYANT a baissé. Arrêt immédiat.'); log({ event: 'paid_balance_used', job: job.id, before, after }); saveQueue(q); process.exit(4); }
+            job.cost = after
+              ? { tierDelta: Number((after.tier - before.tier).toFixed(6)), paidDelta: Number((after.paid - before.paid).toFixed(6)) }
+              : undefined;
+            if (after && after.paid < before.paid) {
+              console.error('ALERTE : le solde PAYANT a baissé. Arrêt immédiat.');
+              log({ event: 'paid_balance_used', job: job.id, before, after });
+              saveQueue(q);
+              process.exit(4);
+            }
           }
           fs.writeFileSync(
             path.join(ALTERNATIVES, `${job.scene}-${job.id}.json`),
@@ -161,6 +239,18 @@ async function main() {
           );
           done += 1;
         } catch (e) {
+          if (budgeted) {
+            const after = await prov.balance().catch(() => null);
+            const delta = after ? Number((before.paid - after.paid).toFixed(6)) : null;
+            ledger({ job: job.id, model: job.model, error: e.name, expected: planned.price, measured: delta, note: 'échec de génération' });
+            if (delta === null || delta > 0) {
+              console.error(`ARRÊT : échec avec débit ou débit incertain (${delta}). Aucune autre génération.`);
+              job.status = 'failed';
+              job.error = e.message;
+              saveQueue(q);
+              process.exit(5);
+            }
+          }
           log({ event: 'error', job: job.id, kind: e.name, message: e.message });
           if (e instanceof OutOfCredits) {
             job.status = 'blocked';

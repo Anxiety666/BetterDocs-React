@@ -1,6 +1,6 @@
 {
   "_note": "Prompts originaux EL ZOBIUM. Aucun texte, logo ni capture du jeu : scènes d'ambiance inspirées, jamais présentées comme officielles ROB RUN. Équipement générique, aucun aspect d'objet du jeu inventé.",
-  "style": "photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+  "style": "photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus, modern industrial military architecture only, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture",
   "scenes": {
     "login": {
       "width": 1536,
@@ -15,7 +15,8 @@
     "strategy": {
       "width": 1536,
       "height": 1024,
-      "subject": "gritty equipment workshop bench with generic rifle parts, tools, ammunition boxes and body armor on hooks, warm work lamp, dust particles, the subject on the right, calm dark empty space on the left for text"
+      "subject": "dim industrial equipment workshop interior, sturdy steel workbench with tools and a hanging work lamp, metal lockers and shelves of crates, warm light and haze, the subject on the right, calm dark empty space on the left for text",
+      "style": "photorealistic cinematic AAA video game key art, dark gritty industrial atmosphere, volumetric haze, warm amber work lights against deep charcoal shadows, detailed worn steel and wood textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no signs, no people"
     }
   }
 }

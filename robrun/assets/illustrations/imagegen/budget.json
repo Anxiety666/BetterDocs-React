@@ -1,0 +1,12 @@
+{
+  "startPaid": 2,
+  "startedAt": "2026-12-15T19:27:24.660Z",
+  "maxSpendPollen": 1,
+  "authorizedBy": "utilisateur, 2026-12-15 : budget cumulé maximal 1 pollen (≈1 $), aucune recharge automatique, aucun dépassement sans nouvel accord",
+  "costs": {
+    "black-forest-labs/flux.2-pro": 0.03375,
+    "bytedance/seedream-5.0-pro": 0.09,
+    "community/chigwell/gpt-image-2": 0.05,
+    "community/chigwell/gpt-image-2.5": 0.065
+  }
+}
