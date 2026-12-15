@@ -15,6 +15,8 @@ export default tseslint.config(
       '**/coverage/**',
       '**/next-env.d.ts',
       'package-lock.json',
+      // Outillage de développement hors application (paquet autonome `tools/`, jamais copié dans les images Docker).
+      'tools/**',
       'test-support/browser-trial.cjs',
       'test-support/e2e-privacy.cjs',
       'test-support/capture-pages.cjs',

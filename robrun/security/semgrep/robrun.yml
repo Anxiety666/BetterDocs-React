@@ -1,0 +1,123 @@
+# Règles Semgrep locales ROB RUN (aucune règle du registre : analyse 100 % locale, aucune donnée envoyée).
+# Lancement : voir docs/GUIDE-OUTILS-EL-ZOBIUM.md (tools/semgrep.sh). Chaque règle cible une règle critique du CLAUDE.md.
+rules:
+  - id: robrun-raw-sql-unsafe
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Requête SQL brute non paramétrée ($queryRawUnsafe/$executeRawUnsafe) : injection SQL possible. Utiliser les gabarits étiquetés Prisma.sql / $queryRaw`…`."
+    pattern-either:
+      - pattern: $PRISMA.$queryRawUnsafe(...)
+      - pattern: $PRISMA.$executeRawUnsafe(...)
+    paths:
+      exclude: ["**/test/**", "**/*.test.ts"]
+
+  - id: robrun-raw-sql-concat
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Requête SQL brute construite par concaténation/interpolation hors gabarit étiqueté : injection SQL possible."
+    pattern-either:
+      - pattern: $PRISMA.$queryRaw($X + ...)
+      - pattern: $PRISMA.$executeRaw($X + ...)
+      - pattern: $PRISMA.$queryRaw(`...${...}...`)
+      - pattern: $PRISMA.$executeRaw(`...${...}...`)
+    paths:
+      exclude: ["**/test/**", "**/*.test.ts"]
+
+  - id: robrun-xss-dangerously-set-inner-html
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "dangerouslySetInnerHTML : le rendu markdown du projet n'accepte aucun HTML (CLAUDE.md, phase 12). Ne pas l'employer."
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+
+  - id: robrun-dom-html-sink
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Écriture HTML directe dans le DOM (innerHTML/outerHTML/insertAdjacentHTML/document.write) : risque XSS."
+    pattern-either:
+      - pattern: $E.innerHTML = $X
+      - pattern: $E.outerHTML = $X
+      - pattern: $E.insertAdjacentHTML(...)
+      - pattern: document.write(...)
+
+  - id: robrun-code-eval
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Exécution dynamique de code (eval/new Function/vm) interdite."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+
+  - id: robrun-child-process
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "child_process : vérifier qu'aucune entrée utilisateur n'atteint la commande (aucun usage attendu dans le site, le bot ni le cœur)."
+    pattern-either:
+      - pattern: require("child_process")
+      - pattern: import $X from "child_process"
+      - pattern: import $X from "node:child_process"
+      - pattern: import {...} from "child_process"
+      - pattern: import {...} from "node:child_process"
+
+  - id: robrun-amount-float
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Montant manipulé en Number/parseFloat : les montants sont des chaînes (NUMERIC(24,0)) et des BigInt (CLAUDE.md, intégrité des données)."
+    pattern-either:
+      - pattern: parseFloat($AMOUNT)
+      - pattern: Number($OBJ.amount)
+      - pattern: Number($OBJ.amountMinor)
+    paths:
+      include: ["packages/core/src/contributions/**", "packages/core/src/treasury/**", "packages/core/src/corrections/**", "apps/web/src/server/**"]
+      exclude: ["**/test/**"]
+
+  - id: robrun-secret-in-public-env
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Variable NEXT_PUBLIC_* au nom évoquant un secret : elle serait publiée dans le navigateur."
+    pattern-regex: "NEXT_PUBLIC_[A-Z0-9_]*(SECRET|TOKEN|KEY|PASSWORD|PRIVATE)[A-Z0-9_]*"
+
+  - id: robrun-hardcoded-credential
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "Valeur ressemblant à un secret codée en dur (jeton Discord, clé privée, mot de passe d'URL)."
+    pattern-either:
+      - pattern-regex: "[MNO][A-Za-z0-9_-]{23,25}\\.[A-Za-z0-9_-]{6}\\.[A-Za-z0-9_-]{27,38}"
+      - pattern-regex: "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"
+      - pattern-regex: "postgres(ql)?://[^\\s:@/'\"]+:[^\\s@/'\"]{6,}@(?!localhost|127\\.0\\.0\\.1|postgres|db)[a-z0-9.-]+"
+    paths:
+      exclude: ["**/test/**", "**/*.test.ts", "test-support/**", "docs/**"]
+
+  - id: robrun-discord-unsafe-mentions
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Message Discord sans allowed_mentions explicite : les mentions doivent être neutralisées (sauf celles voulues). Passer par DiscordClient.createMessage / fitMessageBody."
+    patterns:
+      - pattern-either:
+          - pattern: '$C.channels.createMessage($CH, { content: $X })'
+          - pattern: 'fetch($URL + "/messages", { ... })'
+    paths:
+      include: ["packages/core/src/**", "apps/bot/src/**"]
+
+  - id: robrun-fetch-outside-allowlist
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "fetch() hors des clients autorisés : seuls intel/http.ts (MetaForge, Steam) et le client Discord peuvent sortir du réseau. Aucune donnée privée vers un tiers."
+    pattern: fetch(...)
+    paths:
+      include: ["packages/core/src/**", "apps/web/src/server/**", "apps/bot/src/**"]
+      exclude: ["**/intel/http.ts", "**/discord/client.ts", "**/test/**"]
+
+  - id: robrun-process-env-outside-config
+    languages: [typescript, javascript]
+    severity: INFO
+    message: "Lecture de process.env hors de la configuration validée (loadWebConfig/loadBotConfig, Zod) : préférer la config validée."
+    pattern: process.env.$VAR
+    paths:
+      include: ["packages/core/src/**", "apps/web/src/server/**", "apps/bot/src/**"]
+      exclude: ["**/config.ts", "**/config/**", "**/doctor/**", "**/test/**", "**/logger.ts"]
+
+  - id: robrun-cookie-not-httponly
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "Cookie posé sans HttpOnly/SameSite explicites : les cookies de session sont HttpOnly, SameSite=Lax, Secure (CLAUDE.md, modèle de sécurité n° 7)."
+    pattern: document.cookie = $X

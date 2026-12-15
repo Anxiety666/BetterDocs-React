@@ -1,0 +1,41 @@
+// 16 groupes de pages × 3 appareils (ordinateur, iPhone SE, Pixel 7), données de DÉMONSTRATION déterministes.
+// Seuls les éléments réellement variables sont masqués : heures/dates relatives (<time>, [data-volatile]) et compte à rebours ;
+// les animations sont désactivées par Playwright. Capture = première hauteur d'écran (références légères et stables).
+import { test, expect } from '@playwright/test';
+import { PAGES, PUBLIC_PAGES } from '../lib/pages.mjs';
+import { DEMO_MEMBER_ID } from '../lib/session.mjs';
+
+const BASE = process.env.BASE || 'http://localhost:3000';
+// Les 16 pages demandées (clé = nom court de lib/pages.mjs).
+const KEEP = ['connexion', 'accueil', 'encyclopedie', 'encyclopedie-armes', 'fiche-guide', 'academy', 'strategy', 'live', 'intelligence', 'membres', 'profil-membre', 'classement', 'finances', 'banque', 'operations', 'admin-automatisation', 'admin'];
+const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
+
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    try {
+      localStorage.setItem('robrun.guide.v1', 'done');
+    } catch {
+      /* stockage indisponible */
+    }
+  });
+});
+
+for (const [role, path, name] of list) {
+  test(`${name}`, async ({ page }, info) => {
+    if (role) {
+      await page.goto(`${BASE}/connexion`);
+      await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
+      await page.locator(`#as-${role}`).click();
+      await page.waitForURL(/\/(tableau-de-bord|profil|admin|classement|finances|membres|banque|acces-refuse)/, { timeout: 30000 });
+    }
+    await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'load' });
+    await page.waitForFunction(() => !/Chargement/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(600);
+    await expect(page).toHaveScreenshot(`${name}.png`, {
+      mask: [page.locator('time, [data-volatile], nextjs-portal, .skeleton')],
+      maskColor: '#808080',
+    });
+    void info;
+  });
+}

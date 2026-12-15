@@ -1,0 +1,4 @@
+Déposez ici vos illustrations ORIGINALES (PNG, JPG, WebP, SVG). Ce dossier est lu seulement : l'outil
+`node tools/illustrations.mjs` n'y écrit jamais et vérifie leur empreinte avant/après.
+Noms attendus : home, login, wiki, academy, strategy, live, intel, ops, admin, clan
+(variante téléphone facultative : <nom>-tel.png). Sorties : apps/web/public/scenes/.

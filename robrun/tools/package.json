@@ -1,0 +1,30 @@
+{
+  "name": "@robrun/tools",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Outils de développement EL ZOBIUM (accessibilité, performance, régression visuelle, qualité, illustrations). Hors workspaces et hors images Docker : voir docs/GUIDE-OUTILS-EL-ZOBIUM.md.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "axe-core": "4.14.1",
+    "knip": "6.56.0",
+    "lighthouse": "13.8.0",
+    "playwright": "1.63.0",
+    "sharp": "0.35.6",
+    "svgo": "4.1.0"
+  },
+  "scripts": {
+    "a11y": "node a11y-axe.mjs",
+    "lighthouse": "node lighthouse.mjs",
+    "visual": "playwright test -c playwright.config.mjs",
+    "visual:update": "playwright test -c playwright.config.mjs --update-snapshots",
+    "knip": "knip --no-progress --config ../knip.json",
+    "guards": "node check-guards.mjs",
+    "illustrations": "node illustrations.mjs",
+    "test": "node --test test/illustrations.test.mjs"
+  }
+}

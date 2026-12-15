@@ -34,8 +34,6 @@ const PAGES = {
     '/admin/veille',
     '/admin/configuration',
     '/admin/operations',
-    '/admin/roles',
-    '/admin/membres',
     '/admin/annonces',
     '/admin/encyclopedie',
     '/admin/academie',
