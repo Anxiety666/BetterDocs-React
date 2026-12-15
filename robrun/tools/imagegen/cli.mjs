@@ -1,0 +1,241 @@
+#!/usr/bin/env node
+// Outil permanent de génération d'illustrations EL ZOBIUM (développement uniquement ; jamais importé par le site ni le bot).
+//   node imagegen/cli.mjs models [--provider=pollinations]
+//   node imagegen/cli.mjs add --scene=login [--provider=] [--model=] [--seed=] [--count=1]
+//   node imagegen/cli.mjs run [--confirm-paid] [--max=3]        # traite la file, respecte les quotas, s'arrête seul
+//   node imagegen/cli.mjs status | history | review
+//   node imagegen/cli.mjs retry --job=<id> [--note="raison"]    # régénère (nouvelle graine) ; l'ancien reste conservé
+//   node imagegen/cli.mjs pick --job=<id> [--replace]           # copie l'image retenue dans assets/illustrations/originaux/<scène>.<ext>
+// Aucune dépense automatique : les fournisseurs payants exigent --confirm-paid ; crédits épuisés (402) = arrêt immédiat.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ALTERNATIVES, DIR, ORIGINALS, loadQueue, log, readHistory, saveQueue } from './lib/store.mjs';
+import { AuthRequired, OutOfCredits, PROVIDERS, RateLimit, Unavailable } from './lib/providers.mjs';
+import { inspect } from './lib/quality.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const cfg = JSON.parse(fs.readFileSync(path.join(here, 'imagegen.config.json'), 'utf8'));
+const scenes = JSON.parse(fs.readFileSync(path.join(here, 'prompts.json'), 'utf8'));
+const [cmd = 'status', ...rest] = process.argv.slice(2);
+const arg = (n, d) => (rest.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
+const flag = (n) => rest.includes(`--${n}`);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const now = () => Date.now();
+
+const promptFor = (scene) => `${scenes.scenes[scene].subject}, ${scenes.style}`;
+const q = loadQueue();
+q.providers ??= {};
+const newId = () => `j${String(q.jobs.length + 1).padStart(3, '0')}`;
+
+async function main() {
+  switch (cmd) {
+    case 'models': {
+      const ids = arg('provider', '') ? [arg('provider', '')] : Object.keys(PROVIDERS);
+      for (const id of ids) {
+        const p = PROVIDERS[id];
+        console.log(`${id}${p.paid ? ' (PAYANT)' : ''} — ${p.note}`);
+        try {
+          console.log(`  modèles : ${(await p.models()).join(', ')}`);
+        } catch (e) {
+          console.log(`  modèles : indisponible (${e.message})`);
+        }
+      }
+      return;
+    }
+    case 'add': {
+      const scene = arg('scene', '');
+      const s = scenes.scenes[scene];
+      if (!s) throw new Error(`Scène inconnue : ${scene} (connues : ${Object.keys(scenes.scenes).join(', ')})`);
+      const provider = arg('provider', cfg.providerOrder[0]);
+      if (!PROVIDERS[provider]) throw new Error(`Fournisseur inconnu : ${provider}`);
+      const count = Number(arg('count', '1'));
+      const base = Number(arg('seed', String(1000 + q.jobs.length * 7)));
+      for (let i = 0; i < count; i++) {
+        const job = {
+          id: newId(),
+          scene,
+          provider,
+          model: arg('model', cfg.providers[provider].defaultModel),
+          seed: base + i,
+          width: s.width,
+          height: s.height,
+          prompt: promptFor(scene),
+          status: 'pending',
+          attempts: 0,
+          nextAt: 0,
+          createdAt: new Date().toISOString(),
+        };
+        q.jobs.push(job);
+        log({ event: 'job_added', job: job.id, scene, provider, model: job.model, seed: job.seed, prompt: job.prompt });
+        console.log(`Ajouté ${job.id} : ${scene} / ${provider} / ${job.model} / graine ${job.seed}`);
+      }
+      return saveQueue(q);
+    }
+    case 'run': {
+      const confirmPaid = flag('confirm-paid');
+      const max = Number(arg('max', '3'));
+      let done = 0;
+      for (const job of q.jobs) {
+        if (done >= max) break;
+        if (!['pending', 'waiting'].includes(job.status)) continue;
+        const prov = PROVIDERS[job.provider];
+        const st = (q.providers[job.provider] ??= { strikes: 0, pausedUntil: 0, lastCall: 0 });
+        if (prov.paid && !confirmPaid) {
+          console.log(`${job.id}: fournisseur payant ${job.provider} — ignoré sans --confirm-paid`);
+          continue;
+        }
+        if (st.pausedUntil > now()) {
+          console.log(
+            `${job.id}: ${job.provider} en pause jusqu'à ${new Date(st.pausedUntil).toLocaleTimeString('fr-FR')} (quota) — arrêt de ce fournisseur`,
+          );
+          continue;
+        }
+        if (job.nextAt > now()) {
+          console.log(`${job.id}: prochaine tentative après ${new Date(job.nextAt).toLocaleTimeString('fr-FR')}`);
+          continue;
+        }
+        const gap = cfg.providers[job.provider].minIntervalSec * 1000 - (now() - st.lastCall);
+        if (gap > 0) await sleep(gap);
+        job.attempts += 1;
+        st.lastCall = now();
+        try {
+          const out = await prov.generate(job);
+          const ext = out.mime?.includes('png') ? 'png' : out.mime?.includes('webp') ? 'webp' : 'jpg';
+          const report = await inspect(out.buffer, cfg.minQuality, job);
+          fs.mkdirSync(ALTERNATIVES, { recursive: true });
+          const file = path.join(ALTERNATIVES, `${job.scene}-${job.id}.${ext}`);
+          fs.writeFileSync(file, out.buffer);
+          Object.assign(job, {
+            status: report.ok ? 'generated' : 'rejected',
+            file: path.relative(path.resolve(DIR, '../../..'), file),
+            quality: report,
+            finishedAt: new Date().toISOString(),
+          });
+          st.strikes = 0;
+          fs.writeFileSync(
+            path.join(ALTERNATIVES, `${job.scene}-${job.id}.json`),
+            `${JSON.stringify({ ...job, licence: 'À confirmer auprès du fournisseur', note: 'Image générée par IA, jamais une capture officielle ROB RUN.' }, null, 2)}\n`,
+          );
+          log({
+            event: report.ok ? 'generated' : 'rejected',
+            job: job.id,
+            scene: job.scene,
+            provider: job.provider,
+            model: job.model,
+            seed: job.seed,
+            quality: report,
+          });
+          console.log(
+            `${job.id}: ${job.status} ${report.width}×${report.height} ${(report.bytes / 1024).toFixed(0)} Ko${report.ok ? '' : ` — ${report.problems.join('; ')}`}`,
+          );
+          done += 1;
+        } catch (e) {
+          log({ event: 'error', job: job.id, kind: e.name, message: e.message });
+          if (e instanceof OutOfCredits) {
+            job.status = 'blocked';
+            job.error = e.message;
+            saveQueue(q);
+            console.error(`ARRÊT : ${e.message}. Aucune dépense automatique.`);
+            process.exit(3);
+          }
+          if (e instanceof AuthRequired) {
+            // Clé absente/invalide : inutile de réessayer tant qu'elle n'est pas renseignée (pause longue, aucune boucle).
+            job.status = 'pending';
+            job.attempts -= 1;
+            st.pausedUntil = now() + 6 * 3600_000;
+            console.log(`${job.id}: ${e.message}. ${job.provider} en pause 6 h (ajouter la clé puis relancer « run »).`);
+          } else if (e instanceof RateLimit) {
+            st.strikes += 1;
+            job.status = 'waiting';
+            job.nextAt = now() + Math.max((e.retryAfterSec ?? 45) * 1000, 60_000) * st.strikes;
+            console.log(`${job.id}: limite fournisseur (${st.strikes}/${cfg.maxRateLimitStrikes}) — ${e.message.slice(0, 120)}`);
+            if (st.strikes >= cfg.maxRateLimitStrikes) {
+              st.pausedUntil = now() + cfg.rateLimitPauseMinutes * 60_000;
+              console.log(
+                `${job.provider} mis en pause ${cfg.rateLimitPauseMinutes} min : plus aucune tentative répétée (économie des ressources). Relancer plus tard avec « run ».`,
+              );
+            }
+          } else {
+            job.status = job.attempts >= cfg.maxAttempts ? 'failed' : 'waiting';
+            job.nextAt = now() + 5 * 60_000;
+            job.error = e.message;
+            console.log(`${job.id}: ${e.name} — ${e.message}`);
+          }
+          if (job.attempts >= cfg.maxAttempts && job.status !== 'failed') {
+            job.status = 'failed';
+            job.error ??= 'nombre maximal de tentatives atteint';
+          }
+        }
+        saveQueue(q);
+      }
+      saveQueue(q);
+      return console.log(`Terminé : ${done} image(s) produite(s). Reprise possible (file persistante).`);
+    }
+    case 'retry': {
+      const old = q.jobs.find((j) => j.id === arg('job', ''));
+      if (!old) throw new Error('--job=<id> introuvable');
+      const job = {
+        ...old,
+        id: newId(),
+        seed: old.seed + 101,
+        status: 'pending',
+        attempts: 0,
+        nextAt: 0,
+        file: undefined,
+        quality: undefined,
+        error: undefined,
+        retryOf: old.id,
+        note: arg('note', ''),
+        createdAt: new Date().toISOString(),
+      };
+      q.jobs.push(job);
+      log({ event: 'retry', job: job.id, retryOf: old.id, note: job.note, seed: job.seed });
+      saveQueue(q);
+      return console.log(`Régénération planifiée : ${job.id} (graine ${job.seed}) ; ${old.id} reste conservé.`);
+    }
+    case 'pick': {
+      const job = q.jobs.find((j) => j.id === arg('job', ''));
+      if (!job?.file) throw new Error('--job=<id> sans fichier généré');
+      const src = path.resolve(DIR, '../../..', job.file);
+      const dest = path.join(ORIGINALS, `${job.scene}${path.extname(src)}`);
+      const existing = fs.readdirSync(ORIGINALS).find((f) => path.parse(f).name === job.scene && f !== path.basename(src));
+      if (existing && !flag('replace'))
+        throw new Error(`${existing} existe déjà : --replace pour le remplacer (l'ancien est archivé, jamais détruit)`);
+      if (existing)
+        fs.renameSync(
+          path.join(ORIGINALS, existing),
+          path.join(ALTERNATIVES, `${job.scene}-remplace-${Date.now()}${path.extname(existing)}`),
+        );
+      fs.copyFileSync(src, dest);
+      fs.copyFileSync(src.replace(/\.[a-z]+$/, '.json'), path.join(DIR, `provenance-${job.scene}.json`));
+      job.status = 'selected';
+      log({ event: 'picked', job: job.id, scene: job.scene });
+      saveQueue(q);
+      return console.log(
+        `Retenue : ${path.relative(ORIGINALS, dest)} (original conservé). Suite : node illustrations.mjs puis node imagegen/verify.mjs`,
+      );
+    }
+    case 'history':
+      return readHistory()
+        .slice(-30)
+        .forEach((h) => console.log(JSON.stringify(h)));
+    case 'review':
+    case 'status':
+    default: {
+      for (const j of q.jobs)
+        console.log(
+          `${j.id} ${j.scene.padEnd(9)} ${j.provider}/${j.model} graine ${j.seed} — ${j.status}${j.attempts ? ` (essais ${j.attempts})` : ''}${j.quality ? ` ${j.quality.width}×${j.quality.height}${j.quality.ok ? '' : ` ✗ ${j.quality.problems.join('; ')}`}` : ''}${j.error ? ` — ${j.error.slice(0, 100)}` : ''}`,
+        );
+      for (const [p, s] of Object.entries(q.providers))
+        console.log(
+          `fournisseur ${p}: strikes ${s.strikes}${s.pausedUntil > now() ? `, en pause jusqu'à ${new Date(s.pausedUntil).toLocaleTimeString('fr-FR')}` : ''}`,
+        );
+      if (q.jobs.length === 0) console.log('File vide.');
+    }
+  }
+}
+main().catch((e) => {
+  console.error(`Erreur : ${e.message}`);
+  process.exit(1);
+});

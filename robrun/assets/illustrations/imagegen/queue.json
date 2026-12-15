@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "jobs": [
+    {
+      "id": "j001",
+      "scene": "login",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.1-schnell",
+      "seed": 1291,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "monumental rusted steel gate of a fortified clan compound at night, rain, wet concrete, glowing amber floodlights in fog, the subject on the right third, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+      "status": "pending",
+      "attempts": 0,
+      "nextAt": 0,
+      "createdAt": "2026-12-15T05:50:34.290Z"
+    },
+    {
+      "id": "j002",
+      "scene": "home",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.1-schnell",
+      "seed": 1292,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "interior of a dark underground military command room, large table with a glowing tactical map, metal crates, hanging amber lamps, haze, the subject on the right, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+      "status": "pending",
+      "attempts": 0,
+      "nextAt": 0,
+      "createdAt": "2026-12-15T05:50:34.370Z"
+    },
+    {
+      "id": "j003",
+      "scene": "strategy",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.1-schnell",
+      "seed": 1293,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "gritty equipment workshop bench with generic rifle parts, tools, ammunition boxes and body armor on hooks, warm work lamp, dust particles, the subject on the right, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark post-apocalyptic military atmosphere, volumetric fog, warm amber and orange practical lights against deep charcoal shadows, detailed worn steel and concrete textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no people in focus",
+      "status": "pending",
+      "attempts": 0,
+      "nextAt": 0,
+      "createdAt": "2026-12-15T05:50:34.455Z"
+    }
+  ],
+  "providers": {
+    "pollinations": {
+      "strikes": 0,
+      "pausedUntil": 1797335570140,
+      "lastCall": 1797313969863
+    }
+  }
+}
