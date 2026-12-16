@@ -114,7 +114,9 @@ describe('signalements de réponses', () => {
     const [f] = await listFeedback(p, 'OPEN');
     expect(f?.question).toMatch(/Quelle arme acheter/);
     expect(f?.slugs).toContain('rifle-test');
-    expect(JSON.stringify(f)).not.toMatch(/u1/); // jamais d'identité côté éditeur
+    // Jamais d'identité côté éditeur. Valeur ENTIÈRE `"u1"` (et non la sous-chaîne `u1`, qu'un identifiant aléatoire peut contenir par hasard).
+    expect(JSON.stringify(f)).not.toMatch(/"u1"/);
+    expect(Object.keys(f ?? {}).filter((k) => /user|member|author|discord/i.test(k))).toEqual([]);
     expect(await handleFeedback(p, ok!.id, 'editor', NOW)).toBe(true);
     expect(await handleFeedback(p, ok!.id, 'editor', NOW)).toBe(false);
     expect(await listFeedback(p, 'OPEN')).toHaveLength(0);
