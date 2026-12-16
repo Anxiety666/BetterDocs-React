@@ -428,7 +428,8 @@ describe('classement de rentabilité', () => {
     const p = await member(env, 'papa', [C.MEMBRE]);
     // Il y a 40 jours : gros apport ; aujourd'hui : grosse dépense -> déficit sur « aujourd'hui », excédent depuis toujours.
     await post(capitaine.session, p.id, 'CONTRIBUTION', '10000', { contributedAt: iso(daysAgo(40)) });
-    await post(capitaine.session, p.id, 'EXPENSE', '100', { contributedAt: iso(new Date(now().getTime() - 60_000)) });
+    // Instant courant (et non « il y a une minute ») : sinon le test échoue quand il s'exécute dans la minute qui suit minuit, heure de Paris.
+    await post(capitaine.session, p.id, 'EXPENSE', '100', { contributedAt: iso(now()) });
     const all = await json<Lb>(await lb(viewer.session, '?period=all'));
     expect(all.entries.find((e) => e.displayName === 'papa')).toMatchObject({ earned: '10000', spent: '100' });
     const today = await json<Lb>(await lb(viewer.session, '?period=today'));
