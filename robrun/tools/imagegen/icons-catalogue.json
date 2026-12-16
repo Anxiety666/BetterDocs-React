@@ -1,0 +1,143 @@
+{
+  "_note": "Catalogue PRÉPARATOIRE de la future phase « bibliothèque d'icônes premium » (feuille de route). Données seulement : aucune génération n'est lancée par ce fichier. Jamais de texte, de nom, de logo ni de marque dans les images (identité provisoire). Les sujets d'équipement restent génériques : aucune arme ni aucun objet du jeu n'est reproduit à l'identique.",
+  "style": {
+    "common": "premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat neutral mid-grey background for clean cut-out, no text, no letters, no numbers, no logo, no watermark",
+    "negative": "text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor",
+    "palette": "acier froid, laiton usé, accent rouge-orangé sobre ; teinte d'univers discrète via la lumière de contour seulement"
+  },
+  "categories": {
+    "universes": {
+      "label": "Univers du site",
+      "items": [
+        "communaute",
+        "encyclopedie",
+        "academy",
+        "live",
+        "intelligence",
+        "strategy",
+        "clan-finances",
+        "administration",
+        "compte-aide",
+        "operations"
+      ]
+    },
+    "armes": {
+      "label": "Armes (silhouettes génériques)",
+      "items": [
+        "pistolet",
+        "pistolet-mitrailleur",
+        "fusil-assaut",
+        "fusil-pompe",
+        "fusil-precision",
+        "mitrailleuse",
+        "lanceur",
+        "arme-blanche",
+        "grenade",
+        "accessoire-viseur",
+        "accessoire-silencieux",
+        "chargeur"
+      ]
+    },
+    "equipements": {
+      "label": "Équipements",
+      "items": [
+        "gilet-pare-balles",
+        "casque",
+        "sac-a-dos",
+        "gants-tactiques",
+        "bottes",
+        "masque",
+        "lampe",
+        "radio",
+        "jumelles",
+        "trousse-soin",
+        "kit-crochetage",
+        "drone"
+      ]
+    },
+    "categories-objets": {
+      "label": "Catégories d'objets",
+      "items": [
+        "armes",
+        "munitions",
+        "equipement",
+        "consommables",
+        "ressources",
+        "outils",
+        "composants",
+        "valeurs",
+        "cles-acces",
+        "vehicules-pieces"
+      ]
+    },
+    "finances": {
+      "label": "Finances",
+      "items": ["pile-jetons", "liasse", "coffre-ouvert", "balance", "graphique-hausse", "reçu-sans-texte"]
+    },
+    "banque": { "label": "Banque", "items": ["coffre-fort", "lingot", "cle-coffre", "registre-ferme", "depot", "retrait"] },
+    "contributions": { "label": "Contributions", "items": ["caisse-don", "main-tendue-objet", "colis", "jeton-or", "livraison"] },
+    "classements": { "label": "Classements", "items": ["podium", "couronne", "trophee-or", "trophee-argent", "trophee-bronze", "palme"] },
+    "membres": { "label": "Membres", "items": ["silhouette-casque", "badge-identite", "plaque-matricule", "equipe", "recrue", "veteran"] },
+    "grades": {
+      "label": "Grades",
+      "items": ["chevron-1", "chevron-2", "chevron-3", "chevron-4", "etoile-1", "etoile-2", "etoile-3", "insigne-commandement"]
+    },
+    "operations": {
+      "label": "Opérations",
+      "items": ["carte-tactique", "boussole", "calendrier-ops", "sifflet", "balise", "horloge-depart", "fusee-eclairante"]
+    },
+    "braquages": {
+      "label": "Braquages",
+      "items": ["sac-butin", "coffre-force", "pied-de-biche", "perceuse", "cagoule", "plan-batiment", "alarme", "camion-blinde"]
+    },
+    "vehicules": { "label": "Véhicules", "items": ["berline", "suv", "pick-up", "camion", "moto", "helicoptere", "bateau", "blinde"] },
+    "renseignements": {
+      "label": "Renseignements",
+      "items": ["radar", "loupe-dossier", "antenne", "dossier-confidentiel", "satellite", "serveur-actif", "alerte-radio"]
+    },
+    "academy": {
+      "label": "Académie",
+      "items": ["livre-ouvert", "diplome-scelle", "tableau-tactique", "cible-entrainement", "lanterne-savoir", "parchemin-niveau"]
+    },
+    "accomplissements": {
+      "label": "Accomplissements",
+      "items": [
+        "medaille-or",
+        "medaille-argent",
+        "medaille-bronze",
+        "badge-bouclier",
+        "badge-etoile",
+        "ecusson-rare",
+        "ecusson-epique",
+        "ecusson-legendaire"
+      ]
+    },
+    "objectifs": { "label": "Objectifs", "items": ["cible", "drapeau", "jalon", "checklist-metal", "sablier"] },
+    "recompenses": { "label": "Récompenses", "items": ["caisse-recompense", "coffre-tresor", "cle-doree", "jeton-bonus", "pack-surprise"] },
+    "automatisations": {
+      "label": "Automatisations",
+      "items": ["engrenage-industriel", "minuteur", "relais", "boucle", "interrupteur", "module-circuit"]
+    },
+    "assistant": { "label": "Assistant intelligent", "items": ["lanterne-mascotte", "casque-radio", "noyau-lumineux", "boussole-savoir"] },
+    "notifications": { "label": "Notifications", "items": ["cloche-metal", "klaxon", "pastille-alerte", "message-scelle", "megaphone"] },
+    "emblemes-progression": {
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "items": [
+        "emblème-niveau-1",
+        "emblème-niveau-2",
+        "emblème-niveau-3",
+        "emblème-niveau-4",
+        "emblème-niveau-5",
+        "trophee-saison",
+        "badge-serie",
+        "medaille-assiduite"
+      ]
+    }
+  },
+  "sizes": {
+    "originalPx": 1024,
+    "webpPx": [32, 48, 64, 96, 128, 256, 512],
+    "discordPx": [128, 256],
+    "notes": "Tailles ≤ 48 px : variante « petite taille » (silhouette simplifiée, contraste renforcé) = nouvelle génération seulement si le redimensionnement est illisible à la revue."
+  }
+}
