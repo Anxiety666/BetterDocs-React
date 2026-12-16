@@ -125,10 +125,10 @@ export function DashboardHero({
 
   return (
     <section className="hero px-4 py-4 sm:px-8 sm:py-9" aria-label="Quartier général" data-u="home">
-      <div className="hidden sm:block" aria-hidden="true">
+      <div aria-hidden="true">
         <HeroArt id="home" />
       </div>
-      <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center">
+      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[1fr_minmax(0,30rem)] lg:items-center">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="display text-3xl sm:text-6xl">
@@ -164,28 +164,32 @@ export function DashboardHero({
         </div>
 
         {canSeeEvents && (
-          <div className="da-board da-brackets min-w-0 p-5 sm:p-8" aria-labelledby="dh-next">
+          <div className="da-board da-brackets min-w-0 p-4 sm:p-8" aria-labelledby="dh-next">
             {featured ? (
               <>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
                   <div className="min-w-0">
                     <p className="da-label">{featured.kind.toUpperCase()}</p>
-                    <h2 id="dh-next" className="display mt-1 text-2xl sm:text-4xl">
+                    <h2 id="dh-next" className="display mt-1 text-xl sm:text-4xl">
                       {featured.title}
                     </h2>
                   </div>
-                  <div className="shrink-0 sm:pt-0.5">
+                  {/* Téléphone : compte à rebours sobre (la carte ne doit pas dominer l'écran) ; grand format dès la tablette. */}
+                  <div className="shrink-0 sm:hidden">
+                    <Countdown startsAt={featured.startsAt} serverNow={serverNow} />
+                  </div>
+                  <div className="hidden shrink-0 sm:block sm:pt-0.5">
                     <Countdown startsAt={featured.startsAt} serverNow={serverNow} large />
                   </div>
                 </div>
-                <p className="mt-2 text-base text-dim">{featured.meta}</p>
-                <p className="mt-2 text-base tabular-nums text-fg/80">
+                <p className="mt-1.5 text-sm text-dim sm:mt-2 sm:text-base">{featured.meta}</p>
+                <p className="mt-1 text-sm tabular-nums text-fg/80 sm:mt-2 sm:text-base">
                   {featured.note}
                   {quick && !quick.myResponse && ' · vous n’avez pas encore répondu'}
                 </p>
                 {departure?.message && <p className="mt-2 text-sm">{departure.message}</p>}
                 {quick && (
-                  <div className="mt-4">
+                  <div className="mt-3 sm:mt-4">
                     <QuickRespond
                       key={quick.id}
                       eventId={quick.id}
@@ -209,17 +213,17 @@ export function DashboardHero({
             ) : (
               <>
                 <p className="text-sm font-medium u-text">Opérations</p>
-                <h2 id="dh-next" className="display mt-1 text-2xl">
+                <h2 id="dh-next" className="display mt-1 text-lg sm:text-2xl">
                   Aucune opération prévue
                 </h2>
-                <p className="mt-2 text-sm text-dim">Dès qu’un organisateur en crée une, elle apparaît ici avec son compte à rebours.</p>
-                <Link href="/operations" className="btn mt-4 !min-h-11">
+                <p className="mt-2 hidden text-sm text-dim sm:block">Dès qu’un organisateur en crée une, elle apparaît ici avec son compte à rebours.</p>
+                <Link href="/operations" className="btn mt-3 !min-h-11 sm:mt-4">
                   Voir le calendrier
                 </Link>
               </>
             )}
             {others.length > 0 && (
-              <ul className="mt-3 space-y-1 border-t border-white/10 pt-2 text-sm">
+              <ul className="mt-2 space-y-1 border-t border-white/10 pt-2 text-sm sm:mt-3 [&>li:nth-child(n+2)]:hidden sm:[&>li:nth-child(n+2)]:flex">
                 {others.map((e) => (
                   <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-1">
                     <span className="min-w-0 truncate">

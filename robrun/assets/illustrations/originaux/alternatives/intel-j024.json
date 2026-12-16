@@ -1,0 +1,32 @@
+{
+  "id": "j024",
+  "scene": "intel",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 4055,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "analyst's quiet workroom at blue hour, a heavy steel desk with a pair of old binoculars, a drafting lamp, stacks of blank index cards and a wooden card catalogue with many small drawers, cold blue window light on one side and a single amber lamp, the subject on the right, calm dark wall on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-16T15:59:35.892Z",
+  "file": "assets/illustrations/originaux/alternatives/intel-j024.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1536,
+    "height": 1024,
+    "format": "jpeg",
+    "bytes": 223269,
+    "meanLuma": 32,
+    "contrastSd": 27
+  },
+  "finishedAt": "2026-12-16T16:03:23.264Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

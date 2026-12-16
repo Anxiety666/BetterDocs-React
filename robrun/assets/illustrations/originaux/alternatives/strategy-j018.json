@@ -1,0 +1,33 @@
+{
+  "id": "j018",
+  "scene": "strategy",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 3305,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "dim industrial equipment workshop interior, sturdy steel workbench with tools and a hanging work lamp, metal lockers and shelves of crates, warm light and haze, the subject on the right, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark gritty industrial atmosphere, volumetric haze, warm amber work lights against deep charcoal shadows, detailed worn steel and wood textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no signs, no people",
+  "status": "generated",
+  "attempts": 2,
+  "nextAt": 1797363753708,
+  "createdAt": "2026-12-15T19:36:54.259Z",
+  "error": "pollinations: HTTP 422 {\"success\":false,\"error\":{\"message\":\"Your request was rejected by content moderation. The prompt, input, or generated content was flagged as disallowed — adjust your input and try again. (Reason: Provider reported stop_reason=refusal)\",\"code\":\"content_policy_violation\",\"timestamp\":\"2026-12-15T19:37:",
+  "file": "assets/illustrations/originaux/alternatives/strategy-j018.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1536,
+    "height": 1024,
+    "format": "jpeg",
+    "bytes": 270776,
+    "meanLuma": 47,
+    "contrastSd": 30.8
+  },
+  "finishedAt": "2026-12-16T15:59:55.049Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

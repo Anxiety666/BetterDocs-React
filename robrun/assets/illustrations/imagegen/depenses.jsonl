@@ -12,3 +12,8 @@
 {"at":"2026-12-15T19:37:33.707Z","job":"j018","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.03375,"measured":0,"note":"échec de génération"}
 {"at":"2026-12-15T19:39:36.933Z","job":"j019","scene":"strategy","model":"bytedance/seedream-5.0-pro","seed":3306,"expected":0.09,"measured":0.09,"paidBefore":1.69375,"paidAfter":1.60375,"cumulative":0.39625}
 {"at":"2026-12-15T19:39:59.639Z","job":"j020","scene":"login","model":"black-forest-labs/flux.2-pro","seed":3401,"expected":0.03375,"measured":0.03375,"paidBefore":1.60375,"paidAfter":1.57,"cumulative":0.43}
+{"at":"2026-12-16T15:59:55.284Z","job":"j018","scene":"strategy","model":"black-forest-labs/flux.2-pro","seed":3305,"expected":0.03375,"measured":0.03375,"paidBefore":1.57,"paidAfter":1.53625,"cumulative":0.46375}
+{"at":"2026-12-16T16:00:50.952Z","job":"j021","scene":"wiki","model":"black-forest-labs/flux.2-pro","seed":4044,"expected":0.03375,"measured":0.03375,"paidBefore":1.53625,"paidAfter":1.5025,"cumulative":0.4975}
+{"at":"2026-12-16T16:01:44.652Z","job":"j022","scene":"academy","model":"black-forest-labs/flux.2-pro","seed":4077,"expected":0.03375,"measured":0.03375,"paidBefore":1.5025,"paidAfter":1.46875,"cumulative":0.53125}
+{"at":"2026-12-16T16:02:35.423Z","job":"j023","scene":"live","model":"black-forest-labs/flux.2-pro","seed":4044,"expected":0.03375,"measured":0.03375,"paidBefore":1.46875,"paidAfter":1.435,"cumulative":0.565}
+{"at":"2026-12-16T16:03:23.488Z","job":"j024","scene":"intel","model":"black-forest-labs/flux.2-pro","seed":4055,"expected":0.03375,"measured":0.03375,"paidBefore":1.435,"paidAfter":1.40125,"cumulative":0.59875}

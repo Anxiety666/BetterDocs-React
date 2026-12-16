@@ -17,7 +17,9 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": ["dimensions trop faibles : 1024×704"],
+        "problems": [
+          "dimensions trop faibles : 1024×704"
+        ],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -370,11 +372,27 @@
       "width": 1536,
       "height": 1024,
       "prompt": "dim industrial equipment workshop interior, sturdy steel workbench with tools and a hanging work lamp, metal lockers and shelves of crates, warm light and haze, the subject on the right, calm dark empty space on the left for text, photorealistic cinematic AAA video game key art, dark gritty industrial atmosphere, volumetric haze, warm amber work lights against deep charcoal shadows, detailed worn steel and wood textures, realistic lighting, shallow depth of field, high detail, no text, no letters, no logo, no watermark, no signs, no people",
-      "status": "waiting",
-      "attempts": 1,
+      "status": "generated",
+      "attempts": 2,
       "nextAt": 1797363753708,
       "createdAt": "2026-12-15T19:36:54.259Z",
-      "error": "pollinations: HTTP 422 {\"success\":false,\"error\":{\"message\":\"Your request was rejected by content moderation. The prompt, input, or generated content was flagged as disallowed — adjust your input and try again. (Reason: Provider reported stop_reason=refusal)\",\"code\":\"content_policy_violation\",\"timestamp\":\"2026-12-15T19:37:"
+      "error": "pollinations: HTTP 422 {\"success\":false,\"error\":{\"message\":\"Your request was rejected by content moderation. The prompt, input, or generated content was flagged as disallowed — adjust your input and try again. (Reason: Provider reported stop_reason=refusal)\",\"code\":\"content_policy_violation\",\"timestamp\":\"2026-12-15T19:37:",
+      "file": "assets/illustrations/originaux/alternatives/strategy-j018.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1536,
+        "height": 1024,
+        "format": "jpeg",
+        "bytes": 270776,
+        "meanLuma": 47,
+        "contrastSd": 30.8
+      },
+      "finishedAt": "2026-12-16T15:59:55.049Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
     },
     {
       "id": "j019",
@@ -435,13 +453,133 @@
         "paidSpent": 0.03375,
         "priceExpected": 0.03375
       }
+    },
+    {
+      "id": "j021",
+      "scene": "wiki",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 4044,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "quiet archive room inside the compound, rows of steel flat-file drawers and weathered map cabinets, a worn steel table with rolled blank blueprint tubes, an old brass compass and a magnifying glass, dust motes in the beam of a green-shaded desk lamp, blank unreadable paper only, the subject on the right, calm dark empty wall on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+      "status": "selected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-16T15:59:35.692Z",
+      "file": "assets/illustrations/originaux/alternatives/wiki-j021.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1536,
+        "height": 1024,
+        "format": "jpeg",
+        "bytes": 271586,
+        "meanLuma": 36,
+        "contrastSd": 35.7
+      },
+      "finishedAt": "2026-12-16T16:00:50.732Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j022",
+      "scene": "academy",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 4077,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "training yard of the compound at first light, a rough concrete staircase of many steps climbing toward a lit gantry, painted-over concrete barriers, worn rope-and-tire obstacle course in soft focus, cold green work floodlights mixing with a thin amber dawn glow, mist, the subject on the right, calm dark sky on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+      "status": "selected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-16T15:59:35.762Z",
+      "file": "assets/illustrations/originaux/alternatives/academy-j022.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1536,
+        "height": 1024,
+        "format": "jpeg",
+        "bytes": 299268,
+        "meanLuma": 47,
+        "contrastSd": 32.6
+      },
+      "finishedAt": "2026-12-16T16:01:43.954Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j023",
+      "scene": "live",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 4044,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "rooftop radio relay post of the compound at dusk, tall steel antenna mast, racks of old rugged radio equipment with small turquoise status lamps, a lantern-lit desk, a vast dark plain with a few distant amber lights on the horizon, thin low clouds, the subject on the right, calm dark sky on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+      "status": "selected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-16T15:59:35.827Z",
+      "file": "assets/illustrations/originaux/alternatives/live-j023.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1536,
+        "height": 1024,
+        "format": "jpeg",
+        "bytes": 261577,
+        "meanLuma": 35,
+        "contrastSd": 24.1
+      },
+      "finishedAt": "2026-12-16T16:02:35.169Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j024",
+      "scene": "intel",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 4055,
+      "width": 1536,
+      "height": 1024,
+      "prompt": "analyst's quiet workroom at blue hour, a heavy steel desk with a pair of old binoculars, a drafting lamp, stacks of blank index cards and a wooden card catalogue with many small drawers, cold blue window light on one side and a single amber lamp, the subject on the right, calm dark wall on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+      "status": "selected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-16T15:59:35.892Z",
+      "file": "assets/illustrations/originaux/alternatives/intel-j024.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1536,
+        "height": 1024,
+        "format": "jpeg",
+        "bytes": 223269,
+        "meanLuma": 32,
+        "contrastSd": 27
+      },
+      "finishedAt": "2026-12-16T16:03:23.264Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
     }
   ],
   "providers": {
     "pollinations": {
       "strikes": 0,
       "pausedUntil": 1797318885098,
-      "lastCall": 1797363586253
+      "lastCall": 1797436986657
     }
   }
 }

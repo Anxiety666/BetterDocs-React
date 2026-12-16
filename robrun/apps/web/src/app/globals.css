@@ -662,7 +662,7 @@ html {
      plus léger sous lui) et l'image n'est plus effacée sur la gauche : elle reste lisible comme décor sans gêner la lecture. */
   background-image: linear-gradient(180deg, rgb(8 8 10 / 0.7) 0%, rgb(8 8 10 / 0.5) 45%, rgb(8 8 10 / 0.3) 100%), var(--photo-tel);
   background-size: cover;
-  background-position: center;
+  background-position: 68% center; /* le sujet des illustrations est à droite : on le garde dans le cadre sur téléphone */
   mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
   pointer-events: none;
 }
@@ -908,6 +908,94 @@ html {
   border: 1px solid rgb(255 255 255 / 0.07);
   background: rgb(0 0 0 / 0.22);
   padding: 0.625rem 0.875rem;
+}
+
+/* ===== Phase 12.9.4 — balade dans les univers (cartes éditoriales avec illustration) =====
+   Une carte par univers, l'illustration porte la personnalité (lumière et sujet propres à chaque univers) ; le texte est
+   posé sur un voile qui garantit le contraste. Mouvement : léger zoom de l'image au survol, supprimé si l'utilisateur
+   demande moins d'animations. */
+.xp-walk {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .xp-walk {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xp-walk-big {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1024px) {
+  .xp-walk {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .xp-walk-big {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+}
+.xp-tile {
+  position: relative;
+  display: flex;
+  min-height: 9.5rem;
+  height: 100%;
+  overflow: hidden;
+  align-items: flex-end;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--u) 28%, rgb(255 255 255 / 0.06));
+  isolation: isolate;
+  background: var(--color-panel);
+}
+@media (min-width: 640px) {
+  .xp-tile {
+    min-height: 12rem;
+  }
+}
+.xp-tile img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% 50%;
+}
+.xp-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(8 8 10 / 0.86) 0%, rgb(8 8 10 / 0.5) 55%, rgb(8 8 10 / 0.15) 100%);
+}
+.xp-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+  max-width: 34rem;
+}
+.xp-tile-cta {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.xp-tile:hover,
+.xp-tile:focus-visible {
+  border-color: color-mix(in srgb, var(--u) 60%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .xp-tile img {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .xp-tile:hover img,
+  .xp-tile:focus-visible img {
+    transform: scale(1.04);
+  }
 }
 
 /* Cibles tactiles ≥ 44 px sur écran tactile (boutons et champs courants ; le bureau garde la hauteur compacte).

@@ -1,0 +1,32 @@
+{
+  "id": "j022",
+  "scene": "academy",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 4077,
+  "width": 1536,
+  "height": 1024,
+  "prompt": "training yard of the compound at first light, a rough concrete staircase of many steps climbing toward a lit gantry, painted-over concrete barriers, worn rope-and-tire obstacle course in soft focus, cold green work floodlights mixing with a thin amber dawn glow, mist, the subject on the right, calm dark sky on the left for text, photorealistic cinematic game key art, gritty industrial post-apocalyptic compound, modern industrial architecture only, worn steel, concrete and weathered timber, warm amber practical lamps as the constant light source, deep charcoal shadows with lifted blacks, fine film grain, realistic lighting, shallow depth of field, no text, no letters, no numbers, no logo, no watermark, no signs, no posters, no readable writing or markings on any surface, no east asian or fantasy architecture, no glowing brain, no hologram, no humanoid robot, no neon cyberpunk city, no globe, no coins, no padlock, no graduation cap, no lens flare",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-16T15:59:35.762Z",
+  "file": "assets/illustrations/originaux/alternatives/academy-j022.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1536,
+    "height": 1024,
+    "format": "jpeg",
+    "bytes": 299268,
+    "meanLuma": 47,
+    "contrastSd": 32.6
+  },
+  "finishedAt": "2026-12-16T16:01:43.954Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

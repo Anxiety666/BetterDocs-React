@@ -26,13 +26,12 @@ export function ScenePhoto({ name }: { name: string }) {
 }
 
 export function HeroArt({ id }: { id: UniverseId }) {
+  // Phase 12.9.4 : une vraie illustration remplace le motif vectoriel (plus de superposition des deux).
+  if (SCENE_PHOTOS[id]) return <ScenePhoto name={id} />;
   return (
-    <>
-      <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
-        <SceneArt id={id} />
-      </svg>
-      <ScenePhoto name={id} />
-    </>
+    <svg className="hero-art" viewBox="0 0 640 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <SceneArt id={id} />
+    </svg>
   );
 }
 
@@ -69,6 +68,31 @@ export function PageHero({
   const u = UNIVERSES[universe];
   const chip = <p className="chip chip-u">{eyebrow ?? u.label}</p>;
   const actions = children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>;
+  const universePhoto = SCENE_PHOTOS[universe];
+  if (variant === 'immersive' && universePhoto)
+    return (
+      <header className="hero flex min-h-40 flex-col justify-end px-4 py-5 sm:min-h-64 sm:px-8 sm:py-9">
+        <ScenePhoto name={universe} />
+        <div className="min-w-0 max-w-2xl">
+          {chip}
+          <h1 className="display mt-2 text-balance text-3xl sm:mt-3 sm:text-5xl">{title}</h1>
+          {subtitle && (
+            <>
+              <details className="group sm:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm text-dim [&::-webkit-details-marker]:hidden">
+                  <span className="group-open:hidden">À propos de cette page</span>
+                  <span className="hidden group-open:inline">Masquer</span>
+                </summary>
+                <p className="text-pretty pb-1 text-sm text-dim">{subtitle}</p>
+              </details>
+              <p className="mt-3 hidden max-w-xl text-pretty text-base text-dim sm:block">{subtitle}</p>
+            </>
+          )}
+          {actions}
+        </div>
+        <span className="sr-only">{SCENE_NOTE}</span>
+      </header>
+    );
   if (variant === 'immersive')
     return (
       <header className="hero grid items-center gap-4 px-4 py-4 sm:px-8 sm:py-8 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
@@ -151,7 +175,7 @@ export function PageHero({
   const photo = scene ? SCENE_PHOTOS[scene] : undefined;
   return (
     <header
-      className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3${photo ? ' hero min-h-40 px-4 py-5 sm:min-h-48 sm:px-8 sm:py-8' : ''}`}
+      className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3${photo ? ' hero min-h-24 px-4 py-3 sm:min-h-48 sm:px-8 sm:py-8' : ''}`}
     >
       {photo && scene && <ScenePhoto name={scene} />}
       <div className="min-w-0">

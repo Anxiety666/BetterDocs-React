@@ -164,3 +164,75 @@ export function QuickLinks({ title, items }: { title: string; items: Shortcut[] 
     </section>
   );
 }
+
+/**
+ * « Balade » : une carte éditoriale par univers accessible au membre, avec l'illustration de l'univers.
+ * Ne montre que les pages autorisées par le menu (le contrôle réel reste côté serveur) ; aucun chiffre inventé.
+ */
+const WALK: { href: string; alt?: string; scene: string; universe: string; title: string; text: string; big?: boolean }[] = [
+  {
+    href: '/encyclopedie',
+    scene: 'wiki',
+    universe: 'wiki',
+    title: 'Encyclopédie',
+    text: 'Armes, objets, clés, braquages : les fiches du jeu, avec leur niveau de fiabilité.',
+    big: true,
+  },
+  {
+    href: '/academie',
+    scene: 'academy',
+    universe: 'academy',
+    title: 'ZOBIUM ACADEMY',
+    text: 'Des parcours pour progresser, de la Recrue au Commandement.',
+  },
+  {
+    href: '/strategie',
+    scene: 'strategy',
+    universe: 'strategy',
+    title: 'ZOBIUM STRATEGY',
+    text: 'Comparer, chiffrer et préparer : armes, véhicules, braquages.',
+  },
+  {
+    href: '/live',
+    scene: 'live',
+    universe: 'live',
+    title: 'ZOBIUM LIVE',
+    text: 'Ce qui change dans le jeu, relu avant publication.',
+  },
+  {
+    href: '/zobium-intelligence',
+    scene: 'intel',
+    universe: 'intel',
+    title: 'ZOBIUM INTELLIGENCE',
+    text: 'Une question sur le jeu ? Une réponse sourcée, sinon un « je ne sais pas ».',
+  },
+];
+
+export function UniverseWalk({ available }: { available: string[] }) {
+  const items = WALK.filter((w) => available.includes(w.href));
+  if (items.length < 2) return null;
+  return (
+    <section aria-labelledby="dh-walk" className="space-y-3">
+      <h2 id="dh-walk" className="sec-title">
+        Se balader dans les univers
+      </h2>
+      <ul className="xp-walk">
+        {items.map((w) => (
+          <li key={w.href} data-u={w.universe} className={w.big ? 'xp-walk-big' : undefined}>
+            <Link href={w.href} className="xp-tile">
+              {/* eslint-disable-next-line @next/next/no-img-element -- illustration locale décorative, chargée à la demande */}
+              <img src={`/scenes/${w.scene}-tel.webp`} alt="" loading="lazy" decoding="async" width="1200" height="700" />
+              <span className="xp-tile-body">
+                <span className="display text-xl sm:text-2xl">{w.title}</span>
+                <span className="text-sm text-fg/80">{w.text}</span>
+                <span className="xp-tile-cta u-text">
+                  Entrer <span aria-hidden="true">→</span>
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

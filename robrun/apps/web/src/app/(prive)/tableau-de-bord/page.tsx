@@ -14,7 +14,7 @@ import {
 import { AppShell } from '@/components/app-shell';
 import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news';
 import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashboard-home';
-import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard } from '@/components/dashboard-hq';
+import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard, UniverseWalk } from '@/components/dashboard-hq';
 import { MyShortcuts } from '@/components/my-shortcuts';
 import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
@@ -226,6 +226,7 @@ export default async function DashboardPage() {
         {discoveries && discoveries.picks.length > 0 && (
           <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
         )}
+        <UniverseWalk available={routes.map((r) => r.href)} />
         {(canWiki || ctx.permissions.has('contributions.view')) && (
           <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
             {academy && <AcademyCard overview={academy} />}

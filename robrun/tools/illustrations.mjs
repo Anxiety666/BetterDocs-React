@@ -11,7 +11,8 @@ const IN = path.resolve(arg('in', '../assets/illustrations/originaux'));
 const OUT = path.resolve(arg('out', '../apps/web/public/scenes'));
 const CHECK = flag('check');
 const FORCE = flag('force');
-const TOTAL_BUDGET = 500 * 1024;
+// Phase 12.9.4 : 7 scènes (une seule est chargée par page, ≈ 150 Ko max avec la variante téléphone) : plafond total relevé de 500 à 1100 Ko.
+const TOTAL_BUDGET = 1100 * 1024;
 
 assertSafeOutput(IN, OUT);
 if (!fs.existsSync(IN)) {

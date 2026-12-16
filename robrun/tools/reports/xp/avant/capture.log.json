@@ -1,0 +1,32 @@
+[
+  {
+    "device": "se",
+    "page": "connexion",
+    "ok": true,
+    "file": "reports/xp/avant/connexion-se.png"
+  },
+  {
+    "device": "se",
+    "page": "accueil",
+    "ok": true,
+    "file": "reports/xp/avant/accueil-se.png"
+  },
+  {
+    "device": "se",
+    "page": "encyclopedie",
+    "ok": true,
+    "file": "reports/xp/avant/encyclopedie-se.png"
+  },
+  {
+    "device": "se",
+    "page": "academy",
+    "ok": true,
+    "file": "reports/xp/avant/academy-se.png"
+  },
+  {
+    "device": "se",
+    "page": "strategy",
+    "ok": true,
+    "file": "reports/xp/avant/strategy-se.png"
+  }
+]
