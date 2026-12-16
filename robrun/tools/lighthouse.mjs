@@ -56,6 +56,17 @@ for (const [role, p, name] of [...PUBLIC_PAGES, ...PAGES]) {
 }
 
 const rows = [];
+const failures = [];
+const PAGE_TIMEOUT_MS = Number(arg('page-timeout', '300')) * 1000; // 5 min par page et par format
+const a0 = (r, k) => r.lhr.audits[k]?.numericValue;
+// Résultats enregistrés au fil de l'eau : un arrêt (délai, conteneur, plantage) ne perd jamais les pages déjà mesurées.
+const saveProgress = () => {
+  fs.mkdirSync(path.dirname(OUT), { recursive: true });
+  fs.writeFileSync(
+    OUT,
+    JSON.stringify({ mode: MODE, base: BASE, runs: RUNS, partial: true, generatedAt: new Date().toISOString(), rows, failures }, null, 2),
+  );
+};
 let activeMint = null;
 for (const [role, pages] of rolePages) {
   await ctx.clearCookies();
@@ -74,7 +85,9 @@ for (const [role, pages] of rolePages) {
       userId: DEMO_MEMBER_ID,
     });
     activeMint = minted;
-    await ctx.addCookies([{ name: '__Host-rr_session', value: minted.token, url: BASE, secure: true, httpOnly: true, sameSite: 'Lax' }]);
+    await ctx.addCookies([
+      { name: '__Host-rr_session', value: minted.token, domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Lax' },
+    ]);
   } else if (role) {
     await page.goto(`${BASE}/connexion`);
     await page.getByRole('link', { name: /Se connecter avec Discord/ }).click();
@@ -91,18 +104,44 @@ for (const [role, pages] of rolePages) {
     }
     for (const [factor, def] of Object.entries(FORM)) {
       const runs = [];
-      for (let i = 0; i < RUNS; i += 1) {
-        const r = await lighthouse(
-          `${BASE}${p}`,
-          {
-            port: PORT,
-            output: 'json',
-            logLevel: 'error',
-            onlyCategories: ['performance', 'accessibility', 'best-practices'],
-            disableStorageReset: Boolean(role),
-          },
-          def.config,
-        );
+      const deadline = Date.now() + PAGE_TIMEOUT_MS; // délai maximal par page et par format
+      let failure = null;
+      for (let i = 0; i < RUNS && !failure; i += 1) {
+        const left = deadline - Date.now();
+        if (left <= 0) {
+          failure = 'délai de 5 min dépassé';
+          break;
+        }
+        let timer;
+        const r = await Promise.race([
+          lighthouse(
+            `${BASE}${p}`,
+            {
+              port: PORT,
+              output: 'json',
+              logLevel: 'error',
+              onlyCategories: ['performance', 'accessibility', 'best-practices'],
+              disableStorageReset: Boolean(role),
+            },
+            def.config,
+          ),
+          new Promise((resolve) => {
+            timer = setTimeout(() => resolve(null), left);
+          }),
+        ])
+          .catch((e) => {
+            failure = `erreur Lighthouse : ${String(e?.message ?? e).slice(0, 120)}`;
+            return null;
+          })
+          .finally(() => clearTimeout(timer));
+        if (!r) {
+          failure ??= 'délai de 5 min dépassé';
+          break;
+        }
+        if (r.lhr.runtimeError || a0(r, 'largest-contentful-paint') === undefined) {
+          failure = `mesure invalide (${r.lhr.runtimeError?.code ?? 'LCP absent'})`;
+          break;
+        }
         const a = r.lhr.audits;
         const sum = a['resource-summary']?.details?.items ?? [];
         const by = (t) => sum.find((x) => x.resourceType === t) ?? { transferSize: 0, requestCount: 0 };
@@ -121,6 +160,12 @@ for (const [role, pages] of rolePages) {
           requests: by('total').requestCount,
           runtimeError: r.lhr.runtimeError?.code ?? null,
         });
+      }
+      if (failure || runs.length === 0) {
+        console.log(`ÉCHEC ${name} (${factor}) : ${failure ?? 'aucune mesure'} — page ignorée, on continue`);
+        failures.push({ page: name, path: p, factor, cause: failure ?? 'aucune mesure' });
+        saveProgress();
+        continue;
       }
       const m = (k) => median(runs.map((x) => x[k]));
       const row = {
@@ -145,6 +190,7 @@ for (const [role, pages] of rolePages) {
         errors: runs.filter((x) => x.runtimeError).length,
       };
       rows.push(row);
+      saveProgress();
       console.log(
         `${MODE} ${factor.padEnd(7)} ${name.padEnd(22)} perf=${row.perf} a11y=${row.a11y} bp=${row.bp} LCP=${row.lcp}ms CLS=${row.cls} TBT=${row.tbt}ms JS=${row.jsKB}Ko total=${row.totalKB}Ko req=${row.requests}`,
       );
@@ -164,6 +210,7 @@ fs.writeFileSync(
       host: { cpus: os.cpus().length, node: process.version },
       generatedAt: new Date().toISOString(),
       rows,
+      failures,
     },
     null,
     2,

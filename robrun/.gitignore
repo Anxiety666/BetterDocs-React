@@ -13,3 +13,7 @@ next-env.d.ts
 
 # Sauvegardes de données (jamais versionnées)
 *.dump
+
+# Livraisons volumineuses fournies en téléchargement, jamais commitées (phase 12.9.3)
+docs/EL-ZOBIUM-ILLUSTRATIONS-DEMONSTRATION.zip
+docs/EL-ZOBIUM-PHASE-12-9-3-LIVRAISON.zip

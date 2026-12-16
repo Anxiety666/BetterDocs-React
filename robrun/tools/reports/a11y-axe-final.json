@@ -1,0 +1,1260 @@
+{
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "partial": "pc",
+  "base": "http://localhost:3000",
+  "generatedAt": "2026-12-16T15:14:20.319Z",
+  "results": [
+    {
+      "page": "connexion",
+      "path": "/connexion",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 13,
+          "samples": [
+            {
+              "target": ".truncate",
+              "summary": "  Element's background color could not be determined due to a pseudo element"
+            },
+            {
+              "target": ".text-signal",
+              "summary": "  Element's background color could not be determined due to a pseudo element"
+            },
+            {
+              "target": ".mt-1\\.5",
+              "summary": "  Element's background color could not be determined due to a pseudo element"
+            }
+          ]
+        }
+      ],
+      "passes": 19
+    },
+    {
+      "page": "accueil",
+      "path": "/tableau-de-bord",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 2,
+          "samples": [
+            {
+              "target": ".max-w-full",
+              "summary": "  aria-label attribute is not well supported on \"p\" elements with no valid role attribute."
+            },
+            {
+              "target": ".da-board",
+              "summary": "  aria-labelledby attribute is not well supported, but the elements referenced by aria-labelledby are visible in the page. Verify the label is not necessary."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 105,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "annonces",
+      "path": "/annonces",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 46,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "operations",
+      "path": "/operations",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 32,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "membres",
+      "path": "/membres",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 191,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "profil-membre",
+      "path": "/membres/cmxmxt6q500057d7qs6sk45ef",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 45,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "mon-profil",
+      "path": "/profil",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 75,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "page": "encyclopedie",
+      "path": "/encyclopedie",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 100,
+          "samples": [
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "encyclopedie-armes",
+      "path": "/encyclopedie/recherche?type=WEAPON",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 254,
+          "samples": [
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "encyclopedie-liste",
+      "path": "/encyclopedie/recherche?q=pistolet&type=WEAPON&tri=nom&vue=liste",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "div[aria-label=\"Filtres actifs\"]",
+              "summary": "  aria-label attribute is not well supported on \"div\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 129,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "fiche-guide",
+      "path": "/encyclopedie/guide-premiers-pas-evasion-lenny",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 70,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "academy",
+      "path": "/academie",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 121,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "live",
+      "path": "/live",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-5",
+              "summary": "  aria-label attribute is not well supported on \"p\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 100,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "renseignements",
+      "path": "/renseignements",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 75,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "intelligence",
+      "path": "/zobium-intelligence",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 69,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "strategy",
+      "path": "/strategie",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 520,
+          "samples": [
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.truncate",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.truncate > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 33
+    },
+    {
+      "page": "classement",
+      "path": "/classement",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 219,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "page": "aide",
+      "path": "/aide",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 168,
+          "samples": [
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "finances",
+      "path": "/finances",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 130,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "banque",
+      "path": "/banque",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 39,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "admin",
+      "path": "/admin",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-allowed-attr",
+          "impact": "critical",
+          "help": "Elements must only use supported ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        },
+        {
+          "id": "aria-conditional-attr",
+          "impact": "serious",
+          "help": "ARIA attributes must be used as specified for the element's role",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        },
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        },
+        {
+          "id": "aria-valid-attr-value",
+          "impact": "critical",
+          "help": "ARIA attributes must conform to valid values",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 2,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Au quotidien\"]",
+              "summary": "  ARIA attribute element ID does not exist on the page or is a descendant of a different shadow DOM tree: aria-labelledby=\"g-Au quotidien\""
+            },
+            {
+              "target": "section[aria-labelledby=\"g-Accès et sécurité\"]",
+              "summary": "  ARIA attribute element ID does not exist on the page or is a descendant of a different shadow DOM tree: aria-labelledby=\"g-Accès et sécurité\""
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 100,
+          "samples": [
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "tags": [
+            "wcag21a",
+            "wcag253"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        },
+        {
+          "id": "nested-interactive",
+          "impact": "serious",
+          "help": "Interactive controls must not be nested",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        },
+        {
+          "id": "target-size",
+          "impact": "serious",
+          "help": "All touch targets must be 24px large, or leave sufficient space",
+          "tags": [
+            "wcag22aa",
+            "wcag258"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": "section[aria-labelledby=\"g-Bot, site et contenu\"]",
+              "summary": "  Axe encountered an error; test the page for this type of problem manually"
+            }
+          ]
+        }
+      ],
+      "passes": 23
+    },
+    {
+      "page": "admin-automatisation",
+      "path": "/admin/automatisation",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 481,
+          "samples": [
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.flex.gap-2 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 34
+    },
+    {
+      "page": "admin-rappels",
+      "path": "/admin/rappels",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 218,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .\\!text-xs.mt-1\\.5.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 33
+    },
+    {
+      "page": "admin-configuration",
+      "path": "/admin/configuration",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 280,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.items-center > .select-none.gap-3.items-center > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .\\!text-xs.mt-1\\.5.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "page": "admin-operations",
+      "path": "/admin/operations",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 72,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "page": "admin-annonces",
+      "path": "/admin/annonces",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 85,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "admin-encyclopedie",
+      "path": "/admin/encyclopedie",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 355,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 34
+    },
+    {
+      "page": "admin-academie",
+      "path": "/admin/academie",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 99,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "admin-veille",
+      "path": "/admin/veille",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 194,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "admin-permissions",
+      "path": "/admin/permissions",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 214,
+          "samples": [
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "#navigation-principale > .justify-between > .select-none.gap-3 > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .mt-1\\.5.\\!text-xs.eyebrow",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "tags": [
+            "wcag21a",
+            "wcag253"
+          ],
+          "nodes": 38,
+          "samples": [
+            {
+              "target": "fieldset:nth-child(1) > .space-y-2 > .hover\\:border-\\[\\#3a3a46\\].p-3.gap-3:nth-child(3) > .min-w-0 > .font-semibold.flex-wrap.items-center > .align-middle.relative.inline-flex > .ml-1\\.5.size-5.after\\:absolute",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            },
+            {
+              "target": "fieldset:nth-child(1) > .space-y-2 > .hover\\:border-\\[\\#3a3a46\\].p-3.gap-3:nth-child(5) > .min-w-0 > .font-semibold.flex-wrap.items-center > .align-middle.relative.inline-flex > .ml-1\\.5.size-5.after\\:absolute",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            },
+            {
+              "target": "fieldset:nth-child(1) > .space-y-2 > .hover\\:border-\\[\\#3a3a46\\].p-3.gap-3:nth-child(7) > .min-w-0 > .font-semibold.flex-wrap.items-center > .align-middle.relative.inline-flex > .ml-1\\.5.size-5.after\\:absolute",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 32
+    },
+    {
+      "page": "admin-bot",
+      "path": "/admin/bot",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 59,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    }
+  ]
+}

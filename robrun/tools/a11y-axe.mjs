@@ -13,6 +13,7 @@ const OUT = arg('out', 'reports/a11y-axe.json');
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 const results = [];
+const failures = [];
 const browser = await launch();
 for (const dev of DEVICES) {
   const groups = new Map();
@@ -28,8 +29,16 @@ for (const dev of DEVICES) {
     if (role) await login(page, role);
     for (const [rawPath, name] of pages) {
       const path = await resolvePath(page, rawPath);
-      const res = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 90000 });
-      await settle(page);
+      let res;
+      try {
+        res = await page.goto(`${BASE}${path}`, { waitUntil: 'load', timeout: 90000 });
+        await settle(page);
+      } catch (e) {
+        // Une page lente (compilation à froid en développement) ne doit pas arrêter tout l'audit : cause notée, page suivante.
+        console.log(dev.padEnd(3), name.padEnd(24), `ÉCHEC : ${String(e.message).split('\n')[0].slice(0, 100)}`);
+        failures.push({ page: name, path, device: dev, cause: String(e.message).split('\n')[0].slice(0, 200) });
+        continue;
+      }
       // La page peut recharger (hydratation, redirection) pendant l'analyse : on attend la fin de la navigation et on réessaie.
       let axe;
       for (let essai = 1; ; essai += 1) {
@@ -76,7 +85,7 @@ fs.mkdirSync('reports', { recursive: true });
 fs.writeFileSync(
   OUT,
   JSON.stringify(
-    { tags: TAGS, devices: DEVICES.map((d) => DEVICE_LABEL[d]), base: BASE, generatedAt: new Date().toISOString(), results },
+    { tags: TAGS, devices: DEVICES.map((d) => DEVICE_LABEL[d]), base: BASE, generatedAt: new Date().toISOString(), results, failures },
     null,
     2,
   ),

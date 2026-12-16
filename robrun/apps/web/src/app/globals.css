@@ -658,15 +658,18 @@ html {
   inset: 0;
   z-index: -1;
   /* Voile sombre dégradé : le texte posé sur l'illustration garde toujours un contraste suffisant (vérifié visuellement, axe ne mesure pas les images). */
-  background-image: linear-gradient(90deg, rgb(8 8 10 / 0.78) 0%, rgb(8 8 10 / 0.55) 55%, rgb(8 8 10 / 0.12) 100%), var(--photo-tel);
+  /* Téléphone (phase 12.9.3) : le texte occupe toute la largeur, donc le voile est vertical (plus dense là où se trouve le titre,
+     plus léger sous lui) et l'image n'est plus effacée sur la gauche : elle reste lisible comme décor sans gêner la lecture. */
+  background-image: linear-gradient(180deg, rgb(8 8 10 / 0.7) 0%, rgb(8 8 10 / 0.5) 45%, rgb(8 8 10 / 0.3) 100%), var(--photo-tel);
   background-size: cover;
   background-position: center;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 60%, transparent 100%);
   pointer-events: none;
 }
 @media (min-width: 640px) {
   .da-photo {
     background-image: linear-gradient(90deg, rgb(8 8 10 / 0.78) 0%, rgb(8 8 10 / 0.55) 55%, rgb(8 8 10 / 0.12) 100%), var(--photo-wide);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
   }
 }
 

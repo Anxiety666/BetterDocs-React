@@ -52,6 +52,14 @@ Base dont le nom contient `test`, faux Discord (port 4010), `next dev` (port 300
   3. *Railway* : seule la vraie URL publique donne la mesure qui compte (non mesurée ici).
 - Lighthouse ne doit tourner **seul** (jamais en parallèle d'une autre tâche lourde).
 
+
+### Mesure « production locale » authentifiée et incidents (phase 12.9.3)
+
+- **Toujours passer `--base=http://localhost:3100`** pour `next start` : sans cela l'outil vise le port 3000 (développement), `FAILED_DOCUMENT_REQUEST` et le script attendait sans rien produire. C'était la cause du « blocage » constaté (un serveur de production lancé, un audit dirigé vers un port vide) ; un second défaut faisait planter tout le script sur la première mesure invalide.
+- Garde-fous ajoutés à `tools/lighthouse.mjs` : **5 minutes maximum par page et par format** (`--page-timeout=300`), une mesure invalide ou une erreur Lighthouse est **notée dans `failures`** (cause + page) puis on passe à la suivante ; les résultats sont **enregistrés après chaque page** (`partial: true` jusqu'à la fin) ; un arrêt du conteneur ne perd donc plus ce qui est déjà mesuré.
+- Session de mesure : `tools/lib/prod-session.mjs` (`--auth=minted`) crée une session de **membre ordinaire** dans la base de DÉMONSTRATION (nom contenant « test » exigé, jamais une base réelle), valable le temps de la mesure puis supprimée ; elle rafraîchit la vérification de rôle toutes les 20 s pour respecter la fraîcheur de 60 s sans l'affaiblir. Limites : les pages sensibles/administration ne sont pas mesurables (fraîcheur 10 s, droits) ; le cache du navigateur est conservé entre passes, donc le **poids JS des pages connectées est sous-estimé** (la page de connexion, sans cache, est exacte).
+- Arrêt propre : `kill` du seul PID lancé par la session, puis contrôle qu'aucun `chrome-headless` n'est resté actif (les processus « defunct » sont inoffensifs).
+
 ### Résultats du serveur de développement (indicatifs ; 2 passes, médiane)
 
 | Page | Appareil | Perf | Accessibilité | Bonnes pratiques | LCP | CLS | TBT | JS | Requêtes |
