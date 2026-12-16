@@ -1,0 +1,650 @@
+[
+  {
+    "device": "se",
+    "page": "accueil",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "accueil",
+    "text": "Bonjour OmbreSession activeSession 1 · Serveur actuelLe prochain rende",
+    "kind": "coupé",
+    "tag": "main",
+    "cls": "mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-28 pt-4 out"
+  },
+  {
+    "device": "se",
+    "page": "accueil",
+    "text": "Opération de samedi : rassemblement à 20 h",
+    "kind": "ellipsis",
+    "tag": "span",
+    "cls": "min-w-0 flex-1 truncate font-medium"
+  },
+  {
+    "device": "se",
+    "page": "accueil",
+    "text": "Nouvelle règle de répartition",
+    "kind": "ellipsis",
+    "tag": "span",
+    "cls": "min-w-0 flex-1 truncate font-medium"
+  },
+  {
+    "device": "se",
+    "page": "annonces",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "operations",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Rechercher un membre",
+    "kind": "coupé",
+    "tag": "label",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "membres",
+    "text": "Ouvrir la fiche de",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "mon-profil",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "plus",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "1",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "e",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "plus",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "2",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "e",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "finances",
+    "text": "pièces",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "banque",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": ": fait",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": ": à faire",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": ": à faire",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": ": à faire",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin",
+    "text": ": à faire",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-automatisation",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-automatisation",
+    "text": "Connecté",
+    "kind": "ellipsis",
+    "tag": "p",
+    "cls": "mt-1 truncate text-2xl font-medium tabular-nums text-ok"
+  },
+  {
+    "device": "se",
+    "page": "admin-rappels",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-configuration",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Intervention nécessaire :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "À surveiller :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Inconnu :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "À surveiller :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-sante",
+    "text": "Normal :",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-operations",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-annonces",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-annonces",
+    "text": "Tous les équipiers se retrouvent au point habituel. Apportez votre mat",
+    "kind": "line-clamp",
+    "tag": "p",
+    "cls": "mt-1 line-clamp-3 whitespace-pre-line text-sm text-dim"
+  },
+  {
+    "device": "se",
+    "page": "admin-encyclopedie",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-academie",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-veille",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Filtrer les rôles",
+    "kind": "coupé",
+    "tag": "label",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Chercher un droit",
+    "kind": "coupé",
+    "tag": "label",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : dashboard.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : profile.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : audit.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : members.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : members.details.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : announcements.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : settings.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : bot.status.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : contributions.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : contributions.history.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : contributions.leaderboard.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-permissions",
+    "text": "Identifiant technique : treasury.view",
+    "kind": "coupé",
+    "tag": "span",
+    "cls": "sr-only"
+  },
+  {
+    "device": "se",
+    "page": "admin-bot",
+    "text": "Aller au contenu",
+    "kind": "coupé",
+    "tag": "a",
+    "cls": "sr-only z-50 rounded-md bg-gold px-3 py-2 font-semibold text"
+  }
+]

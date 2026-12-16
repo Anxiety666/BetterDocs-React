@@ -11,6 +11,10 @@ export const PUBLIC_PATHS = ['/connexion', '/acces-refuse', '/conditions-utilisa
 export function isPublicPath(pathname: string): boolean {
   // `/scenes/` : illustrations décoratives statiques (page de connexion publique) ; aucun contenu privé n'y est servi.
   return (
-    PUBLIC_PATHS.includes(pathname) || pathname.startsWith('/api/auth/') || pathname === '/api/health' || pathname.startsWith('/scenes/')
+    PUBLIC_PATHS.includes(pathname) ||
+    pathname.startsWith('/api/auth/') ||
+    pathname === '/api/health' ||
+    pathname.startsWith('/scenes/') ||
+    pathname === '/icon.svg'
   );
 }

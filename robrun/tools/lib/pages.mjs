@@ -27,6 +27,7 @@ export const PAGES = [
   ['proprio', '/admin/automatisation', 'admin-automatisation'],
   ['proprio', '/admin/rappels', 'admin-rappels'],
   ['proprio', '/admin/configuration', 'admin-configuration'],
+  ['proprio', '/admin/sante', 'admin-sante'],
   ['proprio', '/admin/operations', 'admin-operations'],
   ['proprio', '/admin/annonces', 'admin-annonces'],
   ['proprio', '/admin/encyclopedie', 'admin-encyclopedie'],

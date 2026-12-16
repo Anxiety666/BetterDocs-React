@@ -47,7 +47,7 @@ export function DashboardNews({ alerts, news }: { alerts: DashboardAlert[]; news
                 <span className={`rounded-full border px-2 py-0.5 text-xs font-semibold ${IMPORTANCE_STYLE[n.importance]}`}>
                   {IMPORTANCE_LABEL[n.importance]}
                 </span>
-                <span className="min-w-0 flex-1 truncate font-medium">{n.title}</span>
+                <span className="min-w-0 flex-1 line-clamp-2 font-medium">{n.title}</span>
                 <time className="text-xs text-dim" dateTime={n.publishAt}>
                   {formatDate(n.publishAt)}
                 </time>
