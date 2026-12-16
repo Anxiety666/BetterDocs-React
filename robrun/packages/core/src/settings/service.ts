@@ -180,12 +180,19 @@ export function validateSettingsPatch(input: SettingsPatch): { ok: true; value: 
       issues.push({ field: 'serverDescription', message: `Au plus ${SETTINGS_LIMITS.serverDescription} caractères.` });
     else value.serverDescription = v;
   }
-  const shortText = (key: 'platformName' | 'botName' | 'assistantName' | 'tagline' | 'footerText' | 'mascotName', label: string, min: number) => {
+  const shortText = (
+    key: 'platformName' | 'botName' | 'assistantName' | 'tagline' | 'footerText' | 'mascotName',
+    label: string,
+    min: number,
+  ) => {
     const raw = input[key];
     if (raw === undefined) return;
     const v = cleanText(raw);
     if (hasForbiddenChars(raw) || [...v].length < min || [...v].length > SETTINGS_LIMITS[key])
-      issues.push({ field: key, message: `${label} : ${min === 0 ? 'au plus' : `${min} à`} ${SETTINGS_LIMITS[key]} caractères (sans caractères de contrôle).` });
+      issues.push({
+        field: key,
+        message: `${label} : ${min === 0 ? 'au plus' : `${min} à`} ${SETTINGS_LIMITS[key]} caractères (sans caractères de contrôle).`,
+      });
     else value[key] = v;
   };
   shortText('platformName', 'Nom de la plateforme', 1);

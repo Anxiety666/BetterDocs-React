@@ -1250,7 +1250,9 @@ function Tile({ label, value, tone, hint }: { label: string; value: number | str
   return (
     <div className="min-w-0 px-4 py-3">
       <p className="whitespace-nowrap text-xs text-dim">{label}</p>
-      <p className={`mt-1 break-words text-xl sm:text-2xl font-medium tabular-nums ${tone === 'bad' ? 'text-signal' : tone === 'ok' ? 'text-ok' : ''}`}>
+      <p
+        className={`mt-1 break-words text-xl sm:text-2xl font-medium tabular-nums ${tone === 'bad' ? 'text-signal' : tone === 'ok' ? 'text-ok' : ''}`}
+      >
         {value}
       </p>
       {hint && <p className="mt-0.5 hidden truncate text-xs text-muted sm:block">{hint}</p>}

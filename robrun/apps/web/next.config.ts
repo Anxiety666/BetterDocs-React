@@ -31,7 +31,11 @@ const nextConfig: NextConfig = {
       // Illustrations décoratives (noms de fichiers stables, sans empreinte) : une journée en cache, puis revalidation en arrière-plan.
       {
         source: '/scenes/:path*',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+        headers: [
+          ...common,
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
+        ],
       },
       { source: OTHER_SOURCE, headers: [...common, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },
     ]);

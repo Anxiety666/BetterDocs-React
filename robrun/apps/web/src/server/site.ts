@@ -1,5 +1,13 @@
 import 'server-only';
-import { getPublicSettings, getSiteSettings, brandFromSettings, DEFAULT_BRAND, DEFAULT_SETTINGS, type Brand, type PublicSettingsDto } from '@robrun/core';
+import {
+  getPublicSettings,
+  getSiteSettings,
+  brandFromSettings,
+  DEFAULT_BRAND,
+  DEFAULT_SETTINGS,
+  type Brand,
+  type PublicSettingsDto,
+} from '@robrun/core';
 import { getDeps } from './deps';
 
 const FALLBACK: PublicSettingsDto = {

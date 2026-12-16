@@ -15,20 +15,22 @@ const deadPrisma = new Proxy(
       }),
   },
 ) as unknown as PrismaClient;
-const logger = () =>
-  ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }) as unknown as Logger & { error: ReturnType<typeof vi.fn> };
+const logger = () => {
+  const error = vi.fn();
+  return { log: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error } as unknown as Logger, error };
+};
 const client = {} as DiscordClient;
 
 describe('boucles du bot : base indisponible', () => {
   it('annonces : un cycle échoue proprement, journalise, ne se chevauche pas', async () => {
-    const log = logger();
+    const { log, error } = logger();
     const loop = startAnnouncementSyncLoop({ prisma: deadPrisma, client, guildId: '1', siteUrl: null, logger: log, intervalSeconds: 3600 });
     await Promise.all([loop.trigger(), loop.trigger(), loop.trigger()]); // appels simultanés : un seul cycle réel
-    expect(log.error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledTimes(1);
     loop.stop();
   });
   it('rappels : un cycle échoue proprement', async () => {
-    const log = logger();
+    const { log, error } = logger();
     const loop = startReminderLoop({
       prisma: deadPrisma,
       client,
@@ -40,14 +42,14 @@ describe('boucles du bot : base indisponible', () => {
       intervalSeconds: 3600,
     });
     await loop.trigger();
-    expect(log.error).toHaveBeenCalled();
+    expect(error).toHaveBeenCalled();
     loop.stop();
   });
   it('automatisations : un cycle échoue proprement (aucune exécution créée, aucun envoi)', async () => {
-    const log = logger();
+    const { log, error } = logger();
     const loop = startAutomationLoop({ prisma: deadPrisma, client, guildId: '1', logger: log, intervalSeconds: 3600 });
     await loop.trigger();
-    expect(log.error).toHaveBeenCalled();
+    expect(error).toHaveBeenCalled();
     loop.stop();
   });
 });

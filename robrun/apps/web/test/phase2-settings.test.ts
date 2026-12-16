@@ -76,6 +76,15 @@ describe('réglages du site — permissions', () => {
     }
     expect(Object.keys((JSON.parse(text) as SettingsJson).settings).sort()).toEqual(
       [
+        'assistantName',
+        'botName',
+        'communityUrl',
+        'footerText',
+        'helpUrl',
+        'mascotName',
+        'platformName',
+        'secondaryColor',
+        'tagline',
         'displayName',
         'hasLogo',
         'logoVersion',
