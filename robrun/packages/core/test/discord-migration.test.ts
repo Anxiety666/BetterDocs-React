@@ -20,7 +20,7 @@ describe('plan de changement de serveur Discord', () => {
       const mm = /^model (\w+)/.exec(line);
       if (mm) model = mm[1] ?? '';
       const c = /^\s+(\w*(?:channelId|ChannelId|roleId|RoleId|roleIds|RoleIds|mentionRoleId))\s+String/.exec(line);
-      if (c && c[1]) found.push(`${model}.${c[1]}`);
+      if (c?.[1]) found.push(`${model}.${c[1]}`);
     }
     const listed = new Set(DISCORD_REF_SPECS.map((s) => `${s.table}.${s.column}`));
     expect(found.filter((f) => !listed.has(f))).toEqual([]);

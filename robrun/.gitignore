@@ -20,3 +20,6 @@ docs/EL-ZOBIUM-PHASE-12-9-3-LIVRAISON.zip
 
 docs/EL-ZOBIUM-EXPERIENCE-12-9-4.zip
 docs/EL-ZOBIUM-EXPERIENCE-12-9-4-FINAL.zip
+backups/
+*.dump
+*.dump.enc

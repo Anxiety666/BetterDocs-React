@@ -16,6 +16,8 @@
     "db:migrate:dev": "npm run migrate:dev -w @robrun/db",
     "db:migrate:status": "npm run migrate:status -w @robrun/db",
     "db:migrate:deploy": "npm run migrate:deploy -w @robrun/db",
+    "db:migrate:safe": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/safe-migrate.ts",
+    "backup": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/backup.ts",
     "dev:web": "npm run dev -w @robrun/web",
     "dev:bot": "npm run dev -w @robrun/bot",
     "build": "npm run build -w @robrun/web",

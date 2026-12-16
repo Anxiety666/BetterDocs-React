@@ -77,7 +77,7 @@ export function rebrandMessageBody<T extends DiscordMessageBody>(body: T, brand:
 
 /** Même opération pour une réponse d'interaction (embeds facultatifs). */
 export function rebrandPayload<T extends { content?: string; embeds?: unknown[] }>(body: T, brand: Brand): T {
-  if (isDefaultBrand(brand) || !body || typeof body !== 'object') return body;
+  if (isDefaultBrand(brand)) return body;
   const embeds = (body.embeds ?? []).map((raw) => {
     if (typeof raw !== 'object' || raw === null) return raw;
     const e = { ...(raw as Record<string, unknown>) };
