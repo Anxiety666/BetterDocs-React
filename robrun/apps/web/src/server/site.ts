@@ -1,5 +1,5 @@
 import 'server-only';
-import { getPublicSettings, DEFAULT_SETTINGS, type PublicSettingsDto } from '@robrun/core';
+import { getPublicSettings, getSiteSettings, brandFromSettings, DEFAULT_BRAND, DEFAULT_SETTINGS, type Brand, type PublicSettingsDto } from '@robrun/core';
 import { getDeps } from './deps';
 
 const FALLBACK: PublicSettingsDto = {
@@ -15,5 +15,14 @@ export async function loadPublicSettings(): Promise<PublicSettingsDto> {
     return await getPublicSettings(getDeps().prisma);
   } catch {
     return FALLBACK;
+  }
+}
+
+/** Marque (noms, pied de page…) : jamais bloquant, noms d'origine si la base est injoignable. */
+export async function loadBrand(): Promise<Brand> {
+  try {
+    return brandFromSettings(await getSiteSettings(getDeps().prisma));
+  } catch {
+    return DEFAULT_BRAND;
   }
 }

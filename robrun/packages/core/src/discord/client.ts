@@ -1,3 +1,4 @@
+import { rebrandMessageBody, type Brand } from '../brand';
 import { discordNonce, fitMessageBody } from './message-limits';
 import { isSnowflake } from './snowflake';
 import type {
@@ -54,6 +55,8 @@ export interface DiscordClientOptions {
   timeoutMs?: number;
   /** Requêtes en attente maximum par seau : au-delà, refus immédiat (évite une file qui croît sans limite). */
   maxQueuePerBucket?: number;
+  /** Marque courante (phase 13.1) : appliquée aux textes des messages publiés. Absente = noms d'origine. */
+  getBrand?: () => Brand;
 }
 
 interface RequestSpec {
@@ -87,6 +90,7 @@ export class DiscordClient {
   private readonly fetchFn: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly now: () => number;
+  private readonly getBrand: (() => Brand) | undefined;
   private readonly opts: Required<
     Pick<DiscordClientOptions, 'apiBase' | 'userAgent' | 'maxRetries' | 'maxWaitMs' | 'timeoutMs' | 'maxQueuePerBucket'>
   > & { botToken?: string };
@@ -99,6 +103,7 @@ export class DiscordClient {
     this.fetchFn = options.fetch ?? fetch;
     this.sleep = options.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.now = options.now ?? Date.now;
+    this.getBrand = options.getBrand;
     this.opts = {
       apiBase: options.apiBase.replace(/\/$/, ''),
       botToken: options.botToken,
@@ -255,6 +260,10 @@ export class DiscordClient {
     return out;
   }
 
+  private brandBody(body: DiscordMessageBody): DiscordMessageBody {
+    return this.getBrand ? rebrandMessageBody(body, this.getBrand()) : body;
+  }
+
   /**
    * Publie un message. `nonce` + `enforce_nonce` : Discord refuse un doublon récent portant le même nonce (relance après
    * coupure). Les mentions sont toujours bornées par `allowed_mentions` fourni par l'appelant.
@@ -267,7 +276,7 @@ export class DiscordClient {
       bucketKey: `channels:${channelId}:messages`,
       auth: this.botAuth(),
       // Nonce réduit à 25 caractères (limite de Discord) de façon déterministe ; message borné aux limites de l'API.
-      json: { ...fitMessageBody(body), nonce: discordNonce(nonce), enforce_nonce: true },
+      json: { ...fitMessageBody(this.brandBody(body)), nonce: discordNonce(nonce), enforce_nonce: true },
     });
     if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse message invalide');
     return { id: data.id };
@@ -326,7 +335,7 @@ export class DiscordClient {
       path: `/channels/${channelId}/messages/${messageId}`,
       bucketKey: `channels:${channelId}:messages:edit`,
       auth: this.botAuth(),
-      json: body,
+      json: this.brandBody(body),
       notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
     });
     return data === null ? null : { id: messageId };

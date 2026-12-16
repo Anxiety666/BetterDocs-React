@@ -214,6 +214,16 @@ model SiteSettings {
   primaryColor      String   @default("#c0392b")
   welcomeMessage    String   @default("")
   serverDescription String   @default("")
+  /// Phase 13.1 — marque : noms et textes modifiables depuis l'administration (jamais de secret ni d'identifiant technique ici).
+  platformName      String   @default("EL ZOBIUM")
+  botName           String   @default("El Zobbot")
+  assistantName     String   @default("ZOBIUM INTELLIGENCE")
+  tagline           String   @default("")
+  footerText        String   @default("EL ZOBIUM · argent virtuel du jeu")
+  secondaryColor    String   @default("#ef7d3c")
+  mascotName        String   @default("")
+  communityUrl      String   @default("")
+  helpUrl           String   @default("")
   /// Logo : image raster validée (PNG/JPEG/WebP, jamais de SVG), stockée en base.
   logoData          Bytes?
   logoMime          String?
@@ -1535,4 +1545,33 @@ model KnowledgeChange {
   @@index([state, detectedAt])
   @@index([slug])
   @@index([runId])
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 13.1 — historique des sauvegardes PostgreSQL (métadonnées seulement : jamais le contenu, jamais de chemin ni de clé).
+
+model BackupRecord {
+  id               String    @id @default(cuid())
+  /// MANUAL | SCHEDULED | PRE_MIGRATION | DRILL
+  kind             String
+  /// OK | FAILED
+  status           String
+  startedAt        DateTime  @db.Timestamptz(3)
+  finishedAt       DateTime? @db.Timestamptz(3)
+  sizeBytes        BigInt?
+  sha256           String?
+  encrypted        Boolean   @default(false)
+  /// Nom du fichier (sans dossier).
+  fileName         String?
+  pgVersion        String?
+  migrationsCount  Int?
+  /// Nombre de lignes par table au moment de la sauvegarde (contrôle de restauration).
+  tableCounts      Json?
+  verifiedAt       DateTime? @db.Timestamptz(3)
+  verifyOk         Boolean?
+  /// Message d'erreur NETTOYÉ (jamais de mot de passe ni d'URL de connexion).
+  error            String?
+  createdBy        String?
+
+  @@index([startedAt])
 }

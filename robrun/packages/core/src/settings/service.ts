@@ -4,12 +4,32 @@ import { cleanText, hasForbiddenChars } from '../text';
 import { MIN_ACCENT_CONTRAST, SITE_BACKGROUND, contrastRatio, isHexColor } from './contrast';
 import { checkLogo, type LogoMime } from './logo';
 
-export const SETTINGS_LIMITS = { displayName: 40, welcomeMessage: 500, serverDescription: 1000 } as const;
+export const SETTINGS_LIMITS = {
+  displayName: 40,
+  welcomeMessage: 500,
+  serverDescription: 1000,
+  platformName: 40,
+  botName: 40,
+  assistantName: 40,
+  tagline: 120,
+  footerText: 100,
+  mascotName: 40,
+  url: 200,
+} as const;
 export const DEFAULT_SETTINGS = {
   displayName: 'ROB RUN',
   primaryColor: '#c0392b',
   welcomeMessage: '',
   serverDescription: '',
+  platformName: 'EL ZOBIUM',
+  botName: 'El Zobbot',
+  assistantName: 'ZOBIUM INTELLIGENCE',
+  tagline: '',
+  footerText: 'EL ZOBIUM · argent virtuel du jeu',
+  secondaryColor: '#ef7d3c',
+  mascotName: '',
+  communityUrl: '',
+  helpUrl: '',
 } as const;
 
 export interface SiteSettingsDto {
@@ -17,6 +37,15 @@ export interface SiteSettingsDto {
   primaryColor: string;
   welcomeMessage: string;
   serverDescription: string;
+  platformName: string;
+  botName: string;
+  assistantName: string;
+  tagline: string;
+  footerText: string;
+  secondaryColor: string;
+  mascotName: string;
+  communityUrl: string;
+  helpUrl: string;
   hasLogo: boolean;
   logoVersion: number;
   version: number;
@@ -38,6 +67,15 @@ const NO_LOGO_DATA = {
   primaryColor: true,
   welcomeMessage: true,
   serverDescription: true,
+  platformName: true,
+  botName: true,
+  assistantName: true,
+  tagline: true,
+  footerText: true,
+  secondaryColor: true,
+  mascotName: true,
+  communityUrl: true,
+  helpUrl: true,
   logoMime: true,
   logoVersion: true,
   version: true,
@@ -53,6 +91,15 @@ function toDto(row: Row | null): SiteSettingsDto {
     primaryColor: row.primaryColor,
     welcomeMessage: row.welcomeMessage,
     serverDescription: row.serverDescription,
+    platformName: row.platformName,
+    botName: row.botName,
+    assistantName: row.assistantName,
+    tagline: row.tagline,
+    footerText: row.footerText,
+    secondaryColor: row.secondaryColor,
+    mascotName: row.mascotName,
+    communityUrl: row.communityUrl,
+    helpUrl: row.helpUrl,
     hasLogo: row.logoMime !== null,
     logoVersion: row.logoVersion,
     version: row.version,
@@ -85,6 +132,15 @@ export interface SettingsPatch {
   primaryColor?: string;
   welcomeMessage?: string;
   serverDescription?: string;
+  platformName?: string;
+  botName?: string;
+  assistantName?: string;
+  tagline?: string;
+  footerText?: string;
+  secondaryColor?: string;
+  mascotName?: string;
+  communityUrl?: string;
+  helpUrl?: string;
 }
 export interface SettingsIssue {
   field: string;
@@ -124,7 +180,44 @@ export function validateSettingsPatch(input: SettingsPatch): { ok: true; value: 
       issues.push({ field: 'serverDescription', message: `Au plus ${SETTINGS_LIMITS.serverDescription} caractères.` });
     else value.serverDescription = v;
   }
+  const shortText = (key: 'platformName' | 'botName' | 'assistantName' | 'tagline' | 'footerText' | 'mascotName', label: string, min: number) => {
+    const raw = input[key];
+    if (raw === undefined) return;
+    const v = cleanText(raw);
+    if (hasForbiddenChars(raw) || [...v].length < min || [...v].length > SETTINGS_LIMITS[key])
+      issues.push({ field: key, message: `${label} : ${min === 0 ? 'au plus' : `${min} à`} ${SETTINGS_LIMITS[key]} caractères (sans caractères de contrôle).` });
+    else value[key] = v;
+  };
+  shortText('platformName', 'Nom de la plateforme', 1);
+  shortText('botName', 'Nom du bot', 1);
+  shortText('assistantName', "Nom de l'assistant", 1);
+  shortText('tagline', 'Slogan', 0);
+  shortText('footerText', 'Pied de page des messages Discord', 1);
+  shortText('mascotName', 'Nom de la mascotte', 0);
+  if (input.secondaryColor !== undefined) {
+    if (!isHexColor(input.secondaryColor)) issues.push({ field: 'secondaryColor', message: 'La couleur doit être au format #rrggbb.' });
+    else value.secondaryColor = input.secondaryColor.toLowerCase();
+  }
+  for (const key of ['communityUrl', 'helpUrl'] as const) {
+    const raw = input[key];
+    if (raw === undefined) continue;
+    const v = raw.trim();
+    if (v === '') value[key] = '';
+    else if (v.length > SETTINGS_LIMITS.url || hasForbiddenChars(v) || !isHttpsUrl(v))
+      issues.push({ field: key, message: "Adresse https complète attendue (200 caractères au plus, sans identifiants dans l'adresse)." });
+    else value[key] = v;
+  }
   return issues.length ? { ok: false, issues } : { ok: true, value };
+}
+
+/** Adresse https sans identifiants ni espaces (liens de marque affichés aux membres : jamais javascript:, data:, http). */
+export function isHttpsUrl(v: string): boolean {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && u.username === '' && u.password === '' && u.hostname.includes('.');
+  } catch {
+    return false;
+  }
 }
 
 export interface SettingsActor {

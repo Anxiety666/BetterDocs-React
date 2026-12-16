@@ -1,5 +1,13 @@
 import { Client, Events, GatewayIntentBits, Options, Partials } from 'discord.js';
-import { DiscordClient, createLogger, loadBotConfig, type CommandEnv } from '@robrun/core';
+import {
+  DiscordClient,
+  brandFromSettings,
+  createBrandCache,
+  createLogger,
+  getSiteSettings,
+  loadBotConfig,
+  type CommandEnv,
+} from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { onGatewayResynced, onMemberRemove, onMemberUpsert, onRoleDelete, onRoleUpsert, type Ctx } from './handlers';
 import { handleAutocompleteInteraction, handleButtonInteraction, handleCommandInteraction } from './commands/handler';
@@ -31,7 +39,17 @@ const client = new Client({
   allowedMentions: { parse: [] },
 });
 
-const rest = new DiscordClient({ apiBase: config.discordApiBase, botToken: config.botToken, maxWaitMs: 60_000, timeoutMs: 15_000 });
+// Marque (phase 13.1) : lue en base (réglages du site), noms d'origine tant qu'elle n'a pas été chargée.
+const brandCache = createBrandCache(async () => brandFromSettings(await getSiteSettings(prisma)));
+void brandCache.refresh();
+
+const rest = new DiscordClient({
+  getBrand: brandCache.get,
+  apiBase: config.discordApiBase,
+  botToken: config.botToken,
+  maxWaitMs: 60_000,
+  timeoutMs: 15_000,
+});
 const reconciler = startReconcileLoop({
   prisma,
   client: rest,
@@ -92,8 +110,9 @@ client.once(Events.ClientReady, (c) => {
 });
 
 client.on(Events.InteractionCreate, (interaction) => {
-  if (interaction.isChatInputCommand()) void handleCommandInteraction(commandEnv, wrapCommand(interaction));
-  else if (interaction.isButton() || interaction.isStringSelectMenu()) void handleButtonInteraction(commandEnv, wrapButton(interaction));
+  if (interaction.isChatInputCommand()) void handleCommandInteraction(commandEnv, wrapCommand(interaction, brandCache.get));
+  else if (interaction.isButton() || interaction.isStringSelectMenu())
+    void handleButtonInteraction(commandEnv, wrapButton(interaction, brandCache.get));
   else if (interaction.isAutocomplete()) void handleAutocompleteInteraction(commandEnv, wrapAutocomplete(interaction));
 });
 

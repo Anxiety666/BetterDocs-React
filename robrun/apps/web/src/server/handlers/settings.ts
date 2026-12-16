@@ -14,6 +14,15 @@ const patchSchema = z
     primaryColor: z.string().max(16).optional(),
     welcomeMessage: z.string().max(4000).optional(),
     serverDescription: z.string().max(8000).optional(),
+    platformName: z.string().max(200).optional(),
+    botName: z.string().max(200).optional(),
+    assistantName: z.string().max(200).optional(),
+    tagline: z.string().max(400).optional(),
+    footerText: z.string().max(400).optional(),
+    secondaryColor: z.string().max(16).optional(),
+    mascotName: z.string().max(200).optional(),
+    communityUrl: z.string().max(600).optional(),
+    helpUrl: z.string().max(600).optional(),
   })
   .strict();
 

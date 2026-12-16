@@ -14,6 +14,7 @@ export * from './bot-status';
 export * from './members';
 export * from './profile';
 export * from './settings';
+export * from './brand';
 export * from './announcements';
 export * from './events';
 export * from './departures';

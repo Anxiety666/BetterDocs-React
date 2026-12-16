@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { LOGIN_ERRORS } from '@/lib/messages';
 import { getDeps } from '@/server/deps';
 import { authenticate } from '@/server/guard';
-import { loadPublicSettings } from '@/server/site';
+import { loadBrand, loadPublicSettings } from '@/server/site';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Connexion' };
@@ -17,7 +17,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const outcome = await authenticate(getDeps(), (await headers()).get('cookie'), []);
   if (outcome.status === 'ok') redirect('/');
 
-  const site = await loadPublicSettings();
+  const [site, brand] = await Promise.all([loadPublicSettings(), loadBrand()]);
   const { erreur } = await searchParams;
   const code = Array.isArray(erreur) ? erreur[0] : erreur;
   const message = code ? (Object.hasOwn(LOGIN_ERRORS, code) ? LOGIN_ERRORS[code] : LOGIN_ERRORS['echec-connexion']) : null;
@@ -28,7 +28,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <ScenePhoto name="login" />
         <Logo site={site} />
         <div className="relative max-w-xl py-2 sm:py-10 lg:py-0">
-          <p className="da-label">EL ZOBIUM · ESPACE PRIVÉ</p>
+          <p className="da-label">{brand.platformName} · ESPACE PRIVÉ</p>
           <p className="display mt-2 text-3xl sm:mt-3 sm:text-5xl lg:text-6xl">
             Le quartier général du <span className="u-text">clan</span>
           </p>
