@@ -4,11 +4,11 @@
  * `tel` = variante téléphone dédiée ou dérivée disponible.
  */
 export const SCENE_PHOTOS: Readonly<Record<string, { tel: boolean }>> = {
-  "academy": { tel: true },
-  "home": { tel: true },
-  "intel": { tel: true },
-  "live": { tel: true },
-  "login": { tel: true },
-  "strategy": { tel: true },
-  "wiki": { tel: true },
+  academy: { tel: true },
+  home: { tel: true },
+  intel: { tel: true },
+  live: { tel: true },
+  login: { tel: true },
+  strategy: { tel: true },
+  wiki: { tel: true },
 };
