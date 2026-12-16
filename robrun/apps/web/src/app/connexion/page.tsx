@@ -55,10 +55,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           )}
 
           {/* Lien (navigation) et non formulaire : le flux démarre par un GET protégé par un `state` aléatoire. */}
-          <a
-            href="/api/auth/login"
-            className="btn btn-primary mt-5 w-full !min-h-14 !text-[0.9375rem] whitespace-nowrap sm:mt-8 sm:!text-lg"
-          >
+          <a href="/api/auth/login" className="btn btn-primary mt-5 w-full !min-h-14 !text-[0.9375rem] min-w-0 sm:mt-8 sm:!text-lg">
             <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden="true">
               <path d="M19.6 5.3A16.6 16.6 0 0 0 15.5 4l-.2.4a15 15 0 0 1 3.7 1.9 13.6 13.6 0 0 0-12.2 0A15 15 0 0 1 10.5 4.4L10.3 4a16.6 16.6 0 0 0-4.1 1.3C3.6 9.1 2.9 12.800 3.300 16.500A16.700 16.700 0 0 0 8.300 19l1.100-1.800a10.800 10.800 0 0 1-1.700-.8l.4-.3a11.900 11.900 0 0 0 10.200 0l.4.300c-.5.300-1.100.600-1.700.800L18 19a16.700 16.700 0 0 0 5-2.500c.5-4.300-.8-8-3.400-11.200ZM9.700 14.300c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Zm4.600 0c-1 0-1.800-.9-1.800-2s.8-2 1.800-2 1.800.9 1.800 2-.8 2-1.800 2Z" />
             </svg>

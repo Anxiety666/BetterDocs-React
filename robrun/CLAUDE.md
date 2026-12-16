@@ -314,7 +314,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - Illustrations : `tools/imagegen/` (atelier permanent, `universes.json`, budget 1 pollen dont 0,43 dépensés, aucune génération sans validation de l'utilisateur) ; ZIP de livraison fournis en téléchargement, **jamais commités** (exclus du dépôt). Détails : `docs/RAPPORT-12-9-3.md`, `docs/RAPPORT-ILLUSTRATIONS-12-9-3.md`.
 
 ## Phase 12.9.4 — finition artistique (règles critiques)
-- Aucune permission, migration ni règle métier ajoutée. 4 illustrations FLUX.2 Pro ajoutées (wiki, academy, live, intel) ; budget cumulé 0,59875 / 1 pollen ; licences NON confirmées (`docs/LICENCES-ILLUSTRATIONS-12-9-4.md`) : site privé uniquement. Vérifier la file `tools/imagegen` avant `run` (une ancienne tâche a été relancée).
+- Aucune permission, migration ni règle métier ajoutée. 4 illustrations FLUX.2 Pro ajoutées (wiki, academy, live, intel) ; budget cumulé 0,59875 / 1 pollen ; licences NON confirmées (`docs/LICENCES-ILLUSTRATIONS-12-9-4.md`) : site privé uniquement. **`run --batch=<id>` obligatoire** (lots avec budget propre, tâches anciennes `inactive`, refus de modération = `refused`, potentiellement facturé, jamais relancé seul ; création : `batch-create`).
 - `HeroArt` ne superpose jamais de motif vectoriel à une photo de scène ; section d'accueil `UniverseWalk` (`dashboard-hq.tsx`). La règle `@media (pointer: coarse)` reste la dernière de `globals.css`. Captures : `tools/capture-pages.mjs` (`--auth=minted` pour la production). Détails : `docs/RAPPORT-12-9-4.md`.
 
 ## Outillage de développement (phase « Renforcement de l'environnement »)

@@ -87,7 +87,7 @@ for (const [role, path, name] of list) {
       mask: [
         page.locator('time, [data-volatile], .skeleton'),
         page.locator('span, div, p, td, li').filter({ hasText: COMPTE_A_REBOURS }),
-        page.locator('span, p, td, time').filter({ hasText: DATE_TEXTE }),
+        page.locator('span, p, td, time, div:not(:has(div, p, section, ul, table))').filter({ hasText: DATE_TEXTE }),
       ],
       maskColor: '#808080',
     });

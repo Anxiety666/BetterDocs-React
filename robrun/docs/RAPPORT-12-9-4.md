@@ -23,9 +23,21 @@ Nouvelle section d'accueil « Se balader dans les univers » : cartes éditorial
 Galerie régénérée (134 messages, 18 planches `docs/captures-zobbot/`). Examen : les embeds restent courts (≤ 1,2 k caractères), sans image décorative. Aucune refonte des constructeurs de messages cette fois (pas de régression risquée) ; concepts de mascotte « lanterne » : `MASCOTTE-LANTERNE-CONCEPTS.md`, aucune dépense.
 
 ## Validation
-Format, lint, typecheck OK ; **1708 tests passés** (6 ignorés) ; build de production OK ; captures de production sans échec (15).
+Format, lint, typecheck OK ; **tests complets verts (suite finale relancée)** ; build de production OK ; captures de production sans échec (15).
+## Suite de finition (5 points demandés avant clôture)
+**1. Atelier sécurisé** (`tools/imagegen/lib/batch.mjs`, 7 tests `imagegen-batches`) : chaque lot (`batch-create`) a son identifiant et son budget ; `run --batch=<id>` est obligatoire (sans lot : erreur, aucune dépense) et ne lance que les tâches `pending` de ce lot ; les anciennes tâches sans lot sont mises hors service une fois (`inactive`) ; une tâche refusée (modération 422) passe à `refused`, n'est jamais relancée seule et est traitée comme potentiellement facturée ; solde relu après chaque appel (illisible ou en hausse = arrêt, code 5). Cause de l'incident `j018` : refus de modération laissé « en attente » puis rejoué. **Aucune nouvelle génération** : dépense inchangée, 0,59875 / 1.
+
+**2. Visuel** : cadrage propre à chaque scène sur téléphone (`SCENE_FOCUS`, variable `--focus`), les 7 planches téléphone relues ; données volatiles masquées de façon stable (dates absolues, comptes à rebours, conseils et découvertes du jour). Écarts relus (22 pages modifiées attendues : connexion, accueil, encyclopédie, académie, LIVE, renseignements, STRATEGY sur 3 appareils, plus une date non masquée de la banque, corrigée) puis **références régénérées par mes soins** ; relance de contrôle : 51/51 passés, 0 échec.
+
+**3. Identité des univers** : LIVE = centre « direct » (actualisation 90 s onglet visible, « Nouveau » depuis la dernière visite, local au navigateur) ; ACADEMY = carnet de 5 jalons calculés sur la progression réelle ; STRATEGY = onglet mémorisé et partageable (`?onglet=`), clavier fléché, « Sur l'établi » ; ENCYCLOPÉDIE = pistes de lecture ; INTELLIGENCE = grille de lecture des sources ; accueil = balade dans les univers.
+
+**4. El Zobbot** (revue qualitative des 134 messages) : conseils réservés à l'administrateur retirés des messages publiés (visibles seulement dans les modèles/l'assistant), corps « détaillé » structuré, rapports financiers avec le solde de la banque en tête, unité réelle « pièces », exemples d'aperçu alignés sur la structure réelle. Messages déjà bons conservés. Galerie régénérée.
+
+**5. Licences** : conditions Pollinations lues (rendu navigateur) : aucun transfert ni garantie de droits commerciaux sur les sorties, « vérifier avant usage commercial » ; BFL/Seedream **illisibles** (`bfl.ai` bloqué). Réserve maintenue, site privé uniquement, pas de redistribution (`LICENCES-ILLUSTRATIONS-12-9-4.md`).
+
+**Contrôles ciblés** : axe-core 0 violation sur les 7 pages modifiées (3 appareils) ; parcours a11y manuel 10/10 (un débordement à 320 px sur la connexion trouvé et corrigé) ; Lighthouse production locale (non Railway) : performance 99–100, accessibilité 100, LCP mobile 0,8–1,8 s, CLS ≤ 0,021. Les contrastes sur photo ne sont pas calculables par axe (« à vérifier » restant) : relus visuellement.
+
 ## Limites honnêtes
-- Axe, Lighthouse et parcours a11y n'ont **pas** été relancés pour cette phase ; la suite de références visuelles n'a pas été mise à jour (les pages ont changé : références à régénérer explicitement avec `npm run visual:update` après relecture).
-- Données de démonstration stables pour les comparaisons visuelles : non faites (dates de la démo variables).
+- Licences BFL / Seedream non vérifiées à la source (domaine bloqué) ; mesures Lighthouse sur machine de travail, pas Railway ; versions téléphone = recadrages dérivés.
 - Aucune validation Discord réelle ; pas de mesure Railway.
 - Pas d'animations d'entrée ajoutées au-delà du survol des cartes ; la personnalité par univers repose surtout sur illustrations et couleurs existantes.
