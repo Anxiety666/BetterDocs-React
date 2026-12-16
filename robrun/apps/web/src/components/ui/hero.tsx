@@ -8,6 +8,20 @@ import { SCENE_PHOTOS } from '@/lib/scenes-manifest';
  * pour le téléphone). Posé AU-DESSUS du motif vectoriel ; un fichier absent ne peint rien (le motif reste, aucune image cassée).
  * Sur téléphone, `<nom>-tel.webp` prime, sinon la version large est réutilisée.
  */
+/**
+ * Point d'intérêt de chaque illustration (x % y %), relu une par une sur téléphone (phase 12.9.4) : le cadre téléphone est
+ * plus étroit que l'image, `cover` recadre donc autour de ce point pour garder le sujet (lampe, bureau, escalier, lanterne…).
+ */
+const SCENE_FOCUS: Readonly<Record<string, string>> = {
+  login: '70% 50%',
+  home: '80% 40%',
+  wiki: '78% 62%',
+  academy: '82% 55%',
+  strategy: '80% 60%',
+  live: '58% 66%',
+  intel: '82% 60%',
+};
+
 export function ScenePhoto({ name }: { name: string }) {
   const photo = SCENE_PHOTOS[name];
   if (!photo) return null; // pas d'illustration : aucune requête (évite une ressource 404 dans la console)
@@ -18,6 +32,7 @@ export function ScenePhoto({ name }: { name: string }) {
       style={
         {
           '--photo-wide': `url(/scenes/${name}.webp)`,
+          '--focus': SCENE_FOCUS[name] ?? '68% 50%',
           '--photo-tel': photo.tel ? `url(/scenes/${name}-tel.webp)` : `url(/scenes/${name}.webp)`,
         } as React.CSSProperties
       }

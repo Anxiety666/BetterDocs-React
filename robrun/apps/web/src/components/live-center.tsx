@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { LineChart, SourceNote, countdown, fmt, regionName, when, type News, type Overview } from './intel-center';
 import { ErrorBox, Loading } from './ui/states';
@@ -26,16 +26,26 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: 'news', label: 'Actualités' },
 ];
 
-function Badge({ n }: { n: News }) {
-  return <span className={`chip ${n.isUpdate ? 'chip-u' : ''}`}>{n.isUpdate ? 'Mise à jour' : 'Actualité'}</span>;
+function Badge({ n, fresh }: { n: News; fresh?: boolean }) {
+  return (
+    <>
+      <span className={`chip ${n.isUpdate ? 'chip-u' : ''}`}>{n.isUpdate ? 'Mise à jour' : 'Actualité'}</span>
+      {fresh && <span className="chip live-new u-text">Nouveau</span>}
+    </>
+  );
 }
 
-function Featured({ n }: { n: News }) {
+/** Dernière publication déjà vue sur CE navigateur (jamais envoyée au serveur) : sert à signaler ce qui est nouveau. */
+const SEEN_KEY = 'robrun.live.seen.v1';
+const REFRESH_MS = 90_000;
+const ago = (ms: number) => (ms < 60_000 ? 'à l’instant' : `il y a ${Math.floor(ms / 60_000)} min`);
+
+function Featured({ n, fresh }: { n: News; fresh: boolean }) {
   return (
     <article className="da-board da-brackets relative overflow-hidden p-6 sm:p-10" aria-labelledby="live-une">
       <p className="da-label mb-3">À LA UNE</p>
       <div className="flex flex-wrap items-center gap-2">
-        <Badge n={n} />
+        <Badge n={n} fresh={fresh} />
         <span className="text-xs text-muted">
           {when(n.at)}
           {n.author ? ` · ${n.author}` : ''}
@@ -105,9 +115,71 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
   const [error, setError] = useState<string | null>(null);
   const [published, setPublished] = useState<Published[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
+  const [loadedAt, setLoadedAt] = useState<number>(0);
+  const [now, setNow] = useState(0);
+  const [seenAt] = useState<number | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const v = Number(localStorage.getItem(SEEN_KEY));
+      return Number.isFinite(v) && v > 0 ? v : 0;
+    } catch {
+      return 0;
+    }
+  });
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [reloads, setReloads] = useState(0);
+  const manualRef = useRef(false);
+  const hasData = useRef(false);
+  const load = (manual: boolean) => {
+    manualRef.current = manual;
+    if (manual) setRefreshing(true);
+    setReloads((x) => x + 1);
+  };
 
   useEffect(() => {
-    void api<Overview>('/api/intel', csrfToken).then((r) => (r.ok ? setData(r.data) : setError(r.message)));
+    let alive = true;
+    void api<Overview>('/api/intel', csrfToken).then((r) => {
+      if (!alive) return;
+      if (r.ok) {
+        hasData.current = true;
+        setData(r.data);
+        setError(null);
+        setLoadedAt(Date.now());
+        setNow(Date.now());
+      } else if (manualRef.current || !hasData.current) setError(r.message);
+      manualRef.current = false;
+      setRefreshing(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [csrfToken, reloads]);
+
+  // Rafraîchissement discret : seulement onglet visible, jamais en rafale (le serveur reste protégé par ses quotas et son cache).
+  useEffect(() => {
+    const t = setInterval(() => {
+      setNow(Date.now());
+      if (document.visibilityState === 'visible') setReloads((x) => x + 1);
+    }, REFRESH_MS);
+    return () => clearInterval(t);
+  }, []);
+
+  // Mémorise la publication la plus récente vue, mais seulement après l'affichage (les « Nouveau » restent visibles pendant la visite).
+  useEffect(() => {
+    const newest = Math.max(0, ...(data?.news.items ?? []).map((n) => new Date(n.at).getTime() || 0));
+    if (!newest) return undefined;
+    const t = setTimeout(() => {
+      try {
+        localStorage.setItem(SEEN_KEY, String(newest));
+      } catch {
+        /* stockage indisponible */
+      }
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [data]);
+
+  useEffect(() => {
     if (canWiki) void api<{ items: Published[] }>('/api/live/updates', csrfToken).then((r) => setPublished(r.ok ? r.data.items : []));
   }, [csrfToken, canWiki]);
 
@@ -121,14 +193,34 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
   const shown = (filter === 'all' ? rest.slice(2) : rest).filter((n) =>
     filter === 'all' ? true : filter === 'updates' ? n.isUpdate : !n.isUpdate,
   );
+  const isFresh = (n: News) => seenAt !== null && seenAt > 0 && new Date(n.at).getTime() > seenAt;
+  const freshCount = items.filter(isFresh).length;
   const open = data.servers.regions.reduce((n, r) => n + r.count, 0);
   const c = data.players.change24h;
 
   return (
     <div className="space-y-8">
+      <div className="flex items-center justify-between gap-3 text-sm" role="status" aria-live="polite">
+        <p className="inline-flex items-center gap-2 text-dim">
+          <span className="live-dot" aria-hidden="true" />
+          <span>
+            Direct · actualisé {ago(now - loadedAt)}
+            {freshCount > 0 && (
+              <>
+                {' · '}
+                <strong className="u-text">
+                  {freshCount} nouveauté{freshCount > 1 ? 's' : ''} depuis votre dernière visite
+                </strong>
+              </>
+            )}
+          </span>
+        </p>
+        <button type="button" className="btn !min-h-11 shrink-0 !px-3" onClick={() => load(true)} disabled={refreshing}>
+          {refreshing ? 'Actualisation…' : 'Actualiser'}
+        </button>
+      </div>
       <p className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm" aria-label="Pouls du jeu">
         <span className="inline-flex items-center gap-2">
-          <span className="size-2 rounded-full bg-[var(--u)]" aria-hidden="true" />
           <strong className="font-display text-lg tabular-nums">{fmt(data.players.now)}</strong>
           <span className="text-dim">joueurs sur Steam</span>
         </span>
@@ -145,7 +237,11 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="min-w-0 space-y-3 lg:col-span-7">
-          {featured ? <Featured n={featured} /> : <p className="card p-5 text-sm text-dim">Aucune actualité disponible pour le moment.</p>}
+          {featured ? (
+            <Featured n={featured} fresh={isFresh(featured)} />
+          ) : (
+            <p className="card p-5 text-sm text-dim">Aucune actualité disponible pour le moment.</p>
+          )}
           <SourceNote s={data.news.source} label="Actualités" />
         </div>
         <div className="min-w-0 lg:col-span-5">
@@ -160,7 +256,7 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
             {second.map((n) => (
               <li key={n.id} className="da-raised flex flex-col gap-2 p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge n={n} />
+                  <Badge n={n} fresh={isFresh(n)} />
                   <span className="text-xs text-muted">{when(n.at)}</span>
                 </div>
                 <p className="display text-xl">{n.title}</p>
@@ -210,7 +306,7 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
                   <span className="absolute -left-[1.6rem] top-2 size-2 rounded-full bg-[var(--u)]" aria-hidden="true" />
                   <div className="da-raised p-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge n={n} />
+                      <Badge n={n} fresh={isFresh(n)} />
                       <span className="text-xs text-muted">{when(n.at)}</span>
                     </div>
                     <p className="mt-2 font-medium">{n.title}</p>

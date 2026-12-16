@@ -42,6 +42,7 @@ interface PresetItem {
     schedule: string;
     thresholds: string;
     mention: string;
+    tip?: string;
     link: { path: string; label: string } | null;
   };
   recommended: string;
@@ -427,6 +428,7 @@ export function AutomationWizard({
                   </p>
                   {item.advice.thresholds && <p className="text-dim">Seuils : {item.advice.thresholds}</p>}
                   <p className="text-dim">Mention : {item.advice.mention}</p>
+                  {item.advice.tip && <p className="text-dim">Conseil : {item.advice.tip}</p>}
                 </li>
               );
             })}

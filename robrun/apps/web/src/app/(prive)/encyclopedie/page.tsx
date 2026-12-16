@@ -51,6 +51,37 @@ const TILES: { kind: KnowledgeKind; label: string; text: string }[] = [
   { kind: 'GLOSSARY', label: 'Glossaire', text: 'Le vocabulaire du jeu, en français et en anglais.' },
 ];
 
+/** Pistes éditoriales : des chemins de lecture à travers l'encyclopédie, vers des recherches filtrées existantes (aucune donnée inventée). */
+const TRAILS: { title: string; text: string; steps: [string, string][] }[] = [
+  {
+    title: 'Premiers pas',
+    text: 'Comprendre le jeu avant de se lancer.',
+    steps: [
+      ['Les guides débutant', '/encyclopedie/recherche?type=GUIDE&niveau=BEGINNER'],
+      ['Les mécaniques du jeu', '/encyclopedie/recherche?type=MECHANIC'],
+      ['Le glossaire', '/encyclopedie/recherche?type=GLOSSARY'],
+    ],
+  },
+  {
+    title: 'S’équiper',
+    text: 'Choisir ses armes, véhicules et objets.',
+    steps: [
+      ['Les armes', '/encyclopedie/recherche?type=WEAPON'],
+      ['Les véhicules', '/encyclopedie/recherche?type=VEHICLE'],
+      ['Comparer dans STRATEGY', '/strategie?onglet=equipement'],
+    ],
+  },
+  {
+    title: 'Gagner plus sûrement',
+    text: 'Braquages, rentabilité et fiabilité des données.',
+    steps: [
+      ['Les braquages', '/encyclopedie/recherche?type=HEIST'],
+      ['Les astuces', '/encyclopedie/recherche?type=TIP'],
+      ['Les fiches à revérifier', '/encyclopedie/recherche?fiab=OUTDATED'],
+    ],
+  },
+];
+
 export default async function WikiHome() {
   const ctx = await requireRoute('/encyclopedie');
   const [facets, disco] = await Promise.all([knowledgeFacets(getDeps().prisma), dailyDiscoveries(getDeps().prisma, new Date(), 3)]);
@@ -88,6 +119,31 @@ export default async function WikiHome() {
             </ul>
           </section>
         )}
+        <section aria-labelledby="wiki-trails" className="space-y-3" data-u="wiki">
+          <h2 id="wiki-trails" className="sec-title">
+            Pistes de lecture
+          </h2>
+          <ol className="grid gap-3 md:grid-cols-3">
+            {TRAILS.map((t) => (
+              <li key={t.title} className="wiki-trail">
+                <p className="display text-lg">{t.title}</p>
+                <p className="text-sm text-dim">{t.text}</p>
+                <ol className="wiki-trail-steps">
+                  {t.steps.map(([label, href], i) => (
+                    <li key={href}>
+                      <Link href={href} className="wiki-trail-link">
+                        <span className="wiki-trail-n" aria-hidden="true">
+                          {i + 1}
+                        </span>
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </li>
+            ))}
+          </ol>
+        </section>
         {total === 0 ? (
           <div className="card p-6">
             <p className="font-medium">L’encyclopédie est vide pour l’instant.</p>

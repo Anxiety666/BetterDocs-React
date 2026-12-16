@@ -73,10 +73,10 @@ const financeDaily: Builder = async (env) => {
       siteName: env.siteName,
       description: `Session de jeu : ${safe(session.name)}`,
       fields: [
+        { name: '🏦 Solde de la banque', value: bank ? amount(bank.balance) : 'Banque non initialisée', inline: false },
         { name: 'Rapporté', value: `${amount(incomeOf(f))}\n${f.contribInCount + f.collectiveInCount} opération(s)`, inline: true },
         { name: 'Dépensé', value: `${amount(expenseOf(f))}\n${f.playerOutCount + f.collectiveOutCount} opération(s)`, inline: true },
         { name: 'Variation', value: signed(netOf(f)), inline: true },
-        { name: 'Solde de la banque', value: bank ? amount(bank.balance) : 'Banque non initialisée', inline: false },
       ],
     }),
     { sessionId: session.id },
@@ -100,6 +100,7 @@ const financeWeekly: Builder = async (env) => {
       siteName: env.siteName,
       description: `Session de jeu : ${safe(session.name)} · 7 derniers jours comparés aux 7 précédents`,
       fields: [
+        { name: '🏦 Solde de la banque', value: bank ? amount(bank.balance) : 'Banque non initialisée', inline: false },
         {
           name: 'Rapporté',
           value: `${amount(incomeOf(cur))}\n${evolution(incomeOf(cur), incomeOf(prev))} vs semaine précédente`,
@@ -111,7 +112,6 @@ const financeWeekly: Builder = async (env) => {
           inline: true,
         },
         { name: 'Variation', value: `${signed(netOf(cur))}\nSemaine précédente : ${signed(netOf(prev))}`, inline: true },
-        { name: 'Solde de la banque', value: bank ? amount(bank.balance) : 'Banque non initialisée', inline: false },
       ],
     }),
     { sessionId: session.id },

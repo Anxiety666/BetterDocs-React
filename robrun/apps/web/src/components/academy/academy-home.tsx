@@ -48,6 +48,56 @@ interface Hit {
   summary: string;
 }
 
+/**
+ * Carnet d'accomplissement : jalons calculés UNIQUEMENT depuis la progression réelle (modules validés, meilleurs scores de quiz).
+ * Aucun titre n'est attribué à Discord, aucun rôle n'est modifié : c'est un repère personnel, effacé avec la progression.
+ */
+function Milestones({ tracks, doneCount, totalModules }: { tracks: Track[]; doneCount: number; totalModules: number }) {
+  const perfect = tracks.some((t) => t.modules.some((m) => m.bestMax !== null && m.bestScore === m.bestMax));
+  const trackDone = tracks.filter((t) => t.modules.length > 0 && t.done === t.modules.length).length;
+  const steps = [
+    { id: 'first', label: 'Premier module validé', ok: doneCount >= 1 },
+    { id: 'perfect', label: 'Quiz sans faute', ok: perfect },
+    { id: 'track', label: 'Un parcours terminé', ok: trackDone >= 1 },
+    { id: 'half', label: 'La moitié de l’Académie', ok: totalModules > 0 && doneCount * 2 >= totalModules },
+    { id: 'all', label: 'Académie complète', ok: totalModules > 0 && doneCount === totalModules },
+  ];
+  const got = steps.filter((x) => x.ok).length;
+  const nextStep = steps.find((x) => !x.ok);
+  return (
+    <section aria-labelledby="ac-jalons" className="da-raised p-5 sm:p-6">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="ac-jalons" className="sec-title">
+          Votre carnet
+        </h2>
+        <p className="text-sm text-dim tabular-nums">
+          {got} jalon{got > 1 ? 's' : ''} sur {steps.length}
+        </p>
+      </div>
+      <ol className="ac-jalons mt-4">
+        {steps.map((x) => (
+          <li key={x.id} data-ok={x.ok ? 'oui' : 'non'}>
+            <span className="ac-jalon-mark" aria-hidden="true">
+              {x.ok ? '✓' : ''}
+            </span>
+            <span>
+              {x.label}
+              <span className="sr-only">{x.ok ? ' : atteint' : ' : à venir'}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-3 text-sm text-dim">
+        {got === steps.length
+          ? 'Toute l’Académie est validée : vous pouvez rouvrir un module pour réviser à votre rythme.'
+          : nextStep
+            ? `Prochain jalon : ${nextStep.label.toLowerCase()}.`
+            : ''}
+      </p>
+    </section>
+  );
+}
+
 /** Accueil de l'académie : cinq parcours, reprise, favoris et recherche. Le suivi est facultatif : rien n'est enregistré sans votre demande. */
 export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfToken: string }) {
   const [data, setData] = useState(initial);
@@ -113,6 +163,8 @@ export function AcademyHome({ initial, csrfToken }: { initial: Overview; csrfTok
           </Link>
         </section>
       )}
+
+      <Milestones tracks={data.tracks} doneCount={doneCount} totalModules={totalModules} />
 
       <nav aria-label="Les cinq parcours" className="da-raised p-5 sm:p-6">
         <p className="da-label mb-4">LES CINQ PARCOURS</p>

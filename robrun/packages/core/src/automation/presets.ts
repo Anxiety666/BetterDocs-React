@@ -626,17 +626,21 @@ export interface PresetAdvice {
   thresholds: string;
   mention: string;
   link: { path: string; label: string };
+  /** Conseil pour l'administrateur (jamais publié dans le salon). */
+  tip: string;
 }
 
 /** Texte de présentation d'un style pour une automatisation. */
 function textFor(s: Source, style: PresetStyle): { title: string; body: string; tone: ColorTone } {
   switch (style) {
     case 'professional':
-      return { title: `${s.emoji} ${s.title}`, body: `${s.why}\n${s.tip}`, tone: s.tone };
+      // Revue qualitative 12.9.4 : le message publié ne contient plus de conseil de CONFIGURATION (« Choisissez un salon… ») ;
+      // le conseil reste proposé à l'administrateur dans l'assistant (PresetAdvice.tip). Une phrase d'introduction, puis les données.
+      return { title: `${s.emoji} ${s.title}`, body: s.why, tone: s.tone };
     case 'detailed':
       return {
         title: `${s.emoji} ${s.title} · {date}`,
-        body: `${s.why}\n\n**Contenu du message**\n${s.what}.\n\n**À retenir**\n${s.tip}\n\n*Publié par {site} à {heure}.*`,
+        body: `${s.why}\n\n**Dans ce message** : ${s.what}.\n\n*Publié par {site} à {heure}.*`,
         tone: s.tone,
       };
     case 'concise':
@@ -680,6 +684,7 @@ export function presetAdvice(automation: string): PresetAdvice | null {
     thresholds: s.rec.thresholds,
     mention: s.rec.mention,
     link: s.link,
+    tip: s.tip,
   };
 }
 

@@ -28,6 +28,10 @@ const KEEP = [
 ];
 const sessions = new Map();
 const COMPTE_A_REBOURS = /^\s*(\d{1,2}\s*j\s*)?\d{1,2}\s*h\s*\d{1,2}\s*min(\s*\d{1,2}\s*s)?\s*$/;
+// Dates absolues rendues par le serveur (« 14 déc. 2026, 08:14 », « samedi 19 décembre à 08:14 ») : elles dérivent de l'horloge
+// à chaque jour ; masquées pour que seule une vraie différence de mise en page fasse échouer la comparaison.
+const DATE_TEXTE =
+  /(\d{1,2}\s+(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)[a-zéû.]*\s+\d{4})|((lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\s+\d{1,2}\s+[a-zéû]+)/i;
 const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
 
 test.beforeEach(async ({ context }) => {
@@ -80,7 +84,11 @@ for (const [role, path, name] of list) {
     await expect(page).toHaveScreenshot(`${name}.png`, {
       stylePath: './visual/stable.css',
       // Seuls éléments réellement variables : heures relatives, squelettes et compte à rebours (ex. « 01 j 10 h 00 min »).
-      mask: [page.locator('time, [data-volatile], .skeleton'), page.locator('span, div, p').filter({ hasText: COMPTE_A_REBOURS })],
+      mask: [
+        page.locator('time, [data-volatile], .skeleton'),
+        page.locator('span, div, p, td, li').filter({ hasText: COMPTE_A_REBOURS }),
+        page.locator('span, p, td, time').filter({ hasText: DATE_TEXTE }),
+      ],
       maskColor: '#808080',
     });
     void info;

@@ -15,7 +15,7 @@ const ASSISTANT_SUGGESTIONS = [
 /** Conseil du jour : une fiche « Astuce » publiée, choisie d'après la date (même sélection pour tout le monde). */
 export function TipCard({ tip }: { tip: Discovery }) {
   return (
-    <section className="tile h-full" data-u="wiki" aria-labelledby="dh-tip">
+    <section className="tile h-full" data-u="wiki" aria-labelledby="dh-tip" data-volatile>
       <p className="chip chip-u self-start">Conseil du jour</p>
       <h2 id="dh-tip" className="display text-xl">
         {tip.title}
@@ -31,7 +31,7 @@ export function TipCard({ tip }: { tip: Discovery }) {
 /** Fiches à découvrir aujourd'hui, chacune avec le prolongement naturel (comparateur, assistant). */
 export function DiscoverRow({ picks, canStrategy }: { picks: Discovery[]; canStrategy: boolean }) {
   return (
-    <section aria-labelledby="dh-discover" className="space-y-3" data-u="wiki">
+    <section aria-labelledby="dh-discover" className="space-y-3" data-u="wiki" data-volatile>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="dh-discover" className="sec-title">
           À découvrir aujourd’hui

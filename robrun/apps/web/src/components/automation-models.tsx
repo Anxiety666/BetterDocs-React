@@ -15,7 +15,7 @@ export interface ModelView {
 }
 export interface ModelItem {
   key: string;
-  advice: { emoji: string; frequency: string; schedule: string; thresholds: string; mention: string };
+  advice: { emoji: string; frequency: string; schedule: string; thresholds: string; mention: string; tip?: string };
   recommended: string;
   styles: Record<string, ModelView>;
 }
@@ -80,6 +80,7 @@ export function ModelPicker({
       </div>
       {item.advice.thresholds && <p className="text-xs text-dim">Seuils conseillés : {item.advice.thresholds}</p>}
       <p className="text-xs text-dim">Mention : {item.advice.mention}</p>
+      {item.advice.tip && <p className="text-xs text-dim">Conseil : {item.advice.tip}</p>}
       {confirm ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span>

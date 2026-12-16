@@ -34,6 +34,17 @@ import {
   scoreReview,
 } from './lib/workshop.mjs';
 import { spawnSync } from 'node:child_process';
+import {
+  addJobToBatch,
+  checkBatchBudget,
+  classifyFailure,
+  createBatch,
+  ensureBatches,
+  mustStopAfterFailure,
+  quarantineLegacy,
+  recordBatchSpend,
+  selectRunnable,
+} from './lib/batch.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cfg = JSON.parse(fs.readFileSync(path.join(here, 'imagegen.config.json'), 'utf8'));
@@ -49,6 +60,8 @@ const now = () => Date.now();
 const promptFor = (scene) => `${scenes.scenes[scene].subject}, ${scenes.scenes[scene].style ?? scenes.style}`;
 const q = loadQueue();
 q.providers ??= {};
+ensureBatches(q);
+if (quarantineLegacy(q) > 0) saveQueue(q); // tâches sans lot : inactives, jamais relancées
 const newId = () => `j${String(q.jobs.length + 1).padStart(3, '0')}`;
 
 async function main() {
@@ -241,7 +254,17 @@ async function main() {
           createdAt: new Date().toISOString(),
         };
         q.jobs.push(job);
-        log({ event: 'job_added', job: job.id, scene, provider, model: job.model, seed: job.seed, prompt: job.prompt });
+        if (arg('batch', '')) addJobToBatch(q, arg('batch', ''), job.id);
+        log({
+          event: 'job_added',
+          job: job.id,
+          scene,
+          provider,
+          model: job.model,
+          seed: job.seed,
+          prompt: job.prompt,
+          batch: arg('batch', '') || undefined,
+        });
         const est = expectedCost({ costs: readState()?.costs }, job.model);
         console.log(
           `Ajouté ${job.id} : ${scene} / ${provider} / ${job.model} / graine ${job.seed} — coût attendu ${est.price ?? 'inconnu'}${est.known ? ' (mesuré)' : ''}`,
@@ -249,13 +272,40 @@ async function main() {
       }
       return saveQueue(q);
     }
+    case 'batch-create': {
+      const ids = arg('jobs', '').split(',').filter(Boolean);
+      const b = createBatch(q, { label: arg('label', ''), maxSpendPollen: arg('max', ''), jobIds: ids });
+      log({ event: 'batch_created', batch: b.id, label: b.label, max: b.maxSpendPollen, jobs: b.jobIds });
+      saveQueue(q);
+      return console.log(
+        `Lot ${b.id} « ${b.label} » : budget ${b.maxSpendPollen} pollen, tâches ${b.jobIds.join(', ') || '(aucune)'}. Rien n'est lancé : « run --batch=${b.id} --paid-budget » après accord.`,
+      );
+    }
+    case 'batch-add': {
+      addJobToBatch(q, arg('batch', ''), arg('job', ''));
+      saveQueue(q);
+      return console.log(`${arg('job', '')} ajoutée au lot ${arg('batch', '')}.`);
+    }
+    case 'batch-list': {
+      for (const b of Object.values(q.batches))
+        console.log(`${b.id} ${b.status} « ${b.label} » budget ${b.maxSpendPollen} dépensé ${b.spentPollen} — ${b.jobIds.join(', ')}`);
+      return;
+    }
+    case 'batch-close': {
+      const b = q.batches[arg('batch', '')];
+      if (!b) throw new Error('lot inconnu');
+      b.status = 'closed';
+      saveQueue(q);
+      return console.log(`Lot ${b.id} fermé.`);
+    }
     case 'run': {
       const confirmPaid = flag('confirm-paid');
       const max = Number(arg('max', '3'));
+      const batchId = arg('batch', '');
+      const batch = ensureBatches(q)[batchId];
       let done = 0;
-      for (const job of q.jobs) {
+      for (const job of selectRunnable(q, batchId)) {
         if (done >= max) break;
-        if (!['pending', 'waiting'].includes(job.status)) continue;
         const prov = PROVIDERS[job.provider];
         const st = (q.providers[job.provider] ??= { strikes: 0, pausedUntil: 0, lastCall: 0 });
         const budgeted = job.provider === 'pollinations' && isAllowedModel(cfg.budget, readState(), job.model);
@@ -290,6 +340,7 @@ async function main() {
             const entry = (await prov.catalog()).find((x) => x.name === job.model);
             before = await prov.balance();
             planned = checkBudget({ cfg: budgetCfg(), model: job.model, entry, paidNow: before.paid });
+            checkBatchBudget(batch, planned.reserve);
             console.log(
               `${job.id}: budget OK — prix ${planned.price}${planned.learned ? ' (mesuré)' : ' (catalogue, réserve ×4)'}, réserve ${planned.reserve}, dépensé ${planned.spent}, plafond effectif ${planned.cap}`,
             );
@@ -334,6 +385,7 @@ async function main() {
             const after = await prov.balance();
             const delta = Number((before.paid - after.paid).toFixed(6));
             job.cost = { paidSpent: delta, priceExpected: planned.price };
+            recordBatchSpend(batch, delta);
             ledger({
               job: job.id,
               scene: job.scene,
@@ -393,12 +445,25 @@ async function main() {
             const after = await prov.balance().catch(() => null);
             const delta = after ? Number((before.paid - after.paid).toFixed(6)) : null;
             ledger({ job: job.id, model: job.model, error: e.name, expected: planned.price, measured: delta, note: 'échec de génération' });
-            if (delta === null || delta > 0) {
+            if (delta) recordBatchSpend(batch, delta);
+            if (mustStopAfterFailure(delta)) {
               console.error(`ARRÊT : échec avec débit ou débit incertain (${delta}). Aucune autre génération.`);
               job.status = 'failed';
               job.error = e.message;
               saveQueue(q);
               process.exit(5);
+            }
+            // Requête refusée (modération 422…) : solde relu, aucune facturation constatée, mais la tâche devient inactive :
+            // jamais de nouvel essai automatique (une nouvelle tâche explicite dans un lot est nécessaire).
+            if (classifyFailure(e).moderation) {
+              job.status = 'refused';
+              job.error = e.message;
+              log({ event: 'refused', job: job.id, batch: batchId, measuredDelta: delta });
+              console.log(
+                `${job.id}: refusée par le fournisseur (solde relu, débit constaté ${delta}) — tâche inactive, aucun nouvel essai automatique.`,
+              );
+              saveQueue(q);
+              continue;
             }
           }
           log({ event: 'error', job: job.id, kind: e.name, message: e.message });
@@ -456,6 +521,8 @@ async function main() {
         quality: undefined,
         error: undefined,
         retryOf: old.id,
+        batchId: undefined,
+        legacyStatus: undefined,
         note: arg('note', ''),
         createdAt: new Date().toISOString(),
       };

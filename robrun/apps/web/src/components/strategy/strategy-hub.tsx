@@ -2,7 +2,7 @@
 
 import { Glyph, GlyphNote } from '../ui/glyphs';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
   EXPERIENCE,
   STYLES,
@@ -22,6 +22,7 @@ import {
 import type { StrategyData } from '@robrun/core/src/strategy/types';
 import { useFeedback } from '../feedback';
 import { WeaponsWorkshop } from './weapons-workshop';
+import { tabIndexForKey } from './tab-keys';
 import { Bars, Field, NumberInput, Notes, Stat, ToolHeader, Warn, parseAmount } from './ui';
 
 const TABS = [
@@ -35,6 +36,19 @@ const TABS = [
   ['lieux', 'Lieux'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
+
+/** Ce que fait chaque outil de l'atelier, en une phrase : l'établi annonce son outil actif (phase 12.9.4). */
+const TOOL_HINT: Record<string, string> = {
+  armes: 'Comparer des armes côte à côte, selon des données publiées et sourcées.',
+  vehicules: 'Classer les véhicules selon votre budget et votre usage.',
+  rentabilite: 'Estimer ce que rapporte une activité à l’heure, avec vos hypothèses.',
+  braquage: 'Préparer un braquage : équipe, matériel, étapes, puis planifier une opération.',
+  equipement: 'Composer un équipement adapté à un budget et un style de jeu.',
+  progression: 'Savoir quoi faire ensuite selon votre expérience.',
+  wipe: 'Simuler un début de Wipe : un plan, rien n’est déclenché.',
+  lieux: 'Retrouver les lieux documentés, sans coordonnée inventée.',
+};
+const TAB_KEY = 'robrun.strategy.tab.v1';
 
 const EXPERIENCE_LABELS: Record<Experience, string> = { debutant: 'Débutant', intermediaire: 'Intermédiaire', expert: 'Expert' };
 const STORAGE_KEY = 'robrun.strategy.equipement.v1';
@@ -54,14 +68,50 @@ export function StrategyHub({
   canPlanOperation: boolean;
   initial?: StrategyInitial;
 }) {
-  const [tab, setTab] = useState<Tab>(TABS.find(([id]) => id === initial?.tab)?.[0] ?? 'armes');
+  // Mémoire de l'établi : sans lien explicite, on rouvre le dernier outil utilisé sur ce navigateur (jamais envoyé au serveur).
+  // Lecture via useSyncExternalStore : le rendu serveur reste « armes », le navigateur bascule ensuite sans erreur d'hydratation.
+  const saved = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener('storage', notify);
+      return () => window.removeEventListener('storage', notify);
+    },
+    () => {
+      try {
+        return localStorage.getItem(TAB_KEY);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  const [picked, setPicked] = useState<Tab | null>(null);
+  const known = (v: string | null | undefined) => TABS.find(([id]) => id === v)?.[0];
+  const tab: Tab = picked ?? known(initial?.tab) ?? known(saved) ?? 'armes';
+  const choose = (next: Tab) => {
+    setPicked(next);
+    try {
+      localStorage.setItem(TAB_KEY, next);
+      const url = new URL(window.location.href);
+      url.searchParams.set('onglet', next); // lien partageable vers l'outil ouvert
+      window.history.replaceState(null, '', url);
+    } catch {
+      /* stockage ou historique indisponible */
+    }
+  };
+  const onTabKey = (ev: React.KeyboardEvent, i: number) => {
+    const target = tabIndexForKey(ev, i, TABS.length);
+    if (target === null) return;
+    ev.preventDefault();
+    choose(TABS[target]![0]);
+    document.getElementById(`tab-${TABS[target]![0]}`)?.focus();
+  };
   return (
     <div className="space-y-5">
       <label className="block sm:hidden">
         <span className="da-label">Outil</span>
         <select
           value={tab}
-          onChange={(ev) => setTab(ev.target.value as Tab)}
+          onChange={(ev) => choose(ev.target.value as Tab)}
           aria-label="Choisir l’outil de stratégie"
           className="mt-1 min-h-12 w-full rounded-xl border border-white/10 bg-[#18151a] px-4 text-base text-fg"
         >
@@ -80,7 +130,9 @@ export function StrategyHub({
             id={`tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`panel-${id}`}
-            onClick={() => setTab(id)}
+            tabIndex={tab === id ? 0 : -1}
+            onClick={() => choose(id)}
+            onKeyDown={(ev) => onTabKey(ev, i)}
             className="da-slot"
           >
             <span className="da-slot-n" aria-hidden="true">
@@ -90,6 +142,12 @@ export function StrategyHub({
           </button>
         ))}
       </div>
+      <p className="da-bench" aria-live="polite">
+        <span className="da-label">SUR L’ÉTABLI</span>
+        <span>
+          <strong className="font-medium text-fg">{TABS.find(([id]) => id === tab)?.[1]}</strong> — {TOOL_HINT[tab]}
+        </span>
+      </p>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-5">
         {tab === 'armes' && <WeaponsWorkshop data={data} canPlanOperation={canPlanOperation} />}
         {tab === 'vehicules' && <VehiclesPanel data={data} />}

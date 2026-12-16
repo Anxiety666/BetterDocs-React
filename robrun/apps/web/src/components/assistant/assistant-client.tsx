@@ -381,6 +381,24 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
               </button>
             )}
           </div>
+          <div className="ia-legend" role="group" aria-label="Comment lire une réponse">
+            <p className="da-label">GRILLE DE LECTURE</p>
+            <dl className="mt-2 space-y-2 text-sm">
+              <div>
+                <dt className="font-medium">Officiel</dt>
+                <dd className="text-dim">Source de l’éditeur (aide du jeu, Steam).</dd>
+              </div>
+              <div>
+                <dt className="font-medium">Recoupé</dt>
+                <dd className="text-dim">Plusieurs sources indépendantes concordent.</dd>
+              </div>
+              <div>
+                <dt className="font-medium">À confirmer</dt>
+                <dd className="text-dim">Une seule source : vérifiez en jeu.</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-xs text-muted">Sans source fiable, la réponse dit « je ne sais pas » plutôt que d’inventer.</p>
+          </div>
           {canReview && (
             <Link href="/admin/encyclopedie" className="btn w-full min-h-11 text-center">
               Relire les signalements

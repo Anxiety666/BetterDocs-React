@@ -80,18 +80,19 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
   finance_daily: {
     color: AUTOMATION_COLORS.info,
     fields: [
-      ['Rapporté', '120 000 pièces'],
-      ['Dépensé', '45 000 pièces'],
+      ['🏦 Solde de la banque', '1 250 000 pièces'],
+      ['Rapporté', '120 000 pièces\n14 opération(s)'],
+      ['Dépensé', '45 000 pièces\n6 opération(s)'],
       ['Variation', '+75 000 pièces'],
-      ['Solde de la banque', '1 250 000 pièces'],
     ],
   },
   finance_weekly: {
     color: AUTOMATION_COLORS.info,
     fields: [
-      ['7 derniers jours', '+410 000 pièces'],
-      ['7 jours précédents', '+380 000 pièces'],
-      ['Évolution', '+7,9 %'],
+      ['🏦 Solde de la banque', '1 250 000 pièces'],
+      ['Rapporté', '620 000 pièces\n+9 % vs semaine précédente'],
+      ['Dépensé', '210 000 pièces\n+12 % vs semaine précédente'],
+      ['Variation', '+410 000 pièces\nSemaine précédente : +380 000 pièces'],
     ],
   },
   treasury_trend: {
@@ -231,7 +232,7 @@ export function buildSampleMessage(def: AutomationDef, siteName: string): Discor
     color: sample.color,
     siteName,
     description: [sample.description, 'Message d’exemple : les valeurs sont fictives.'].filter(Boolean).join('\n\n'),
-    ...(sample.fields ? { fields: sample.fields.map(([name, value]) => ({ name, value, inline: true })) } : {}),
+    ...(sample.fields ? { fields: sample.fields.map(([name, value]) => ({ name, value, inline: !name.startsWith('🏦') })) } : {}),
   });
 }
 
