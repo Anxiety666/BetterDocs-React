@@ -396,6 +396,16 @@ export const ROUTES = [
     icon: 'bot',
   },
   {
+    href: '/admin/sante',
+    label: 'Centre de supervision',
+    description: 'Santé du site, du bot, de la base et des sauvegardes, avec les actions recommandées.',
+    requires: ['admin.access', 'bot.status.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Supervision',
+    icon: 'shield',
+  },
+  {
     href: '/admin/audit',
     label: "Journal d'audit",
     description: 'Historique des modifications de permissions.',

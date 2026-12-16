@@ -37,3 +37,4 @@ export * from './academy';
 export * from './live';
 export * from './assistant';
 export * from './backup';
+export * from './health';
