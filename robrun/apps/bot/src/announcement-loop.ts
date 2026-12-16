@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import { processAnnouncementDiscordQueue, recheckPublishedPrivacy, type DiscordClient, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
@@ -15,6 +16,7 @@ export function startAnnouncementSyncLoop(p: {
   intervalSeconds?: number;
 }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   let lastSweep = 0;
@@ -22,6 +24,7 @@ export function startAnnouncementSyncLoop(p: {
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       const env = { prisma: p.prisma, discord: p.client, guildId: p.guildId, siteUrl: p.siteUrl, now: () => new Date(), logger: p.logger };
       const { processed } = await processAnnouncementDiscordQueue(env);
@@ -33,15 +36,17 @@ export function startAnnouncementSyncLoop(p: {
       }
       if (processed > 0) p.logger.info('Annonces Discord synchronisées', { processed });
     } catch (error) {
+      failed = true;
       p.logger.error('Synchronisation des annonces Discord échouée', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 15) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 15) * 1000));
     timer.unref();
   };
   schedule();

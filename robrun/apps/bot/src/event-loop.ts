@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import {
   processEventDiscordQueue,
   processEventNotices,
@@ -22,6 +23,7 @@ export function startEventLoop(p: {
   intervalSeconds?: number;
 }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   let lastSweep = 0;
@@ -29,6 +31,7 @@ export function startEventLoop(p: {
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       const env = { prisma: p.prisma, discord: p.client, guildId: p.guildId, siteUrl: p.siteUrl, now: () => new Date(), logger: p.logger };
       const queue = await processEventDiscordQueue(env);
@@ -48,15 +51,17 @@ export function startEventLoop(p: {
           rappels: reminders.processed,
         });
     } catch (error) {
+      failed = true;
       p.logger.error('Synchronisation des opérations Discord échouée', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 15) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 15) * 1000));
     timer.unref();
   };
   schedule();

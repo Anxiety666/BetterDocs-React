@@ -40,6 +40,11 @@ describe('marque (phase 13.1)', () => {
     expect(out.allowed_mentions).toEqual(body.allowed_mentions);
     expect(body.embeds[0]?.title).toBe('El Zobbot — aide'); // original intact
   });
+  it('conserve les repères de reprise après plantage (aucun doublon possible)', () => {
+    for (const m of ['Notification n° ab12cd34', 'Automatisation n° ab12cd34', 'Rappel n° ab12cd34']) {
+      expect(rebrandText(`${m} · EL ZOBIUM · argent virtuel du jeu`, custom)).toBe(`${m} · NOUVEAU · jeu`);
+    }
+  });
   it('gère une réponse sans embeds', () => {
     expect(rebrandPayload({ content: 'El Zobbot' }, custom)).toEqual({ content: 'Robo' });
   });

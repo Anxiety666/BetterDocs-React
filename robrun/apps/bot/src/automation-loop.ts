@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import {
   detectTechnicalIncidents,
   planAutomationRuns,
@@ -26,6 +27,7 @@ export function startAutomationLoop(p: {
   intervalSeconds?: number;
 }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   let lastPurge = 0;
@@ -49,6 +51,7 @@ export function startAutomationLoop(p: {
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       await gapChecked;
       const env = {
@@ -70,15 +73,17 @@ export function startAutomationLoop(p: {
         if (purged.runs + purged.marks + purged.incidents > 0) p.logger.info('Historique d’automatisation purgé', purged);
       }
     } catch (error) {
+      failed = true;
       p.logger.error('Cycle d’automatisation échoué', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 60) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 60) * 1000));
     timer.unref();
   };
   schedule();

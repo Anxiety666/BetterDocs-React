@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import { processFinancialNotificationQueue, type DiscordClient, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
@@ -15,12 +16,14 @@ export function startFinanceNotificationLoop(p: {
   intervalSeconds?: number;
 }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
 
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       const { processed } = await processFinancialNotificationQueue({
         prisma: p.prisma,
@@ -32,15 +35,17 @@ export function startFinanceNotificationLoop(p: {
       });
       if (processed > 0) p.logger.info('Notifications financières traitées', { processed });
     } catch (error) {
+      failed = true;
       p.logger.error('Envoi des notifications financières échoué', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 10) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 10) * 1000));
     timer.unref();
   };
   schedule();

@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import { planAutoReminders, processReminderQueue, type AccessSettings, type DiscordClient, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
@@ -17,12 +18,14 @@ export function startReminderLoop(p: {
   intervalSeconds?: number;
 }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
 
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       const env = {
         prisma: p.prisma,
@@ -39,15 +42,17 @@ export function startReminderLoop(p: {
       const sent = await processReminderQueue(env);
       if (sent > 0) p.logger.info('Rappels privés envoyés', { sent });
     } catch (error) {
+      failed = true;
       p.logger.error('Cycle des rappels privés échoué', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 60) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 60) * 1000));
     timer.unref();
   };
   schedule();

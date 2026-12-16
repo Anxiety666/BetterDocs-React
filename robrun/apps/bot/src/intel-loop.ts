@@ -1,3 +1,4 @@
+import { createBackoff } from '@robrun/core';
 import { purgeIntel, refreshIntel, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
@@ -9,6 +10,7 @@ import type { PrismaClient } from '@robrun/db';
  */
 export function startIntelLoop(p: { prisma: PrismaClient; logger: Logger; intervalSeconds?: number }) {
   let running = false;
+  const backoff = createBackoff();
   let stopped = false;
   let timer: NodeJS.Timeout | undefined;
   let lastPurge = 0;
@@ -16,6 +18,7 @@ export function startIntelLoop(p: { prisma: PrismaClient; logger: Logger; interv
   const run = async (): Promise<void> => {
     if (running || stopped) return;
     running = true;
+    let failed = false;
     try {
       const deps = { prisma: p.prisma, now: () => new Date() };
       await refreshIntel(deps, { maxServerFetches: 3 });
@@ -25,15 +28,17 @@ export function startIntelLoop(p: { prisma: PrismaClient; logger: Logger; interv
         if (purged.samples + purged.servers + purged.cache > 0) p.logger.info('Renseignements purgés', purged);
       }
     } catch (error) {
+      failed = true;
       p.logger.error('Cycle de renseignements échoué', { error });
     } finally {
+      backoff.record(failed);
       running = false;
     }
   };
 
   const schedule = () => {
     if (stopped) return;
-    timer = setTimeout(() => void run().finally(schedule), (p.intervalSeconds ?? 60) * 1000);
+    timer = setTimeout(() => void run().finally(schedule), backoff.delay((p.intervalSeconds ?? 60) * 1000));
     timer.unref();
   };
   schedule();
