@@ -3,6 +3,8 @@
 ## Phase 13.2 — ZOBIUM INTELLIGENCE 2.0 (en cours)
 Voir `docs/ETUDE-ZOBIUM-INTELLIGENCE-2-0.md` (architecture : embeddings dans PostgreSQL sans pgvector, recherche hybride lexicale + vectorielle par fusion RRF, sources Académie/LIVE, état de dialogue persistant). Aucune dépense, aucun LLM payant sans accord.
 
+**Jalon 1 (livré, coût nul)** : table `KnowledgeEmbedding` (migration additive, aucun droit pour le bot), `knowledge/embeddings.ts` (cosinus, fusion RRF, `syncEmbeddings` incrémental par empreinte, `semanticRank`, `hybridSearch` avec repli lexical sûr, fiches PUBLIÉES seulement), commande locale `npm run wiki:embed` (modèle e5-small, hors production, paquet non ajouté aux dépendances). **Non branché au moteur de l'assistant** : le chargement du modèle (≈ 0,5 Go) en production est une décision du propriétaire (coût d'hébergement possible). **Reste** : jeu indépendant n° 10, sources Académie/LIVE, état de dialogue persistant, branchement une fois la décision prise.
+
 ## Phase future — Bibliothèque d'icônes premium personnalisées (préparation seulement)
 **Statut : catalogue, direction artistique, prompts et estimation prêts ; AUCUNE génération lancée. Toute génération payante exige une autorisation explicite.**
 

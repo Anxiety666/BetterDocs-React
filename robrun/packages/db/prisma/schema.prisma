@@ -1321,6 +1321,21 @@ model KnowledgeChunk {
   @@unique([entryId, ord])
 }
 
+/// Vecteurs sémantiques des passages publiés (phase 13.2). Texte = connaissances du jeu seulement (jamais de donnée de membre).
+/// Recalculé hors production (`npm run wiki:embed`) ; `contentHash` rend le recalcul incrémental. Le bot n'y a aucun droit.
+model KnowledgeEmbedding {
+  entryId     String
+  ord         Int
+  model       String
+  dim         Int
+  contentHash String
+  vector      Float[]
+  updatedAt   DateTime @default(now())
+
+  @@id([entryId, ord, model])
+  @@index([model])
+}
+
 /// Historique en ajout seul ; l'auteur est dans AuditLog.
 model KnowledgeRevision {
   id            String         @id @default(cuid())
