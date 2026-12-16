@@ -1,0 +1,92 @@
+[
+  {
+    "device": "pc",
+    "page": "connexion",
+    "ok": true,
+    "file": "reports/xp/prod/connexion-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "accueil",
+    "ok": true,
+    "file": "reports/xp/prod/accueil-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "encyclopedie",
+    "ok": true,
+    "file": "reports/xp/prod/encyclopedie-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "academy",
+    "ok": true,
+    "file": "reports/xp/prod/academy-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "strategy",
+    "ok": true,
+    "file": "reports/xp/prod/strategy-pc.png"
+  },
+  {
+    "device": "se",
+    "page": "connexion",
+    "ok": true,
+    "file": "reports/xp/prod/connexion-se.png"
+  },
+  {
+    "device": "se",
+    "page": "accueil",
+    "ok": true,
+    "file": "reports/xp/prod/accueil-se.png"
+  },
+  {
+    "device": "se",
+    "page": "encyclopedie",
+    "ok": true,
+    "file": "reports/xp/prod/encyclopedie-se.png"
+  },
+  {
+    "device": "se",
+    "page": "academy",
+    "ok": true,
+    "file": "reports/xp/prod/academy-se.png"
+  },
+  {
+    "device": "se",
+    "page": "strategy",
+    "ok": true,
+    "file": "reports/xp/prod/strategy-se.png"
+  },
+  {
+    "device": "p7",
+    "page": "connexion",
+    "ok": true,
+    "file": "reports/xp/prod/connexion-p7.png"
+  },
+  {
+    "device": "p7",
+    "page": "accueil",
+    "ok": true,
+    "file": "reports/xp/prod/accueil-p7.png"
+  },
+  {
+    "device": "p7",
+    "page": "encyclopedie",
+    "ok": true,
+    "file": "reports/xp/prod/encyclopedie-p7.png"
+  },
+  {
+    "device": "p7",
+    "page": "academy",
+    "ok": true,
+    "file": "reports/xp/prod/academy-p7.png"
+  },
+  {
+    "device": "p7",
+    "page": "strategy",
+    "ok": true,
+    "file": "reports/xp/prod/strategy-p7.png"
+  }
+]

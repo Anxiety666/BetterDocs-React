@@ -216,7 +216,9 @@ export function DashboardHero({
                 <h2 id="dh-next" className="display mt-1 text-lg sm:text-2xl">
                   Aucune opération prévue
                 </h2>
-                <p className="mt-2 hidden text-sm text-dim sm:block">Dès qu’un organisateur en crée une, elle apparaît ici avec son compte à rebours.</p>
+                <p className="mt-2 hidden text-sm text-dim sm:block">
+                  Dès qu’un organisateur en crée une, elle apparaît ici avec son compte à rebours.
+                </p>
                 <Link href="/operations" className="btn mt-3 !min-h-11 sm:mt-4">
                   Voir le calendrier
                 </Link>
