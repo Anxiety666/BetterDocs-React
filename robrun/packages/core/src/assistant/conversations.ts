@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@robrun/db';
 import { converse, type ConverseDeps } from './converse';
+import { applyMemory, getMemoryState, memoryOfContext, saveMemory } from './memory';
 import { MAX_QUESTION } from './parse';
 import { INTENTS, PLAYER_GOALS, type Answer, type AssistantContext, type Intent, type PlayerGoal } from './types';
 
@@ -123,12 +124,15 @@ export async function askInConversation(
     const n = await db.assistantMessage.count({ where: { conversationId: conv.id } });
     if (n >= MAX_MESSAGES_PER_CONVERSATION) return null;
   }
-  const ctx = sanitizeContext(conv ? conv.context : input.clientContext);
+  const mem = await getMemoryState(db, userId);
+  const ctx = applyMemory(sanitizeContext(conv ? conv.context : input.clientContext), mem.memory);
   const answer = await converse(deps, question, ctx, {
     userKey: `u:${userId}`,
     allowLlm: input.allowLlm ?? false,
-    sendPrefs: input.sendPrefs ?? false,
+    sendPrefs: (input.sendPrefs ?? true) && mem.aiPrefs,
   });
+  // Ce que le membre a dit de ses préférences est retenu (s'il a gardé la mémoire activée), indépendamment de l'historique.
+  if (mem.memoryOn) await saveMemory(db, userId, memoryOfContext(answer.context));
   if (!save) return { conversationId: null, answer, saved: false };
   await purgeOldAssistantData(db, now);
   if (!conv) {

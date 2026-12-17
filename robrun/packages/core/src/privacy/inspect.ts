@@ -52,7 +52,8 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
   const assistantRows = user
     ? (await db.assistantConversation.count({ where: { userId: user.id } })) +
       (await db.assistantFeedback.count({ where: { userId: user.id } })) +
-      (await db.assistantPreference.count({ where: { userId: user.id } }))
+      (await db.assistantPreference.count({ where: { userId: user.id } })) +
+      (await db.assistantDiscordMemory.count({ where: { userId: user.id } }))
     : 0;
   const academyRows = user
     ? (await db.academyProgress.count({ where: { userId: user.id } })) +

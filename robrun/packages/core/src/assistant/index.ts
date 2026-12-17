@@ -15,3 +15,4 @@ export * from './understanding';
 export * from './tools';
 export * from './llm-assist';
 export { converse, type ConverseDeps, type ConverseOptions } from './converse';
+export * from './memory';

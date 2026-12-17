@@ -69,7 +69,10 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
     : [[], null];
   const [assistantPref, assistantConvs, assistantFeedback] = user
     ? await Promise.all([
-        db.assistantPreference.findUnique({ where: { userId: user.id }, select: { saveHistory: true } }),
+        db.assistantPreference.findUnique({
+          where: { userId: user.id },
+          select: { saveHistory: true, memoryOn: true, memory: true, aiPrefs: true, discordSync: true },
+        }),
         db.assistantConversation.findMany({
           where: { userId: user.id },
           orderBy: { createdAt: 'asc' },
@@ -219,6 +222,12 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
     },
     assistant: {
       saveHistory: assistantPref?.saveHistory ?? true,
+      memoire: {
+        activee: assistantPref?.memoryOn ?? true,
+        preferences: assistantPref?.memory ?? {},
+        envoiAuModele: assistantPref?.aiPrefs ?? false,
+        continuiteDiscord: assistantPref?.discordSync ?? false,
+      },
       conversations: assistantConvs.map((c) => ({
         title: c.title,
         createdAt: iso(c.createdAt),

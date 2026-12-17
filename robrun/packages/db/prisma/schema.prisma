@@ -1396,7 +1396,21 @@ model KnowledgeImportRun {
 model AssistantPreference {
   userId      String   @id
   saveHistory Boolean  @default(true)
+  /// Phase 13.2.1 : mémoire personnelle (préférences de jeu du membre : budget, équipe, niveau, objectifs, équipement). Désactivable, effaçable.
+  memoryOn    Boolean  @default(true)
+  memory      Json     @default("{}")
+  /// Autorise l'envoi de budget/équipe/niveau (jamais d'identité) à un modèle de langage externe, si l'administrateur l'a activé. Faux par défaut.
+  aiPrefs     Boolean  @default(false)
+  /// Continuité site ↔ Discord : copie de la mémoire lisible par le bot, uniquement si le membre l'a activée.
+  discordSync Boolean  @default(false)
   updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Copie de la mémoire destinée au bot (lecture seule pour lui), écrite seulement avec l'accord du membre, supprimée à sa demande ou à son effacement.
+model AssistantDiscordMemory {
+  userId    String   @id
+  memory    Json     @default("{}")
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
 }
 
 /// Conversation privée d'un membre avec l'assistant. Jamais visible d'un autre membre. Effacée avec le membre (RGPD) et au bout de 90 jours.
