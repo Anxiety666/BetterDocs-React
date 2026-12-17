@@ -3,7 +3,12 @@
 // les animations sont désactivées par Playwright. Capture = première hauteur d'écran (références légères et stables).
 import { test, expect } from '@playwright/test';
 import { PAGES, PUBLIC_PAGES } from '../lib/pages.mjs';
+import { readFileSync } from 'node:fs';
 import { DEMO_MEMBER_ID } from '../lib/session.mjs';
+
+// Horloge contrôlée : la date du manifeste (`clock`) fige l'horloge du NAVIGATEUR (dates relatives rendues côté client). `null` = horloge
+// réelle, comme pour les références antérieures à 13.2.1. Les dates rendues par le serveur restent masquées ci-dessous.
+const MANIFEST = JSON.parse(readFileSync(new URL('./references.manifest.json', import.meta.url), 'utf8'));
 
 const BASE = process.env.BASE || 'http://localhost:3000';
 // Les 16 pages demandées (clé = nom court de lib/pages.mjs).
@@ -35,6 +40,7 @@ const DATE_TEXTE =
 const list = [...PUBLIC_PAGES, ...PAGES].filter(([, , n]) => KEEP.includes(n));
 
 test.beforeEach(async ({ context }) => {
+  if (MANIFEST.clock) await context.clock.setFixedTime(new Date(MANIFEST.clock));
   await context.addInitScript(() => {
     try {
       localStorage.setItem('robrun.guide.v1', 'done');

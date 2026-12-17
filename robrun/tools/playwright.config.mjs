@@ -9,7 +9,11 @@ import { DEVICE_OPTS } from './lib/session.mjs';
 export default defineConfig({
   testDir: './visual',
   outputDir: './reports/visual-output',
-  reporter: [['list'], ['html', { outputFolder: 'reports/visual-html', open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'reports/visual-html', open: 'never' }],
+    ['json', { outputFile: 'reports/visual-results.json' }], // lu par `visual-references.mjs review`
+  ],
   workers: 1,
   retries: 1, // une seule reprise : absorbe les coupures du serveur de développement (jamais une référence modifiée)
   timeout: 90_000,
