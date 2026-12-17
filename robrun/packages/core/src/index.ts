@@ -39,3 +39,4 @@ export * from './assistant';
 export * from './backup';
 export * from './health';
 export * from './resilience';
+export * from './llm';

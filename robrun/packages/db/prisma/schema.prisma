@@ -1336,6 +1336,32 @@ model KnowledgeEmbedding {
   @@index([model])
 }
 
+/// Consommation du modèle de langage (phase 13.2.1) : compteurs agrégés par jour, fournisseur et modèle. AUCUNE donnée de membre ni texte de
+/// question (donc rien à anonymiser). Le coût est une ESTIMATION en millionièmes de dollar d'après la grille déclarée dans la configuration.
+model LlmUsage {
+  day        DateTime @db.Date
+  providerId String
+  model      String
+  requests   Int      @default(0)
+  failures   Int      @default(0)
+  cacheHits  Int      @default(0)
+  tokensIn   BigInt   @default(0)
+  tokensOut  BigInt   @default(0)
+  costMicros BigInt   @default(0)
+  updatedAt  DateTime @default(now())
+
+  @@id([day, providerId, model])
+  @@index([providerId, day])
+}
+
+/// Réglages du modèle de langage (une seule ligne). Désactivé par défaut. Les CLÉS d'API ne sont JAMAIS ici : variables d'environnement du serveur.
+model LlmSettings {
+  id        String   @id @default("default")
+  enabled   Boolean  @default(false)
+  config    Json     @default("{}")
+  updatedAt DateTime @default(now())
+}
+
 /// Historique en ajout seul ; l'auteur est dans AuditLog.
 model KnowledgeRevision {
   id            String         @id @default(cuid())
