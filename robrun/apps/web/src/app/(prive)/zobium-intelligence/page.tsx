@@ -33,6 +33,7 @@ export default async function ZobiumIntelligencePage() {
         suggestions={SUGGESTED_QUESTIONS.map((s) => s.question)}
         engineLabel={llmActive ? ENGINE_LABEL_LLM_FR : ENGINE_LABEL_FR}
         canReview={ctx.permissions.has('wiki.edit')}
+        canPrepareOperation={ctx.permissions.has('events.create')}
       />
     </AppShell>
   );

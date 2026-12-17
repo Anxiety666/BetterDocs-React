@@ -21,6 +21,8 @@ interface Props {
   suggestions: string[];
   engineLabel: string;
   canReview: boolean;
+  /** Droit `events.create` : affiche « Préparer une opération » (formulaire prérempli, rien n'est enregistré). */
+  canPrepareOperation?: boolean;
 }
 interface Turn {
   id: string;
@@ -90,7 +92,15 @@ function answerToText(q: string, a: Answer): string {
   return out.join('\n');
 }
 
-export function AssistantClient({ csrf, initialConversations, initialSaveHistory, suggestions, engineLabel, canReview }: Props) {
+export function AssistantClient({
+  csrf,
+  initialConversations,
+  initialSaveHistory,
+  suggestions,
+  engineLabel,
+  canReview,
+  canPrepareOperation = false,
+}: Props) {
   const fb = useFeedback();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [convId, setConvId] = useState<string | null>(null);
@@ -340,6 +350,7 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
               onFollowUp={(q) => void ask(q)}
               onCopy={() => void copy(t)}
               onReport={() => setReporting({ turn: t })}
+              canPrepareOperation={canPrepareOperation}
               onRetry={() => {
                 setTurns((all) => all.filter((x) => x.id !== t.id));
                 void ask(t.question);
@@ -599,6 +610,7 @@ function TurnView({
   onCopy,
   onReport,
   onRetry,
+  canPrepareOperation,
   disabled,
 }: {
   turn: Turn;
@@ -606,6 +618,7 @@ function TurnView({
   onCopy: () => void;
   onReport: () => void;
   onRetry: () => void;
+  canPrepareOperation: boolean;
   disabled: boolean;
 }) {
   const fb = useFeedback();
@@ -843,6 +856,11 @@ function TurnView({
             {a.tool && TOOL_LINK[a.tool] && (
               <Link href={TOOL_LINK[a.tool]!.href} className="btn min-h-11 lg:min-h-9">
                 {TOOL_LINK[a.tool]!.label}
+              </Link>
+            )}
+            {canPrepareOperation && a.status === 'ANSWER' && a.tool === 'composition' && (
+              <Link href={`/admin/operations?titre=${encodeURIComponent(turn.question.slice(0, 120))}`} className="btn min-h-11 lg:min-h-9">
+                Préparer une opération
               </Link>
             )}
             {a.status === 'ANSWER' && (
