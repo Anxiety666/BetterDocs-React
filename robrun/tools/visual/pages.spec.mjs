@@ -76,7 +76,7 @@ for (const [role, path, name] of list) {
       }
     }
     await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'load' });
-    await page.waitForFunction(() => !/Chargement/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+    await page.waitForFunction(() => !/Chargement|Calcul du solde/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
     for (let i = 0; i < 3; i += 1) {
       try {
         await page.evaluate(() => document.fonts.ready);
@@ -86,6 +86,12 @@ for (const [role, path, name] of list) {
       }
     }
     await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {}); // données chargées côté navigateur (ex. banque)
+    // Une coupure transitoire du serveur de développement affiche « Connexion impossible » (donnée chargée côté navigateur) : jamais une
+    // référence valable. On recharge jusqu'à 2 fois ; si l'erreur persiste, la comparaison échoue (rien n'est masqué).
+    for (let i = 0; i < 2 && (await page.getByText('Connexion impossible').count()) > 0; i += 1) {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
+    }
     await page.waitForTimeout(1200);
     await expect(page).toHaveScreenshot(`${name}.png`, {
       stylePath: './visual/stable.css',

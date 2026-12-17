@@ -100,7 +100,7 @@ export default async function WikiHome() {
         <WikiSearchBox />
         <MyShortcuts />
         {(disco.tip !== null || disco.picks.length > 0) && (
-          <section aria-labelledby="wiki-disco" className="space-y-3" data-u="wiki">
+          <section aria-labelledby="wiki-disco" className="space-y-3" data-u="wiki" data-volatile>
             <h2 id="wiki-disco" className="sec-title">
               À découvrir aujourd’hui
             </h2>
