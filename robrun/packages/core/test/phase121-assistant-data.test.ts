@@ -130,7 +130,7 @@ describe('signalements de réponses', () => {
 
 describe('évaluation positive « Réponse utile »', () => {
   it('enregistre un avis utile dédoublonné, hors file de modération, sans identité', async () => {
-    const q = { reason: 'USEFUL', question: 'Quelle arme acheter ?', answerTitle: 'Rifle Test', slugs: ['rifle-test'] } as const;
+    const q = { reason: 'USEFUL' as const, question: 'Quelle arme acheter ?', answerTitle: 'Rifle Test', slugs: ['rifle-test'] };
     const a = await submitFeedback(p, 'u1', q);
     const b = await submitFeedback(p, 'u1', q);
     expect(a).not.toBeNull();

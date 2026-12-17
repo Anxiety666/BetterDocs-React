@@ -37,3 +37,12 @@ n° 12 : premier passage 54,3 % (conservé). n° 13 (écrit après la couche con
 
 ## 8. Bibliothèque de 158 icônes raster
 Conservée : manifeste (`game-icons.manifest.json`, vide), composant `GameIcon` (n'affiche rien tant qu'une icône n'est pas au manifeste), coûts vérifiés (`ICONES-COUTS-VERIFIES-13-2-1.md` : feuilles 2×2 de 2000×2000 ≈ 2,25 pollen pour 158 icônes). **Aucune génération** : elle exige une nouvelle autorisation de dépense.
+
+## Complément de livraison (commits 22 à 25)
+- **Sécurité** : limiteur par membre partagé via PostgreSQL ; séparation technique des droits du bot (fermée sans rôle `robrun_bot`) ; test de panne de base après une réponse déjà facturée ; changements de plafonds, tarifs et activation payante réservés à un administrateur principal avec phrase de confirmation, audités dans la même transaction. Détail : `docs/RAPPORT-SECURITE-13-2-1.md`.
+- **Qualité conversationnelle** : benchmark n°14 (premier passage 43,1 % moteur seul, 54,9 % orchestrateur, publié avant correction) ; corrections génériques ensuite → 62,7 % **non indépendant** (voir `docs/BENCHMARK-VALIDATION-14.md`, jeu n°15 à écrire). Bouton « Réponse utile » (migration additive `20270119090000`), synthèse admin des retours sans apprentissage automatique.
+- **Comparatif des fournisseurs et configurations A/B/C** : `docs/COMPARATIF-IA-CONFIGURATIONS-13-2-1.md`.
+- **Interface** : 12 scénarios × 3 appareils capturés par `tools/capture-assistant.mjs` (fournisseur simulé, données fictives). Références visuelles régénérées sur un état reproductible (`tools/visual/PROCEDURE.md`, `REFERENCES-JOURNAL.md`).
+- **Icônes** : explication de l'écart 1,14 → 2,25 pollen et planche d'essai de neuf icônes préparée, **aucune génération** (`docs/ICONES-EXPLICATION-COUTS-ET-PLANCHE-ESSAI.md`).
+- **Validation** : suite complète 136 fichiers passés + 2 ignorés, 1 852 tests passés, 9 ignorés (commit 24) ; Prettier, ESLint, `tsc` (3 paquets) et `npm run build` OK.
+- **Limites** : aucun appel réel à un fournisseur ; qualité du français et latence réelles inconnues ; deux passages visuels complets consécutifs à 51/51 non démontrés après les dernières gardes ; captures mobiles pleine page avec barre fixe visible au milieu (artefact de capture).
