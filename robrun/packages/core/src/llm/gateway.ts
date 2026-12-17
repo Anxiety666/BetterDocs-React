@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { dayKey, monthStartKey, type Reservation, type UsageStore } from './usage';
 import { redact } from './redact';
 import { effectiveSettings } from './modes';
+import { LLM_PRESETS } from './presets';
 import {
   LlmProviderError,
   type LlmMessage,
@@ -152,6 +153,8 @@ export function createLlmGateway(deps: GatewayDeps) {
         lastRefusal = 'circuit';
         continue;
       }
+      // Un fournisseur « gratuit » ne dépasse jamais son palier gratuit documenté : au-delà, le tarif n'est pas gratuit (ni connu).
+      const freeCap = p.paid ? 0 : (LLM_PRESETS[id]?.freeDailyRequests ?? 0);
       const worst = p.paid ? microsOf(estIn, maxTokens, s) : 0;
       const reserved = await deps.store.reserve({
         day: today,
@@ -162,8 +165,8 @@ export function createLlmGateway(deps: GatewayDeps) {
         tokensOut: maxTokens,
         costMicros: worst,
         limits: {
-          dailyRequests: s.dailyRequests,
-          monthlyRequests: s.monthlyRequests,
+          dailyRequests: freeCap ? Math.min(s.dailyRequests, freeCap) : s.dailyRequests,
+          monthlyRequests: freeCap ? Math.min(s.monthlyRequests, freeCap * 31) : s.monthlyRequests,
           dailyTokens: s.dailyTokens,
           monthlyTokens: s.monthlyTokens,
           providerMonthlyMicros: p.paid ? s.monthlyBudgetMicros : null,
