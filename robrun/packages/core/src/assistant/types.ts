@@ -100,6 +100,8 @@ export interface Answer {
   clarify?: { question: string; choices: string[] };
   confidence: Confidence;
   context: AssistantContext;
+  /** Présent quand la question a été rapprochée d'une fiche par la recherche sémantique (modèle d'embeddings local, jamais un modèle de langage). */
+  semantic?: { similarity: number; matched: string; mode: 'rescue' | 'replace' };
 }
 
 /** Fiche réduite aux champs utiles aux calculs (purs, testables sans base). */

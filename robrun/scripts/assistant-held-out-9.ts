@@ -1,6 +1,9 @@
 /* Jeu indépendant n° 9 : classe chaque réponse (correcte / partielle / incorrecte / clarification pertinente / refus justifié). Lecture seule.
    Usage : DATABASE_URL=… node node_modules/tsx/dist/cli.mjs scripts/assistant-held-out-9.ts [--json] */
+import { resolve } from 'node:path';
 import { createPrisma } from '@robrun/db';
+import { createManagedEncoder, semanticConfigFromEnv } from '@robrun/core';
+import { createWorkerLoader } from '@robrun/core/src/knowledge/semantic-process';
 import { askAssistant, type AssistantContext } from '@robrun/core';
 import { HELD_OUT_9 } from '../packages/core/benchmark/held-out-9';
 
@@ -8,12 +11,19 @@ type Cls = 'correcte' | 'partielle' | 'incorrecte' | 'clarification pertinente' 
 
 async function main() {
   const prisma = createPrisma(process.env.DATABASE_URL!);
-  const rows: { id: string; cat: string; q: string; want: string; got: string; cls: Cls; slugs: string[] }[] = [];
+  const sem = process.argv.includes('--semantique');
+  const cfg = semanticConfigFromEnv({ ASSISTANT_SEMANTIC: 'on' });
+  const enc = sem
+    ? createManagedEncoder(cfg, {
+        loader: createWorkerLoader({ workerPath: resolve('packages/core/src/knowledge/semantic-worker.mjs'), model: cfg.model }),
+      })
+    : null;
+  const rows: { sem: string; id: string; cat: string; q: string; want: string; got: string; cls: Cls; slugs: string[] }[] = [];
   for (const c of HELD_OUT_9) {
     let ctx: AssistantContext = {};
     let last = null as Awaited<ReturnType<typeof askAssistant>> | null;
     for (const q of c.turns) {
-      last = await askAssistant({ prisma, now: () => new Date() }, q, ctx);
+      last = await askAssistant({ prisma, now: () => new Date(), semantic: enc }, q, ctx);
       ctx = last.context;
     }
     const a = last!;
@@ -26,8 +36,18 @@ async function main() {
     } else if (want === 'CLARIFY')
       cls = a.status === 'CLARIFY' ? 'clarification pertinente' : a.status === 'NO_ANSWER' ? 'partielle' : 'incorrecte';
     else cls = a.status === 'NO_ANSWER' ? 'refus justifié' : a.status === 'CLARIFY' ? 'partielle' : 'incorrecte';
-    rows.push({ id: c.id, cat: c.category, q: c.turns.join(' → '), want, got: a.status, cls, slugs });
+    rows.push({
+      sem: a.semantic ? `${a.semantic.mode}:${a.semantic.similarity}` : '',
+      id: c.id,
+      cat: c.category,
+      q: c.turns.join(' → '),
+      want,
+      got: a.status,
+      cls,
+      slugs,
+    });
   }
+  await enc?.shutdown();
   await prisma.$disconnect();
   const count = (k: Cls) => rows.filter((r) => r.cls === k).length;
   const good = rows.filter((r) => ['correcte', 'clarification pertinente', 'refus justifié'].includes(r.cls)).length;
@@ -43,7 +63,7 @@ async function main() {
   console.log('--- hors correct ---');
   for (const r of rows.filter((x) => !['correcte', 'clarification pertinente', 'refus justifié'].includes(x.cls)))
     console.log(
-      `${r.id} [${r.cls}] « ${r.q} » attendu ${r.want}, obtenu ${r.got}${r.slugs.length ? ` (${r.slugs.slice(0, 3).join(', ')})` : ''}`,
+      `${r.id} [${r.cls}]${r.sem ? ' {' + r.sem + '}' : ''} « ${r.q} » attendu ${r.want}, obtenu ${r.got}${r.slugs.length ? ` (${r.slugs.slice(0, 3).join(', ')})` : ''}`,
     );
 }
 void main();

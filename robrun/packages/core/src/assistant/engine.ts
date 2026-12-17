@@ -32,11 +32,18 @@ import {
   type ParsedQuestion,
 } from './types';
 
+import type { TextEncoder } from '../knowledge/embeddings';
+import { getSharedSemanticEncoder } from './semantic-shared';
+import { withSemanticAssist, type SemanticThresholds } from './semantic-assist';
+
 export interface EngineDeps {
   prisma: PrismaClient;
   now?: () => Date;
   /** Appelé (sans attendre) quand la base de connaissances est vide : le site et le bot y branchent l'initialisation automatique. */
   onEmpty?: () => void;
+  /** Encodeur sémantique (phase 13.2) : absent ou en panne = moteur à règles seul, sans aucune différence visible. */
+  semantic?: TextEncoder | null;
+  semanticThresholds?: Partial<SemanticThresholds>;
 }
 
 // Stocké sur globalThis : Next.js peut charger ce module plusieurs fois (une copie par route) ; le crochet doit être partagé.
@@ -1212,6 +1219,13 @@ async function askCore(
   };
 }
 
+const VAGUE =
+  /^(aide(-| )?moi|explique(-moi)?|je fais quoi|que faire|help|et (celui|celle|ceux)(-| )(l[àa]|ci)|et (ça|ca)|donne(-moi)? (un )?(conseil|truc)s?)\s*[?!.]*$/i;
+export function isContentless(question: string, ctx: AssistantContext): boolean {
+  if (ctx.slugs?.length) return false;
+  return VAGUE.test(question.trim());
+}
+
 export async function askAssistant(
   deps: EngineDeps,
   question: string,
@@ -1235,7 +1249,19 @@ export async function askAssistant(
       sources: [],
     };
   }
-  const answer = await askCore(deps, question, ctx, opts);
+  // Entrée trop vague (aucun sujet, aucun contexte de conversation) : on demande une précision plutôt que de deviner une fiche.
+  if (isContentless(question, ctx)) {
+    return clarify(
+      parseQuestion('', ctx),
+      'Sur quel sujet voulez-vous de l’aide ? Citez par exemple une arme, un braquage, un véhicule ou une mécanique.',
+      ['Une arme', 'Un braquage', 'Un véhicule', 'Bien débuter'],
+      ctx,
+    );
+  }
+  const sem = deps.semantic === undefined ? await getSharedSemanticEncoder() : deps.semantic;
+  const answer = await withSemanticAssist({ ...deps, semantic: sem }, question, ctx, await askCore(deps, question, ctx, opts), (q) =>
+    askCore({ ...deps, semantic: null }, q, ctx, opts),
+  );
   if (ready === 'PARTIAL' && answer.status === 'NO_ANSWER' && answer.title === 'Pas de réponse fiable')
     return {
       ...answer,

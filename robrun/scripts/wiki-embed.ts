@@ -1,42 +1,27 @@
 /**
  * Calcule (ou met à jour, de façon incrémentale) les vecteurs sémantiques des fiches publiées — phase 13.2.
- * Exécution LOCALE ou CI, jamais dans le service web : le modèle (≈ 0,5 Go de mémoire) n'est pas chargé en production.
+ * Exécution LOCALE ou CI, jamais dans le service web : le modèle (≈ 0,5 Go de mémoire) tourne dans un processus enfant arrêté à la fin.
  *
  *   npm run wiki:embed             # nécessite DATABASE_URL ; télécharge le modèle une fois (hôtes Hugging Face)
  *
  * Le paquet `@huggingface/transformers` n'est PAS une dépendance du dépôt : installez-le hors dépôt (`npm i --no-save @huggingface/transformers`).
  * Aucune donnée de membre : seules les fiches publiées de l'encyclopédie sont encodées. Aucun coût.
  */
-import { syncEmbeddings, type TextEncoder } from '@robrun/core';
+import { resolve } from 'node:path';
+import { createManagedEncoder, semanticConfigFromEnv, syncEmbeddings } from '@robrun/core';
+import { createWorkerLoader } from '@robrun/core/src/knowledge/semantic-process';
 import { createPrisma } from '@robrun/db';
 
-const MODEL = 'Xenova/multilingual-e5-small';
-const DIM = 384;
-
-async function loadEncoder(): Promise<TextEncoder> {
-  const name = '@huggingface/transformers';
-  const lib = (await import(name).catch(() => null)) as {
-    pipeline: (task: string, model: string, o?: object) => Promise<(t: string[], o: object) => Promise<{ tolist(): number[][] }>>;
-  } | null;
-  if (!lib) throw new Error('Paquet @huggingface/transformers absent : `npm i --no-save @huggingface/transformers` puis relancez.');
-  const extractor = await lib.pipeline('feature-extraction', MODEL, { dtype: 'q8' });
-  return {
-    model: MODEL,
-    dim: DIM,
-    async encode(texts, kind) {
-      const out = await extractor(
-        texts.map((t) => `${kind}: ${t}`),
-        { pooling: 'mean', normalize: true },
-      );
-      return out.tolist();
-    },
-  };
+async function main() {
+  const cfg = { ...semanticConfigFromEnv({ ASSISTANT_SEMANTIC: 'on' }), timeoutMs: 120_000 };
+  const workerPath = resolve(process.env.ASSISTANT_SEMANTIC_WORKER ?? 'packages/core/src/knowledge/semantic-worker.mjs');
+  const encoder = createManagedEncoder(cfg, { loader: createWorkerLoader({ workerPath, model: cfg.model, maxOldSpaceMb: 1024 }) });
+  const prisma = createPrisma(process.env.DATABASE_URL ?? '');
+  try {
+    console.log(JSON.stringify(await syncEmbeddings(prisma, encoder, { batchSize: 8 })));
+  } finally {
+    await encoder.shutdown();
+    await prisma.$disconnect();
+  }
 }
-
-const prisma = createPrisma(process.env.DATABASE_URL ?? '');
-try {
-  const report = await syncEmbeddings(prisma, await loadEncoder());
-  console.log(JSON.stringify(report));
-} finally {
-  await prisma.$disconnect();
-}
+void main();

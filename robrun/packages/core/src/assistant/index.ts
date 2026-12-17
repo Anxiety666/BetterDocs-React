@@ -1,4 +1,6 @@
 export * from './types';
+export * from './semantic-assist';
+export * from './semantic-shared';
 export { parseQuestion, nextContext, extractBudget, extractPlayers, detectIntent, splitCompare, MAX_QUESTION } from './parse';
 export * from './calc';
 export { askAssistant, setEmptyKnowledgeHook, type EngineDeps } from './engine';
