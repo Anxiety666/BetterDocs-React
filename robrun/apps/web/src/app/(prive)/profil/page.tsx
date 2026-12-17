@@ -53,7 +53,7 @@ export default async function ProfilePage() {
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card flex flex-col items-center p-8 text-center">
-          <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={112} />
+          <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={112} name={name} />
           <p className="mt-4 text-xl font-semibold">{name}</p>
           <p className="text-sm text-dim">@{ctx.user.username}</p>
           {ctx.user.robPseudo && (

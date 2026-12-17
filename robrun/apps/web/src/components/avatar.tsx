@@ -1,26 +1,19 @@
 import { avatarUrl } from '@robrun/core';
+import { MemberAvatar } from './member-avatar';
 
+/** Avatar Discord d'un utilisateur connecté ; l'initiale s'affiche si l'image ne charge pas (jamais d'image cassée). */
 export function Avatar({
   discordId,
   hash,
   size = 40,
+  name = '?',
   className = '',
 }: {
   discordId: string;
   hash: string | null;
   size?: number;
+  name?: string;
   className?: string;
 }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={avatarUrl(discordId, hash, size >= 96 ? 256 : 128)}
-      alt=""
-      width={size}
-      height={size}
-      referrerPolicy="no-referrer"
-      className={`rounded-full bg-panel-2 object-cover ring-1 ring-line ${className}`}
-      style={{ width: size, height: size }}
-    />
-  );
+  return <MemberAvatar src={avatarUrl(discordId, hash, size >= 96 ? 256 : 128)} size={size} name={name} className={className} />;
 }

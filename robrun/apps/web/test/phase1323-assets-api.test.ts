@@ -3,7 +3,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { resetLocalRateLimits, type FetchLike } from '@robrun/core';
-import { handleAssetAction, handleAssetsDashboard, handleAssetsSync } from '@/server/handlers/assets';
+import { handleAssetAction, handleAssetsBatch, handleAssetsDashboard, handleAssetsSync } from '@/server/handlers/assets';
 import { testPrisma } from '../../../test-support/db';
 import { call, json, member, request, setupPhase2, type Env, type LoginResult } from './phase2-helpers';
 
@@ -97,5 +97,34 @@ describe('catalogue central des ressources (API)', () => {
     expect((await act({ action: 'reject', reason: 'droits retirés' })).status).toBe(200);
     expect((await db().gameAsset.findUniqueOrThrow({ where: { slug } })).imageStatus).toBe('REJECTED');
     rmSync(DIR, { recursive: true, force: true });
+  });
+
+  it('lot : 403 sans wiki.manage, CSRF exigé, validation groupée avec licence décrite, seuls les objets à valider changent', async () => {
+    const editor = await member(env, 'editor', [R_EDIT]);
+    const manager = await member(env, 'manager', [R_MANAGE]);
+    expect((await handleAssetsSync(env.deps, R('/api/admin/ressources', manager.session, 'POST', {}))).status).toBe(200);
+    const slugs = (await db().gameAsset.findMany({ take: 3, orderBy: { slug: 'asc' } })).map((a) => a.slug);
+    await db().gameAsset.update({
+      where: { slug: slugs[0]! },
+      data: { imageStatus: 'PROPOSED', imagePath: '/game-assets/items/a.webp', imageSha256: 'a'.repeat(64) },
+    });
+    const body = { action: 'validate', slugs, license: 'Autorisation écrite de l’éditeur (essai technique)' };
+    expect((await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', null, 'POST', body))).status).toBe(401);
+    expect((await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', editor.session, 'POST', body))).status).toBe(403);
+    expect(
+      (await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', manager.session, 'POST', body, { csrf: 'faux' }))).status,
+    ).toBe(403);
+    expect(
+      (await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', manager.session, 'POST', { ...body, license: 'x' }))).status,
+    ).toBe(400);
+    expect((await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', manager.session, 'POST', { ...body, extra: 1 }))).status).toBe(
+      400,
+    );
+    const r = await handleAssetsBatch(env.deps, R('/api/admin/ressources/lot', manager.session, 'POST', body));
+    expect(r.status).toBe(200);
+    const out = (await json(r)) as { done: string[]; failed: unknown[] };
+    expect(out.done).toEqual([slugs[0]]);
+    expect(out.failed).toHaveLength(2);
+    expect((await db().gameAsset.findUnique({ where: { slug: slugs[0]! } }))?.imageStatus).toBe('VALIDATED');
   });
 });

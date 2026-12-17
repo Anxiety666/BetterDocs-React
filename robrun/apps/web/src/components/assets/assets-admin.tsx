@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
+import { AssetsBatchPanel } from './assets-batch';
 
 interface Stats {
   total: number;
@@ -191,6 +192,8 @@ export function AssetsAdmin({ csrfToken }: { csrfToken: string }) {
           </ul>
         </section>
       )}
+
+      {data.canManage && <AssetsBatchPanel csrfToken={csrfToken} onChanged={() => void load()} />}
 
       <section className="space-y-4" aria-labelledby="as-list">
         <div className="flex flex-wrap items-end justify-between gap-3">

@@ -29,6 +29,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
+    "assets:import": "node node_modules/tsx/dist/cli.mjs scripts/assets-import.ts",
     "assets:sync": "node node_modules/tsx/dist/cli.mjs scripts/assets-sync.ts",
     "wiki:diagnostic": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/knowledge-diagnostic.ts",
     "wiki:embed": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-embed.ts",

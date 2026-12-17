@@ -115,7 +115,7 @@ function UserBadge({ ctx }: { ctx: AuthContext }) {
   const name = ctx.user.globalName ?? ctx.user.username;
   return (
     <div className="flex items-center gap-3">
-      <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={36} />
+      <Avatar discordId={ctx.user.discordId} hash={ctx.user.avatar} size={36} name={name} />
       <div className="min-w-0 leading-tight group-data-[collapsed=true]/shell:lg:sr-only">
         <p className="truncate text-sm font-semibold">{name}</p>
         <p className="truncate text-xs text-dim">@{ctx.user.username}</p>

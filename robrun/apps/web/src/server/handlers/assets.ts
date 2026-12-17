@@ -9,9 +9,11 @@ import {
   isSafeAssetPath,
   listAssets,
   proposeImage,
+  rejectBatch,
   rejectImage,
   sharedIconGroups,
   syncAssetCatalog,
+  validateBatch,
   validateImage,
   writeAudit,
 } from '@robrun/core';
@@ -139,6 +141,35 @@ export async function handleAssetAction(deps: Deps, req: Request, slug: string):
   } catch (e) {
     if (e instanceof AssetError)
       return apiError(e.code === 'not_found' ? 404 : e.code === 'rights_required' ? 422 : 400, e.code, e.message);
+    throw e;
+  }
+}
+
+const batchSchema = z.discriminatedUnion('action', [
+  z
+    .object({ action: z.literal('validate'), slugs: z.array(z.string().regex(SLUG)).min(1).max(200), license: z.string().min(5).max(300) })
+    .strict(),
+  z
+    .object({ action: z.literal('reject'), slugs: z.array(z.string().regex(SLUG)).min(1).max(200), reason: z.string().min(3).max(300) })
+    .strict(),
+]);
+
+/** POST /api/admin/ressources/lot — validation ou rejet GROUPÉ (jusqu'à 200 objets au statut « à valider », une licence décrite pour tout le lot). */
+export async function handleAssetsBatch(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: MANAGE, mutate: true, userLimit: { name: 'assets-batch', limit: 10, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, batchSchema, 16_384);
+  if (!body.ok) return body.response;
+  const actor = { discordId: g.ctx.user.discordId, name: g.ctx.user.username };
+  try {
+    const d = body.data;
+    const r =
+      d.action === 'validate'
+        ? await validateBatch(deps.prisma, d.slugs, { license: d.license, actor, now: deps.now() })
+        : await rejectBatch(deps.prisma, d.slugs, { reason: d.reason, actor });
+    return jsonResponse(r);
+  } catch (e) {
+    if (e instanceof AssetError) return apiError(e.code === 'rights_required' ? 422 : 400, e.code, e.message);
     throw e;
   }
 }
