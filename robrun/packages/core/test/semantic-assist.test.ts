@@ -30,4 +30,9 @@ describe('assistance sémantique (phase 13.2)', () => {
       noAns,
     );
   });
+  it('ne « sauve » jamais une lacune connue', async () => {
+    const gap = { status: 'NO_ANSWER', title: 'Pas de réponse fiable', knownGap: true } as unknown as Answer;
+    const enc = { model: 'm', dim: 8, encode: () => Promise.reject(new Error('ne doit pas être appelé')) };
+    expect(await withSemanticAssist({ prisma: {} as never, semantic: enc }, 'q', {}, gap, () => Promise.reject(new Error('x')))).toBe(gap);
+  });
 });

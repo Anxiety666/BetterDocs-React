@@ -135,7 +135,8 @@ export async function runAssistantCommand(
     }
   }
   const start = Date.now();
-  const answer = await askAssistant(deps, q.question, ctx, q.intent ? { forceIntent: q.intent } : {});
+  // Le bot n'a aucun droit sur les vecteurs : pas de second avis sémantique (ni de modèle chargé pour rien).
+  const answer = await askAssistant({ ...deps, semantic: null }, q.question, ctx, q.intent ? { forceIntent: q.intent } : {});
   if (usage) await recordQuestion(deps.prisma, { channel: 'DISCORD', question: q.question, answer, latencyMs: Date.now() - start });
   return { ok: true, answer, question: q.question };
 }

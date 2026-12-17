@@ -33,6 +33,7 @@ import {
 } from './types';
 
 import type { TextEncoder } from '../knowledge/embeddings';
+import { withRelatedResources } from './related';
 import { getSharedSemanticEncoder } from './semantic-shared';
 import { withSemanticAssist, type SemanticThresholds } from './semantic-assist';
 
@@ -1011,7 +1012,7 @@ async function askCore(
     const base = noAnswer(parseQuestion('', ctx), ctx);
     return { ...base, title: 'Hors du périmètre de l’assistant', summary: GUARD_MESSAGES[refused] };
   }
-  if (knownGap(question)) return noAnswer(parseQuestion('', ctx), ctx);
+  if (knownGap(question)) return { ...noAnswer(parseQuestion('', ctx), ctx), knownGap: true };
   const fixed = await correctTypos(deps.prisma, question, KNOWN_WORDS, now.getTime());
   fixed.text = fixed.text.replace(
     /\b(gun shop|equipment store|jewelry store|electronics store|armurerie|bijouterie)\s+(est|ouest)\b/giu,
@@ -1259,9 +1260,10 @@ export async function askAssistant(
     );
   }
   const sem = deps.semantic === undefined ? await getSharedSemanticEncoder() : deps.semantic;
-  const answer = await withSemanticAssist({ ...deps, semantic: sem }, question, ctx, await askCore(deps, question, ctx, opts), (q) =>
+  const assisted = await withSemanticAssist({ ...deps, semantic: sem }, question, ctx, await askCore(deps, question, ctx, opts), (q) =>
     askCore({ ...deps, semantic: null }, q, ctx, opts),
   );
+  const answer = await withRelatedResources(deps.prisma, assisted);
   if (ready === 'PARTIAL' && answer.status === 'NO_ANSWER' && answer.title === 'Pas de réponse fiable')
     return {
       ...answer,

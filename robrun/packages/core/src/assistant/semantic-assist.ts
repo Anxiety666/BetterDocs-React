@@ -70,7 +70,7 @@ export async function withSemanticAssist(
 ): Promise<Answer> {
   const encoder = deps.semantic;
   if (!encoder || original.semantic) return original;
-  const rescue = original.status === 'NO_ANSWER' && original.title === 'Pas de réponse fiable';
+  const rescue = original.status === 'NO_ANSWER' && !original.knownGap && original.title === 'Pas de réponse fiable';
   // Remplacement : réponse sans tableau ni calcul (les réponses calculées sont déterministes et gardées), dont les sources semblent étrangères.
   const maybeWrong =
     original.status === 'ANSWER' && original.sources.length > 0 && original.tables.length === 0 && REPLACEABLE.has(original.intent);

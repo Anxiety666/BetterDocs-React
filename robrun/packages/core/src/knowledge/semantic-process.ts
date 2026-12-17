@@ -37,7 +37,7 @@ export function createWorkerLoader(opts: {
   return () =>
     new Promise((resolve, reject) => {
       const child: ChildProcess = fork(opts.workerPath, [], {
-        env: { ...passthroughEnv(), ASSISTANT_SEMANTIC_MODEL: opts.model },
+        env: { ...passthroughEnv(), ASSISTANT_SEMANTIC_MODEL: opts.model } as unknown as NodeJS.ProcessEnv,
         execArgv: [`--max-old-space-size=${opts.maxOldSpaceMb ?? 256}`],
         stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
       });

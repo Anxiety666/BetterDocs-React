@@ -61,6 +61,16 @@ interface Overview {
   limits: { perMinute: { min: number; max: number }; perDay: { min: number; max: number } };
   canManage: boolean;
   engine: { id: string };
+  semantic?: {
+    enabled: boolean;
+    model: string;
+    embeddedPassages: number;
+    state: string;
+    requests: number;
+    cacheHits: number;
+    failures: number;
+    lastError: string | null;
+  };
 }
 interface TestResult {
   answer: {
@@ -224,6 +234,19 @@ export function AssistantAdmin({ csrfToken }: { csrfToken: string }) {
               <dt className="text-xs text-fg-muted">Moteur</dt>
               <dd>{data.engine.id}</dd>
             </div>
+            {data.semantic ? (
+              <div>
+                <dt className="text-xs text-fg-muted">Second avis sémantique</dt>
+                <dd>
+                  {data.semantic.enabled ? `actif (${data.semantic.state})` : 'désactivé (moteur à règles seul)'}
+                  {' · '}
+                  <span className="tabular-nums">{data.semantic.embeddedPassages}</span> passages vectorisés
+                  {data.semantic.enabled
+                    ? ` · ${data.semantic.requests} requêtes, ${data.semantic.cacheHits} en cache, ${data.semantic.failures} échecs`
+                    : ''}
+                </dd>
+              </div>
+            ) : null}
           </dl>
           {data.knowledge.messages.length > 0 ? (
             <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-fg-muted">

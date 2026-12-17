@@ -101,6 +101,8 @@ export interface Answer {
   confidence: Confidence;
   context: AssistantContext;
   /** Présent quand la question a été rapprochée d'une fiche par la recherche sémantique (modèle d'embeddings local, jamais un modèle de langage). */
+  /** Refus volontaire (sujet connu comme absent de l'encyclopédie) : jamais « sauvé » par la recherche sémantique. */
+  knownGap?: boolean;
   semantic?: { similarity: number; matched: string; mode: 'rescue' | 'replace' };
 }
 

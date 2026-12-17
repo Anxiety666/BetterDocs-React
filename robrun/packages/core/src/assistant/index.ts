@@ -10,3 +10,4 @@ export * from './admin';
 export * from './suggestions';
 export * from './commands';
 export * from './deepen';
+export * from './related';

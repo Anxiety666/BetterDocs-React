@@ -3,7 +3,7 @@
  * délai dépassé, circuit ouvert) lève `SemanticUnavailable` : l'appelant retombe alors sur le moteur lexical, sans erreur visible.
  * Le modèle vit dans un PROCESSUS ENFANT chargé à la demande puis arrêté après inactivité : c'est le seul moyen de rendre réellement la
  * mémoire native (onnxruntime) au système (mesuré : décharger le modèle dans le même processus ne libère que ≈ 15 %).
- * Aucun texte de membre n'est stocké : le cache ne garde que le vecteur d'une question normalisée, en mémoire, borné, jamais persisté.
+ * Le cache garde, en mémoire seulement (jamais persisté, borné), les vecteurs indexés par le texte NORMALISÉ des questions récentes de tous les membres.
  */
 import type { TextEncoder } from './embeddings';
 
@@ -46,6 +46,10 @@ const int = (v: string | undefined, d: number, min: number, max: number): number
 };
 
 /** Lecture de l'environnement : `ASSISTANT_SEMANTIC=on|off` (défaut : off en production, off aussi en test, on en développement). */
+function validModel(v: string | null): string {
+  return v !== null && /^[\w.-]+\/[\w.-]+$/.test(v) ? v : SEMANTIC_DEFAULTS.model;
+}
+
 function nonEmpty(v: string | undefined): string | null {
   const t = v?.trim();
   return t === undefined || t === '' ? null : t;
@@ -57,7 +61,7 @@ export function semanticConfigFromEnv(env: Env): SemanticConfig {
   const enabled = mode === 'on' ? true : mode === 'off' ? false : !production && env.NODE_ENV !== 'test';
   return {
     enabled,
-    model: nonEmpty(env.ASSISTANT_SEMANTIC_MODEL) ?? SEMANTIC_DEFAULTS.model,
+    model: validModel(nonEmpty(env.ASSISTANT_SEMANTIC_MODEL)),
     dim: int(env.ASSISTANT_SEMANTIC_DIM, SEMANTIC_DEFAULTS.dim, 8, 4096),
     idleSeconds: int(env.ASSISTANT_SEMANTIC_IDLE_SECONDS, SEMANTIC_DEFAULTS.idleSeconds, 5, 86_400),
     maxConcurrent: int(env.ASSISTANT_SEMANTIC_MAX_CONCURRENT, SEMANTIC_DEFAULTS.maxConcurrent, 1, 8),
@@ -154,7 +158,8 @@ export function createManagedEncoder(cfg: SemanticConfig, deps: ManagedDeps): Ma
   };
   const fail = (e: unknown) => {
     st.failures++;
-    st.lastError = (e instanceof Error ? e.message : 'erreur').slice(0, 160);
+    // Code de raison seulement : le message brut de l'enfant peut contenir un chemin local ou une URL.
+    st.lastError = e instanceof SemanticUnavailable ? e.reason : 'error';
     if (++consecutiveFailures >= 3) circuitUntil = now() + 5 * 60_000;
   };
   const acquire = async (): Promise<void> => {
@@ -193,9 +198,9 @@ export function createManagedEncoder(cfg: SemanticConfig, deps: ManagedDeps): Ma
     })();
     return loading;
   };
-  const withTimeout = <T>(p: Promise<T>): Promise<T> =>
+  const withTimeout = <T>(p: Promise<T>, ms = cfg.timeoutMs): Promise<T> =>
     new Promise<T>((resolve, reject) => {
-      const t = setTimeout(() => reject(new SemanticUnavailable('timeout')), cfg.timeoutMs);
+      const t = setTimeout(() => reject(new SemanticUnavailable('timeout')), ms);
       t.unref();
       p.then(
         (v) => {
@@ -230,7 +235,7 @@ export function createManagedEncoder(cfg: SemanticConfig, deps: ManagedDeps): Ma
       await acquire();
       try {
         stopIdle();
-        const r = await withTimeout(ensureLoaded());
+        const r = await withTimeout(ensureLoaded(), Math.max(cfg.timeoutMs, 60_000));
         const out = await withTimeout(r.encode(texts, kind));
         consecutiveFailures = 0;
         if (cacheable && out[0]) {

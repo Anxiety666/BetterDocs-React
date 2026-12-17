@@ -1,7 +1,7 @@
 {
   "_note": "Catalogue PRÉPARATOIRE de la future phase « bibliothèque d'icônes premium » (feuille de route). Données seulement : aucune génération n'est lancée par ce fichier. Jamais de texte, de nom, de logo ni de marque dans les images (identité provisoire). Les sujets d'équipement restent génériques : aucune arme ni aucun objet du jeu n'est reproduit à l'identique.",
   "style": {
-    "common": "premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat neutral mid-grey background for clean cut-out, no text, no letters, no numbers, no logo, no watermark",
+    "common": "premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat pure magenta (#FF00FF) chroma-key background, no grey, no magenta on the object, for clean cut-out, no text, no letters, no numbers, no logo, no watermark",
     "negative": "text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor",
     "palette": "acier froid, laiton usé, accent rouge-orangé sobre ; teinte d'univers discrète via la lumière de contour seulement"
   },

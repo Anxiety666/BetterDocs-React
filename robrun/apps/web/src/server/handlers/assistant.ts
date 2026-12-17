@@ -13,6 +13,7 @@ import {
   submitFeedback,
   writeAudit,
   ENGINE_ID,
+  sharedSemanticStatus,
   ENGINE_LABEL_FR,
   LIMITS,
   assistantStats,
@@ -208,14 +209,27 @@ export async function handleAssistantAdminOverview(deps: Deps, req: Request): Pr
   const g = await guardApi(deps, req, { required: REVIEW, userLimit: { name: 'assistant-review', limit: 60, windowMs: 60_000 } });
   if (!g.ok) return g.response;
   const days = new URL(req.url).searchParams.get('days') === '30' ? 30 : 7;
-  const [settings, stats, unanswered, coverage, knowledge] = await Promise.all([
+  const [settings, stats, unanswered, coverage, knowledge, embeddedPassages] = await Promise.all([
     getAssistantSettings(deps.prisma),
     assistantStats(deps.prisma, days),
     listUnanswered(deps.prisma, days),
     knowledgeCoverage(deps.prisma),
     knowledgeDiagnostic(deps.prisma),
+    deps.prisma.knowledgeEmbedding.count(),
   ]);
+  // Second avis sémantique (lecture seule, aucune donnée de membre) : désactivé par défaut en production.
+  const sem = sharedSemanticStatus();
   return jsonResponse({
+    semantic: {
+      enabled: sem.enabled,
+      model: sem.model,
+      embeddedPassages,
+      state: sem.stats?.state ?? (sem.enabled ? 'idle' : 'off'),
+      requests: sem.stats?.requests ?? 0,
+      cacheHits: sem.stats?.cacheHits ?? 0,
+      failures: sem.stats?.failures ?? 0,
+      lastError: sem.stats?.lastError ?? null,
+    },
     settings,
     stats,
     unanswered,
