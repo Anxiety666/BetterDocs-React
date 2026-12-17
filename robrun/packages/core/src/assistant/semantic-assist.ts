@@ -24,11 +24,11 @@ export interface SemanticThresholds {
   replaceZ: number;
 }
 export const DEFAULT_SEMANTIC_THRESHOLDS: SemanticThresholds = {
-  rescueMin: 0.8,
+  rescueMin: 0.83,
   replaceMin: 0.83,
   unrelatedMax: 0.8,
   margin: 0.005,
-  rescueZ: 3,
+  rescueZ: 3.5,
   replaceZ: 3.5,
 };
 
