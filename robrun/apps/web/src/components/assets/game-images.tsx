@@ -23,7 +23,7 @@ export function GameItemVisual({
   slug,
   kind,
   className = '',
-  imgClassName = 'h-full w-full object-contain',
+  imgClassName = 'object-contain',
   label,
 }: {
   slug?: string | null;

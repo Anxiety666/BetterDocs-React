@@ -19,6 +19,7 @@ export const PAGES = [
   ['membre', '/renseignements', 'renseignements'],
   ['membre', '/zobium-intelligence', 'intelligence'],
   ['membre', '/strategie', 'strategy'],
+  ['membre', '/strategie?onglet=armes', 'strategy-armes'],
   ['membre', '/classement', 'classement'],
   ['membre', '/aide', 'aide'],
   ['capitaine', '/finances', 'finances'],
@@ -33,6 +34,7 @@ export const PAGES = [
   ['proprio', '/admin/encyclopedie', 'admin-encyclopedie'],
   ['proprio', '/admin/academie', 'admin-academie'],
   ['proprio', '/admin/veille', 'admin-veille'],
+  ['proprio', '/admin/ressources', 'admin-ressources'],
   ['proprio', '/admin/permissions', 'admin-permissions'],
   ['proprio', '/admin/bot', 'admin-bot'],
 ];
