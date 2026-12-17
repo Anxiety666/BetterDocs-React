@@ -11,6 +11,8 @@ import { Logo } from './logo';
 import { SiteFooter } from './site-footer';
 import { ShellFrame, SidebarToggle } from './shell-frame';
 import { countFailedFinancialNotifications } from '@robrun/core';
+import { loadGameImages } from '@/server/game-images';
+import { GameImagesProvider } from './assets/game-images';
 import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
@@ -207,6 +209,7 @@ export async function AppShell({
     group: NAV_GROUPS.find((g) => g.id === r.group)?.title ?? 'Administration',
   }));
   const site = await loadPublicSettings();
+  const gameImages = await loadGameImages();
   const universe = universeOf(current);
   const has = (h: string) => routes.some((r) => r.href === h);
   const candidates: (TabItem | null)[] = [
@@ -325,7 +328,7 @@ export async function AppShell({
               </span>
             </Link>
           )}
-          {children}
+          <GameImagesProvider images={gameImages}>{children}</GameImagesProvider>
           <SiteFooter className="mt-16" />
         </main>
       </div>

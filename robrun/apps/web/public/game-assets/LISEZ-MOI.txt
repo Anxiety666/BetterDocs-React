@@ -1,0 +1,3 @@
+Dossier des images du jeu validées (catalogue central, phase 13.2.3).
+Il est VOLONTAIREMENT vide : les images de ROB RUN appartiennent à leur éditeur. Un fichier n'y est déposé qu'avec une autorisation écrite,
+puis proposé et validé (licence décrite) dans /admin/ressources. Formats : webp, avif ou png, 2 Mo maximum, noms en minuscules.

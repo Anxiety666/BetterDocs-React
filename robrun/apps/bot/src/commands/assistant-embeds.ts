@@ -89,7 +89,7 @@ function sourcesField(a: Answer): { name: string; value: string } | null {
   };
 }
 
-export function answerEmbed(a: Answer, pages: string[], page: number): Embed {
+export function answerEmbed(a: Answer, pages: string[], page: number, thumbnailUrl?: string | null): Embed {
   const color = a.status === 'NO_ANSWER' ? COLOR.warning : a.status === 'CLARIFY' ? COLOR.info : COLOR.brand;
   const src = sourcesField(a);
   const conf = a.status === 'ANSWER' ? ` · ${CONF[a.confidence] ?? ''}` : '';
@@ -98,6 +98,7 @@ export function answerEmbed(a: Answer, pages: string[], page: number): Embed {
     title: `${a.status === 'ANSWER' ? '🧠 ' : ''}${a.title}${pages.length > 1 ? ` (${page + 1}/${pages.length})` : ''}`,
     description: pages[page] ?? '',
     ...(page === 0 && src ? { fields: [src] } : {}),
+    ...(page === 0 && thumbnailUrl ? { thumbnail: { url: thumbnailUrl } } : {}),
     footer: { text: clip(`${ZI_FOOTER}${conf}`, 2000) },
   };
 }

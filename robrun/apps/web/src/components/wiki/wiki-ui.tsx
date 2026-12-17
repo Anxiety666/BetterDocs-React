@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
 import type { CSSProperties, ReactNode } from 'react';
 import { Emblem, emblemKindOf } from '@/components/ui/emblems';
-import { Glyph, glyphKindOf } from '@/components/ui/glyphs';
+import { glyphKindOf } from '@/components/ui/glyphs';
+import { GameItemVisual } from '@/components/assets/game-images';
 
 const nf = new Intl.NumberFormat('fr-FR');
 export const df = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium' });
@@ -177,7 +178,8 @@ export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
       >
         <span className="da-loot-stage" aria-hidden="true">
           {visual ? (
-            <Glyph
+            <GameItemVisual
+              slug={e.slug}
               kind={glyphKindOf(`${e.category ?? ''} ${f.subtype ?? ''}`)}
               className="h-20 w-full max-w-60 px-4 opacity-90 transition-transform duration-200 group-hover:scale-[1.03]"
             />
@@ -239,7 +241,11 @@ export function FamilyCard({ base, variants, from }: { base: string; variants: C
       <div className="da-loot h-full min-h-64" style={{ '--rar': rar?.color ?? 'var(--color-line-strong)' } as CSSProperties}>
         <span className="da-loot-stage" aria-hidden="true">
           {visual ? (
-            <Glyph kind={glyphKindOf(`${first.category ?? ''} ${f0.subtype ?? ''}`)} className="h-20 w-full max-w-60 px-4 opacity-90" />
+            <GameItemVisual
+              slug={first.slug}
+              kind={glyphKindOf(`${first.category ?? ''} ${f0.subtype ?? ''}`)}
+              className="h-20 w-full max-w-60 px-4 opacity-90"
+            />
           ) : (
             <Emblem kind={emblemKindOf(first.kind)} className="h-16 w-32 text-[var(--rar)] opacity-80" />
           )}

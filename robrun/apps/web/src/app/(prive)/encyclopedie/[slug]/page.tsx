@@ -12,7 +12,8 @@ import {
 import { AppShell } from '@/components/app-shell';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
-import { Glyph, GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
+import { GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
+import { GameItemVisual } from '@/components/assets/game-images';
 import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
 import { fromParam } from '@/lib/wiki-links';
 import { getDeps } from '@/server/deps';
@@ -125,7 +126,7 @@ export default async function WikiEntry({
         {e.outdatedNote && <p className="card border-signal/60 p-4 text-sm">{e.outdatedNote}</p>}
         {(e.kind === 'WEAPON' || e.kind === 'VEHICLE') && (
           <div className="card flex flex-wrap items-center gap-4 p-4">
-            <Glyph kind={glyphKindOf(s(d.type) ?? s(d.typeFr))} className="h-14 w-40 u-text" />
+            <GameItemVisual slug={e.slug} kind={glyphKindOf(s(d.type) ?? s(d.typeFr))} className="h-14 w-40 u-text" />
             <GlyphNote />
           </div>
         )}

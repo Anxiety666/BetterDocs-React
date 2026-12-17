@@ -1,0 +1,271 @@
+{
+  "total": 482,
+  "byCategory": {
+    "weapons": 46,
+    "armor-bags": 14,
+    "medicine": 5,
+    "ammo-grenades": 9,
+    "valuables": 231,
+    "keys-tools": 58,
+    "drugs": 13,
+    "vehicles": 8,
+    "base": 81,
+    "car-upgrades": 17
+  },
+  "withIconId": 482,
+  "sharedIconIds": [
+    {
+      "externalId": "defense_module_1",
+      "slugs": ["electronic-fuse-1", "electronic-fuse-4"]
+    }
+  ],
+  "sameNameGroups": [
+    {
+      "name": "sports bag",
+      "slugs": ["sports-bag-2", "sports-bag-3", "sports-bag-4"]
+    },
+    {
+      "name": "versatile pouch",
+      "slugs": ["versatile-pouch-1", "versatile-pouch-2", "versatile-pouch-3", "versatile-pouch-4"]
+    },
+    {
+      "name": "injector",
+      "slugs": ["injector-1", "injector-2"]
+    },
+    {
+      "name": "painkillers",
+      "slugs": ["painkillers-1", "painkillers-2"]
+    },
+    {
+      "name": "steel plate",
+      "slugs": ["steel-plate-1", "steel-plate-2"]
+    },
+    {
+      "name": "painting",
+      "slugs": ["painting-picture-fake-1", "painting-picture-tube-1", "painting-2", "painting-3"]
+    },
+    {
+      "name": "safe key",
+      "slugs": [
+        "safe-key-1",
+        "safe-key-2",
+        "safe-key-3",
+        "safe-key-4",
+        "safe-key-5",
+        "safe-key-6",
+        "safe-key-7",
+        "safe-key-8",
+        "safe-key-9",
+        "safe-key-10",
+        "safe-key-11",
+        "safe-key-12",
+        "safe-key-13",
+        "safe-key-14"
+      ]
+    },
+    {
+      "name": "room key",
+      "slugs": [
+        "room-key-1",
+        "room-key-2",
+        "room-key-3",
+        "room-key-4",
+        "room-key-5",
+        "room-key-6",
+        "room-key-7",
+        "room-key-8",
+        "room-key-9",
+        "room-key-10",
+        "room-key-11",
+        "room-key-12",
+        "room-key-13"
+      ]
+    },
+    {
+      "name": "keycard",
+      "slugs": ["keycard-3", "keycard-2", "keycard-1", "keycard-6"]
+    },
+    {
+      "name": "id card",
+      "slugs": ["id-card-4", "id-card-5"]
+    },
+    {
+      "name": "police radio",
+      "slugs": ["police-radio-police-radio-1", "police-radio-car-police-radio-1"]
+    },
+    {
+      "name": "label printer",
+      "slugs": ["label-printer-1", "label-printer-2"]
+    },
+    {
+      "name": "tool box",
+      "slugs": [
+        "tool-box-cargo_exchange_workbench_additional_slot_upgrade",
+        "tool-box-cargo_exchange_workbench_additional_double_slot_upgrade"
+      ]
+    },
+    {
+      "name": "banknote counter",
+      "slugs": ["banknote-counter-1", "banknote-counter-2", "banknote-counter-3"]
+    },
+    {
+      "name": "harvest package",
+      "slugs": ["harvest-package-1", "harvest-package-2", "harvest-package-3"]
+    },
+    {
+      "name": "deposit box keys",
+      "slugs": ["deposit-box-keys-1", "deposit-box-keys-1-full"]
+    },
+    {
+      "name": "usb hacking tool",
+      "slugs": ["usb-hacking-tool-1", "usb-hacking-tool-1-full"]
+    },
+    {
+      "name": "code tablet",
+      "slugs": ["code-tablet-1", "code-tablet-1-full"]
+    },
+    {
+      "name": "cargo sheet",
+      "slugs": ["cargo-sheet-1", "cargo-sheet-2", "cargo-sheet-3", "cargo-sheet-1-full", "cargo-sheet-2-full", "cargo-sheet-3-full"]
+    },
+    {
+      "name": "action camera",
+      "slugs": [
+        "action-camera-1",
+        "action-camera-2",
+        "action-camera-3",
+        "action-camera-1-full",
+        "action-camera-2-full",
+        "action-camera-3-full"
+      ]
+    },
+    {
+      "name": "electronic fuse",
+      "slugs": ["electronic-fuse-1", "electronic-fuse-2", "electronic-fuse-3", "electronic-fuse-4"]
+    },
+    {
+      "name": "alarm system",
+      "slugs": ["alarm-system-personal-alarm-1", "alarm-system-location-alarm-1", "alarm-system-clan-alarm-1"]
+    },
+    {
+      "name": "decoder",
+      "slugs": ["decoder-2", "decoder-1", "decoder-3"]
+    },
+    {
+      "name": "settlement title",
+      "slugs": ["settlement-title-1", "settlement-title-2", "settlement-title-3"]
+    },
+    {
+      "name": "land plot title",
+      "slugs": ["land-plot-title-1", "land-plot-title-2", "land-plot-title-3"]
+    },
+    {
+      "name": "crystalline powder",
+      "slugs": ["crystalline-powder-1", "crystalline-powder-2", "crystalline-powder-3"]
+    },
+    {
+      "name": "chemical reactor",
+      "slugs": ["chemical-reactor-1", "chemical-reactor-2", "chemical-reactor-3"]
+    },
+    {
+      "name": "industrial freezer",
+      "slugs": ["industrial-freezer-1", "industrial-freezer-2", "industrial-freezer-3"]
+    },
+    {
+      "name": "poker chips",
+      "slugs": ["poker-chips-1", "poker-chips-5", "poker-chips-25", "poker-chips-50", "poker-chips-100"]
+    },
+    {
+      "name": "bolt cutter",
+      "slugs": ["bolt-cutter-bolt_cutter", "bolt-cutter-super_bolt_cutter"]
+    }
+  ],
+  "variantFamilies": [
+    {
+      "family": "RC 5.56",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "CB45",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "DRM-14",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "JP-7",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "MC-10",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "PDW90",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "AP Scalar",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "Harris 500",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "ORDR-12",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "TAG-12K",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "DP-9",
+      "category": "weapons",
+      "ranks": [1, 2]
+    },
+    {
+      "family": "LBR-44",
+      "category": "weapons",
+      "ranks": [1, 2]
+    },
+    {
+      "family": "STAR-H",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "SR Reaper",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "KL-545",
+      "category": "weapons",
+      "ranks": [1, 2, 3]
+    },
+    {
+      "family": "LM 249",
+      "category": "weapons",
+      "ranks": [2]
+    },
+    {
+      "family": "Vulture 50",
+      "category": "weapons",
+      "ranks": [1, 2]
+    }
+  ],
+  "duplicateSlugs": []
+}

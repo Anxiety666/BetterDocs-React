@@ -96,6 +96,7 @@ export default async function AdminHome() {
         '/admin/encyclopedie',
         '/admin/academie',
         '/admin/veille',
+        '/admin/ressources',
       ]),
     },
     {

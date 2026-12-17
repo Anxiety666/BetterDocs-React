@@ -96,6 +96,11 @@ export const itemsSchema = z.object({
         category: z.string().max(40),
         type: text(60).catch(''),
         tier: z.number().int().min(0).max(20).nullable().catch(null),
+        icon: z
+          .string()
+          .regex(/^[a-z0-9][a-z0-9_.-]{0,80}$/)
+          .nullable()
+          .catch(null),
         rarity: z.number().int().min(0).max(20).nullable().catch(null),
         text: text(300).catch(''),
         size: text(20).nullable().catch(null),

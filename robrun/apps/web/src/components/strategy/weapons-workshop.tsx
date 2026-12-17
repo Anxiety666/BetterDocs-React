@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { Glyph, GlyphNote, glyphKindOf } from '../ui/glyphs';
+import { GlyphNote, glyphKindOf } from '../ui/glyphs';
+import { GameItemVisual } from '../assets/game-images';
 import { createPortal } from 'react-dom';
 import { STYLE_LABELS, compareWeapons, fmtMoney, weaponMetrics, type WeaponMetrics } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
@@ -106,7 +107,7 @@ function WeaponCard({
   return (
     <li className={`da-weapon ${picked ? 'da-weapon-on' : ''}`}>
       <div className="da-loot-stage !h-28 u-text" aria-hidden="true">
-        <Glyph kind={glyphKindOf(r.type ?? r.typeFr)} className="h-16 w-full max-w-56 px-4 opacity-90" />
+        <GameItemVisual slug={r.slug} kind={glyphKindOf(r.type ?? r.typeFr)} className="h-16 w-full max-w-56 px-4 opacity-90" />
         <span className="absolute left-3 top-3 rounded-md bg-black/50 px-2 py-0.5 text-xs text-dim">{r.typeFr ?? r.type ?? 'Arme'}</span>
         <span className="absolute right-3 top-3 rounded-md bg-black/60 px-2 py-0.5 text-sm tabular-nums text-fg">
           {r.buy !== null ? fmtMoney(r.buy) : 'n.d.'}

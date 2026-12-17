@@ -366,6 +366,17 @@ export const ROUTES = [
     icon: 'info',
   },
   {
+    href: '/admin/ressources',
+    label: 'Ressources du jeu',
+    description:
+      'Catalogue central des objets du jeu : combien ont une image autorisée, associations incertaines, licences à vérifier. Proposer, valider ou rejeter une image ; rien n’est téléchargé ni affiché sans licence décrite.',
+    requires: ['wiki.edit'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Ressources du jeu',
+    icon: 'info',
+  },
+  {
     href: '/admin/wipe',
     label: 'Wipe (changement de serveur)',
     description: 'Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.',

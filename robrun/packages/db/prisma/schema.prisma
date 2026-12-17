@@ -1321,6 +1321,46 @@ model KnowledgeChunk {
   @@unique([entryId, ord])
 }
 
+/// Catalogue central des ressources graphiques du jeu (phase 13.2.3). Une ligne = un objet RÉEL du jeu, identifié par l'identifiant de la source
+/// (`slug` MetaForge = identifiant stable, `externalId` = clé d'icône de la source), jamais par ressemblance de nom. Aucune image n'est affichée tant que
+/// `imageStatus = VALIDATED` ET `licenseStatus = VERIFIED` ET un fichier local avec empreinte existe (voir `assets/policy.ts`). Jamais de DELETE.
+model GameAsset {
+  id             String    @id @default(cuid())
+  slug           String    @unique
+  source         String    @default("metaforge")
+  externalId     String?
+  nameEn         String
+  nameFr         String?
+  translations   Json      @default("{}")
+  category       String
+  itemType       String?
+  variantFamily  String?
+  variantRank    Int?
+  tier           Int?
+  /// Fichier local servi par le site (jamais une URL externe) et son empreinte SHA-256.
+  imagePath      String?
+  imageSha256    String?
+  /// Images secondaires : liste de {path, sha256, kind}.
+  images         Json      @default("[]")
+  model3dPath    String?
+  sourceUrl      String?
+  license        String?
+  licenseStatus  String    @default("UNVERIFIED")
+  imageStatus    String    @default("MISSING")
+  availability   String    @default("AVAILABLE")
+  gameVersion    String?
+  verifiedAt     DateTime? @db.Timestamptz(3)
+  /// Champs corrigés à la main : une synchronisation ne les écrase jamais.
+  lockedFields   String[]  @default([])
+  note           String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+
+  @@index([category])
+  @@index([imageStatus])
+  @@index([variantFamily])
+}
+
 /// Vecteurs sémantiques des passages publiés (phase 13.2). Texte = connaissances du jeu seulement (jamais de donnée de membre).
 /// Recalculé hors production (`npm run wiki:embed`) ; `contentHash` rend le recalcul incrémental. Le bot n'y a aucun droit.
 model KnowledgeEmbedding {
