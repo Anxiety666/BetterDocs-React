@@ -20,3 +20,6 @@ Par catégorie (orchestrateur) : références 2/6, plusieurs sujets 3/3, préfé
 
 ## Suite
 Aucune correction du moteur n'est faite sur la base de ces questions sans jeu de contrôle : toute correction sera mesurée sur un jeu n° 14 indépendant, et les scores postérieurs seront marqués NON indépendants.
+
+## Correction postérieure (NON indépendante)
+Seule correction faite après lecture du premier passage : garde de confidentialité élargie à des familles de formulations (conversations/messages d'autres membres ; membres porteurs d'un rôle d'administration), sans exception propre à une question. Orchestrateur : 26/38 = 68,4 % (NON indépendant, aucune preuve d'IA). Non-régression : n°9 86,0 %, n°10 61,6 %, n°11 75,6 %, n°12 100 %. Les faiblesses de références, de questions vagues et d'hallucination de lieux/codes restent ouvertes et seront mesurées sur un jeu n° 14 si elles sont corrigées.
