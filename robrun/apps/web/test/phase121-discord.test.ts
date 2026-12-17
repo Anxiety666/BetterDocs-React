@@ -235,7 +235,9 @@ describe('commandes ZOBIUM INTELLIGENCE (Discord)', () => {
     for (const u of [ua, ub]) await saveMemory(db(), u.id, { budget: 50000 });
     await setMemorySettings(db(), ua.id, { discordSync: true }); // Alice seule accepte la continuité
     const asksBudget = async (id: string) => JSON.stringify((await slash(c, 'arme', id, {})).last).includes('Quel est votre budget');
-    expect(await asksBudget(alice.id)).toBe(false); // budget retenu et copié vers Discord
+    // Rôle PostgreSQL du bot restreint (CI) : budget retenu et copié vers Discord. Rôle large (propriétaire de test) : ÉCHEC FERMÉ, la
+    // mémoire partagée n'est jamais lue — la séparation ne repose pas sur une convention de code.
+    expect(await asksBudget(alice.id)).toBe(!process.env.TEST_BOT_DATABASE_URL);
     expect(await asksBudget(bob.id)).toBe(true); // mémoire du site seule : jamais lue par le bot
     await setMemorySettings(db(), ua.id, { discordSync: false });
     assistantSessions.current = new AssistantSessions();

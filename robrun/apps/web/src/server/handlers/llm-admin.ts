@@ -56,20 +56,47 @@ const settingsSchema = z
     maxInputChars: z.number(),
     maxOutputTokens: z.number(),
     sendPreferences: z.boolean(),
+    confirmation: z.string().max(60),
   })
   .partial()
   .strict();
 
-/** Champs dont le changement peut engager une dépense : audités sous un nom distinct. */
-function spendChanges(before: LlmSettingsData, after: LlmSettingsData): string[] {
-  const out: string[] = [];
-  if (after.globalMonthlyBudgetMicros > before.globalMonthlyBudgetMicros) out.push('globalMonthlyBudget');
+/** Phrase à recopier pour valider un changement sensible (anti-clic réflexe). */
+export const LLM_CONFIRM_PHRASE = 'AUTORISER LA DEPENSE';
+
+/**
+ * Changements sensibles : ils peuvent engager une dépense, envoyer des données à un fournisseur externe ou fausser le calcul du
+ * plafond. Ils exigent un administrateur principal (vérifié en direct), une confirmation explicite et sont audités sous un nom distinct.
+ */
+export function sensitiveChanges(before: LlmSettingsData, after: LlmSettingsData): { all: string[]; spend: string[] } {
+  const all: string[] = [];
+  const spend: string[] = [];
+  const mark = (label: string, isSpend: boolean) => {
+    all.push(label);
+    if (isSpend) spend.push(label);
+  };
+  if (after.enabled && !before.enabled) mark('activation_globale', false);
+  if (after.sendPreferences && !before.sendPreferences) mark('envoi_preferences', false);
+  if (after.globalMonthlyBudgetMicros > before.globalMonthlyBudgetMicros) mark('plafond_global', true);
   for (const [id, a] of Object.entries(after.providers)) {
     const b = before.providers[id];
     if (!b) continue;
-    if ((a.allowPaid && !b.allowPaid) || a.monthlyBudgetMicros > b.monthlyBudgetMicros) out.push(`${id}:spend`);
+    const paid = LLM_PRESETS[id]?.paid ?? false;
+    if (a.enabled && !b.enabled) mark(`${id}:activation`, false);
+    if (a.allowPaid && !b.allowPaid) mark(`${id}:paiement_autorise`, true);
+    if (a.monthlyBudgetMicros > b.monthlyBudgetMicros) mark(`${id}:plafond`, true);
+    if (a.priceInPerM !== b.priceInPerM || a.priceOutPerM !== b.priceOutPerM) mark(`${id}:tarif`, true);
+    if (a.model !== b.model && (paid || a.allowPaid)) mark(`${id}:modele`, true);
+    if (
+      paid &&
+      (a.dailyRequests > b.dailyRequests ||
+        a.monthlyRequests > b.monthlyRequests ||
+        a.dailyTokens > b.dailyTokens ||
+        a.monthlyTokens > b.monthlyTokens)
+    )
+      mark(`${id}:quotas`, true);
   }
-  return out;
+  return { all, spend };
 }
 
 /** GET — état complet : réglages, fournisseurs (clé présente ou non), circuits, consommation, coûts estimés, modes. */
@@ -131,23 +158,50 @@ export async function handleLlmAdminSettings(deps: Deps, req: Request): Promise<
   const body = await readJson(req, settingsSchema, 8192);
   if (!body.ok) return body.response;
   const before = await loadLlmSettings(deps.prisma);
-  const { providers: patch, ...top } = body.data;
+  const { providers: patch, confirmation, ...top } = body.data;
   const merged = normalizeLlmSettings({
     ...before,
     ...top,
     providers: Object.fromEntries(Object.entries(before.providers).map(([id, cur]) => [id, { ...cur, ...(patch?.[id] ?? {}) }])),
   });
-  const saved = await saveLlmSettings(deps.prisma, merged);
-  const spend = spendChanges(before, saved);
-  await writeAudit(deps.prisma, {
-    category: 'SYSTEM',
-    action: spend.length ? 'llm.settings_spend_changed' : 'llm.settings_updated',
-    actorDiscordId: g.ctx.user.discordId,
-    actorName: g.ctx.user.username,
-    targetType: 'LlmSettings',
-    targetId: 'default',
-    details: { fields: Object.keys(body.data), providers: Object.keys(patch ?? {}), spend },
-    ip: g.ip,
+  const changes = sensitiveChanges(before, merged);
+  if (changes.all.length) {
+    // Un seul administrateur principal suffit (pas de second validateur), mais jamais sans droit vérifié EN DIRECT ni confirmation explicite.
+    if (!g.ctx.isOwner) {
+      await writeAudit(deps.prisma, {
+        category: 'SYSTEM',
+        action: 'llm.settings_blocked',
+        actorDiscordId: g.ctx.user.discordId,
+        actorName: g.ctx.user.username,
+        targetType: 'LlmSettings',
+        targetId: 'default',
+        details: { reason: 'administrateur_principal_requis', changes: changes.all },
+        ip: g.ip,
+      });
+      return jsonResponse({ erreur: 'administrateur_principal_requis', changes: changes.all }, 403);
+    }
+    if (confirmation !== LLM_CONFIRM_PHRASE) {
+      return jsonResponse({ erreur: 'confirmation_requise', changes: changes.all, spend: changes.spend, phrase: LLM_CONFIRM_PHRASE }, 409);
+    }
+  }
+  // Réglages et journal dans UNE transaction : pas de changement sans trace.
+  const saved = await deps.prisma.$transaction(async (tx) => {
+    const out = await saveLlmSettings(tx, merged);
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: changes.spend.length
+        ? 'llm.settings_spend_changed'
+        : changes.all.length
+          ? 'llm.settings_sensitive_changed'
+          : 'llm.settings_updated',
+      actorDiscordId: g.ctx.user.discordId,
+      actorName: g.ctx.user.username,
+      targetType: 'LlmSettings',
+      targetId: 'default',
+      details: { fields: Object.keys(top), providers: Object.keys(patch ?? {}), sensitive: changes.all, spend: changes.spend },
+      ip: g.ip,
+    });
+    return out;
   });
   return jsonResponse({ settings: saved });
 }

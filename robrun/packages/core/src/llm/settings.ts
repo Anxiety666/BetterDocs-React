@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@robrun/db';
+import type { Db, Prisma } from '@robrun/db';
 import type { LlmProviderSettings, LlmSettingsData } from './types';
 import { LLM_PRESETS } from './presets';
 
@@ -94,14 +94,14 @@ export function normalizeLlmSettings(raw: unknown): LlmSettingsData {
 }
 
 /** Lit les réglages (ligne unique). Aucune clé d'API ici : elles ne vivent que dans l'environnement du serveur. */
-export async function loadLlmSettings(prisma: PrismaClient): Promise<LlmSettingsData> {
+export async function loadLlmSettings(prisma: Db): Promise<LlmSettingsData> {
   const row = await prisma.llmSettings.findUnique({ where: { id: 'default' } });
   if (!row) return defaultLlmSettings();
   const cfg = isRec(row.config) ? row.config : {};
   return normalizeLlmSettings({ ...cfg, enabled: row.enabled });
 }
 
-export async function saveLlmSettings(prisma: PrismaClient, data: LlmSettingsData): Promise<LlmSettingsData> {
+export async function saveLlmSettings(prisma: Db, data: LlmSettingsData): Promise<LlmSettingsData> {
   const clean = normalizeLlmSettings(data);
   const { enabled, ...rest } = clean;
   const config = JSON.parse(JSON.stringify(rest)) as Prisma.InputJsonObject;

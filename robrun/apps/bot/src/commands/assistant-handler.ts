@@ -23,8 +23,29 @@ export const assistantSessions = { current: new AssistantSessions() };
  * Continuité site ↔ Discord (phase 13.2.1) : les préférences de jeu du membre ne sont lues QUE si lui-même a activé la copie
  * (table `AssistantDiscordMemory`, absente sinon). Le contexte de la conversation en cours prime. Aucun modèle de langage au bot.
  */
-async function withSharedMemory(env: CommandEnv, discordId: string, base: AssistantContext): Promise<AssistantContext> {
+/**
+ * Séparation technique : le bot ne lit la copie que si SON rôle PostgreSQL est restreint — aucun droit sur la table source des préférences,
+ * ni d'écriture sur la copie (rôle `robrun_bot` via BOT_DATABASE_URL). Rôle trop large (ex. rôle applicatif ou propriétaire) = on n'utilise PAS la
+ * mémoire partagée (échec fermé) : la séparation ne repose jamais sur une simple convention de code.
+ */
+const roleCheck = new WeakMap<object, Promise<boolean>>();
+function botRoleIsRestricted(env: CommandEnv): Promise<boolean> {
+  let p = roleCheck.get(env.prisma);
+  if (!p) {
+    p = env.prisma.$queryRaw<
+      { wide: boolean }[]
+    >`SELECT (has_table_privilege(current_user, '"AssistantPreference"', 'SELECT,INSERT,UPDATE,DELETE') OR has_table_privilege(current_user, '"AssistantDiscordMemory"', 'INSERT,UPDATE,DELETE')) AS wide`
+      .then((r) => r[0]?.wide === false)
+      .catch(() => false);
+    roleCheck.set(env.prisma, p);
+  }
+  return p;
+}
+
+async function withSharedMemory(env: CommandEnv, discordId: string, base: AssistantContext, enabled = true): Promise<AssistantContext> {
+  if (!enabled) return base; // réponse publiée : jamais enrichie par la mémoire personnelle
   try {
+    if (!(await botRoleIsRestricted(env))) return base;
     const u = await env.prisma.user.findUnique({ where: { discordId }, select: { id: true } });
     if (!u) return base;
     return applyMemory(base, await loadSharedMemory(env.prisma, u.id));
@@ -59,7 +80,7 @@ export async function runAssistantCommandInteraction(
       portee: i.option.string('portee'),
       niveau: i.option.string('niveau'),
     },
-    await withSharedMemory(env, i.user.id, s.context(i.user.id)),
+    await withSharedMemory(env, i.user.id, s.context(i.user.id), !opts.wantsPublic),
     { userKey: i.user.id },
   );
   if (!res.ok) return i.editReply(one(errorEmbed(res.message, 'Précision nécessaire')));

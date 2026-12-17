@@ -2,9 +2,9 @@ import 'server-only';
 import {
   buildLlmFromEnv,
   createLlmGateway,
-  createMemoryLimiter,
   createPrismaUsageStore,
   loadLlmSettings,
+  rateLimit,
   type LlmEnv,
   type LlmGateway,
 } from '@robrun/core';
@@ -32,7 +32,9 @@ export function getWebLlm(deps: Deps): WebLlm {
       providers: env.providers,
       store: createPrismaUsageStore(deps.prisma),
       envAllowed: env.envAllowed,
-      userLimiter: createMemoryLimiter(),
+      // Limiteur PARTAGÉ (PostgreSQL, fenêtre glissante) : correct avec plusieurs instances web ; repli local seulement si la base est en panne.
+      userLimiter: async (key, limit, windowMs) =>
+        (await rateLimit({ prisma: deps.prisma, now: () => new Date() }, key, limit, windowMs)).allowed,
     });
     g.__robrunLlm = { gateway, env, settings };
   }

@@ -8,6 +8,8 @@ import {
   createSimulatedProvider,
   defaultLlmSettings,
   getMemoryState,
+  rateLimit,
+  resetLocalRateLimits,
   type LlmSettingsData,
   type UsageStore,
 } from '../src';
@@ -92,5 +94,57 @@ describe.each([
     const res = await Promise.all(Array.from({ length: 130 }, (_, i) => ask(gw, `u:${i}`, `question ${i}`)));
     expect(res.filter((r) => r.ok).length).toBe(100);
     expect(sim.calls).toBe(100);
+  });
+});
+
+describe('panne de base APRÈS une réponse potentiellement facturée', () => {
+  it('la réponse est servie, aucun second appel (payant) n’est lancé, le pire cas reste compté', async () => {
+    const a = createSimulatedProvider({ id: 'groq', latencyMs: 1 });
+    const b = createSimulatedProvider({ id: 'gemini', paid: true, latencyMs: 1 });
+    const cfg = cfgFor(['groq', 'gemini']);
+    cfg.providers.gemini = {
+      ...cfg.providers.gemini!,
+      allowPaid: true,
+      monthlyBudgetMicros: 1_000_000,
+      priceInPerM: 100,
+      priceOutPerM: 400,
+    };
+    cfg.globalMonthlyBudgetMicros = 1_000_000;
+    const real = createMemoryUsageStore();
+    // La base tombe au règlement : toute écriture de règlement échoue.
+    const flaky: UsageStore = { ...real, settle: () => Promise.reject(new Error('base indisponible')) };
+    const gw = mk(cfg, { groq: a, gemini: b }, flaky);
+    const r = await ask(gw, 'u:1', 'question');
+    expect(r.ok).toBe(true);
+    expect(a.calls).toBe(1);
+    expect(b.calls).toBe(0); // pas de repli payant après une réponse déjà obtenue
+    // Réservation (pire cas) conservée : le quota consommé ne repart pas à zéro.
+    expect((await real.totals('groq', '2027-03-01', '2027-03-31')).requests).toBe(1);
+  });
+});
+
+describe('limiteur par utilisateur partagé entre instances', () => {
+  it('une seconde instance (état local vierge) voit les requêtes de la première', async () => {
+    const limiter = (key: string, limit: number, windowMs: number) =>
+      rateLimit({ prisma: p, now: () => new Date() }, key, limit, windowMs).then((r) => r.allowed);
+    const cfg = cfgFor(['groq']);
+    cfg.perUserPerMinute = 2;
+    const mkInstance = () =>
+      createLlmGateway({
+        settings: () => cfg,
+        providers: new Map([['groq', createSimulatedProvider({ id: 'groq', latencyMs: 1 })]]),
+        store: createMemoryUsageStore(),
+        envAllowed: true,
+        now: () => T0,
+        userLimiter: limiter,
+      });
+    const one = mkInstance();
+    expect((await ask(one, 'u:solo', 'a')).ok).toBe(true);
+    expect((await ask(one, 'u:solo', 'b')).ok).toBe(true);
+    resetLocalRateLimits(); // autre processus : aucune mémoire locale
+    const two = mkInstance();
+    const third = await ask(two, 'u:solo', 'c');
+    expect(third.ok).toBe(false);
+    expect(!third.ok && third.reason).toBe('user_limit');
   });
 });

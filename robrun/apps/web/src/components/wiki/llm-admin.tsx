@@ -105,9 +105,28 @@ export function LlmAdmin({ csrfToken, canManage }: { csrfToken: string; canManag
 
   async function save(patch: unknown, ok = 'Réglage enregistré.') {
     setBusy(true);
-    const r = await api('/api/admin/llm/settings', csrfToken, { method: 'PUT', json: patch });
+    let r = await api('/api/admin/llm/settings', csrfToken, { method: 'PUT', json: patch });
+    if (!r.ok && r.code === 'confirmation_requise') {
+      // Changement sensible : l'administrateur principal confirme explicitement (un seul validateur suffit).
+      const b = r.body as { changes?: string[]; spend?: string[]; phrase?: string };
+      setBusy(false);
+      const yes = await fb.confirm({
+        title: 'Confirmer un changement sensible',
+        message: `Ce changement peut engager une dépense ou envoyer des données à un fournisseur externe (${(b.changes ?? []).join(', ')}). Il sera journalisé à votre nom.`,
+        confirmLabel: 'Je confirme',
+        danger: true,
+      });
+      if (!yes || !b.phrase) return;
+      setBusy(true);
+      r = await api('/api/admin/llm/settings', csrfToken, { method: 'PUT', json: { ...(patch as object), confirmation: b.phrase } });
+    }
     setBusy(false);
-    if (!r.ok) return fb.error(r.message);
+    if (!r.ok)
+      return fb.error(
+        r.code === 'administrateur_principal_requis'
+          ? 'Seul un administrateur principal peut valider ce changement (dépense, activation ou tarif).'
+          : r.message,
+      );
     fb.success(ok);
     await load();
   }

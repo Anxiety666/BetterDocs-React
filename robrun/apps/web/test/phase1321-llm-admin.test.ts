@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { loadLlmSettings, resetLocalRateLimits } from '@robrun/core';
 import { handleLlmAdminOverview, handleLlmAdminResume, handleLlmAdminSettings, handleLlmAdminStop } from '@/server/handlers/llm-admin';
 import { testPrisma } from '../../../test-support/db';
-import { OWNER_ID, request, setup, type Env, type LoginResult } from './helpers';
+import { OWNER_ID, login, request, setup, type Env, type LoginResult } from './helpers';
 import { member } from './phase2-helpers';
 
 /** PHASE 13.2.1 — administration de la couche LLM : droits, CSRF, validation, dépenses auditées, arrêt général, aucune clé exposée. */
@@ -15,6 +15,7 @@ describe('API administration LLM', () => {
   let editor: LoginResult;
   let manager: LoginResult;
   let nobody: LoginResult;
+  let owner: LoginResult;
   const call = (fn: typeof handleLlmAdminSettings, s: LoginResult | null, method: string, body?: unknown, csrf = true) =>
     fn(
       env.deps,
@@ -45,6 +46,7 @@ describe('API administration LLM', () => {
     editor = (await member(env, 'redacteur', [R_EDIT])).session;
     manager = (await member(env, 'gestionnaire', [R_MANAGE])).session;
     nobody = (await member(env, 'sansdroit', [R_NONE])).session;
+    owner = await login(env, OWNER_ID);
   });
 
   it('401/403 en lecture ; l’éditeur lit, ne modifie pas', async () => {
@@ -75,13 +77,30 @@ describe('API administration LLM', () => {
     expect(JSON.stringify(d)).not.toMatch(/api_?key"\s*:\s*"/i);
   });
 
-  it('fusionne, borne et audite un changement pouvant engager une dépense', async () => {
-    const r = await call(handleLlmAdminSettings, manager, 'PUT', {
+  it('un changement sensible exige l’administrateur principal, une confirmation explicite, et est audité (un seul validateur)', async () => {
+    const body = {
       mode: 'economique',
       perUserPerDay: 99999,
       providers: { groq: { enabled: true, allowPaid: true, monthlyBudgetMicros: 5_000_000 } },
-    });
-    expect(r.status).toBe(200);
+    };
+    // Gestionnaire avec les bons droits mais non principal : refusé, tentative journalisée, rien d'écrit.
+    const denied = await call(handleLlmAdminSettings, manager, 'PUT', body);
+    expect(denied.status).toBe(403);
+    expect(((await denied.json()) as { erreur: string }).erreur).toBe('administrateur_principal_requis');
+    expect((await loadLlmSettings(testPrisma())).providers.groq?.allowPaid).toBe(false);
+    expect(await testPrisma().auditLog.count({ where: { action: 'llm.settings_blocked' } })).toBe(1);
+    // Administrateur principal SANS confirmation : 409 avec la phrase à recopier, rien d'écrit.
+    const ask = await call(handleLlmAdminSettings, owner, 'PUT', body);
+    expect(ask.status).toBe(409);
+    const j = (await ask.json()) as { erreur: string; phrase: string; spend: string[] };
+    expect(j.erreur).toBe('confirmation_requise');
+    expect(j.spend).toContain('groq:plafond');
+    expect((await loadLlmSettings(testPrisma())).providers.groq?.allowPaid).toBe(false);
+    // Mauvaise phrase : toujours refusé.
+    expect((await call(handleLlmAdminSettings, owner, 'PUT', { ...body, confirmation: 'oui' })).status).toBe(409);
+    // Un seul administrateur principal suffit, avec la phrase exacte.
+    const ok = await call(handleLlmAdminSettings, owner, 'PUT', { ...body, confirmation: j.phrase });
+    expect(ok.status).toBe(200);
     const s = await loadLlmSettings(testPrisma());
     expect(s.mode).toBe('economique');
     expect(s.perUserPerDay).toBe(1000); // borné
@@ -89,11 +108,25 @@ describe('API administration LLM', () => {
     expect(s.providers.cloudflare?.allowPaid).toBe(false); // les autres fournisseurs ne bougent pas
     const log = await testPrisma().auditLog.findMany({ where: { action: 'llm.settings_spend_changed' } });
     expect(log).toHaveLength(1);
+    expect(log[0]?.actorDiscordId).toBe(OWNER_ID);
     expect(JSON.stringify(log[0]!.details)).not.toContain('5000000');
   });
 
+  it('un tarif modifié ou une activation passent aussi par la confirmation ; une baisse de plafond reste libre', async () => {
+    expect((await call(handleLlmAdminSettings, manager, 'PUT', { providers: { gemini: { priceInPerM: 0 } } })).status).toBe(403);
+    expect((await call(handleLlmAdminSettings, manager, 'PUT', { enabled: true })).status).toBe(403);
+    expect((await call(handleLlmAdminSettings, manager, 'PUT', { mode: 'sans_ia', cacheTtlSeconds: 60 })).status).toBe(200);
+    await call(handleLlmAdminSettings, owner, 'PUT', {
+      providers: { groq: { monthlyBudgetMicros: 5_000_000 } },
+      confirmation: 'AUTORISER LA DEPENSE',
+    });
+    expect((await call(handleLlmAdminSettings, manager, 'PUT', { providers: { groq: { monthlyBudgetMicros: 1_000_000 } } })).status).toBe(
+      200,
+    );
+  });
+
   it('l’arrêt général désactive durablement ; la reprise ne réactive pas', async () => {
-    await call(handleLlmAdminSettings, manager, 'PUT', { enabled: true });
+    await call(handleLlmAdminSettings, owner, 'PUT', { enabled: true, confirmation: 'AUTORISER LA DEPENSE' });
     expect((await loadLlmSettings(testPrisma())).enabled).toBe(true);
     expect((await call(handleLlmAdminStop, manager, 'POST', {})).status).toBe(200);
     expect((await loadLlmSettings(testPrisma())).enabled).toBe(false);
