@@ -280,6 +280,22 @@ export function AssistantClient({
     }
   }
 
+  async function sendUseful(turn: Turn) {
+    const a = turn.answer;
+    if (!a) return;
+    const r = await api('/api/assistant/feedback', csrf, {
+      method: 'POST',
+      json: {
+        reason: 'USEFUL',
+        question: turn.question,
+        answerTitle: a.title,
+        slugs: a.sources.map((s) => s.slug).slice(0, 10),
+      },
+    });
+    if (!r.ok) return fb.error(r.message);
+    fb.success('Merci : votre retour aide à repérer les bonnes réponses.');
+  }
+
   async function sendReport(reason: string, comment: string) {
     if (!reporting?.turn.answer) return;
     const { turn } = reporting;
@@ -350,6 +366,7 @@ export function AssistantClient({
               onFollowUp={(q) => void ask(q)}
               onCopy={() => void copy(t)}
               onReport={() => setReporting({ turn: t })}
+              onUseful={() => void sendUseful(t)}
               canPrepareOperation={canPrepareOperation}
               onRetry={() => {
                 setTurns((all) => all.filter((x) => x.id !== t.id));
@@ -609,6 +626,7 @@ function TurnView({
   onFollowUp,
   onCopy,
   onReport,
+  onUseful,
   onRetry,
   canPrepareOperation,
   disabled,
@@ -617,6 +635,7 @@ function TurnView({
   onFollowUp: (q: string) => void;
   onCopy: () => void;
   onReport: () => void;
+  onUseful: () => void;
   onRetry: () => void;
   canPrepareOperation: boolean;
   disabled: boolean;
@@ -862,6 +881,11 @@ function TurnView({
               <Link href={`/admin/operations?titre=${encodeURIComponent(turn.question.slice(0, 120))}`} className="btn min-h-11 lg:min-h-9">
                 Préparer une opération
               </Link>
+            )}
+            {a.status === 'ANSWER' && (
+              <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onUseful}>
+                Réponse utile
+              </button>
             )}
             {a.status === 'ANSWER' && (
               <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onReport}>

@@ -136,3 +136,37 @@ export async function unknownWords(
   }
   return out;
 }
+
+/**
+ * Noms propres (majuscule hors début de phrase, ≥ 4 lettres) absents de TOUT le vocabulaire de l'encyclopédie : un lieu ou un objet
+ * que le jeu ne documente pas (« Looty Vegas »). Jamais deviné ni remplacé par un voisin : l'appelant refuse de répondre.
+ */
+export async function unknownProperNames(
+  db: PrismaClient,
+  original: string,
+  known: ReadonlySet<string>,
+  now: number = Date.now(),
+): Promise<string[]> {
+  let vocab: Vocab;
+  try {
+    vocab = await vocabulary(db, now);
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  const re = /(^|[.!?]\s+|[\p{L}\d'’,;:)]\s+)(\p{Lu}[\p{L}]{3,})/gu;
+  for (const m of original.matchAll(re)) {
+    if (m.index === 0 && m[1] === '') continue; // majuscule de début de phrase
+    if (/[.!?]\s+$/u.test(m[1] ?? '')) continue;
+    const f = fold(m[2] ?? '');
+    const forms = [f, f.replace(/(s|x)$/u, ''), `${f}s`];
+    if (
+      f.length >= 4 &&
+      !known.has(f) &&
+      !forms.some((w) => vocab.words.has(w) || known.has(w)) &&
+      !synonymsOf(f).some((w) => vocab.words.has(w))
+    )
+      out.push(f);
+  }
+  return out;
+}

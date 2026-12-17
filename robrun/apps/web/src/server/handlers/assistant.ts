@@ -6,6 +6,7 @@ import {
   deleteConversation,
   getConversation,
   getHistoryPreference,
+  assistantInsights,
   handleFeedback,
   listConversations,
   listFeedback,
@@ -334,4 +335,14 @@ export async function handleAssistantMemoryDelete(deps: Deps, req: Request): Pro
   if (!g.ok) return g.response;
   await clearMemory(deps.prisma, g.ctx.user.id);
   return jsonResponse({ ok: true });
+}
+
+/** GET — synthèse des retours (signalements, « réponse utile », questions sans réponse) pour décider des améliorations. Lecture seule. */
+export async function handleAssistantInsights(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: REVIEW, userLimit: { name: 'assistant-review', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  return jsonResponse({
+    ...(await assistantInsights(deps.prisma, deps.now(), 30)),
+    note: 'Synthèse calculée par règles simples ; aucune correction n’est appliquée automatiquement.',
+  });
 }

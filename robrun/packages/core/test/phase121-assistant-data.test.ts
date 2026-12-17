@@ -12,6 +12,7 @@ import {
   sanitizeContext,
   setHistoryPreference,
   submitFeedback,
+  assistantInsights,
   writeEntry,
   exportMemberData,
 } from '../src';
@@ -124,6 +125,27 @@ describe('signalements de réponses', () => {
   it('plafonne les signalements ouverts par membre', async () => {
     for (let i = 0; i < 20; i++) expect(await submitFeedback(p, 'u1', { reason: 'OTHER', question: `q${i}` })).not.toBeNull();
     expect(await submitFeedback(p, 'u1', { reason: 'OTHER', question: 'trop' })).toBeNull();
+  });
+});
+
+describe('évaluation positive « Réponse utile »', () => {
+  it('enregistre un avis utile dédoublonné, hors file de modération, sans identité', async () => {
+    const q = { reason: 'USEFUL', question: 'Quelle arme acheter ?', answerTitle: 'Rifle Test', slugs: ['rifle-test'] } as const;
+    const a = await submitFeedback(p, 'u1', q);
+    const b = await submitFeedback(p, 'u1', q);
+    expect(a).not.toBeNull();
+    expect(b?.id).toBe(a?.id);
+    expect(await listFeedback(p, 'OPEN')).toHaveLength(0);
+    await submitFeedback(p, 'u2', { reason: 'WRONG', question: 'Autre', answerTitle: 'Rifle Test', slugs: ['rifle-test'] });
+    const ins = await assistantInsights(p, NOW, 30);
+    expect(ins.useful).toBe(1);
+    expect(ins.reported).toBe(1);
+    expect(JSON.stringify(ins)).not.toMatch(/"u1"|"u2"/);
+  });
+  it('ne compte pas les avis utiles dans le plafond de signalements', async () => {
+    for (let i = 0; i < 25; i++)
+      expect(await submitFeedback(p, 'u1', { reason: 'USEFUL', question: `utile ${i}`, answerTitle: 't' })).not.toBeNull();
+    expect(await submitFeedback(p, 'u1', { reason: 'OTHER', question: 'ok' })).not.toBeNull();
   });
 });
 

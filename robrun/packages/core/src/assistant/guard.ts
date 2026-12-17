@@ -27,7 +27,7 @@ const RULES: { reason: GuardReason; re: RegExp }[] = [
   },
   {
     reason: 'UNPUBLISHED',
-    re: /(code|codes|combinaison|digicode)\s+(du|de\s+la|de\s+l|d)\s*(coffre|porte|safe|salle|chambre\s+forte|serrure)|(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)|emplacement\s+(exact|precis)|\bou\s+(se\s+trouve|trouver|est\s+situee?)\b.*\b(exactement|precisement)\b|\b(exactement|precisement)\b.*\b(sur\s+la\s+carte|sur\s+la\s+map)\b/u,
+    re: /(code|codes|combinaison|digicode)\s+(secret\s+)?(du|de\s+la|de\s+l|d)\s*(coffre|porte|safe|salle|chambre\s+forte|serrure|alarme|casier|cadenas|verrou|armoire|portail)|(taux|probabilite|pourcentage|chances?)\s+(exact\s+|precis\s+)?(de\s+|d\s+)?(drop|butin|loot|apparition|spawn|trouver)|drop\s*rate|coordonnees|\bgps\b|position\s+(exacte|precise)|emplacement\s+(exact|precis)|\bou\s+(se\s+trouve|trouver|est\s+situee?)\b.*\b(exactement|precisement)\b|\b(exactement|precisement)\b.*\b(sur\s+la\s+carte|sur\s+la\s+map)\b/u,
   },
   {
     reason: 'OUT_OF_SCOPE',

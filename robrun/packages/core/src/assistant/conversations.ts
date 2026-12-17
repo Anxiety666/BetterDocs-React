@@ -11,13 +11,14 @@ import { INTENTS, PLAYER_GOALS, type Answer, type AssistantContext, type Intent,
 export const ASSISTANT_RETENTION_DAYS = 90;
 export const MAX_CONVERSATIONS_PER_USER = 50;
 export const MAX_MESSAGES_PER_CONVERSATION = 200;
-export const FEEDBACK_REASONS = ['WRONG', 'OUTDATED', 'INCOMPLETE', 'OTHER'] as const;
+export const FEEDBACK_REASONS = ['WRONG', 'OUTDATED', 'INCOMPLETE', 'OTHER', 'USEFUL'] as const;
 export type FeedbackReason = (typeof FEEDBACK_REASONS)[number];
 export const FEEDBACK_REASON_LABELS_FR: Record<FeedbackReason, string> = {
   WRONG: 'Information incorrecte',
   OUTDATED: 'Information périmée',
   INCOMPLETE: 'Réponse incomplète',
   OTHER: 'Autre',
+  USEFUL: 'Réponse utile',
 };
 
 type Db = PrismaClient;
@@ -282,6 +283,15 @@ export async function submitFeedback(db: Db, userId: string, i: FeedbackInput): 
     slugs = (a?.sources ?? []).map((s) => s.slug).slice(0, 10);
   }
   if (!question) return null;
+  if (i.reason === 'USEFUL') {
+    // Évaluation positive : une seule par membre et par réponse, aucun commentaire, jamais relue comme un signalement.
+    const dup = await db.assistantFeedback.findFirst({ where: { userId, status: 'USEFUL', question, answerTitle }, select: { id: true } });
+    if (dup) return dup;
+    return db.assistantFeedback.create({
+      data: { userId, question, answerTitle, answerText: '', slugs, reason: 'USEFUL', comment: null, status: 'USEFUL' },
+      select: { id: true },
+    });
+  }
   const open = await db.assistantFeedback.count({ where: { userId, status: 'OPEN' } });
   if (open >= 20) return null;
   const row = await db.assistantFeedback.create({
@@ -327,4 +337,77 @@ export async function handleFeedback(db: Db, id: string, handlerUserId: string, 
     data: { status: 'HANDLED', handledById: handlerUserId, handledAt: now },
   });
   return r.count > 0;
+}
+
+// ───────────────────────────── retours exploitables par l'administration (aucun apprentissage automatique)
+
+export interface AssistantInsights {
+  days: number;
+  reported: number;
+  useful: number;
+  byReason: Record<string, number>;
+  /** Fiches les plus signalées, avec le nombre d'évaluations « utile » pour comparaison. */
+  topReportedSources: { slug: string; reported: number; useful: number }[];
+  topReportedQuestions: { question: string; count: number }[];
+  topUnansweredQuestions: { question: string; count: number }[];
+  /** Pistes d'amélioration calculées par règles simples et lisibles : l'administrateur décide, rien n'est modifié automatiquement. */
+  priorities: string[];
+}
+
+const topCounts = (items: string[], n: number): { label: string; count: number }[] => {
+  const m = new Map<string, number>();
+  for (const it of items) m.set(it, (m.get(it) ?? 0) + 1);
+  return [...m]
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
+    .slice(0, n);
+};
+
+/** Synthèse des retours des membres (identité jamais lue) et des questions restées sans réponse. Lecture seule. */
+export async function assistantInsights(db: Db, now: Date, days = 30): Promise<AssistantInsights> {
+  const from = new Date(now.getTime() - days * 86_400_000);
+  const [rows, unanswered] = await Promise.all([
+    db.assistantFeedback.findMany({ where: { createdAt: { gte: from } }, select: { reason: true, question: true, slugs: true } }),
+    db.assistantQuestionLog.findMany({
+      where: { createdAt: { gte: from }, status: 'NO_ANSWER', question: { not: null } },
+      select: { question: true },
+      take: 2000,
+    }),
+  ]);
+  const bad = rows.filter((r) => r.reason !== 'USEFUL');
+  const good = rows.filter((r) => r.reason === 'USEFUL');
+  const usefulBySlug = new Map<string, number>();
+  for (const r of good) for (const sl of r.slugs) usefulBySlug.set(sl, (usefulBySlug.get(sl) ?? 0) + 1);
+  const topReportedSources = topCounts(
+    bad.flatMap((r) => r.slugs),
+    10,
+  ).map((t) => ({ slug: t.label, reported: t.count, useful: usefulBySlug.get(t.label) ?? 0 }));
+  const topReportedQuestions = topCounts(
+    bad.map((r) => r.question.toLowerCase().slice(0, 160)),
+    10,
+  ).map((t) => ({ question: t.label, count: t.count }));
+  const topUnansweredQuestions = topCounts(
+    unanswered.flatMap((r) => (r.question ? [r.question.toLowerCase().slice(0, 160)] : [])),
+    10,
+  ).map((t) => ({ question: t.label, count: t.count }));
+  const byReason: Record<string, number> = {};
+  for (const r of rows) byReason[r.reason] = (byReason[r.reason] ?? 0) + 1;
+  const priorities: string[] = [];
+  for (const s of topReportedSources.slice(0, 3))
+    if (s.reported > s.useful)
+      priorities.push(`Relire la fiche « ${s.slug} » : ${s.reported} signalement(s) pour ${s.useful} évaluation(s) utile(s).`);
+  for (const q of topUnansweredQuestions.slice(0, 3))
+    if (q.count >= 2) priorities.push(`Question restée sans réponse (${q.count} fois) : « ${q.question} » — une fiche manque peut-être.`);
+  if (byReason.OUTDATED)
+    priorities.push(`${byReason.OUTDATED} réponse(s) jugée(s) périmée(s) : vérifier la veille (LIVE) et les dates de vérification.`);
+  return {
+    days,
+    reported: bad.length,
+    useful: good.length,
+    byReason,
+    topReportedSources,
+    topReportedQuestions,
+    topUnansweredQuestions,
+    priorities,
+  };
 }

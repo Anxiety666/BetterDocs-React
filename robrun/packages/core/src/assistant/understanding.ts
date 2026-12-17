@@ -39,6 +39,15 @@ const QUESTION_WORDS = new Set(
   ).split(/\s+/),
 );
 
+/** Mots qui qualifient sans désigner de sujet : une question qui n'en contient que ceux-là ne peut pas recevoir de réponse sérieuse. */
+const GENERIC_WORDS = new Set(
+  foldFr(
+    "c'est rentable rentables interessant interessante interessants utile utiles mieux meilleur meilleure meilleurs coup maintenant ensuite apres " +
+      'vraiment gain gains argent prix cout valeur faire prendre choisir choisis prends fais dois lequel laquelle lesquels lesquelles ' +
+      'bon bonne mal alors',
+  ).split(/\s+/),
+);
+
 function contentWords(q: string): string[] {
   return foldFr(q)
     .replace(/[^a-z0-9' ]/g, ' ')
@@ -191,20 +200,24 @@ export function understand(question: string, ctx: AssistantContext): Understandi
     };
   }
 
-  // 6. Précisions nécessaires.
+  // 6. Précisions nécessaires : question évaluative ou chiffrée sans aucun sujet (ni dans la phrase, ni dans la conversation).
   const fq = foldFr(q);
   if (
-    /^(combien|ca|quel(?:le)?s?|est[- ]ce|c'est)\b.*\b(coute|coutent|rapporte|rapportent|vaut|valent|cher)\b/.test(fq) &&
-    !ctx.slugs?.length
-  ) {
-    if (contentWords(q).length === 0)
-      return {
-        kind: 'clarify',
-        question: 'De quoi parlez-vous ? Je n’ai pas de sujet en cours : citez l’objet, l’arme ou le braquage.',
-        choices: ['Une arme', 'Un braquage', 'Un véhicule', 'Un équipement'],
-        ctx,
-      };
-  }
+    !ctx.slugs?.length &&
+    !ctx.last &&
+    !/\b(?:arme|armes|fusil|pistolet)\b/.test(fq) && // la question d'arme a sa propre précision (budget)
+    contentWords(q).every((w) => GENERIC_WORDS.has(w)) &&
+    /^(combien|ca|cela|quel(?:le)?s?|lequel|laquelle|lesquel(?:le)?s|est[- ]ce|c['’ ]?est|je (?:prends|fais|choisis|dois)|que (?:faire|prendre|choisir)|on (?:fait|prend)|et alors)\b/.test(
+      fq,
+    ) &&
+    fq.split(/\s+/).length <= 8
+  )
+    return {
+      kind: 'clarify',
+      question: 'De quoi parlez-vous ? Je n’ai pas de sujet en cours : citez l’objet, l’arme ou le braquage.',
+      choices: ['Une arme', 'Un braquage', 'Un véhicule', 'Un équipement'],
+      ctx,
+    };
   if (/\bquel(?:le)? (?:arme|fusil|pistolet)\b.*\b(prends?|choisir|acheter|prendre|conseill)/.test(fq) && ctx.budget === undefined) {
     return {
       kind: 'clarify',

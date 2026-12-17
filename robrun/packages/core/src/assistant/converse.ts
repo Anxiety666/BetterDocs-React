@@ -2,9 +2,10 @@ import type { LlmGateway } from '../llm/gateway';
 import { effectiveSettings, routeAllowed } from '../llm/modes';
 import type { LlmSettingsData } from '../llm/types';
 import { askAssistant, type EngineDeps } from './engine';
+import { unknownProperNames } from './typos';
 import { guardQuestion, GUARD_MESSAGES } from './guard';
 import { enrichWithLlm, prefsOf, type LlmUse } from './llm-assist';
-import { MAX_QUESTION, parseQuestion } from './parse';
+import { KNOWN_WORDS, MAX_QUESTION, parseQuestion } from './parse';
 import { detectTool, runTool } from './tools';
 import { extractEquipment, extractGoals, foldFr, memoOf, pushTopic, summarizeLast, understand } from './understanding';
 import { ENGINE_ID, PLAYER_GOAL_LABELS, type Answer, type AssistantContext, type RouteKind } from './types';
@@ -203,6 +204,16 @@ export async function converse(deps: ConverseDeps, rawQuestion: string, ctx0: As
       ...privateRefusal('UNPUBLISHED', ctx1),
       title: 'Pas de réponse fiable',
       summary: `Je ne trouve aucun objet nommé « ${unknown} » dans l’encyclopédie : je ne l’invente pas. Vérifiez le nom, ou cherchez-le dans l’encyclopédie.`,
+    };
+  }
+
+  // 2 ter. Lieu ou objet nommé que l'encyclopédie ne contient pas (« casino de Looty Vegas ») : jamais remplacé par un voisin.
+  const proper = ctx1.slugs?.length ? [] : await unknownProperNames(deps.prisma, question, KNOWN_WORDS);
+  if (proper.length) {
+    return {
+      ...privateRefusal('UNPUBLISHED', ctx1),
+      title: 'Pas de réponse fiable',
+      summary: `Je ne trouve rien sur « ${proper[0]} » dans l’encyclopédie : je ne l’invente pas et je ne le remplace pas par un autre lieu. Vérifiez l’orthographe ou cherchez-le dans l’encyclopédie.`,
     };
   }
 
