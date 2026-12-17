@@ -65,7 +65,10 @@ describe('masquage', () => {
 describe('passerelle', () => {
   it('refuse tout quand l’interrupteur d’environnement ou de base est coupé', async () => {
     const a = setup({ enabled: false });
-    expect(await a.gw.complete({ userKey: 'u:1', messages: msgs('salut') })).toEqual({ ok: false, reason: 'disabled' });
+    expect(await a.gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('salut') })).toEqual({
+      ok: false,
+      reason: 'disabled',
+    });
     expect(a.sim.calls).toBe(0);
     const sim = createSimulatedProvider();
     const cfg = { ...defaultLlmSettings(), enabled: true };
@@ -75,7 +78,7 @@ describe('passerelle', () => {
       store: createMemoryUsageStore(),
       envAllowed: false,
     });
-    expect((await gw.complete({ userKey: 'u:1', messages: msgs('x') })).ok).toBe(false);
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('x') })).ok).toBe(false);
     expect(sim.calls).toBe(0);
   });
 
@@ -88,7 +91,7 @@ describe('passerelle', () => {
       },
     });
     const { gw, store } = setup({}, sim);
-    const r = await gw.complete({ userKey: 'u:1', messages: msgs('écris à moi@exemple.fr') });
+    const r = await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('écris à moi@exemple.fr') });
     expect(r.ok && r.simulated).toBe(true);
     expect(seen[0]).not.toContain('moi@exemple.fr');
     const t = await store.totals('simulated', '2027-03-01', '2027-03-31');
@@ -100,12 +103,15 @@ describe('passerelle', () => {
     const { gw, advance, cfg } = setup();
     cfg.perUserPerMinute = 2;
     cfg.perUserPerDay = 100;
-    expect((await gw.complete({ userKey: 'u:1', messages: msgs('a') })).ok).toBe(true);
-    expect((await gw.complete({ userKey: 'u:1', messages: msgs('b') })).ok).toBe(true);
-    expect(await gw.complete({ userKey: 'u:1', messages: msgs('c') })).toEqual({ ok: false, reason: 'user_limit' });
-    expect((await gw.complete({ userKey: 'u:2', messages: msgs('c') })).ok).toBe(true);
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a') })).ok).toBe(true);
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('b') })).ok).toBe(true);
+    expect(await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('c') })).toEqual({
+      ok: false,
+      reason: 'user_limit',
+    });
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:2', messages: msgs('c') })).ok).toBe(true);
     advance(61_000);
-    expect((await gw.complete({ userKey: 'u:1', messages: msgs('d') })).ok).toBe(true);
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('d') })).ok).toBe(true);
   });
 
   it('applique le quota quotidien puis mensuel', async () => {
@@ -113,27 +119,31 @@ describe('passerelle', () => {
     cfg.perUserPerMinute = 60;
     cfg.perUserPerDay = 1000;
     cfg.providers.simulated!.dailyRequests = 2;
-    for (let i = 0; i < 2; i += 1) expect((await gw.complete({ userKey: 'u:1', messages: msgs(`q${i}`) })).ok).toBe(true);
-    expect(await gw.complete({ userKey: 'u:1', messages: msgs('q3') })).toEqual({ ok: false, reason: 'quota' });
+    for (let i = 0; i < 2; i += 1)
+      expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs(`q${i}`) })).ok).toBe(true);
+    expect(await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('q3') })).toEqual({ ok: false, reason: 'quota' });
     advance(86_400_000);
-    expect((await gw.complete({ userKey: 'u:1', messages: msgs('q4') })).ok).toBe(true);
+    expect((await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('q4') })).ok).toBe(true);
   });
 
   it('rejette une entrée trop longue', async () => {
     const { gw, sim } = setup();
-    expect(await gw.complete({ userKey: 'u:1', messages: msgs('x'.repeat(5000)) })).toEqual({ ok: false, reason: 'too_long' });
+    expect(await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('x'.repeat(5000)) })).toEqual({
+      ok: false,
+      reason: 'too_long',
+    });
     expect(sim.calls).toBe(0);
   });
 
   it('cache les réponses partageables seulement', async () => {
     const { gw, sim } = setup();
-    const a = await gw.complete({ userKey: 'u:1', messages: msgs('prix ?'), shareable: true });
-    const b = await gw.complete({ userKey: 'u:2', messages: msgs('prix ?'), shareable: true });
+    const a = await gw.complete({ userKey: 'u:1', messages: msgs('prix ?'), sensitivity: 'public' as const });
+    const b = await gw.complete({ userKey: 'u:2', messages: msgs('prix ?'), sensitivity: 'public' as const });
     expect(a.ok && !a.cached).toBe(true);
     expect(b.ok && b.cached).toBe(true);
     expect(sim.calls).toBe(1);
-    await gw.complete({ userKey: 'u:1', messages: msgs('perso') });
-    await gw.complete({ userKey: 'u:1', messages: msgs('perso') });
+    await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('perso') });
+    await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('perso') });
     expect(sim.calls).toBe(3);
   });
 
@@ -158,7 +168,7 @@ describe('passerelle', () => {
       now: () => new Date('2027-03-10T10:00:00Z'),
     });
     for (let i = 0; i < 5; i += 1) {
-      const r = await gw.complete({ userKey: 'u:1', messages: msgs(`q${i}`) });
+      const r = await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs(`q${i}`) });
       expect(r.ok && r.providerId).toBe('cloudflare');
     }
     expect(a.calls).toBe(3); // disjoncteur ouvert après 3 échecs
@@ -172,7 +182,7 @@ describe('passerelle', () => {
     sim.setLatency(5000);
     cfg.providers.simulated!.timeoutMs = 1000;
     const t0 = Date.now();
-    const r = await gw.complete({ userKey: 'u:1', messages: msgs('lent') });
+    const r = await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('lent') });
     expect(r).toEqual({ ok: false, reason: 'timeout' });
     expect(Date.now() - t0).toBeLessThan(3000);
   });
@@ -185,14 +195,14 @@ describe('passerelle', () => {
     cfg.providers.gemini = { ...cfg.providers.gemini!, enabled: true, dailyRequests: 10, monthlyRequests: 100 };
     const mk = () =>
       createLlmGateway({ settings: () => cfg, providers: new Map([['gemini', paid]]), store: createMemoryUsageStore(), envAllowed: true });
-    expect((await mk().complete({ userKey: 'u:1', messages: msgs('a') })).ok).toBe(false);
+    expect((await mk().complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a') })).ok).toBe(false);
     cfg.providers.gemini.allowPaid = true; // sans plafond
-    expect((await mk().complete({ userKey: 'u:1', messages: msgs('a') })).ok).toBe(false);
+    expect((await mk().complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a') })).ok).toBe(false);
     expect(paid.calls).toBe(0);
     cfg.providers.gemini.monthlyBudgetMicros = 1_000_000; // plafond fournisseur seulement
-    expect(await mk().complete({ userKey: 'u:1', messages: msgs('a') })).toEqual({ ok: false, reason: 'budget' });
+    expect(await mk().complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a') })).toEqual({ ok: false, reason: 'budget' });
     cfg.globalMonthlyBudgetMicros = 1_000_000;
-    const r = await mk().complete({ userKey: 'u:1', messages: msgs('a') });
+    const r = await mk().complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a') });
     expect(r.ok && r.costMicros).toBeGreaterThanOrEqual(0);
     expect(paid.calls).toBe(1);
   });
@@ -220,10 +230,11 @@ describe('passerelle', () => {
       store: createMemoryUsageStore(),
       envAllowed: true,
     });
-    const first = await gw.complete({ userKey: 'u:1', messages: msgs('a'), maxTokens: 50 });
+    const first = await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('a'), maxTokens: 50 });
     expect(first.ok).toBe(true);
     let refused = false;
-    for (let i = 0; i < 50 && !refused; i += 1) refused = !(await gw.complete({ userKey: 'u:1', messages: msgs('b'), maxTokens: 50 })).ok;
+    for (let i = 0; i < 50 && !refused; i += 1)
+      refused = !(await gw.complete({ sensitivity: 'personal', userKey: 'u:1', messages: msgs('b'), maxTokens: 50 })).ok;
     expect(refused).toBe(true);
   });
 });

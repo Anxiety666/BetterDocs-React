@@ -58,8 +58,11 @@ export interface LlmProviderSettings {
   priceOutPerM: number;
   timeoutMs: number;
 }
+export type LlmMode = 'economique' | 'equilibre' | 'qualite' | 'sans_ia';
 export interface LlmSettingsData {
   enabled: boolean;
+  /** Mode de fonctionnement choisi par l'administrateur ; respecte toujours les autorisations et plafonds ci-dessous. */
+  mode: LlmMode;
   /** Ordre de repli (identifiants de fournisseurs). */
   order: string[];
   providers: Record<string, LlmProviderSettings>;
@@ -75,7 +78,8 @@ export interface LlmSettingsData {
   sendPreferences: boolean;
 }
 
-export type LlmRefusal = 'disabled' | 'no_provider' | 'too_long' | 'user_limit' | 'quota' | 'budget' | 'circuit' | 'timeout' | 'error';
+export type LlmRefusal =
+  'disabled' | 'no_provider' | 'too_long' | 'user_limit' | 'quota' | 'budget' | 'circuit' | 'stopped' | 'timeout' | 'error';
 
 export type LlmOutcome =
   | {

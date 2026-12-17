@@ -25,6 +25,7 @@ export function defaultLlmSettings(): LlmSettingsData {
   for (const id of Object.keys(LLM_PRESETS)) providers[id] = defaultProviderSettings(id);
   return {
     enabled: false,
+    mode: 'equilibre',
     order: ['cloudflare', 'groq'],
     providers,
     perUserPerMinute: 4,
@@ -78,6 +79,7 @@ export function normalizeLlmSettings(raw: unknown): LlmSettingsData {
     : d.order;
   return {
     enabled: bool(raw.enabled, false),
+    mode: raw.mode === 'economique' || raw.mode === 'qualite' || raw.mode === 'sans_ia' ? raw.mode : 'equilibre',
     order,
     providers,
     perUserPerMinute: num(raw.perUserPerMinute, 1, 60, d.perUserPerMinute),

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { dayKey, monthStartKey, type UsageStore } from './usage';
+import { dayKey, monthStartKey, type Reservation, type UsageStore } from './usage';
 import { redact } from './redact';
+import { effectiveSettings } from './modes';
 import {
   LlmProviderError,
   type LlmMessage,
@@ -11,10 +12,17 @@ import {
 } from './types';
 
 /**
- * Passerelle unique vers les modèles de langage (phase 13.2.1). Tout appel passe ici, jamais directement par un fournisseur.
- * Ordre des garde-fous : activation → taille → limites par membre → cache → pour chaque fournisseur de la chaîne : réglages, quotas,
- * plafonds de dépense, disjoncteur, délai → repli. Aucun appel PAYANT sans `allowPaid` ET plafond mensuel > 0 ; aucun appel du tout
- * quand l'interrupteur général est coupé. Les clés d'API ne passent jamais par ici (elles sont dans les fournisseurs).
+ * Passerelle unique vers les modèles de langage. Tout appel passe ici, jamais directement par un fournisseur.
+ *
+ * Sécurité financière :
+ *  - RÉSERVATION ATOMIQUE avant chaque appel (quotas + plafonds vérifiés et inscrits en une seule opération, verrou en base) puis
+ *    RÉGULARISATION selon la consommation réelle ; deux requêtes simultanées ne peuvent pas dépasser un plafond.
+ *  - Une requête interrompue, expirée ou refusée peut être facturée par un fournisseur payant : elle garde sa réservation
+ *    (pire cas pour un délai/une coupure, coût d'entrée pour un refus) au lieu d'être remboursée.
+ *  - Un fournisseur n'est jamais appelé s'il est payant sans `allowPaid` ET plafond > 0 ; la panne d'un fournisseur gratuit ne mène
+ *    donc JAMAIS à un fournisseur payant non autorisé.
+ *  - Arrêt général immédiat : `stopAll()` (processus) ou `enabled=false` / `mode=sans_ia` (base, relu à chaque appel).
+ * Confidentialité : le cache n'existe que pour les requêtes `sensitivity: 'public'` (aucune donnée de membre, indépendantes des droits).
  */
 export interface GatewayRequest {
   /** Clé opaque du demandeur pour les limites (jamais envoyée au fournisseur) : « u:<id> ». */
@@ -22,8 +30,11 @@ export interface GatewayRequest {
   messages: LlmMessage[];
   maxTokens?: number;
   json?: boolean;
-  /** Réponses identiques à réutiliser pour tous les membres : faux dès que la requête contient une donnée propre au membre. */
-  shareable?: boolean;
+  /**
+   * `public` : question et contexte impersonnels, indépendants des permissions (cache partagé permis).
+   * `personal` : contient ou dépend de données du membre (jamais mis en cache, jamais réutilisé).
+   */
+  sensitivity: 'public' | 'personal';
 }
 
 export interface GatewayDeps {
@@ -31,9 +42,8 @@ export interface GatewayDeps {
   providers: ReadonlyMap<string, LlmProvider>;
   store: UsageStore;
   now?: () => Date;
-  /** Retourne true si l'appel est permis (et le compte). Par défaut : fenêtre glissante en mémoire. */
   userLimiter?: (key: string, limit: number, windowMs: number) => Promise<boolean> | boolean;
-  /** Interrupteur de l'environnement (LLM_ENABLED=on). Faux = aucun appel, quoi que dise la base. */
+  /** Interrupteur de l'environnement (LLM_ENABLED=on et LLM_KILL absent). Faux = aucun appel. */
   envAllowed: boolean;
   breaker?: { failures: number; openMs: number };
 }
@@ -69,6 +79,9 @@ export function createLlmGateway(deps: GatewayDeps) {
   const br = deps.breaker ?? { failures: 3, openMs: 5 * 60_000 };
   const state = new Map<string, { failures: number; openUntil: number }>();
   const cache = new Map<string, { at: number; text: string; providerId: string; model: string }>();
+  const inflight = new Set<AbortController>();
+  let stoppedFlag = false;
+  const isStopped = (): boolean => stoppedFlag;
 
   const st = (id: string) => {
     let s = state.get(id);
@@ -80,10 +93,10 @@ export function createLlmGateway(deps: GatewayDeps) {
   };
 
   async function complete(req: GatewayRequest): Promise<LlmOutcome> {
-    const cfg = await deps.settings();
+    if (isStopped()) return { ok: false, reason: 'stopped' };
+    const cfg = effectiveSettings(await deps.settings());
     if (!deps.envAllowed || !cfg.enabled) return { ok: false, reason: 'disabled' };
 
-    // 1. Taille puis masquage (le masquage se fait AVANT toute clé de cache et tout envoi).
     const total = req.messages.reduce((a, m) => a + m.content.length, 0);
     if (total > cfg.maxInputChars || req.messages.length === 0 || req.messages.length > 30) return { ok: false, reason: 'too_long' };
     const messages = req.messages.map((m) => (m.role === 'system' ? m : { ...m, content: redact(m.content).text }));
@@ -94,8 +107,8 @@ export function createLlmGateway(deps: GatewayDeps) {
     const today = dayKey(t);
     const monthFrom = monthStartKey(t);
 
-    // 2. Cache (consultation avant la limite par membre : une réponse déjà connue ne coûte rien).
-    const cacheable = req.shareable === true && cfg.cacheSize > 0 && cfg.cacheTtlSeconds > 0;
+    // Cache : réponses PUBLIQUES seulement ; la clé ne contient jamais l'identité du demandeur.
+    const cacheable = req.sensitivity === 'public' && cfg.cacheSize > 0 && cfg.cacheTtlSeconds > 0;
     const key = createHash('sha256')
       .update(JSON.stringify([messages, maxTokens, req.json ?? false]))
       .digest('hex');
@@ -103,13 +116,12 @@ export function createLlmGateway(deps: GatewayDeps) {
       const hit = cache.get(key);
       if (hit && nowMs - hit.at < cfg.cacheTtlSeconds * 1000) {
         await deps.store.add(today, hit.providerId, hit.model, { cacheHits: 1 });
-        const sim = deps.providers.get(hit.providerId)?.simulated ?? false;
         return {
           ok: true,
           text: hit.text,
           providerId: hit.providerId,
           model: hit.model,
-          simulated: sim,
+          simulated: deps.providers.get(hit.providerId)?.simulated ?? false,
           cached: true,
           tokensIn: 0,
           tokensOut: 0,
@@ -119,54 +131,57 @@ export function createLlmGateway(deps: GatewayDeps) {
       }
     }
 
-    // 3. Limites par membre.
     if (!(await limiter(`llm:min:${req.userKey}`, cfg.perUserPerMinute, 60_000))) return { ok: false, reason: 'user_limit' };
     if (!(await limiter(`llm:day:${req.userKey}`, cfg.perUserPerDay, 86_400_000))) return { ok: false, reason: 'user_limit' };
 
-    // 4. Chaîne de fournisseurs.
     const estIn = Math.ceil(messages.reduce((a, m) => a + m.content.length, 0) / 4);
-    const global = await deps.store.totals(null, monthFrom, today);
     let lastRefusal: 'no_provider' | 'quota' | 'budget' | 'circuit' | 'timeout' | 'error' = 'no_provider';
     const tried: string[] = [];
 
     for (const id of cfg.order) {
+      if (isStopped()) return { ok: false, reason: 'stopped' };
       const p = deps.providers.get(id);
       const s = cfg.providers[id];
       if (!p || !s?.enabled || s.model === '') continue;
-      // Un fournisseur payant n'est jamais appelé sans autorisation explicite ET plafond.
+      // Jamais de repli vers un fournisseur payant non autorisé : il est simplement ignoré.
       if (p.paid && (!s.allowPaid || s.monthlyBudgetMicros <= 0)) continue;
       const c = st(id);
       if (c.openUntil > nowMs) {
         lastRefusal = 'circuit';
         continue;
       }
-      const [day, month] = await Promise.all([deps.store.totals(id, today, today), deps.store.totals(id, monthFrom, today)]);
-      if (
-        s.dailyRequests <= 0 ||
-        s.monthlyRequests <= 0 ||
-        day.requests >= s.dailyRequests ||
-        month.requests >= s.monthlyRequests ||
-        (s.dailyTokens > 0 && day.tokensIn + day.tokensOut + estIn + maxTokens > s.dailyTokens) ||
-        (s.monthlyTokens > 0 && month.tokensIn + month.tokensOut + estIn + maxTokens > s.monthlyTokens)
-      ) {
-        lastRefusal = 'quota';
+      const worst = p.paid ? microsOf(estIn, maxTokens, s) : 0;
+      const reserved = await deps.store.reserve({
+        day: today,
+        monthFrom,
+        providerId: id,
+        model: s.model,
+        tokensIn: estIn,
+        tokensOut: maxTokens,
+        costMicros: worst,
+        limits: {
+          dailyRequests: s.dailyRequests,
+          monthlyRequests: s.monthlyRequests,
+          dailyTokens: s.dailyTokens,
+          monthlyTokens: s.monthlyTokens,
+          providerMonthlyMicros: p.paid ? s.monthlyBudgetMicros : null,
+          globalMonthlyMicros: cfg.globalMonthlyBudgetMicros,
+        },
+      });
+      if (!reserved.ok) {
+        lastRefusal = reserved.reason;
         continue;
       }
-      const worst = microsOf(estIn, maxTokens, s);
-      if (p.paid) {
-        if (month.costMicros + worst > s.monthlyBudgetMicros || global.costMicros + worst > cfg.globalMonthlyBudgetMicros) {
-          lastRefusal = 'budget';
-          continue;
-        }
-      }
+      const res: Reservation = reserved.reservation;
 
       const ctl = new AbortController();
+      inflight.add(ctl);
       const timer = setTimeout(() => ctl.abort(), s.timeoutMs);
       try {
         const r = await p.complete(s.model, { messages, maxTokens, json: req.json, signal: ctl.signal });
         c.failures = 0;
         const cost = p.paid ? microsOf(r.tokensIn, r.tokensOut, s) : 0;
-        await deps.store.add(today, id, s.model, { requests: 1, tokensIn: r.tokensIn, tokensOut: r.tokensOut, costMicros: cost });
+        await deps.store.settle(res, { tokensIn: r.tokensIn, tokensOut: r.tokensOut, costMicros: cost, failed: false });
         if (cacheable) {
           cache.set(key, { at: nowMs, text: r.text, providerId: id, model: s.model });
           while (cache.size > cfg.cacheSize) cache.delete(cache.keys().next().value!);
@@ -185,7 +200,15 @@ export function createLlmGateway(deps: GatewayDeps) {
         };
       } catch (e) {
         const kind = e instanceof LlmProviderError ? e.kind : ctl.signal.aborted ? 'timeout' : 'network';
-        await deps.store.add(today, id, s.model, { requests: 1, failures: 1 });
+        // Coupure/délai : le fournisseur a pu produire (et facturer) toute la sortie → on garde le pire cas.
+        // Refus (429, 401, 400, 5xx) : au moins l'entrée a pu être facturée.
+        const unknownOutcome = kind === 'timeout' || kind === 'network';
+        await deps.store.settle(res, {
+          tokensIn: res.tokensIn,
+          tokensOut: unknownOutcome ? res.tokensOut : 0,
+          costMicros: p.paid ? (unknownOutcome ? res.costMicros : microsOf(res.tokensIn, 0, s)) : 0,
+          failed: true,
+        });
         c.failures += 1;
         if (kind === 'auth') c.openUntil = nowMs + 10 * 60_000;
         else if (kind === 'rate_limited') c.openUntil = nowMs + 60_000;
@@ -194,6 +217,7 @@ export function createLlmGateway(deps: GatewayDeps) {
         tried.push(id);
       } finally {
         clearTimeout(timer);
+        inflight.delete(ctl);
       }
     }
     return { ok: false, reason: lastRefusal };
@@ -206,10 +230,23 @@ export function createLlmGateway(deps: GatewayDeps) {
       return { id, circuitOpenUntil: s && s.openUntil > t ? s.openUntil : null, consecutiveFailures: s?.failures ?? 0 };
     });
   }
-  function resetCircuit(id?: string): void {
-    if (id) state.delete(id);
-    else state.clear();
-  }
-  return { complete, status, resetCircuit, clearCache: () => cache.clear() };
+  return {
+    complete,
+    status,
+    /** ARRÊT GÉNÉRAL : plus aucun appel, appels en cours interrompus. */
+    stopAll(): void {
+      stoppedFlag = true;
+      for (const c of inflight) c.abort();
+    },
+    resume(): void {
+      stoppedFlag = false;
+    },
+    isStopped,
+    resetCircuit(id?: string): void {
+      if (id) state.delete(id);
+      else state.clear();
+    },
+    clearCache: () => cache.clear(),
+  };
 }
 export type LlmGateway = ReturnType<typeof createLlmGateway>;
