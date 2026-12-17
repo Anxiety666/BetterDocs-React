@@ -1,6 +1,7 @@
 import { AppShell } from '@/components/app-shell';
 import { AdminGuide } from '@/components/ui/admin-guide';
 import { AssistantAdmin } from '@/components/wiki/assistant-admin';
+import { LlmAdmin } from '@/components/wiki/llm-admin';
 import { AssistantFeedbackAdmin } from '@/components/wiki/assistant-feedback-admin';
 import { WikiAdmin } from '@/components/wiki/wiki-admin';
 import { requireRoute } from '@/server/page-guard';
@@ -25,6 +26,7 @@ export default async function WikiAdminPage() {
       />
       <WikiAdmin csrfToken={ctx.csrfToken} />
       <AssistantAdmin csrfToken={ctx.csrfToken} />
+      <LlmAdmin csrfToken={ctx.csrfToken} canManage={ctx.permissions.has('wiki.manage') && ctx.permissions.has('settings.manage')} />
       <AssistantFeedbackAdmin csrfToken={ctx.csrfToken} />
     </AppShell>
   );
