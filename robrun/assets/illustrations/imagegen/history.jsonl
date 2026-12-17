@@ -58,3 +58,7 @@
 {"at":"2026-12-16T16:03:37.221Z","event":"picked","job":"j022","scene":"academy"}
 {"at":"2026-12-16T16:03:37.294Z","event":"picked","job":"j023","scene":"live"}
 {"at":"2026-12-16T16:03:37.374Z","event":"picked","job":"j024","scene":"intel"}
+{"at":"2026-12-17T15:19:00.767Z","event":"batch_created","batch":"b001","label":"Essai icones premium 9 (plafond 0,23)","max":0.23,"jobs":["j025","j026","j027"]}
+{"at":"2026-12-17T15:19:29.077Z","event":"budget_anomaly","job":"j025","expected":0.03375,"measured":0.05625}
+{"at":"2026-12-17T15:20:22.222Z","event":"rejected","job":"j026","scene":"icones-essai-B","provider":"pollinations","model":"black-forest-labs/flux.2-pro","seed":7302,"quality":{"ok":false,"problems":["trop claire (luminance moyenne 158) : le thème du site est sombre"],"width":2000,"height":2000,"format":"jpeg","bytes":599670,"meanLuma":158,"contrastSd":61.2}}
+{"at":"2026-12-17T15:21:12.335Z","event":"rejected","job":"j027","scene":"icones-essai-C","provider":"pollinations","model":"black-forest-labs/flux.2-pro","seed":7303,"quality":{"ok":false,"problems":["trop claire (luminance moyenne 179) : le thème du site est sombre"],"width":2000,"height":2000,"format":"jpeg","bytes":610872,"meanLuma":179,"contrastSd":45.4}}

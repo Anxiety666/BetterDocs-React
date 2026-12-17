@@ -17,7 +17,9 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": ["dimensions trop faibles : 1024×704"],
+        "problems": [
+          "dimensions trop faibles : 1024×704"
+        ],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -571,15 +573,128 @@
         "paidSpent": 0.03375,
         "priceExpected": 0.03375
       }
+    },
+    {
+      "id": "j025",
+      "scene": "icones-essai-A",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 7301,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "A 2x2 grid sheet of four separate premium video-game inventory icons, each icon centered in its own equal square quadrant with wide empty magenta margins, no overlap, no lines between cells, all four lit and angled identically. premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat pure magenta (#FF00FF) chroma-key background, no grey, no magenta on the object, for clean cut-out, no text, no letters, no numbers, no logo, no watermark. top-left: tactical command case of brushed steel with a small control screen and worn brass corners; top-right: thick leather-bound book with brass edges and a canvas bookmark ribbon; bottom-left: graduation cap in tactical canvas with a brass cord; bottom-right: engraved steel plate with a precision compass resting on top. Avoid: text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor.",
+      "status": "rejected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-17T15:18:52.317Z",
+      "batchId": "b001",
+      "file": "assets/illustrations/originaux/alternatives/icones-essai-A-j025.jpg",
+      "quality": {
+        "ok": false,
+        "problems": [
+          "trop claire (luminance moyenne 163) : le thème du site est sombre"
+        ],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 554629,
+        "meanLuma": 163,
+        "contrastSd": 46.7
+      },
+      "finishedAt": "2026-12-17T15:19:28.752Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j026",
+      "scene": "icones-essai-B",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 7302,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "A 2x2 grid sheet of four separate premium video-game inventory icons, each icon centered in its own equal square quadrant with wide empty magenta margins, no overlap, no lines between cells, all four lit and angled identically. premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat pure magenta (#FF00FF) chroma-key background, no grey, no magenta on the object, for clean cut-out, no text, no letters, no numbers, no logo, no watermark. top-left: compact satellite dish with a red-orange indicator light; top-right: anodized aluminium compute module with visible circuits; bottom-left: bank safe with a dial and a bundle of blank banknotes; bottom-right: open tactical mission bag with a folded blank map. Avoid: text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor.",
+      "status": "rejected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-17T15:18:52.320Z",
+      "batchId": "b001",
+      "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
+      "quality": {
+        "ok": false,
+        "problems": [
+          "trop claire (luminance moyenne 158) : le thème du site est sombre"
+        ],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 599670,
+        "meanLuma": 158,
+        "contrastSd": 61.2
+      },
+      "finishedAt": "2026-12-17T15:20:21.959Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j027",
+      "scene": "icones-essai-C",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 7303,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "A 2x2 grid sheet of four separate premium video-game inventory icons, each icon centered in its own equal square quadrant with wide empty magenta margins, no overlap, no lines between cells, all four lit and angled identically. premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat pure magenta (#FF00FF) chroma-key background, no grey, no magenta on the object, for clean cut-out, no text, no letters, no numbers, no logo, no watermark. top-left: steel and brass trophy cup on a base; top-right: round service medal with a plain ribbon, no engraving; bottom-left: worn brass key on a steel ring; bottom-right: rugged tactical flashlight in anodized aluminium. Avoid: text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor.",
+      "status": "rejected",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-17T15:18:52.320Z",
+      "batchId": "b001",
+      "file": "assets/illustrations/originaux/alternatives/icones-essai-C-j027.jpg",
+      "quality": {
+        "ok": false,
+        "problems": [
+          "trop claire (luminance moyenne 179) : le thème du site est sombre"
+        ],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 610872,
+        "meanLuma": 179,
+        "contrastSd": 45.4
+      },
+      "finishedAt": "2026-12-17T15:21:12.077Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
     }
   ],
   "providers": {
     "pollinations": {
       "strikes": 0,
       "pausedUntil": 1797318885098,
-      "lastCall": 1797436986657
+      "lastCall": 1797520852572
     }
   },
-  "batches": {},
+  "batches": {
+    "b001": {
+      "id": "b001",
+      "label": "Essai icones premium 9 (plafond 0,23)",
+      "maxSpendPollen": 0.23,
+      "spentPollen": 0.16875,
+      "status": "approved",
+      "jobIds": [
+        "j025",
+        "j026",
+        "j027"
+      ],
+      "createdAt": "2026-12-17T15:19:00.767Z"
+    }
+  },
   "guardVersion": 2
 }

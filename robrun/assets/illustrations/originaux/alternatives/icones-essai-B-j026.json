@@ -1,0 +1,35 @@
+{
+  "id": "j026",
+  "scene": "icones-essai-B",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 7302,
+  "width": 2000,
+  "height": 2000,
+  "prompt": "A 2x2 grid sheet of four separate premium video-game inventory icons, each icon centered in its own equal square quadrant with wide empty magenta margins, no overlap, no lines between cells, all four lit and angled identically. premium video-game inventory icon, single object centered, realistic 3D render, detailed physical materials (brushed steel, worn leather, anodized aluminium, carbon, canvas), controlled cinematic rim lighting with a soft warm key light, industrial tactical mood, consistent three-quarter perspective from above-left, readable silhouette, plain flat pure magenta (#FF00FF) chroma-key background, no grey, no magenta on the object, for clean cut-out, no text, no letters, no numbers, no logo, no watermark. top-left: compact satellite dish with a red-orange indicator light; top-right: anodized aluminium compute module with visible circuits; bottom-left: bank safe with a dial and a bundle of blank banknotes; bottom-right: open tactical mission bag with a folded blank map. Avoid: text, letters, numbers, logo, watermark, brand name, hands, people, scene, busy background, cast shadow on floor.",
+  "status": "rejected",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-17T15:18:52.320Z",
+  "batchId": "b001",
+  "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
+  "quality": {
+    "ok": false,
+    "problems": [
+      "trop claire (luminance moyenne 158) : le thème du site est sombre"
+    ],
+    "width": 2000,
+    "height": 2000,
+    "format": "jpeg",
+    "bytes": 599670,
+    "meanLuma": 158,
+    "contrastSd": 61.2
+  },
+  "finishedAt": "2026-12-17T15:20:21.959Z",
+  "cost": {
+    "paidSpent": 0.05625,
+    "priceExpected": 0.05625
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

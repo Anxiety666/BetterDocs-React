@@ -17,3 +17,6 @@
 {"at":"2026-12-16T16:01:44.652Z","job":"j022","scene":"academy","model":"black-forest-labs/flux.2-pro","seed":4077,"expected":0.03375,"measured":0.03375,"paidBefore":1.5025,"paidAfter":1.46875,"cumulative":0.53125}
 {"at":"2026-12-16T16:02:35.423Z","job":"j023","scene":"live","model":"black-forest-labs/flux.2-pro","seed":4044,"expected":0.03375,"measured":0.03375,"paidBefore":1.46875,"paidAfter":1.435,"cumulative":0.565}
 {"at":"2026-12-16T16:03:23.488Z","job":"j024","scene":"intel","model":"black-forest-labs/flux.2-pro","seed":4055,"expected":0.03375,"measured":0.03375,"paidBefore":1.435,"paidAfter":1.40125,"cumulative":0.59875}
+{"at":"2026-12-17T15:19:29.077Z","job":"j025","scene":"icones-essai-A","model":"black-forest-labs/flux.2-pro","seed":7301,"expected":0.03375,"measured":0.05625,"paidBefore":1.40125,"paidAfter":1.345,"cumulative":0.655}
+{"at":"2026-12-17T15:20:22.222Z","job":"j026","scene":"icones-essai-B","model":"black-forest-labs/flux.2-pro","seed":7302,"expected":0.05625,"measured":0.05625,"paidBefore":1.345,"paidAfter":1.28875,"cumulative":0.71125}
+{"at":"2026-12-17T15:21:12.335Z","job":"j027","scene":"icones-essai-C","model":"black-forest-labs/flux.2-pro","seed":7303,"expected":0.05625,"measured":0.05625,"paidBefore":1.28875,"paidAfter":1.2325,"cumulative":0.7675}
