@@ -1,11 +1,14 @@
 import { explainDiscordError } from './discord-errors';
 import {
   assistantChoices,
+  applyMemory,
   authorizeCommand,
   deepenAnswer,
   isAssistantCommand,
+  loadSharedMemory,
   runAssistantCommand,
   type CommandEnv,
+  type AssistantContext,
   type CommandName,
 } from '@robrun/core';
 import { AssistantSessions } from './assistant-session';
@@ -15,6 +18,20 @@ import type { AutocompleteInteractionLike, ButtonInteractionLike, CommandInterac
 
 /** Mémoire temporaire partagée par les commandes de l'assistant (jamais écrite en base). Remplaçable dans les tests. */
 export const assistantSessions = { current: new AssistantSessions() };
+
+/**
+ * Continuité site ↔ Discord (phase 13.2.1) : les préférences de jeu du membre ne sont lues QUE si lui-même a activé la copie
+ * (table `AssistantDiscordMemory`, absente sinon). Le contexte de la conversation en cours prime. Aucun modèle de langage au bot.
+ */
+async function withSharedMemory(env: CommandEnv, discordId: string, base: AssistantContext): Promise<AssistantContext> {
+  try {
+    const u = await env.prisma.user.findUnique({ where: { discordId }, select: { id: true } });
+    if (!u) return base;
+    return applyMemory(base, await loadSharedMemory(env.prisma, u.id));
+  } catch {
+    return base; // jamais bloquant : sans mémoire, l'assistant répond comme avant
+  }
+}
 
 const one = (e: Embed) => reply([e]);
 const EXPIRED = 'Cette réponse n’est plus disponible (elle expire après 15 minutes ou au redémarrage du bot). Relancez la commande.';
@@ -42,7 +59,7 @@ export async function runAssistantCommandInteraction(
       portee: i.option.string('portee'),
       niveau: i.option.string('niveau'),
     },
-    s.context(i.user.id),
+    await withSharedMemory(env, i.user.id, s.context(i.user.id)),
     { userKey: i.user.id },
   );
   if (!res.ok) return i.editReply(one(errorEmbed(res.message, 'Précision nécessaire')));
@@ -139,9 +156,15 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
         await i.followUpPrivate(one(warningEmbed(EXPIRED, 'Réponse expirée')));
         return true;
       }
-      const res = await runAssistantCommand({ prisma: env.prisma, now: env.now }, 'question', { texte: question }, s.context(i.user.id), {
-        userKey: i.user.id,
-      });
+      const res = await runAssistantCommand(
+        { prisma: env.prisma, now: env.now },
+        'question',
+        { texte: question },
+        await withSharedMemory(env, i.user.id, s.context(i.user.id)),
+        {
+          userKey: i.user.id,
+        },
+      );
       if (!res.ok) {
         await i.followUpPrivate(one(errorEmbed(res.message)));
         return true;

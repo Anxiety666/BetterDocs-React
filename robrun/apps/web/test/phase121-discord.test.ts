@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { writeEntry } from '@robrun/core';
+import { saveMemory, setMemorySettings, writeEntry } from '@robrun/core';
 import { handleAutocompleteInteraction, handleButtonInteraction } from '../../bot/src/commands/handler';
 import { assistantSessions } from '../../bot/src/commands/assistant-handler';
 import { AssistantSessions } from '../../bot/src/commands/assistant-session';
@@ -227,5 +227,18 @@ describe('commandes ZOBIUM INTELLIGENCE (Discord)', () => {
     const i = await slash(c, 'aide', alice.id);
     expect(i.text).toContain('ZOBIUM INTELLIGENCE');
     expect(i.text).toContain('/arme');
+  });
+
+  it('continuité site ↔ Discord (13.2.1) : la mémoire n’est lue que si le membre a activé la copie', async () => {
+    const ua = await db().user.findUniqueOrThrow({ where: { discordId: alice.id } });
+    const ub = await db().user.findUniqueOrThrow({ where: { discordId: bob.id } });
+    for (const u of [ua, ub]) await saveMemory(db(), u.id, { budget: 50000 });
+    await setMemorySettings(db(), ua.id, { discordSync: true }); // Alice seule accepte la continuité
+    const asksBudget = async (id: string) => JSON.stringify((await slash(c, 'arme', id, {})).last).includes('Quel est votre budget');
+    expect(await asksBudget(alice.id)).toBe(false); // budget retenu et copié vers Discord
+    expect(await asksBudget(bob.id)).toBe(true); // mémoire du site seule : jamais lue par le bot
+    await setMemorySettings(db(), ua.id, { discordSync: false });
+    assistantSessions.current = new AssistantSessions();
+    expect(await asksBudget(alice.id)).toBe(true); // copie supprimée
   });
 });
