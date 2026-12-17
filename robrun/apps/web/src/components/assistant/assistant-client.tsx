@@ -5,6 +5,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Answer, AssistantContext, ConversationSummary, StoredMessage } from '@robrun/core';
 import { api } from '@/lib/client-api';
 import { Icon } from '../icons';
+import { GameIcon } from '../ui/game-icon';
+import { KIND_ICON } from '@/lib/game-icons';
 import { useFeedback } from '../feedback';
 import { ErrorBox, Loading } from '../ui/states';
 
@@ -794,6 +796,7 @@ function TurnView({
                       href={`/encyclopedie/${x.slug}`}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-panel px-3 text-xs hover:text-signal lg:min-h-8"
                     >
+                      {KIND_ICON[x.kind] && <GameIcon id={KIND_ICON[x.kind]!} size={16} />}
                       {x.title}
                       <span aria-hidden="true">↗</span>
                       <span className={`rounded border px-1.5 py-0.5 ${tone[x.reliability] ?? tone.TO_CONFIRM}`}>{x.reliabilityLabel}</span>

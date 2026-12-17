@@ -1,0 +1,6 @@
+{
+  "version": 0,
+  "note": "Bibliothèque d'icônes raster (catalogue de 158) : AUCUNE icône générée à ce jour. Les identifiants disponibles sont ajoutés ici après génération autorisée, relecture et détourage ; tant qu'ils n'y sont pas, GameIcon n'affiche rien (aucune image cassée, aucune requête).",
+  "sizes": [32, 48, 64, 96, 128, 256, 512],
+  "available": []
+}

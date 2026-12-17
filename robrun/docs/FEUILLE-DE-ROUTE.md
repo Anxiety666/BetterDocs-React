@@ -25,6 +25,8 @@ Bloc de style commun + négatifs dans le même fichier (`style`) ; un sujet par 
 5. **Catalogue centralisé** (`icons.json` + composant `<Icon name>` avec `srcset`, chargement différé, dimensions fixes sans décalage) partagé par le site et le bot (embeds : miniatures hébergées sur le site, liens https ; repli sur emoji si indisponible).
 6. Tests : toute icône du catalogue existe en toutes tailles, poids plafonné, aucun nom de marque dans les métadonnées.
 
+> **Correction (13.2.1)** : l'hypothèse « coût indépendant du nombre d'icônes par image » ci-dessous est **infirmée** pour flux.2-pro (facturé au mégapixel, plafonné à ≈ 4 MP) — voir `docs/ICONES-COUTS-VERIFIES-13-2-1.md` pour les chiffres vérifiés.
+
 ### Estimation des coûts (`node tools/imagegen/icons-plan.mjs`, mesures réelles de l'atelier)
 Coûts mesurés par image : flux.2-pro 0,03375 · gpt-image-2 0,05 · seedream-5.0-pro 0,09 pollen. Hypothèse (à vérifier par une seule planche d'essai) : coût indépendant du nombre d'icônes par image.
 
