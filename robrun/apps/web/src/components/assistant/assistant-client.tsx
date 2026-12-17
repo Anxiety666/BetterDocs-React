@@ -40,6 +40,28 @@ const CONF: Record<string, string> = {
   MEDIUM: 'Confiance moyenne : une partie des données est à confirmer',
   LOW: 'Confiance faible : vérifiez en jeu',
 };
+const ROUTE_LABEL: Record<string, string> = {
+  deterministic: 'Réponse directe',
+  document_search: 'Recherche dans les fiches',
+  calculator: 'Calcul',
+  semantic: 'Recherche par le sens',
+  llm: 'Rédigée avec un modèle de langage',
+  clarify: 'Précision demandée',
+  memory: 'Préférence retenue',
+};
+const TOOL_LINK: Record<string, { href: string; label: string }> = {
+  cost: { href: '/strategie?onglet=rentabilite', label: 'Ouvrir la rentabilité dans STRATEGY' },
+  loadout: { href: '/strategie?onglet=equipement', label: 'Ouvrir l’équipement dans STRATEGY' },
+  composition: { href: '/strategie', label: 'Ouvrir STRATEGY' },
+  academy: { href: '/academie', label: 'Ouvrir l’Académie' },
+};
+const LEVEL_FR: Record<string, string> = { BEGINNER: 'débutant', INTERMEDIATE: 'intermédiaire', EXPERT: 'expert' };
+interface MemoryState {
+  memoryOn: boolean;
+  aiPrefs: boolean;
+  discordSync: boolean;
+  memory: { budget?: number; players?: number; experience?: string; goals?: string[]; equipment?: string[] };
+}
 const REASONS: [string, string][] = [
   ['WRONG', 'Information incorrecte'],
   ['OUTDATED', 'Information périmée'],
@@ -48,6 +70,7 @@ const REASONS: [string, string][] = [
 ];
 
 function answerToText(q: string, a: Answer): string {
+  const viaModel = a.route === 'llm' && !a.llm?.simulated;
   const out = [`Question : ${q}`, '', a.title, a.summary];
   for (const s of a.sections) out.push('', s.heading, ...s.lines.map((l) => `- ${l}`));
   for (const t of a.tables) {
@@ -56,7 +79,12 @@ function answerToText(q: string, a: Answer): string {
   if (a.assumptions.length) out.push('', 'Hypothèses', ...a.assumptions.map((l) => `- ${l}`));
   if (a.warnings.length) out.push('', 'À vérifier', ...a.warnings.map((l) => `- ${l}`));
   if (a.sources.length) out.push('', 'Sources', ...a.sources.map((s) => `- ${s.title} (${s.reliabilityLabel})`));
-  out.push('', 'Réponse de ZOBIUM INTELLIGENCE (assistant à règles, sans modèle de langage).');
+  out.push(
+    '',
+    viaModel
+      ? 'Réponse de ZOBIUM INTELLIGENCE (assistant à règles, rédigée avec un modèle de langage).'
+      : 'Réponse de ZOBIUM INTELLIGENCE (assistant à règles, sans modèle de langage).',
+  );
   return out.join('\n');
 }
 
@@ -76,6 +104,9 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
     if (q) setInput(q.slice(0, 500));
   }, []);
   const [loadingConv, setLoadingConv] = useState(false);
+  const [mem, setMem] = useState<MemoryState | null>(null);
+  const [filter, setFilter] = useState('');
+  const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [reporting, setReporting] = useState<{ turn: Turn; messageId?: string } | null>(null);
   const seq = useRef(0);
@@ -88,6 +119,35 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     document.getElementById(`turn-${last.id}`)?.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
   }, [turns]);
+
+  useEffect(() => {
+    void api<{ memory: MemoryState }>('/api/assistant/memory', csrf).then((r) => {
+      if (r.ok) setMem(r.data.memory);
+    });
+  }, [csrf]);
+
+  async function saveMem(patch: Partial<Pick<MemoryState, 'memoryOn' | 'aiPrefs' | 'discordSync'>>) {
+    const r = await api<{ memory: MemoryState }>('/api/assistant/memory', csrf, { method: 'PUT', json: patch });
+    if (!r.ok) return fb.error(r.message);
+    setMem(r.data.memory);
+    fb.success('Réglage enregistré.');
+  }
+  async function forgetMem() {
+    if (
+      !(await fb.confirm({
+        title: 'Oublier mes préférences',
+        message: 'Le budget, le nombre de joueurs, le niveau et l’équipement retenus seront effacés (conversations conservées).',
+        confirmLabel: 'Oublier',
+        danger: true,
+      }))
+    )
+      return;
+    const r = await api('/api/assistant/memory', csrf, { method: 'DELETE' });
+    if (!r.ok) return fb.error(r.message);
+    setMem((m) => (m ? { ...m, memory: {} } : m));
+    setCtx({});
+    fb.success('Préférences effacées.');
+  }
 
   const reloadHistory = useCallback(async () => {
     const r = await api<{ conversations: ConversationSummary[]; saveHistory: boolean }>('/api/assistant/conversations', csrf);
@@ -148,6 +208,13 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
     setConvId(id);
     setCtx(last);
     setShowHistory(false);
+  }
+
+  async function renameConv(id: string, title: string) {
+    const r = await api(`/api/assistant/conversations/${id}`, csrf, { method: 'PATCH', json: { title } });
+    if (!r.ok) return fb.error(r.message);
+    setRenaming(null);
+    void reloadHistory();
   }
 
   async function removeConversation(id: string) {
@@ -348,31 +415,85 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
           </div>
           <div className="card p-4">
             <h2 className="text-sm font-medium">Mes conversations</h2>
+            {history.length > 4 && (
+              <>
+                <label htmlFor="history-filter" className="sr-only">
+                  Rechercher dans mes conversations
+                </label>
+                <input
+                  id="history-filter"
+                  type="search"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Rechercher"
+                  maxLength={60}
+                  className="field mt-2 w-full"
+                />
+              </>
+            )}
             {history.length === 0 ? (
               <p className="mt-2 text-sm text-dim">Aucune conversation enregistrée.</p>
             ) : (
               <ul className="mt-2 space-y-1">
-                {history.map((c) => (
-                  <li key={c.id} className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => void openConversation(c.id)}
-                      aria-current={c.id === convId ? 'true' : undefined}
-                      className={`min-h-11 flex-1 truncate rounded px-2 text-left text-sm lg:min-h-9 ${c.id === convId ? 'bg-panel-3 text-fg' : 'text-dim hover:text-fg'}`}
-                      title={c.title}
-                    >
-                      {c.title}
-                    </button>
-                    <button
-                      type="button"
-                      className="btn min-h-11 !px-2 lg:min-h-9"
-                      aria-label={`Supprimer « ${c.title} »`}
-                      onClick={() => void removeConversation(c.id)}
-                    >
-                      <Icon name="archive" className="size-4" />
-                    </button>
-                  </li>
-                ))}
+                {history
+                  .filter((c) => !filter.trim() || c.title.toLowerCase().includes(filter.trim().toLowerCase()))
+                  .map((c) =>
+                    renaming?.id === c.id ? (
+                      <li key={c.id}>
+                        <form
+                          className="flex items-center gap-1"
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            void renameConv(c.id, renaming.title);
+                          }}
+                        >
+                          <label htmlFor={`rn-${c.id}`} className="sr-only">
+                            Nouveau titre
+                          </label>
+                          <input
+                            id={`rn-${c.id}`}
+                            autoFocus
+                            value={renaming.title}
+                            maxLength={80}
+                            onChange={(e) => setRenaming({ id: c.id, title: e.target.value })}
+                            onKeyDown={(e) => e.code === 'Escape' && setRenaming(null)}
+                            className="field min-h-11 flex-1 lg:min-h-9"
+                          />
+                          <button type="submit" className="btn btn-primary min-h-11 !px-3 lg:min-h-9" disabled={!renaming.title.trim()}>
+                            OK
+                          </button>
+                        </form>
+                      </li>
+                    ) : (
+                      <li key={c.id} className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void openConversation(c.id)}
+                          aria-current={c.id === convId ? 'true' : undefined}
+                          className={`min-h-11 flex-1 truncate rounded px-2 text-left text-sm lg:min-h-9 ${c.id === convId ? 'bg-panel-3 text-fg' : 'text-dim hover:text-fg'}`}
+                          title={c.title}
+                        >
+                          {c.title}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn min-h-11 !px-2 lg:min-h-9"
+                          aria-label={`Renommer « ${c.title} »`}
+                          onClick={() => setRenaming({ id: c.id, title: c.title })}
+                        >
+                          <Icon name="edit" className="size-4" />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn min-h-11 !px-2 lg:min-h-9"
+                          aria-label={`Supprimer « ${c.title} »`}
+                          onClick={() => void removeConversation(c.id)}
+                        >
+                          <Icon name="archive" className="size-4" />
+                        </button>
+                      </li>
+                    ),
+                  )}
               </ul>
             )}
             {history.length > 0 && (
@@ -381,6 +502,64 @@ export function AssistantClient({ csrf, initialConversations, initialSaveHistory
               </button>
             )}
           </div>
+          {mem && (
+            <div className="card space-y-3 p-4" aria-label="Ma mémoire">
+              <h2 className="text-sm font-medium">Ma mémoire</h2>
+              <label className="flex min-h-11 items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-1 size-4"
+                  checked={mem.memoryOn}
+                  onChange={(e) => void saveMem({ memoryOn: e.target.checked })}
+                />
+                <span>
+                  Retenir mes préférences de jeu
+                  <span className="block text-xs text-muted">Budget, joueurs, niveau, équipement. Jamais le texte de vos questions.</span>
+                </span>
+              </label>
+              {mem.memoryOn && (
+                <>
+                  <p className="text-xs text-dim" data-testid="memory-summary">
+                    {[
+                      mem.memory.budget ? `Budget ${mem.memory.budget.toLocaleString('fr-FR')} $` : null,
+                      mem.memory.players ? `${mem.memory.players} joueur${mem.memory.players > 1 ? 's' : ''}` : null,
+                      mem.memory.experience ? `Niveau ${LEVEL_FR[mem.memory.experience] ?? ''}` : null,
+                      mem.memory.equipment?.length ? `${mem.memory.equipment.length} équipement(s)` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ') || 'Rien de retenu pour l’instant.'}
+                  </p>
+                  <label className="flex min-h-11 items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4"
+                      checked={mem.aiPrefs}
+                      onChange={(e) => void saveMem({ aiPrefs: e.target.checked })}
+                    />
+                    <span>
+                      Les joindre aux questions envoyées à un modèle
+                      <span className="block text-xs text-muted">Désactivé par défaut. Jamais votre identité ni vos données de clan.</span>
+                    </span>
+                  </label>
+                  <label className="flex min-h-11 items-start gap-3 text-sm">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4"
+                      checked={mem.discordSync}
+                      onChange={(e) => void saveMem({ discordSync: e.target.checked })}
+                    />
+                    <span>
+                      Continuité avec Discord
+                      <span className="block text-xs text-muted">Le bot peut relire ces préférences. Supprimée dès que vous décochez.</span>
+                    </span>
+                  </label>
+                  <button type="button" className="btn w-full min-h-11 lg:min-h-9" onClick={() => void forgetMem()}>
+                    Oublier mes préférences
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           <div className="ia-legend" role="group" aria-label="Comment lire une réponse">
             <p className="da-label">GRILLE DE LECTURE</p>
             <dl className="mt-2 space-y-2 text-sm">
@@ -465,6 +644,17 @@ function TurnView({
             <p className="text-xs text-muted">
               ZOBIUM INTELLIGENCE · {isComparison ? 'Comparaison' : isShort ? 'Réponse courte' : 'Explication'}
             </p>
+            {(a.route ?? a.interpretedAs) && (
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted" data-testid="answer-route">
+                {a.route && (
+                  <span className={`rounded border px-1.5 py-0.5 ${a.route === 'llm' ? 'border-gold/50 text-gold' : 'border-line'}`}>
+                    {ROUTE_LABEL[a.route] ?? a.route}
+                    {a.route === 'llm' && a.llm ? (a.llm.simulated ? ' (simulation, aucun vrai modèle)' : ` · ${a.llm.model}`) : ''}
+                  </span>
+                )}
+                {a.interpretedAs && <span>J’ai compris : {a.interpretedAs}</span>}
+              </p>
+            )}
             <h3 className="display mt-1 text-xl leading-snug">{a.title}</h3>
             <p className="da-answer mt-3">{a.summary}</p>
           </header>
@@ -647,6 +837,11 @@ function TurnView({
             <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onCopy}>
               Copier la réponse
             </button>
+            {a.tool && TOOL_LINK[a.tool] && (
+              <Link href={TOOL_LINK[a.tool]!.href} className="btn min-h-11 lg:min-h-9">
+                {TOOL_LINK[a.tool]!.label}
+              </Link>
+            )}
             {a.status === 'ANSWER' && (
               <button type="button" className="btn min-h-11 lg:min-h-9" onClick={onReport}>
                 Signaler une erreur

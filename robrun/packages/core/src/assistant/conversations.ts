@@ -80,6 +80,18 @@ export async function deleteConversation(db: Db, userId: string, id: string): Pr
   const r = await db.assistantConversation.deleteMany({ where: { id, userId } });
   return r.count > 0;
 }
+/** Renomme SA conversation (titre texte brut, 1–80 caractères, sans balise ni caractère de contrôle). */
+export async function renameConversation(db: Db, userId: string, id: string, title: string): Promise<boolean> {
+  const clean = title
+    .replace(/[<>]/g, ' ')
+    .replace(/\p{Cc}/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80);
+  if (clean.length < 1) return false;
+  const r = await db.assistantConversation.updateMany({ where: { id, userId }, data: { title: clean } });
+  return r.count > 0;
+}
 export async function deleteAllConversations(db: Db, userId: string): Promise<number> {
   return (await db.assistantConversation.deleteMany({ where: { userId } })).count;
 }

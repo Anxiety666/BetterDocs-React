@@ -9,6 +9,10 @@ export const ENGINE_ID = 'rules-v1';
 export const ENGINE_LABEL_FR =
   'Assistant à règles : réponses composées à partir des fiches de l’encyclopédie et de calculs déterministes, sans modèle de langage.';
 
+/** Libellé quand un modèle de langage est réellement activable (réglage administrateur ET clé serveur) : chaque réponse concernée est marquée. */
+export const ENGINE_LABEL_LLM_FR =
+  'Assistant à règles : réponses composées à partir des fiches de l’encyclopédie et de calculs déterministes. Un modèle de langage peut reformuler certaines réponses ; c’est alors indiqué sur la réponse.';
+
 export const INTENTS = [
   'WEAPON_BUDGET',
   'COMPARE',

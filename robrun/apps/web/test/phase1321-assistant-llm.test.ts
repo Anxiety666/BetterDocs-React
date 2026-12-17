@@ -5,6 +5,7 @@ import {
   handleAssistantMemoryDelete,
   handleAssistantMemoryGet,
   handleAssistantMemoryPut,
+  handleAssistantRename,
 } from '@/server/handlers/assistant';
 import { testPrisma } from '../../../test-support/db';
 import { OWNER_ID, request, setup, type Env, type LoginResult } from './helpers';
@@ -89,5 +90,30 @@ describe('API assistant — mémoire et couche LLM', () => {
     expect((await mem(bob)).memory.budget).toBeUndefined();
     expect((await call(handleAssistantMemoryDelete, alice, 'DELETE')).status).toBe(200);
     expect((await mem(alice)).memory.budget).toBeUndefined();
+  });
+
+  it('renomme SA conversation seulement (404 pour un autre membre), titre borné', async () => {
+    const r = await handleAssistantAsk(
+      env.deps,
+      request('/api/assistant/ask', {
+        method: 'POST',
+        body: { question: 'Quelle arme acheter avec 50 000 $ ?' },
+        cookie: alice.cookie!,
+        csrf: alice.csrf!,
+      }),
+    );
+    const id = ((await r.json()) as { conversationId: string }).conversationId;
+    const patch = (s: LoginResult, title: unknown) =>
+      handleAssistantRename(
+        env.deps,
+        request('/api/assistant/conversations/x', { method: 'PATCH', body: { title }, cookie: s.cookie!, csrf: s.csrf! }),
+        id,
+      );
+    expect((await patch(bob, 'Piraté')).status).toBe(404);
+    expect((await patch(alice, '')).status).toBe(400);
+    expect((await patch(alice, 'x'.repeat(81))).status).toBe(400);
+    expect((await patch(alice, '<b>Mon plan</b>')).status).toBe(200);
+    const row = await testPrisma().assistantConversation.findUnique({ where: { id } });
+    expect(row?.title).toBe('b Mon plan /b');
   });
 });

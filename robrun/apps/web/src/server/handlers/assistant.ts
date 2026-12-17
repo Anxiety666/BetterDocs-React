@@ -9,6 +9,7 @@ import {
   handleFeedback,
   listConversations,
   listFeedback,
+  renameConversation,
   setHistoryPreference,
   submitFeedback,
   writeAudit,
@@ -140,6 +141,18 @@ export async function handleAssistantDelete(deps: Deps, req: Request, id: string
   if (!g.ok) return g.response;
   const ok = ID.test(id) && (await deleteConversation(deps.prisma, g.ctx.user.id, id));
   if (!ok) return apiError(404, 'introuvable', 'Conversation introuvable.');
+  return jsonResponse({ ok: true });
+}
+
+const renameSchema = z.object({ title: z.string().trim().min(1).max(80) }).strict();
+/** PATCH — renomme une conversation du membre (jamais celle d'un autre : 404). */
+export async function handleAssistantRename(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, { required: USE, mutate: true, userLimit: { name: 'assistant-write', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, renameSchema, 512);
+  if (!body.ok) return body.response;
+  if (!ID.test(id) || !(await renameConversation(deps.prisma, g.ctx.user.id, id, body.data.title)))
+    return apiError(404, 'introuvable', 'Conversation introuvable.');
   return jsonResponse({ ok: true });
 }
 
