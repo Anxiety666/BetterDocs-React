@@ -105,3 +105,22 @@ describe('importation par lots : application et validation groupée', () => {
     expect(await p.auditLog.count({ where: { action: 'asset.image_validated' } })).toBe(1);
   });
 });
+
+describe('recherche de l’encyclopédie : pagination de l’inventaire', () => {
+  it('le décalage parcourt tous les objets sans doublon ni trou (ordre stable) et le plafond monte à 200', async () => {
+    const { writeEntry, searchKnowledge } = await import('../src');
+    for (let i = 0; i < 7; i++)
+      await writeEntry(
+        p,
+        { slug: `objet-inv-${i}`, kind: 'ITEM', category: 'valuables', nameEn: `Objet ${i}`, status: 'PUBLISHED' },
+        'IMPORT',
+      );
+    const all = await searchKnowledge(p, '', { kinds: ['ITEM'], limit: 200 });
+    expect(all).toHaveLength(7);
+    const a = await searchKnowledge(p, '', { kinds: ['ITEM'], limit: 3, offset: 0 });
+    const b = await searchKnowledge(p, '', { kinds: ['ITEM'], limit: 3, offset: 3 });
+    const c = await searchKnowledge(p, '', { kinds: ['ITEM'], limit: 3, offset: 6 });
+    expect([...a, ...b, ...c].map((x) => x.slug)).toEqual(all.map((x) => x.slug));
+    expect(await searchKnowledge(p, '', { kinds: ['ITEM'], limit: 3, offset: -5 })).toHaveLength(3);
+  });
+});

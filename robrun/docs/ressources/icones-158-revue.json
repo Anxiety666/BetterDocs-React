@@ -1,0 +1,992 @@
+{
+  "rows": [
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "communaute",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "encyclopedie",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "academy",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "live",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "intelligence",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "strategy",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "clan-finances",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "administration",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "compte-aide",
+      "decision": "A"
+    },
+    {
+      "category": "universes",
+      "label": "Univers du site",
+      "icon": "operations",
+      "decision": "A"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "pistolet",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "pistolet-mitrailleur",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "fusil-assaut",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "fusil-pompe",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "fusil-precision",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "mitrailleuse",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "lanceur",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "arme-blanche",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "grenade",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "accessoire-viseur",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "accessoire-silencieux",
+      "decision": "REEL"
+    },
+    {
+      "category": "armes",
+      "label": "Armes (silhouettes génériques)",
+      "icon": "chargeur",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "gilet-pare-balles",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "casque",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "sac-a-dos",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "gants-tactiques",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "bottes",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "masque",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "lampe",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "radio",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "jumelles",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "trousse-soin",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "kit-crochetage",
+      "decision": "REEL"
+    },
+    {
+      "category": "equipements",
+      "label": "Équipements",
+      "icon": "drone",
+      "decision": "REEL"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "armes",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "munitions",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "equipement",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "consommables",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "ressources",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "outils",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "composants",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "valeurs",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "cles-acces",
+      "decision": "DROP"
+    },
+    {
+      "category": "categories-objets",
+      "label": "Catégories d'objets",
+      "icon": "vehicules-pieces",
+      "decision": "DROP"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "pile-jetons",
+      "decision": "B"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "liasse",
+      "decision": "B"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "coffre-ouvert",
+      "decision": "DROP"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "balance",
+      "decision": "DROP"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "graphique-hausse",
+      "decision": "DROP"
+    },
+    {
+      "category": "finances",
+      "label": "Finances",
+      "icon": "reçu-sans-texte",
+      "decision": "DROP"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "coffre-fort",
+      "decision": "B"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "lingot",
+      "decision": "B"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "cle-coffre",
+      "decision": "DROP"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "registre-ferme",
+      "decision": "DROP"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "depot",
+      "decision": "DROP"
+    },
+    {
+      "category": "banque",
+      "label": "Banque",
+      "icon": "retrait",
+      "decision": "DROP"
+    },
+    {
+      "category": "contributions",
+      "label": "Contributions",
+      "icon": "caisse-don",
+      "decision": "B"
+    },
+    {
+      "category": "contributions",
+      "label": "Contributions",
+      "icon": "main-tendue-objet",
+      "decision": "DROP"
+    },
+    {
+      "category": "contributions",
+      "label": "Contributions",
+      "icon": "colis",
+      "decision": "DROP"
+    },
+    {
+      "category": "contributions",
+      "label": "Contributions",
+      "icon": "jeton-or",
+      "decision": "B"
+    },
+    {
+      "category": "contributions",
+      "label": "Contributions",
+      "icon": "livraison",
+      "decision": "DROP"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "podium",
+      "decision": "A"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "couronne",
+      "decision": "A"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "trophee-or",
+      "decision": "A"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "trophee-argent",
+      "decision": "A"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "trophee-bronze",
+      "decision": "A"
+    },
+    {
+      "category": "classements",
+      "label": "Classements",
+      "icon": "palme",
+      "decision": "A"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "silhouette-casque",
+      "decision": "B"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "badge-identite",
+      "decision": "B"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "plaque-matricule",
+      "decision": "DROP"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "equipe",
+      "decision": "DROP"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "recrue",
+      "decision": "DROP"
+    },
+    {
+      "category": "membres",
+      "label": "Membres",
+      "icon": "veteran",
+      "decision": "DROP"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "chevron-1",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "chevron-2",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "chevron-3",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "chevron-4",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "etoile-1",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "etoile-2",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "etoile-3",
+      "decision": "A"
+    },
+    {
+      "category": "grades",
+      "label": "Grades",
+      "icon": "insigne-commandement",
+      "decision": "A"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "carte-tactique",
+      "decision": "B"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "boussole",
+      "decision": "DROP"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "calendrier-ops",
+      "decision": "DROP"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "sifflet",
+      "decision": "DROP"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "balise",
+      "decision": "DROP"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "horloge-depart",
+      "decision": "DROP"
+    },
+    {
+      "category": "operations",
+      "label": "Opérations",
+      "icon": "fusee-eclairante",
+      "decision": "B"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "sac-butin",
+      "decision": "B"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "coffre-force",
+      "decision": "B"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "pied-de-biche",
+      "decision": "REEL"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "perceuse",
+      "decision": "REEL"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "cagoule",
+      "decision": "REEL"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "plan-batiment",
+      "decision": "DROP"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "alarme",
+      "decision": "REEL"
+    },
+    {
+      "category": "braquages",
+      "label": "Braquages",
+      "icon": "camion-blinde",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "berline",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "suv",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "pick-up",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "camion",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "moto",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "helicoptere",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "bateau",
+      "decision": "REEL"
+    },
+    {
+      "category": "vehicules",
+      "label": "Véhicules",
+      "icon": "blinde",
+      "decision": "REEL"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "radar",
+      "decision": "B"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "loupe-dossier",
+      "decision": "DROP"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "antenne",
+      "decision": "DROP"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "dossier-confidentiel",
+      "decision": "DROP"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "satellite",
+      "decision": "B"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "serveur-actif",
+      "decision": "DROP"
+    },
+    {
+      "category": "renseignements",
+      "label": "Renseignements",
+      "icon": "alerte-radio",
+      "decision": "DROP"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "livre-ouvert",
+      "decision": "DROP"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "diplome-scelle",
+      "decision": "A"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "tableau-tactique",
+      "decision": "B"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "cible-entrainement",
+      "decision": "DROP"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "lanterne-savoir",
+      "decision": "HOLD"
+    },
+    {
+      "category": "academy",
+      "label": "Académie",
+      "icon": "parchemin-niveau",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "medaille-or",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "medaille-argent",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "medaille-bronze",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "badge-bouclier",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "badge-etoile",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "ecusson-rare",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "ecusson-epique",
+      "decision": "A"
+    },
+    {
+      "category": "accomplissements",
+      "label": "Accomplissements",
+      "icon": "ecusson-legendaire",
+      "decision": "A"
+    },
+    {
+      "category": "objectifs",
+      "label": "Objectifs",
+      "icon": "cible",
+      "decision": "DROP"
+    },
+    {
+      "category": "objectifs",
+      "label": "Objectifs",
+      "icon": "drapeau",
+      "decision": "B"
+    },
+    {
+      "category": "objectifs",
+      "label": "Objectifs",
+      "icon": "jalon",
+      "decision": "B"
+    },
+    {
+      "category": "objectifs",
+      "label": "Objectifs",
+      "icon": "checklist-metal",
+      "decision": "DROP"
+    },
+    {
+      "category": "objectifs",
+      "label": "Objectifs",
+      "icon": "sablier",
+      "decision": "DROP"
+    },
+    {
+      "category": "recompenses",
+      "label": "Récompenses",
+      "icon": "caisse-recompense",
+      "decision": "A"
+    },
+    {
+      "category": "recompenses",
+      "label": "Récompenses",
+      "icon": "coffre-tresor",
+      "decision": "A"
+    },
+    {
+      "category": "recompenses",
+      "label": "Récompenses",
+      "icon": "cle-doree",
+      "decision": "A"
+    },
+    {
+      "category": "recompenses",
+      "label": "Récompenses",
+      "icon": "jeton-bonus",
+      "decision": "A"
+    },
+    {
+      "category": "recompenses",
+      "label": "Récompenses",
+      "icon": "pack-surprise",
+      "decision": "A"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "engrenage-industriel",
+      "decision": "DROP"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "minuteur",
+      "decision": "DROP"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "relais",
+      "decision": "DROP"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "boucle",
+      "decision": "DROP"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "interrupteur",
+      "decision": "DROP"
+    },
+    {
+      "category": "automatisations",
+      "label": "Automatisations",
+      "icon": "module-circuit",
+      "decision": "DROP"
+    },
+    {
+      "category": "assistant",
+      "label": "Assistant intelligent",
+      "icon": "lanterne-mascotte",
+      "decision": "HOLD"
+    },
+    {
+      "category": "assistant",
+      "label": "Assistant intelligent",
+      "icon": "casque-radio",
+      "decision": "HOLD"
+    },
+    {
+      "category": "assistant",
+      "label": "Assistant intelligent",
+      "icon": "noyau-lumineux",
+      "decision": "HOLD"
+    },
+    {
+      "category": "assistant",
+      "label": "Assistant intelligent",
+      "icon": "boussole-savoir",
+      "decision": "HOLD"
+    },
+    {
+      "category": "notifications",
+      "label": "Notifications",
+      "icon": "cloche-metal",
+      "decision": "DROP"
+    },
+    {
+      "category": "notifications",
+      "label": "Notifications",
+      "icon": "klaxon",
+      "decision": "DROP"
+    },
+    {
+      "category": "notifications",
+      "label": "Notifications",
+      "icon": "pastille-alerte",
+      "decision": "DROP"
+    },
+    {
+      "category": "notifications",
+      "label": "Notifications",
+      "icon": "message-scelle",
+      "decision": "DROP"
+    },
+    {
+      "category": "notifications",
+      "label": "Notifications",
+      "icon": "megaphone",
+      "decision": "DROP"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "emblème-niveau-1",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "emblème-niveau-2",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "emblème-niveau-3",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "emblème-niveau-4",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "emblème-niveau-5",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "trophee-saison",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "badge-serie",
+      "decision": "A"
+    },
+    {
+      "category": "emblemes-progression",
+      "label": "Badges, médailles, trophées et emblèmes de progression",
+      "icon": "medaille-assiduite",
+      "decision": "A"
+    }
+  ],
+  "counts": {
+    "A": 47,
+    "REEL": 37,
+    "DROP": 52,
+    "B": 17,
+    "HOLD": 5
+  },
+  "sheetCost": 0.05625,
+  "scenarios": [
+    {
+      "label": "Bibliothèque complète initialement prévue",
+      "icons": 158,
+      "sheets": 40,
+      "pollen": 2.25
+    },
+    {
+      "label": "Niveau A seul (essentiel)",
+      "icons": 47,
+      "sheets": 12,
+      "pollen": 0.675
+    },
+    {
+      "label": "Niveaux A + B",
+      "icons": 64,
+      "sheets": 16,
+      "pollen": 0.9
+    },
+    {
+      "label": "A + B + objets du jeu si les vraies icônes sont refusées",
+      "icons": 101,
+      "sheets": 26,
+      "pollen": 1.4625
+    },
+    {
+      "label": "A + B + en attente (identité)",
+      "icons": 69,
+      "sheets": 18,
+      "pollen": 1.0125
+    }
+  ]
+}

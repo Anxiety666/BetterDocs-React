@@ -118,11 +118,13 @@ export function Notes({ title = 'Hypothèses', items }: { title?: string; items:
 export function Warn({ items }: { items: string[] }) {
   if (!items.length) return null;
   return (
-    <ul role="status" className="space-y-1 rounded-xl border border-line bg-panel-3 px-4 py-3 text-sm text-dim">
-      {items.map((i) => (
-        <li key={i}>{i}</li>
-      ))}
-    </ul>
+    <div role="status" className="rounded-xl border border-line bg-panel-3 px-4 py-3 text-sm text-dim">
+      <ul className="space-y-1">
+        {items.map((i) => (
+          <li key={i}>{i}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

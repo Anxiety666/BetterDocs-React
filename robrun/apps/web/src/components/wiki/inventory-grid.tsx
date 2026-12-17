@@ -57,18 +57,23 @@ export function InventoryGrid({ entries, label }: { entries: InvEntry[]; label: 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div>
-        <div className="mb-3 flex items-center gap-2 text-sm">
+        <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <label htmlFor="inv-sort" className="text-muted">
             Trier
           </label>
-          <select id="inv-sort" className="input min-h-11 w-auto lg:min-h-9" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+          <select
+            id="inv-sort"
+            className="input !w-auto min-h-11 lg:min-h-9"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as Sort)}
+          >
             {SORTS.map(([k, l]) => (
               <option key={k} value={k}>
                 {l}
               </option>
             ))}
           </select>
-          <span className="ml-auto text-xs text-muted tabular-nums">{list.length} emplacements</span>
+          <span className="ml-auto whitespace-nowrap text-xs text-muted tabular-nums">{list.length} emplacements</span>
         </div>
         <ul aria-label={label} className="grid grid-cols-3 gap-2 min-[420px]:grid-cols-4 sm:grid-cols-5 xl:grid-cols-6">
           {list.map((e) => {
@@ -153,7 +158,11 @@ export function InventoryGrid({ entries, label }: { entries: InvEntry[]; label: 
               ) : null}
             </div>
           </>
-        ) : null}
+        ) : (
+          <p className="text-sm text-dim">
+            Sélectionnez un emplacement pour voir ses prix, sa fiabilité et ses accès (fiche, comparateur).
+          </p>
+        )}
       </aside>
       {!cur && (
         <p className="text-xs text-muted lg:hidden" role="note">

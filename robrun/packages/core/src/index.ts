@@ -41,3 +41,4 @@ export * from './health';
 export * from './resilience';
 export * from './llm';
 export * from './assets';
+export * from './progression/curve';

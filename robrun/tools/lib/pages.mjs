@@ -20,6 +20,8 @@ export const PAGES = [
   ['membre', '/zobium-intelligence', 'intelligence'],
   ['membre', '/strategie', 'strategy'],
   ['membre', '/strategie?onglet=armes', 'strategy-armes'],
+  ['membre', '/encyclopedie/recherche?type=ITEM', 'encyclopedie-objets'],
+  ['membre', '/strategie?onglet=equipement&budget=60000&style=polyvalent', 'strategy-equipement'],
   ['membre', '/classement', 'classement'],
   ['membre', '/aide', 'aide'],
   ['capitaine', '/finances', 'finances'],

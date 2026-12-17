@@ -342,6 +342,8 @@ export interface SearchFilters {
   difficulty?: Difficulty;
   reliability?: Reliability;
   limit?: number;
+  /** Décalage de pagination (inventaire de l'encyclopédie) ; 0 par défaut. */
+  offset?: number;
 }
 export interface SearchHit {
   id: string;
@@ -362,7 +364,8 @@ export interface SearchHit {
  */
 export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters = {}): Promise<SearchHit[]> {
   const { name, words, expanded } = queryTerms(rawQuery);
-  const limit = Math.min(Math.max(f.limit ?? 20, 1), 50);
+  const limit = Math.min(Math.max(f.limit ?? 20, 1), 200);
+  const offset = Math.min(Math.max(Math.trunc(f.offset ?? 0), 0), 5000);
   const kinds = f.kinds?.length ? f.kinds : null;
   if (!name) {
     return db.$queryRaw<SearchHit[]>(Prisma.sql`
@@ -372,7 +375,7 @@ export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters
         AND (${f.category ?? null}::text IS NULL OR category = ${f.category ?? null})
         AND (${f.difficulty ?? null}::text IS NULL OR difficulty = ${f.difficulty ?? null})
         AND (${f.reliability ?? null}::text IS NULL OR reliability = ${f.reliability ?? null})
-      ORDER BY "nameEn" LIMIT ${limit}`);
+      ORDER BY "nameEn", slug LIMIT ${limit} OFFSET ${offset}`);
   }
   const tsq = expanded.map((w) => `${w}:*`).join(' | ') || `${name.replace(/ /g, '')}:*`;
   void words;
@@ -392,8 +395,8 @@ export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters
         OR word_similarity(q.name, e."nameSearch") > 0.55
         OR similarity(e."nameSearch", q.name) > 0.3
         OR to_tsvector('simple', e."searchText") @@ q.tsq)
-    ORDER BY score DESC, e."nameEn" ASC
-    LIMIT ${limit}`);
+    ORDER BY score DESC, e."nameEn" ASC, e.slug ASC
+    LIMIT ${limit} OFFSET ${offset}`);
 }
 
 export interface PassageHit {

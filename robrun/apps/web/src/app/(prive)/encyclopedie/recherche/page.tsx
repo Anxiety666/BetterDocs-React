@@ -55,21 +55,26 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   const requestedSort = SORTS.find(([k]) => k === one(sp.tri))?.[0];
   const sort: Sort = requestedSort ?? (q ? 'pertinence' : 'nom');
   const viewParam = one(sp.vue);
+  const pgRaw = Number(one(sp.pg) ?? '1');
+  const pg = Number.isInteger(pgRaw) && pgRaw >= 1 && pgRaw <= 100 ? pgRaw : 1;
   const prisma = getDeps().prisma;
   // Vue « inventaire » : par défaut pour les natures d'objets, sauf choix contraire dans l'adresse.
   const inventoryWanted =
     viewParam === 'inventaire' || (!viewParam && !!type && GRID_KINDS.has(type) && type !== 'HEIST' && type !== 'LOCATION');
-  const [raw, facets] = await Promise.all([
+  const pageSize = inventoryWanted ? 96 : 50;
+  const [rawAll, facets] = await Promise.all([
     searchKnowledge(prisma, q, {
       kinds: type ? [type] : undefined,
       category: cat,
       difficulty: lvl,
       reliability: fiab,
-      limit: inventoryWanted ? 150 : 50,
+      limit: pageSize + 1,
+      offset: (pg - 1) * pageSize,
     }),
     knowledgeFacets(prisma),
   ]);
-  const hits = [...raw];
+  const hasNext = rawAll.length > pageSize;
+  const hits = rawAll.slice(0, pageSize);
   if (sort === 'nom') hits.sort((a, b) => (a.nameFr ?? a.nameEn).localeCompare(b.nameFr ?? b.nameEn, 'fr'));
   else if (sort === 'fiabilite')
     hits.sort(
@@ -118,7 +123,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
       <Link
         href={href}
         aria-current={on ? 'true' : undefined}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm lg:min-h-9 ${
+        className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-sm lg:min-h-9 ${
           on ? 'border-signal bg-panel-3 text-fg' : 'border-line bg-panel text-dim hover:text-fg'
         }`}
       >
@@ -203,14 +208,18 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-dim tabular-nums" aria-live="polite">
-            <strong className="text-fg">{hits.length === 50 ? '50' : hits.length}</strong>{' '}
-            {hits.length === 50 ? 'premiers résultats' : `résultat${hits.length > 1 ? 's' : ''}`}
+            <strong className="text-fg">{hits.length}</strong>{' '}
+            {hasNext || pg > 1 ? `résultats affichés (page ${pg})` : `résultat${hits.length > 1 ? 's' : ''}`}
           </p>
           <div className="-mx-4 hidden w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex sm:w-auto sm:overflow-visible sm:px-0">
-            <span className="text-muted">Trier</span>
-            <ul className="flex shrink-0 gap-1.5">
-              {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
-            </ul>
+            {!inventory && (
+              <>
+                <span className="text-muted">Trier</span>
+                <ul className="flex shrink-0 gap-1.5">
+                  {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
+                </ul>
+              </>
+            )}
             <span className="ml-2 text-muted">Vue</span>
             <ul className="flex shrink-0 gap-1.5">
               {chip('Inventaire', link({ vue: 'inventaire' }), inventory)}
@@ -235,12 +244,14 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             </span>
           </summary>
           <div className="space-y-3 pb-3">
-            <div>
-              <p className="text-xs text-muted">Trier</p>
-              <ul className="mt-1.5 flex flex-wrap gap-2">
-                {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
-              </ul>
-            </div>
+            {!inventory && (
+              <div>
+                <p className="text-xs text-muted">Trier</p>
+                <ul className="mt-1.5 flex flex-wrap gap-2">
+                  {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
+                </ul>
+              </div>
+            )}
             <div>
               <p className="text-xs text-muted">Vue</p>
               <ul className="mt-1.5 flex flex-wrap gap-2">
@@ -373,6 +384,26 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
               <EntryRow key={h.id} e={h} from={here} />
             ))}
           </ul>
+        )}
+
+        {(pg > 1 || hasNext) && (
+          <nav aria-label="Pages de résultats" className="flex items-center justify-between gap-3">
+            {pg > 1 ? (
+              <Link href={link({ pg: pg > 2 ? String(pg - 1) : undefined })} className="btn inline-flex min-h-11 items-center px-4">
+                ← Page précédente
+              </Link>
+            ) : (
+              <span />
+            )}
+            <span className="text-sm text-muted tabular-nums">Page {pg}</span>
+            {hasNext ? (
+              <Link href={link({ pg: String(pg + 1) })} className="btn inline-flex min-h-11 items-center px-4">
+                Page suivante →
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
         )}
 
         {hits.length > 0 && (
