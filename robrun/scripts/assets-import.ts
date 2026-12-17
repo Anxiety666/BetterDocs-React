@@ -41,7 +41,13 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const sharp = createRequire(path.resolve('tools/package.json'))('sharp') as SharpLike;
-  const prisma = flag('appliquer') || !arg('fichier') ? createPrisma() : null;
+  const dbUrl = process.env.DATABASE_URL;
+  const needsDb = flag('appliquer') || !arg('fichier');
+  if (needsDb && (!dbUrl || !/^postgres(ql)?:\/\//.test(dbUrl))) {
+    process.stderr.write('DATABASE_URL est absent ou invalide.\n');
+    process.exit(1);
+  }
+  const prisma = needsDb && dbUrl ? createPrisma(dbUrl, { silent: true }) : null;
   let catalog: CatalogRef[];
   if (arg('fichier')) {
     const raw = JSON.parse(readFileSync(arg('fichier')!, 'utf8')) as { items: RawCatalogItem[] };
