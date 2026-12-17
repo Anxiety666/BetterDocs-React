@@ -75,7 +75,9 @@ for (const [role, path, name] of list) {
         sessions.set(role, await context.cookies());
       }
     }
-    await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'load' });
+    await page.goto(`${BASE}${path.replace('@premier', DEMO_MEMBER_ID)}`, { waitUntil: 'domcontentloaded' });
+    // L'événement « load » peut rester bloqué sur des images externes (avatars du CDN Discord, refusés par le proxy) : attente plafonnée, jamais d'échec ici.
+    await page.waitForLoadState('load', { timeout: 20000 }).catch(() => {});
     await page.waitForFunction(() => !/Chargement|Calcul du solde/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
     for (let i = 0; i < 3; i += 1) {
       try {

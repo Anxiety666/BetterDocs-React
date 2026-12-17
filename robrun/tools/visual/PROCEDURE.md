@@ -15,3 +15,7 @@ Les 51 références (17 pages × 3 appareils) ne sont comparables que si **les d
 
 ## Limites
 Émulation Chromium des téléphones (pas WebKit) ; mode développement (`next dev`) ; avatars Discord en initiales (hôte bloqué) ; horloge réelle (`clock: null`) : seules les dates rendues par le serveur et les heures relatives sont masquées.
+
+## Journal des passages (phase 13.2.2)
+
+Six passages complets consécutifs sur le serveur de démonstration : 51/51, 50/51, 51/51, 50/51, **51/51, 51/51**. Les deux échecs étaient des délais `page.goto` (événement `load` bloqué sur des images du CDN Discord refusées par le proxy, `iphone-se`), pas des différences visuelles. La navigation attend désormais `domcontentloaded` puis `load` plafonné à 20 s ; aucune comparaison d'image n'a été assouplie. Les deux derniers passages (après correctif) sont à 51/51.
