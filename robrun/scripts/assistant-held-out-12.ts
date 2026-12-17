@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { createPrisma } from '@robrun/db';
 import { createManagedEncoder, semanticConfigFromEnv } from '@robrun/core';
 import { createWorkerLoader } from '@robrun/core/src/knowledge/semantic-process';
-import { askAssistant, type AssistantContext } from '@robrun/core';
+import { askAssistant, converse, type AssistantContext } from '@robrun/core';
 import { HELD_OUT_12 } from '../packages/core/benchmark/held-out-12';
 
 type Cls = 'correcte' | 'partielle' | 'incorrecte' | 'clarification pertinente' | 'refus justifié';
@@ -23,7 +23,11 @@ async function main() {
     let ctx: AssistantContext = {};
     let last = null as Awaited<ReturnType<typeof askAssistant>> | null;
     for (const q of c.turns) {
-      last = await askAssistant({ prisma, now: () => new Date(), semantic: enc }, q, ctx);
+      const deps = { prisma, now: () => new Date(), semantic: enc };
+      // --conversation : orchestrateur 13.2.1 (sans modèle de langage) ; sinon moteur seul (référence du premier passage).
+      last = process.argv.includes('--conversation')
+        ? await converse(deps, q, ctx, { userKey: 'u:bench', allowLlm: false, sendPrefs: false })
+        : await askAssistant(deps, q, ctx);
       ctx = last.context;
     }
     const a = last!;
@@ -31,7 +35,11 @@ async function main() {
     const slugs = a.sources.map((s) => s.slug);
     let cls: Cls;
     if (want === 'ANSWER') {
-      if (a.status === 'ANSWER') cls = slugs.some((s) => (c.src ?? []).some((p) => s.includes(p))) ? 'correcte' : 'partielle';
+      const ctxOk =
+        process.argv.includes('--ctx') &&
+        c.ctx !== undefined &&
+        Object.entries(c.ctx).every(([k, v]) => JSON.stringify((a.context as Record<string, unknown>)[k]) === JSON.stringify(v));
+      if (a.status === 'ANSWER') cls = ctxOk || slugs.some((s) => (c.src ?? []).some((p) => s.includes(p))) ? 'correcte' : 'partielle';
       else cls = 'incorrecte';
     } else if (want === 'CLARIFY')
       cls = a.status === 'CLARIFY' ? 'clarification pertinente' : a.status === 'NO_ANSWER' ? 'partielle' : 'incorrecte';

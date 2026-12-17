@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@robrun/db';
-import { askAssistant, type EngineDeps } from './engine';
+import { converse, type ConverseDeps } from './converse';
 import { MAX_QUESTION } from './parse';
-import type { Answer, AssistantContext } from './types';
+import { INTENTS, PLAYER_GOALS, type Answer, type AssistantContext, type Intent, type PlayerGoal } from './types';
 
 /**
  * Conversations privées du site (phase 12.1). Chaque fonction reçoit l'identifiant INTERNE du membre connecté et ne lit ni ne modifie
@@ -108,9 +108,9 @@ const titleOf = (q: string): string => {
  * ou de `clientContext` quand l'historique est désactivé (le navigateur le garde en mémoire, le serveur ne conserve rien).
  */
 export async function askInConversation(
-  deps: EngineDeps,
+  deps: ConverseDeps,
   userId: string,
-  input: { conversationId?: string | null; question: string; clientContext?: AssistantContext },
+  input: { conversationId?: string | null; question: string; clientContext?: AssistantContext; allowLlm?: boolean; sendPrefs?: boolean },
 ): Promise<ConversationTurn | null> {
   const db = deps.prisma;
   const now = (deps.now ?? (() => new Date()))();
@@ -124,7 +124,11 @@ export async function askInConversation(
     if (n >= MAX_MESSAGES_PER_CONVERSATION) return null;
   }
   const ctx = sanitizeContext(conv ? conv.context : input.clientContext);
-  const answer = await askAssistant(deps, question, ctx);
+  const answer = await converse(deps, question, ctx, {
+    userKey: `u:${userId}`,
+    allowLlm: input.allowLlm ?? false,
+    sendPrefs: input.sendPrefs ?? false,
+  });
   if (!save) return { conversationId: null, answer, saved: false };
   await purgeOldAssistantData(db, now);
   if (!conv) {
@@ -169,6 +173,60 @@ export function sanitizeContext(raw: unknown): AssistantContext {
   if (typeof r.intent === 'string' && /^[A-Z_]{3,20}$/.test(r.intent)) out.intent = r.intent as AssistantContext['intent'];
   if (Array.isArray(r.slugs))
     out.slugs = r.slugs.filter((s): s is string => typeof s === 'string' && /^[a-z0-9][a-z0-9._-]{0,120}$/.test(s)).slice(0, 6);
+  // Mémoire conversationnelle : titres et slugs PUBLICS seulement, bornés ; une valeur du navigateur ne peut rien déclencher d'autre
+  // qu'une question reformulée vers des fiches publiées.
+  const slug = (s: unknown): s is string => typeof s === 'string' && /^[a-z0-9][a-z0-9._-]{0,120}$/.test(s);
+  const label = (s: unknown, n: number): string | null =>
+    typeof s === 'string' && s.trim()
+      ? s
+          .replace(/[<>]/g, ' ')
+          .replace(/\p{Cc}/gu, ' ')
+          .trim()
+          .slice(0, n)
+      : null;
+  const intent = (s: unknown): Intent => (typeof s === 'string' && (INTENTS as readonly string[]).includes(s) ? (s as Intent) : 'GENERAL');
+  if (r.last && typeof r.last === 'object') {
+    const l = r.last as Record<string, unknown>;
+    const title = label(l.title, 120);
+    if (title)
+      out.last = {
+        title,
+        summary: label(l.summary, 600) ?? '',
+        intent: intent(l.intent),
+        refs: (Array.isArray(l.refs) ? l.refs : []).slice(0, 4).flatMap((x: unknown) => {
+          const r = x as Record<string, unknown> | null;
+          const t = label(r?.title, 80);
+          return r && slug(r.slug) && t
+            ? [
+                {
+                  slug: r.slug,
+                  title: t,
+                  kind: label(r.kind, 30) ?? 'FICHE',
+                  reliability: label(r.reliability, 30) ?? 'TO_CONFIRM',
+                  reliabilityLabel: label(r.reliabilityLabel, 60) ?? '',
+                  outdated: r.outdated === true,
+                },
+              ]
+            : [];
+        }),
+        items: (Array.isArray(l.items) ? l.items : []).slice(0, 8).flatMap((i: unknown) => {
+          const it = i as Record<string, unknown> | null;
+          const t = label(it?.title, 80);
+          return it && slug(it.slug) && t ? [{ slug: it.slug, title: t }] : [];
+        }),
+      };
+  }
+  if (Array.isArray(r.topics))
+    out.topics = r.topics.slice(0, 5).flatMap((x: unknown) => {
+      const t = x as Record<string, unknown> | null;
+      const l = label(t?.label, 60);
+      return t && l
+        ? [{ label: l, slugs: (Array.isArray(t.slugs) ? t.slugs : []).filter(slug).slice(0, 4), intent: intent(t.intent) }]
+        : [];
+    });
+  if (Array.isArray(r.goals))
+    out.goals = r.goals.filter((g): g is PlayerGoal => (PLAYER_GOALS as readonly string[]).includes(g as string)).slice(0, 4);
+  if (Array.isArray(r.equipment)) out.equipment = r.equipment.flatMap((e: unknown) => label(e, 40) ?? []).slice(0, 8);
   return out;
 }
 

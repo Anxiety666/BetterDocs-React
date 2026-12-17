@@ -44,7 +44,42 @@ export interface AssistantContext {
   intent?: Intent;
   /** Dernières fiches citées (pour « Et pour celle-ci ? »). */
   slugs?: string[];
+  /** Mémo de la dernière réponse (références « la première », « résume ta réponse »). Titres et slugs PUBLICS seulement. */
+  last?: LastAnswerMemo;
+  /** Sujets abordés dans la conversation (pile bornée) : permet « revenons au wipe », « pour le gilet… ». */
+  topics?: TopicFrame[];
+  /** Objectifs déclarés par le joueur (liste fermée). */
+  goals?: PlayerGoal[];
+  /** Équipement déjà possédé, libellés libres saisis par le joueur (affichage et personnalisation seulement). */
+  equipment?: string[];
 }
+
+export const PLAYER_GOALS = ['ARGENT', 'COMBAT', 'BASE', 'APPRENDRE'] as const;
+export type PlayerGoal = (typeof PLAYER_GOALS)[number];
+export const PLAYER_GOAL_LABELS: Record<PlayerGoal, string> = {
+  ARGENT: 'gagner de l’argent',
+  COMBAT: 'le combat',
+  BASE: 'construire une base',
+  APPRENDRE: 'apprendre le jeu',
+};
+export interface LastAnswerMemo {
+  title: string;
+  summary: string;
+  intent: Intent;
+  items: { slug: string; title: string }[];
+  /** Sources de la réponse mémorisée (déjà publiques) : un résumé de réponse reste sourcé. */
+  refs?: AnswerSource[];
+}
+export interface TopicFrame {
+  label: string;
+  slugs: string[];
+  /** Titres des éléments du sujet (même ordre que `slugs`, au plus 4) pour pouvoir les comparer plus tard. */
+  titles?: string[];
+  intent: Intent;
+}
+
+/** Voie de traitement choisie par le routeur (phase 13.2.1). */
+export type RouteKind = 'deterministic' | 'document_search' | 'calculator' | 'semantic' | 'llm' | 'clarify' | 'memory';
 
 export interface ParsedQuestion {
   text: string;
@@ -72,6 +107,8 @@ export interface AnswerSource {
   reliability: string;
   reliabilityLabel: string;
   outdated: boolean;
+  /** Lien interne du site (ex. module de l'Académie) quand la source n'est pas une fiche d'encyclopédie. */
+  href?: string;
 }
 export interface AnswerTable {
   caption: string;
@@ -104,6 +141,12 @@ export interface Answer {
   /** Refus volontaire (sujet connu comme absent de l'encyclopédie) : jamais « sauvé » par la recherche sémantique. */
   knownGap?: boolean;
   semantic?: { similarity: number; matched: string; mode: 'rescue' | 'replace' };
+  /** Voie choisie par le routeur et, si la question a été reformulée pour la comprendre, la lecture retenue (affichée au membre). */
+  route?: RouteKind;
+  interpretedAs?: string;
+  tool?: string;
+  /** Rédaction par un vrai modèle de langage : jamais présent sans que la passerelle l'ait réellement appelé. */
+  llm?: { providerId: string; model: string; simulated: boolean; cached: boolean };
 }
 
 /** Fiche réduite aux champs utiles aux calculs (purs, testables sans base). */
