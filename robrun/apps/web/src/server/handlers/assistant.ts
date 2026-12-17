@@ -17,6 +17,9 @@ import {
   ENGINE_LABEL_FR,
   LIMITS,
   assistantStats,
+  clearMemory,
+  getMemoryState,
+  setMemorySettings,
   checkAssistantUse,
   getAssistantSettings,
   knowledgeCoverage,
@@ -35,6 +38,7 @@ import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse } from '../guard';
 import { readJson } from './http';
+import { getWebLlm } from '../llm';
 
 /**
  * ZOBIUM INTELLIGENCE (phase 12.1). Lecture/usage : `wiki.view` (ordinaire). Relecture des signalements : `wiki.edit` (sensible).
@@ -55,6 +59,11 @@ const ctxSchema = z
     range: z.enum(['SHORT', 'LONG']).optional(),
     intent: z.string().max(20).optional(),
     slugs: z.array(z.string().regex(SLUG)).max(6).optional(),
+    // Mémoire de conversation (phase 13.2.1) : tout est re-borné par `sanitizeContext` côté serveur.
+    last: z.record(z.string(), z.unknown()).optional(),
+    topics: z.array(z.record(z.string(), z.unknown())).max(6).optional(),
+    goals: z.array(z.string().max(20)).max(4).optional(),
+    equipment: z.array(z.string().max(80)).max(12).optional(),
   })
   .strict();
 const askSchema = z
@@ -81,7 +90,7 @@ const feedbackSchema = z
 export async function handleAssistantAsk(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: USE, mutate: true, userLimit: { name: 'assistant-ask', limit: 30, windowMs: 60_000 } });
   if (!g.ok) return g.response;
-  const body = await readJson(req, askSchema, 4096);
+  const body = await readJson(req, askSchema, 16384);
   if (!body.ok) return body.response;
   const verdict = await checkAssistantUse(deps, 'WEB', g.ctx.user.id);
   if (!verdict.ok) {
@@ -93,14 +102,18 @@ export async function handleAssistantAsk(deps: Deps, req: Request): Promise<Resp
     );
   }
   const started = Date.now();
-  const turn = await askInConversation(deps, g.ctx.user.id, {
+  const llm = getWebLlm(deps);
+  const turn = await askInConversation({ ...deps, llm }, g.ctx.user.id, {
     conversationId: body.data.conversationId ?? null,
     question: body.data.question,
     clientContext: body.data.context as AssistantContext | undefined,
+    allowLlm: true,
   });
   if (!turn) return apiError(404, 'introuvable', 'Conversation introuvable ou pleine.');
   await recordQuestion(deps.prisma, { channel: 'WEB', question: body.data.question, answer: turn.answer, latencyMs: Date.now() - started });
-  return jsonResponse({ ...turn, engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false } });
+  // `usesLanguageModel` n'est vrai que si CETTE réponse a réellement été rédigée avec un modèle (jamais pour un fournisseur simulé).
+  const real = Boolean(turn.answer.llm && !turn.answer.llm.simulated);
+  return jsonResponse({ ...turn, engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: real } });
 }
 
 /** GET — historique du membre (liste) et son réglage. */
@@ -279,4 +292,33 @@ export async function handleAssistantAdminTest(deps: Deps, req: Request): Promis
   if (!body.ok) return body.response;
   const r = await testAssistantQuestion(deps, body.data.question, sanitizeContext(body.data.context));
   return jsonResponse({ ...r, engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false } });
+}
+
+// ───────────────────────────── mémoire personnelle du membre (phase 13.2.1)
+const memorySchema = z
+  .object({ memoryOn: z.boolean().optional(), aiPrefs: z.boolean().optional(), discordSync: z.boolean().optional() })
+  .strict();
+
+/** GET — réglages et contenu de SA mémoire (jamais celle d'un autre membre : l'identifiant vient de la session). */
+export async function handleAssistantMemoryGet(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: USE, userLimit: { name: 'assistant-read', limit: 120, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  return jsonResponse({ memory: await getMemoryState(deps.prisma, g.ctx.user.id) });
+}
+
+/** PUT — activer/couper la mémoire, l'envoi des préférences au modèle, la continuité avec Discord (tout désactivé par défaut sauf la mémoire). */
+export async function handleAssistantMemoryPut(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: USE, mutate: true, userLimit: { name: 'assistant-write', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, memorySchema, 256);
+  if (!body.ok) return body.response;
+  return jsonResponse({ memory: await setMemorySettings(deps.prisma, g.ctx.user.id, body.data) });
+}
+
+/** DELETE — « oublier mes préférences » : vide la mémoire et sa copie Discord. */
+export async function handleAssistantMemoryDelete(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: USE, mutate: true, userLimit: { name: 'assistant-write', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  await clearMemory(deps.prisma, g.ctx.user.id);
+  return jsonResponse({ ok: true });
 }
