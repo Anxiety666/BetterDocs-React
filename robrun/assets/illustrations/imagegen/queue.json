@@ -17,9 +17,7 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "dimensions trop faibles : 1024×704"
-        ],
+        "problems": ["dimensions trop faibles : 1024×704"],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -591,9 +589,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-A-j025.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 163) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 163) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -624,9 +620,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 158) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 158) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -657,9 +651,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-C-j027.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 179) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 179) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -688,11 +680,7 @@
       "maxSpendPollen": 0.23,
       "spentPollen": 0.16875,
       "status": "approved",
-      "jobIds": [
-        "j025",
-        "j026",
-        "j027"
-      ],
+      "jobIds": ["j025", "j026", "j027"],
       "createdAt": "2026-12-17T15:19:00.767Z"
     }
   },

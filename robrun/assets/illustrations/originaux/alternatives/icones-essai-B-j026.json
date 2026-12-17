@@ -15,9 +15,7 @@
   "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
   "quality": {
     "ok": false,
-    "problems": [
-      "trop claire (luminance moyenne 158) : le thème du site est sombre"
-    ],
+    "problems": ["trop claire (luminance moyenne 158) : le thème du site est sombre"],
     "width": 2000,
     "height": 2000,
     "format": "jpeg",
