@@ -15,7 +15,8 @@ import {
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { WikiSearchBox } from '@/components/wiki/wiki-client';
-import { EntryCard, EntryCompact, EntryRow, FamilyCard, WikiNav, familyOf, type CardEntry } from '@/components/wiki/wiki-ui';
+import { InventoryGrid, type InvEntry } from '@/components/wiki/inventory-grid';
+import { EntryCard, EntryCompact, EntryRow, FamilyCard, WikiNav, familyOf, parseFacts, type CardEntry } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -55,8 +56,17 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   const sort: Sort = requestedSort ?? (q ? 'pertinence' : 'nom');
   const viewParam = one(sp.vue);
   const prisma = getDeps().prisma;
+  // Vue « inventaire » : par défaut pour les natures d'objets, sauf choix contraire dans l'adresse.
+  const inventoryWanted =
+    viewParam === 'inventaire' || (!viewParam && !!type && GRID_KINDS.has(type) && type !== 'HEIST' && type !== 'LOCATION');
   const [raw, facets] = await Promise.all([
-    searchKnowledge(prisma, q, { kinds: type ? [type] : undefined, category: cat, difficulty: lvl, reliability: fiab, limit: 50 }),
+    searchKnowledge(prisma, q, {
+      kinds: type ? [type] : undefined,
+      category: cat,
+      difficulty: lvl,
+      reliability: fiab,
+      limit: inventoryWanted ? 150 : 50,
+    }),
     knowledgeFacets(prisma),
   ]);
   const hits = [...raw];
@@ -68,13 +78,15 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
         (a.nameFr ?? a.nameEn).localeCompare(b.nameFr ?? b.nameEn, 'fr'),
     );
   const compact = viewParam === 'compacte';
-  const grid = compact
-    ? false
-    : viewParam
-      ? viewParam === 'grille'
-      : type
-        ? GRID_KINDS.has(type)
-        : hits.length > 0 && hits.every((h) => GRID_KINDS.has(h.kind));
+  const inventory = inventoryWanted && hits.length > 0;
+  const grid =
+    compact || inventory
+      ? false
+      : viewParam
+        ? viewParam === 'grille'
+        : type
+          ? GRID_KINDS.has(type)
+          : hits.length > 0 && hits.every((h) => GRID_KINDS.has(h.kind));
 
   const cats = type
     ? facets
@@ -143,6 +155,27 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
     }
     for (const c of cards) if (c.variants && c.variants.length < 2) delete c.variants;
   }
+  const invEntries: InvEntry[] = inventory
+    ? hits.map((h) => {
+        const f = parseFacts(h.summary);
+        const name = h.nameFr ?? h.nameEn;
+        const mk = /\bMk\s*(\d+)$/i.exec(name);
+        return {
+          slug: h.slug,
+          name,
+          kind: h.kind,
+          subtype: f.subtype,
+          rarity: f.rarity,
+          buy: f.buy,
+          sell: f.sell,
+          rest: f.rest,
+          reliabilityLabel: (RELIABILITY_LABELS_FR as Record<string, string | undefined>)[h.reliability] ?? 'À confirmer',
+          href: `/encyclopedie/${h.slug}?de=${encodeURIComponent(here)}`,
+          mk: mk ? Number(mk[1]) : null,
+          strategyTab: h.kind === 'WEAPON' ? 'armes' : h.kind === 'VEHICLE' ? 'vehicules' : null,
+        };
+      })
+    : [];
   const title = type ? `${KIND_LABELS_FR[type]}s` : q ? `Résultats pour « ${q} »` : 'Toutes les fiches';
   const strat = type ? STRATEGY_TAB[type] : undefined;
   const filtersOpen = lvl !== undefined || fiab !== undefined;
@@ -173,16 +206,17 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             <strong className="text-fg">{hits.length === 50 ? '50' : hits.length}</strong>{' '}
             {hits.length === 50 ? 'premiers résultats' : `résultat${hits.length > 1 ? 's' : ''}`}
           </p>
-          <div className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:w-auto sm:overflow-visible sm:px-0">
+          <div className="-mx-4 hidden w-[calc(100%+2rem)] items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:flex sm:w-auto sm:overflow-visible sm:px-0">
             <span className="text-muted">Trier</span>
             <ul className="flex shrink-0 gap-1.5">
               {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
             </ul>
             <span className="ml-2 text-muted">Vue</span>
             <ul className="flex shrink-0 gap-1.5">
+              {chip('Inventaire', link({ vue: 'inventaire' }), inventory)}
               {chip('Grille', link({ vue: 'grille' }), grid)}
               {chip('Compacte', link({ vue: 'compacte' }), compact)}
-              {chip('Liste', link({ vue: 'liste' }), !grid && !compact)}
+              {chip('Liste', link({ vue: 'liste' }), !grid && !compact && !inventory)}
             </ul>
             {hits.some((h) => familyOf(h)) && (
               <ul className="flex shrink-0 gap-1.5">
@@ -191,6 +225,47 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
             )}
           </div>
         </div>
+
+        {/* Téléphone : un seul bouton replie tri, vue, variantes, niveau et fiabilité (le reste est sur une ligne). */}
+        <details className="card px-4 sm:hidden" open={filtersOpen}>
+          <summary className="flex min-h-11 cursor-pointer select-none items-center justify-between text-sm font-medium">
+            <span>Trier et filtrer</span>
+            <span className="text-xs text-muted">
+              {active.length > 0 ? `${active.length} actif${active.length > 1 ? 's' : ''}` : 'Affichage'}
+            </span>
+          </summary>
+          <div className="space-y-3 pb-3">
+            <div>
+              <p className="text-xs text-muted">Trier</p>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {SORTS.filter(([k]) => k !== 'pertinence' || q).map(([k, label]) => chip(label, link({ tri: k }), sort === k))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Vue</p>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {chip('Inventaire', link({ vue: 'inventaire' }), inventory)}
+                {chip('Grille', link({ vue: 'grille' }), grid)}
+                {chip('Compacte', link({ vue: 'compacte' }), compact)}
+                {chip('Liste', link({ vue: 'liste' }), !grid && !compact && !inventory)}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Niveau</p>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {chip('Tous', link({ niveau: undefined }), !lvl)}
+                {DIFFICULTIES.map((d) => chip(DIFFICULTY_LABELS_FR[d], link({ niveau: d }), lvl === d))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Fiabilité</p>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {chip('Toutes', link({ fiab: undefined }), !fiab)}
+                {RELIABILITIES.map((r) => chip(RELIABILITY_LABELS_FR[r], link({ fiab: r }), fiab === r))}
+              </ul>
+            </div>
+          </div>
+        </details>
 
         {active.length > 0 && (
           <div className="flex flex-wrap items-center gap-2" aria-label="Filtres actifs">
@@ -215,7 +290,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
           </div>
         )}
 
-        <details className="card px-4 py-1" open={filtersOpen}>
+        <details className="card hidden px-4 py-1 sm:block" open={filtersOpen}>
           <summary className="py-3 cursor-pointer select-none text-sm font-medium lg:py-1">Plus de filtres : niveau et fiabilité</summary>
           <div className="mt-3 space-y-4">
             <div>
@@ -274,6 +349,8 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
               </li>
             </ul>
           </div>
+        ) : inventory ? (
+          <InventoryGrid label={title} entries={invEntries} />
         ) : grid ? (
           <ul className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 lg:grid-cols-3">
             {cards.map((c) =>

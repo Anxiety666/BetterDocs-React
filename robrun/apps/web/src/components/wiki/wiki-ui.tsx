@@ -117,7 +117,7 @@ export interface SummaryFacts {
   sell: string | null;
   rest: string;
 }
-function parseFacts(summary: string): SummaryFacts {
+export function parseFacts(summary: string): SummaryFacts {
   const parts = summary
     .split('·')
     .map((x) => x.trim())

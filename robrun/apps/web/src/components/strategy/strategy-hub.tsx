@@ -1,6 +1,7 @@
 'use client';
 
 import { Glyph, GlyphNote } from '../ui/glyphs';
+import { GameItemVisual } from '../assets/game-images';
 import Link from 'next/link';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import {
@@ -17,6 +18,7 @@ import {
   simulateWipeStart,
   type ActivityInput,
   type Experience,
+  type Loadout,
   type PlayStyle,
 } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
@@ -57,6 +59,7 @@ export interface StrategyInitial {
   tab?: string | undefined;
   budget?: string | undefined;
   style?: string | undefined;
+  weapons?: string[] | undefined;
 }
 
 export function StrategyHub({
@@ -149,7 +152,7 @@ export function StrategyHub({
         </span>
       </p>
       <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="space-y-5">
-        {tab === 'armes' && <WeaponsWorkshop data={data} canPlanOperation={canPlanOperation} />}
+        {tab === 'armes' && <WeaponsWorkshop data={data} canPlanOperation={canPlanOperation} initialPick={initial?.weapons} />}
         {tab === 'vehicules' && <VehiclesPanel data={data} />}
         {tab === 'rentabilite' && <ProfitPanel />}
         {tab === 'braquage' && <HeistPanel data={data} canPlanOperation={canPlanOperation} />}
@@ -480,6 +483,66 @@ function HeistPanel({ data, canPlanOperation }: { data: StrategyData; canPlanOpe
 
 // ---------------------------------------------------------------- équipement
 
+const SLOT_LABEL: Record<string, string> = {
+  principale: 'Arme principale',
+  secondaire: 'Arme secondaire',
+  protection: 'Protection',
+  sac: 'Sac',
+  soin: 'Soin',
+  outil: 'Outil',
+  munitions: 'Munitions',
+  cles: 'Clés',
+};
+
+/** Équipement présenté comme un inventaire : un emplacement par poste, visuel (image validée ou silhouette), coût et part du budget. */
+function LoadoutBag({ lines, budget, total }: { lines: Loadout['lines']; budget: number; total: number }) {
+  const pct = (c: number | null) => (c !== null && budget > 0 ? Math.min(100, Math.round((c / budget) * 100)) : 0);
+  return (
+    <section aria-label="Équipement proposé" className="space-y-3">
+      {budget > 0 && (
+        <div
+          role="img"
+          aria-label={`Budget utilisé : ${Math.min(100, Math.round((total / budget) * 100))} %`}
+          className="flex h-2.5 overflow-hidden rounded-full bg-panel-3"
+        >
+          {lines.map((l, i) =>
+            l.cost ? (
+              <span key={`${l.slot}-${i}`} style={{ width: `${pct(l.cost)}%`, opacity: 1 - (i % 4) * 0.18 }} className="bg-[var(--u)]" />
+            ) : null,
+          )}
+        </div>
+      )}
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {lines.map((l, i) => (
+          <li key={`${l.slot}-${i}`} className="da-raised flex gap-3 rounded-xl p-3">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-[#15121a] text-dim">
+              <GameItemVisual
+                slug={l.slug}
+                kind={l.slot === 'principale' ? 'rifle' : l.slot === 'secondaire' ? 'pistol' : 'generic'}
+                className="size-12 object-contain"
+              />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-muted">{SLOT_LABEL[l.slot] ?? l.slot}</span>
+              <span className="block text-sm font-medium text-fg">{l.name}</span>
+              <span className="block text-xs text-dim">{l.note}</span>
+              {l.cheaper && (
+                <span className="block text-xs text-dim">
+                  Moins cher : {l.cheaper.name} ({fmtMoney(l.cheaper.cost)})
+                </span>
+              )}
+              <span className="mt-1 block text-sm tabular-nums">
+                {l.cost !== null ? fmtMoney(l.cost) : <span className="text-muted">n.d.</span>}
+                {l.cost ? <span className="ml-2 text-xs text-muted">{pct(l.cost)} % du budget</span> : null}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: StrategyInitial | undefined }) {
   const fb = useFeedback();
   const [budget, setBudget] = useState(initial?.budget && parseAmount(initial.budget) !== undefined ? initial.budget : '50000');
@@ -545,41 +608,7 @@ function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: Strateg
         <Stat label="Reste" value={fmtMoney(plan.remaining)} />
         <Stat label="Budget" value={fmtMoney(plan.budget)} />
       </div>
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[30rem] text-left text-sm">
-          <caption className="sr-only">Équipement proposé</caption>
-          <thead className="bg-panel-3 text-xs text-muted">
-            <tr>
-              <th scope="col" className="px-3 py-2">
-                Poste
-              </th>
-              <th scope="col" className="px-3 py-2">
-                Choix
-              </th>
-              <th scope="col" className="px-3 py-2 text-right">
-                Coût
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {plan.lines.map((l, i) => (
-              <tr key={`${l.slot}-${i}`} className="border-t border-line align-top">
-                <td className="px-3 py-2 text-dim">{l.slot}</td>
-                <td className="px-3 py-2 text-fg">
-                  {l.name}
-                  <span className="block text-xs text-dim">{l.note}</span>
-                  {l.cheaper && (
-                    <span className="block text-xs text-dim">
-                      Moins cher : {l.cheaper.name} ({fmtMoney(l.cheaper.cost)})
-                    </span>
-                  )}
-                </td>
-                <td className="px-3 py-2 text-right tabular-nums text-dim">{l.cost !== null ? fmtMoney(l.cost) : 'n.d.'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <LoadoutBag lines={plan.lines} budget={plan.budget} total={plan.total} />
       <Warn items={[...plan.warnings, ...(plan.unpriced.length ? [`Prix non documenté : ${plan.unpriced.join(', ')}.`] : [])]} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={save}>

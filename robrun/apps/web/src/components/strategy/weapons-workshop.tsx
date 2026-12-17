@@ -7,6 +7,7 @@ import { GameItemVisual } from '../assets/game-images';
 import { createPortal } from 'react-dom';
 import { STYLE_LABELS, compareWeapons, fmtMoney, weaponMetrics, type WeaponMetrics } from '@robrun/core/src/strategy/calculators';
 import type { StrategyData } from '@robrun/core/src/strategy/types';
+import { useFeedback } from '../feedback';
 import { Field, Notes, NumberInput, parseAmount } from './ui';
 
 /**
@@ -194,6 +195,7 @@ function CompareView({
               <td className="sticky left-0 z-10 bg-[#1e1a20]" />
               {rows.map((r) => (
                 <th key={r.slug} scope="col" className="min-w-36 px-3 pb-3 align-bottom font-normal">
+                  <GameItemVisual slug={r.slug} kind={glyphKindOf(r.type ?? r.typeFr)} className="mb-1 h-10 w-24 text-dim" />
                   <span className="block text-xs text-muted">{r.typeFr ?? r.type ?? 'Arme'}</span>
                   <span className="display block text-base text-fg">{r.name}</span>
                   <button
@@ -283,11 +285,22 @@ function CompareView({
   );
 }
 
-export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData; canPlanOperation: boolean }) {
+export function WeaponsWorkshop({
+  data,
+  canPlanOperation,
+  initialPick,
+}: {
+  data: StrategyData;
+  canPlanOperation: boolean;
+  initialPick?: string[] | undefined;
+}) {
+  const fb = useFeedback();
   const [budget, setBudget] = useState('');
   const [type, setType] = useState('');
   const [sort, setSort] = useState<SortId>('sustained');
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(() =>
+    [...new Set(initialPick ?? [])].filter((s) => data.weapons.some((w) => w.slug === s)).slice(0, MAX_PICK),
+  );
   const all = useMemo(() => data.weapons.map(weaponMetrics), [data.weapons]);
   const max = useMemo(
     () => ({
@@ -365,7 +378,22 @@ export function WeaponsWorkshop({ data, canPlanOperation }: { data: StrategyData
       )}
 
       {chosen.length >= 2 ? (
-        <CompareView rows={chosen} canPlanOperation={canPlanOperation} onRemove={toggle} />
+        <>
+          <button
+            type="button"
+            className="btn min-h-11"
+            onClick={() => {
+              const url = `${window.location.origin}/strategie?onglet=armes&cmp=${chosen.map((r) => r.slug).join(',')}`;
+              void navigator.clipboard.writeText(url).then(
+                () => fb.success('Lien de comparaison copié (armes seulement, aucune donnée personnelle).'),
+                () => fb.error('Copie impossible : sélectionnez l’adresse de la page.'),
+              );
+            }}
+          >
+            Copier le lien de cette comparaison
+          </button>
+          <CompareView rows={chosen} canPlanOperation={canPlanOperation} onRemove={toggle} />
+        </>
       ) : (
         chosen.length === 1 && (
           <p className="rounded-xl border border-dashed border-line p-4 text-sm text-dim">

@@ -4,13 +4,13 @@
  * les fichiers viennent d'un dossier local fourni par l'administrateur, déjà autorisé par écrit.
  */
 import type { Db } from '@robrun/db';
-import { isSafeAssetPath, type ImageStatus } from './policy';
+import { isSafeAssetPath } from './policy';
 import { AssetError, proposeImage, rejectImage, validateImage, type Actor } from './service';
 
 export interface CatalogRef {
   slug: string;
   externalId: string | null;
-  imageStatus: ImageStatus | string;
+  imageStatus: string;
   imageSha256: string | null;
 }
 

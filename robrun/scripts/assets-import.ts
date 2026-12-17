@@ -28,12 +28,11 @@ const SIZES = [48, 96, 192, 384] as const;
 const MAX_BYTES = 6_000_000;
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-interface SharpLike {
-  (input: Buffer): {
-    metadata(): Promise<{ format?: string; width?: number; height?: number }>;
-    resize(w: number, h: number, o: object): { webp(o: object): { toBuffer(): Promise<Buffer> } };
-  };
+interface SharpImage {
+  metadata(): Promise<{ format?: string; width?: number; height?: number }>;
+  resize(w: number, h: number, o: object): { webp(o: object): { toBuffer(): Promise<Buffer> } };
 }
+type SharpLike = (input: Buffer) => SharpImage;
 
 async function main(): Promise<void> {
   const dir = arg('dir');
