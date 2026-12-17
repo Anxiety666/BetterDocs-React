@@ -23,3 +23,7 @@ docs/EL-ZOBIUM-EXPERIENCE-12-9-4-FINAL.zip
 backups/
 *.dump
 *.dump.enc
+
+# Sorties générées des vérifications visuelles (jamais commitées)
+tools/reports/visual-results.json
+tools/reports/visual-review/
