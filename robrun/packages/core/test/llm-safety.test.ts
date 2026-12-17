@@ -76,6 +76,25 @@ describe.each([
     expect(t.costMicros).toBeLessThanOrEqual(27_000);
   });
 
+  it('un fournisseur payant sans tarif complet (prix 0) est ignoré : le plafond ne peut pas être contourné', async () => {
+    const sim = createSimulatedProvider({ id: 'gemini', paid: true, latencyMs: 5 });
+    const cfg = cfgFor(['gemini']);
+    cfg.providers.gemini = {
+      ...cfg.providers.gemini!,
+      dailyRequests: 100,
+      monthlyRequests: 1000,
+      allowPaid: true,
+      monthlyBudgetMicros: 1_000_000,
+      priceInPerM: 0,
+      priceOutPerM: 0,
+    };
+    cfg.globalMonthlyBudgetMicros = 1_000_000;
+    const gw = mk(cfg, { gemini: sim }, makeStore());
+    const r = await ask(gw, 'u:1', 'q');
+    expect(r.ok).toBe(false);
+    expect(sim.calls).toBe(0);
+  });
+
   it('plafond global partagé entre deux fournisseurs payants', async () => {
     const a = createSimulatedProvider({ id: 'gemini', paid: true, latencyMs: 10 });
     const b = createSimulatedProvider({ id: 'mistral', paid: true, latencyMs: 10 });

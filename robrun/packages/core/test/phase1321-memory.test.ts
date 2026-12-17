@@ -84,6 +84,18 @@ describe('mémoire personnelle de l’assistant', () => {
     expect(await p.assistantDiscordMemory.count()).toBe(0);
   });
 
+  it('« oublier » purge aussi le contexte des conversations : la question suivante ne réapprend rien', async () => {
+    const a = await mk(DID, 'Alice');
+    await saveMemory(p, a.id, { budget: 4242 });
+    const conv = await p.assistantConversation.create({
+      data: { userId: a.id, title: 't', context: { budget: 4242 } },
+    });
+    await clearMemory(p, a.id);
+    const after = await p.assistantConversation.findUnique({ where: { id: conv.id } });
+    expect(after?.context).toBeNull();
+    expect((await getMemoryState(p, a.id)).memory).toEqual({});
+  });
+
   it('l’export la contient et l’effacement RGPD supprime la copie Discord', async () => {
     const a = await mk(DID, 'Alice');
     const b = await mk('323456789012345678', 'Bob');

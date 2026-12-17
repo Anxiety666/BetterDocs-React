@@ -145,6 +145,8 @@ export function createLlmGateway(deps: GatewayDeps) {
       if (!p || !s?.enabled || s.model === '') continue;
       // Jamais de repli vers un fournisseur payant non autorisé : il est simplement ignoré.
       if (p.paid && (!s.allowPaid || s.monthlyBudgetMicros <= 0)) continue;
+      // Un prix déclaré à 0 rendrait le plafond de budget inopérant : fournisseur payant sans tarif complet = ignoré.
+      if (p.paid && (s.priceInPerM <= 0 || s.priceOutPerM <= 0)) continue;
       const c = st(id);
       if (c.openUntil > nowMs) {
         lastRefusal = 'circuit';
@@ -181,7 +183,11 @@ export function createLlmGateway(deps: GatewayDeps) {
         const r = await p.complete(s.model, { messages, maxTokens, json: req.json, signal: ctl.signal });
         c.failures = 0;
         const cost = p.paid ? microsOf(r.tokensIn, r.tokensOut, s) : 0;
-        await deps.store.settle(res, { tokensIn: r.tokensIn, tokensOut: r.tokensOut, costMicros: cost, failed: false });
+        // Une panne de base au règlement ne doit jamais ressembler à un échec du fournisseur (pas de second appel) :
+        // la réservation (pire cas) reste comptée.
+        await deps.store
+          .settle(res, { tokensIn: r.tokensIn, tokensOut: r.tokensOut, costMicros: cost, failed: false })
+          .catch(() => undefined);
         if (cacheable) {
           cache.set(key, { at: nowMs, text: r.text, providerId: id, model: s.model });
           while (cache.size > cfg.cacheSize) cache.delete(cache.keys().next().value!);

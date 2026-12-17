@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from '@robrun/db';
+import { Prisma, type PrismaClient } from '@robrun/db';
 import { PLAYER_GOALS, type AssistantContext, type PlayerGoal } from './types';
 
 /**
@@ -123,11 +123,13 @@ export async function setMemorySettings(db: Db, userId: string, s: MemorySetting
   return { memoryOn, aiPrefs, discordSync, memory };
 }
 
-/** « Oublier mes préférences » : vide la mémoire et sa copie Discord, sans toucher aux réglages ni aux conversations. */
+/** « Oublier mes préférences » : vide la mémoire et sa copie Discord, sans toucher aux réglages ni aux messages. */
 export async function clearMemory(db: Db, userId: string): Promise<void> {
   await db.$transaction([
     db.assistantPreference.updateMany({ where: { userId }, data: { memory: {} } }),
     db.assistantDiscordMemory.deleteMany({ where: { userId } }),
+    // Le contexte des conversations contient budget, équipement… : sans purge, la question suivante les réapprendrait.
+    db.assistantConversation.updateMany({ where: { userId }, data: { context: Prisma.DbNull } }),
   ]);
 }
 
