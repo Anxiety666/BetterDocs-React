@@ -29,7 +29,7 @@ Dans les trois cas : **aucune clé n'est jamais saisie dans le chat, le dépôt 
 - **Démarches** :
   1. Créer un compte Cloudflare (aucun paiement) ; activer Workers AI ; noter l'**ID de compte** (32 caractères hexadécimaux) ; créer un jeton d'API limité à « Workers AI ».
   2. Créer un compte Groq (plan gratuit) ; créer une clé d'API.
-  3. Dans Railway (service web **et** bot), ajouter : `LLM_CLOUDFLARE_ACCOUNT_ID`, `LLM_CLOUDFLARE_API_KEY`, `LLM_GROQ_API_KEY`, `LLM_ENABLED=on`. Aucune augmentation de ressources Railway.
+  3. Dans Railway (service **web** seulement : le bot n'appelle aucun modèle), ajouter : `LLM_CLOUDFLARE_ACCOUNT_ID`, `LLM_CLOUDFLARE_API_KEY`, `LLM_GROQ_API_KEY`, `LLM_ENABLED=on`. Aucune augmentation de ressources Railway.
   4. Dans l'administration (Encyclopédie → IA), activer Cloudflare puis Groq, laisser les plafonds mensuels à 0 $ et l'envoi des préférences désactivé.
   5. Avec votre accord écrit pour l'essai : lancer un échantillon fixe de questions, mesurer français, latence, erreurs.
 - **Risques** : français d'un modèle 8 B à valider ; Groq limité à 100/jour ; changement de conditions chez les fournisseurs.
