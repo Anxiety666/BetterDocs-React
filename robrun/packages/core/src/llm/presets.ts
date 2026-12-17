@@ -90,7 +90,7 @@ export const LLM_PRESETS: Record<string, LlmPreset> = {
     defaultModel: 'mistral-small-latest',
     priceInPerM: 0.15,
     priceOutPerM: 0.6,
-    note: 'Prix indicatif ; palier gratuit de l’API et politique de données non confirmés.',
+    note: 'Mode gratuit : aucun usage de l’API (requêtes refusées en HTTP 402) ; paiement à l’usage prépayé requis. Prix indicatif ; politique de données à confirmer.',
   },
   cerebras: {
     id: 'cerebras',

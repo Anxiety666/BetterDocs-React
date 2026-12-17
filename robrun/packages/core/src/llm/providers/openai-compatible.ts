@@ -48,7 +48,7 @@ export function createOpenAiCompatibleProvider(deps: OpenAiCompatibleDeps): LlmP
         throw new LlmProviderError('network');
       }
       if (res.status === 429) throw new LlmProviderError('rate_limited');
-      if (res.status === 401 || res.status === 403) throw new LlmProviderError('auth');
+      if (res.status === 401 || res.status === 402 || res.status === 403) throw new LlmProviderError('auth'); // 402 : crédit absent (ex. Mistral « Free mode »)
       if (res.status >= 500) throw new LlmProviderError('server');
       if (!res.ok) throw new LlmProviderError('bad_request');
       const raw = (await res.text()).slice(0, MAX_BODY_CHARS);

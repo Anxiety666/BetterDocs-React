@@ -282,6 +282,8 @@ describe('fournisseur compatible OpenAI', () => {
       });
     await expect(bad(429).complete('m', { messages: msgs('a'), maxTokens: 5 })).rejects.toMatchObject({ kind: 'rate_limited' });
     await expect(bad(401).complete('m', { messages: msgs('a'), maxTokens: 5 })).rejects.toMatchObject({ kind: 'auth' });
+    // 402 « paiement requis » (ex. Mistral en mode gratuit) : classé comme refus d'accès, jamais comme panne à réessayer.
+    await expect(bad(402).complete('m', { messages: msgs('a'), maxTokens: 5 })).rejects.toMatchObject({ kind: 'auth' });
     await expect(bad(503).complete('m', { messages: msgs('a'), maxTokens: 5 })).rejects.toMatchObject({ kind: 'server' });
   });
 });
