@@ -16,7 +16,7 @@ if (!/test/i.test(url)) {
 const db = createPrisma(url, { silent: true });
 const DAY = 86_400_000;
 const START = new Date('2026-01-05T00:00:00Z'); // un lundi
-const HORIZONS = [7, 30, 90, 365] as const;
+const HORIZONS = [7, 30, 90, 180, 365, 548, 730] as const;
 
 interface Profile {
   name: string;
@@ -53,7 +53,8 @@ async function reset(): Promise<void> {
     .$executeRawUnsafe(
       'TRUNCATE TABLE "Contribution","ContributionRevision","ClanEventParticipation","ClanEvent","AcademyProgress","AcademyModule","XpEvent","TrophyAward","ChallengeCompletion","Challenge","CollectiveGoal","ProgressionProfile","ProgressionSettings","ProgressionNotice","AuditLog","User" RESTART IDENTITY CASCADE',
     )
-    .catch(() => {
+    .catch((e: unknown) => {
+      console.error(String(e).slice(0, 600));
       // Les journaux en ajout seul refusent TRUNCATE sur certaines bases.
       throw new Error('Impossible de vider la base de simulation (utilisez la base de test du dépôt).');
     });
@@ -178,17 +179,27 @@ async function main(): Promise<void> {
   const all: Row[] = [];
   for (const p of PROFILES) all.push(...(await simulate(p, fillers)));
 
-  const head = `| Profil | 7 j | 30 j | 90 j | 365 j |\n|---|---|---|---|---|`;
+  const head = `| Profil | ${HORIZONS.map((h) => `${h} j`).join(' | ')} |\n|---|${HORIZONS.map(() => '---').join('|')}|`;
   const cell = (r: Row | undefined): string => (r ? `niv. ${r.level} (${r.xp} pts, ${r.trophies} 🏆)`.replace(' 🏆', ' trophées') : '—');
   const lines = PROFILES.map(
     (p) => `| ${p.name} | ${HORIZONS.map((h) => cell(all.find((r) => r.profile === p.name && r.day === h))).join(' | ')} |`,
   );
+  const target = xpForLevel(MAX_LEVEL);
   const years = PROFILES.map((p) => {
-    const a = all.find((x) => x.profile === p.name && x.day === 274)!;
-    const b = all.find((x) => x.profile === p.name && x.day === 365)!;
-    const perYear = (b.xp - a.xp) * (365 / 91);
-    const left = xpForLevel(MAX_LEVEL) - b.xp;
-    return `| ${p.name} | ${Math.round(perYear)} | ${perYear > 50 ? `≈ ${(1 + left / perYear).toFixed(1)} ans` : 'jamais (Académie épuisée, activité nulle)'} |`;
+    const at = (d: number) => all.find((x) => x.profile === p.name && x.day === d)!.xp;
+    const last = HORIZONS[HORIZONS.length - 1]!;
+    const prev = HORIZONS[HORIZONS.length - 2]!;
+    const perYear = ((at(last) - at(prev)) / (last - prev)) * 365;
+    let months: string;
+    const hit = HORIZONS.find((h) => at(h) >= target);
+    if (hit !== undefined) {
+      const before = HORIZONS[HORIZONS.indexOf(hit) - 1];
+      const x0 = before === undefined ? 0 : at(before);
+      const d0 = before ?? 0;
+      months = `≈ ${(((d0 + ((target - x0) / (at(hit) - x0)) * (hit - d0)) / 365) * 12).toFixed(1)} mois`;
+    } else if (perYear > 50) months = `≈ ${(((last + ((target - at(last)) / perYear) * 365) / 365) * 12).toFixed(0)} mois (extrapolé)`;
+    else months = 'jamais (Académie épuisée, activité nulle)';
+    return `| ${p.name} | ${Math.round(perYear)} | ${months} |`;
   });
   const share = PROFILES.map((p) => {
     const r = all.find((x) => x.profile === p.name && x.day === 365)!;
@@ -196,7 +207,7 @@ async function main(): Promise<void> {
   });
   const maxLvl = `Niveau ${MAX_LEVEL} = ${xpForLevel(MAX_LEVEL)} points d’expérience.`;
   const md = [
-    '# Équilibrage de la progression — simulation (phase 13.3)',
+    '# Équilibrage de la progression — simulation (phases 13.3 et 13.3.1)',
     '',
     'Généré par `scripts/progression-simulate.ts` : le **vrai moteur** tourne sur des profils synthétiques (aucune donnée réelle).',
     `Catalogue d’Académie : ${MODULES.length} modules. ${maxLvl}`,
@@ -206,7 +217,7 @@ async function main(): Promise<void> {
     ...lines,
     '',
     '## Rythme de croisière et durée estimée jusqu’au niveau 100',
-    '| Profil | Points par an (dernier trimestre extrapolé) | Niveau 100 |',
+    '| Profil | Points par an (dernier semestre extrapolé) | Niveau 100 |',
     '|---|---|---|',
     ...years,
     '',
@@ -218,6 +229,8 @@ async function main(): Promise<void> {
     'Les montants sont identiques (1000) pour tous : le moteur ne lit **jamais** un montant, seulement le nombre de contributions (plafond hebdomadaire et rendement décroissant).',
   ].join('\n');
   console.log(md);
+  const jsonArg = process.argv.find((a) => a.startsWith('--json='));
+  if (jsonArg) writeFileSync(jsonArg.slice('--json='.length), JSON.stringify(all));
   const arg = process.argv.find((a) => a.startsWith('--rapport='));
   if (arg) writeFileSync(arg.slice('--rapport='.length), md + '\n');
   await reset();

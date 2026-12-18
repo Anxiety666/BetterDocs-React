@@ -1,16 +1,25 @@
 /**
- * Courbe de niveaux d'EL ZOBIUM PROGRESSION (phase 13.3) : fonctions PURES, 100 niveaux, extensible en relevant MAX_LEVEL (la table se recalcule).
- * Expérience cumulée pour ATTEINDRE le niveau n : arrondie à 5 près de 12·(n−1)^1,75 (l'arrondi rend le résultat insensible aux écarts de dernier bit
- * des moteurs JavaScript). Niveau 2 = 10, niveau 3 = 40 (un module d'Académie y mène), niveau 10 = 560, niveau 25 = 3 125, niveau 50 = 10 890, niveau 100 = 37 285.
- * Rythme mesuré par simulation du VRAI moteur (`npm run progression:simuler`, docs/EQUILIBRAGE-PROGRESSION-13-3.md) : en un an, un membre occasionnel
- * atteint environ le niveau 25, un régulier le niveau 40, un très assidu le niveau 57 ; le niveau 100 demande plus de 3 ans d'activité maximale.
+ * Courbe de niveaux d'EL ZOBIUM PROGRESSION (fonctions PURES, 100 niveaux, extensible en relevant MAX_LEVEL : la table se recalcule).
+ * Expérience cumulée pour ATTEINDRE le niveau n : arrondie à 5 près de 5,3·(n−1)^1,75 (l'arrondi rend le résultat insensible aux écarts de dernier bit
+ * des moteurs JavaScript). Niveau 100 = 16 470 points.
+ * Recalibrage 13.3.1 (courbe « A » de docs/COURBES-EXPERIENCE-13-3-1.md, choisie parmi trois sur le VRAI moteur) : un joueur très actif atteint le niveau 100 en
+ * ≈ 15 mois, un régulier en ≈ 2,4 ans ; un occasionnel progresse régulièrement (≈ niveau 40 après un an) sans viser le maximum.
+ * La courbe d'origine (12·(n−1)^1,75, niveau 100 = 37 285) est conservée en `legacyXpForLevel` : la nouvelle est PARTOUT moins chère, donc l'expérience déjà
+ * acquise ne fait JAMAIS baisser un niveau (test), et rien n'est réécrit dans le registre.
  * Un niveau n'attribue JAMAIS de rôle Discord ni de droit ; l'expérience ne dérive d'aucun montant d'argent.
  */
 export const MAX_LEVEL = 100;
+/** Coefficient de la courbe courante (phase 13.3.1) ; 12 pour la courbe d'origine (13.3). */
+const CURVE_COEFFICIENT = 5.3;
+/** Courbe d'origine de la phase 13.3 (documentation et test de non-régression des niveaux acquis). */
+export function legacyXpForLevel(level: number): number {
+  if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL) throw new RangeError('Niveau hors limites');
+  return level === 1 ? 0 : Math.round((12 * Math.pow(level - 1, 1.75)) / 5) * 5;
+}
 
 const TABLE: number[] = (() => {
   const t: number[] = [];
-  for (let n = 1; n <= MAX_LEVEL; n++) t.push(n === 1 ? 0 : Math.round((12 * Math.pow(n - 1, 1.75)) / 5) * 5);
+  for (let n = 1; n <= MAX_LEVEL; n++) t.push(n === 1 ? 0 : Math.round((CURVE_COEFFICIENT * Math.pow(n - 1, 1.75)) / 5) * 5);
   return t;
 })();
 

@@ -29,7 +29,7 @@ export const METRICS = {
   events_attended: { label: 'Opérations réellement effectuées', financial: false, windowed: true },
   departures_attended: { label: 'Départs collectifs effectués', financial: false, windowed: true },
   ops_best_week: { label: 'Opérations dans une même semaine', financial: false, windowed: false },
-  contributions_validated: { label: 'Contributions validées', financial: true, windowed: true },
+  contributions_validated: { label: 'Jours avec une contribution validée', financial: true, windowed: true },
   tenure_days: { label: 'Jours dans le clan', financial: false, windowed: false },
   weeks_active: { label: 'Semaines actives', financial: false, windowed: false },
   challenges_completed: { label: 'Défis accomplis', financial: false, windowed: false },
@@ -135,7 +135,7 @@ export const XP_RULES: readonly XpRuleDef[] = [
   },
   {
     key: 'contribution.validated',
-    label: 'Contribution validée (comptée, jamais le montant)',
+    label: 'Contribution validée (une par jour, jamais le montant)',
     source: 'Finances',
     points: 10,
     weeklyCap: 40,
@@ -566,7 +566,7 @@ export const CLAN_METRICS = {
   clan_departures: { label: 'Départs collectifs effectués', financial: false },
   clan_academy_modules: { label: 'Modules d’Académie terminés', financial: false },
   clan_members_trained: { label: 'Membres ayant terminé au moins un module', financial: false },
-  clan_contributions: { label: 'Contributions validées (nombre)', financial: true },
+  clan_contributions: { label: 'Jours de contribution validée (un par membre et par jour)', financial: true },
 } as const;
 export type ClanMetricKey = keyof typeof CLAN_METRICS;
 

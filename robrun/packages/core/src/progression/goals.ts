@@ -52,8 +52,13 @@ export async function clanMetricValue(
       return rows.length;
     }
     case 'clan_contributions': {
-      // NOMBRE de contributions actives : aucun montant n'est lu.
-      return db.contribution.count({ where: { kind: 'CONTRIBUTION', status: 'ACTIVE', contributedAt: range } });
+      // NOMBRE de « jours de contribution » (un membre = au plus un par jour du clan, anti-fractionnement) : aucun montant n'est lu.
+      const rows = await db.contribution.findMany({
+        where: { kind: 'CONTRIBUTION', status: 'ACTIVE', contributedAt: range },
+        select: { memberDiscordId: true, contributedAt: true },
+      });
+      const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
+      return new Set(rows.map((r) => `${r.memberDiscordId}:${fmt.format(r.contributedAt)}`)).size;
     }
     default:
       return 0;

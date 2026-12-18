@@ -449,7 +449,7 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
     { label: 'Modules d’Académie terminés', value: String(f.academy_modules) },
     { label: 'Quiz réussis', value: String(f.academy_quiz_pass) },
     { label: 'Défis accomplis', value: String(f.challenges_completed) },
-    ...(viewer.canFinance ? [{ label: 'Contributions validées', value: String(f.contributions_validated) }] : []),
+    ...(viewer.canFinance ? [{ label: 'Jours de contribution validée', value: String(f.contributions_validated) }] : []),
   ];
   const level = lp.level;
   const lastSeen = prof?.lastSeenLevel ?? 1;

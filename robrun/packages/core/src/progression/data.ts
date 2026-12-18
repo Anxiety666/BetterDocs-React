@@ -92,8 +92,24 @@ export async function loadUserData(db: Db, userId: string, now: Date, opts: { no
       isDeparture: p.event.wipe !== null && p.event.wipe.status !== 'CANCELLED',
       attendedCount: countOf.get(p.eventId) ?? 0,
     })),
-    contributions: contributions.map((c) => ({ id: c.id, at: c.contributedAt })),
+    contributions: onePerClanDay(contributions.map((c) => ({ id: c.id, at: c.contributedAt }))),
   };
+}
+
+/**
+ * Anti-fractionnement : une contribution fractionnée en dix versements le même jour ne vaut pas dix fois plus. Seule la PREMIÈRE contribution
+ * de chaque jour du clan (Europe/Paris) compte pour l'expérience, les trophées et les défis ; les suivantes sont ignorées. Aucun montant n'est lu.
+ * Si la représentante d'un jour est annulée, la suivante la remplace (le moteur écrit alors l'inverse puis l'attribution : net inchangé).
+ */
+export function onePerClanDay(list: { id: string; at: Date }[]): { id: string; at: Date }[] {
+  const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' });
+  const best = new Map<string, { id: string; at: Date }>();
+  for (const c of list) {
+    const day = fmt.format(c.at);
+    const cur = best.get(day);
+    if (!cur || c.at < cur.at || (c.at.getTime() === cur.at.getTime() && c.id < cur.id)) best.set(day, c);
+  }
+  return [...best.values()].sort((a, b) => a.at.getTime() - b.at.getTime() || a.id.localeCompare(b.id));
 }
 
 async function academyFromLedger(db: Db, userId: string): Promise<Pick<RawUserData, 'progress' | 'proposals'>> {
