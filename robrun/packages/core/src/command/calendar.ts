@@ -18,7 +18,15 @@ export interface CalendarRange {
   days: string[];
 }
 
-const FMT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+const FMT = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Europe/Paris',
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+});
 function parisParts(d: Date): { y: number; m: number; d: number; h: number; mi: number } {
   const o: Record<string, number> = {};
   for (const x of FMT.formatToParts(d)) if (x.type !== 'literal') o[x.type] = Number(x.value);
