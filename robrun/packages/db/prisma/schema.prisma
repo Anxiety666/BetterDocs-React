@@ -1879,6 +1879,11 @@ model ProgressionNotice {
   messageId String?
   createdAt DateTime  @default(now()) @db.Timestamptz(3)
   sentAt    DateTime? @db.Timestamptz(3)
+  /// Code court de l'échec définitif (channel_refused | attempts_exhausted) ; jamais de message brut.
+  failureReason String?
+  failedAt      DateTime? @db.Timestamptz(3)
+  /// Reprises manuelles déjà faites (bornées).
+  retries       Int       @default(0)
 
   @@unique([kind, userId, ref])
   @@index([status, createdAt])

@@ -202,6 +202,7 @@ const ruleSchema = z
     points: z.number().int().nullable().optional(),
     weeklyCap: z.number().int().nullable().optional(),
     enabled: z.boolean().nullable().optional(),
+    acknowledgeBeneficiaries: z.boolean().optional(),
   })
   .strict();
 export async function handleAdminProgressionRule(deps: Deps, req: Request, key: string): Promise<Response> {
@@ -216,21 +217,38 @@ export async function handleAdminProgressionRule(deps: Deps, req: Request, key: 
   const body = await readJson(req, ruleSchema, 512);
   if (!body.ok) return body.response;
   return run(async () => {
-    await pg.setRuleOverride(deps.prisma, key, body.data, actorOf(g.ctx));
+    const { acknowledgeBeneficiaries, ...input } = body.data;
+    await pg.setRuleOverride(deps.prisma, key, input, actorOf(g.ctx), {
+      acknowledgeBeneficiaries: acknowledgeBeneficiaries === true,
+      now: deps.now(),
+    });
     return { ok: true };
   });
 }
 
-const manualSchema = z.object({ userId: z.string().regex(ID), points: z.number().int(), reason: z.string().max(400) }).strict();
+const manualSchema = z
+  .object({
+    userId: z.string().regex(ID),
+    points: z.number().int(),
+    reason: z.string().max(400),
+    idempotencyKey: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/u),
+  })
+  .strict();
 export async function handleAdminProgressionManual(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, SENSITIVE);
   if (!g.ok) return g.response;
   const body = await readJson(req, manualSchema, 1024);
   if (!body.ok) return body.response;
   return run(async () => {
-    await pg.manualAward(deps.prisma, body.data, actorOf(g.ctx), deps.now());
-    return { ok: true };
+    const ev = await pg.manualAward(deps.prisma, body.data, actorOf(g.ctx), deps.now());
+    return { ok: true, replay: ev.replay };
   });
+}
+export async function handleAdminProgressionNoticeRetry(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(404, 'introuvable', 'Notification introuvable.');
+  return run(() => pg.retryNotice(deps.prisma, id, actorOf(g.ctx)));
 }
 const reverseSchema = z.object({ reason: z.string().max(400) }).strict();
 export async function handleAdminProgressionReverse(deps: Deps, req: Request, id: string): Promise<Response> {
@@ -257,6 +275,7 @@ const challengeSchema = z
     startsAt: dateOpt,
     endsAt: dateOpt,
     active: z.boolean().optional(),
+    acknowledgeBeneficiaries: z.boolean().optional(),
   })
   .strict();
 export async function handleAdminProgressionChallenge(deps: Deps, req: Request, id: string | null): Promise<Response> {
@@ -282,6 +301,7 @@ export async function handleAdminProgressionChallenge(deps: Deps, req: Request, 
         ...(d.active !== undefined && { active: d.active }),
       },
       actorOf(g.ctx),
+      { acknowledgeBeneficiaries: d.acknowledgeBeneficiaries === true, now: deps.now() },
     ),
   );
 }

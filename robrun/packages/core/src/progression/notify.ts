@@ -132,6 +132,11 @@ export async function processProgressionNotices(p: {
 }): Promise<{ sent: number; skipped: number }> {
   const cfg = await loadConfig(p.prisma);
   if (!cfg.enabled || !cfg.notifyChannelId) return { sent: 0, skipped: 0 };
+  // Ligne restée « en attente » avec toutes ses tentatives (plantage pendant l'envoi) : échec DÉFINITIF explicite, reprise manuelle possible.
+  await p.prisma.progressionNotice.updateMany({
+    where: { status: 'PENDING', attempts: { gte: MAX_ATTEMPTS } },
+    data: { status: 'ERROR', failureReason: 'attempts_exhausted', failedAt: new Date() },
+  });
   const rows = await p.prisma.progressionNotice.findMany({
     where: { status: 'PENDING', attempts: { lt: MAX_ATTEMPTS } },
     orderBy: { createdAt: 'asc' },
@@ -164,7 +169,10 @@ export async function processProgressionNotices(p: {
       // Refus définitif du salon (supprimé, droits retirés) : ERROR, jamais relancé. Panne temporaire : reprise au tour suivant.
       const permanent = error instanceof DiscordApiError && (error.status === 403 || error.status === 404);
       if (permanent || n.attempts + 1 >= MAX_ATTEMPTS)
-        await p.prisma.progressionNotice.update({ where: { id: n.id }, data: { status: 'ERROR' } });
+        await p.prisma.progressionNotice.update({
+          where: { id: n.id },
+          data: { status: 'ERROR', failureReason: permanent ? 'channel_refused' : 'attempts_exhausted', failedAt: new Date() },
+        });
       p.logger.warn('Notification de progression non envoyée', { noticeId: n.id, permanent, error });
     }
   }

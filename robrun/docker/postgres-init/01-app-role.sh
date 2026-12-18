@@ -185,7 +185,7 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 \if :is_bot
 -- Phase 13.3 : le bot ne met à jour QUE l'état d'envoi d'une notification de progression (colonnes précises).
-SELECT format('GRANT UPDATE ("status", "attempts", "messageId", "sentAt") ON TABLE public."ProgressionNotice" TO %I', :'app_role')
+SELECT format('GRANT UPDATE ("status", "attempts", "messageId", "sentAt", "failureReason", "failedAt") ON TABLE public."ProgressionNotice" TO %I', :'app_role')
   WHERE to_regclass('public."ProgressionNotice"') IS NOT NULL \gexec
 \endif
 -- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit sur ces tables (son contexte reste en mémoire) ; réglages et journal : voir plus haut (phase 12.4).

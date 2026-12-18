@@ -202,7 +202,9 @@ describe('administration : corrections et garde-fous', () => {
     await p.academyProgress.create({ data: { userId: a.id, moduleSlug: 'm1', completedAt: NOW } });
     await reconcileUser(p, a.id, { now: NOW });
     const before = await p.xpEvent.findFirstOrThrow({ where: { userId: a.id, ruleKey: 'academy.module' } });
-    await pg.setRuleOverride(p, 'academy.module', { points: 80 }, ADMIN);
+    // Hausse importante : confirmation explicite exigée (anti-abus), puis enregistrement journalisé.
+    await expect(pg.setRuleOverride(p, 'academy.module', { points: 80 }, ADMIN)).rejects.toMatchObject({ code: 'beneficiary_conflict' });
+    await pg.setRuleOverride(p, 'academy.module', { points: 80 }, ADMIN, { acknowledgeBeneficiaries: true });
     await reconcileUser(p, a.id, { now: NOW });
     const after = await p.xpEvent.findMany({ where: { userId: a.id, ruleKey: 'academy.module' } });
     expect(after).toHaveLength(1);
@@ -244,6 +246,54 @@ describe('revue de sécurité 13.3.1 : membres partis et podium des saisons', ()
     const fullXp = Object.fromEntries(full.seasons[0]!.podium.map((r: { name: string; xp: number }) => [r.name, r.xp]));
     expect(pubXp.riche ?? 0).toBeLessThanOrEqual(fullXp.riche ?? 0);
     if (fullXp.riche) expect(pubXp.riche ?? 0).toBeLessThan(fullXp.riche);
+  });
+});
+
+describe('anti-abus : règles et défis favorables à un administrateur', () => {
+  const OTHER = { discordId: '423456789012345678', name: 'Autre admin' };
+  it('un défi dont l’administrateur serait bénéficiaire demande confirmation ; il participe ensuite normalement', async () => {
+    await enable();
+    await addModule('ma');
+    const adm = await p.user.create({ data: { discordId: ADMIN.discordId, username: 'admin', inGuild: true } });
+    await p.progressionProfile.upsert({ where: { userId: adm.id }, create: { userId: adm.id, visibility: 'CLAN' }, update: {} });
+    const other = await mkUser('autre');
+    for (const u of [adm, other]) {
+      await p.academyProgress.create({ data: { userId: u.id, moduleSlug: 'ma', completedAt: NOW } });
+    }
+    const input = { title: 'Défi Académie', period: 'WEEKLY' as const, metric: 'academy_modules' as const, target: 1, rewardXp: 40 };
+    const preview = await pg.previewChallengeBeneficiaries(p, input, ADMIN, NOW);
+    expect(preview.count).toBe(2);
+    expect(preview.actorIncluded).toBe(true);
+    expect(preview.members).toContain('admin');
+    // Sans confirmation : refus 409 et rien d'écrit ; un AUTRE administrateur (non bénéficiaire) n'est pas gêné.
+    await expect(pg.saveChallenge(p, null, input, ADMIN, { now: NOW })).rejects.toMatchObject({
+      code: 'beneficiary_conflict',
+      status: 409,
+    });
+    expect(await p.challenge.count({ where: { title: 'Défi Académie' } })).toBe(0);
+    await pg.saveChallenge(p, null, { ...input, title: 'Défi Académie bis' }, OTHER, { now: NOW });
+    // Confirmé : enregistré, journalisé (actorIncluded), signalé par la détection d'abus (jamais bloqué).
+    await pg.saveChallenge(p, null, input, ADMIN, { acknowledgeBeneficiaries: true, now: NOW });
+    const log = await p.auditLog.findFirstOrThrow({ where: { action: 'progression.challenge_created', actorDiscordId: ADMIN.discordId } });
+    expect(log.details).toMatchObject({ actorIncluded: true, acknowledged: true });
+    const flags = await pg.detectAbuse(p, NOW, { canFinance: true });
+    expect(flags.some((f) => f.code === 'self_benefit')).toBe(true);
+    // L'administrateur gagne sa récompense comme tout le monde.
+    await reconcileUser(p, adm.id, { now: NOW });
+    expect(await p.xpEvent.count({ where: { userId: adm.id, ruleKey: 'challenge.reward' } })).toBeGreaterThan(0);
+  });
+  it('les noms ne sont jamais montrés pour une mesure financière', async () => {
+    await enable();
+    const rich = await mkUser('contributeur');
+    await contribute(rich.discordId, '1000');
+    const preview = await pg.previewChallengeBeneficiaries(
+      p,
+      { title: 'Défi finances', period: 'WEEKLY', metric: 'contributions_validated', target: 1, rewardXp: 10 },
+      ADMIN,
+      NOW,
+    );
+    expect(preview.financial).toBe(true);
+    expect(preview.members).toEqual([]);
   });
 });
 

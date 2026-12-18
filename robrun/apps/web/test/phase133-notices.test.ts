@@ -109,6 +109,43 @@ describe('notifications de progression', () => {
     expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
   });
 
+  it('échec définitif expliqué après plantage, reprise manuelle bornée et sans doublon', async () => {
+    await settings({ notifyChannelId: CH });
+    const u = await member('crashe', 'CLAN');
+    await giveXp(u.id, 9000);
+    // Plantage pendant l'envoi : la ligne a consommé toutes ses tentatives sans état terminal.
+    const n = await db().progressionNotice.create({
+      data: { kind: 'LEVEL_UP', userId: u.id, ref: 'L6', payload: { level: 6 }, attempts: 4 },
+    });
+    await run();
+    const failed = await db().progressionNotice.findUniqueOrThrow({ where: { id: n.id } });
+    expect(failed.status).toBe('ERROR');
+    expect(failed.failureReason).toBe('attempts_exhausted');
+    expect(failed.failedAt).not.toBeNull();
+    expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
+    const actor = { discordId: '830000000000000002', name: 'Admin' };
+    // Reprise manuelle : de nouveau en attente, puis envoyée une seule fois.
+    await progression.retryNotice(db(), n.id, actor);
+    expect((await run()).sent).toBe(1);
+    expect(c.env.fake.messagesIn(CH)).toHaveLength(1);
+    // Une notification envoyée ne se relance pas.
+    await expect(progression.retryNotice(db(), n.id, actor)).rejects.toMatchObject({ status: 409 });
+    // Bornée à 3 reprises.
+    const m = await db().progressionNotice.create({
+      data: {
+        kind: 'LEVEL_UP',
+        userId: u.id,
+        ref: 'L7',
+        payload: { level: 7 },
+        status: 'ERROR',
+        failureReason: 'channel_refused',
+        retries: 3,
+      },
+    });
+    await expect(progression.retryNotice(db(), m.id, actor)).rejects.toMatchObject({ code: 'retries' });
+    expect(await db().auditLog.count({ where: { action: 'progression.notice_retried' } })).toBe(1);
+  });
+
   it('marquent ERROR un salon refusé (jamais relancé)', async () => {
     await settings({ notifyChannelId: '830000000000009999' });
     const u = await member('alice', 'CLAN');

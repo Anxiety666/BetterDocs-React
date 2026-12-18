@@ -1001,7 +1001,25 @@ export async function adminOverview(prisma: PrismaClient, now: Date = new Date()
     ),
     seasons,
     counts: { members, events, trophies },
+    failedNotices: await failedNotices(prisma),
   };
+}
+
+/** Notifications en échec définitif : type, cause expliquée, date, reprises. Aucun nom de membre ni donnée financière. */
+async function failedNotices(prisma: PrismaClient) {
+  const rows = await prisma.progressionNotice.findMany({
+    where: { status: 'ERROR' },
+    orderBy: { failedAt: 'desc' },
+    take: 30,
+    select: { id: true, kind: true, failureReason: true, failedAt: true, retries: true, createdAt: true },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    kind: r.kind,
+    reason: r.failureReason ?? 'attempts_exhausted',
+    failedAt: (r.failedAt ?? r.createdAt).toISOString(),
+    retries: r.retries,
+  }));
 }
 
 export async function recentAwards(prisma: PrismaClient, take = 50, viewer: { canFinance: boolean } = { canFinance: false }) {
@@ -1032,7 +1050,7 @@ export async function recentAwards(prisma: PrismaClient, take = 50, viewer: { ca
 }
 
 export interface AbuseFlag {
-  code: 'velocity' | 'ops_burst' | 'manual_by_actor' | 'reversal_pattern';
+  code: 'velocity' | 'ops_burst' | 'manual_by_actor' | 'reversal_pattern' | 'self_benefit';
   userId: string | null;
   label: string;
   detail: string;
@@ -1069,6 +1087,31 @@ export async function detectAbuse(
         label: 'Nombre inhabituel d’opérations',
         detail: `${r._count._all} opérations en 7 jours.`,
       });
+  // Règle ou défi modifié par un administrateur qui figurait lui-même parmi les bénéficiaires (confirmé en connaissance de cause) : signalé, jamais bloqué.
+  const selfBenefit = await prisma.auditLog.count({
+    where: {
+      action: { in: ['progression.rule_changed', 'progression.challenge_created', 'progression.challenge_updated'] },
+      createdAt: { gte: month },
+    },
+  });
+  if (selfBenefit > 0) {
+    const rows = await prisma.auditLog.findMany({
+      where: {
+        action: { in: ['progression.rule_changed', 'progression.challenge_created', 'progression.challenge_updated'] },
+        createdAt: { gte: month },
+      },
+      select: { details: true },
+      take: 200,
+    });
+    const n = rows.filter((r) => (r.details as { actorIncluded?: boolean } | null)?.actorIncluded === true).length;
+    if (n > 0)
+      flags.push({
+        code: 'self_benefit',
+        userId: null,
+        label: 'Règle ou défi favorable à son auteur',
+        detail: `${n} modification(s) en 30 jours par un administrateur figurant parmi les bénéficiaires (confirmées et journalisées).`,
+      });
+  }
   const manual = await prisma.xpEvent.groupBy({
     by: ['actorDiscordId'],
     where: { ...fin, kind: 'MANUAL', createdAt: { gte: weekAgo } },

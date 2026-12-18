@@ -82,6 +82,7 @@ interface Data {
   goals: GoalRow[];
   seasons: SeasonRow[];
   counts: { members: number; events: number; trophies: number };
+  failedNotices?: { id: string; kind: string; reason: string; failedAt: string; retries: number }[];
   awards: Award[];
   abuse: { userId: string; member?: string; reason: string; detail?: string }[];
   metrics: { key: string }[];
@@ -135,12 +136,22 @@ export function ProgressionAdmin({ csrfToken, canManage }: { csrfToken: string; 
   }, [csrfToken, tick]);
 
   /** Écriture : message d'erreur du serveur affiché tel quel, rechargement après succès. */
+  // Anti-abus : si l'administrateur figure parmi les bénéficiaires (ou si la hausse est forte), le serveur demande une confirmation
+  // explicite ; elle est journalisée. Rien n'est enregistré avant.
+  const [confirmNeeded, setConfirmNeeded] = useState<{ url: string; method: string; json: unknown; ok: string; message: string } | null>(
+    null,
+  );
   const send = async (url: string, method: string, json: unknown, ok: string): Promise<boolean> => {
     const r = await api(url, csrfToken, { method, ...(json === undefined ? {} : { json }) });
     if (r.ok) {
       fb.success(ok);
+      setConfirmNeeded(null);
       reload();
       return true;
+    }
+    if (r.code === 'beneficiary_conflict' && json && typeof json === 'object') {
+      setConfirmNeeded({ url, method, json, ok, message: r.message });
+      return false;
     }
     fb.error(r.message);
     return false;
@@ -152,6 +163,33 @@ export function ProgressionAdmin({ csrfToken, canManage }: { csrfToken: string; 
 
   return (
     <div className="space-y-5">
+      {confirmNeeded && (
+        <div role="alertdialog" aria-labelledby="confirm-ben" className="card space-y-3 border-[var(--u,#c0392b)] p-4">
+          <p id="confirm-ben" className="font-medium">
+            Confirmation nécessaire
+          </p>
+          <p className="text-sm">{confirmNeeded.message}</p>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn"
+              onClick={() =>
+                void send(
+                  confirmNeeded.url,
+                  confirmNeeded.method,
+                  { ...(confirmNeeded.json as object), acknowledgeBeneficiaries: true },
+                  confirmNeeded.ok,
+                )
+              }
+            >
+              Confirmer et enregistrer
+            </button>
+            <button type="button" className="btn-quiet" onClick={() => setConfirmNeeded(null)}>
+              Annuler
+            </button>
+          </div>
+        </div>
+      )}
       {ro && <p className="card p-3 text-sm text-dim">Lecture seule : « Gérer la configuration » est nécessaire pour modifier.</p>}
       <p className="text-sm text-dim">
         {data.counts.members} membre(s) suivis · {data.counts.events} événements d’expérience · {data.counts.trophies} trophées attribués.
@@ -165,11 +203,14 @@ export function ProgressionAdmin({ csrfToken, canManage }: { csrfToken: string; 
       </div>
 
       {tab === 'reglages' && (
-        <SettingsPanel
-          s={data.settings}
-          ro={ro}
-          onSave={(b) => send('/api/admin/progression/settings', 'PUT', b, 'Réglages enregistrés.')}
-        />
+        <>
+          <SettingsPanel
+            s={data.settings}
+            ro={ro}
+            onSave={(b) => send('/api/admin/progression/settings', 'PUT', b, 'Réglages enregistrés.')}
+          />
+          <FailedNotices rows={data.failedNotices ?? []} ro={ro} send={send} />
+        </>
       )}
       {tab === 'regles' && <RulesPanel rules={data.rules} ro={ro} send={send} />}
       {tab === 'attributions' && <AwardsPanel data={data} ro={ro} send={send} />}
@@ -321,6 +362,47 @@ function SettingsPanel({ s, ro, onSave }: { s: Settings; ro: boolean; onSave: (b
   );
 }
 
+const NOTICE_REASON: Record<string, string> = {
+  channel_refused: 'Le salon a refusé le message (supprimé ou droits du bot retirés). Corrigez le salon puis relancez.',
+  attempts_exhausted: 'Plusieurs tentatives ont échoué ou ont été interrompues. Relancez quand Discord est de nouveau joignable.',
+};
+const NOTICE_KIND: Record<string, string> = { LEVEL_UP: 'Niveau', TROPHY: 'Trophée', GOAL: 'Objectif collectif' };
+/** Notifications abandonnées après leurs tentatives : cause expliquée, reprise manuelle (3 fois au plus, sans doublon). */
+function FailedNotices({ rows, ro, send }: { rows: NonNullable<Data['failedNotices']>; ro: boolean; send: Send }) {
+  if (!rows.length) return null;
+  return (
+    <section className="card mt-6 space-y-3 p-4" aria-labelledby="notices-failed">
+      <h3 id="notices-failed" className="font-semibold">
+        Notifications en échec ({rows.length})
+      </h3>
+      <p className="text-sm text-dim">
+        Ces annonces n’ont pas pu être publiées. Elles ne sont jamais renvoyées toutes seules : relancez-les une fois la cause réglée.
+      </p>
+      <ul className="space-y-2">
+        {rows.map((n) => (
+          <li key={n.id} className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="chip">{NOTICE_KIND[n.kind] ?? n.kind}</span>
+            <span className="min-w-0 flex-1 text-dim">{NOTICE_REASON[n.reason] ?? 'Échec d’envoi.'}</span>
+            <span className="text-xs text-dim">
+              {new Date(n.failedAt).toLocaleString('fr-FR')} · reprises : {n.retries}/3
+            </span>
+            {!ro && (
+              <button
+                type="button"
+                className="btn !py-1.5"
+                disabled={n.retries >= 3}
+                onClick={() => void send(`/api/admin/progression/notices/${n.id}/retry`, 'POST', {}, 'Envoi relancé.')}
+              >
+                Relancer l’envoi
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function RulesPanel({ rules, ro, send }: { rules: Rule[]; ro: boolean; send: Send }) {
   return (
     <div className="space-y-3">
@@ -415,6 +497,9 @@ function AwardsPanel({ data, ro, send }: { data: Data; ro: boolean; send: Send }
   const [points, setPoints] = useState('');
   const [reason, setReason] = useState('');
   const [why, setWhy] = useState<Record<string, string>>({});
+  // Clé d'idempotence : une par formulaire ouvert, renouvelée après un succès. Un double clic ou un renvoi réseau ne crée jamais de doublon.
+  const [awardKey, setAwardKey] = useState(() => crypto.randomUUID());
+  const [sending, setSending] = useState(false);
   return (
     <div className="space-y-6">
       {!ro && (
@@ -422,14 +507,22 @@ function AwardsPanel({ data, ro, send }: { data: Data; ro: boolean; send: Send }
           className="card space-y-3 p-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void send('/api/admin/progression/awards', 'POST', { userId, points: Number(points), reason }, 'Attribution enregistrée.').then(
-              (ok) => {
+            if (sending) return;
+            setSending(true);
+            void send(
+              '/api/admin/progression/awards',
+              'POST',
+              { userId, points: Number(points), reason, idempotencyKey: awardKey },
+              'Attribution enregistrée.',
+            )
+              .then((ok) => {
                 if (ok) {
                   setPoints('');
                   setReason('');
+                  setAwardKey(crypto.randomUUID());
                 }
-              },
-            );
+              })
+              .finally(() => setSending(false));
           }}
         >
           <h2 className="sec-title">Attribution manuelle</h2>

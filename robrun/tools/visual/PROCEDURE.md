@@ -28,3 +28,11 @@ Les références passent de 51 à 78 images (26 pages × 3 appareils). Les 9 pag
 2. **Passage B (jeu enrichi)** : sur la même base, `DEMO_DATABASE_URL=… npm run progression:demo` (vide les tables de progression puis rejoue l'activité fictive avec le vrai moteur), assistant remis à zéro, `node visual-references.mjs fingerprint --progression` doit égaler `demoDataFingerprintProgression` du manifeste, puis `… --grep progression` (27 images).
 3. L'expérience de rattrapage des défis dépend de l'horloge réelle : **ne pas re-semer entre deux passages** ; après un nouveau semis, l'empreinte enrichie peut changer (`record-progression` après relecture). Les éléments dépendant de la date (échéances de défis, « Cette semaine », « Vos chiffres ») sont `data-volatile` donc masqués ; les paliers d'ancienneté (« Fidèle au poste ») évoluent de jour en jour : les références PROGRESSION se régénèrent volontairement (`accept` avec motif) quand le jour change l'état affiché.
 4. `accept` n'accepte JAMAIS un mélange de pages PROGRESSION et autres dans un même appel.
+
+## Horloge de test contrôlée (phase 13.4)
+
+Pour que les références ne dépendent plus de la date réelle, lancer le serveur de démonstration avec une horloge fixe :
+`ROBRUN_TEST_CLOCK=2026-12-14T12:00:00Z` (même instant que `END` de `scripts/progression-demo-seed.ts`). Le site utilise alors cet instant
+pour tout ce qui passe par `deps.now()` (progression, centre de commandement). Elle est **ignorée en production** et ne change ni l'horloge
+SQL (`now()`), ni celle du navigateur (les dates relatives affichées côté client restent masquées par `data-volatile`). Si les références
+sont régénérées, noter l'instant dans le journal : `REFERENCES-JOURNAL.md`.

@@ -9,12 +9,15 @@ import {
   RARITIES,
   SYSTEM_CHALLENGES,
   XP_RULE_KEYS,
+  periodWindow,
+  ruleDef,
   VARIABLE_RULES,
   type ChallengePeriod,
   type ClanMetricKey,
   type MetricKey,
   type Rarity,
 } from './catalog';
+import { loadUserData, metricValue } from './data';
 import { loadConfig, reconcileUser, type HistoryEntry } from './engine';
 
 /** Acteur d'une action d'administration (toujours un administrateur identifié : jamais d'acteur anonyme). */
@@ -110,13 +113,95 @@ export async function saveSettings(prisma: PrismaClient, input: SettingsInput, a
   });
 }
 
+// ---------------------------------------------------------------------------------------------------------- bénéficiaires (anti-abus)
+/** Aperçu de qui bénéficierait d'une règle ou d'un défi AVANT enregistrement. Les noms ne sont jamais montrés pour une mesure financière. */
+export interface BeneficiaryPreview {
+  count: number;
+  members: string[];
+  actorIncluded: boolean;
+  financial: boolean;
+}
+const PREVIEW_NAMES = 12;
+async function namesOf(db: Db, ids: string[], actor: ProgressionActor, financial: boolean): Promise<BeneficiaryPreview> {
+  const users = ids.length
+    ? await db.user.findMany({ where: { id: { in: ids } }, select: { discordId: true, username: true, globalName: true } })
+    : [];
+  const actorIncluded = users.some((u) => u.discordId === actor.discordId);
+  const members = financial
+    ? []
+    : users
+        .map((u) => u.globalName ?? u.username)
+        .sort((a, b) => a.localeCompare(b, 'fr'))
+        .slice(0, PREVIEW_NAMES);
+  return { count: users.length, members, actorIncluded, financial };
+}
+/** Membres qui atteindraient l'objectif du défi dans la période EN COURS (lecture seule, aucune écriture). */
+export async function previewChallengeBeneficiaries(
+  prisma: PrismaClient,
+  input: ChallengeInput,
+  actor: ProgressionActor,
+  now: Date = new Date(),
+): Promise<BeneficiaryPreview> {
+  checkChallenge(input);
+  const cfg = await loadConfig(prisma);
+  const w = periodWindow(input.period, now, { startsAt: input.startsAt ?? null, endsAt: input.endsAt ?? null });
+  const ids: string[] = [];
+  for (const id of await allUserIds(prisma)) {
+    const raw = await loadUserData(prisma, id, now);
+    if (raw && metricValue(raw, input.metric, { from: w.start, to: w.end }, cfg.minAttendeesForXp) >= input.target) ids.push(id);
+  }
+  return namesOf(prisma, ids, actor, METRICS[input.metric].financial);
+}
+/** Membres qui ont gagné de l'expérience avec cette règle ces 30 derniers jours (ceux que le changement avantage). */
+export async function previewRuleBeneficiaries(
+  prisma: PrismaClient,
+  key: string,
+  actor: ProgressionActor,
+  now: Date = new Date(),
+): Promise<BeneficiaryPreview> {
+  const def = ruleDef(key);
+  if (!def) throw new ProgressionError('rule', 'Règle inconnue.', 404);
+  const rows = await prisma.xpEvent.groupBy({
+    by: ['userId'],
+    where: { ruleKey: key, kind: 'AWARD', occurredAt: { gte: new Date(now.getTime() - 30 * 86_400_000) } },
+  });
+  return namesOf(
+    prisma,
+    rows.map((r) => r.userId),
+    actor,
+    def.financial,
+  );
+}
+/** Un acteur qui figure parmi les bénéficiaires doit le confirmer (la décision est journalisée) ; il participe ensuite normalement. */
+function requireBeneficiaryAck(preview: BeneficiaryPreview, ack: boolean | undefined, what: string, bigChange: boolean): void {
+  if (ack) return;
+  if (preview.actorIncluded)
+    throw new ProgressionError(
+      'beneficiary_conflict',
+      `Vous figurez parmi les ${preview.count} bénéficiaires actuels de ${what}${preview.members.length ? ` (par ex. ${preview.members.slice(0, 5).join(', ')})` : ''}. Vous pouvez participer normalement : confirmez pour enregistrer (la décision sera journalisée).`,
+      409,
+    );
+  if (bigChange)
+    throw new ProgressionError(
+      'beneficiary_conflict',
+      `Cette modification est importante et concernerait ${preview.count} membre(s)${preview.members.length ? ` (par ex. ${preview.members.slice(0, 5).join(', ')})` : ''}. Confirmez pour enregistrer.`,
+      409,
+    );
+}
+
 // ---------------------------------------------------------------------------------------------------------- règles d'XP
 export interface RuleInput {
   points?: number | null;
   weeklyCap?: number | null;
   enabled?: boolean | null;
 }
-export async function setRuleOverride(prisma: PrismaClient, key: string, input: RuleInput, actor: ProgressionActor) {
+export async function setRuleOverride(
+  prisma: PrismaClient,
+  key: string,
+  input: RuleInput,
+  actor: ProgressionActor,
+  opts: { acknowledgeBeneficiaries?: boolean; now?: Date } = {},
+) {
   if (!XP_RULE_KEYS.has(key) || VARIABLE_RULES.has(key)) throw new ProgressionError('rule', 'Règle inconnue ou non configurable.', 404);
   const p = input.points;
   if (p !== undefined && p !== null && !(Number.isInteger(p) && p >= 0 && p <= 500))
@@ -124,6 +209,24 @@ export async function setRuleOverride(prisma: PrismaClient, key: string, input: 
   const c = input.weeklyCap;
   if (c !== undefined && c !== null && !(Number.isInteger(c) && c >= 0 && c <= 5000))
     throw new ProgressionError('cap', 'Plafond : entier de 0 à 5000.');
+  // Anti-abus : une règle plus généreuse (ou réactivée) est prévisualisée ; un administrateur bénéficiaire (ou une hausse au-delà de 2× la valeur d'origine) doit confirmer.
+  const def = ruleDef(key);
+  const current = await prisma.xpRuleOverride.findUnique({ where: { key } });
+  const before = current?.points ?? def?.points ?? 0;
+  const raises =
+    (p !== undefined && p !== null && p > before) ||
+    input.enabled === true ||
+    (c !== undefined && (c === null || c > (current?.weeklyCap ?? def?.weeklyCap ?? 0)));
+  let preview: BeneficiaryPreview | null = null;
+  if (raises) {
+    preview = await previewRuleBeneficiaries(prisma, key, actor, opts.now);
+    requireBeneficiaryAck(
+      preview,
+      opts.acknowledgeBeneficiaries,
+      'cette règle',
+      p !== undefined && p !== null && p > 2 * (def?.points ?? 0) && p > before,
+    );
+  }
   return prisma.$transaction(async (tx) => {
     const data = {
       ...(input.points !== undefined && { points: input.points }),
@@ -139,7 +242,14 @@ export async function setRuleOverride(prisma: PrismaClient, key: string, input: 
       actorName: actor.name,
       targetType: 'XpRule',
       targetId: key,
-      details: { fields: Object.keys(input).sort() },
+      details: {
+        fields: Object.keys(input).sort(),
+        ...(preview && {
+          beneficiaries: preview.count,
+          actorIncluded: preview.actorIncluded,
+          acknowledged: opts.acknowledgeBeneficiaries === true,
+        }),
+      },
     });
     return row;
   });
@@ -165,11 +275,13 @@ export const MANUAL_MAX = 1000;
 /** Attribution ou retrait manuel : motif OBLIGATOIRE (5 à 300 caractères), plafonnée, jamais sous zéro, auditée. */
 export async function manualAward(
   prisma: PrismaClient,
-  input: { userId: string; points: number; reason: string },
+  input: { userId: string; points: number; reason: string; idempotencyKey?: string },
   actor: ProgressionActor,
   now: Date = new Date(),
 ) {
   const reason = input.reason.trim();
+  if (input.idempotencyKey !== undefined && !/^[A-Za-z0-9_-]{16,64}$/u.test(input.idempotencyKey))
+    throw new ProgressionError('idempotency', 'Clé d’idempotence : 16 à 64 caractères (lettres, chiffres, - et _).');
   if (reason.length < 5 || reason.length > 300) throw new ProgressionError('reason', 'Le motif est obligatoire (5 à 300 caractères).');
   if (!Number.isInteger(input.points) || input.points === 0 || Math.abs(input.points) > MANUAL_MAX)
     throw new ProgressionError('points', `Points : entier non nul, au plus ${MANUAL_MAX} en valeur absolue.`);
@@ -186,6 +298,18 @@ export async function manualAward(
             'Vous ne pouvez pas modifier votre propre expérience : demandez à un autre administrateur.',
             403,
           );
+        // Idempotence : même clé + mêmes données = l'attribution déjà enregistrée (aucun doublon) ; même clé + autres données = 409.
+        const sourceRef = input.idempotencyKey
+          ? `manual:k:${input.idempotencyKey}`
+          : `manual:${now.getTime()}:${Math.random().toString(36).slice(2, 8)}`;
+        if (input.idempotencyKey) {
+          const prior = await tx.xpEvent.findFirst({ where: { ruleKey: 'manual', sourceRef } });
+          if (prior) {
+            if (prior.userId !== input.userId || prior.points !== input.points || prior.reason !== reason)
+              throw new ProgressionError('idempotency_conflict', 'Cette clé a déjà servi pour une autre attribution.', 409);
+            return { ev: prior, replay: true };
+          }
+        }
         const sum = await tx.xpEvent.aggregate({ where: { userId: input.userId }, _sum: { points: true } });
         const total = sum._sum.points ?? 0;
         if (total + input.points < 0) throw new ProgressionError('negative', 'L’expérience d’un membre ne peut pas devenir négative.');
@@ -193,7 +317,7 @@ export async function manualAward(
           data: {
             userId: input.userId,
             ruleKey: 'manual',
-            sourceRef: `manual:${now.getTime()}:${Math.random().toString(36).slice(2, 8)}`,
+            sourceRef,
             points: input.points,
             kind: 'MANUAL',
             occurredAt: now,
@@ -215,13 +339,13 @@ export async function manualAward(
           targetId: ev.id,
           details: { userId: input.userId, sign: input.points > 0 ? '+' : '-' },
         });
-        return ev;
+        return { ev, replay: false };
       },
       { timeout: 20_000 },
     )
-    .then(async (ev) => {
-      await reconcileUser(prisma, input.userId, { now, silent: true, force: true });
-      return ev;
+    .then(async ({ ev, replay }) => {
+      if (!replay) await reconcileUser(prisma, input.userId, { now, silent: true, force: true });
+      return Object.assign(ev, { replay });
     });
 }
 
@@ -319,8 +443,25 @@ function checkChallenge(i: ChallengeInput): void {
   if (i.period === 'EVENT' && (!i.startsAt || !i.endsAt || i.endsAt <= i.startsAt))
     throw new ProgressionError('dates', 'Un défi événementiel a une date de début et une date de fin postérieure.');
 }
-export async function saveChallenge(prisma: PrismaClient, id: string | null, input: ChallengeInput, actor: ProgressionActor) {
+export async function saveChallenge(
+  prisma: PrismaClient,
+  id: string | null,
+  input: ChallengeInput,
+  actor: ProgressionActor,
+  opts: { acknowledgeBeneficiaries?: boolean; now?: Date } = {},
+) {
   checkChallenge(input);
+  // Anti-abus : création ou défi rendu plus généreux/réactivé = aperçu des bénéficiaires ; l'administrateur concerné confirme (journalisé) et participe normalement.
+  const prior = id ? await prisma.challenge.findUnique({ where: { id } }) : null;
+  const favours =
+    !prior ||
+    ((input.active ?? true) &&
+      (!prior.active || input.rewardXp > prior.rewardXp || input.target < prior.target || input.metric !== prior.metric));
+  let preview: BeneficiaryPreview | null = null;
+  if (favours && input.rewardXp > 0 && (input.active ?? true)) {
+    preview = await previewChallengeBeneficiaries(prisma, input, actor, opts.now);
+    requireBeneficiaryAck(preview, opts.acknowledgeBeneficiaries, 'ce défi', false);
+  }
   return prisma.$transaction(async (tx) => {
     const data = {
       title: input.title.trim(),
@@ -346,6 +487,13 @@ export async function saveChallenge(prisma: PrismaClient, id: string | null, inp
       actorName: actor.name,
       targetType: 'Challenge',
       targetId: row.id,
+      ...(preview && {
+        details: {
+          beneficiaries: preview.count,
+          actorIncluded: preview.actorIncluded,
+          acknowledged: opts.acknowledgeBeneficiaries === true,
+        },
+      }),
     });
     return row;
   });
@@ -728,4 +876,39 @@ export async function revertHistory(prisma: PrismaClient, batchId: string, actor
     if (await reconcileUser(prisma, id, { now, silent: true, force: true })) n++;
   }
   return { members: n };
+}
+
+// ---------------------------------------------------------------------------------------------------------- notifications en échec
+export const NOTICE_MAX_RETRIES = 3;
+export const NOTICE_FAILURE_LABEL: Record<string, string> = {
+  channel_refused: 'Le salon a refusé le message (supprimé ou droits du bot retirés). Corrigez le salon puis relancez.',
+  attempts_exhausted: 'Plusieurs tentatives ont échoué ou ont été interrompues. Relancez l’envoi quand Discord est de nouveau joignable.',
+};
+/** Reprise manuelle d'une notification en échec définitif : au plus 3 fois, salon requis, audit. Le repère « Progression n° » évite tout doublon. */
+export async function retryNotice(prisma: PrismaClient, id: string, actor: ProgressionActor) {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`notice:${id}`}))`;
+    const n = await tx.progressionNotice.findUnique({ where: { id } });
+    if (!n) throw new ProgressionError('notice', 'Notification introuvable.', 404);
+    if (n.status !== 'ERROR') throw new ProgressionError('state', 'Seule une notification en échec peut être relancée.', 409);
+    if (n.retries >= NOTICE_MAX_RETRIES)
+      throw new ProgressionError('retries', `Déjà relancée ${NOTICE_MAX_RETRIES} fois : consultez le salon et les droits du bot.`, 409);
+    const cfg = await loadConfig(tx);
+    if (!cfg.notifyChannelId) throw new ProgressionError('channel', 'Aucun salon de notification n’est configuré.', 409);
+    // attempts = 1 : au prochain envoi, le salon est relu pour retrouver un message déjà publié (aucun doublon).
+    await tx.progressionNotice.update({
+      where: { id },
+      data: { status: 'PENDING', attempts: 1, failureReason: null, failedAt: null, retries: { increment: 1 } },
+    });
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: 'progression.notice_retried',
+      actorDiscordId: actor.discordId,
+      actorName: actor.name,
+      targetType: 'ProgressionNotice',
+      targetId: id,
+      details: { retries: n.retries + 1 },
+    });
+    return { ok: true };
+  });
 }

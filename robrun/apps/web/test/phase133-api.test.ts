@@ -139,12 +139,20 @@ describe('administration : settings.view / settings.manage (en direct)', () => {
     const tid = (await db().user.findFirstOrThrow({ where: { discordId: target.id } })).id;
     const manual = (body: unknown) =>
       handleAdminProgressionManual(env.deps, R('/api/admin/progression/awards', admin.session, 'POST', body));
-    expect((await manual({ userId: tid, points: 50, reason: '' })).status).toBe(422);
-    expect((await manual({ userId: tid, points: 50, reason: 'ok' })).status).toBe(422);
-    expect((await manual({ userId: tid, points: 0, reason: 'Motif suffisant' })).status).toBe(422);
+    const K = 'cle-attribution-0001';
+    expect((await manual({ userId: tid, points: 50, reason: '' })).status).toBe(400); // clé d'idempotence obligatoire
+    expect((await manual({ userId: tid, points: 50, reason: '', idempotencyKey: K })).status).toBe(422);
+    expect((await manual({ userId: tid, points: 50, reason: 'ok', idempotencyKey: K })).status).toBe(422);
+    expect((await manual({ userId: tid, points: 0, reason: 'Motif suffisant', idempotencyKey: K })).status).toBe(422);
     const before = await db().xpEvent.count();
-    expect((await manual({ userId: tid, points: 50, reason: 'Aide à une opération' })).status).toBe(200);
+    expect((await manual({ userId: tid, points: 50, reason: 'Aide à une opération', idempotencyKey: K })).status).toBe(200);
     expect(await db().xpEvent.count()).toBe(before + 1);
+    // Double soumission : même clé et mêmes données = aucune écriture de plus ; autres données = 409.
+    const again = await manual({ userId: tid, points: 50, reason: 'Aide à une opération', idempotencyKey: K });
+    expect(again.status).toBe(200);
+    expect(((await again.json()) as { replay: boolean }).replay).toBe(true);
+    expect(await db().xpEvent.count()).toBe(before + 1);
+    expect((await manual({ userId: tid, points: 60, reason: 'Aide à une opération', idempotencyKey: K })).status).toBe(409);
   });
 
   it('rôle retiré en cours de session : refus immédiat ; Discord indisponible : 503, aucune écriture', async () => {
@@ -153,7 +161,12 @@ describe('administration : settings.view / settings.manage (en direct)', () => {
     const manual = () =>
       handleAdminProgressionManual(
         env.deps,
-        R('/api/admin/progression/awards', admin.session, 'POST', { userId: tid, points: 10, reason: 'Motif suffisant' }),
+        R('/api/admin/progression/awards', admin.session, 'POST', {
+          userId: tid,
+          points: 10,
+          reason: 'Motif suffisant',
+          idempotencyKey: 'cle-attribution-0002',
+        }),
       );
     env.fake.down = true;
     expect((await manual()).status).toBe(503);

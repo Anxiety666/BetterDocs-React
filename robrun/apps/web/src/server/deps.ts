@@ -5,6 +5,7 @@ import {
   ensureKnowledge,
   loadWebConfig,
   setEmptyKnowledgeHook,
+  siteNow,
   type FetchLike,
   type Logger,
   type WebConfig,
@@ -33,7 +34,7 @@ export function getDeps(): Deps {
       prisma: getPrisma(),
       discord: new DiscordClient({ apiBase: config.discordApiBase, botToken: config.botToken }),
       logger: createLogger('web'),
-      now: () => new Date(),
+      now: () => siteNow(),
     };
     const prisma = g.__robrunDeps.prisma;
     // Base de connaissances vide (premier déploiement) : initialisation automatique, idempotente et non destructive.
