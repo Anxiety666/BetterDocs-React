@@ -180,3 +180,22 @@ describe('fiche d’un membre parti', () => {
     expect(await pg.getPlayerCard(p, { userId: a.id, canFinance: false }, a.id, NOW)).not.toBeNull();
   });
 });
+
+describe('RGPD : acteurs d’administration', () => {
+  it('l’effacement d’un administrateur pseudonymise ses écritures sur les autres membres, avec un pseudonyme unique et cohérent', async () => {
+    const adm = { discordId: '888888888888888881', name: 'Admin effacé' };
+    await p.user.create({ data: { discordId: adm.discordId, username: 'adm', inGuild: true } });
+    const other = await p.user.create({ data: { discordId: '888888888888888882', username: 'cible', inGuild: true } });
+    await p.progressionSettings.upsert({ where: { id: 1 }, create: { id: 1, enabled: true }, update: { enabled: true } });
+    await pg.saveSettings(p, { rankingsEnabled: true }, adm, NOW);
+    await pg.manualAward(p, { userId: other.id, points: 40, reason: 'Aide à une opération' }, adm, NOW);
+    const res = (await p.$queryRaw<{ r: { pseudonym: string } }[]>`SELECT robrun_privacy_anonymize(${adm.discordId}, false) AS r`)[0]!.r;
+    const ev = await p.xpEvent.findFirstOrThrow({ where: { userId: other.id, kind: 'MANUAL' } });
+    expect(ev.actorDiscordId).toBe(res.pseudonym);
+    expect(ev.actorDiscordId).not.toContain(adm.discordId);
+    const cfg = await p.progressionSettings.findUniqueOrThrow({ where: { id: 1 } });
+    expect(cfg.updatedBy).toBe(res.pseudonym);
+    expect(JSON.stringify(await p.xpEvent.findMany())).not.toContain(adm.discordId);
+    expect(ev.points).toBe(40); // l'expérience acquise ne bouge pas
+  });
+});
