@@ -11,6 +11,9 @@ const SRC = path.resolve('reports/zobbot/messages.json');
 const OUT = path.resolve('reports/zobbot');
 const GALLERY = path.resolve('../docs/captures-zobbot');
 const { messages, generatedFor } = JSON.parse(fs.readFileSync(SRC, 'utf8'));
+// Phase 13.3.1 : réponses RÉELLES des commandes de progression (générées par le test apps/web/test/phase1331-discord-preview.test.ts).
+const PROGRESSION_SRC = path.resolve('reports/zobbot/progression-messages.json');
+if (fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
 fs.mkdirSync(GALLERY, { recursive: true });
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -110,6 +113,7 @@ const groups = [
   ['tech', 'Technique'],
   ['extra', 'Variantes'],
   ['commands', 'Commandes d’exemple'],
+  ['progression', 'Progression et profil'],
 ];
 const jobs = [];
 for (const [g, label] of groups) {

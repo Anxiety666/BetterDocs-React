@@ -47,7 +47,7 @@ export async function runProgressionCommandInteraction(
         ['Trophées', `${o.trophyCount.unlocked}/${o.trophyCount.total}`],
       ]),
     ];
-    const near = o.near.slice(0, 3).map((n) => `• **${plain(n.label)}** — ${num(n.value)}/${num(n.target)} (${n.percent} %)`);
+    const near = o.near.slice(0, 3).map((n) => `• **${plain(n.label)}** — ${num(n.value)}/${num(n.target)}${n.percent > 0 ? ` (${n.percent} %)` : ''}`);
     const embed: Embed = {
       color: COLOR.brand,
       title: headline('ranking', 'Votre progression'),
