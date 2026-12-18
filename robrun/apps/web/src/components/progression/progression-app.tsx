@@ -1,6 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import Link from 'next/link';
+import { TITLES } from '@robrun/core/src/progression/catalog';
+import { LEVEL_BANDS, MAX_LEVEL, xpForLevel } from '@robrun/core/src/progression/curve';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { useFeedback } from '../feedback';
@@ -21,6 +24,8 @@ interface TrophyTier {
   unlocked: boolean;
   unlockedAt: string | null;
   description: string;
+  /** Faux tant que le contenu nécessaire n'existe pas encore (palier « à venir »). */
+  available: boolean;
 }
 export interface TrophyDto {
   key: string;
@@ -36,6 +41,7 @@ export interface TrophyDto {
   nextAt: number | null;
   percent: number | null;
   bestRarity: RarityId | null;
+  action: { href: string; label: string } | null;
 }
 interface Near {
   kind: 'trophy' | 'level' | 'title';
@@ -46,6 +52,16 @@ interface Near {
   target: number;
   percent: number;
   rarity: RarityId | null;
+  href: string | null;
+  actionLabel: string | null;
+}
+interface Discover {
+  key: string;
+  label: string;
+  hint: string;
+  rarity: RarityId;
+  href: string | null;
+  actionLabel: string | null;
 }
 interface Challenge {
   id: string;
@@ -85,6 +101,7 @@ export interface Overview {
   recent: { key: string; name: string; tier: number; rarity: RarityId; at: string }[];
   trophyCount: { unlocked: number; total: number };
   near: Near[];
+  discover: Discover[];
   challenges: Challenge[];
   goals: Goal[];
   stats: { label: string; value: string }[];
@@ -219,48 +236,110 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
     } else fb.error(r.message);
   };
   return (
-    <section className={`tile ${celebrate ? 'level-celebrate' : ''}`} aria-labelledby="prog-level">
-      <div className="flex flex-wrap items-center gap-5 sm:gap-8">
-        <div className="level-orb" style={{ ['--p' as string]: Math.round(lp.ratio * 100) }}>
+    <section className={`prog-card ${celebrate ? 'level-celebrate' : ''}`} data-band={o.band.index} aria-labelledby="prog-level">
+      <div className="prog-card-body">
+        <div className="level-orb level-orb-lg" style={{ ['--p' as string]: Math.round(lp.ratio * 100) }}>
           <div className="text-center leading-none">
-            <span className="block text-[0.6875rem] uppercase tracking-wider text-dim">Niveau</span>
-            <span className="stat-num block text-4xl" id="prog-level">
+            <span className="block text-xs text-dim">Niveau</span>
+            <span className="stat-num block text-5xl" id="prog-level">
               {lp.level}
             </span>
           </div>
         </div>
-        <div className="min-w-0 flex-1 space-y-2" style={{ minWidth: '14rem' }}>
-          <p className="text-sm text-dim">
-            {o.band.name}
-            {o.equippedTitle && (
-              <>
-                {' · '}
-                <span className="font-medium text-fg">{o.equippedTitle.label}</span>
-              </>
-            )}
-          </p>
-          <p className="stat-num text-3xl">
-            {o.xpTotal.toLocaleString('fr-FR')} <span className="text-base font-normal text-dim">points d’expérience</span>
-          </p>
-          <Bar percent={lp.ratio * 100} label="Progression vers le niveau suivant" />
-          <p className="text-sm text-dim">
-            {isMax
-              ? 'Niveau maximal atteint.'
-              : `Encore ${(lp.needed - lp.into).toLocaleString('fr-FR')} points pour le niveau ${lp.level + 1}.`}{' '}
-            <span className="tabular-nums">+{o.xpThisWeek.toLocaleString('fr-FR')}</span> cette semaine.
-          </p>
+        <div className="min-w-0 flex-1 space-y-3" style={{ minWidth: '14rem' }}>
+          <div>
+            <p className="display text-2xl leading-tight sm:text-3xl">{o.band.name}</p>
+            <p className="text-sm text-dim">
+              {o.equippedTitle ? (
+                <>
+                  Titre : <span className="font-medium text-fg">{o.equippedTitle.label}</span>
+                </>
+              ) : (
+                'Aucun titre équipé'
+              )}
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <p className="stat-num text-xl">
+                {o.xpTotal.toLocaleString('fr-FR')} <span className="text-sm font-normal text-dim">points d’expérience</span>
+              </p>
+              <p className="text-sm text-dim">
+                {isMax ? 'Niveau maximal' : `Niveau ${lp.level + 1} dans ${(lp.needed - lp.into).toLocaleString('fr-FR')} points`}
+              </p>
+            </div>
+            <Bar percent={lp.ratio * 100} label="Progression vers le niveau suivant" />
+          </div>
+          <dl className="prog-card-stats">
+            <div>
+              <dt>Cette semaine</dt>
+              <dd className="stat-num">+{o.xpThisWeek.toLocaleString('fr-FR')}</dd>
+            </div>
+            <div>
+              <dt>Trophées</dt>
+              <dd className="stat-num">
+                {o.trophyCount.unlocked}
+                <span className="text-sm font-normal text-dim"> / {o.trophyCount.total}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>Défis accomplis</dt>
+              <dd className="stat-num">{o.stats.find((x) => x.label.startsWith('Défis'))?.value ?? '0'}</dd>
+            </div>
+          </dl>
         </div>
       </div>
-      <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-sm text-dim">
+      <div className="prog-card-foot">
         <button type="button" role="switch" aria-checked={o.visibility === 'CLAN'} className="btn !py-1.5" onClick={() => void toggle()}>
           {o.visibility === 'CLAN' ? 'Visible des membres' : 'Privée'}
         </button>
-        <span>
+        <span className="text-sm text-dim">
           {o.visibility === 'CLAN'
             ? 'Votre niveau et vos trophées apparaissent dans les classements et sur votre fiche. Jamais de donnée financière.'
             : 'Vous seul voyez votre progression. Passez en visible pour figurer dans les classements.'}
         </span>
       </div>
+    </section>
+  );
+}
+
+/** Parcours : les paliers d'emblème de 1 à 100, ce qui est acquis, où l'on en est, et les titres qui attendent en chemin. */
+function LevelPath({ level, ratio }: { level: number; ratio: number }) {
+  const levelTitles = TITLES.flatMap((t) => (t.condition.kind === 'level' ? [{ level: t.condition.level, label: t.label }] : []));
+  const nodes = LEVEL_BANDS.map((b, i) => {
+    const next = LEVEL_BANDS[i + 1]?.from ?? MAX_LEVEL + 1;
+    const state = level >= next ? 'done' : level >= b.from ? 'current' : 'todo';
+    const span = next - b.from;
+    const within = state === 'current' ? Math.min(1, (level - b.from + ratio) / span) : state === 'done' ? 1 : 0;
+    return { ...b, next, state, within, titles: levelTitles.filter((t) => t.level >= b.from && t.level < next) };
+  });
+  return (
+    <section aria-labelledby="path" className="space-y-3">
+      <h2 id="path" className="sec-title">
+        Votre parcours
+      </h2>
+      <ol className="prog-path" tabIndex={0} aria-label="Paliers de niveau, de Recrue à Mythe">
+        {nodes.map((n) => (
+          <li key={n.name} className="prog-node" data-state={n.state}>
+            <span className="prog-node-dot" aria-hidden="true" />
+            <p className="font-medium">{n.name}</p>
+            <p className="text-xs tabular-nums text-dim">
+              Niveau {n.from}
+              {n.next - 1 > n.from ? ` à ${Math.min(n.next - 1, MAX_LEVEL)}` : ''}
+            </p>
+            <p className="text-xs tabular-nums text-muted">{xpForLevel(n.from).toLocaleString('fr-FR')} pts</p>
+            {n.state === 'current' && <Bar percent={n.within * 100} label={`Palier ${n.name} : ${Math.round(n.within * 100)} %`} thin />}
+            {n.titles.map((t) => (
+              <span key={t.label} className="prog-node-title" data-on={level >= t.level}>
+                {t.label}
+              </span>
+            ))}
+            <span className="sr-only">
+              {n.state === 'done' ? 'Palier franchi' : n.state === 'current' ? 'Palier en cours' : 'Palier à venir'}
+            </span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -278,7 +357,36 @@ function NearList({ items }: { items: Near[] }) {
             </span>
           </div>
           <Bar percent={n.percent} label={`${n.label} : ${n.percent} %`} thin />
-          <p className="text-sm text-dim">{n.hint}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-dim">{n.hint}</p>
+            {n.href && (
+              <Link href={n.href} className="btn-quiet text-sm">
+                {n.actionLabel ?? 'Y aller'}
+              </Link>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function DiscoverList({ items }: { items: Discover[] }) {
+  if (!items.length) return null;
+  return (
+    <ul className="space-y-2">
+      {items.map((d) => (
+        <li key={d.key} className="discover-row" style={{ ['--c' as string]: RARITY_STYLE[d.rarity].glow }}>
+          <span className="discover-dot" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium">{d.label}</p>
+            <p className="text-sm text-dim">{d.hint}</p>
+          </div>
+          {d.href && (
+            <Link href={d.href} className="btn !py-1.5 text-sm">
+              {d.actionLabel ?? 'Commencer'}
+            </Link>
+          )}
         </li>
       ))}
     </ul>
@@ -357,12 +465,19 @@ function Overview_({ o, csrf, goto, onChange }: { o: Overview; csrf: string; got
   return (
     <div className="space-y-6">
       <LevelHero o={o} celebrate={false} csrf={csrf} onChange={onChange} />
+      <LevelPath level={o.level.level} ratio={o.level.ratio} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="near" className="space-y-3">
           <h2 id="near" className="sec-title">
-            Bientôt à portée
+            Prochaines récompenses
           </h2>
           <NearList items={o.near} />
+          {o.discover.length > 0 && (
+            <>
+              <h3 className="text-sm font-medium text-dim">Pour démarrer</h3>
+              <DiscoverList items={o.discover} />
+            </>
+          )}
         </section>
         <section aria-labelledby="vitrine" className="space-y-3">
           <div className="flex items-center justify-between">
@@ -483,6 +598,7 @@ function Trophies({
   const [err, setErr] = useState<string | null>(null);
   const [cat, setCat] = useState('Tous');
   const [show, setShow] = useState<'all' | 'yes' | 'no'>('all');
+  const [rar, setRar] = useState<'ALL' | RarityId>('ALL');
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [pins, setPins] = useState<string[]>(showcaseKeys);
 
@@ -531,7 +647,8 @@ function Trophies({
   const items = data.categories
     .filter((c) => cat === 'Tous' || c.name === cat)
     .flatMap((c) => c.items)
-    .filter((t) => (show === 'all' ? true : show === 'yes' ? !t.locked : t.locked));
+    .filter((t) => (show === 'all' ? true : show === 'yes' ? !t.locked : t.locked))
+    .filter((t) => rar === 'ALL' || (t.bestRarity ?? t.tiers[0]?.rarity ?? 'COMMON') === rar || t.tiers.some((x) => x.rarity === rar));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -551,6 +668,20 @@ function Trophies({
             </button>
           ))}
         </div>
+      </div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Rareté">
+        {(['ALL', 'COMMON', 'UNCOMMON', 'RARE', 'EPIC', 'LEGENDARY'] as const).map((r) => (
+          <button
+            key={r}
+            type="button"
+            className="rarity-filter"
+            aria-pressed={rar === r}
+            style={r === 'ALL' ? undefined : { ['--c' as string]: RARITY_STYLE[r].glow }}
+            onClick={() => setRar(r)}
+          >
+            {r === 'ALL' ? 'Toutes les raretés' : RARITY_STYLE[r].label}
+          </button>
+        ))}
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Catégories">
         {cats.map((c) => (
@@ -605,7 +736,8 @@ function Trophies({
                           className="tier-pip"
                           data-on={x.unlocked}
                           style={{ ['--c' as string]: RARITY_STYLE[x.rarity].glow }}
-                          title={`${x.description} (${RARITY_STYLE[x.rarity].label})`}
+                          data-future={!x.available}
+                          title={`${x.description} (${RARITY_STYLE[x.rarity].label})${x.available ? '' : ' : nécessite du contenu à venir'}`}
                         />
                       ))}
                       <span className="ml-1 text-xs text-dim">
@@ -620,6 +752,14 @@ function Trophies({
                         {Math.min(t.value, t.nextAt)} / {t.nextAt}
                       </p>
                     </>
+                  )}
+                  {t.nextAt !== null && t.tiers.find((x) => x.tier === t.currentTier + 1 && !x.available) && (
+                    <p className="text-xs text-muted">Palier suivant : nécessite du contenu à venir.</p>
+                  )}
+                  {t.action && t.nextAt !== null && t.tiers.find((x) => x.tier === t.currentTier + 1)?.available && (
+                    <Link href={t.action.href} className="btn-quiet text-sm">
+                      {t.action.label}
+                    </Link>
                   )}
                   {!t.locked && (
                     <button type="button" className="btn-quiet text-sm" aria-pressed={pinned} onClick={() => void togglePin(t.key)}>

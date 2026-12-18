@@ -199,3 +199,11 @@ describe('RGPD : acteurs d’administration', () => {
     expect(ev.points).toBe(40); // l'expérience acquise ne bouge pas
   });
 });
+
+describe('spécialités', () => {
+  it('ne déduit une spécialité qu’à partir d’au moins trois actes réels, du plus fort au plus faible', () => {
+    expect(pg.specialtiesOf({ events_attended: 2, academy_modules: 2 })).toEqual([]);
+    const s = pg.specialtiesOf({ events_attended: 5, academy_modules: 9, academy_quiz_perfect: 3, departures_attended: 1 });
+    expect(s.map((x) => x.label)).toEqual(['Académie', 'Opérations', 'Quiz sans faute']);
+  });
+});

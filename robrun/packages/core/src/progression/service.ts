@@ -660,10 +660,31 @@ export interface PlayerCard {
   title: string | null;
   showcase: TrophyDto[];
   recent: { key: string; name: string; rarity: Rarity }[];
+  /** Domaines où le membre a une activité réelle et vérifiable (au moins 3 actes), du plus fort au plus faible. */
+  specialties: { label: string; detail: string; count: number }[];
   stats: { label: string; value: string }[];
   /** Vrai si le viewer peut voir la progression complète (financière incluse). */
   full: boolean;
 }
+/** Spécialités déduites UNIQUEMENT de l'activité enregistrée (jamais déclarée, jamais financière) : seuil de 3 actes minimum. */
+export function specialtiesOf(facts: Record<string, number>): { label: string; detail: string; count: number }[] {
+  const defs: { label: string; n: number; unit: (n: number) => string }[] = [
+    { label: 'Opérations', n: facts.events_attended ?? 0, unit: (n) => `${n} opération${n > 1 ? 's' : ''} effectuée${n > 1 ? 's' : ''}` },
+    { label: 'Académie', n: facts.academy_modules ?? 0, unit: (n) => `${n} module${n > 1 ? 's' : ''} terminé${n > 1 ? 's' : ''}` },
+    { label: 'Quiz sans faute', n: facts.academy_quiz_perfect ?? 0, unit: (n) => `${n} quiz réussi${n > 1 ? 's' : ''} sans faute` },
+    {
+      label: 'Départs collectifs',
+      n: facts.departures_attended ?? 0,
+      unit: (n) => `${n} départ${n > 1 ? 's' : ''} suivi${n > 1 ? 's' : ''}`,
+    },
+  ];
+  return defs
+    .filter((d) => d.n >= 3)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 3)
+    .map((d) => ({ label: d.label, detail: d.unit(d.n), count: d.n }));
+}
+
 /** Fiche visible par un autre membre : uniquement si le membre a choisi « Clan ». Sans le droit financier : niveau et trophées calculés SANS contributions. */
 export async function getPlayerCard(
   prisma: PrismaClient,
@@ -709,6 +730,7 @@ export async function getPlayerCard(
         const d = TROPHY_BY_KEY.get(a.trophyKey);
         return d ? [{ key: d.key, name: d.name, rarity: d.tiers[a.tier - 1]!.rarity }] : [];
       }),
+    specialties: specialtiesOf(st.facts),
     stats: [
       { label: 'Jours dans le clan', value: String(st.facts.tenure_days) },
       { label: 'Opérations effectuées', value: String(st.facts.events_attended) },
