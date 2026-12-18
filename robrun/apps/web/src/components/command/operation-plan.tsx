@@ -14,6 +14,7 @@ import { RECURRENCE_LABEL, RECURRENCES } from '@robrun/core/src/command/calendar
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
+import { GameImageThumb } from '../assets/game-images';
 import { TeamReadinessPanel } from './team-readiness';
 import { ReadinessPill, fmtDay, fmtTime, fmtWhen, kindLabel, useGet } from './command-shared';
 
@@ -447,9 +448,12 @@ function PlanBody({
             <ul className="divide-y divide-line text-sm">
               {plan.needs.map((n) => (
                 <li key={n.assetId} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                  <span>
-                    {n.label} <span className="text-dim">× {n.needed}</span>
-                    {n.alternative && <span className="block text-xs text-dim">Alternative : {n.alternative}</span>}
+                  <span className="flex items-center gap-3">
+                    <GameImageThumb slug={n.assetId} size={56} label={n.label} />
+                    <span>
+                      {n.label} <span className="text-dim">× {n.needed}</span>
+                      {n.alternative && <span className="block text-xs text-dim">Alternative : {n.alternative}</span>}
+                    </span>
                   </span>
                   <span className="cc-pill" data-tone={n.missing === 0 ? 'ready' : 'partial'}>
                     {n.missing === 0 ? 'Couvert' : `Manque ${n.missing}`}
@@ -751,8 +755,11 @@ function LoadoutEditor({ plan, onSave }: { plan: PlanView; onSave: (l: unknown[]
         <ul className="mt-2 space-y-1 text-sm">
           {current.map((l, i) => (
             <li key={l.id} className="flex items-center justify-between gap-2">
-              <span>
-                {l.label} × {l.quantity} {l.perMember ? 'par membre' : 'au total'}
+              <span className="flex items-center gap-2">
+                <GameImageThumb slug={l.assetId} size={40} label={l.label} />
+                <span>
+                  {l.label} × {l.quantity} {l.perMember ? 'par membre' : 'au total'}
+                </span>
               </span>
               <button type="button" className="btn-quiet btn !py-1 text-xs" onClick={() => void onSave(current.filter((_, j) => j !== i))}>
                 Retirer

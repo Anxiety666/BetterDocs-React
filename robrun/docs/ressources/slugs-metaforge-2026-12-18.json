@@ -1,0 +1,2976 @@
+{
+  "releve": "2026-12-18",
+  "total": 495,
+  "objets": [
+    {
+      "slug": "rc-5-56-mk1",
+      "icon": "rc556_m1",
+      "name": "RC 5.56 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "rc-5-56-mk2",
+      "icon": "rc556_m2",
+      "name": "RC 5.56 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "cb45-mk1",
+      "icon": "cb45_m1",
+      "name": "CB45 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "drm-14-mk1",
+      "icon": "drm14_m1",
+      "name": "DRM-14 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "drm-14-mk2",
+      "icon": "drm14_m2",
+      "name": "DRM-14 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "drm-14-mk3",
+      "icon": "drm14_m3",
+      "name": "DRM-14 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "jp-7-mk1",
+      "icon": "jp7_m1",
+      "name": "JP-7 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "jp-7-mk2",
+      "icon": "jp7_m2",
+      "name": "JP-7 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "jp-7-mk3",
+      "icon": "jp7_m3",
+      "name": "JP-7 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "mc-10-mk1",
+      "icon": "mc10_m1",
+      "name": "MC-10 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "mc-10-mk2",
+      "icon": "mc10_m2",
+      "name": "MC-10 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "mc-10-mk3",
+      "icon": "mc10_m3",
+      "name": "MC-10 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "cb45-mk2",
+      "icon": "cb45_m2",
+      "name": "CB45 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "cb45-mk3",
+      "icon": "cb45_m3",
+      "name": "CB45 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "pdw90-mk1",
+      "icon": "pdw90_m1",
+      "name": "PDW90 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "pdw90-mk2",
+      "icon": "pdw90_m2",
+      "name": "PDW90 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "pdw90-mk3",
+      "icon": "pdw90_m3",
+      "name": "PDW90 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "ap-scalar-mk1",
+      "icon": "apscalar_m1",
+      "name": "AP Scalar Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "ap-scalar-mk2",
+      "icon": "apscalar_m2",
+      "name": "AP Scalar Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "ap-scalar-mk3",
+      "icon": "apscalar_m3",
+      "name": "AP Scalar Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "harris-500-mk1",
+      "icon": "harris500_m1",
+      "name": "Harris 500 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "harris-500-mk2",
+      "icon": "harris500_m2",
+      "name": "Harris 500 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "harris-500-mk3",
+      "icon": "harris500_m3",
+      "name": "Harris 500 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "ordr-12-mk1",
+      "icon": "ordr12_m1",
+      "name": "ORDR-12 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "ordr-12-mk2",
+      "icon": "ordr12_m2",
+      "name": "ORDR-12 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "ordr-12-mk3",
+      "icon": "ordr12_m3",
+      "name": "ORDR-12 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "tag-12k-mk1",
+      "icon": "tag12k_m1",
+      "name": "TAG-12K Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "tag-12k-mk2",
+      "icon": "tag12k_m2",
+      "name": "TAG-12K Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "tag-12k-mk3",
+      "icon": "tag12k_m3",
+      "name": "TAG-12K Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "dp-9-mk1",
+      "icon": "dp9_m1",
+      "name": "DP-9 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "dp-9-mk2",
+      "icon": "dp9_m2",
+      "name": "DP-9 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "lbr-44-mk1",
+      "icon": "lbr44_m1",
+      "name": "LBR-44 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "lbr-44-mk2",
+      "icon": "lbr44_m2",
+      "name": "LBR-44 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "sports-bag-2",
+      "icon": "backpack_2",
+      "name": "Sports Bag",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "sports-bag-3",
+      "icon": "backpack_3",
+      "name": "Sports Bag",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "sports-bag-4",
+      "icon": "backpack_4",
+      "name": "Sports Bag",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "light-body-armor",
+      "icon": "vest1_m1",
+      "name": "Light Body Armor",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "medium-body-armor",
+      "icon": "vest2_m1",
+      "name": "Medium Body Armor",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "assault-body-armor",
+      "icon": "vest3_m1",
+      "name": "Assault Body Armor",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "heavy-body-armor",
+      "icon": "vest4_m1",
+      "name": "Heavy Body Armor",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "bastion-body-armor",
+      "icon": "vest5_m1",
+      "name": "Bastion Body Armor",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "versatile-pouch-1",
+      "icon": "belt_1",
+      "name": "Versatile Pouch",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "versatile-pouch-2",
+      "icon": "belt_2",
+      "name": "Versatile Pouch",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "versatile-pouch-3",
+      "icon": "belt_3",
+      "name": "Versatile Pouch",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "versatile-pouch-4",
+      "icon": "belt_4",
+      "name": "Versatile Pouch",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "injector-1",
+      "icon": "injector_1",
+      "name": "Injector",
+      "category": "medicine"
+    },
+    {
+      "slug": "injector-2",
+      "icon": "injector_2",
+      "name": "Injector",
+      "category": "medicine"
+    },
+    {
+      "slug": "painkillers-1",
+      "icon": "painkiller_1",
+      "name": "Painkillers",
+      "category": "medicine"
+    },
+    {
+      "slug": "painkillers-2",
+      "icon": "painkiller_2",
+      "name": "Painkillers",
+      "category": "medicine"
+    },
+    {
+      "slug": "afak",
+      "icon": "afak_1",
+      "name": "AFAK",
+      "category": "medicine"
+    },
+    {
+      "slug": "assault-rifle-ammo",
+      "icon": "rifle_ammo_1",
+      "name": "Assault Rifle Ammo",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "smg-ammo",
+      "icon": "mp_ammo_1",
+      "name": "SMG Ammo",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "pistol-ammo",
+      "icon": "pistol_ammo_1",
+      "name": "Pistol Ammo",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "shotgun-ammo",
+      "icon": "shotgun_ammo_1",
+      "name": "Shotgun Ammo",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "steel-plate-1",
+      "icon": "armor_plate_1",
+      "name": "Steel Plate",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "steel-plate-2",
+      "icon": "armor_plate_2",
+      "name": "Steel Plate",
+      "category": "armor-bags"
+    },
+    {
+      "slug": "g-flow-smartphone",
+      "icon": "phone_1",
+      "name": "G-FLOW Smartphone",
+      "category": "valuables"
+    },
+    {
+      "slug": "d-max-smartphone",
+      "icon": "phone_2",
+      "name": "D-MAX Smartphone",
+      "category": "valuables"
+    },
+    {
+      "slug": "p-verse-smartphone",
+      "icon": "phone_3",
+      "name": "P-Verse Smartphone",
+      "category": "valuables"
+    },
+    {
+      "slug": "flip-ring-smartphone",
+      "icon": "phone_4",
+      "name": "Flip Ring Smartphone",
+      "category": "valuables"
+    },
+    {
+      "slug": "guddi-earrings",
+      "icon": "earrings_1",
+      "name": "GUDDI Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "amina-earrings",
+      "icon": "earrings_2",
+      "name": "AMINA Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "sugi-earrings",
+      "icon": "earrings_3",
+      "name": "SUGI Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "maffi-earrings",
+      "icon": "earrings_4",
+      "name": "MAFFI Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "chipardi-earrings",
+      "icon": "earrings_5",
+      "name": "CHIPARDI Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "mekassi-earrings",
+      "icon": "earrings_6",
+      "name": "MEKASSI Earrings",
+      "category": "valuables"
+    },
+    {
+      "slug": "pegiuet-watch",
+      "icon": "watch_1",
+      "name": "PEGIUET Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "consteran-watch",
+      "icon": "watch_2",
+      "name": "CONSTERAN Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "pardin-watch",
+      "icon": "watch_3",
+      "name": "PARDIN Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "nurdan-watch",
+      "icon": "watch_4",
+      "name": "NURDAN Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "polex-watch",
+      "icon": "watch_5",
+      "name": "POLEX Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "penarai-watch",
+      "icon": "watch_6",
+      "name": "PENARAI Watch",
+      "category": "valuables"
+    },
+    {
+      "slug": "alon-gia-ring",
+      "icon": "ring_1",
+      "name": "ALON GIA Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "amina-ring",
+      "icon": "ring_2",
+      "name": "AMINA Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "guddi-ring",
+      "icon": "ring_3",
+      "name": "GUDDI Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "sugi-ring",
+      "icon": "ring_4",
+      "name": "SUGI Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "maffi-ring",
+      "icon": "ring_5",
+      "name": "MAFFI Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "alon-gia-necklace",
+      "icon": "necklace_1",
+      "name": "ALON GIA Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "guddi-necklace",
+      "icon": "necklace_2",
+      "name": "GUDDI Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "maffi-necklace",
+      "icon": "necklace_3",
+      "name": "MAFFI Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "refier-necklace",
+      "icon": "necklace_4",
+      "name": "REFIER Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "chipardi-necklace",
+      "icon": "necklace_5",
+      "name": "CHIPARDI Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "penarai-necklace",
+      "icon": "necklace_6",
+      "name": "PENARAI Necklace",
+      "category": "valuables"
+    },
+    {
+      "slug": "air-p-laptop",
+      "icon": "laptop_1",
+      "name": "AIR-P Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "utab-laptop",
+      "icon": "laptop_2",
+      "name": "UTAB Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "hubrid-laptop",
+      "icon": "laptop_3",
+      "name": "HUBRID Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "pd-station-laptop",
+      "icon": "laptop_4",
+      "name": "PD STATION Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "msr-pro-laptop",
+      "icon": "laptop_5",
+      "name": "MSR PRO Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "sus-vilo-laptop",
+      "icon": "laptop_6",
+      "name": "SUS VILO Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "key-ten-do-console",
+      "icon": "console_1",
+      "name": "Key-Ten-Do Console",
+      "category": "valuables"
+    },
+    {
+      "slug": "x-station-console",
+      "icon": "console_2",
+      "name": "X-STATION Console",
+      "category": "valuables"
+    },
+    {
+      "slug": "ztx-console",
+      "icon": "console_3",
+      "name": "ZTX Console",
+      "category": "valuables"
+    },
+    {
+      "slug": "g-cube-console",
+      "icon": "console_4",
+      "name": "G-Cube Console",
+      "category": "valuables"
+    },
+    {
+      "slug": "black-pirate-bottle",
+      "icon": "alcohol_1",
+      "name": "Black Pirate Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "krystal-light-bottle",
+      "icon": "alcohol_2",
+      "name": "Krystal Light Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "diamond-breeze-bottle",
+      "icon": "alcohol_3",
+      "name": "Diamond Breeze Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "happy-forester-bottle",
+      "icon": "alcohol_4",
+      "name": "Happy Forester Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "golden-jaguar-bottle",
+      "icon": "alcohol_5",
+      "name": "Golden Jaguar Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "eclipse-bottle",
+      "icon": "alcohol_6",
+      "name": "Eclipse Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "fine-wine-bottle",
+      "icon": "alcohol_7",
+      "name": "Fine Wine Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "severka-bottle",
+      "icon": "alcohol_8",
+      "name": "Severka Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "omega-bottle",
+      "icon": "alcohol_9",
+      "name": "Omega Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "old-pocket-bottle",
+      "icon": "alcohol_10",
+      "name": "Old Pocket Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "rosefield-bottle",
+      "icon": "alcohol_11",
+      "name": "Rosefield Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "krystal-authority-bottle",
+      "icon": "alcohol_12",
+      "name": "Krystal Authority Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "amber-shift-bottle",
+      "icon": "alcohol_13",
+      "name": "Amber Shift Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "velvet-dynasty-bottle",
+      "icon": "alcohol_14",
+      "name": "Velvet Dynasty Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "king-s-reserve-bottle",
+      "icon": "alcohol_15",
+      "name": "King’s Reserve Bottle",
+      "category": "valuables"
+    },
+    {
+      "slug": "lucky-shot-cigarettes",
+      "icon": "cigar_1",
+      "name": "Lucky Shot Cigarettes",
+      "category": "valuables"
+    },
+    {
+      "slug": "old-huba-cigars",
+      "icon": "cigar_2",
+      "name": "Old Huba Cigars",
+      "category": "valuables"
+    },
+    {
+      "slug": "keke-cigarettes",
+      "icon": "cigar_3",
+      "name": "KeKe Cigarettes",
+      "category": "valuables"
+    },
+    {
+      "slug": "goodhouse-toaster",
+      "icon": "toaster_1",
+      "name": "Goodhouse Toaster",
+      "category": "valuables"
+    },
+    {
+      "slug": "helgrim-comic-book",
+      "icon": "comics_1",
+      "name": "HELGRIM Comic Book",
+      "category": "valuables"
+    },
+    {
+      "slug": "tadashi-comic-book",
+      "icon": "comics_2",
+      "name": "TADASHI Comic Book",
+      "category": "valuables"
+    },
+    {
+      "slug": "digital-soul-comic-book",
+      "icon": "comics_3",
+      "name": "DIGITAL SOUL Comic Book",
+      "category": "valuables"
+    },
+    {
+      "slug": "kairo-comic-book",
+      "icon": "comics_4",
+      "name": "KAIRO Comic Book",
+      "category": "valuables"
+    },
+    {
+      "slug": "mask-comic-book",
+      "icon": "comics_5",
+      "name": "MASK Comic Book",
+      "category": "valuables"
+    },
+    {
+      "slug": "superdryer-hairdryer",
+      "icon": "hairdryer_1",
+      "name": "SuperDryer Hairdryer",
+      "category": "valuables"
+    },
+    {
+      "slug": "hd-x900-graphics-card",
+      "icon": "graphics_card_1",
+      "name": "HD X900 Graphics Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "rg-7700-graphics-card",
+      "icon": "graphics_card_2",
+      "name": "RG 7700 Graphics Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "airheads-headphones",
+      "icon": "headphones_1",
+      "name": "AIRHEADS Headphones",
+      "category": "valuables"
+    },
+    {
+      "slug": "ms-mic-headphones",
+      "icon": "headphones_2",
+      "name": "MS MIC Headphones",
+      "category": "valuables"
+    },
+    {
+      "slug": "ds-max-headphones",
+      "icon": "headphones_3",
+      "name": "DS MAX Headphones",
+      "category": "valuables"
+    },
+    {
+      "slug": "omega-headphones",
+      "icon": "headphones_4",
+      "name": "OMEGA Headphones",
+      "category": "valuables"
+    },
+    {
+      "slug": "beat-head-headphones",
+      "icon": "headphones_5",
+      "name": "Beat Head Headphones",
+      "category": "valuables"
+    },
+    {
+      "slug": "eos-900-camera",
+      "icon": "camera_1",
+      "name": "EOS 900 Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "ise-s770-camera",
+      "icon": "camera_2",
+      "name": "ISE S770 Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "circum-360-camera",
+      "icon": "camera_3",
+      "name": "CIRCUM 360 Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "costume-jewelry",
+      "icon": "jewelry_pouch_1",
+      "name": "Costume Jewelry",
+      "category": "valuables"
+    },
+    {
+      "slug": "painting-picture-fake-1",
+      "icon": "picture_fake_1",
+      "name": "Painting",
+      "category": "valuables"
+    },
+    {
+      "slug": "painting-picture-tube-1",
+      "icon": "picture_tube_1",
+      "name": "Painting",
+      "category": "valuables"
+    },
+    {
+      "slug": "painting-2",
+      "icon": "picture_tube_2",
+      "name": "Painting",
+      "category": "valuables"
+    },
+    {
+      "slug": "painting-3",
+      "icon": "picture_tube_3",
+      "name": "Painting",
+      "category": "valuables"
+    },
+    {
+      "slug": "electronics",
+      "icon": "electronics_box_1",
+      "name": "Electronics",
+      "category": "valuables"
+    },
+    {
+      "slug": "alcohol",
+      "icon": "alcohol_box_1",
+      "name": "Alcohol",
+      "category": "valuables"
+    },
+    {
+      "slug": "medications",
+      "icon": "pharma_pack_1",
+      "name": "Medications",
+      "category": "valuables"
+    },
+    {
+      "slug": "cash",
+      "icon": "cash_1",
+      "name": "Cash",
+      "category": "valuables"
+    },
+    {
+      "slug": "safe-key-1",
+      "icon": "safe_key_1",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-2",
+      "icon": "safe_key_2",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-3",
+      "icon": "safe_key_3",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-4",
+      "icon": "safe_key_4",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-5",
+      "icon": "safe_key_5",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-6",
+      "icon": "safe_key_6",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-7",
+      "icon": "safe_key_7",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-8",
+      "icon": "safe_key_8",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-9",
+      "icon": "safe_key_9",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-10",
+      "icon": "safe_key_10",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-11",
+      "icon": "safe_key_11",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-12",
+      "icon": "safe_key_12",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-13",
+      "icon": "safe_key_13",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "safe-key-14",
+      "icon": "safe_key_14",
+      "name": "Safe Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-1",
+      "icon": "room_key_1",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-2",
+      "icon": "room_key_2",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "keycard-3",
+      "icon": "vip_key_3",
+      "name": "Keycard",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-3",
+      "icon": "room_key_3",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-4",
+      "icon": "room_key_4",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-5",
+      "icon": "room_key_5",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "keycard-2",
+      "icon": "vip_key_2",
+      "name": "Keycard",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-6",
+      "icon": "room_key_6",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-7",
+      "icon": "room_key_7",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-8",
+      "icon": "room_key_8",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-9",
+      "icon": "room_key_9",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-10",
+      "icon": "room_key_10",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-11",
+      "icon": "room_key_11",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-12",
+      "icon": "room_key_12",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "room-key-13",
+      "icon": "room_key_13",
+      "name": "Room Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "keycard-1",
+      "icon": "vip_key_1",
+      "name": "Keycard",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "id-card-4",
+      "icon": "vip_key_4",
+      "name": "ID Card",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "id-card-5",
+      "icon": "vip_key_5",
+      "name": "ID Card",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "keycard-6",
+      "icon": "vip_key_6",
+      "name": "Keycard",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "lockpick",
+      "icon": "lockpick_1",
+      "name": "Lockpick",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "police-radio-police-radio-1",
+      "icon": "police_radio_1",
+      "name": "Police Radio",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "gold-bar",
+      "icon": "gold_bar_1",
+      "name": "Gold Bar",
+      "category": "valuables"
+    },
+    {
+      "slug": "diamond-in-case",
+      "icon": "gemstone_1",
+      "name": "Diamond in Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "topaz-in-case",
+      "icon": "gemstone_2",
+      "name": "Topaz in Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "ruby-in-case",
+      "icon": "gemstone_3",
+      "name": "Ruby in Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "emerald-in-case",
+      "icon": "gemstone_4",
+      "name": "Emerald in Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "infinity-perfume",
+      "icon": "perfume_1",
+      "name": "INFINITY Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "flers-perfume",
+      "icon": "perfume_2",
+      "name": "FLERS Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "trio-perfume",
+      "icon": "perfume_3",
+      "name": "TRIO Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "platinum-disc",
+      "icon": "vinyl_1",
+      "name": "Platinum Disc",
+      "category": "valuables"
+    },
+    {
+      "slug": "golden-disc",
+      "icon": "vinyl_2",
+      "name": "Golden Disc",
+      "category": "valuables"
+    },
+    {
+      "slug": "eason-mckinley-card",
+      "icon": "baseball_card_1",
+      "name": "Eason McKinley Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "damon-strickland-card",
+      "icon": "baseball_card_2",
+      "name": "Damon Strickland Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "maxwell-rivers-card",
+      "icon": "baseball_card_3",
+      "name": "Maxwell Rivers Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "trent-carver-card",
+      "icon": "baseball_card_4",
+      "name": "Trent Carver Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "bradley-sanderson-card",
+      "icon": "baseball_card_5",
+      "name": "Bradley Sanderson Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "harley-wanger-card",
+      "icon": "baseball_card_6",
+      "name": "Harley Wanger Card",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-powerplay-deck",
+      "icon": "poker_cards_1",
+      "name": "Poker Powerplay Deck",
+      "category": "valuables"
+    },
+    {
+      "slug": "mystic-card-chronicles-deck",
+      "icon": "poker_cards_2",
+      "name": "Mystic Card Chronicles Deck",
+      "category": "valuables"
+    },
+    {
+      "slug": "aces-dominion-deck",
+      "icon": "poker_cards_3",
+      "name": "Ace's Dominion Deck",
+      "category": "valuables"
+    },
+    {
+      "slug": "powder",
+      "icon": "drugs_1",
+      "name": "Powder",
+      "category": "drugs"
+    },
+    {
+      "slug": "drill",
+      "icon": "drill_1",
+      "name": "Drill",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "mini-drill",
+      "icon": "mini_drill_1",
+      "name": "Mini Drill",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "deity-statue",
+      "icon": "antique_1",
+      "name": "Deity Statue",
+      "category": "valuables"
+    },
+    {
+      "slug": "golden-cat-statue",
+      "icon": "antique_2",
+      "name": "Golden Cat Statue",
+      "category": "valuables"
+    },
+    {
+      "slug": "wooden-figure",
+      "icon": "antique_3",
+      "name": "Wooden Figure",
+      "category": "valuables"
+    },
+    {
+      "slug": "stone-maiden-statue",
+      "icon": "antique_4",
+      "name": "Stone Maiden Statue",
+      "category": "valuables"
+    },
+    {
+      "slug": "wooden-totem",
+      "icon": "antique_5",
+      "name": "Wooden Totem",
+      "category": "valuables"
+    },
+    {
+      "slug": "copper-pitcher",
+      "icon": "antique_6",
+      "name": "Copper Pitcher",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectitoy-1-figure",
+      "icon": "toy_1",
+      "name": "CollectiToy #1 Figure",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectitoy-2-figure",
+      "icon": "toy_2",
+      "name": "CollectiToy #2 Figure",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectitoy-3-figure",
+      "icon": "toy_3",
+      "name": "CollectiToy #3 Figure",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectitoy-4-figure",
+      "icon": "toy_4",
+      "name": "CollectiToy #4 Figure",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectitoy-x-ta",
+      "icon": "toy_5",
+      "name": "CollectiToy x TA",
+      "category": "valuables"
+    },
+    {
+      "slug": "snap-snap-lighter",
+      "icon": "lighter_1",
+      "name": "Snap-Snap Lighter",
+      "category": "valuables"
+    },
+    {
+      "slug": "lerrou-lighter",
+      "icon": "lighter_2",
+      "name": "Lerrou Lighter",
+      "category": "valuables"
+    },
+    {
+      "slug": "vial-with-supplements",
+      "icon": "vial_1",
+      "name": "Vial With Supplements",
+      "category": "valuables"
+    },
+    {
+      "slug": "vial-with-liquid",
+      "icon": "vial_2",
+      "name": "Vial With Liquid",
+      "category": "valuables"
+    },
+    {
+      "slug": "vial-with-vaccine",
+      "icon": "vial_3",
+      "name": "Vial With Vaccine",
+      "category": "valuables"
+    },
+    {
+      "slug": "cosmetic-ampule",
+      "icon": "vial_5",
+      "name": "Cosmetic Ampule",
+      "category": "valuables"
+    },
+    {
+      "slug": "medicinal-ampule",
+      "icon": "vial_6",
+      "name": "Medicinal Ampule",
+      "category": "valuables"
+    },
+    {
+      "slug": "laser-rangefinder",
+      "icon": "equipment_1",
+      "name": "Laser Rangefinder",
+      "category": "valuables"
+    },
+    {
+      "slug": "binoculars",
+      "icon": "equipment_2",
+      "name": "Binoculars",
+      "category": "valuables"
+    },
+    {
+      "slug": "thermal-imager",
+      "icon": "equipment_3",
+      "name": "Thermal Imager",
+      "category": "valuables"
+    },
+    {
+      "slug": "modern-tactical-binoculars",
+      "icon": "equipment_7",
+      "name": "Modern Tactical Binoculars",
+      "category": "valuables"
+    },
+    {
+      "slug": "tactical-binoculars",
+      "icon": "equipment_8",
+      "name": "Tactical Binoculars",
+      "category": "valuables"
+    },
+    {
+      "slug": "tactical-multitool",
+      "icon": "equipment_9",
+      "name": "Tactical Multitool",
+      "category": "valuables"
+    },
+    {
+      "slug": "premium-multitool",
+      "icon": "equipment_10",
+      "name": "Premium Multitool",
+      "category": "valuables"
+    },
+    {
+      "slug": "collectible-multitool",
+      "icon": "equipment_11",
+      "name": "Collectible Multitool",
+      "category": "valuables"
+    },
+    {
+      "slug": "portable-ew-system",
+      "icon": "equipment_12",
+      "name": "Portable EW System",
+      "category": "valuables"
+    },
+    {
+      "slug": "camping-stove",
+      "icon": "burner_1",
+      "name": "Camping Stove",
+      "category": "valuables"
+    },
+    {
+      "slug": "field-stove",
+      "icon": "burner_2",
+      "name": "Field Stove",
+      "category": "valuables"
+    },
+    {
+      "slug": "high-precision-stove",
+      "icon": "burner_3",
+      "name": "High-precision Stove",
+      "category": "valuables"
+    },
+    {
+      "slug": "frag-grenade",
+      "icon": "frag_grenade_1",
+      "name": "Frag Grenade",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "gas-grenade",
+      "icon": "gas_grenade_1",
+      "name": "Gas Grenade",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "smoke-grenade",
+      "icon": "smoke_grenade_1",
+      "name": "Smoke Grenade",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "flash-grenade",
+      "icon": "flash_grenade_1",
+      "name": "Flash Grenade",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "master-key",
+      "icon": "storage_lockpick_1",
+      "name": "Master Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "fukurou-tensa",
+      "icon": "fukurou_tensa",
+      "name": "Fukurou Tensa",
+      "category": "vehicles"
+    },
+    {
+      "slug": "longhorn-van",
+      "icon": "longhorn_van",
+      "name": "Longhorn Van",
+      "category": "vehicles"
+    },
+    {
+      "slug": "royal-e",
+      "icon": "royal_e",
+      "name": "Royal E",
+      "category": "vehicles"
+    },
+    {
+      "slug": "longhorn-titan",
+      "icon": "longhorn_titan",
+      "name": "Longhorn Titan",
+      "category": "vehicles"
+    },
+    {
+      "slug": "royal-j",
+      "icon": "royal_j",
+      "name": "Royal J",
+      "category": "vehicles"
+    },
+    {
+      "slug": "longhorn-wild",
+      "icon": "longhorn_wild",
+      "name": "Longhorn Wild",
+      "category": "vehicles"
+    },
+    {
+      "slug": "buletti-soltempra",
+      "icon": "buletti_soltempra",
+      "name": "Buletti Soltempra",
+      "category": "vehicles"
+    },
+    {
+      "slug": "romanov-r8",
+      "icon": "romanov_r8",
+      "name": "Romanov R8",
+      "category": "vehicles"
+    },
+    {
+      "slug": "trailer",
+      "icon": "home_1",
+      "name": "Trailer",
+      "category": "base"
+    },
+    {
+      "slug": "small-house",
+      "icon": "home_2",
+      "name": "Small House",
+      "category": "base"
+    },
+    {
+      "slug": "mesh-fence",
+      "icon": "wall_2",
+      "name": "Mesh Fence",
+      "category": "base"
+    },
+    {
+      "slug": "metal-fence",
+      "icon": "wall_3",
+      "name": "Metal Fence",
+      "category": "base"
+    },
+    {
+      "slug": "farm-fence",
+      "icon": "wall_1",
+      "name": "Farm Fence",
+      "category": "base"
+    },
+    {
+      "slug": "concrete-fence",
+      "icon": "wall_4",
+      "name": "Concrete Fence",
+      "category": "base"
+    },
+    {
+      "slug": "car-garage",
+      "icon": "car_garage_1",
+      "name": "Car Garage",
+      "category": "base"
+    },
+    {
+      "slug": "large-car-garage",
+      "icon": "car_garage_2",
+      "name": "Large Car Garage",
+      "category": "base"
+    },
+    {
+      "slug": "helipad",
+      "icon": "helicopter_garage_1",
+      "name": "Helipad",
+      "category": "base"
+    },
+    {
+      "slug": "warehouse",
+      "icon": "storage_building_1",
+      "name": "Warehouse",
+      "category": "base"
+    },
+    {
+      "slug": "workshop",
+      "icon": "workshop_building_1",
+      "name": "Workshop",
+      "category": "base"
+    },
+    {
+      "slug": "cargo-workbench",
+      "icon": "cargo_workbench_1",
+      "name": "Cargo Workbench",
+      "category": "base"
+    },
+    {
+      "slug": "small-safe",
+      "icon": "storage_1",
+      "name": "Small Safe",
+      "category": "base"
+    },
+    {
+      "slug": "medium-safe",
+      "icon": "storage_2",
+      "name": "Medium Safe",
+      "category": "base"
+    },
+    {
+      "slug": "large-safe",
+      "icon": "storage_3",
+      "name": "Large Safe",
+      "category": "base"
+    },
+    {
+      "slug": "small-nightstand",
+      "icon": "storage_4",
+      "name": "Small Nightstand",
+      "category": "base"
+    },
+    {
+      "slug": "medium-nightstand",
+      "icon": "storage_5",
+      "name": "Medium Nightstand",
+      "category": "base"
+    },
+    {
+      "slug": "large-nightstand",
+      "icon": "storage_6",
+      "name": "Large Nightstand",
+      "category": "base"
+    },
+    {
+      "slug": "small-rack",
+      "icon": "shelving_1",
+      "name": "Small Rack",
+      "category": "base"
+    },
+    {
+      "slug": "medium-rack",
+      "icon": "shelving_2",
+      "name": "Medium Rack",
+      "category": "base"
+    },
+    {
+      "slug": "large-rack",
+      "icon": "shelving_3",
+      "name": "Large Rack",
+      "category": "base"
+    },
+    {
+      "slug": "small-security-cabinet",
+      "icon": "shelving_4",
+      "name": "Small Security Cabinet",
+      "category": "base"
+    },
+    {
+      "slug": "medium-security-cabinet",
+      "icon": "shelving_5",
+      "name": "Medium Security Cabinet",
+      "category": "base"
+    },
+    {
+      "slug": "large-security-cabinet",
+      "icon": "shelving_6",
+      "name": "Large Security Cabinet",
+      "category": "base"
+    },
+    {
+      "slug": "bench-vise",
+      "icon": "cargo_workbench_slot_1",
+      "name": "Bench Vise",
+      "category": "base"
+    },
+    {
+      "slug": "locksmith-tools",
+      "icon": "cargo_workbench_toolbox_1",
+      "name": "Locksmith Tools",
+      "category": "base"
+    },
+    {
+      "slug": "cargo-saw",
+      "icon": "cargo_workbench_circular_saw_1",
+      "name": "Cargo Saw",
+      "category": "base"
+    },
+    {
+      "slug": "label-printer-1",
+      "icon": "cargo_exchange_workbench_speedup_upgrade_1",
+      "name": "Label Printer",
+      "category": "base"
+    },
+    {
+      "slug": "label-printer-2",
+      "icon": "cargo_exchange_workbench_speedup_upgrade_2",
+      "name": "Label Printer",
+      "category": "base"
+    },
+    {
+      "slug": "tool-box-cargo_exchange_workbench_additional_slot_upgrade",
+      "icon": "cargo_exchange_workbench_additional_slot_upgrade",
+      "name": "Tool Box",
+      "category": "base"
+    },
+    {
+      "slug": "tool-box-cargo_exchange_workbench_additional_double_slot_upgrade",
+      "icon": "cargo_exchange_workbench_additional_double_slot_upgrade",
+      "name": "Tool Box",
+      "category": "base"
+    },
+    {
+      "slug": "special-collection",
+      "icon": "collection_upgrade_2",
+      "name": "Special Collection",
+      "category": "base"
+    },
+    {
+      "slug": "unique-collection",
+      "icon": "collection_upgrade_3",
+      "name": "Unique Collection",
+      "category": "base"
+    },
+    {
+      "slug": "banknote-counter-1",
+      "icon": "money_workbench_speedup_1",
+      "name": "Banknote Counter",
+      "category": "base"
+    },
+    {
+      "slug": "banknote-counter-2",
+      "icon": "money_workbench_speedup_2",
+      "name": "Banknote Counter",
+      "category": "base"
+    },
+    {
+      "slug": "banknote-counter-3",
+      "icon": "money_workbench_speedup_3",
+      "name": "Banknote Counter",
+      "category": "base"
+    },
+    {
+      "slug": "trash",
+      "icon": "garbage_1",
+      "name": "Trash",
+      "category": "valuables"
+    },
+    {
+      "slug": "broken-camera",
+      "icon": "garbage_2",
+      "name": "Broken Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "broken-laptop",
+      "icon": "garbage_3",
+      "name": "Broken Laptop",
+      "category": "valuables"
+    },
+    {
+      "slug": "broken-toaster",
+      "icon": "garbage_4",
+      "name": "Broken Toaster",
+      "category": "valuables"
+    },
+    {
+      "slug": "police-radio-car-police-radio-1",
+      "icon": "car_police_radio_1",
+      "name": "Police Radio",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "ecu",
+      "icon": "car_ecu_1",
+      "name": "ECU",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "improved-ecu",
+      "icon": "car_ecu_2",
+      "name": "Improved ECU",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "high-performance-ecu",
+      "icon": "car_ecu_3",
+      "name": "High-performance ECU",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "turbo-kit",
+      "icon": "car_turbocharger_1",
+      "name": "Turbo Kit",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "improved-turbo-kit",
+      "icon": "car_turbocharger_2",
+      "name": "Improved Turbo Kit",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "intercooler",
+      "icon": "car_engine_cooling_1",
+      "name": "Intercooler",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "improved-intercooler",
+      "icon": "car_engine_cooling_2",
+      "name": "Improved Intercooler",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "brake-rotor",
+      "icon": "car_suspension_1",
+      "name": "Brake Rotor",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "racing-rotor",
+      "icon": "car_suspension_2",
+      "name": "Racing Rotor",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "steering-rack",
+      "icon": "car_steering_rack_1",
+      "name": "Steering Rack",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "reinforced-steering-rack",
+      "icon": "car_steering_rack_2",
+      "name": "Reinforced Steering Rack",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "star-h-mk1",
+      "icon": "starh_m1",
+      "name": "STAR-H Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "star-h-mk2",
+      "icon": "starh_m2",
+      "name": "STAR-H Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "star-h-mk3",
+      "icon": "starh_m3",
+      "name": "STAR-H Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "sr-reaper-mk1",
+      "icon": "srreaper_m1",
+      "name": "SR Reaper Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "rc-5-56-mk3",
+      "icon": "rc556_m3",
+      "name": "RC 5.56 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "sr-reaper-mk2",
+      "icon": "srreaper_m2",
+      "name": "SR Reaper Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "grenade-launcher-shell",
+      "icon": "grenade_launcher_shell_1",
+      "name": "Grenade Launcher Shell",
+      "category": "ammo-grenades"
+    },
+    {
+      "slug": "yacht-key",
+      "icon": "yacht_key_1",
+      "name": "Yacht Key",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "harvest-package-1",
+      "icon": "bush_drugs_1",
+      "name": "Harvest Package",
+      "category": "drugs"
+    },
+    {
+      "slug": "harvest-package-2",
+      "icon": "bush_drugs_2",
+      "name": "Harvest Package",
+      "category": "drugs"
+    },
+    {
+      "slug": "harvest-package-3",
+      "icon": "bush_drugs_3",
+      "name": "Harvest Package",
+      "category": "drugs"
+    },
+    {
+      "slug": "uv-lamp",
+      "icon": "uv_lamp_3",
+      "name": "UV Lamp",
+      "category": "base"
+    },
+    {
+      "slug": "improved-evaporator",
+      "icon": "cargo_charge_workbench_upgrade_evaporator_1",
+      "name": "Improved Evaporator",
+      "category": "base"
+    },
+    {
+      "slug": "quality-refrigerant",
+      "icon": "cargo_charge_workbench_upgrade_refrigerant_1",
+      "name": "Quality Refrigerant",
+      "category": "base"
+    },
+    {
+      "slug": "laboratory-scales",
+      "icon": "cargo_open_workbench_upgrade_additional_slot_2",
+      "name": "Laboratory Scales",
+      "category": "base"
+    },
+    {
+      "slug": "fan",
+      "icon": "fan_1",
+      "name": "Fan",
+      "category": "base"
+    },
+    {
+      "slug": "water-pump",
+      "icon": "water_pump_2",
+      "name": "Water Pump",
+      "category": "base"
+    },
+    {
+      "slug": "deposit-box-keys-1",
+      "icon": "deposit_box_1_cumulative",
+      "name": "Deposit Box Keys",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "deposit-box-keys-1-full",
+      "icon": "deposit_box_1_full",
+      "name": "Deposit Box Keys",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "usb-hacking-tool-1",
+      "icon": "usb_1_cumulative",
+      "name": "USB Hacking Tool",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "usb-hacking-tool-1-full",
+      "icon": "usb_1_full",
+      "name": "USB Hacking Tool",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "code-tablet-1",
+      "icon": "tablet_1_cumulative",
+      "name": "Code Tablet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "code-tablet-1-full",
+      "icon": "tablet_1_full",
+      "name": "Code Tablet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-1",
+      "icon": "cargo_manifest_1_cumulative",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-2",
+      "icon": "cargo_manifest_2_cumulative",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-3",
+      "icon": "cargo_manifest_3_cumulative",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-1-full",
+      "icon": "cargo_manifest_1_full",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-2-full",
+      "icon": "cargo_manifest_2_full",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "cargo-sheet-3-full",
+      "icon": "cargo_manifest_3_full",
+      "name": "Cargo Sheet",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "action-camera-1",
+      "icon": "action_camera_1_cumulative",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "action-camera-2",
+      "icon": "action_camera_2_cumulative",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "action-camera-3",
+      "icon": "action_camera_3_cumulative",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "action-camera-1-full",
+      "icon": "action_camera_1_full",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "action-camera-2-full",
+      "icon": "action_camera_2_full",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "action-camera-3-full",
+      "icon": "action_camera_3_full",
+      "name": "Action Camera",
+      "category": "valuables"
+    },
+    {
+      "slug": "trunk-bags",
+      "icon": "car_inventory_1",
+      "name": "Trunk Bags",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "cargo-rack",
+      "icon": "car_cargo_1",
+      "name": "Cargo Rack",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "mansion",
+      "icon": "home_3",
+      "name": "Mansion",
+      "category": "base"
+    },
+    {
+      "slug": "large-trunk-bags",
+      "icon": "car_inventory_2",
+      "name": "Large Trunk Bags",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "spacious-trunk-bags",
+      "icon": "car_inventory_3",
+      "name": "Spacious Trunk Bags",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "reinforced-cargo-rack",
+      "icon": "car_cargo_2",
+      "name": "Reinforced Cargo Rack",
+      "category": "car-upgrades"
+    },
+    {
+      "slug": "electronic-fuse-1",
+      "icon": "defense_module_1",
+      "name": "Electronic Fuse",
+      "category": "base"
+    },
+    {
+      "slug": "electronic-fuse-2",
+      "icon": "defense_module_2",
+      "name": "Electronic Fuse",
+      "category": "base"
+    },
+    {
+      "slug": "electronic-fuse-3",
+      "icon": "defense_module_3",
+      "name": "Electronic Fuse",
+      "category": "base"
+    },
+    {
+      "slug": "electronic-fuse-4",
+      "icon": "defense_module_1",
+      "name": "Electronic Fuse",
+      "category": "base"
+    },
+    {
+      "slug": "alarm-system-personal-alarm-1",
+      "icon": "personal_alarm_1",
+      "name": "Alarm System",
+      "category": "base"
+    },
+    {
+      "slug": "alarm-system-location-alarm-1",
+      "icon": "location_alarm_1",
+      "name": "Alarm System",
+      "category": "base"
+    },
+    {
+      "slug": "alarm-system-clan-alarm-1",
+      "icon": "clan_alarm_1",
+      "name": "Alarm System",
+      "category": "base"
+    },
+    {
+      "slug": "big-egg-53",
+      "icon": "egg_faberge_1",
+      "name": "BIG EGG #53",
+      "category": "valuables"
+    },
+    {
+      "slug": "jammer",
+      "icon": "auto_flipper_1",
+      "name": "Jammer",
+      "category": "base"
+    },
+    {
+      "slug": "decoder-2",
+      "icon": "decoder_2",
+      "name": "Decoder",
+      "category": "base"
+    },
+    {
+      "slug": "decoder-1",
+      "icon": "decoder_1",
+      "name": "Decoder",
+      "category": "base"
+    },
+    {
+      "slug": "decoder-3",
+      "icon": "decoder_3",
+      "name": "Decoder",
+      "category": "base"
+    },
+    {
+      "slug": "first-aid-cabinet",
+      "icon": "first_aid_cabinet_1",
+      "name": "First Aid Cabinet",
+      "category": "base"
+    },
+    {
+      "slug": "additional-collection",
+      "icon": "collection_upgrade_1",
+      "name": "Additional Collection",
+      "category": "base"
+    },
+    {
+      "slug": "settlement-title-1",
+      "icon": "settlement_sale_1",
+      "name": "Settlement Title",
+      "category": "base"
+    },
+    {
+      "slug": "settlement-title-2",
+      "icon": "settlement_sale_2",
+      "name": "Settlement Title",
+      "category": "base"
+    },
+    {
+      "slug": "settlement-title-3",
+      "icon": "settlement_sale_3",
+      "name": "Settlement Title",
+      "category": "base"
+    },
+    {
+      "slug": "land-plot-title-1",
+      "icon": "plot_sale_1",
+      "name": "Land Plot Title",
+      "category": "base"
+    },
+    {
+      "slug": "land-plot-title-2",
+      "icon": "plot_sale_2",
+      "name": "Land Plot Title",
+      "category": "base"
+    },
+    {
+      "slug": "land-plot-title-3",
+      "icon": "plot_sale_3",
+      "name": "Land Plot Title",
+      "category": "base"
+    },
+    {
+      "slug": "cheap-antiques",
+      "icon": "antique_set_1",
+      "name": "Cheap Antiques",
+      "category": "valuables"
+    },
+    {
+      "slug": "vial-with-rare-medicine",
+      "icon": "vial_4",
+      "name": "Vial With Rare Medicine",
+      "category": "valuables"
+    },
+    {
+      "slug": "vial-with-illegal-drug",
+      "icon": "vial_7",
+      "name": "Vial With Illegal Drug",
+      "category": "valuables"
+    },
+    {
+      "slug": "burex-condoms",
+      "icon": "condoms_1",
+      "name": "Burex Condoms",
+      "category": "valuables"
+    },
+    {
+      "slug": "context-condoms",
+      "icon": "condoms_2",
+      "name": "Context Condoms",
+      "category": "valuables"
+    },
+    {
+      "slug": "zipit-condoms",
+      "icon": "condoms_3",
+      "name": "Zipit Condoms",
+      "category": "valuables"
+    },
+    {
+      "slug": "lux-condoms",
+      "icon": "condoms_4",
+      "name": "LUX Condoms",
+      "category": "valuables"
+    },
+    {
+      "slug": "playgirl-condoms",
+      "icon": "condoms_5",
+      "name": "Playgirl Condoms",
+      "category": "valuables"
+    },
+    {
+      "slug": "microscope",
+      "icon": "pharma_tools_2",
+      "name": "Microscope",
+      "category": "valuables"
+    },
+    {
+      "slug": "glucometer",
+      "icon": "pharma_tools_3",
+      "name": "Glucometer",
+      "category": "valuables"
+    },
+    {
+      "slug": "blood-pressure-monitor",
+      "icon": "pharma_tools_4",
+      "name": "Blood Pressure Monitor",
+      "category": "valuables"
+    },
+    {
+      "slug": "dental-loupes",
+      "icon": "pharma_tools_5",
+      "name": "Dental Loupes",
+      "category": "valuables"
+    },
+    {
+      "slug": "lacrocas-perfume",
+      "icon": "perfume_4",
+      "name": "LACROCAS Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "duchee-perfume",
+      "icon": "perfume_5",
+      "name": "DUCHEE Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "tuver-phone",
+      "icon": "phone_5",
+      "name": "Tuver Phone",
+      "category": "valuables"
+    },
+    {
+      "slug": "x-station-vr-console",
+      "icon": "console_5",
+      "name": "X-STATION VR Console",
+      "category": "valuables"
+    },
+    {
+      "slug": "amethyst-in-case",
+      "icon": "gemstone_5",
+      "name": "Amethyst in Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "bad-habit-deck",
+      "icon": "poker_cards_4",
+      "name": "Bad Habit Deck",
+      "category": "valuables"
+    },
+    {
+      "slug": "jokers-choice-deck",
+      "icon": "poker_cards_5",
+      "name": "Joker's Choice Deck",
+      "category": "valuables"
+    },
+    {
+      "slug": "redolive-lighter",
+      "icon": "lighter_3",
+      "name": "RedOlive Lighter",
+      "category": "valuables"
+    },
+    {
+      "slug": "clipper-lighter",
+      "icon": "lighter_4",
+      "name": "Clipper Lighter",
+      "category": "valuables"
+    },
+    {
+      "slug": "skydragon-lighter",
+      "icon": "lighter_5",
+      "name": "SkyDragon Lighter",
+      "category": "valuables"
+    },
+    {
+      "slug": "loose-leaves",
+      "icon": "drugs_2",
+      "name": "Loose Leaves",
+      "category": "drugs"
+    },
+    {
+      "slug": "vitamin-e",
+      "icon": "drugs_3",
+      "name": "Vitamin E",
+      "category": "drugs"
+    },
+    {
+      "slug": "sugar",
+      "icon": "drugs_4",
+      "name": "Sugar",
+      "category": "drugs"
+    },
+    {
+      "slug": "chewing-gum",
+      "icon": "drugs_5",
+      "name": "Chewing Gum",
+      "category": "drugs"
+    },
+    {
+      "slug": "candy",
+      "icon": "drugs_6",
+      "name": "Candy",
+      "category": "drugs"
+    },
+    {
+      "slug": "brick",
+      "icon": "drugs_bricket_1",
+      "name": "Brick",
+      "category": "drugs"
+    },
+    {
+      "slug": "carabiner-set",
+      "icon": "equip_carbine_1",
+      "name": "Carabiner Set",
+      "category": "valuables"
+    },
+    {
+      "slug": "steel-carabiner",
+      "icon": "equip_carbine_2",
+      "name": "Steel Carabiner",
+      "category": "valuables"
+    },
+    {
+      "slug": "reinforced-carabiner",
+      "icon": "equip_carbine_3",
+      "name": "Reinforced Carabiner",
+      "category": "valuables"
+    },
+    {
+      "slug": "tactical-carabiner",
+      "icon": "equip_carbine_4",
+      "name": "Tactical Carabiner",
+      "category": "valuables"
+    },
+    {
+      "slug": "gyroscope",
+      "icon": "weapon_trinket_1",
+      "name": "Gyroscope",
+      "category": "valuables"
+    },
+    {
+      "slug": "ballistic-chronograph",
+      "icon": "weapon_trinket_2",
+      "name": "Ballistic Chronograph",
+      "category": "valuables"
+    },
+    {
+      "slug": "drone-controller",
+      "icon": "weapon_trinket_3",
+      "name": "Drone Controller",
+      "category": "valuables"
+    },
+    {
+      "slug": "modern-compass",
+      "icon": "weapon_trinket_4",
+      "name": "Modern Compass",
+      "category": "valuables"
+    },
+    {
+      "slug": "tactical-sensor",
+      "icon": "weapon_trinket_5",
+      "name": "Tactical Sensor",
+      "category": "valuables"
+    },
+    {
+      "slug": "chronograph",
+      "icon": "weapon_trinket_6",
+      "name": "Chronograph",
+      "category": "valuables"
+    },
+    {
+      "slug": "ballistics-computer",
+      "icon": "weapon_trinket_7",
+      "name": "Ballistics Computer",
+      "category": "valuables"
+    },
+    {
+      "slug": "field-ration",
+      "icon": "equipment_4",
+      "name": "Field Ration",
+      "category": "valuables"
+    },
+    {
+      "slug": "powerful-flashlight",
+      "icon": "equipment_5",
+      "name": "Powerful Flashlight",
+      "category": "valuables"
+    },
+    {
+      "slug": "k9-body-armor",
+      "icon": "equipment_6",
+      "name": "K9 Body Armor",
+      "category": "valuables"
+    },
+    {
+      "slug": "gun-cleaning-kit",
+      "icon": "weapon_cleaning_1",
+      "name": "Gun Cleaning Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "professional-gun-cleaning-kit",
+      "icon": "weapon_cleaning_2",
+      "name": "Professional Gun Cleaning Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "tactical-gun-cleaning-kit",
+      "icon": "weapon_cleaning_3",
+      "name": "Tactical Gun Cleaning Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "gun-grease",
+      "icon": "gun_grease_1",
+      "name": "Gun Grease",
+      "category": "valuables"
+    },
+    {
+      "slug": "professional-gun-grease",
+      "icon": "gun_grease_2",
+      "name": "Professional Gun Grease",
+      "category": "valuables"
+    },
+    {
+      "slug": "synthetic-gun-grease",
+      "icon": "gun_grease_3",
+      "name": "Synthetic Gun Grease",
+      "category": "valuables"
+    },
+    {
+      "slug": "basic-gunpowder-kit",
+      "icon": "gunpowder_1",
+      "name": "Basic Gunpowder Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "standard-gunpowder-kit",
+      "icon": "gunpowder_2",
+      "name": "Standard Gunpowder Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "refined-gunpowder-kit",
+      "icon": "gunpowder_3",
+      "name": "Refined Gunpowder Kit",
+      "category": "valuables"
+    },
+    {
+      "slug": "imperial-collectible-knife",
+      "icon": "blade_1",
+      "name": "Imperial Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "aeron-collectible-knife",
+      "icon": "blade_2",
+      "name": "Aeron Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "streamline-collectible-knife",
+      "icon": "blade_3",
+      "name": "Streamline Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "cyber-collectible-knife",
+      "icon": "blade_4",
+      "name": "Cyber Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "nightfall-collectible-knife",
+      "icon": "blade_5",
+      "name": "Nightfall Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "shade-collectible-knife",
+      "icon": "blade_6",
+      "name": "Shade Collectible Knife",
+      "category": "valuables"
+    },
+    {
+      "slug": "weapon-parts",
+      "icon": "weaponparts_box_1",
+      "name": "Weapon Parts",
+      "category": "valuables"
+    },
+    {
+      "slug": "fluffy-handcuffs",
+      "icon": "fluffy_cuffs_1",
+      "name": "Fluffy Handcuffs",
+      "category": "valuables"
+    },
+    {
+      "slug": "exotic-tool",
+      "icon": "dildo_1",
+      "name": "Exotic Tool",
+      "category": "valuables"
+    },
+    {
+      "slug": "royal-motors-emblem",
+      "icon": "car_parts_1",
+      "name": "Royal Motors Emblem",
+      "category": "valuables"
+    },
+    {
+      "slug": "car-headlight",
+      "icon": "car_parts_2",
+      "name": "Car Headlight",
+      "category": "valuables"
+    },
+    {
+      "slug": "jack",
+      "icon": "car_parts_3",
+      "name": "Jack",
+      "category": "valuables"
+    },
+    {
+      "slug": "dw-04",
+      "icon": "car_parts_4",
+      "name": "DW-04",
+      "category": "valuables"
+    },
+    {
+      "slug": "steering-wheel",
+      "icon": "car_parts_5",
+      "name": "Steering Wheel",
+      "category": "valuables"
+    },
+    {
+      "slug": "spark-plugs",
+      "icon": "car_parts_6",
+      "name": "Spark Plugs",
+      "category": "valuables"
+    },
+    {
+      "slug": "car-compressor",
+      "icon": "car_parts_7",
+      "name": "Car Compressor",
+      "category": "valuables"
+    },
+    {
+      "slug": "premium-car-compressor",
+      "icon": "car_parts_8",
+      "name": "Premium Car Compressor",
+      "category": "valuables"
+    },
+    {
+      "slug": "affordable-dashcam",
+      "icon": "car_device_1",
+      "name": "Affordable Dashcam",
+      "category": "valuables"
+    },
+    {
+      "slug": "cheap-car-stereo",
+      "icon": "car_device_2",
+      "name": "Cheap Car Stereo",
+      "category": "valuables"
+    },
+    {
+      "slug": "dashcam",
+      "icon": "car_device_3",
+      "name": "Dashcam",
+      "category": "valuables"
+    },
+    {
+      "slug": "car-stereo",
+      "icon": "car_device_4",
+      "name": "Car Stereo",
+      "category": "valuables"
+    },
+    {
+      "slug": "premium-dashcam",
+      "icon": "car_device_5",
+      "name": "Premium Dashcam",
+      "category": "valuables"
+    },
+    {
+      "slug": "premium-car-stereo",
+      "icon": "car_device_6",
+      "name": "Premium Car Stereo",
+      "category": "valuables"
+    },
+    {
+      "slug": "hanging-dice",
+      "icon": "car_trinket_1",
+      "name": "Hanging Dice",
+      "category": "valuables"
+    },
+    {
+      "slug": "air-freshener",
+      "icon": "car_trinket_2",
+      "name": "Air Freshener",
+      "category": "valuables"
+    },
+    {
+      "slug": "car-perfume",
+      "icon": "car_trinket_3",
+      "name": "Car Perfume",
+      "category": "valuables"
+    },
+    {
+      "slug": "racer-keychain",
+      "icon": "car_trinket_4",
+      "name": "Racer Keychain",
+      "category": "valuables"
+    },
+    {
+      "slug": "pit-bull-bobblehead",
+      "icon": "car_trinket_5",
+      "name": "Pit Bull Bobblehead",
+      "category": "valuables"
+    },
+    {
+      "slug": "plush-car-charm",
+      "icon": "car_trinket_6",
+      "name": "Plush Car Charm",
+      "category": "valuables"
+    },
+    {
+      "slug": "car-parts",
+      "icon": "car_spare_parts_1",
+      "name": "Car Parts",
+      "category": "valuables"
+    },
+    {
+      "slug": "thermometer",
+      "icon": "pharma_tools_1",
+      "name": "Thermometer",
+      "category": "valuables"
+    },
+    {
+      "slug": "ophthalmoscope",
+      "icon": "pharma_tools_6",
+      "name": "Ophthalmoscope",
+      "category": "valuables"
+    },
+    {
+      "slug": "plasma-cargo-cutter",
+      "icon": "cargo_workbench_plasma_cutter_1",
+      "name": "Plasma Cargo Cutter",
+      "category": "base"
+    },
+    {
+      "slug": "sr-reaper-mk3",
+      "icon": "srreaper_m3",
+      "name": "SR Reaper Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "kl-545-mk1",
+      "icon": "kl545_m1",
+      "name": "KL-545 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "kl-545-mk2",
+      "icon": "kl545_m2",
+      "name": "KL-545 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "kl-545-mk3",
+      "icon": "kl545_m3",
+      "name": "KL-545 Mk3",
+      "category": "weapons"
+    },
+    {
+      "slug": "lm-249-mk2",
+      "icon": "lmg_m2",
+      "name": "LM 249 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "versia-magazine",
+      "icon": "journal_1",
+      "name": "VERSIA Magazine",
+      "category": "valuables"
+    },
+    {
+      "slug": "aurora-mode-magazine",
+      "icon": "journal_2",
+      "name": "AURORA MODE Magazine",
+      "category": "valuables"
+    },
+    {
+      "slug": "monolith-magazine",
+      "icon": "journal_3",
+      "name": "MONOLITH Magazine",
+      "category": "valuables"
+    },
+    {
+      "slug": "velvet-riot-magazine",
+      "icon": "journal_4",
+      "name": "VELVET RIOT Magazine",
+      "category": "valuables"
+    },
+    {
+      "slug": "opaline-magazine",
+      "icon": "journal_5",
+      "name": "OPALINE Magazine",
+      "category": "valuables"
+    },
+    {
+      "slug": "pride-ring",
+      "icon": "ring_6",
+      "name": "PRIDE Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "wish-ring",
+      "icon": "ring_7",
+      "name": "WISH Ring",
+      "category": "valuables"
+    },
+    {
+      "slug": "grow-room",
+      "icon": "narco_farm_1",
+      "name": "Grow Room",
+      "category": "base"
+    },
+    {
+      "slug": "chemical-laboratory",
+      "icon": "meth_lab_1",
+      "name": "Chemical Laboratory",
+      "category": "base"
+    },
+    {
+      "slug": "contraband-workbench",
+      "icon": "cargo_exchange_workbench_1",
+      "name": "Contraband Workbench",
+      "category": "base"
+    },
+    {
+      "slug": "sergeants-badge",
+      "icon": "police_badge_1",
+      "name": "Sergeant's Badge",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "lieutenants-badge",
+      "icon": "police_badge_2",
+      "name": "Lieutenant's Badge",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "captains-badge",
+      "icon": "police_badge_3",
+      "name": "Captain's Badge",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "vulture-50-mk1",
+      "icon": "vulture50_m1",
+      "name": "Vulture 50 Mk1",
+      "category": "weapons"
+    },
+    {
+      "slug": "vulture-50-mk2",
+      "icon": "vulture50_m2",
+      "name": "Vulture 50 Mk2",
+      "category": "weapons"
+    },
+    {
+      "slug": "evidence",
+      "icon": "police_evidence_1",
+      "name": "Evidence",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "glass-cutter",
+      "icon": "glass_cutter_1",
+      "name": "Glass Cutter",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "crystalline-powder-1",
+      "icon": "lab_crystal_1",
+      "name": "Crystalline Powder",
+      "category": "drugs"
+    },
+    {
+      "slug": "crystalline-powder-2",
+      "icon": "lab_crystal_2",
+      "name": "Crystalline Powder",
+      "category": "drugs"
+    },
+    {
+      "slug": "crystalline-powder-3",
+      "icon": "lab_crystal_3",
+      "name": "Crystalline Powder",
+      "category": "drugs"
+    },
+    {
+      "slug": "chemical-reactor-1",
+      "icon": "cargo_production_workbench_1",
+      "name": "Chemical Reactor",
+      "category": "base"
+    },
+    {
+      "slug": "chemical-reactor-2",
+      "icon": "cargo_production_workbench_2",
+      "name": "Chemical Reactor",
+      "category": "base"
+    },
+    {
+      "slug": "chemical-reactor-3",
+      "icon": "cargo_production_workbench_3",
+      "name": "Chemical Reactor",
+      "category": "base"
+    },
+    {
+      "slug": "industrial-engine",
+      "icon": "cargo_production_workbench_upgrade_engine_1",
+      "name": "Industrial Engine",
+      "category": "base"
+    },
+    {
+      "slug": "industrial-thermometer",
+      "icon": "cargo_production_workbench_upgrade_thermometer_1",
+      "name": "Industrial Thermometer",
+      "category": "base"
+    },
+    {
+      "slug": "chemical-converter",
+      "icon": "cargo_production_workbench_upgrade_converter_1",
+      "name": "Chemical Converter",
+      "category": "base"
+    },
+    {
+      "slug": "grow-table",
+      "icon": "cargo_charge_workbench_garden_bed",
+      "name": "Grow Table",
+      "category": "base"
+    },
+    {
+      "slug": "industrial-freezer-1",
+      "icon": "cargo_charge_workbench_lab_freezer_1",
+      "name": "Industrial Freezer",
+      "category": "base"
+    },
+    {
+      "slug": "industrial-freezer-2",
+      "icon": "cargo_charge_workbench_lab_freezer_2",
+      "name": "Industrial Freezer",
+      "category": "base"
+    },
+    {
+      "slug": "industrial-freezer-3",
+      "icon": "cargo_charge_workbench_lab_freezer_3",
+      "name": "Industrial Freezer",
+      "category": "base"
+    },
+    {
+      "slug": "lab-table",
+      "icon": "cargo_workbench_lab_table_1",
+      "name": "Lab Table",
+      "category": "base"
+    },
+    {
+      "slug": "poker-chips-1",
+      "icon": "roulette_chip_1",
+      "name": "Poker Chips",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-chips-5",
+      "icon": "roulette_chip_5",
+      "name": "Poker Chips",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-chips-25",
+      "icon": "roulette_chip_25",
+      "name": "Poker Chips",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-chips-50",
+      "icon": "roulette_chip_50",
+      "name": "Poker Chips",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-chips-100",
+      "icon": "roulette_chip_100",
+      "name": "Poker Chips",
+      "category": "valuables"
+    },
+    {
+      "slug": "lost-wallet",
+      "icon": "wallet_1",
+      "name": "Lost Wallet",
+      "category": "base"
+    },
+    {
+      "slug": "fragile-figurine",
+      "icon": "figurine_1",
+      "name": "Fragile Figurine",
+      "category": "valuables"
+    },
+    {
+      "slug": "collection-table",
+      "icon": "collection_table",
+      "name": "Collection Table",
+      "category": "base"
+    },
+    {
+      "slug": "eviction-right",
+      "icon": "evict_plot_1",
+      "name": "Eviction Right",
+      "category": "base"
+    },
+    {
+      "slug": "bolt-cutter-bolt_cutter",
+      "icon": "bolt_cutter",
+      "name": "Bolt Cutter",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "bolt-cutter-super_bolt_cutter",
+      "icon": "super_bolt_cutter",
+      "name": "Bolt Cutter",
+      "category": "keys-tools"
+    },
+    {
+      "slug": "car-lift",
+      "icon": "car_lift_1",
+      "name": "Car Lift",
+      "category": "base"
+    },
+    {
+      "slug": "small-gift",
+      "icon": "gift_1",
+      "name": "Small Gift",
+      "category": "valuables"
+    },
+    {
+      "slug": "medium-gift",
+      "icon": "gift_2",
+      "name": "Medium Gift",
+      "category": "valuables"
+    },
+    {
+      "slug": "large-gift",
+      "icon": "gift_3",
+      "name": "Large Gift",
+      "category": "valuables"
+    },
+    {
+      "slug": "sheriff-matryoshka",
+      "icon": "doll_1",
+      "name": "Sheriff Matryoshka",
+      "category": "valuables"
+    },
+    {
+      "slug": "robber-matryoshka",
+      "icon": "doll_2",
+      "name": "Robber Matryoshka",
+      "category": "valuables"
+    },
+    {
+      "slug": "crime-boss-matryoshka",
+      "icon": "doll_3",
+      "name": "Crime Boss Matryoshka",
+      "category": "valuables"
+    },
+    {
+      "slug": "skull-matryoshka",
+      "icon": "doll_4",
+      "name": "Skull Matryoshka",
+      "category": "valuables"
+    },
+    {
+      "slug": "u-pax-parcel",
+      "icon": "package_2",
+      "name": "U-Pax Parcel",
+      "category": "valuables"
+    },
+    {
+      "slug": "poker-case",
+      "icon": "poker_case_1",
+      "name": "Poker Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "police-case",
+      "icon": "police_case_1",
+      "name": "Police Case",
+      "category": "valuables"
+    },
+    {
+      "slug": "jewelry-box",
+      "icon": "trinketbox_1",
+      "name": "Jewelry Box",
+      "category": "valuables"
+    },
+    {
+      "slug": "barbed-wire",
+      "icon": "barbed_wire_1",
+      "name": "Barbed Wire",
+      "category": "base"
+    },
+    {
+      "slug": "electrified-barbed-wire",
+      "icon": "barbed_wire_electric_1",
+      "name": "Electrified Barbed Wire",
+      "category": "base"
+    }
+  ]
+}

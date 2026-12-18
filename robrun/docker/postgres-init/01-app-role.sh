@@ -181,6 +181,8 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     -- Phase 13.4 : centre de commandement (le site écrit ; le bot LIT seulement le plan et ses objectifs, pour l'annonce et le bouton Briefing ; les autres tables, personnelles, lui sont fermées : voir plus bas)
     ('OperationPlan', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     ('OperationObjective', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    -- Le clic « Absent » (bot) retire le membre de la composition d'équipe : SELECT + DELETE seulement (jamais d'INSERT ni d'UPDATE : le bot ne compose rien)
+    ('OperationRosterEntry', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT, DELETE'),
     -- Rejeu sur installation existante : droits déjà fixés par leurs migrations, réaffirmés ici pour que le bot ne reçoive jamais l'octroi général (mémoire Discord de l'assistant : lecture seule ; catalogue des ressources : lecture seule)
     ('AssistantDiscordMemory', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     ('GameAsset', 'SELECT, INSERT, UPDATE', 'SELECT')
@@ -209,7 +211,6 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     ('OperationChecklistItem', 'SELECT, INSERT, UPDATE, DELETE'),
     ('OperationChecklistTick', 'SELECT, INSERT, UPDATE, DELETE'),
     ('OperationLoadoutItem', 'SELECT, INSERT, UPDATE, DELETE'),
-    ('OperationRosterEntry', 'SELECT, INSERT, UPDATE, DELETE'),
     ('OperationSquad', 'SELECT, INSERT, UPDATE, DELETE'),
     ('OperationDebrief', 'SELECT, INSERT, UPDATE, DELETE'),
     ('MemberPreference', 'SELECT, INSERT, UPDATE, DELETE'),

@@ -88,7 +88,17 @@ export interface AssetStats {
   sourceUnavailable: number;
   obsolete: number;
   sharedIconIds: number;
-  byCategory: { category: string; total: number; illustrated: number }[];
+  /** Images TROUVÉES (fichier présent, quel que soit le statut) : jamais confondu avec « intégrée et autorisée » (`illustrated`). */
+  found: number;
+  /** Images trouvées mais non affichables : en attente d'une autorisation ou d'une validation. */
+  awaitingAuthorisation: number;
+  /** Membres d'une famille de variantes (Mk1/Mk2/Mk3…) sans image intégrée. */
+  missingVariants: number;
+  variantsTotal: number;
+  /** Provenance : nombre d'objets par source de l'inventaire, et d'images portant une source documentée. */
+  bySource: { source: string; total: number }[];
+  withSourceUrl: number;
+  byCategory: { category: string; total: number; illustrated: number; found: number; missingVariants: number }[];
 }
 
 export async function assetStats(db: Db): Promise<AssetStats> {
@@ -103,9 +113,13 @@ export async function assetStats(db: Db): Promise<AssetStats> {
       availability: true,
       model3dPath: true,
       externalId: true,
+      source: true,
+      sourceUrl: true,
+      variantFamily: true,
     },
   });
-  const cat = new Map<string, { total: number; illustrated: number }>();
+  const cat = new Map<string, { total: number; illustrated: number; found: number; missingVariants: number }>();
+  const src = new Map<string, number>();
   const icons = new Map<string, number>();
   const s: AssetStats = {
     total: rows.length,
@@ -118,12 +132,33 @@ export async function assetStats(db: Db): Promise<AssetStats> {
     sourceUnavailable: 0,
     obsolete: 0,
     sharedIconIds: 0,
+    found: 0,
+    awaitingAuthorisation: 0,
+    missingVariants: 0,
+    variantsTotal: 0,
+    bySource: [],
+    withSourceUrl: 0,
     byCategory: [],
   };
   for (const r of rows) {
     const shown = isImageDisplayable(r);
-    const c = cat.get(r.category) ?? { total: 0, illustrated: 0 };
+    const c = cat.get(r.category) ?? { total: 0, illustrated: 0, found: 0, missingVariants: 0 };
     c.total += 1;
+    const found = !!r.imagePath && r.imageStatus !== 'MISSING';
+    if (found) {
+      s.found += 1;
+      c.found += 1;
+      if (!shown) s.awaitingAuthorisation += 1;
+    }
+    if (r.variantFamily) {
+      s.variantsTotal += 1;
+      if (!shown) {
+        s.missingVariants += 1;
+        c.missingVariants += 1;
+      }
+    }
+    src.set(r.source, (src.get(r.source) ?? 0) + 1);
+    if (r.sourceUrl) s.withSourceUrl += 1;
     if (shown) {
       s.illustrated += 1;
       c.illustrated += 1;
@@ -137,6 +172,7 @@ export async function assetStats(db: Db): Promise<AssetStats> {
     if (r.availability === 'OBSOLETE') s.obsolete += 1;
     if (r.externalId) icons.set(r.externalId, (icons.get(r.externalId) ?? 0) + 1);
   }
+  s.bySource = [...src].map(([source, total]) => ({ source, total })).sort((a, b) => b.total - a.total);
   s.sharedIconIds = [...icons.values()].filter((n) => n > 1).length;
   s.byCategory = [...cat].map(([category, v]) => ({ category, ...v })).sort((a, b) => b.total - a.total);
   return s;

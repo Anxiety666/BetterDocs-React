@@ -17,7 +17,13 @@ interface Stats {
   sourceUnavailable: number;
   obsolete: number;
   sharedIconIds: number;
-  byCategory: { category: string; total: number; illustrated: number }[];
+  found: number;
+  awaitingAuthorisation: number;
+  missingVariants: number;
+  variantsTotal: number;
+  bySource: { source: string; total: number }[];
+  withSourceUrl: number;
+  byCategory: { category: string; total: number; illustrated: number; found: number; missingVariants: number }[];
 }
 interface Item {
   slug: string;
@@ -127,8 +133,11 @@ export function AssetsAdmin({ csrfToken }: { csrfToken: string }) {
       <section aria-label="Chiffres" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           ['Objets du catalogue', s.total],
-          ['Objets illustrés', `${s.illustrated} (${pct(s.illustrated, s.total)})`],
+          ['Images trouvées', `${s.found} (${pct(s.found, s.total)})`],
+          ['Intégrées et autorisées', `${s.illustrated} (${pct(s.illustrated, s.total)})`],
+          ['En attente d’autorisation', s.awaitingAuthorisation],
           ['Images manquantes', s.missingImages],
+          ['Variantes sans image', `${s.missingVariants} / ${s.variantsTotal}`],
           ['Modèles 3D', s.with3d],
           ['Images à valider', s.proposed],
           ['Droits non vérifiés', s.licenseUnverified],
@@ -149,6 +158,17 @@ export function AssetsAdmin({ csrfToken }: { csrfToken: string }) {
         </p>
       )}
 
+      <section className="card space-y-2 p-5 text-sm" aria-labelledby="as-prov">
+        <h2 id="as-prov" className="text-lg font-display font-medium">
+          Provenance
+        </h2>
+        <p className="text-dim">
+          Inventaire : {s.bySource.map((b) => `${b.source} (${b.total})`).join(', ') || 'aucun'}. Objets avec adresse de provenance
+          documentée : {s.withSourceUrl}. Une image « trouvée » n’est « intégrée » qu’après validation, licence vérifiée, fichier local et
+          empreinte.
+        </p>
+      </section>
+
       <section className="card space-y-3 p-5" aria-labelledby="as-cov">
         <h2 id="as-cov" className="text-lg font-display font-medium">
           Couverture par catégorie
@@ -167,7 +187,7 @@ export function AssetsAdmin({ csrfToken }: { csrfToken: string }) {
                 {catLabel(c.category)}
               </button>
               <span className="tabular-nums text-dim">
-                {c.illustrated} / {c.total}
+                {c.illustrated} intégrées · {c.found} trouvées / {c.total}
               </span>
             </li>
           ))}

@@ -10,11 +10,25 @@ export async function loadGameImages(): Promise<Record<string, string>> {
   try {
     const rows = await getDeps().prisma.gameAsset.findMany({
       where: { imageStatus: 'VALIDATED', licenseStatus: 'VERIFIED' },
-      select: { slug: true, imageStatus: true, licenseStatus: true, imagePath: true, imageSha256: true, license: true, availability: true },
+      select: {
+        id: true,
+        slug: true,
+        imageStatus: true,
+        licenseStatus: true,
+        imagePath: true,
+        imageSha256: true,
+        license: true,
+        availability: true,
+      },
       take: 1000,
     });
     const out: Record<string, string> = {};
-    for (const r of rows) if (isImageDisplayable(r) && r.imagePath) out[r.slug] = r.imagePath;
+    for (const r of rows)
+      if (isImageDisplayable(r) && r.imagePath) {
+        out[r.slug] = r.imagePath;
+        // Les modules qui ne portent que l'identifiant du catalogue (COMMAND CENTER : équipement) retrouvent la même image.
+        out[r.id.toLowerCase()] = r.imagePath;
+      }
     return out;
   } catch {
     return {};

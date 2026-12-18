@@ -14,6 +14,14 @@ describe.runIf(usingBotRole)('rôle PostgreSQL du bot — COMMAND CENTER', () =>
     await expect(bot().operationPlan.findMany({ take: 1 })).resolves.toBeDefined();
     await expect(bot().operationObjective.findMany({ take: 1 })).resolves.toBeDefined();
   });
+  it('ne peut que lire et retirer une ligne de composition (clic « Absent »), jamais en créer ni en modifier', async () => {
+    await expect(bot().operationRosterEntry.findMany({ take: 1 })).resolves.toBeDefined();
+    await expect(bot().operationRosterEntry.deleteMany({ where: { eventId: 'inconnu' } })).resolves.toBeDefined();
+    await expect(bot().operationRosterEntry.updateMany({ where: { eventId: 'inconnu' }, data: { slot: 'SUBSTITUTE' } })).rejects.toThrow(
+      /permission denied|42501/i,
+    );
+    await expect(bot().operationRosterEntry.create({ data: { eventId: 'x', userId: 'y', addedBy: 'z' } })).rejects.toThrow();
+  });
   it.each([
     ['MemberAvailability', () => bot().memberAvailability.findMany({ take: 1 })],
     ['MemberGear', () => bot().memberGear.findMany({ take: 1 })],
@@ -22,7 +30,6 @@ describe.runIf(usingBotRole)('rôle PostgreSQL du bot — COMMAND CENTER', () =>
     ['SquadMember', () => bot().squadMember.findMany({ take: 1 })],
     ['Mission', () => bot().mission.findMany({ take: 1 })],
     ['MissionComment', () => bot().missionComment.findMany({ take: 1 })],
-    ['OperationRosterEntry', () => bot().operationRosterEntry.findMany({ take: 1 })],
     ['OperationChecklistTick', () => bot().operationChecklistTick.findMany({ take: 1 })],
     ['OperationLoadoutItem', () => bot().operationLoadoutItem.findMany({ take: 1 })],
     ['CommandSettings', () => bot().commandSettings.findMany({ take: 1 })],
