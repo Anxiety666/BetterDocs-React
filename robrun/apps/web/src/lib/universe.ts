@@ -2,7 +2,7 @@
  * Univers d'EL ZOBIUM : chacun a sa teinte et son motif, dans une identité commune (rouge profond).
  * Données pures (aucun accès serveur) : utilisées par la coquille, le bandeau de page et la navigation mobile.
  */
-export type UniverseId = 'home' | 'wiki' | 'intel' | 'academy' | 'strategy' | 'live' | 'clan' | 'admin' | 'progress';
+export type UniverseId = 'home' | 'wiki' | 'intel' | 'academy' | 'strategy' | 'live' | 'clan' | 'admin' | 'progress' | 'command';
 
 export interface Universe {
   id: UniverseId;
@@ -21,6 +21,7 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
   live: { id: 'live', label: 'ZOBIUM LIVE', tagline: 'Le jeu en direct : serveurs, joueurs, actualités.' },
   clan: { id: 'clan', label: 'Clan et finances', tagline: 'Les comptes du clan, en toute rigueur.' },
   progress: { id: 'progress', label: 'PROGRESSION', tagline: 'Niveaux, trophées, défis et objectifs : ce que vous accomplissez compte.' },
+  command: { id: 'command', label: 'COMMAND CENTER', tagline: 'Opérations, escouades, disponibilités et missions : le clan s’organise ici.' },
   admin: { id: 'admin', label: 'Administration', tagline: 'Les réglages du site, du bot et des accès.' },
 };
 
@@ -28,6 +29,7 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
 export function universeOf(href: string): UniverseId {
   if (href.startsWith('/admin')) return 'admin';
   if (href.startsWith('/progression')) return 'progress';
+  if (href.startsWith('/commandement')) return 'command';
   if (href.startsWith('/encyclopedie')) return 'wiki';
   if (href.startsWith('/zobium-intelligence')) return 'intel';
   if (href.startsWith('/academie')) return 'academy';
@@ -52,5 +54,5 @@ export function headerVariantOf(href: string): HeaderVariantId {
 export function sceneOf(href: string): UniverseId | 'ops' | null {
   if (href.startsWith('/operations')) return 'ops';
   const u = universeOf(href);
-  return u === 'academy' || u === 'strategy' || u === 'live' || u === 'intel' || u === 'progress' ? u : null;
+  return u === 'command' || u === 'academy' || u === 'strategy' || u === 'live' || u === 'intel' || u === 'progress' ? u : null;
 }

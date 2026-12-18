@@ -410,6 +410,37 @@ function Scene_progress() {
   );
 }
 
+function Scene_command() {
+  // Table tactique : quadrillage, trois repères reliés par une route en pointillés et une cible : motif original.
+  const lines = [0, 1, 2, 3, 4, 5, 6, 7];
+  return (
+    <>
+      <Defs id="command" />
+      {lines.map((i) => (
+        <g key={i} stroke="currentColor" strokeOpacity="0.1">
+          <path d={`M${260 + i * 50} 20V280`} />
+          <path d={`M240 ${30 + i * 32}H640`} />
+        </g>
+      ))}
+      <path d="M300 220C360 220 380 150 440 150S520 100 580 80" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 9" />
+      {[
+        [300, 220],
+        [440, 150],
+      ].map(([x, y]) => (
+        <g key={x} transform={`translate(${x} ${y})`} fill="none" stroke="currentColor" strokeWidth="2.5">
+          <rect x="-11" y="-11" width="22" height="22" rx="4" fill="currentColor" fillOpacity="0.2" />
+        </g>
+      ))}
+      <g transform="translate(580 80)" fill="none" stroke="currentColor" strokeWidth="2.5">
+        <circle r="16" fill="currentColor" fillOpacity="0.14" />
+        <circle r="6" />
+        <path d="M-26 0H-10M10 0H26M0 -26V-10M0 10V26" strokeLinecap="round" />
+      </g>
+      <circle cx="580" cy="80" r="40" fill="url(#command-glow)" />
+    </>
+  );
+}
+
 const SCENES: Record<SceneId, () => ReactNode> = {
   home: Scene_home,
   wiki: Scene_wiki,
@@ -421,6 +452,7 @@ const SCENES: Record<SceneId, () => ReactNode> = {
   clan: Scene_clan,
   admin: Scene_admin,
   progress: Scene_progress,
+  command: Scene_command,
 };
 
 /** Contenu SVG (viewBox 640×300) de l'illustration d'un univers. */

@@ -363,6 +363,8 @@ export interface PlanView {
   readiness: { score: number | null; state: ReadinessState };
   debrief: { difficulties: string; lessons: string; suggestions: string; financialNote: string | null; updatedAt: Date } | null;
   canManage: boolean;
+  /** Gestionnaires : membres inscrits (présent / peut-être) pouvant être retenus. */
+  candidates: { userId: string; name: string; response: string }[];
 }
 
 /** Vue complète du plan, filtrée par les droits du lecteur (invisible → null). */
@@ -465,7 +467,21 @@ export async function getPlanView(prisma: PrismaClient, v: PlanViewer, eventId: 
         }
       : null,
     canManage,
+    candidates: canManage ? await candidatesOf(prisma, eventId) : [],
   };
+}
+
+async function candidatesOf(prisma: PrismaClient, eventId: string) {
+  const parts = await prisma.clanEventParticipation.findMany({
+    where: { eventId, response: { in: ['PRESENT', 'MAYBE'] } },
+    select: { memberDiscordId: true, response: true },
+  });
+  const users = await prisma.user.findMany({
+    where: { discordId: { in: parts.map((p) => p.memberDiscordId) }, inGuild: true },
+    select: { id: true, discordId: true, username: true, globalName: true },
+  });
+  const resp = new Map(parts.map((p) => [p.memberDiscordId, p.response]));
+  return users.map((u) => ({ userId: u.id, name: u.globalName ?? u.username, response: resp.get(u.discordId) ?? 'MAYBE' })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
 /** Enseignements des débriefings d'opérations TERMINÉES de la même catégorie, visibles du lecteur. Rien n'est calculé ni inventé. */

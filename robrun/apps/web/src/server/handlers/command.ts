@@ -636,3 +636,37 @@ export async function handleWipePrep(deps: Deps, req: Request): Promise<Response
   const now = deps.now();
   return jsonResponse({ serverNow: now.toISOString(), ...(await wipePrep(deps.prisma, pv(g.ctx), now)) });
 }
+
+/** GET /api/command/assets?q= — recherche dans le catalogue central (identifiant + nom + catégorie ; jamais de chemin d'image). */
+export async function handleCommandAssets(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: ['events.view'], userLimit: { name: 'command-assets', limit: 90, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const q = parseQuery(req, z.object({ q: z.string().trim().min(2).max(40) }).strict());
+  if (!q.ok) return q.response;
+  const rows = await deps.prisma.gameAsset.findMany({
+    where: { OR: [{ nameEn: { contains: q.data.q, mode: 'insensitive' } }, { nameFr: { contains: q.data.q, mode: 'insensitive' } }] },
+    orderBy: [{ nameEn: 'asc' }],
+    take: 20,
+    select: { id: true, nameEn: true, nameFr: true, category: true, variantRank: true },
+  });
+  return jsonResponse({ assets: rows.map((r) => ({ id: r.id, label: r.nameFr ?? r.nameEn, category: r.category, variantRank: r.variantRank })) });
+}
+
+/** GET /api/command/members?q= — sélecteur de membres (même exposition que l'annuaire : `events.update` ET `members.view`). */
+export async function handleCommandMembers(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: ['events.update', 'members.view'], userLimit: { name: 'command-members', limit: 90, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const q = parseQuery(req, z.object({ q: z.string().trim().max(40).optional() }).strict());
+  if (!q.ok) return q.response;
+  const users = await deps.prisma.user.findMany({
+    where: {
+      inGuild: true,
+      NOT: { discordId: { startsWith: 'anon_' } },
+      ...(q.data.q ? { OR: [{ username: { contains: q.data.q, mode: 'insensitive' } }, { globalName: { contains: q.data.q, mode: 'insensitive' } }] } : {}),
+    },
+    orderBy: [{ globalName: 'asc' }, { username: 'asc' }],
+    take: 100,
+    select: { id: true, username: true, globalName: true },
+  });
+  return jsonResponse({ members: users.map((u) => ({ id: u.id, name: u.globalName ?? u.username })) });
+}

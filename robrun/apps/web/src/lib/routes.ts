@@ -50,6 +50,7 @@ export const NAV_GROUPS: readonly { id: RouteDef['group']; title: string; admin?
 const NAV_RANK = [
   '/tableau-de-bord',
   '/annonces',
+  '/commandement',
   '/operations',
   '/membres',
   '/progression',
@@ -156,6 +157,17 @@ export const ROUTES = [
     section: 'general',
     group: 'home',
     icon: 'megaphone',
+  },
+  {
+    href: '/commandement',
+    label: 'COMMAND CENTER',
+    description:
+      'Le centre de commandement du clan : opérations à venir et état de préparation, calendrier, disponibilités déclarées, escouades, missions et préparation du Wipe. Une escouade ou une mission ne donne jamais de droit ni de rôle Discord.',
+    requires: ['events.view'],
+    section: 'general',
+    group: 'home',
+    navLabel: 'COMMAND CENTER',
+    icon: 'shield',
   },
   {
     href: '/operations',
