@@ -37,7 +37,8 @@
     "wiki:import": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-import.ts",
     "assistant:benchmark": "node node_modules/tsx/dist/cli.mjs scripts/assistant-benchmark.ts",
     "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts",
-    "progression:simuler": "tsx scripts/progression-simulate.ts"
+    "progression:simuler": "tsx scripts/progression-simulate.ts",
+    "progression:catalogue": "tsx scripts/progression-catalogue.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

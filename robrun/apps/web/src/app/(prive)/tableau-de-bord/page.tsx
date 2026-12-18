@@ -6,6 +6,7 @@ import {
   getActiveSession,
   getNextDeparture,
   knowledgeReadiness,
+  progression,
   listUpcomingEvents,
   listVisibleAnnouncements,
   readBotStatus,
@@ -16,6 +17,7 @@ import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news'
 import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard, UniverseWalk } from '@/components/dashboard-hq';
 import { MyShortcuts } from '@/components/my-shortcuts';
+import { ProgressGlance } from '@/components/progression/progress-glance';
 import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
 import { IntelSummary } from '@/components/intel-summary';
@@ -164,6 +166,14 @@ export default async function DashboardPage() {
   const discoveries = canWiki ? await dailyDiscoveries(deps.prisma, now).catch(() => null) : null;
   const academy = canWiki ? await academyOverview(deps.prisma, ctx.user.id).catch(() => null) : null;
 
+  // Progression : seulement pour le membre lui-même, jamais de donnée financière sans le droit financier ; carte absente si la fonction est désactivée.
+  const prog = ctx.permissions.has('profile.view')
+    ? await progression
+        .getOverview(deps.prisma, { userId: ctx.user.id, canFinance: ctx.permissions.has('contributions.view') }, now)
+        .then((o) => (o.enabled ? o : null))
+        .catch(() => null)
+    : null;
+
   const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/tableau-de-bord' && r.href !== '/admin');
   const toShortcut = (r: (typeof routes)[number]): Shortcut => ({
     href: r.href,
@@ -227,9 +237,10 @@ export default async function DashboardPage() {
           <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
         )}
         <UniverseWalk available={routes.map((r) => r.href)} />
-        {(canWiki || ctx.permissions.has('contributions.view')) && (
+        {(canWiki || prog || ctx.permissions.has('contributions.view')) && (
           <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
             {academy && <AcademyCard overview={academy} />}
+            {prog && <ProgressGlance o={prog} />}
             {canWiki && <AssistantCard />}
             {ctx.permissions.has('contributions.view') && <FinanceGlance csrfToken={ctx.csrfToken} />}
           </div>

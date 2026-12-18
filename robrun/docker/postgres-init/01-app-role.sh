@@ -165,9 +165,26 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('KnowledgeImportRun', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 12.4 : les commandes Discord de l'assistant lisent les réglages (activation, limites) et journalisent la question SANS identifiant de membre (INSERT seul) ; conversations, messages, préférences et avis restent interdits au bot
     ('AssistantSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
-    ('AssistantQuestionLog', 'SELECT, INSERT, DELETE', 'INSERT')
+    ('AssistantQuestionLog', 'SELECT, INSERT, DELETE', 'INSERT'),
+    -- Phase 13.3 : progression. Le journal d'expérience, les résultats de saison et les validations de défi sont en ajout seul (jamais d'UPDATE ni de DELETE) ; le bot lit seulement (et met à jour l'état d'envoi des notifications, ci-dessous)
+    ('ProgressionSettings', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('XpRuleOverride', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    ('Season', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('SeasonResult', 'SELECT, INSERT', 'SELECT'),
+    ('ProgressionProfile', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('XpEvent', 'SELECT, INSERT', 'SELECT'),
+    ('TrophyAward', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('Challenge', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('ChallengeCompletion', 'SELECT, INSERT', 'SELECT'),
+    ('CollectiveGoal', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('ProgressionNotice', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
+\if :is_bot
+-- Phase 13.3 : le bot ne met à jour QUE l'état d'envoi d'une notification de progression (colonnes précises).
+SELECT format('GRANT UPDATE ("status", "attempts", "messageId", "sentAt") ON TABLE public."ProgressionNotice" TO %I', :'app_role')
+  WHERE to_regclass('public."ProgressionNotice"') IS NOT NULL \gexec
+\endif
 -- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit sur ces tables (son contexte reste en mémoire) ; réglages et journal : voir plus haut (phase 12.4).
 SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     || CASE WHEN :'role_kind' = 'bot' THEN '' ELSE format('; GRANT %s ON TABLE public.%I TO %I', t.app, t.name, :'app_role') END

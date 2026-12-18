@@ -1192,6 +1192,13 @@ html {
 .level-orb > * {
   position: relative;
 }
+.level-orb-sm {
+  width: 4rem;
+  height: 4rem;
+}
+.level-orb-sm::before {
+  inset: 0.3125rem;
+}
 .trophy-card {
   position: relative;
   display: flex;

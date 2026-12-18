@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { academyOverview, getMember } from '@robrun/core';
+import { academyOverview, getMember, progression } from '@robrun/core';
+import { RARITY_STYLE, TrophyArt } from '@/components/progression/trophy-art';
 import { AppShell } from '@/components/app-shell';
 import { ContributionsPanel } from '@/components/contributions-panel';
 import { MemberAvatar } from '@/components/member-avatar';
@@ -51,6 +52,15 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   const mine = m.id === ctx.user.id;
   const canContrib = CONTRIBUTION_READ.some((p) => ctx.permissions.has(p));
   const overview = mine ? await academyOverview(deps.prisma, ctx.user.id) : null;
+  // Fiche de progression : jamais de donnée financière sans droit financier ; un autre membre n'apparaît que s'il l'a choisi (visibilité « Clan »).
+  const card = ctx.permissions.has('profile.view')
+    ? await progression.getPlayerCard(
+        deps.prisma,
+        { userId: ctx.user.id, canFinance: ctx.permissions.has('contributions.view') },
+        m.id,
+        deps.now(),
+      )
+    : null;
   const doneModules = overview ? overview.tracks.reduce((n, t) => n + t.done, 0) : 0;
   const totalModules = overview ? overview.tracks.reduce((n, t) => n + t.modules.length, 0) : 0;
   const since = detail ? seniority(detail.joinedGuildAt, deps.now()) : null;
@@ -134,6 +144,64 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                   Finances du clan
                 </Link>
               </p>
+            </section>
+          )}
+
+          {card && (
+            <section className="card space-y-3 p-5" aria-labelledby="mp-prog" data-u="progress">
+              <h2 id="mp-prog" className="sec-title">
+                Progression
+              </h2>
+              <p className="stat-num u-text">
+                Niveau {card.level}{' '}
+                <span className="text-base font-normal text-dim">
+                  · {card.band}
+                  {card.title ? ` · ${card.title}` : ''}
+                </span>
+              </p>
+              <div
+                className="xp-bar"
+                role="progressbar"
+                aria-label="Progression vers le niveau suivant"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.round(card.ratio * 100)}
+              >
+                <span style={{ width: `${Math.round(card.ratio * 100)}%` }} />
+              </div>
+              {card.showcase.length > 0 && (
+                <ul className="flex flex-wrap gap-3">
+                  {card.showcase.map((t) => (
+                    <li key={t.key} className="flex w-20 flex-col items-center gap-1 text-center">
+                      <TrophyArt emblem={t.emblem} rarity={t.bestRarity} size={56} artKey={t.key} tier={t.currentTier} />
+                      <span className="text-xs text-dim">{t.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {card.recent.length > 0 && (
+                <p className="text-sm text-dim">
+                  Derniers trophées : {card.recent.map((r) => `${r.name} (${RARITY_STYLE[r.rarity].label})`).join(', ')}.
+                </p>
+              )}
+              <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {card.stats.map((x) => (
+                  <div key={x.label} className="rounded-lg border border-line p-2">
+                    <dt className="text-xs text-dim">{x.label}</dt>
+                    <dd className="stat-num text-lg">{x.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-xs text-muted">
+                {mine
+                  ? 'Les autres membres ne voient cette fiche que si vous la rendez visible (page Progression).'
+                  : 'Fiche visible parce que ce membre l’a choisi. Aucune donnée financière.'}
+              </p>
+              {mine && (
+                <Link href="/progression" className="btn min-h-11">
+                  Ouvrir ma progression
+                </Link>
+              )}
             </section>
           )}
 
