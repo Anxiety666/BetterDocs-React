@@ -237,7 +237,7 @@ export default async function DashboardPage() {
           <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
         )}
         <UniverseWalk available={routes.map((r) => r.href)} />
-        {(canWiki || prog || ctx.permissions.has('contributions.view')) && (
+        {(canWiki || prog !== null || ctx.permissions.has('contributions.view')) && (
           <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
             {academy && <AcademyCard overview={academy} />}
             {prog && <ProgressGlance o={prog} />}
