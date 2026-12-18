@@ -461,6 +461,8 @@ function DateStep({ d, set }: { d: Draft; set: <K extends keyof Draft>(k: K, v: 
 function TeamStep({ d, set, canUpdate }: { d: Draft; set: <K extends keyof Draft>(k: K, v: Draft[K]) => void; canUpdate: boolean }) {
   const squads = useGet<{ squads: { id: string; name: string; memberCount: number }[] }>('/api/command/squads');
   const org = useGet<{ organizers: { id: string; name: string }[] }>(canUpdate ? '/api/events/organizers' : null);
+  const cfg = useGet<{ settings: { defaultCapacity: number | null } }>('/api/command/settings');
+  const usual = cfg.data?.settings.defaultCapacity ?? null;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -475,6 +477,15 @@ function TeamStep({ d, set, canUpdate }: { d: Draft; set: <K extends keyof Draft
             onChange={(e) => set('capacity', e.target.value)}
             placeholder="Illimité"
           />
+          {usual !== null && d.capacity !== String(usual) && (
+            <button
+              type="button"
+              className="mt-1 min-h-11 text-xs underline hover:text-fg lg:min-h-0"
+              onClick={() => set('capacity', String(usual))}
+            >
+              Utiliser la taille habituelle du clan ({usual} places)
+            </button>
+          )}
         </label>
         <label className="block text-sm">
           Effectif minimum

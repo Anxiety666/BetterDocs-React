@@ -38,6 +38,8 @@ import {
   LIFECYCLES,
   type PlanViewer,
   type Who,
+  getOperationSettings,
+  saveOperationSettings,
 } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
@@ -811,4 +813,53 @@ export async function handleOperationCreate(deps: Deps, req: Request): Promise<R
   if (r.ok) return jsonResponse({ eventId: r.eventId, lifecycle: r.lifecycle }, 201);
   if (r.code === 'event_invalid') return apiError(422, 'donnees_invalides', r.reason);
   return failure(r);
+}
+
+// ------------------------------------------------------------------------------------------------ réglages du COMMAND CENTER
+const settingsSchema = z
+  .object({
+    defaultCapacity: z.number().int().nullable(),
+    maxOpenSignups: z.number().int(),
+    recurrenceMaxCount: z.number().int(),
+    squadMaxMembers: z.number().int(),
+  })
+  .strict();
+
+/** GET — valeurs en vigueur (lecture : `events.view`, utile à l'assistant de création) ; aucune donnée de membre. */
+export async function handleCommandSettingsGet(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.view'],
+    userLimit: { name: 'command-settings-read', limit: 120, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const s = await getOperationSettings(deps.prisma);
+  return jsonResponse({
+    settings: {
+      defaultCapacity: s.defaultCapacity,
+      maxOpenSignups: s.maxOpenSignups,
+      recurrenceMaxCount: s.recurrenceMaxCount,
+      squadMaxMembers: s.squadMaxMembers,
+    },
+    updatedBy: g.ctx.permissions.has('events.manage') ? s.updatedBy : null,
+    updatedAt: g.ctx.permissions.has('events.manage') ? s.updatedAt : null,
+  });
+}
+
+/** PUT — modifie les réglages (`events.manage`, rôle revérifié en direct). Valeurs bornées, audit sans contenu. */
+export async function handleCommandSettingsSave(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.view', 'events.manage'],
+    mutate: true,
+    fresh: true,
+    userLimit: { name: 'command-settings-save', limit: 20, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, settingsSchema, 2048);
+  if (!body.ok) return body.response;
+  const r = await saveOperationSettings(deps.prisma, actorOf(g.ctx, g.ip), g.ctx.permissions, body.data);
+  if (!r.ok)
+    return r.code === 'forbidden'
+      ? apiError(403, 'interdit', 'Droit insuffisant.')
+      : apiError(422, 'donnees_invalides', r.message ?? 'Valeur invalide.');
+  return jsonResponse({ settings: r.settings });
 }

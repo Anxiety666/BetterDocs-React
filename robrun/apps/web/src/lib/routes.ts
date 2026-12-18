@@ -304,6 +304,17 @@ export const ROUTES = [
     icon: 'calendar',
   },
   {
+    href: '/admin/commandement',
+    label: 'Réglages du COMMAND CENTER',
+    description:
+      'Places par défaut, nombre d’opérations aux inscriptions ouvertes, longueur des séries et taille des escouades. Ne donne aucun droit et ne touche à aucune donnée existante.',
+    requires: ['admin.access', 'events.manage'],
+    section: 'admin',
+    group: 'admin-content',
+    navLabel: 'Réglages du QG',
+    icon: 'calendar',
+  },
+  {
     href: '/admin/depart-collectif',
     label: 'Départ collectif du clan',
     description:

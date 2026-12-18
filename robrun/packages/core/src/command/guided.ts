@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { createEventInTx, type EventActor, type EventCtx, type EventInput } from '../events/service';
-import { precheckPlan, savePlanInTx, type PlanInput, type PlanResult } from './plan';
+import { lockOpenSignups, openSignupsFull, precheckPlan, savePlanInTx, signupsFullMessage, type PlanInput, type PlanResult } from './plan';
 import type { Lifecycle } from './templates';
 
 /** État initial d'une opération créée par le parcours guidé : brouillon (invisible des membres) ou inscriptions ouvertes. */
@@ -28,6 +28,11 @@ export async function createOperation(
   if (bad) return bad as CreateOperationResult;
   return prisma
     .$transaction(async (tx) => {
+      if (state === 'REGISTRATION') {
+        await lockOpenSignups(tx);
+        const cap = await openSignupsFull(tx, now);
+        if (cap.full) return { ok: false, code: 'too_many', message: signupsFullMessage(cap.max) } as const;
+      }
       const created = await createEventInTx(tx, actor, event, now, {
         ...ctx,
         discordChannelId: state === 'DRAFT' ? null : (ctx.discordChannelId ?? null),

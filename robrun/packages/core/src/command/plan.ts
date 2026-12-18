@@ -31,6 +31,32 @@ const txt = (s: string | undefined, max: number): string => cleanText(s ?? '').s
 const lock = (tx: Prisma.TransactionClient, id: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
 
+/**
+ * Plafond d'opérations aux inscriptions ouvertes en même temps (réglage `maxOpenSignups`). Appelé sous un verrou global pour que deux
+ * ouvertures simultanées ne dépassent jamais la limite. Les opérations déjà ouvertes ne sont jamais fermées par ce contrôle.
+ */
+export async function lockOpenSignups(tx: Prisma.TransactionClient): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended('command:open-signups', 0))`;
+}
+export async function openSignupsFull(
+  tx: Prisma.TransactionClient,
+  now: Date,
+  exceptEventId?: string,
+): Promise<{ full: boolean; max: number }> {
+  const settings = await tx.commandSettings.findUnique({ where: { id: 'command' }, select: { maxOpenSignups: true } });
+  const max = settings?.maxOpenSignups ?? 8;
+  const open = await tx.operationPlan.count({
+    where: {
+      lifecycle: 'REGISTRATION',
+      ...(exceptEventId ? { eventId: { not: exceptEventId } } : {}),
+      event: { status: 'OPEN', endsAt: { gt: now } },
+    },
+  });
+  return { full: open >= max, max };
+}
+export const signupsFullMessage = (max: number): string =>
+  `${max} opérations ont déjà leurs inscriptions ouvertes (limite réglée par les responsables). Clôturez-en une ou enregistrez celle-ci comme « planifiée ».`;
+
 /** Opération visible du lecteur (jamais 403 : une opération invisible n'existe pas). */
 async function visibleEvent(tx: Prisma.TransactionClient | PrismaClient, v: PlanViewer, eventId: string) {
   if (!v.permissions.has('events.view')) return null;
@@ -200,11 +226,16 @@ export async function setLifecycle(
 ): Promise<PlanResult<{ lifecycle: Lifecycle }>> {
   if (to === 'CANCELLED') return { ok: false, code: 'bad_state', message: 'Pour annuler, utilisez l’annulation de l’opération.' };
   return prisma.$transaction(async (tx) => {
+    if (to === 'REGISTRATION') await lockOpenSignups(tx);
     await lock(tx, eventId);
     const ev = await tx.clanEvent.findUnique({ where: { id: eventId }, include: { plan: true } });
     if (!ev?.plan || !canManageEvent(perms, actor.discordId, ev)) return { ok: false, code: 'not_found' } as const;
     if (ev.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
     const from = ev.plan.lifecycle;
+    if (to === 'REGISTRATION' && from !== 'REGISTRATION') {
+      const cap = await openSignupsFull(tx, now, eventId);
+      if (cap.full) return { ok: false, code: 'too_many', message: signupsFullMessage(cap.max) } as const;
+    }
     if (!canTransition(from, to))
       return { ok: false, code: 'bad_state', message: 'Ce changement d’état n’est pas possible depuis l’état actuel.' } as const;
     if ((to === 'IN_PROGRESS' || to === 'DONE') && ev.startsAt > now) return { ok: false, code: 'not_started' } as const;

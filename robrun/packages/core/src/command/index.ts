@@ -6,3 +6,5 @@ export * from './overview';
 export * from './prep';
 export * from './guided';
 export * from './companion';
+export * from './settings';
+export * from './settings-info';
