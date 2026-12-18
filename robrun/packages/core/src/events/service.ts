@@ -114,7 +114,7 @@ export function eventPhase(ev: { status: string; startsAt: Date; endsAt: Date },
   return ev.endsAt > now ? 'started' : 'past';
 }
 
-function visibleFilter(roleIds: readonly string[], seeAll: boolean): Prisma.ClanEventWhereInput {
+export function visibleFilter(roleIds: readonly string[], seeAll: boolean): Prisma.ClanEventWhereInput {
   if (seeAll) return {};
   return { OR: [{ roles: { none: {} } }, ...(roleIds.length ? [{ roles: { some: { roleId: { in: [...roleIds] } } } }] : [])] };
 }

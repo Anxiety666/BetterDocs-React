@@ -18,6 +18,7 @@ export * from './settings';
 export * from './brand';
 export * from './announcements';
 export * from './events';
+export * from './command';
 export * from './departures';
 export * from './strategy';
 export * from './version';
