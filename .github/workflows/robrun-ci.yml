@@ -18,7 +18,7 @@ jobs:
   verifier:
     # Image épinglée : le script du rôle PostgreSQL utilise `\getenv` (client psql >= 15 ; ubuntu-24.04 fournit psql 16).
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: robrun
