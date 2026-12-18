@@ -28,6 +28,8 @@ export type PlanResult<T = object> = ({ ok: true } & T) | { ok: false; code: Pla
 
 const MAX_ITEMS = 40;
 const txt = (s: string | undefined, max: number): string => cleanText(s ?? '').slice(0, max);
+/** Texte long (briefing, prérequis) : les retours à la ligne sont conservés. */
+const txtLines = (s: string | undefined, max: number): string => cleanText(s ?? '', { multiline: true }).slice(0, max);
 const lock = (tx: Prisma.TransactionClient, id: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + id}, 0))`;
 
@@ -134,7 +136,13 @@ export async function savePlanInTx(
     if (ev.plan && expectedVersion !== ev.plan.version) return { ok: false, code: 'conflict' } as const;
     if (!ev.plan && expectedVersion !== null) return { ok: false, code: 'conflict' } as const;
 
+    // Le budget estimé est une donnée financière : seul un membre qui peut consulter les finances peut le renseigner.
+    if (input.budgetEstimate !== undefined && !perms.has('contributions.view'))
+      return { ok: false, code: 'forbidden', message: 'Le budget estimé exige le droit de consulter les finances.' } as const;
     if (input.loadout?.length) {
+      const squadRefs = [...new Set(input.loadout.flatMap((l) => (l.squadId ? [l.squadId] : [])))];
+      if (squadRefs.length && (await tx.squad.count({ where: { id: { in: squadRefs } } })) !== squadRefs.length)
+        return { ok: false, code: 'invalid', message: 'Escouade inconnue dans l’équipement.' } as const;
       const known = await tx.gameAsset.findMany({
         where: { id: { in: [...new Set(input.loadout.map((l) => l.assetId))] } },
         select: { id: true },
@@ -151,8 +159,8 @@ export async function savePlanInTx(
       kind: input.kind ?? tpl?.key ?? ev.plan?.kind ?? 'other',
       templateKey: input.templateKey === undefined ? undefined : (tpl?.key ?? null),
       difficulty: input.difficulty ?? ev.plan?.difficulty ?? tpl?.difficulty ?? 'STANDARD',
-      prerequisites: input.prerequisites === undefined ? undefined : txt(input.prerequisites, 1000),
-      briefing: input.briefing === undefined ? undefined : txt(input.briefing, 4000),
+      prerequisites: input.prerequisites === undefined ? undefined : txtLines(input.prerequisites, 1000),
+      briefing: input.briefing === undefined ? undefined : txtLines(input.briefing, 4000),
       minParticipants: input.minParticipants,
       budgetEstimate: input.budgetEstimate === undefined ? undefined : input.budgetEstimate,
       leaderDiscordId: input.leaderDiscordId,
@@ -270,13 +278,17 @@ export async function setRoster(
   perms: Perms,
   eventId: string,
   entries: { userId: string; slot: 'PRIMARY' | 'SUBSTITUTE'; squadId?: string | null }[],
-): Promise<PlanResult<{ count: number }>> {
+  /** Version du plan lue par l'éditeur : une composition modifiée entre-temps par un autre responsable est refusée (409), jamais écrasée. */
+  expectedVersion?: number | null,
+): Promise<PlanResult<{ count: number; version: number }>> {
   if (entries.length > 100 || new Set(entries.map((e) => e.userId)).size !== entries.length) return { ok: false, code: 'invalid' };
   return prisma.$transaction(async (tx) => {
     await lock(tx, eventId);
     const ev = await tx.clanEvent.findUnique({ where: { id: eventId }, include: { plan: true } });
     if (!ev?.plan || !canManageEvent(perms, actor.discordId, ev)) return { ok: false, code: 'not_found' } as const;
     if (ev.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
+    if (expectedVersion !== undefined && expectedVersion !== null && expectedVersion !== ev.plan.version)
+      return { ok: false, code: 'conflict' } as const;
     const users = await tx.user.findMany({ where: { id: { in: entries.map((e) => e.userId) } }, select: { id: true, discordId: true } });
     if (users.length !== entries.length) return { ok: false, code: 'invalid', message: 'Membre inconnu.' } as const;
     const resp = await tx.clanEventParticipation.findMany({
@@ -293,7 +305,7 @@ export async function setRoster(
       await tx.operationRosterEntry.create({
         data: { eventId, userId: e.userId, slot: e.slot, squadId: e.squadId ?? null, addedBy: actor.discordId },
       });
-    await tx.operationPlan.update({ where: { eventId }, data: { version: { increment: 1 } } });
+    const bumped = await tx.operationPlan.update({ where: { eventId }, data: { version: { increment: 1 } }, select: { version: true } });
     await writeAudit(tx, {
       category: 'SYSTEM',
       action: 'operation.roster_set',
@@ -304,7 +316,7 @@ export async function setRoster(
       details: { count: entries.length },
       ip: actor.ip ?? null,
     });
-    return { ok: true, count: entries.length } as const;
+    return { ok: true, count: entries.length, version: bumped.version } as const;
   });
 }
 

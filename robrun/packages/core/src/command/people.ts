@@ -390,6 +390,10 @@ export async function createMission(prisma: PrismaClient, actor: Who, input: Mis
     if ((await tx.mission.count({ where: { status: { not: 'DONE' } } })) >= 300) return { ok: false, code: 'too_many' } as const;
     if (input.assigneeUserId && !(await tx.user.count({ where: { id: input.assigneeUserId, inGuild: true } })))
       return { ok: false, code: 'invalid', message: 'Membre inconnu.' } as const;
+    if (input.eventId && !(await tx.clanEvent.count({ where: { id: input.eventId } })))
+      return { ok: false, code: 'invalid', message: 'Opération inconnue.' } as const;
+    if (input.squadId && !(await tx.squad.count({ where: { id: input.squadId } })))
+      return { ok: false, code: 'invalid', message: 'Escouade inconnue.' } as const;
     const m = await tx.mission.create({
       data: {
         title,
@@ -448,6 +452,10 @@ export async function updateMission(
     if (!manager && touchesManagerFields) return { ok: false, code: 'forbidden' } as const;
     if (patch.assigneeUserId && !(await tx.user.count({ where: { id: patch.assigneeUserId, inGuild: true } })))
       return { ok: false, code: 'invalid', message: 'Membre inconnu.' } as const;
+    if (patch.eventId && !(await tx.clanEvent.count({ where: { id: patch.eventId } })))
+      return { ok: false, code: 'invalid', message: 'Opération inconnue.' } as const;
+    if (patch.squadId && !(await tx.squad.count({ where: { id: patch.squadId } })))
+      return { ok: false, code: 'invalid', message: 'Escouade inconnue.' } as const;
     let status = patch.status ?? cur.status;
     if (patch.assigneeUserId !== undefined && patch.status === undefined)
       status = patch.assigneeUserId ? (cur.status === 'TODO' ? 'ASSIGNED' : cur.status) : cur.status === 'ASSIGNED' ? 'TODO' : cur.status;

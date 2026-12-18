@@ -117,6 +117,8 @@ export function OperationWizard({
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(() => blank('other'));
   const [busy, setBusy] = useState(false);
+  // Clé d'idempotence : un double clic ou un renvoi du formulaire ne crée jamais deux opérations.
+  const [idemKey] = useState(() => crypto.randomUUID().replace(/-/g, ''));
   const [publish, setPublish] = useState(false);
   const [state, setState] = useState<'DRAFT' | 'REGISTRATION'>('REGISTRATION');
   const [issues, setIssues] = useState<string[]>([]);
@@ -159,6 +161,7 @@ export function OperationWizard({
   const tpl = d.templateKey ? templateOf(d.templateKey) : undefined;
 
   async function submit(asDraft: boolean) {
+    if (busy) return;
     setBusy(true);
     setIssues([]);
     const r = await api<{ eventId: string; lifecycle: string }>('/api/command/operations', csrfToken, {
@@ -190,6 +193,7 @@ export function OperationWizard({
         },
         state: asDraft ? 'DRAFT' : state,
         publishToDiscord: !asDraft && publish,
+        idempotencyKey: idemKey,
       },
     });
     setBusy(false);

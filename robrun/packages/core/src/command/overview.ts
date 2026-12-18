@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import type { PermissionKey } from '../permissions';
-import { createEvent, visibleFilter, type EventActor } from '../events/service';
+import { createEventInTx, visibleFilter, type EventActor } from '../events/service';
 import { toParisLocal } from '../events/time';
 import { buildIcs, detectConflicts, recurrenceDates, type IcsEvent, type Recurrence } from './calendar';
 import { getPlanView, type PlanViewer } from './plan';
@@ -107,6 +107,8 @@ export async function exportIcs(prisma: PrismaClient, v: PlanViewer, from: Date,
 }
 
 // ============================================================================================================ série récurrente
+class SeriesForbidden extends Error {}
+
 export type SeriesResult =
   | { ok: true; created: { id: string; startsAt: Date }[]; skipped: { index: number; reason: string }[] }
   | { ok: false; code: 'not_found' | 'forbidden' | 'invalid' | 'too_many'; message?: string };
@@ -140,71 +142,89 @@ export async function createSeries(
   });
   if (!src?.plan || src.status === 'CANCELLED') return { ok: false, code: 'not_found' };
   const plan = src.plan;
+  if (plan.lifecycle === 'DRAFT')
+    return { ok: false, code: 'invalid', message: 'Un brouillon ne peut pas servir de modèle de série : ouvrez-le d’abord.' };
   const { dates, skipped } = recurrenceDates(src.startsAt, rule, count);
   const group = plan.recurrenceGroupId ?? src.id;
   const created: { id: string; startsAt: Date }[] = [];
-  for (const startsAt of dates) {
-    if (startsAt <= now) {
-      skipped.push({ index: created.length + skipped.length + 1, reason: 'Date passée.' });
-      continue;
-    }
-    const r = await createEvent(
-      prisma,
-      actor,
-      {
-        title: src.title,
-        description: src.description,
-        objective: src.objective,
-        startsAt,
-        durationMinutes: src.durationMinutes,
-        capacity: src.capacity,
-        roleIds: src.roles.map((x) => x.roleId),
-        reminderOffsets: [...new Set([60, 15])],
-      },
-      now,
-      { perms, guildId, discordChannelId: null },
-    );
-    if (!r.ok) return { ok: false, code: 'forbidden' };
-    const id = r.event.id;
-    await prisma.$transaction(async (tx) => {
-      await tx.operationPlan.create({
-        data: {
-          eventId: id,
-          kind: plan.kind,
-          templateKey: plan.templateKey,
-          difficulty: plan.difficulty,
-          lifecycle: 'PLANNED',
-          prerequisites: plan.prerequisites,
-          briefing: plan.briefing,
-          budgetEstimate: plan.budgetEstimate,
-          minParticipants: plan.minParticipants,
-          leaderDiscordId: plan.leaderDiscordId,
-          recurrenceGroupId: group,
-          updatedBy: actor.discordId,
-        },
-      });
-      for (const o of plan.objectives)
-        await tx.operationObjective.create({ data: { eventId: id, label: o.label, isMain: o.isMain, position: o.position } });
-      for (const c of plan.checklist)
-        await tx.operationChecklistItem.create({ data: { eventId: id, scope: c.scope, label: c.label, position: c.position } });
-      for (const l of plan.loadout)
-        await tx.operationLoadoutItem.create({
+  // Tout ou rien : une série n'est jamais à moitié créée. Chaque occurrence porte une clé déterministe (groupe + instant) :
+  // un double clic ou un renvoi ne crée aucune occurrence en double (elles sont signalées « déjà créées »).
+  const outcome = await prisma
+    .$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'command:series:' + group}, 0))`;
+      for (const startsAt of dates) {
+        if (startsAt <= now) {
+          skipped.push({ index: created.length + skipped.length + 1, reason: 'Date passée.' });
+          continue;
+        }
+        const creationKey = `series:${group}:${startsAt.toISOString()}`;
+        const prior = await tx.operationPlan.findUnique({ where: { creationKey }, select: { eventId: true } });
+        if (prior) {
+          skipped.push({ index: created.length + skipped.length + 1, reason: 'Déjà créée.' });
+          continue;
+        }
+        const id = await createEventInTx(
+          tx,
+          actor,
+          {
+            title: src.title,
+            description: src.description,
+            objective: src.objective,
+            startsAt,
+            durationMinutes: src.durationMinutes,
+            capacity: src.capacity,
+            roleIds: src.roles.map((x) => x.roleId),
+            reminderOffsets: [...new Set([60, 15])],
+          },
+          now,
+          { perms, guildId, discordChannelId: null },
+        );
+        if (id === 'forbidden' || id === 'unknown') throw new SeriesForbidden();
+        await tx.operationPlan.create({
           data: {
             eventId: id,
-            assetId: l.assetId,
-            label: l.label,
-            quantity: l.quantity,
-            perMember: l.perMember,
-            alternative: l.alternative,
-            squadId: l.squadId,
-            position: l.position,
+            kind: plan.kind,
+            templateKey: plan.templateKey,
+            difficulty: plan.difficulty,
+            lifecycle: 'PLANNED',
+            prerequisites: plan.prerequisites,
+            briefing: plan.briefing,
+            budgetEstimate: plan.budgetEstimate,
+            minParticipants: plan.minParticipants,
+            leaderDiscordId: plan.leaderDiscordId,
+            recurrenceGroupId: group,
+            creationKey,
+            updatedBy: actor.discordId,
           },
         });
-      for (const s of plan.squads) await tx.operationSquad.create({ data: { eventId: id, squadId: s.squadId } });
+        for (const o of plan.objectives)
+          await tx.operationObjective.create({ data: { eventId: id, label: o.label, isMain: o.isMain, position: o.position } });
+        for (const c of plan.checklist)
+          await tx.operationChecklistItem.create({ data: { eventId: id, scope: c.scope, label: c.label, position: c.position } });
+        for (const l of plan.loadout)
+          await tx.operationLoadoutItem.create({
+            data: {
+              eventId: id,
+              assetId: l.assetId,
+              label: l.label,
+              quantity: l.quantity,
+              perMember: l.perMember,
+              alternative: l.alternative,
+              squadId: l.squadId,
+              position: l.position,
+            },
+          });
+        for (const s of plan.squads) await tx.operationSquad.create({ data: { eventId: id, squadId: s.squadId } });
+        created.push({ id, startsAt });
+      }
+      if (!plan.recurrenceGroupId) await tx.operationPlan.update({ where: { eventId: src.id }, data: { recurrenceGroupId: group } });
+      return 'ok' as const;
+    })
+    .catch((e: unknown) => {
+      if (e instanceof SeriesForbidden) return 'forbidden' as const;
+      throw e;
     });
-    created.push({ id, startsAt });
-  }
-  if (!plan.recurrenceGroupId) await prisma.operationPlan.update({ where: { eventId: src.id }, data: { recurrenceGroupId: group } });
+  if (outcome === 'forbidden') return { ok: false, code: 'forbidden' };
   await writeAudit(prisma, {
     category: 'SYSTEM',
     action: 'operation.series_created',

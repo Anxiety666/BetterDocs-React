@@ -722,6 +722,11 @@ export async function respondToEvent(
       create: { eventId, memberDiscordId: actor.discordId, response, respondedAt: now },
       update: { response, respondedAt: now, attendance: null },
     });
+    if (response === 'ABSENT') {
+      // Une composition d'équipe ne garde jamais un membre qui vient de se déclarer absent.
+      const u = await tx.user.findUnique({ where: { discordId: actor.discordId }, select: { id: true } });
+      if (u) await tx.operationRosterEntry.deleteMany({ where: { eventId, userId: u.id } });
+    }
     await requestDiscordRefresh(tx, eventId);
     await writeAudit(tx, {
       category: 'SYSTEM',

@@ -52,7 +52,13 @@ describe('réglages du COMMAND CENTER', () => {
     const res = await get(viewer);
     expect(res.status).toBe(200);
     const body = (await res.json()) as { settings: Record<string, unknown>; updatedBy: string | null };
-    expect(body.settings).toEqual({ defaultCapacity: null, maxOpenSignups: 8, recurrenceMaxCount: 12, squadMaxMembers: 12 });
+    expect(body.settings).toEqual({
+      defaultCapacity: null,
+      maxOpenSignups: 8,
+      recurrenceMaxCount: 12,
+      squadMaxMembers: 12,
+      defaultReminderOffsets: [],
+    });
     expect(body.updatedBy).toBeNull();
   });
 
@@ -78,7 +84,7 @@ describe('réglages du COMMAND CENTER', () => {
     const res = await put(manager, valid);
     expect(res.status).toBe(200);
     const body = (await (await get(manager)).json()) as { settings: Record<string, unknown>; updatedBy: string | null };
-    expect(body.settings).toEqual(valid);
+    expect(body.settings).toEqual({ ...valid, defaultReminderOffsets: [] });
     expect(body.updatedBy).toBeNull(); // l'auteur n'est jamais stocké dans le réglage (RGPD) : le journal d'audit le garde
     const audit = await testPrisma().auditLog.findFirst({ where: { action: 'command.settings_updated' }, orderBy: { createdAt: 'desc' } });
     expect(JSON.stringify(audit?.details)).toContain('maxOpenSignups');

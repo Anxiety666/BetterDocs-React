@@ -562,7 +562,10 @@ function PlanBody({
             </ul>
           )}
           {manage && !cancelled && (
-            <RosterEditor plan={plan} onSave={(entries) => act({ action: 'roster', entries }, 'Participants retenus enregistrés.')} />
+            <RosterEditor
+              plan={plan}
+              onSave={(entries) => act({ action: 'roster', entries, expectedVersion: plan.version }, 'Participants retenus enregistrés.')}
+            />
           )}
         </section>
 

@@ -537,6 +537,7 @@ const actionSchema = z.discriminatedUnion('action', [
   z
     .object({
       action: z.literal('roster'),
+      expectedVersion: z.number().int().optional(),
       entries: z
         .array(
           z
@@ -617,8 +618,8 @@ export async function handleOperationAction(deps: Deps, req: Request, id: string
       return r.ok ? jsonResponse({ lifecycle: r.lifecycle }) : failure(r);
     }
     case 'roster': {
-      const r = await setRoster(deps.prisma, actor, g.ctx.permissions, id, a.entries);
-      return r.ok ? jsonResponse({ count: r.count }) : failure(r);
+      const r = await setRoster(deps.prisma, actor, g.ctx.permissions, id, a.entries, a.expectedVersion);
+      return r.ok ? jsonResponse({ count: r.count, version: r.version }) : failure(r);
     }
     case 'tick': {
       const r = await tickChecklist(deps.prisma, pv(g.ctx), id, a.itemId, a.done, now);
@@ -751,6 +752,11 @@ const createOperationSchema = z
     plan: planSchema.omit({ expectedVersion: true }),
     state: z.enum(['DRAFT', 'PLANNED', 'REGISTRATION']),
     publishToDiscord: z.boolean().optional(),
+    /** Clé d'idempotence du formulaire (16–64 caractères) : un double clic ne crée qu'une opération. */
+    idempotencyKey: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{16,64}$/)
+      .optional(),
   })
   .strict();
 
@@ -769,6 +775,7 @@ export async function handleOperationCreate(deps: Deps, req: Request): Promise<R
   if (!body.ok) return body.response;
   const now = deps.now();
   const settings = await getEventSettings(deps.prisma);
+  const commandSettings = await getOperationSettings(deps.prisma);
   const parsed = parseEventFields(
     {
       description: '',
@@ -776,7 +783,8 @@ export async function handleOperationCreate(deps: Deps, req: Request): Promise<R
       durationMinutes: null,
       capacity: null,
       roleIds: [],
-      reminderOffsets: settings.reminderOffsets,
+      // Rappels : seulement ceux que les responsables ont choisis dans les réglages du COMMAND CENTER (aucun par défaut).
+      reminderOffsets: commandSettings.defaultReminderOffsets,
       ...body.data.event,
     },
     now,
@@ -805,12 +813,21 @@ export async function handleOperationCreate(deps: Deps, req: Request): Promise<R
     if (refused) return refused;
     channelId = settings.channelId;
   }
-  const r = await createOperation(deps.prisma, actorOf(g.ctx, g.ip), input, body.data.plan, body.data.state, now, {
-    perms: g.ctx.permissions,
-    guildId: deps.config.guildId,
-    discordChannelId: channelId,
-  });
-  if (r.ok) return jsonResponse({ eventId: r.eventId, lifecycle: r.lifecycle }, 201);
+  const r = await createOperation(
+    deps.prisma,
+    actorOf(g.ctx, g.ip),
+    input,
+    body.data.plan,
+    body.data.state,
+    now,
+    {
+      perms: g.ctx.permissions,
+      guildId: deps.config.guildId,
+      discordChannelId: channelId,
+    },
+    body.data.idempotencyKey ?? null,
+  );
+  if (r.ok) return jsonResponse({ eventId: r.eventId, lifecycle: r.lifecycle, replayed: r.replayed === true }, r.replayed ? 200 : 201);
   if (r.code === 'event_invalid') return apiError(422, 'donnees_invalides', r.reason);
   return failure(r);
 }
@@ -822,6 +839,7 @@ const settingsSchema = z
     maxOpenSignups: z.number().int(),
     recurrenceMaxCount: z.number().int(),
     squadMaxMembers: z.number().int(),
+    defaultReminderOffsets: z.array(z.number().int()).max(6).optional(),
   })
   .strict();
 
@@ -839,6 +857,7 @@ export async function handleCommandSettingsGet(deps: Deps, req: Request): Promis
       maxOpenSignups: s.maxOpenSignups,
       recurrenceMaxCount: s.recurrenceMaxCount,
       squadMaxMembers: s.squadMaxMembers,
+      defaultReminderOffsets: s.defaultReminderOffsets,
     },
     updatedBy: g.ctx.permissions.has('events.manage') ? s.updatedBy : null,
     updatedAt: g.ctx.permissions.has('events.manage') ? s.updatedAt : null,

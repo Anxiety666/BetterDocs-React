@@ -108,6 +108,28 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         }),
       ])
     : [[], [], []];
+  // COMMAND CENTER (13.4) : données déclarées ou rattachées au membre lui-même ; jamais les données des autres membres.
+  const [cmdPref, cmdAvail, cmdGear, cmdSquads, cmdMissions, cmdRoster, cmdTicks] = user
+    ? await Promise.all([
+        db.memberPreference.findUnique({ where: { userId: user.id }, select: { activityKinds: true, specialties: true, listed: true } }),
+        db.memberAvailability.findMany({
+          where: { userId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { kind: true, weekday: true, startMinute: true, endMinute: true, startsAt: true, endsAt: true, note: true },
+        }),
+        db.memberGear.findMany({ where: { userId: user.id }, select: { assetId: true, quantity: true, updatedAt: true } }),
+        db.squadMember.findMany({
+          where: { userId: user.id },
+          select: { function: true, joinedAt: true, squad: { select: { name: true, kind: true } } },
+        }),
+        db.mission.findMany({ where: { assigneeUserId: user.id }, select: { title: true, status: true, priority: true, dueAt: true } }),
+        db.operationRosterEntry.findMany({
+          where: { userId: user.id },
+          select: { slot: true, addedAt: true, plan: { select: { event: { select: { title: true, startsAt: true } } } } },
+        }),
+        db.operationChecklistTick.findMany({ where: { userId: user.id }, select: { doneAt: true } }),
+      ])
+    : [null, [], [], [], [], [], []];
   return {
     format: EXPORT_FORMAT,
     generatedAt: now.toISOString(),
@@ -251,6 +273,28 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         status: c.status,
         at: iso(c.createdAt),
       })),
+    },
+    commandCenter: {
+      preferences: cmdPref ? { activityKinds: cmdPref.activityKinds, specialties: cmdPref.specialties, listed: cmdPref.listed } : null,
+      declaredAvailabilities: cmdAvail.map((a) => ({
+        kind: a.kind,
+        weekday: a.weekday,
+        startMinute: a.startMinute,
+        endMinute: a.endMinute,
+        startsAt: iso(a.startsAt),
+        endsAt: iso(a.endsAt),
+        note: a.note,
+      })),
+      declaredGear: cmdGear.map((g) => ({ assetId: g.assetId, quantity: g.quantity, at: iso(g.updatedAt) })),
+      squads: cmdSquads.map((m) => ({ squad: m.squad.name, kind: m.squad.kind, function: m.function, joinedAt: iso(m.joinedAt) })),
+      assignedMissions: cmdMissions.map((m) => ({ title: m.title, status: m.status, priority: m.priority, dueAt: iso(m.dueAt) })),
+      retainedForOperations: cmdRoster.map((r) => ({
+        operation: r.plan.event.title,
+        startsAt: iso(r.plan.event.startsAt),
+        slot: r.slot,
+        at: iso(r.addedAt),
+      })),
+      personalChecklistTicks: cmdTicks.length,
     },
     pendingDiscordActions: pending.map((p) => ({
       kind: p.kind,

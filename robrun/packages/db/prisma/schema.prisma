@@ -1926,6 +1926,8 @@ model OperationPlan {
   leaderDiscordId   String?
   /// Récurrence : les occurrences sont de vraies opérations indépendantes ; ce champ relie la série.
   recurrenceGroupId String?
+  /// Clé d'idempotence de création (parcours guidé, séries) : une même clé ne crée jamais deux opérations.
+  creationKey       String?                  @unique
   version           Int                      @default(1)
   updatedBy         String?
   createdAt         DateTime                 @default(now()) @db.Timestamptz(3)
@@ -2170,6 +2172,8 @@ model CommandSettings {
   maxOpenSignups     Int      @default(8)
   recurrenceMaxCount Int      @default(12)
   squadMaxMembers    Int      @default(12)
+  /// Rappels proposés par défaut à la création d'une opération (minutes avant le début). Vide = aucun rappel (valeur par défaut).
+  defaultReminderOffsets Int[] @default([])
   updatedBy          String?
   updatedAt          DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }

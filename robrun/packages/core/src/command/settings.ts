@@ -14,6 +14,7 @@ export async function getOperationSettings(
     maxOpenSignups: s?.maxOpenSignups ?? COMMAND_SETTINGS_DEFAULTS.maxOpenSignups,
     recurrenceMaxCount: s?.recurrenceMaxCount ?? COMMAND_SETTINGS_DEFAULTS.recurrenceMaxCount,
     squadMaxMembers: s?.squadMaxMembers ?? COMMAND_SETTINGS_DEFAULTS.squadMaxMembers,
+    defaultReminderOffsets: s?.defaultReminderOffsets ?? [],
     updatedAt: s?.updatedAt ?? null,
     updatedBy: s?.updatedBy ?? null,
   };
@@ -40,7 +41,9 @@ export async function saveOperationSettings(
       // L'auteur n'est PAS stocké ici (donnée personnelle hors chaîne d'effacement) : le journal d'audit le garde.
       update: { ...v.values },
     });
-    const changed = (Object.keys(v.values) as (keyof CommandSettingsValues)[]).filter((k) => v.values[k] !== before[k]);
+    const changed = (Object.keys(v.values) as (keyof CommandSettingsValues)[]).filter(
+      (k) => JSON.stringify(v.values[k]) !== JSON.stringify(before[k]),
+    );
     await writeAudit(tx, {
       category: 'SYSTEM',
       action: 'command.settings_updated',

@@ -193,10 +193,17 @@ describe('plan d’opération', () => {
     expect(await saveDebrief(prisma, actorOf(lead), LEAD, future, { lessons: 'x' }, NOW)).toMatchObject({ ok: false, code: 'not_started' });
   });
 
-  it('budget estimé masqué sans contributions.view', async () => {
+  it('budget estimé : écriture ET lecture réservées à contributions.view', async () => {
     const lead = await mkUser(1);
     const id = await mkEvent(lead);
-    await savePlan(prisma, actorOf(lead), LEAD, id, { budgetEstimate: '125000' }, null);
+    // Sans le droit financier, renseigner le budget est refusé (le reste du plan reste modifiable).
+    expect(await savePlan(prisma, actorOf(lead), LEAD, id, { budgetEstimate: '125000' }, null)).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    });
+    expect((await savePlan(prisma, actorOf(lead), LEAD, id, { difficulty: 'HARD' }, null)).ok).toBe(true);
+    const v = (await prisma.operationPlan.findUniqueOrThrow({ where: { eventId: id } })).version;
+    expect((await savePlan(prisma, actorOf(lead), LEAD_FIN, id, { budgetEstimate: '125000' }, v)).ok).toBe(true);
     expect((await getPlanView(prisma, pv(lead, LEAD), id))?.budgetEstimate).toBeNull();
     expect((await getPlanView(prisma, pv(lead, LEAD_FIN), id))?.budgetEstimate).toBe('125000');
   });

@@ -8,12 +8,24 @@ export interface CommandSettingsValues {
   maxOpenSignups: number;
   recurrenceMaxCount: number;
   squadMaxMembers: number;
+  /** Rappels proposés par défaut (minutes avant le début) ; vide = aucun rappel. Jamais imposé : modifiable à chaque création. */
+  defaultReminderOffsets: number[];
 }
+/** Décalages autorisés pour les rappels (minutes avant le début). */
+export const REMINDER_CHOICES = [
+  { minutes: 1440, label: '24 h avant' },
+  { minutes: 180, label: '3 h avant' },
+  { minutes: 60, label: '1 h avant' },
+  { minutes: 15, label: '15 min avant' },
+  { minutes: 5, label: '5 min avant' },
+  { minutes: 0, label: 'Au début' },
+] as const;
 export const COMMAND_SETTINGS_DEFAULTS: CommandSettingsValues = {
   defaultCapacity: null,
   maxOpenSignups: 8,
   recurrenceMaxCount: 12,
   squadMaxMembers: 12,
+  defaultReminderOffsets: [],
 };
 export const COMMAND_SETTINGS_BOUNDS = {
   defaultCapacity: { min: 2, max: 200 },
@@ -23,7 +35,7 @@ export const COMMAND_SETTINGS_BOUNDS = {
 } as const;
 
 export interface CommandSettingMeta {
-  id: keyof CommandSettingsValues;
+  id: Exclude<keyof CommandSettingsValues, 'defaultReminderOffsets'>;
   label: string;
   unit: string;
   what: string;
@@ -82,7 +94,14 @@ export const COMMAND_SETTING_META: CommandSettingMeta[] = [
 export function validateCommandSettings(
   input: Partial<Record<keyof CommandSettingsValues, unknown>>,
 ): { ok: true; values: CommandSettingsValues } | { ok: false; field: keyof CommandSettingsValues; message: string } {
-  const values: CommandSettingsValues = { ...COMMAND_SETTINGS_DEFAULTS };
+  const values: CommandSettingsValues = { ...COMMAND_SETTINGS_DEFAULTS, defaultReminderOffsets: [] };
+  const offs = input.defaultReminderOffsets;
+  if (offs !== undefined) {
+    const allowed = REMINDER_CHOICES.map((c) => c.minutes) as number[];
+    if (!Array.isArray(offs) || offs.length > 6 || offs.some((o) => typeof o !== 'number' || !allowed.includes(o)))
+      return { ok: false, field: 'defaultReminderOffsets', message: 'Rappels : choisissez parmi les propositions de la liste.' };
+    values.defaultReminderOffsets = [...new Set(offs as number[])].sort((a, b) => b - a);
+  }
   for (const meta of COMMAND_SETTING_META) {
     const v = input[meta.id];
     const b = COMMAND_SETTINGS_BOUNDS[meta.id];

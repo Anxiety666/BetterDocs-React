@@ -6,6 +6,7 @@ import {
   COMMAND_SETTINGS_BOUNDS,
   COMMAND_SETTINGS_DEFAULTS,
   COMMAND_SETTING_META,
+  REMINDER_CHOICES,
   validateCommandSettings,
   type CommandSettingsValues,
 } from '@robrun/core/src/command/settings-info';
@@ -30,21 +31,25 @@ export function CommandSettingsAdmin({ csrfToken }: { csrfToken: string }) {
 
 function Form({ initial, csrfToken, onSaved }: { initial: Loaded; csrfToken: string; onSaved: () => void }) {
   const feedback = useFeedback();
-  const [draft, setDraft] = useState<Record<keyof CommandSettingsValues, string>>({
+  const [draft, setDraft] = useState<Record<Exclude<keyof CommandSettingsValues, 'defaultReminderOffsets'>, string>>({
     defaultCapacity: initial.settings.defaultCapacity === null ? '' : String(initial.settings.defaultCapacity),
     maxOpenSignups: String(initial.settings.maxOpenSignups),
     recurrenceMaxCount: String(initial.settings.recurrenceMaxCount),
     squadMaxMembers: String(initial.settings.squadMaxMembers),
   });
+  const [offsets, setOffsets] = useState<number[]>(initial.settings.defaultReminderOffsets);
   const [saving, setSaving] = useState(false);
   const parsed = {
     defaultCapacity: draft.defaultCapacity.trim() === '' ? null : Number(draft.defaultCapacity),
     maxOpenSignups: Number(draft.maxOpenSignups),
     recurrenceMaxCount: Number(draft.recurrenceMaxCount),
     squadMaxMembers: Number(draft.squadMaxMembers),
+    defaultReminderOffsets: offsets,
   };
   const check = validateCommandSettings(parsed);
-  const dirty = (Object.keys(parsed) as (keyof CommandSettingsValues)[]).some((k) => parsed[k] !== initial.settings[k]);
+  const dirty = (Object.keys(parsed) as (keyof CommandSettingsValues)[]).some(
+    (k) => JSON.stringify(parsed[k]) !== JSON.stringify(initial.settings[k] ?? (k === 'defaultReminderOffsets' ? [] : undefined)),
+  );
 
   async function save() {
     if (!check.ok) return;
@@ -119,6 +124,25 @@ function Form({ initial, csrfToken, onSaved }: { initial: Loaded; csrfToken: str
           );
         })}
       </ul>
+      <fieldset className="rounded-xl border border-line p-4">
+        <legend className="px-1 text-sm font-medium">Rappels proposés à la création</legend>
+        <p className="text-xs text-muted">
+          Cochez les rappels qui seront pré-sélectionnés pour chaque nouvelle opération. Aucune case cochée = aucun rappel (valeur par
+          défaut). Les rappels ne s’envoient que si l’opération est publiée sur Discord ; ils se modifient opération par opération.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {REMINDER_CHOICES.map((c) => (
+            <label key={c.minutes} className="chip min-h-11 cursor-pointer gap-2 lg:min-h-0">
+              <input
+                type="checkbox"
+                checked={offsets.includes(c.minutes)}
+                onChange={(e) => setOffsets((o) => (e.target.checked ? [...o, c.minutes] : o.filter((x) => x !== c.minutes)))}
+              />
+              {c.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="btn btn-primary min-h-11" disabled={!dirty || !check.ok || saving}>
           {saving ? 'Enregistrement…' : 'Enregistrer les réglages'}

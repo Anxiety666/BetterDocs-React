@@ -8,7 +8,7 @@ import type { Lifecycle } from './templates';
 export type InitialState = 'DRAFT' | 'PLANNED' | 'REGISTRATION';
 
 export type CreateOperationResult =
-  PlanResult<{ eventId: string; lifecycle: Lifecycle }> | { ok: false; code: 'event_invalid'; reason: string };
+  PlanResult<{ eventId: string; lifecycle: Lifecycle; replayed?: boolean }> | { ok: false; code: 'event_invalid'; reason: string };
 
 /**
  * Création en UN SEUL bloc : opération + plan + état initial (jamais d'opération sans plan, jamais de brouillon visible un instant).
@@ -22,12 +22,19 @@ export async function createOperation(
   state: InitialState,
   now: Date,
   ctx: EventCtx,
+  /** Clé d'idempotence (16–64 caractères) : un double envoi du formulaire renvoie l'opération déjà créée au lieu d'en créer une seconde. */
+  creationKey?: string | null,
 ): Promise<CreateOperationResult> {
   if (!ctx.perms.has('events.create')) return { ok: false, code: 'not_found' };
   const bad = precheckPlan(plan);
   if (bad) return bad as CreateOperationResult;
   return prisma
     .$transaction(async (tx) => {
+      if (creationKey) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'op-create:' + creationKey}, 0))`;
+        const prior = await tx.operationPlan.findUnique({ where: { creationKey }, select: { eventId: true, lifecycle: true } });
+        if (prior) return { ok: true, eventId: prior.eventId, lifecycle: prior.lifecycle, replayed: true } as const;
+      }
       if (state === 'REGISTRATION') {
         await lockOpenSignups(tx);
         const cap = await openSignupsFull(tx, now);
@@ -47,6 +54,7 @@ export async function createOperation(
       if (!saved.ok) throw new RollbackPlan(saved);
       if (state !== 'PLANNED')
         await tx.operationPlan.update({ where: { eventId: created }, data: { lifecycle: state, version: { increment: 1 } } });
+      if (creationKey) await tx.operationPlan.update({ where: { eventId: created }, data: { creationKey } });
       await writeAudit(tx, {
         category: 'SYSTEM',
         action: 'operation.created_guided',

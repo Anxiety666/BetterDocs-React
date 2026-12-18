@@ -92,6 +92,8 @@ const PHASE_LABEL: Record<EventPhase, string> = {
 
 export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
   const open = i.phase === 'upcoming';
+  /** Opération préparée avec le COMMAND CENTER : les boutons de réponse n'apparaissent que lorsque les inscriptions sont ouvertes. */
+  const canRespond = open && (!i.plan || i.plan.lifecycle === 'REGISTRATION' || i.plan.lifecycle === 'READY');
   const color =
     i.phase === 'cancelled' ? 0x7f8c8d : /^#[0-9a-fA-F]{6}$/.test(i.primaryColor) ? parseInt(i.primaryColor.slice(1), 16) : 0xc0392b;
   const title = `${i.phase === 'cancelled' ? '[Annulée] ' : ''}${neutralizeLinks(i.title)}`;
@@ -134,16 +136,24 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
     author: { name: truncate(neutralizeMentions(`${i.siteName} · ${PHASE_LABEL[i.phase]}${i.restricted ? ' (réservée)' : ''}`), 256) },
     fields,
     footer: {
-      text: open ? 'Répondez avec les boutons ci-dessous ; vous pouvez changer d’avis avant le début.' : 'Les réponses sont closes.',
+      text: !open
+        ? 'Les réponses sont closes.'
+        : canRespond
+          ? 'Répondez avec les boutons ci-dessous ; vous pouvez changer d’avis avant le début.'
+          : 'Les inscriptions ne sont pas ouvertes pour le moment.',
     },
     timestamp: i.startsAt.toISOString(),
   };
   if (link) embed.url = link;
   const buttons: unknown[] = open
     ? [
-        { type: 2, style: 3, label: 'Présent', custom_id: eventButtonId(i.id, 'p') },
-        { type: 2, style: 2, label: 'Incertain', custom_id: eventButtonId(i.id, 'm') },
-        { type: 2, style: 4, label: 'Absent', custom_id: eventButtonId(i.id, 'a') },
+        ...(canRespond
+          ? [
+              { type: 2, style: 3, label: 'Présent', custom_id: eventButtonId(i.id, 'p') },
+              { type: 2, style: 2, label: 'Incertain', custom_id: eventButtonId(i.id, 'm') },
+              { type: 2, style: 4, label: 'Absent', custom_id: eventButtonId(i.id, 'a') },
+            ]
+          : []),
         { type: 2, style: 2, label: 'Qui vient ?', custom_id: eventButtonId(i.id, 'l') },
         ...(i.plan?.hasBriefing ? [{ type: 2, style: 1, label: 'Briefing', custom_id: eventButtonId(i.id, 'b') }] : []),
       ]
