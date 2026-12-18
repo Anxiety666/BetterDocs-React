@@ -54,4 +54,16 @@ describe('calendrier du centre de commandement', () => {
     for (const l of ics.split('\r\n')) expect(new TextEncoder().encode(l).length).toBeLessThanOrEqual(75);
     expect(foldIcsLine('é'.repeat(100)).split('\r\n ').join('')).toBe('é'.repeat(100));
   });
+  it('ICS : un titre ou une description ne peut pas injecter de propriété (CR, LF, CRLF, séparateurs)', () => {
+    const evil = 'Gentil\rATTENDEE:mailto:x@y\nURL:http://evil\r\nEND:VEVENT';
+    const ics = buildIcs(
+      [{ id: 'e2', title: evil, description: evil, startsAt: new Date('2026-12-18T19:00:00Z'), endsAt: new Date('2026-12-18T20:00:00Z') }],
+      new Date('2026-12-18T00:00:00Z'),
+    );
+    const lines = ics.split('\r\n').filter(Boolean);
+    expect(lines.some((l) => l.startsWith('ATTENDEE'))).toBe(false);
+    expect(lines.some((l) => l.startsWith('URL:'))).toBe(false);
+    expect(lines.filter((l) => l === 'END:VEVENT')).toHaveLength(1);
+    expect(ics.match(/\r(?!\n)/)).toBeNull();
+  });
 });

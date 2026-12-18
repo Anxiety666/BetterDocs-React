@@ -1,6 +1,7 @@
 'use client';
 
 import { Field } from './ui/setting';
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
@@ -209,7 +210,10 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
       <p className="card border-ok/40 p-4 text-sm" role="note">
         Cette page <strong>planifie</strong> le prochain départ du clan. Elle ne lance aucun Wipe, ne remet aucune finance à zéro et ne
         change ni les sessions ni les rôles : le Wipe financier reste une action distincte, manuelle et réservée aux administrateurs
-        principaux.
+        principaux.{' '}
+        <Link href="/commandement?vue=wipe" className="underline">
+          Ouvrir la préparation du Wipe (équipe, checklists, missions)
+        </Link>
       </p>
 
       {next && (

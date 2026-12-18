@@ -152,7 +152,7 @@ export interface IcsEvent {
 }
 const icsDate = (d: Date): string =>
   `${d.getUTCFullYear()}${z(d.getUTCMonth() + 1)}${z(d.getUTCDate())}T${z(d.getUTCHours())}${z(d.getUTCMinutes())}${z(d.getUTCSeconds())}Z`;
-const icsText = (s: string): string => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+const icsText = (s: string): string => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n');
 /** Pliage des lignes à 75 octets (RFC 5545 §3.1) sans couper un caractère multi-octets. */
 export function foldIcsLine(line: string): string {
   const enc = new TextEncoder();

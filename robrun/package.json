@@ -41,6 +41,7 @@
     "progression:catalogue": "tsx scripts/progression-catalogue.ts",
     "progression:demo": "tsx scripts/progression-demo-seed.ts",
     "command:demo": "tsx scripts/command-demo-seed.ts",
+    "command:perf": "tsx scripts/command-perf.ts",
     "progression:perf": "tsx scripts/progression-perf.ts",
     "progression:audit": "tsx scripts/progression-audit.ts"
   },

@@ -464,6 +464,16 @@ function PlanBody({
           <Link href="/strategie?onglet=equipement" className="text-sm underline">
             Composer l’équipement dans STRATEGY
           </Link>
+          <p className="text-xs text-dim">
+            Pour aller plus loin :{' '}
+            <Link href="/academie" className="underline">
+              guides de l’Académie
+            </Link>
+            {' · '}
+            <Link href="/encyclopedie/recherche?type=WEAPON" className="underline">
+              armes de l’encyclopédie
+            </Link>
+          </p>
           {manage && !cancelled && <LoadoutEditor plan={plan} onSave={(loadout) => savePlan({ loadout }, 'Équipement enregistré.')} />}
         </section>
 
