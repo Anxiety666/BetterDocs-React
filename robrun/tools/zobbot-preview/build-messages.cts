@@ -9,6 +9,7 @@ import {
   PRESET_STYLES,
   PRESET_STYLE_LABELS,
   applyCustomization,
+  buildEventMessage,
   buildCustomSample,
   buildPreset,
   presetLinkOf,
@@ -164,6 +165,67 @@ messages.push(
       ].join('\n'),
     ),
   ),
+);
+
+// COMMAND CENTER (13.4) : annonces d'opération avec plan, construites par le VRAI constructeur `buildEventMessage` (valeurs fictives).
+const opBase = {
+  id: 'cdemoopconvoi0000000000a',
+  title: 'Convoi blindé du soir',
+  description: 'Escorte du convoi jusqu’au point de livraison.',
+  objective: 'Livrer le convoi sans perte',
+  startsAt: new Date('2027-01-16T19:30:00.000Z'),
+  durationMinutes: 90,
+  capacity: 6,
+  organizerName: 'Léa',
+  phase: 'upcoming' as const,
+  counts: { present: 3, maybe: 1, absent: 0 },
+  restricted: false,
+  siteName: 'ROB RUN',
+  primaryColor: '#c0392b',
+  siteUrl: SITE,
+};
+const commandOp = (key: string, label: string, body: unknown) => ({
+  kind: 'command',
+  automation: key,
+  group: 'command',
+  groupLabel: 'COMMAND CENTER',
+  label,
+  style: '',
+  styleLabel: '',
+  recommended: false,
+  body,
+});
+const plan = (lifecycle: 'PLANNED' | 'REGISTRATION' | 'READY' | 'CANCELLED', over: object = {}) => ({
+  difficultyLabel: 'Difficile',
+  lifecycle,
+  mainObjective: 'Livrer le convoi à la raffinerie',
+  leaderName: 'Léa',
+  minParticipants: 4,
+  hasBriefing: true,
+  ...over,
+});
+messages.push(
+  commandOp(
+    'op-open',
+    'Annonce : inscriptions ouvertes, briefing disponible',
+    buildEventMessage({ ...opBase, plan: plan('REGISTRATION') }),
+  ),
+  commandOp(
+    'op-ready',
+    'Annonce mise à jour : équipe prête (message existant modifié)',
+    buildEventMessage({ ...opBase, counts: { present: 5, maybe: 0, absent: 1 }, plan: plan('READY') }),
+  ),
+  commandOp(
+    'op-planned',
+    'Annonce : opération planifiée, inscriptions pas encore ouvertes',
+    buildEventMessage({ ...opBase, counts: { present: 0, maybe: 0, absent: 0 }, plan: plan('PLANNED', { hasBriefing: false }) }),
+  ),
+  commandOp(
+    'op-cancelled',
+    'Annonce mise à jour : opération annulée',
+    buildEventMessage({ ...opBase, phase: 'cancelled', plan: plan('CANCELLED', { hasBriefing: false }) }),
+  ),
+  commandOp('op-plain', 'Annonce sans plan (inchangée depuis la phase 7)', buildEventMessage(opBase)),
 );
 
 const out = path.resolve('tools/reports/zobbot');

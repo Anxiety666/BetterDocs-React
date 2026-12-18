@@ -114,6 +114,7 @@ const groups = [
   ['extra', 'Variantes'],
   ['commands', 'Commandes d’exemple'],
   ['progression', 'Progression et profil'],
+  ['command', 'COMMAND CENTER : annonces d’opération'],
 ];
 const jobs = [];
 for (const [g, label] of groups) {
