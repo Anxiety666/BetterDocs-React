@@ -64,12 +64,12 @@ export async function handleProgressionClan(deps: Deps, req: Request): Promise<R
   return run(() => pg.getClanOverview(deps.prisma, viewerOf(g.ctx), deps.now()));
 }
 export async function handleProgressionSeasons(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: OWN, userLimit: read });
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
   if (!g.ok) return g.response;
   return run(() => pg.getSeasons(deps.prisma, viewerOf(g.ctx)));
 }
 export async function handleProgressionLeaderboard(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: OWN, userLimit: read });
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
   if (!g.ok) return g.response;
   const board = new URL(req.url).searchParams.get('board') ?? 'xp';
   if (!(pg.BOARDS as readonly string[]).includes(board)) return apiError(400, 'requete_invalide', 'Classement inconnu.');
@@ -357,18 +357,20 @@ const historySchema = z.union([
   z.object({ resume: z.string().regex(/^hist-[a-z0-9]{6,12}$/u) }).strict(),
 ]);
 export async function handleAdminProgressionHistory(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, SENSITIVE);
+  const g = await guardApi(deps, req, { ...SENSITIVE, consider: ['contributions.view'] });
   if (!g.ok) return g.response;
   const body = await readJson(req, historySchema, 512);
   if (!body.ok) return body.response;
   const d = body.data;
   if ('resume' in d) return run<unknown>(() => pg.resumeHistory(deps.prisma, d.resume, actorOf(g.ctx), deps.now()));
   const from = new Date(d.from);
-  return run<unknown>(() =>
-    d.apply
-      ? pg.applyHistory(deps.prisma, from, actorOf(g.ctx), d.fingerprint, deps.now())
-      : pg.previewHistory(deps.prisma, from, deps.now()),
-  );
+  const canFinance = g.ctx.permissions.has('contributions.view');
+  return run<unknown>(async () => {
+    if (d.apply) return pg.applyHistory(deps.prisma, from, actorOf(g.ctx), d.fingerprint, deps.now());
+    const preview = await pg.previewHistory(deps.prisma, from, deps.now());
+    // Sans droit sur les finances, le détail par membre (expérience complète) n'est pas montré ; l'empreinte reste calculée sur les données complètes.
+    return canFinance ? preview : { ...preview, top: [] };
+  });
 }
 export async function handleAdminProgressionHistoryRevert(deps: Deps, req: Request, batchId: string): Promise<Response> {
   const g = await guardApi(deps, req, SENSITIVE);

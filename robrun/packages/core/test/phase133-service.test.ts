@@ -213,6 +213,40 @@ describe('administration : corrections et garde-fous', () => {
   });
 });
 
+describe('revue de sécurité 13.3.1 : membres partis et podium des saisons', () => {
+  it('un membre parti disparaît du classement', async () => {
+    await enable();
+    await addModule('mp');
+    const a = await mkUser('present');
+    const b = await mkUser('parti');
+    for (const u of [a, b]) {
+      await p.academyProgress.create({ data: { userId: u.id, moduleSlug: 'mp', completedAt: NOW } });
+      await reconcileUser(p, u.id, { now: NOW });
+    }
+    await p.user.update({ where: { id: b.id }, data: { inGuild: false } });
+    const board = await pg.getLeaderboard(p, { userId: a.id, canFinance: false }, 'xp', NOW);
+    expect(board.rows.map((r: { name: string }) => r.name)).not.toContain('parti');
+  });
+  it('le podium d’une saison close n’expose pas l’expérience financière à qui n’a pas le droit', async () => {
+    await enable();
+    await addModule('mq');
+    const a = await mkUser('academie');
+    const b = await mkUser('riche');
+    const s = await pg.createSeason(p, { name: 'Saison revue', startsAt: new Date(NOW.getTime() - DAY) }, ADMIN, NOW);
+    await p.academyProgress.create({ data: { userId: a.id, moduleSlug: 'mq', completedAt: NOW } });
+    await contribute(b.discordId, '1000');
+    await reconcileUser(p, a.id, { now: NOW });
+    await reconcileUser(p, b.id, { now: NOW });
+    await pg.closeSeason(p, s.id, ADMIN, NOW);
+    const pub = await pg.getSeasons(p, { userId: a.id, canFinance: false });
+    const full = await pg.getSeasons(p, { userId: a.id, canFinance: true });
+    const pubXp = Object.fromEntries(pub.seasons[0]!.podium.map((r: { name: string; xp: number }) => [r.name, r.xp]));
+    const fullXp = Object.fromEntries(full.seasons[0]!.podium.map((r: { name: string; xp: number }) => [r.name, r.xp]));
+    expect(pubXp['riche'] ?? 0).toBeLessThanOrEqual(fullXp['riche'] ?? 0);
+    if (fullXp['riche']) expect(pubXp['riche'] ?? 0).toBeLessThan(fullXp['riche']);
+  });
+});
+
 describe('saisons', () => {
   it('une saison se crée et se clôture à la main ; les trophées et l’expérience permanente restent', async () => {
     await enable();

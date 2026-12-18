@@ -6,7 +6,7 @@ import { TROPHY_BY_KEY, describeTier, trophyFinancial, type Rarity } from './cat
 import { levelBand, levelOf } from './curve';
 import { loadConfig } from './engine';
 import { isFinancialClanMetric } from './goals';
-import { publicXp } from './service';
+import { isXpDerivedMetric, publicXp } from './service';
 
 /**
  * Notifications Discord de progression (phase 13.3) : désactivées par défaut, salon choisi par l'administrateur. Le site met en file
@@ -89,7 +89,7 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
   if (n.kind === 'TROPHY') {
     const def = typeof payload.key === 'string' ? TROPHY_BY_KEY.get(payload.key) : undefined;
     const tier = Number(payload.tier);
-    if (!def || trophyFinancial(def) || def.secret || !Number.isInteger(tier)) return null; // ni financier ni secret dans un salon
+    if (!def || trophyFinancial(def) || isXpDerivedMetric(def.metric) || def.secret || !Number.isInteger(tier)) return null; // ni financier, ni dérivé de l'expérience complète, ni secret dans un salon
     const t = def.tiers[tier - 1];
     if (!t) return null;
     return {

@@ -602,6 +602,11 @@ export async function applyHistory(
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('xp:settings'))`;
     const cur = await loadConfig(tx);
+    // Contrôles refaits SOUS le verrou : deux applications simultanées ne peuvent pas s'enchaîner.
+    if (cur.historyLog.some((h) => !h.undone && !h.completedAt))
+      throw new ProgressionError('pending', 'Une reprise est déjà en cours ou interrompue : reprenez-la ou annulez-la d’abord.', 409);
+    if (cur.countingFrom && from >= cur.countingFrom)
+      throw new ProgressionError('from', 'La reprise doit remonter avant le début actuel du comptage.', 409);
     const entry: HistoryEntry = {
       batchId,
       from: from.toISOString(),

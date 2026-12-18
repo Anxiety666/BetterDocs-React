@@ -97,6 +97,18 @@ describe('notifications de progression', () => {
     expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
   });
 
+  it('n’annoncent jamais un trophée dérivé de l’expérience complète (niveau, semaines actives…)', async () => {
+    await settings({ notifyChannelId: CH });
+    const pub = await member('public2', 'CLAN');
+    const { key: derivedKey } = TROPHIES.find((t) => t.metric === 'level' && !trophyFinancial(t) && !t.secret)!;
+    await db().progressionNotice.create({
+      data: { kind: 'TROPHY', userId: pub.id, ref: `T:${derivedKey}:1`, payload: { key: derivedKey, tier: 1 } },
+    });
+    const r = await run();
+    expect(r.sent).toBe(0);
+    expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
+  });
+
   it('marquent ERROR un salon refusé (jamais relancé)', async () => {
     await settings({ notifyChannelId: '830000000000009999' });
     const u = await member('alice', 'CLAN');

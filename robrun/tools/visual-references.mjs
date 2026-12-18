@@ -188,7 +188,8 @@ switch (cmd) {
     if (unknown.length) throw new Error(`Aucun écart relu pour : ${unknown.join(', ')}. Lancez la suite puis \`review\`.`);
     // Les pages PROGRESSION (13.3.1) se comparent sur le jeu enrichi ; toutes les autres, sur le jeu d'origine. Jamais de mélange dans un appel.
     const isProg = (p) => /^(admin-)?progression/.test(p);
-    if (pages.some(isProg) && !pages.every(isProg)) throw new Error('Ne mélangez pas pages PROGRESSION et autres pages : deux jeux de données distincts.');
+    if (pages.some(isProg) && !pages.every(isProg))
+      throw new Error('Ne mélangez pas pages PROGRESSION et autres pages : deux jeux de données distincts.');
     const prog = pages.every(isProg);
     const expected = prog ? m.demoDataFingerprintProgression : m.demoDataFingerprint;
     const fp = demoFingerprint(prog);

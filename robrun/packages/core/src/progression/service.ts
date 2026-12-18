@@ -220,6 +220,7 @@ export interface TitleDto {
 }
 /** Mesures déduites de l'expérience complète (donc indirectement des contributions) : invisibles pour qui n'a pas le droit de voir les finances. */
 const XP_DERIVED_METRICS = new Set<string>(['level', 'weeks_active', 'challenges_completed', 'goals_helped']);
+export const isXpDerivedMetric = (metric: string): boolean => XP_DERIVED_METRICS.has(metric);
 const XP_DERIVED_TROPHY_KEYS: string[] = TROPHIES.filter((t) => XP_DERIVED_METRICS.has(t.metric)).map((t) => t.key);
 function titleXpDerived(def: TitleDef): boolean {
   const cond = def.condition;
@@ -799,10 +800,17 @@ export async function getLeaderboard(
   };
   if (!base.enabled) return base;
   if (board === 'season' && !cfg.seasonsEnabled) return { ...base, enabled: false };
-  const visible = await prisma.progressionProfile.findMany({
+  const visibleAll = await prisma.progressionProfile.findMany({
     where: { visibility: 'CLAN' },
     select: { userId: true, equippedTitle: true },
   });
+  // Un membre parti du serveur disparaît des classements (comme sa fiche).
+  const present = new Set(
+    (await prisma.user.findMany({ where: { id: { in: visibleAll.map((p) => p.userId) }, inGuild: true }, select: { id: true } })).map(
+      (u) => u.id,
+    ),
+  );
+  const visible = visibleAll.filter((p) => present.has(p.userId));
   const ids = visible.map((p) => p.userId);
   base.optedIn = ids.includes(viewer.userId);
   if (!ids.length) return base;
@@ -968,7 +976,7 @@ export async function adminOverview(prisma: PrismaClient, now: Date = new Date()
   ]);
   return {
     now: now.toISOString(),
-    settings: { ...cfg, disabledFeatures: [...cfg.disabledFeatures] },
+    settings: { ...cfg, disabledFeatures: [...cfg.disabledFeatures], historyLog: cfg.historyLog.map(({ by: _by, ...h }) => h) },
     rules: [...rules.values()]
       .filter((r) => viewer.canFinance || !r.def.financial)
       .map((r) => ({
@@ -1121,14 +1129,34 @@ export async function getSeasons(prisma: PrismaClient, viewer: Viewer): Promise<
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled || !cfg.seasonsEnabled) return { enabled: false, seasons: [] };
   const seasons = await prisma.season.findMany({ orderBy: { number: 'desc' }, take: 12 });
-  const visible = new Set(
-    (await prisma.progressionProfile.findMany({ where: { visibility: 'CLAN' }, select: { userId: true } })).map((p) => p.userId),
+  const clanIds = (await prisma.progressionProfile.findMany({ where: { visibility: 'CLAN' }, select: { userId: true } })).map(
+    (p) => p.userId,
   );
+  const visible = new Set(
+    (await prisma.user.findMany({ where: { id: { in: clanIds }, inGuild: true }, select: { id: true } })).map((u) => u.id),
+  );
+  const fin = viewer.canFinance ? null : await financialEventFilter(prisma);
   const out: SeasonView[] = [];
   for (const s of seasons) {
     const results = await prisma.seasonResult.findMany({ where: { seasonId: s.id }, orderBy: [{ rank: 'asc' }, { userId: 'asc' }] });
     const mine = results.find((r) => r.userId === viewer.userId);
-    const top = results.filter((r) => visible.has(r.userId)).slice(0, 3);
+    let ranked = results.filter((r) => visible.has(r.userId)).map((r) => ({ userId: r.userId, rank: r.rank, xp: r.xp }));
+    if (fin) {
+      // Sans droit sur les finances : points et rang recalculés sur l'expérience PUBLIQUE (jamais l'expérience financière figée à la clôture).
+      const sums = await prisma.xpEvent.groupBy({
+        by: ['userId'],
+        where: { seasonId: s.id, userId: { in: ranked.map((r) => r.userId) }, ...fin },
+        _sum: { points: true },
+      });
+      const pub = new Map(sums.map((r) => [r.userId, Math.max(0, r._sum.points ?? 0)]));
+      const list = ranked
+        .map((r) => ({ userId: r.userId, xp: pub.get(r.userId) ?? 0 }))
+        .filter((r) => r.xp > 0)
+        .sort((a, b) => b.xp - a.xp || a.userId.localeCompare(b.userId));
+      ranked = list.map((r, i) => ({ ...r, rank: i > 0 && list[i - 1]!.xp === r.xp ? 0 : i + 1 }));
+      for (let i = 0; i < ranked.length; i++) if (ranked[i]!.rank === 0) ranked[i]!.rank = ranked[i - 1]!.rank;
+    }
+    const top = ranked.slice(0, 3);
     const users = await prisma.user.findMany({
       where: { id: { in: top.map((t) => t.userId) } },
       select: { id: true, username: true, globalName: true },
