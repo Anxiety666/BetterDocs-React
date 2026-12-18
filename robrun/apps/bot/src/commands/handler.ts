@@ -57,6 +57,7 @@ import {
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
+import { runProgressionCommandInteraction } from './progression-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 import { explainDiscordError } from './discord-errors';
@@ -233,6 +234,12 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
     case 'equipement':
     case 'progression':
       return runStrategyCommandInteraction(env, i, name);
+    case 'niveau':
+    case 'succes':
+    case 'defis':
+    case 'titres':
+    case 'objectifs':
+      return runProgressionCommandInteraction(env, i, name, actor);
     case 'question':
     case 'guide':
     case 'item':

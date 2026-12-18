@@ -45,6 +45,12 @@ export const COMMAND_NAMES = [
   // Phase 12.3 : ZOBIUM STRATEGY (calculateurs ; le site détaille)
   'equipement',
   'progression',
+  // Phase 13.3 : PROGRESSION (lecture seule ; `/progression` désignait déjà le calculateur STRATEGY, d'où `/niveau`)
+  'niveau',
+  'succes',
+  'defis',
+  'titres',
+  'objectifs',
 ] as const;
 export type CommandName = (typeof COMMAND_NAMES)[number];
 
@@ -368,6 +374,33 @@ export const ZOBIUM_COMMANDS: readonly CommandSpec[] = [
   }),
 ];
 
+/** Phase 13.3 : commandes de PROGRESSION. Lecture seule de l'état déjà synchronisé par le site ; réponses privées ; droit du site `profile.view`. */
+const prog = (name: CommandName, description: string, usage: string): CommandSpec => ({
+  name,
+  description,
+  usage,
+  required: ['profile.view'],
+  considered: ['contributions.view'],
+  writes: false,
+  shareable: false,
+  options: [],
+});
+export const PROGRESSION_COMMANDS: readonly CommandSpec[] = [
+  prog(
+    'niveau',
+    'Votre niveau, votre expérience et vos prochaines récompenses',
+    '`/niveau` — niveau, barre d’expérience, titre équipé et prochains paliers.',
+  ),
+  prog(
+    'succes',
+    'Vos trophées et ceux qui sont presque à portée',
+    '`/succes` — trophées débloqués par catégorie et accomplissements proches (les secrets restent cachés).',
+  ),
+  prog('defis', 'Vos défis en cours', '`/defis` — défis quotidiens, hebdomadaires, mensuels et d’événement, sans obligation.'),
+  prog('titres', 'Vos titres honorifiques', '`/titres` — titres débloqués et à débloquer ; l’équipement se fait sur le site.'),
+  prog('objectifs', 'Objectifs collectifs du clan', '`/objectifs` — avancement des objectifs et accomplissements collectifs.'),
+];
+
 export const COMMANDS: readonly CommandSpec[] = [
   {
     name: 'profil',
@@ -649,6 +682,7 @@ export const COMMANDS: readonly CommandSpec[] = [
     ],
   },
   ...ZOBIUM_COMMANDS,
+  ...PROGRESSION_COMMANDS,
 ];
 
 const BY_NAME: ReadonlyMap<string, CommandSpec> = new Map(COMMANDS.map((c) => [c.name, c]));

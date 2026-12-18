@@ -306,6 +306,7 @@ const HELP_GROUPS: { title: string; short: string; names: readonly string[] }[] 
       'progression',
     ],
   },
+  { title: '🏆 Progression', short: 'Progression', names: ['niveau', 'succes', 'defis', 'titres', 'objectifs'] },
   { title: '🔗 Pratique', short: 'Pratique', names: ['site', 'aide'] },
 ];
 /** Pages du site proposées en boutons, selon les commandes disponibles (aucun droit nouveau : le site revérifie tout). */
@@ -315,6 +316,7 @@ const HELP_LINKS: { command: string; label: string; path: string }[] = [
   { command: 'serveurs', label: 'Renseignements', path: '/renseignements' },
   { command: 'wipe', label: 'Opérations', path: '/operations' },
   { command: 'equipement', label: 'ZOBIUM STRATEGY', path: '/strategie' },
+  { command: 'niveau', label: 'Progression', path: '/progression' },
 ];
 
 /** Découpe des lignes en champs d'au plus 1 024 caractères (limite Discord) sans couper une ligne. */

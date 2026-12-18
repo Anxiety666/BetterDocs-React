@@ -37,6 +37,11 @@ export const COMMAND_EXAMPLES: Record<string, string[]> = {
   prison: ['/prison sujet:Évasion'],
   equipement: ['/equipement budget:80k style:Discret'],
   progression: ['/progression objectifs:Harris 500, Looty Bay Bank'],
+  niveau: ['/niveau'],
+  succes: ['/succes'],
+  defis: ['/defis'],
+  titres: ['/titres'],
+  objectifs: ['/objectifs'],
   site: ['/site'],
   aide: ['/aide'],
 };

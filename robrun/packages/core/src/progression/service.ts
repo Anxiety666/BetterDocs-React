@@ -30,6 +30,8 @@ import { clanMetricValue, evaluateGoals, goalProgress, isFinancialClanMetric, ty
 export interface Viewer {
   userId: string;
   canFinance: boolean;
+  /** Lecture seule : aucune synchronisation n'est lancée (le bot Discord n'a pas le droit d'écrire ; il lit l'état déjà synchronisé par le site). */
+  readOnly?: boolean;
 }
 
 const SHOWCASE_MAX = 6;
@@ -374,8 +376,10 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
     seasonsEnabled: false,
   });
   if (!cfg.enabled) return empty();
-  await ensureSystemChallenges(prisma);
-  await touchUser(prisma, viewer.userId, now);
+  if (!viewer.readOnly) {
+    await ensureSystemChallenges(prisma);
+    await touchUser(prisma, viewer.userId, now);
+  }
   const st = await userState(prisma, viewer.userId, now, cfg);
   if (!st) return empty();
   const prof = await prisma.progressionProfile.findUnique({ where: { userId: viewer.userId } });
@@ -459,7 +463,7 @@ export async function getTrophies(
 ): Promise<{ categories: { name: string; items: TrophyDto[] }[]; unlocked: number; total: number }> {
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled || cfg.disabledFeatures.has('trophies')) return { categories: [], unlocked: 0, total: 0 };
-  await touchUser(prisma, viewer.userId, now);
+  if (!viewer.readOnly) await touchUser(prisma, viewer.userId, now);
   const st = await userState(prisma, viewer.userId, now, cfg);
   if (!st) return { categories: [], unlocked: 0, total: 0 };
   const defs = visibleTrophyDefs(viewer);
@@ -734,7 +738,7 @@ export async function getLeaderboard(
 }
 
 // ---------------------------------------------------------------------------------------------------------- objectifs et jalons du clan
-export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance: boolean }, now: Date = new Date()) {
+export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance: boolean; readOnly?: boolean }, now: Date = new Date()) {
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled)
     return {
@@ -742,7 +746,7 @@ export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance
       milestones: [] as { key: string; name: string; rarity: Rarity; at: number; value: number; reached: boolean }[],
       records: [] as { label: string; value: string }[],
     };
-  await evaluateGoals(prisma, now);
+  if (!viewer.readOnly) await evaluateGoals(prisma, now);
   const goals = cfg.disabledFeatures.has('goals')
     ? []
     : (

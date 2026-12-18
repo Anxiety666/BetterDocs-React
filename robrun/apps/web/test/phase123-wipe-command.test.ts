@@ -50,8 +50,8 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('/wipe — enregistrement et aide', () => {
-  it('34 commandes depuis ZOBIUM STRATEGY ; /wipe a six sous-commandes et aucune option au premier niveau', () => {
-    expect(COMMAND_NAMES).toHaveLength(34);
+  it('39 commandes depuis PROGRESSION (dont 34 jusqu’à ZOBIUM STRATEGY) ; /wipe a six sous-commandes et aucune option au premier niveau', () => {
+    expect(COMMAND_NAMES).toHaveLength(39);
     const spec = getCommandSpec('wipe')!;
     expect(spec.options.map((o) => o.name)).toEqual(['planifier', 'modifier', 'annoncer', 'infos', 'annuler', 'estimation']);
     expect(spec.options.every((o) => o.type === 1)).toBe(true);

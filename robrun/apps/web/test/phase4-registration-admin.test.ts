@@ -49,7 +49,7 @@ describe('définition des commandes', () => {
       COMMAND_NAMES.map((n) => [n, { command: n, enabled: true, allowPublic: false, version: 0, updatedBy: null, updatedAt: null }]),
     ) as CommandSettings;
 
-  it('les 34 commandes (15 existantes + 17 de la phase 12.1 + 2 de ZOBIUM STRATEGY), sans permission native ni message privé', () => {
+  it('les 39 commandes (15 existantes + 17 de la phase 12.1 + 2 de ZOBIUM STRATEGY + 5 de PROGRESSION), sans permission native ni message privé', () => {
     expect(payload().map((p) => p.name)).toEqual([
       // 15 commandes historiques, inchangées et dans le même ordre
 
@@ -89,6 +89,12 @@ describe('définition des commandes', () => {
       // phase 12.3
       'equipement',
       'progression',
+      // phase 13.3
+      'niveau',
+      'succes',
+      'defis',
+      'titres',
+      'objectifs',
     ]);
     for (const p of payload()) {
       expect(p).toMatchObject({ type: 1, dm_permission: false, default_member_permissions: null });
@@ -171,15 +177,15 @@ describe('définition des commandes', () => {
 describe('enregistrement automatique sur le serveur configuré', () => {
   it('enregistre les commandes sur LE serveur configuré, avec le jeton du bot, puis ne refait rien tant que rien ne change', async () => {
     const first = await syncGuildCommands(reg());
-    expect(first).toEqual({ status: 'registered', count: 34 });
+    expect(first).toEqual({ status: 'registered', count: 39 });
     expect(c.env.fake.guildCommands.map((x) => x.name)).toEqual(COMMANDS.map((x) => x.name));
     expect(puts()).toHaveLength(1);
     expect(puts()[0]!.path).toBe(`/applications/${c.env.fake.application.id}/guilds/${GUILD_ID}/commands`);
     expect(puts()[0]!.auth).toBe(`Bot ${TOKEN}`);
     const state = await c.env.deps.prisma.discordCommandRegistration.findUniqueOrThrow({ where: { id: 'guild' } });
-    expect(state).toMatchObject({ status: 'ok', commandCount: 34, lastError: null, applicationId: c.env.fake.application.id });
+    expect(state).toMatchObject({ status: 'ok', commandCount: 39, lastError: null, applicationId: c.env.fake.application.id });
     expect(await c.env.deps.prisma.auditLog.count({ where: { action: 'discord_command.registered' } })).toBe(1);
-    expect(await syncGuildCommands(reg())).toEqual({ status: 'unchanged', count: 34 });
+    expect(await syncGuildCommands(reg())).toEqual({ status: 'unchanged', count: 39 });
     expect(puts()).toHaveLength(1); // idempotent : aucun nouvel appel
   });
 
@@ -188,7 +194,7 @@ describe('enregistrement automatique sur le serveur configuré', () => {
     await c.env.deps.prisma.discordCommandSetting.create({ data: { command: 'classement', enabled: false } });
     expect((await syncGuildCommands(reg())).status).toBe('registered');
     expect(c.env.fake.guildCommands.map((x) => x.name)).not.toContain('classement');
-    expect(c.env.fake.guildCommands).toHaveLength(33);
+    expect(c.env.fake.guildCommands).toHaveLength(38);
     await c.env.deps.prisma.discordCommandSetting.update({ where: { command: 'classement' }, data: { enabled: true } });
     await syncGuildCommands(reg());
     expect(c.env.fake.guildCommands.map((x) => x.name)).toContain('classement');
