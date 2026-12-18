@@ -14,6 +14,7 @@ import { RECURRENCE_LABEL, RECURRENCES } from '@robrun/core/src/command/calendar
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
+import { TeamReadinessPanel } from './team-readiness';
 import { ReadinessPill, fmtDay, fmtTime, fmtWhen, kindLabel, useGet } from './command-shared';
 
 interface PlanView {
@@ -323,6 +324,17 @@ function PlanBody({
   return (
     <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
       <div className="space-y-5">
+        {manage && !cancelled && (
+          <TeamReadinessPanel
+            id={id}
+            reloadKey={
+              plan.version * 10_000 +
+              plan.checklist.filter((c) => c.done).length * 100 +
+              plan.roster.length +
+              plan.registrations.present * 1000
+            }
+          />
+        )}
         {manage && !cancelled && (
           <section className="card space-y-2 p-4" aria-labelledby="pl-life">
             <h2 id="pl-life" className="sec-title">

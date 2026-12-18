@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { handleCommandAssets, handleCommandMembers } from '@/server/handlers/command';
+import { handleCommandAssets, handleCommandMembers, handleMyPreparation, handleTeamReadiness } from '@/server/handlers/command';
 import { R as ROLES, json, member, request, setupPhase2, type Env } from './phase2-helpers';
 
 let env: Env;
@@ -57,5 +57,24 @@ describe('COMMAND CENTER : sélecteurs', () => {
     expect(
       (await handleCommandMembers(env.deps, request('/api/command/members?q=' + 'a'.repeat(41), { cookie: lead.session.cookie! }))).status,
     ).toBe(400);
+  });
+
+  it('ma préparation : 401/403, DTO du lecteur ; synthèse collective : 404 pour un simple membre, identifiant validé', async () => {
+    expect((await handleMyPreparation(env.deps, request('/api/command/preparation'))).status).toBe(401);
+    const none = await member(env, 'sans', [ROLES.PROFILE]);
+    expect((await handleMyPreparation(env.deps, request('/api/command/preparation', { cookie: none.session.cookie! }))).status).toBe(403);
+    const viewer = await member(env, 'lecteur', [ROLE_VIEW]);
+    const res = await handleMyPreparation(env.deps, request('/api/command/preparation', { cookie: viewer.session.cookie! }));
+    expect(res.status).toBe(200);
+    expect((await json<{ preparation: { next: unknown; gear: unknown[] } }>(res)).preparation).toMatchObject({ next: null, gear: [] });
+    expect(
+      (await handleTeamReadiness(env.deps, request('/api/command/operations/x/readiness', { cookie: viewer.session.cookie! }), 'x')).status,
+    ).toBe(400);
+    const id = 'c' + 'a'.repeat(24);
+    expect(
+      (await handleTeamReadiness(env.deps, request(`/api/command/operations/${id}/readiness`, { cookie: viewer.session.cookie! }), id))
+        .status,
+    ).toBe(404);
+    expect((await handleTeamReadiness(env.deps, request(`/api/command/operations/${id}/readiness`), id)).status).toBe(401);
   });
 });

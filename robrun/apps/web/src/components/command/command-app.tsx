@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { CommandCalendar } from './command-calendar';
+import { CommandPrep } from './command-prep';
 import { CommandAvailability } from './command-availability';
 import { CommandMissions } from './command-missions';
 import { CommandSquads } from './command-squads';
@@ -35,6 +36,7 @@ export function CommandApp(props: CommandAppProps) {
         ))}
       </nav>
       {tab === 'centre' && <Hub {...props} />}
+      {tab === 'preparation' && <CommandPrep csrfToken={props.csrfToken} canRespond={props.canRespond} />}
       {tab === 'calendrier' && <CommandCalendar canCreate={props.canCreate} />}
       {tab === 'disponibilites' && (
         <CommandAvailability csrfToken={props.csrfToken} canRespond={props.canRespond} canManage={props.canManage} />

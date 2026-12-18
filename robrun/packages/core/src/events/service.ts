@@ -116,7 +116,13 @@ export function eventPhase(ev: { status: string; startsAt: Date; endsAt: Date },
 
 export function visibleFilter(roleIds: readonly string[], seeAll: boolean): Prisma.ClanEventWhereInput {
   if (seeAll) return {};
-  return { OR: [{ roles: { none: {} } }, ...(roleIds.length ? [{ roles: { some: { roleId: { in: [...roleIds] } } } }] : [])] };
+  // Un brouillon d'opération (COMMAND CENTER) n'est visible que des gestionnaires.
+  return {
+    AND: [
+      { OR: [{ roles: { none: {} } }, ...(roleIds.length ? [{ roles: { some: { roleId: { in: [...roleIds] } } } }] : [])] },
+      { NOT: { plan: { is: { lifecycle: 'DRAFT' } } } },
+    ],
+  };
 }
 
 // ------------------------------------------------------------------ validation

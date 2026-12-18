@@ -155,6 +155,7 @@ export function OpLink({
 
 export const TABS = [
   { id: 'centre', label: 'Centre' },
+  { id: 'preparation', label: 'Ma préparation' },
   { id: 'calendrier', label: 'Calendrier' },
   { id: 'disponibilites', label: 'Disponibilités' },
   { id: 'escouades', label: 'Escouades' },

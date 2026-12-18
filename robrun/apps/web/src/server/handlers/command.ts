@@ -6,6 +6,8 @@ import {
   archiveSquad,
   calendarItems,
   commandOverview,
+  myPreparation,
+  teamReadiness,
   createMission,
   createSeries,
   exportIcs,
@@ -680,4 +682,32 @@ export async function handleCommandMembers(deps: Deps, req: Request): Promise<Re
     select: { id: true, username: true, globalName: true },
   });
   return jsonResponse({ members: users.map((u) => ({ id: u.id, name: u.globalName ?? u.username })) });
+}
+
+// ------------------------------------------------------------------------------------------------ préparation
+/** GET /api/command/preparation — « Ma préparation » : uniquement les données du lecteur (équipement DÉCLARÉ, jamais l'inventaire du jeu). */
+export async function handleMyPreparation(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.view'],
+    consider: SEES,
+    userLimit: { name: 'command-prep', limit: 90, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const now = deps.now();
+  const prep = await myPreparation(deps.prisma, pv(g.ctx), now);
+  return jsonResponse({ serverNow: now.toISOString(), preparation: prep });
+}
+
+/** GET /api/command/operations/{id}/readiness — synthèse collective réservée aux gestionnaires (sinon 404 : l'opération n'existe pas pour les autres). */
+export async function handleTeamReadiness(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.view'],
+    consider: SEES,
+    userLimit: { name: 'command-readiness', limit: 60, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
+  const r = await teamReadiness(deps.prisma, pv(g.ctx), id);
+  if (!r) return apiError(404, 'introuvable', 'Opération introuvable.');
+  return jsonResponse({ readiness: r });
 }
