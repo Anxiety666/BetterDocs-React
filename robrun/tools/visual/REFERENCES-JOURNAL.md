@@ -48,3 +48,9 @@
 - Motif : Revue relue : entrée COMMAND CENTER du menu latéral (phase 13.4, voulue) ; jeu enrichi re-semé (XP de rattrapage dépendant de l'horloge, empreinte réenregistrée), historique et chiffres du niveau mis à jour
 - Images modifiées : iphone-se/progression-historique.png, pc/progression-accomplissements.png, pc/progression-historique.png, pc/progression.png, pixel-7/progression-historique.png
 - Empreinte des données : e3dba226b3a16ab6
+
+## v9 — 2026-12-18
+- Pages : progression, progression-accomplissements, progression-historique
+- Motif : Procédure conforme : base neuve + progression:demo une seule fois (empreinte de0ef344db9f8c57 réenregistrée) ; le re-semis sur la même base donnait un autre état (XP de rattrapage)
+- Images modifiées : iphone-se/progression-historique.png, pc/progression-accomplissements.png, pc/progression-historique.png, pc/progression.png, pixel-7/progression-historique.png
+- Empreinte des données : e3dba226b3a16ab6

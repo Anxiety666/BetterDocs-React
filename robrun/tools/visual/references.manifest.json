@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "createdBy": "visual-references.mjs init",
   "note": "Régénération COMPLÈTE (13.2.1) : références antérieures prises sur un état de démonstration pollué (conversations et mémoire de l'assistant visibles) ; section « À découvrir aujourd’hui » de l'encyclopédie désormais masquée (dépend de la date). Jeu de données : copie de robrun_ui127_test (template) + réinitialisation des tables Assistant* (voir tools/visual/PROCEDURE.md).",
   "browser": "chromium (version de @playwright/test installée)",
@@ -33,7 +33,7 @@
     "iphone-se/progression-accomplissements.png": "f68488cf970604c0bfa43a0a6ae13d4c33f1d9aa89d8470ed45e931b5f3d2ee3",
     "iphone-se/progression-classements.png": "aa62808f2d967dc48a8869246ed7325c74476f373aee5556c95984faa3e69f53",
     "iphone-se/progression-defis.png": "430b8822e9546940275e14e20287c4107913c1bf3ae9ff2583d8b9df10c63453",
-    "iphone-se/progression-historique.png": "64fe96b729a2c25430239511b284b161ae2ff375eeff0a1fa7ec4d1c0da0ff6f",
+    "iphone-se/progression-historique.png": "98e055312f27f3baa75bf0af77ddce581c86482db8308d50a55c9533347db504",
     "iphone-se/progression-objectifs.png": "5f11711dbe9e75b58873a339a447d3baddead8603db707e3a1bdda12ba5fdda8",
     "iphone-se/progression-saisons.png": "d19c0868b71a8909bb81375c473a6e24f4b89273d916ea3779470c738dc531b2",
     "iphone-se/progression-titres.png": "0b6888a2aafabb14dbabcb7bf8563397e07dbeaf986908cf984f36b5b32b2888",
@@ -56,14 +56,14 @@
     "pc/membres.png": "849d76656c8ad335349dd0daf44bd1a632a8a1558e795a602bb8765299d82718",
     "pc/operations.png": "cdd54d3bca40c3e108bf20bb2e74ba01c3c17abc3009c933e5067686d8b6d36c",
     "pc/profil-membre.png": "9e9e0ebe4ec0b5c6f0ee9c5fc8f4763141035e6e7ea7898f3b4a58299b4bee97",
-    "pc/progression-accomplissements.png": "d19511ba312ed95ea7228121e059184182abe566683fa84659de25acc24bd951",
+    "pc/progression-accomplissements.png": "96ecb699fb188f68446968d43c00909c8db1e2d49af611406897d222782d4b72",
     "pc/progression-classements.png": "b2c3ec008c9146c9e8a3bcdcec726e7467b8e38a198f775553f85719d364cf6a",
     "pc/progression-defis.png": "2a7564b8cdaf0879efbd8d2d7f76e83066ddd5bc350dd61e97a03791b2a1125d",
-    "pc/progression-historique.png": "302cd4a10a87625feea561a8f02e82e333f526bbc1622fb0519d2be109e184c8",
+    "pc/progression-historique.png": "8ac0654a0191e52055293d036900e3533a35a5348ed5f1b935d5d9aea81b1581",
     "pc/progression-objectifs.png": "bb4fc34cbfb722f0f7ac58ce0a07189536cd75e62c2f60dcdcaf7370d6d83822",
     "pc/progression-saisons.png": "694ddc2b6a401511dd04f24eb087f415e0c18e7c435e5724c9518bf872fc5fe7",
     "pc/progression-titres.png": "4dc601b9101723fb5c036186dd6c5afab5cde2192f955ac5cf1f56a54c4dab3c",
-    "pc/progression.png": "72b36c0a8ec1e200448c7beec880d1f41eeb4e39ba8a06a02ed219d93beffa22",
+    "pc/progression.png": "9cf03ed8f8ec83e62c9d430c5ed1cb6a98c390c3afb023f8bb726eec7d0f1cb0",
     "pc/strategy.png": "6bc8aa50fb3723505647bcaef9792fa72815a30cccba397c480362c3baa6ccc9",
     "pixel-7/academy.png": "824d9b29c0d61211b53edd79c4f16d6adbcd8ccb4b6dde6457516d80e7d895c9",
     "pixel-7/accueil.png": "4ae740c6674811176e431503fcad2bbe00ab278a2d3e0090caaf371a450d6f8e",
@@ -85,12 +85,12 @@
     "pixel-7/progression-accomplissements.png": "8019ce9b432770bd447d5594d462071a80756d056024348752426d0a42737b11",
     "pixel-7/progression-classements.png": "52475bf97caeefbd88a1abfdffad33c06698b5d3920df5fb4ac695009d50c9a0",
     "pixel-7/progression-defis.png": "6517d9a4d0532ecfc45844f8cb38144182f331baeaf9133482586b9de46274d4",
-    "pixel-7/progression-historique.png": "99973a1afa3f36096acb04a36fe8aa7d7c6b9c988106b11bfb9df57dbbe0124d",
+    "pixel-7/progression-historique.png": "7ed957fb7c15354ab1502bdb25fc04fe1ea0dc5bdd663cffdfe15bc6a4e9edc0",
     "pixel-7/progression-objectifs.png": "6a3a2b655e6cc5b571154b17e3e09c6e6889d5c4b5ea41293be09d7e31bb0c7d",
     "pixel-7/progression-saisons.png": "692de2b922c9f0367302634727c016ab0f358e349ab8fd38340fd9345d75fad5",
     "pixel-7/progression-titres.png": "5252a806615a11f95025abe92ab9df087bc985fe25acd8399c4aab47c7d6dd50",
     "pixel-7/progression.png": "da4d05cc915bb2f8307eccd8b2593653911087e914905009de688b1efa2bff88",
     "pixel-7/strategy.png": "1c9f92c72670ef31d8a45b5d93f1f56896cc6988796063e211a8223c108dfdeb"
   },
-  "demoDataFingerprintProgression": "4bf40af69276eefe"
+  "demoDataFingerprintProgression": "de0ef344db9f8c57"
 }
