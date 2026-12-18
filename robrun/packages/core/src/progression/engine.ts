@@ -452,7 +452,11 @@ const TX_OPTS = { timeout: 30_000, maxWait: 10_000 } as const;
  * Réconcilie un membre. `null` si la progression est désactivée (sauf `force`) ou si le membre n'existe pas.
  * Verrou consultatif par membre : deux réconciliations simultanées se sérialisent, aucun double crédit.
  */
-export async function reconcileUser(prisma: PrismaClient, userId: string, o: ReconcileOptions = {}): Promise<ProgressionReconcileResult | null> {
+export async function reconcileUser(
+  prisma: PrismaClient,
+  userId: string,
+  o: ReconcileOptions = {},
+): Promise<ProgressionReconcileResult | null> {
   const now = o.now ?? new Date();
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled && !o.force) return null;
