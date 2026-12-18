@@ -83,4 +83,39 @@ describe('commandes de progression', () => {
     for (const k of fin1) expect(a).not.toContain(k);
     expect(b.length).toBeGreaterThanOrEqual(a.length);
   });
+
+  it('/profil ajoute une fiche de progression en réponse privée : soi-même, ou un membre « Clan » si on peut voir les membres', async () => {
+    await enable();
+    c.env.fake.addRole('740000000000000074', 'Annuaire', 14);
+    await db().discordRole.create({ data: { id: '740000000000000074', name: 'Annuaire', position: 14 } });
+    await db().rolePermission.createMany({
+      data: ['profile.view', 'contributions.view', 'members.view'].map((permission) => ({ roleId: '740000000000000074', permission })),
+    });
+    const alice = await person(c, 'alice', [R_FIN]);
+    const bob = await person(c, 'bob', ['740000000000000074']);
+    const bobId = await userId(bob.id);
+    const aliceId = await userId(alice.id);
+    await progression.getOverview(db(), { userId: aliceId, canFinance: false });
+    await progression.getOverview(db(), { userId: bobId, canFinance: false });
+    const own = await slash(c, 'profil', alice.id, { joueur: alice.id });
+    expect(own.text).toContain('Progression —');
+    expect(own.text).toContain('Niveau 1');
+    expect(own.text).toContain('PROGRESSION · mise à jour par le site'); // pied sans mention financière
+    // Un autre membre : privé par défaut → aucune fiche ; « Clan » + droit d'annuaire → fiche.
+    expect((await slash(c, 'profil', bob.id, { joueur: alice.id })).text).not.toContain('Progression —');
+    await db().progressionProfile.update({ where: { userId: aliceId }, data: { visibility: 'CLAN' } });
+    expect((await slash(c, 'profil', bob.id, { joueur: alice.id })).text).toContain('Progression —');
+    // Sans droit d'annuaire : jamais la fiche d'un autre.
+    const carol = await person(c, 'carol', [R_FIN]);
+    expect((await slash(c, 'profil', carol.id, { joueur: alice.id })).text).not.toContain('Progression —');
+    // Publiée : jamais de fiche de progression dans le message publié.
+    await db().discordCommandSetting.upsert({
+      where: { command: 'profil' },
+      create: { command: 'profil', allowPublic: true },
+      update: { allowPublic: true },
+    });
+    const pub = await slash(c, 'profil', alice.id, { joueur: alice.id, publier: true });
+    expect(pub.follows).toHaveLength(1);
+    expect(JSON.stringify(pub.follows)).not.toContain('Progression —');
+  });
 });

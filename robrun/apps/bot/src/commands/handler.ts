@@ -57,7 +57,8 @@ import {
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
-import { runProgressionCommandInteraction } from './progression-handler';
+import { siteButton } from './design';
+import { progressionProfileEmbed, runProgressionCommandInteraction } from './progression-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 import { explainDiscordError } from './discord-errors';
@@ -168,7 +169,17 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
     case 'profil': {
       const target = i.option.user('joueur');
       if (target?.bot) return i.editReply(one(errorEmbed('Les bots n’ont pas de profil financier.', 'Joueur introuvable')));
-      return send(one(profileEmbed(await profileData(env, actor, target?.id ?? i.user.id))));
+      const subject = target?.id ?? i.user.id;
+      const financial = profileEmbed(await profileData(env, actor, subject));
+      // Fiche de progression : réponse privée seulement (jamais dans une publication), sans jamais retarder ni faire échouer le profil financier.
+      const prog = wantsPublic ? null : await progressionProfileEmbed(env, actor, subject);
+      if (!prog) return send(one(financial));
+      const btn = siteButton(
+        env.siteUrl,
+        subject === i.user.id ? '/progression' : '/membres',
+        subject === i.user.id ? 'Ouvrir PROGRESSION' : 'Annuaire des membres',
+      );
+      return send(reply([financial, prog], btn ? [{ type: 1, components: [btn] }] : []));
     }
     case 'classement': {
       const data = await leaderboardData(env, {

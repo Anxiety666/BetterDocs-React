@@ -699,7 +699,7 @@ export async function getPlayerCard(
   if (!prof || (!self && prof.visibility !== 'CLAN')) return null;
   // Un membre parti du serveur n'a plus de fiche visible des autres (la sienne reste lisible pour lui-même).
   if (!self && !(await prisma.user.findUnique({ where: { id: targetUserId }, select: { inGuild: true } }))?.inGuild) return null;
-  const st = await userState(prisma, targetUserId, now, cfg);
+  const st = await userState(prisma, targetUserId, now, cfg, { readOnly: viewer.readOnly });
   if (!st) return null;
   const full = self || viewer.canFinance;
   const xp = full ? st.xpTotal : st.xpPublic;

@@ -1,5 +1,5 @@
-import { progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
-import { COLOR, FOOTER, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
+import { levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
+import { COLOR, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
 import { callout, headline, inlineStats, meter, nextStep, siteButton } from './design';
 import type { CommandInteractionLike } from './handler';
 
@@ -11,10 +11,14 @@ import type { CommandInteractionLike } from './handler';
 const RARITY: Record<string, string> = { COMMON: 'Commun', UNCOMMON: 'Peu commun', RARE: 'Rare', EPIC: 'Épique', LEGENDARY: 'Légendaire' };
 const NOT_ENABLED = 'La progression n’est pas activée sur ce serveur : rien n’est compté pour le moment.';
 
-function siteRow(siteUrl: string | null, view: string, label: string): ActionRow[] {
-  const b = siteButton(siteUrl, `/progression${view ? `?vue=${view}` : ''}`, label);
-  return b ? [{ type: 1, components: [b] }] : [];
+function siteRow(siteUrl: string | null, view: string, label: string, also: [string, string][] = []): ActionRow[] {
+  const buttons = [[view, label] as [string, string], ...also]
+    .map(([v, l]) => siteButton(siteUrl, `/progression${v ? `?vue=${v}` : ''}`, l))
+    .filter((b): b is NonNullable<typeof b> => b !== null)
+    .slice(0, 5);
+  return buttons.length ? [{ type: 1, components: buttons }] : [];
 }
+export const PROGRESSION_FOOTER = 'PROGRESSION · mise à jour par le site';
 const num = (n: number): string => n.toLocaleString('fr-FR');
 const lim = (s: string, max = 1000): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
@@ -25,7 +29,8 @@ export async function runProgressionCommandInteraction(
   actor: CommandActor,
 ): Promise<void> {
   const viewer = { userId: actor.user.id, canFinance: actor.permissions.has('contributions.view'), readOnly: true } as const;
-  const footer = { text: `PROGRESSION · mise à jour par le site · ${FOOTER}` };
+  // Pas de mention financière dans le pied d'un message de progression (le pied commun parle d'argent virtuel : hors sujet ici).
+  const footer = { text: PROGRESSION_FOOTER };
 
   if (name === 'niveau') {
     const o = await progression.getOverview(env.prisma, viewer);
@@ -48,14 +53,25 @@ export async function runProgressionCommandInteraction(
       title: headline('ranking', 'Votre progression'),
       description: [
         lines.join('\n'),
-        near.length ? `**Bientôt à portée**\n${near.join('\n')}` : '',
+        near.length ? `**Prochaines récompenses**\n${near.join('\n')}` : '',
+        !near.length && o.discover.length
+          ? `**Pour démarrer**\n${o.discover.map((d) => `• **${plain(d.label)}** — ${plain(d.hint)}`).join('\n')}`
+          : '',
         nextStep('`/succes`, `/defis` ou `/objectifs` pour le détail.'),
       ]
         .filter(Boolean)
         .join('\n\n'),
       footer,
     };
-    return i.editReply(reply([embed], siteRow(env.siteUrl, '', 'Ouvrir PROGRESSION')));
+    return i.editReply(
+      reply(
+        [embed],
+        siteRow(env.siteUrl, '', 'Ouvrir PROGRESSION', [
+          ['accomplissements', 'Trophées'],
+          ['defis', 'Défis'],
+        ]),
+      ),
+    );
   }
 
   if (name === 'succes') {
@@ -91,7 +107,15 @@ export async function runProgressionCommandInteraction(
       fields,
       footer,
     };
-    return i.editReply(reply([embed], siteRow(env.siteUrl, 'accomplissements', 'Voir tous les accomplissements')));
+    return i.editReply(
+      reply(
+        [embed],
+        siteRow(env.siteUrl, 'accomplissements', 'Galerie des trophées', [
+          ['titres', 'Titres'],
+          ['', 'Vue d’ensemble'],
+        ]),
+      ),
+    );
   }
 
   if (name === 'defis') {
@@ -167,4 +191,55 @@ export async function runProgressionCommandInteraction(
     footer,
   };
   return i.editReply(reply([embed], siteRow(env.siteUrl, 'objectifs', 'Voir les objectifs')));
+}
+
+/**
+ * Fiche de PROGRESSION ajoutée à `/profil` (réponse privée seulement : jamais dans une publication). Pour un autre joueur : uniquement si ce membre a
+ * choisi la visibilité « Clan » ET si l'acteur a le droit de voir les membres ; sinon `null` (aucune différence visible avec « pas de progression »).
+ */
+export async function progressionProfileEmbed(env: CommandEnv, actor: CommandActor, targetDiscordId: string): Promise<Embed | null> {
+  const target = await env.prisma.user.findUnique({
+    where: { discordId: targetDiscordId },
+    select: { id: true, discordId: true, username: true, globalName: true },
+  });
+  if (!target) return null;
+  const self = target.id === actor.user.id;
+  if (!self && !actor.permissions.has('members.view')) return null;
+  const viewer = { userId: actor.user.id, canFinance: actor.permissions.has('contributions.view'), readOnly: true } as const;
+  const card = await progression.getPlayerCard(env.prisma, viewer, target.id);
+  if (!card) return null;
+  const name = plain(target.globalName ?? target.username);
+  const lp = levelProgress(card.xp);
+  const lines = [
+    `**Niveau ${card.level}** · ${plain(card.band)}${card.title ? ` · _${plain(card.title)}_` : ''}`,
+    lp.needed === 0
+      ? 'Niveau maximal atteint.'
+      : `${meter(lp.into, lp.needed)} ${num(lp.into)} / ${num(lp.needed)} pour le niveau ${card.level + 1}`,
+  ];
+  const fields: NonNullable<Embed['fields']> = [];
+  if (card.showcase.length)
+    fields.push({
+      name: 'Trophées favoris',
+      value: lim(card.showcase.map((t) => `• ${plain(t.name)}${t.bestRarity ? ` _(${RARITY[t.bestRarity] ?? ''})_` : ''}`).join('\n')),
+      inline: true,
+    });
+  if (card.specialties.length)
+    fields.push({
+      name: 'Spécialités',
+      value: lim(card.specialties.map((s) => `• **${plain(s.label)}** — ${plain(s.detail)}`).join('\n')),
+      inline: true,
+    });
+  if (card.recent.length)
+    fields.push({
+      name: 'Derniers trophées',
+      value: lim(card.recent.map((r) => `• ${plain(r.name)} _(${RARITY[r.rarity] ?? ''})_`).join('\n')),
+      inline: false,
+    });
+  return {
+    color: COLOR.brand,
+    title: headline('ranking', `Progression — ${name}`),
+    description: lines.join('\n'),
+    fields,
+    footer: { text: PROGRESSION_FOOTER },
+  };
 }
