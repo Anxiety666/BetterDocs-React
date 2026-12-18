@@ -1,6 +1,7 @@
 import type { User } from '@robrun/db';
 import { policyFor, resolveAccess } from '../access/resolve';
 import type { CommandEnv } from '../discord-commands/authorize';
+import { operationGear } from '../assets/discord';
 import { rateLimit } from '../rate-limit';
 import { refreshMemberFromDiscord } from '../sync/members';
 import { RESPONSE_LABELS, type EventResponseValue } from './constants';
@@ -12,6 +13,8 @@ export interface EventButtonReply {
   ok: boolean;
   title: string;
   text: string;
+  /** Vignette validée du catalogue central (briefing seulement), sinon absente. */
+  thumbnailUrl?: string;
 }
 
 const NOT_MEMBER = 'Vous n’êtes pas (ou plus) membre du serveur : impossible de répondre.';
@@ -68,15 +71,23 @@ export async function runEventButton(
   }
 
   if (p.action === 'b') {
-    // Briefing : lu pour le membre qui voit l'opération (404 sinon), jamais de budget, d'équipement ni de noms.
+    // Briefing : lu pour le membre qui voit l'opération (404 sinon), jamais de budget, d'équipement déclaré ni de noms.
     const ev = await getEvent(env.prisma, viewer, p.eventId, now);
     const plan = ev
       ? await env.prisma.operationPlan.findUnique({ where: { eventId: p.eventId }, select: { briefing: true, lifecycle: true } })
       : null;
     if (!ev || !plan || plan.lifecycle === 'DRAFT')
       return { ok: false, title: 'Opération introuvable', text: 'Cette opération n’existe plus ou ne vous est pas ouverte.' };
-    const text = plan.briefing.trim() ? escapeMarkdown(plan.briefing).slice(0, 3800) : 'Aucun briefing n’a encore été rédigé.';
-    return { ok: true, title: `Briefing · ${ev.title}`.slice(0, 250), text };
+    const base = plan.briefing.trim() ? escapeMarkdown(plan.briefing).slice(0, 2800) : 'Aucun briefing n’a encore été rédigé.';
+    // Matériel PLANIFIÉ par le responsable (liste de l'opération, jamais l'équipement déclaré des membres ni un budget).
+    const gear = await operationGear(env.prisma, p.eventId, env.siteUrl);
+    const text = gear.lines.length
+      ? `${base}\n\n**Matériel à prévoir**\n${gear.lines.map((l) => `• ${l}`).join('\n')}${gear.total > gear.lines.length ? '\n• …' : ''}`.slice(
+          0,
+          3800,
+        )
+      : base;
+    return { ok: true, title: `Briefing · ${ev.title}`.slice(0, 250), text, ...(gear.thumbnail ? { thumbnailUrl: gear.thumbnail } : {}) };
   }
   const response: EventResponseValue = EVENT_ACTIONS[p.action];
   const res = await respondToEvent(

@@ -1,4 +1,13 @@
-import { fmtMoney, runEquipmentCommand, runProgressionCommand, type CommandEnv, type CommandName } from '@robrun/core';
+import {
+  discordItems,
+  firstThumb,
+  fmtMoney,
+  itemLink,
+  runEquipmentCommand,
+  runProgressionCommand,
+  type CommandEnv,
+  type CommandName,
+} from '@robrun/core';
 import { COLOR, FOOTER, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
 import type { CommandInteractionLike } from './handler';
 
@@ -19,13 +28,22 @@ export async function runStrategyCommandInteraction(env: CommandEnv, i: CommandI
     const r = await runEquipmentCommand(env.prisma, { budget: i.option.string('budget'), style: i.option.string('style') });
     if (!r.ok) return i.editReply(reply([errorEmbed(r.message, 'Précision nécessaire')]));
     const l = r.loadout;
+    // Vignette et liens : catalogue central seulement (image validée, fiche publiée) ; silhouettes jamais envoyées.
+    const items = await discordItems(
+      env.prisma,
+      l.lines.flatMap((x) => (x.slug ? [x.slug] : [])),
+      env.siteUrl,
+    ).catch(() => []);
+    const bySlug = new Map(items.map((i) => [i.slug, i]));
+    const thumb = firstThumb(l.lines.flatMap((x) => (x.slug && bySlug.get(x.slug) ? [bySlug.get(x.slug)!] : [])));
+    const nameOf = (slug: string | null, name: string): string => (slug ? itemLink(name, bySlug.get(slug)?.url ?? null) : plain(name));
     const embed: Embed = {
       color: COLOR.brand,
       title: `Équipement pour ${fmtMoney(l.budget)}`,
       description: l.lines
         .map(
           (x) =>
-            `**${plain(x.slot)}** : ${plain(x.name)} — ${x.cost !== null ? fmtMoney(x.cost) : 'prix non documenté'}${
+            `**${plain(x.slot)}** : ${nameOf(x.slug, x.name)} — ${x.cost !== null ? fmtMoney(x.cost) : 'prix non documenté'}${
               x.cheaper ? ` _(moins cher : ${plain(x.cheaper.name)}, ${fmtMoney(x.cheaper.cost)})_` : ''
             }`,
         )
@@ -35,6 +53,7 @@ export async function runStrategyCommandInteraction(env: CommandEnv, i: CommandI
         { name: 'Reste', value: fmtMoney(l.remaining), inline: true },
         ...(l.warnings.length ? [{ name: 'À savoir', value: l.warnings.map((w) => `• ${plain(w)}`).join('\n'), inline: false }] : []),
       ],
+      ...(thumb ? { thumbnail: { url: thumb } } : {}),
       footer: { text: `${NOTE} · ${FOOTER}` },
     };
     return i.editReply(reply([embed], siteRow(env.siteUrl, 'equipement')));

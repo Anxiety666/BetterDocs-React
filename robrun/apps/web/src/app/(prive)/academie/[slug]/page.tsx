@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getModuleView } from '@robrun/core';
+import { buildVisualQuiz, gearPool, getModuleView, moduleGear } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { ModulePlayer } from '@/components/academy/module-player';
+import { GearCards, VisualQuiz } from '@/components/academy/gear-cards';
+import { loadGameImages } from '@/server/game-images';
 import { MarkdownLite, ReliabilityBadge, kindLabel } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -15,6 +17,15 @@ export default async function AcademyModulePage({ params }: { params: Promise<{ 
   const v = await getModuleView(getDeps().prisma, slug, ctx.user.id);
   if (!v) notFound();
   const m = v.module;
+  const gear = await moduleGear(getDeps().prisma, m.slug);
+  const images = gear.length ? await loadGameImages() : {};
+  const pool = gear.length
+    ? await gearPool(
+        getDeps().prisma,
+        gear.map((g) => g.category),
+      )
+    : [];
+  const visual = buildVisualQuiz(gear, pool, new Set(Object.keys(images)));
   return (
     <AppShell
       ctx={ctx}
@@ -51,6 +62,15 @@ export default async function AcademyModulePage({ params }: { params: Promise<{ 
                 <li key={t}>{t}</li>
               ))}
             </ul>
+          </section>
+        )}
+        {gear.length > 0 && (
+          <section aria-labelledby="m-gear" className="space-y-3">
+            <h2 id="m-gear" className="text-lg font-display font-medium">
+              Matériel de ce module
+            </h2>
+            <GearCards cards={gear} />
+            <VisualQuiz questions={visual} />
           </section>
         )}
         <ModulePlayer

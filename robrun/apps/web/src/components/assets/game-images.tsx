@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import { Glyph, type GlyphKind } from '../ui/glyphs';
+import { Glyph, GlyphNote, type GlyphKind } from '../ui/glyphs';
 
 /** `slug → chemin local` des seules images validées (voir `server/game-images.ts`). Vide par défaut : aucune image sans droit établi. */
 const Ctx = createContext<Record<string, string>>({});
@@ -14,6 +14,11 @@ export const useGameImage = (slug: string | null | undefined): string | null => 
   const m = useContext(Ctx);
   return slug ? (m[slug.toLowerCase()] ?? null) : null;
 };
+
+/** Mention « silhouette originale » : affichée seulement tant que l'objet n'a PAS d'image validée (sinon elle serait fausse). */
+export function SilhouetteNote({ slug }: { slug: string }) {
+  return useGameImage(slug) ? null : <GlyphNote />;
+}
 
 /**
  * Visuel d'un objet : la vraie image du catalogue si elle est validée, sinon la silhouette ORIGINALE de sa classe (jamais présentée comme une image du

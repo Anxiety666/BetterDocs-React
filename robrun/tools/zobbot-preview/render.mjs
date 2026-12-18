@@ -12,6 +12,8 @@ const OUT = path.resolve('reports/zobbot');
 const GALLERY = path.resolve('../docs/captures-zobbot');
 const { messages, generatedFor } = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 // Phase 13.3.1 : réponses RÉELLES des commandes de progression (générées par le test apps/web/test/phase1331-discord-preview.test.ts).
+const ASSETS_SRC = path.resolve('reports/zobbot/assets-messages.json');
+if (fs.existsSync(ASSETS_SRC)) messages.push(...JSON.parse(fs.readFileSync(ASSETS_SRC, 'utf8')));
 const PROGRESSION_SRC = path.resolve('reports/zobbot/progression-messages.json');
 if (fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
 fs.mkdirSync(GALLERY, { recursive: true });
@@ -54,6 +56,7 @@ function embedHtml(e) {
     )
     .join('');
   return `<div class="embed" style="border-left-color:${hex(e.color)}">
+    ${e.thumbnail?.url ? `<div style="float:right;width:64px;height:64px;border-radius:6px;background:#3a3d44;color:#b5bac1;font:10px sans-serif;display:grid;place-items:center;text-align:center;padding:4px;box-sizing:border-box">vignette<br>(image de TEST)</div>` : ''}
     ${e.author ? `<div class="eauthor">${esc(e.author.name)}</div>` : ''}
     ${e.title ? `<div class="etitle">${md(e.title)}</div>` : ''}
     ${e.description ? `<div class="edesc">${md(e.description)}</div>` : ''}
@@ -115,6 +118,7 @@ const groups = [
   ['commands', 'Commandes d’exemple'],
   ['progression', 'Progression et profil'],
   ['command', 'COMMAND CENTER : annonces d’opération'],
+  ['assets', 'Visuels du catalogue (image de TEST)'],
 ];
 const jobs = [];
 for (const [g, label] of groups) {

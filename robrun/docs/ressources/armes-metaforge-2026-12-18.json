@@ -1,0 +1,1224 @@
+[
+  {
+    "slug": "rc-5-56-mk1",
+    "name": "RC 5.56 Mk1",
+    "type": "Assault Rifle",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "rc556_m1",
+    "size": "4 × 2",
+    "sell": 12800,
+    "buy": 32000,
+    "stats": [
+      ["Damage", "16"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "30 rounds"],
+      ["Full damage range", "55"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.3 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 200000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "rc-5-56-mk2",
+    "name": "RC 5.56 Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "rc556_m2",
+    "size": "4 × 2",
+    "sell": 12800,
+    "buy": 32000,
+    "stats": [
+      ["Damage", "16"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "30 rounds"],
+      ["Full damage range", "55"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "cb45-mk1",
+    "name": "CB45 Mk1",
+    "type": "SMG",
+    "tier": 1,
+    "rarity": 2,
+    "icon": "cb45_m1",
+    "size": "3 × 2",
+    "sell": 1512,
+    "buy": 3780,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "545 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "34"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 15000,
+      "tier": "I",
+      "after": true,
+      "years": 15
+    }
+  },
+  {
+    "slug": "drm-14-mk1",
+    "name": "DRM-14 Mk1",
+    "type": "Assault Rifle",
+    "tier": 1,
+    "rarity": 5,
+    "icon": "drm14_m1",
+    "size": "4 × 2",
+    "sell": 41400,
+    "buy": 103500,
+    "stats": [
+      ["Damage", "34"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "10 rounds"],
+      ["Full damage range", "95"],
+      ["Reload", "2.5 s"],
+      ["Aiming", "0.3 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 200000,
+      "tier": "III",
+      "after": true,
+      "years": 950
+    }
+  },
+  {
+    "slug": "drm-14-mk2",
+    "name": "DRM-14 Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 5,
+    "icon": "drm14_m2",
+    "size": "4 × 2",
+    "sell": 41400,
+    "buy": 103500,
+    "stats": [
+      ["Damage", "34"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "10 rounds"],
+      ["Full damage range", "95"],
+      ["Reload", "2.5 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "III",
+      "after": true,
+      "years": 975
+    }
+  },
+  {
+    "slug": "drm-14-mk3",
+    "name": "DRM-14 Mk3",
+    "type": "Assault Rifle",
+    "tier": 3,
+    "rarity": 5,
+    "icon": "drm14_m3",
+    "size": "4 × 2",
+    "sell": 41400,
+    "buy": 103500,
+    "stats": [
+      ["Damage", "34"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "100"],
+      ["Reload", "2.5 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 800000,
+      "tier": "III",
+      "after": true,
+      "years": 1000
+    }
+  },
+  {
+    "slug": "jp-7-mk1",
+    "name": "JP-7 Mk1",
+    "type": "SMG",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "jp7_m1",
+    "size": "3 × 2",
+    "sell": 11600,
+    "buy": 29000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "27"],
+      ["Reload", "2.2 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 160000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "jp-7-mk2",
+    "name": "JP-7 Mk2",
+    "type": "SMG",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "jp7_m2",
+    "size": "3 × 2",
+    "sell": 11600,
+    "buy": 29000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "27"],
+      ["Reload", "2.2 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 320000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "jp-7-mk3",
+    "name": "JP-7 Mk3",
+    "type": "SMG",
+    "tier": 3,
+    "rarity": 4,
+    "icon": "jp7_m3",
+    "size": "3 × 2",
+    "sell": 11600,
+    "buy": 29000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "40 rounds"],
+      ["Full damage range", "31"],
+      ["Reload", "2.2 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 640000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "mc-10-mk1",
+    "name": "MC-10 Mk1",
+    "type": "SMG",
+    "tier": 1,
+    "rarity": 2,
+    "icon": "mc10_m1",
+    "size": "3 × 2",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "12"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "25"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 15000,
+      "tier": null,
+      "after": false,
+      "years": 0
+    }
+  },
+  {
+    "slug": "mc-10-mk2",
+    "name": "MC-10 Mk2",
+    "type": "SMG",
+    "tier": 2,
+    "rarity": 2,
+    "icon": "mc10_m2",
+    "size": "3 × 2",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "12"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "25"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 30000,
+      "tier": "I",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "mc-10-mk3",
+    "name": "MC-10 Mk3",
+    "type": "SMG",
+    "tier": 3,
+    "rarity": 2,
+    "icon": "mc10_m3",
+    "size": "3 × 2",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "12"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "40 rounds"],
+      ["Full damage range", "29"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 60000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "cb45-mk2",
+    "name": "CB45 Mk2",
+    "type": "SMG",
+    "tier": 2,
+    "rarity": 2,
+    "icon": "cb45_m2",
+    "size": "3 × 2",
+    "sell": 1512,
+    "buy": 3780,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "545 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "34"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 30000,
+      "tier": "I",
+      "after": true,
+      "years": 25
+    }
+  },
+  {
+    "slug": "cb45-mk3",
+    "name": "CB45 Mk3",
+    "type": "SMG",
+    "tier": 3,
+    "rarity": 2,
+    "icon": "cb45_m3",
+    "size": "3 × 2",
+    "sell": 1512,
+    "buy": 3780,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "545 rounds/min"],
+      ["Magazine", "40 rounds"],
+      ["Full damage range", "40"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 60000,
+      "tier": "II",
+      "after": true,
+      "years": 35
+    }
+  },
+  {
+    "slug": "pdw90-mk1",
+    "name": "PDW90 Mk1",
+    "type": "SMG",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "pdw90_m1",
+    "size": "3 × 2",
+    "sell": 12320,
+    "buy": null,
+    "stats": [
+      ["Damage", "13"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "857 rounds/min"],
+      ["Magazine", "50 rounds"],
+      ["Full damage range", "31"],
+      ["Reload", "2.6 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": null
+  },
+  {
+    "slug": "pdw90-mk2",
+    "name": "PDW90 Mk2",
+    "type": "SMG",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "pdw90_m2",
+    "size": "3 × 2",
+    "sell": 12320,
+    "buy": null,
+    "stats": [
+      ["Damage", "13"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "857 rounds/min"],
+      ["Magazine", "50 rounds"],
+      ["Full damage range", "31"],
+      ["Reload", "2.6 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": null
+  },
+  {
+    "slug": "pdw90-mk3",
+    "name": "PDW90 Mk3",
+    "type": "SMG",
+    "tier": 3,
+    "rarity": 4,
+    "icon": "pdw90_m3",
+    "size": "3 × 2",
+    "sell": 12320,
+    "buy": null,
+    "stats": [
+      ["Damage", "13"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "857 rounds/min"],
+      ["Magazine", "50 rounds"],
+      ["Full damage range", "35"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": null
+  },
+  {
+    "slug": "ap-scalar-mk1",
+    "name": "AP Scalar Mk1",
+    "type": "SMG",
+    "tier": 1,
+    "rarity": 5,
+    "icon": "apscalar_m1",
+    "size": "3 × 2",
+    "sell": 46000,
+    "buy": 115000,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "1,000 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "30"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "ap-scalar-mk2",
+    "name": "AP Scalar Mk2",
+    "type": "SMG",
+    "tier": 2,
+    "rarity": 5,
+    "icon": "apscalar_m2",
+    "size": "3 × 2",
+    "sell": 46000,
+    "buy": 115000,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "1,000 rounds/min"],
+      ["Magazine", "25 rounds"],
+      ["Full damage range", "30"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 800000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "ap-scalar-mk3",
+    "name": "AP Scalar Mk3",
+    "type": "SMG",
+    "tier": 3,
+    "rarity": 5,
+    "icon": "apscalar_m3",
+    "size": "3 × 2",
+    "sell": 46000,
+    "buy": 115000,
+    "stats": [
+      ["Damage", "14"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "1,000 rounds/min"],
+      ["Magazine", "45 rounds"],
+      ["Full damage range", "34"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 1600000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "harris-500-mk1",
+    "name": "Harris 500 Mk1",
+    "type": "Shotgun",
+    "tier": 1,
+    "rarity": 2,
+    "icon": "harris500_m1",
+    "size": "4 × 1",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "120 rounds/min"],
+      ["Magazine", "5 rounds"],
+      ["Full damage range", "7"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 15000,
+      "tier": null,
+      "after": false,
+      "years": 0
+    }
+  },
+  {
+    "slug": "harris-500-mk2",
+    "name": "Harris 500 Mk2",
+    "type": "Shotgun",
+    "tier": 2,
+    "rarity": 2,
+    "icon": "harris500_m2",
+    "size": "4 × 1",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "120 rounds/min"],
+      ["Magazine", "5 rounds"],
+      ["Full damage range", "7"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 30000,
+      "tier": "I",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "harris-500-mk3",
+    "name": "Harris 500 Mk3",
+    "type": "Shotgun",
+    "tier": 3,
+    "rarity": 2,
+    "icon": "harris500_m3",
+    "size": "4 × 1",
+    "sell": 1400,
+    "buy": 3500,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "120 rounds/min"],
+      ["Magazine", "7 rounds"],
+      ["Full damage range", "9"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 60000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "ordr-12-mk1",
+    "name": "ORDR-12 Mk1",
+    "type": "Shotgun",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "ordr12_m1",
+    "size": "4 × 1",
+    "sell": 11200,
+    "buy": 28000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "171 rounds/min"],
+      ["Magazine", "6 rounds"],
+      ["Full damage range", "7"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 160000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "ordr-12-mk2",
+    "name": "ORDR-12 Mk2",
+    "type": "Shotgun",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "ordr12_m2",
+    "size": "4 × 1",
+    "sell": 11200,
+    "buy": 28000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "171 rounds/min"],
+      ["Magazine", "6 rounds"],
+      ["Full damage range", "7"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 320000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "ordr-12-mk3",
+    "name": "ORDR-12 Mk3",
+    "type": "Shotgun",
+    "tier": 3,
+    "rarity": 4,
+    "icon": "ordr12_m3",
+    "size": "4 × 1",
+    "sell": 11200,
+    "buy": 28000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "171 rounds/min"],
+      ["Magazine", "8 rounds"],
+      ["Full damage range", "9"],
+      ["Reload", "0.35 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 640000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "tag-12k-mk1",
+    "name": "TAG-12K Mk1",
+    "type": "Shotgun",
+    "tier": 1,
+    "rarity": 5,
+    "icon": "tag12k_m1",
+    "size": "4 × 2",
+    "sell": 44000,
+    "buy": 110000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "5 rounds"],
+      ["Full damage range", "8"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.5 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "tag-12k-mk2",
+    "name": "TAG-12K Mk2",
+    "type": "Shotgun",
+    "tier": 2,
+    "rarity": 5,
+    "icon": "tag12k_m2",
+    "size": "4 × 2",
+    "sell": 44000,
+    "buy": 110000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "5 rounds"],
+      ["Full damage range", "8"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 800000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "tag-12k-mk3",
+    "name": "TAG-12K Mk3",
+    "type": "Shotgun",
+    "tier": 3,
+    "rarity": 5,
+    "icon": "tag12k_m3",
+    "size": "4 × 2",
+    "sell": 44000,
+    "buy": 110000,
+    "stats": [
+      ["Damage", "9"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "8 rounds"],
+      ["Full damage range", "10"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 1600000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "dp-9-mk1",
+    "name": "DP-9 Mk1",
+    "type": "Pistol",
+    "tier": 1,
+    "rarity": 2,
+    "icon": "dp9_m1",
+    "size": "2 × 1",
+    "sell": 120,
+    "buy": 300,
+    "stats": [
+      ["Damage", "18"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "333 rounds/min"],
+      ["Magazine", "14 rounds"],
+      ["Full damage range", "20"],
+      ["Reload", "2.2 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.25 s"]
+    ],
+    "shipment": {
+      "price": null,
+      "tier": null,
+      "after": false,
+      "years": 0
+    }
+  },
+  {
+    "slug": "dp-9-mk2",
+    "name": "DP-9 Mk2",
+    "type": "Pistol",
+    "tier": 2,
+    "rarity": 2,
+    "icon": "dp9_m2",
+    "size": "2 × 1",
+    "sell": 120,
+    "buy": 300,
+    "stats": [
+      ["Damage", "18"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "333 rounds/min"],
+      ["Magazine", "14 rounds"],
+      ["Full damage range", "20"],
+      ["Reload", "2.2 s"],
+      ["Aiming", "0.15 s"],
+      ["Draw", "0.25 s"]
+    ],
+    "shipment": {
+      "price": 25000,
+      "tier": "I",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "lbr-44-mk1",
+    "name": "LBR-44 Mk1",
+    "type": "Pistol",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "lbr44_m1",
+    "size": "2 × 1",
+    "sell": 8000,
+    "buy": 20000,
+    "stats": [
+      ["Damage", "34"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "200 rounds/min"],
+      ["Magazine", "6 rounds"],
+      ["Full damage range", "35"],
+      ["Reload", "2.5 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 100000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "lbr-44-mk2",
+    "name": "LBR-44 Mk2",
+    "type": "Pistol",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "lbr44_m2",
+    "size": "2 × 1",
+    "sell": 8000,
+    "buy": 20000,
+    "stats": [
+      ["Damage", "34"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "200 rounds/min"],
+      ["Magazine", "6 rounds"],
+      ["Full damage range", "35"],
+      ["Reload", "2.5 s"],
+      ["Aiming", "0.15 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 200000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "star-h-mk1",
+    "name": "STAR-H Mk1",
+    "type": "Assault Rifle",
+    "tier": 1,
+    "rarity": 4,
+    "icon": "starh_m1",
+    "size": "4 × 2",
+    "sell": 11000,
+    "buy": 27500,
+    "stats": [
+      ["Damage", "21"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "500 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "50"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.3 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 100000,
+      "tier": "II",
+      "after": true,
+      "years": 180
+    }
+  },
+  {
+    "slug": "star-h-mk2",
+    "name": "STAR-H Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 4,
+    "icon": "starh_m2",
+    "size": "4 × 2",
+    "sell": 11000,
+    "buy": 27500,
+    "stats": [
+      ["Damage", "21"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "500 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "50"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 200000,
+      "tier": "II",
+      "after": true,
+      "years": 190
+    }
+  },
+  {
+    "slug": "star-h-mk3",
+    "name": "STAR-H Mk3",
+    "type": "Assault Rifle",
+    "tier": 3,
+    "rarity": 4,
+    "icon": "starh_m3",
+    "size": "4 × 2",
+    "sell": 11000,
+    "buy": 27500,
+    "stats": [
+      ["Damage", "21"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "500 rounds/min"],
+      ["Magazine", "40 rounds"],
+      ["Full damage range", "55"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "III",
+      "after": true,
+      "years": 200
+    }
+  },
+  {
+    "slug": "sr-reaper-mk1",
+    "name": "SR Reaper Mk1",
+    "type": "Assault Rifle",
+    "tier": 1,
+    "rarity": 5,
+    "icon": "srreaper_m1",
+    "size": "4 × 2",
+    "sell": 48000,
+    "buy": 120000,
+    "stats": [
+      ["Damage", "17"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "65"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.3 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 400000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "rc-5-56-mk3",
+    "name": "RC 5.56 Mk3",
+    "type": "Assault Rifle",
+    "tier": 3,
+    "rarity": 4,
+    "icon": "rc556_m3",
+    "size": "4 × 2",
+    "sell": 12800,
+    "buy": 32000,
+    "stats": [
+      ["Damage", "16"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "667 rounds/min"],
+      ["Magazine", "50 rounds"],
+      ["Full damage range", "60"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 800000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "sr-reaper-mk2",
+    "name": "SR Reaper Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 5,
+    "icon": "srreaper_m2",
+    "size": "4 × 2",
+    "sell": 48000,
+    "buy": 120000,
+    "stats": [
+      ["Damage", "17"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "20 rounds"],
+      ["Full damage range", "65"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 800000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "sr-reaper-mk3",
+    "name": "SR Reaper Mk3",
+    "type": "Assault Rifle",
+    "tier": 3,
+    "rarity": 5,
+    "icon": "srreaper_m3",
+    "size": "4 × 2",
+    "sell": 48000,
+    "buy": 120000,
+    "stats": [
+      ["Damage", "17"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "750 rounds/min"],
+      ["Magazine", "40 rounds"],
+      ["Full damage range", "70"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 1600000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "kl-545-mk1",
+    "name": "KL-545 Mk1",
+    "type": "Assault Rifle",
+    "tier": 1,
+    "rarity": 2,
+    "icon": "kl545_m1",
+    "size": "4 × 2",
+    "sell": 2400,
+    "buy": 6000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "600 rounds/min"],
+      ["Magazine", "30 rounds"],
+      ["Full damage range", "45"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.3 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 25000,
+      "tier": "I",
+      "after": false,
+      "years": 0
+    }
+  },
+  {
+    "slug": "kl-545-mk2",
+    "name": "KL-545 Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 2,
+    "icon": "kl545_m2",
+    "size": "4 × 2",
+    "sell": 2400,
+    "buy": 6000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "600 rounds/min"],
+      ["Magazine", "30 rounds"],
+      ["Full damage range", "45"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 50000,
+      "tier": "I",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "kl-545-mk3",
+    "name": "KL-545 Mk3",
+    "type": "Assault Rifle",
+    "tier": 3,
+    "rarity": 2,
+    "icon": "kl545_m3",
+    "size": "4 × 2",
+    "sell": 2400,
+    "buy": 6000,
+    "stats": [
+      ["Damage", "15"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "600 rounds/min"],
+      ["Magazine", "45 rounds"],
+      ["Full damage range", "50"],
+      ["Reload", "2.4 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": {
+      "price": 100000,
+      "tier": "II",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "lm-249-mk2",
+    "name": "LM 249 Mk2",
+    "type": "Assault Rifle",
+    "tier": 2,
+    "rarity": 6,
+    "icon": "lmg_m2",
+    "size": "4 × 2",
+    "sell": 83840,
+    "buy": null,
+    "stats": [
+      ["Damage", "18"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "706 rounds/min"],
+      ["Magazine", "200 rounds"],
+      ["Full damage range", "75"],
+      ["Reload", "5 s"],
+      ["Aiming", "0.25 s"],
+      ["Draw", "0.35 s"]
+    ],
+    "shipment": null
+  },
+  {
+    "slug": "vulture-50-mk1",
+    "name": "Vulture 50 Mk1",
+    "type": "Pistol",
+    "tier": 1,
+    "rarity": 5,
+    "icon": "vulture50_m1",
+    "size": "2 × 1",
+    "sell": 20000,
+    "buy": 50000,
+    "stats": [
+      ["Damage", "36"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "7 rounds"],
+      ["Full damage range", "40"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.2 s"],
+      ["Draw", "0.25 s"]
+    ],
+    "shipment": {
+      "price": 300000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  },
+  {
+    "slug": "vulture-50-mk2",
+    "name": "Vulture 50 Mk2",
+    "type": "Pistol",
+    "tier": 2,
+    "rarity": 5,
+    "icon": "vulture50_m2",
+    "size": "2 × 1",
+    "sell": 20000,
+    "buy": 50000,
+    "stats": [
+      ["Damage", "36"],
+      ["Headshot", "×1.5"],
+      ["Rate of fire", "240 rounds/min"],
+      ["Magazine", "7 rounds"],
+      ["Full damage range", "40"],
+      ["Reload", "2.3 s"],
+      ["Aiming", "0.15 s"],
+      ["Draw", "0.25 s"]
+    ],
+    "shipment": {
+      "price": 600000,
+      "tier": "III",
+      "after": true,
+      "years": 0
+    }
+  }
+]

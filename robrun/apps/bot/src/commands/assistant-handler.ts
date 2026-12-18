@@ -1,6 +1,8 @@
 import { explainDiscordError } from './discord-errors';
 import {
-  assetThumbnailUrl,
+  discordItems,
+  firstThumb,
+  itemLink,
   assistantChoices,
   applyMemory,
   authorizeCommand,
@@ -57,18 +59,34 @@ async function withSharedMemory(env: CommandEnv, discordId: string, base: Assist
 
 const one = (e: Embed) => reply([e]);
 
-/** Vignette de l'objet principal de la réponse : uniquement l'image VALIDÉE du catalogue central, sinon rien. Une panne n'empêche jamais la réponse. */
-async function thumbnailOf(
+/**
+ * Éléments visuels de la réponse : vignette = image VALIDÉE du catalogue central du premier objet illustré, liens = fiches PUBLIÉES des trois premières
+ * sources (comparateur d'armes : une fiche par arme). Sinon rien. Une panne n'empêche jamais la réponse.
+ */
+async function visualsOf(
   env: Pick<CommandEnv, 'prisma' | 'siteUrl'>,
   answer: { status: string; sources: { slug: string }[] },
-): Promise<string | null> {
-  if (answer.status !== 'ANSWER') return null;
+): Promise<{ thumbnail: string | null; links: string | null }> {
+  if (answer.status !== 'ANSWER') return { thumbnail: null, links: null };
   try {
-    return await assetThumbnailUrl(env.prisma, answer.sources[0]?.slug, env.siteUrl);
+    const items = await discordItems(
+      env.prisma,
+      answer.sources.slice(0, 3).map((s) => s.slug),
+      env.siteUrl,
+    );
+    const links = items.filter((x) => x.url).map((x) => itemLink(x.name, x.url));
+    return { thumbnail: firstThumb(items), links: links.length ? links.join(' · ') : null };
   } catch {
-    return null;
+    return { thumbnail: null, links: null };
   }
 }
+const visualsArgs = async (
+  env: Pick<CommandEnv, 'prisma' | 'siteUrl'>,
+  answer: { status: string; sources: { slug: string }[] },
+): Promise<[string | null, string | null]> => {
+  const v = await visualsOf(env, answer);
+  return [v.thumbnail, v.links];
+};
 const EXPIRED = 'Cette réponse n’est plus disponible (elle expire après 15 minutes ou au redémarrage du bot). Relancez la commande.';
 
 /** Exécute l'une des 17 commandes. Réponse privée par défaut ; `send` gère la publication autorisée (sans boutons de session). */
@@ -102,7 +120,7 @@ export async function runAssistantCommandInteraction(
   const pages = answerPages(res.answer);
   if (opts.wantsPublic) {
     // Publication choisie et autorisée : le contenu (connaissances du jeu) est public, sans bouton lié à une session privée.
-    await i.followUp(reply([answerEmbed(res.answer, pages, 0, await thumbnailOf(env, res.answer))]));
+    await i.followUp(reply([answerEmbed(res.answer, pages, 0, ...(await visualsArgs(env, res.answer)))]));
     return i.editReply(one(publishedEmbed()));
   }
   const sid = s.put({ userId: i.user.id, command: name, question: res.question, answer: res.answer });
@@ -176,7 +194,7 @@ export async function handleAssistantButton(env: CommandEnv, i: ButtonInteractio
       } else {
         sess.shared = true;
         try {
-          await i.followUpPublic(reply([answerEmbed(sess.answer, pages, 0, await thumbnailOf(env, sess.answer))]));
+          await i.followUpPublic(reply([answerEmbed(sess.answer, pages, 0, ...(await visualsArgs(env, sess.answer)))]));
         } catch (e) {
           sess.shared = false;
           throw e;

@@ -1,0 +1,1197 @@
+{
+  "releve": "2026-12-18",
+  "note": "PRÉPARATION : aucune icône générée. Identité provisoire : jamais de texte, de nom, de logo ni d’objet du jeu reproduit.",
+  "count": 50,
+  "priorities": {
+    "P1": 32,
+    "P2": 15,
+    "P3": 3
+  },
+  "strategies": [
+    {
+      "id": "S0",
+      "label": "Planche d’essai préalable (obligatoire)",
+      "sheets": 1,
+      "pollen": 0.05625,
+      "note": "Une planche 2×2 de 4 icônes P1 pour valider style, détourage et lisibilité avant tout lot ; aucun lot sans relecture."
+    },
+    {
+      "id": "S1",
+      "label": "Économique recommandée : planches 2×2 (≈ 1 000 px par icône)",
+      "sheets": 13,
+      "pollen": 0.73125,
+      "note": "13 planches ; qualité suffisante pour tous les usages jusqu’à 256 px (master 1024)."
+    },
+    {
+      "id": "S2",
+      "label": "Très économique : planches 3×3 (≈ 660 px par icône)",
+      "sheets": 6,
+      "pollen": 0.3375,
+      "note": "6 planches ; master ≈ 660 px : acceptable jusqu’à 128 px, juste pour 256 px. À réserver aux P2/P3."
+    },
+    {
+      "id": "S3",
+      "label": "Mixte : P1 en 2×2, P2/P3 en 3×3",
+      "sheets": 10,
+      "pollen": 0.5625,
+      "note": "P1 (32 icônes) en 2×2, le reste (18) en 3×3 : meilleur compromis qualité/coût."
+    },
+    {
+      "id": "S4",
+      "label": "Premium maximal : 1 icône par image 1024×1024",
+      "sheets": 50,
+      "pollen": 1.6875,
+      "note": "Aucune découpe ; coût mesuré 0,03375 par image. Seulement si S1 ne donne pas la qualité voulue."
+    }
+  ],
+  "pipeline": [
+    "Prompt de planche (style commun + sujet par case, fond magenta #FF00FF, sans texte ni logo) généré depuis `tools/imagegen/icons-catalogue.json`.",
+    "Génération UNIQUEMENT sur autorisation écrite et recharge explicite ; lot avec budget propre (`batch-create` puis `run --batch=<id>`), refus de modération jamais relancé seul.",
+    "Découpe automatique de la planche en cases (grille connue), détourage par clé chromatique (`icons-cutout.py`), nettoyage des franges magenta, alpha propre.",
+    "Contrôles automatiques : dimension, absence de magenta résiduel, bords nets, contraste à 32 px ; relecture humaine de chaque icône (jamais d’acceptation automatique).",
+    "Optimisation : WebP 32/48/64/96/128/256/512 (+ Discord 128/256), SHA-256, dédoublonnage ; ajout au manifeste `game-icons.manifest.json` et à `PROVENANCE.json`.",
+    "Intégration sans code : `GameIcon` ne rend rien tant que l’identifiant n’est pas au manifeste ; le jour de l’ajout, tous les emplacements prévus l’affichent."
+  ],
+  "icons": [
+    {
+      "n": 1,
+      "id": "universes/communaute",
+      "name": "Communaute",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 2,
+      "id": "universes/encyclopedie",
+      "name": "Encyclopedie",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 3,
+      "id": "universes/academy",
+      "name": "Academy",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 4,
+      "id": "universes/live",
+      "name": "Live",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 5,
+      "id": "universes/intelligence",
+      "name": "Intelligence",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 6,
+      "id": "universes/strategy",
+      "name": "Strategy",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 7,
+      "id": "universes/clan-finances",
+      "name": "Clan finances",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 8,
+      "id": "universes/administration",
+      "name": "Administration",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 9,
+      "id": "universes/compte-aide",
+      "name": "Compte aide",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 10,
+      "id": "universes/operations",
+      "name": "Operations",
+      "category": "universes",
+      "utility": "Identifier un univers du site (menu, en-têtes, accueil) ; remplace le pictogramme en lignes par un objet rendu.",
+      "placements": [
+        "Barre latérale et menu mobile (32–48 px)",
+        "En-tête de page d’univers (96–128 px)",
+        "Accueil : parcours des univers (128–256 px)"
+      ],
+      "style": "Objet 3D unique, matières métal brossé et cuir, lumière d’appoint chaude ; teinte d’accent = couleur de l’univers (variable --u).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["COMMAND CENTER", "Discord (miniature d’embed 128 px)", "Quick-nav (Ctrl+K)", "Pages 404 et états vides"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 11,
+      "id": "classements/podium",
+      "name": "Podium",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 12,
+      "id": "classements/couronne",
+      "name": "Couronne",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 13,
+      "id": "classements/trophee-or",
+      "name": "Trophee or",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 14,
+      "id": "classements/trophee-argent",
+      "name": "Trophee argent",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 15,
+      "id": "classements/trophee-bronze",
+      "name": "Trophee bronze",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 16,
+      "id": "classements/palme",
+      "name": "Palme",
+      "category": "classements",
+      "utility": "Récompenses visuelles du classement et du podium.",
+      "placements": ["Page classement (podium, 128–256 px)", "PROGRESSION : classements (64–128 px)", "Profil de joueur"],
+      "style": "Métaux précieux gravés (or, argent, bronze), reflets maîtrisés, aucune lettre ni chiffre.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds /niveau et /defis", "ZIP de récompenses de saison"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 17,
+      "id": "grades/chevron-1",
+      "name": "Chevron 1",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 18,
+      "id": "grades/chevron-2",
+      "name": "Chevron 2",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 19,
+      "id": "grades/chevron-3",
+      "name": "Chevron 3",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 20,
+      "id": "grades/chevron-4",
+      "name": "Chevron 4",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 21,
+      "id": "grades/etoile-1",
+      "name": "Etoile 1",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 22,
+      "id": "grades/etoile-2",
+      "name": "Etoile 2",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 23,
+      "id": "grades/etoile-3",
+      "name": "Etoile 3",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 24,
+      "id": "grades/insigne-commandement",
+      "name": "Insigne commandement",
+      "category": "grades",
+      "utility": "Marquer un niveau de grade ou de progression (chevrons, étoiles, insigne).",
+      "placements": ["PROGRESSION (en-tête, 64–128 px)", "Profil et annuaire (32–48 px)", "Classements (32 px)"],
+      "style": "Insignes métalliques sur tissu, détail de couture ; lisible dès 32 px (version « petite taille » si besoin).",
+      "size": {
+        "master": 1024,
+        "usage": [32, 48, 64, 128]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de progression", "Cartes de profil"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 25,
+      "id": "academy/diplome-scelle",
+      "name": "Diplome scelle",
+      "category": "academy",
+      "utility": "Récompenses et jalons de ZOBIUM ACADEMY.",
+      "placements": ["ACADEMY : fin de parcours (128–256 px)", "Cartes de module terminé (64 px)"],
+      "style": "Papier épais, cire et ruban ; chaleur de bibliothèque tactique.",
+      "size": {
+        "master": 1024,
+        "usage": [64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Notifications de progression", "Profil (parcours validés)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 26,
+      "id": "academy/parchemin-niveau",
+      "name": "Parchemin niveau",
+      "category": "academy",
+      "utility": "Récompenses et jalons de ZOBIUM ACADEMY.",
+      "placements": ["ACADEMY : fin de parcours (128–256 px)", "Cartes de module terminé (64 px)"],
+      "style": "Papier épais, cire et ruban ; chaleur de bibliothèque tactique.",
+      "size": {
+        "master": 1024,
+        "usage": [64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Notifications de progression", "Profil (parcours validés)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 27,
+      "id": "accomplissements/medaille-or",
+      "name": "Medaille or",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 28,
+      "id": "accomplissements/medaille-argent",
+      "name": "Medaille argent",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 29,
+      "id": "accomplissements/medaille-bronze",
+      "name": "Medaille bronze",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 30,
+      "id": "accomplissements/badge-bouclier",
+      "name": "Badge bouclier",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 31,
+      "id": "accomplissements/badge-etoile",
+      "name": "Badge etoile",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 32,
+      "id": "accomplissements/ecusson-rare",
+      "name": "Ecusson rare",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 33,
+      "id": "accomplissements/ecusson-epique",
+      "name": "Ecusson epique",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 34,
+      "id": "accomplissements/ecusson-legendaire",
+      "name": "Ecusson legendaire",
+      "category": "accomplissements",
+      "utility": "Médailles et écussons de rareté des succès.",
+      "placements": ["PROGRESSION : accomplissements (96–128 px)", "Notifications (48 px)", "Profil (vitrine, 64 px)"],
+      "style": "Médailles émaillées ; la rareté se lit à la matière et à l’éclat (jamais à un texte).",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 96, 128, 256]
+      },
+      "priority": "P1",
+      "reuse": ["Embeds Discord de succès", "Titres (illustration)"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 35,
+      "id": "recompenses/caisse-recompense",
+      "name": "Caisse recompense",
+      "category": "recompenses",
+      "utility": "Récompenses de défis, de saisons et d’objectifs collectifs.",
+      "placements": ["PROGRESSION : défis et objectifs (64–128 px)", "Toasts de récompense (48 px)"],
+      "style": "Caisses, coffres et clés ouvragés ; or patiné, bois et acier.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Annonces de saison", "Notifications Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 36,
+      "id": "recompenses/coffre-tresor",
+      "name": "Coffre tresor",
+      "category": "recompenses",
+      "utility": "Récompenses de défis, de saisons et d’objectifs collectifs.",
+      "placements": ["PROGRESSION : défis et objectifs (64–128 px)", "Toasts de récompense (48 px)"],
+      "style": "Caisses, coffres et clés ouvragés ; or patiné, bois et acier.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Annonces de saison", "Notifications Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 37,
+      "id": "recompenses/cle-doree",
+      "name": "Cle doree",
+      "category": "recompenses",
+      "utility": "Récompenses de défis, de saisons et d’objectifs collectifs.",
+      "placements": ["PROGRESSION : défis et objectifs (64–128 px)", "Toasts de récompense (48 px)"],
+      "style": "Caisses, coffres et clés ouvragés ; or patiné, bois et acier.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Annonces de saison", "Notifications Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 38,
+      "id": "recompenses/jeton-bonus",
+      "name": "Jeton bonus",
+      "category": "recompenses",
+      "utility": "Récompenses de défis, de saisons et d’objectifs collectifs.",
+      "placements": ["PROGRESSION : défis et objectifs (64–128 px)", "Toasts de récompense (48 px)"],
+      "style": "Caisses, coffres et clés ouvragés ; or patiné, bois et acier.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Annonces de saison", "Notifications Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 39,
+      "id": "recompenses/pack-surprise",
+      "name": "Pack surprise",
+      "category": "recompenses",
+      "utility": "Récompenses de défis, de saisons et d’objectifs collectifs.",
+      "placements": ["PROGRESSION : défis et objectifs (64–128 px)", "Toasts de récompense (48 px)"],
+      "style": "Caisses, coffres et clés ouvragés ; or patiné, bois et acier.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Annonces de saison", "Notifications Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 40,
+      "id": "emblemes-progression/emblème-niveau-1",
+      "name": "Emblème niveau 1",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 41,
+      "id": "emblemes-progression/emblème-niveau-2",
+      "name": "Emblème niveau 2",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 42,
+      "id": "emblemes-progression/emblème-niveau-3",
+      "name": "Emblème niveau 3",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 43,
+      "id": "emblemes-progression/emblème-niveau-4",
+      "name": "Emblème niveau 4",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 44,
+      "id": "emblemes-progression/emblème-niveau-5",
+      "name": "Emblème niveau 5",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 45,
+      "id": "emblemes-progression/trophee-saison",
+      "name": "Trophee saison",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 46,
+      "id": "emblemes-progression/badge-serie",
+      "name": "Badge serie",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 47,
+      "id": "emblemes-progression/medaille-assiduite",
+      "name": "Medaille assiduite",
+      "category": "emblemes-progression",
+      "utility": "Emblèmes de niveau (1 à 5), saison, série et assiduité.",
+      "placements": ["PROGRESSION : niveau et saisons (96–256 px)", "Profil (64 px)"],
+      "style": "Emblèmes gravés à cinq paliers de richesse croissante ; même silhouette, matière de plus en plus précieuse.",
+      "size": {
+        "master": 1024,
+        "usage": [48, 64, 128, 256]
+      },
+      "priority": "P2",
+      "reuse": ["Célébration de niveau", "Embeds Discord"],
+      "level": "A",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 48,
+      "id": "operations/carte-tactique",
+      "name": "Carte tactique",
+      "category": "operations",
+      "utility": "Illustrer la préparation d’opération.",
+      "placements": ["COMMAND CENTER : création guidée et briefing (96–128 px)", "Discord : briefing (128 px)"],
+      "style": "Accessoires tactiques sur table de planification ; matières mates, lumière rasante.",
+      "size": {
+        "master": 1024,
+        "usage": [64, 96, 128, 256]
+      },
+      "priority": "P3",
+      "reuse": ["Opérations", "ACADEMY (modules de préparation)"],
+      "level": "B",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 49,
+      "id": "braquages/sac-butin",
+      "name": "Sac butin",
+      "category": "braquages",
+      "utility": "Illustrer le butin et les braquages (sans reproduire d’objet du jeu).",
+      "placements": ["STRATEGY : planificateur de braquage (96–128 px)", "Encyclopédie : braquages (64 px)"],
+      "style": "Objet générique (sac, coffre) en toile et acier ; aucun objet du jeu reproduit à l’identique.",
+      "size": {
+        "master": 1024,
+        "usage": [64, 96, 128, 256]
+      },
+      "priority": "P3",
+      "reuse": ["Embeds /braquage", "Accueil (découvertes)"],
+      "level": "B",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    },
+    {
+      "n": 50,
+      "id": "renseignements/radar",
+      "name": "Radar",
+      "category": "renseignements",
+      "utility": "Illustrer RENSEIGNEMENTS et LIVE (veille, serveurs).",
+      "placements": ["INTELLIGENCE et LIVE : en-tête et états vides (96–128 px)", "Discord : /serveurs (128 px)"],
+      "style": "Instruments de veille (radar, antenne) en métal sombre, voyants discrets.",
+      "size": {
+        "master": 1024,
+        "usage": [64, 96, 128, 256]
+      },
+      "priority": "P3",
+      "reuse": ["LIVE", "Alertes de statut"],
+      "level": "B",
+      "estimatedCostPollen": {
+        "sheet2x2": 0.014063,
+        "sheet3x3": 0.00625,
+        "single1024": 0.03375
+      },
+      "generated": false
+    }
+  ]
+}

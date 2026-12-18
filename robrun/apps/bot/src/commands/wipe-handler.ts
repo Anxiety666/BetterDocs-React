@@ -2,6 +2,7 @@ import { explainDiscordError } from './discord-errors';
 import {
   PUBLICATION_ERRORS,
   announceDeparture,
+  operationGear,
   authorizeCommand,
   discordMessageLink,
   processEventDiscordQueue,
@@ -108,7 +109,23 @@ export async function runWipeCommand(
           footer: { text: FOOTER },
         }),
       );
-    return send(one(departureEmbed(next, env.siteUrl)));
+    const emb = departureEmbed(next, env.siteUrl);
+    const gear = await operationGear(env.prisma, next.eventId, env.siteUrl);
+    if (gear.lines.length)
+      emb.fields = [
+        ...(emb.fields ?? []),
+        {
+          name: 'Matériel à prévoir',
+          value:
+            gear.lines
+              .map((l) => `• ${l}`)
+              .join('\n')
+              .slice(0, 1000) + (gear.total > gear.lines.length ? '\n• …' : ''),
+          inline: false,
+        },
+      ];
+    if (gear.thumbnail) emb.thumbnail = { url: gear.thumbnail };
+    return send(one(emb));
   }
   if (sub !== 'planifier' && sub !== 'modifier' && sub !== 'annuler' && sub !== 'annoncer')
     return i.editReply(one(errorEmbed('Sous-commande inconnue.')));

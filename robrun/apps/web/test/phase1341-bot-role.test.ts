@@ -22,6 +22,13 @@ describe.runIf(usingBotRole)('rôle PostgreSQL du bot — COMMAND CENTER', () =>
     );
     await expect(bot().operationRosterEntry.create({ data: { eventId: 'x', userId: 'y', addedBy: 'z' } })).rejects.toThrow();
   });
+  it('lit le matériel planifié d’une opération mais ne l’écrit jamais', async () => {
+    await expect(bot().operationLoadoutItem.findMany({ take: 1 })).resolves.toBeDefined();
+    await expect(bot().operationLoadoutItem.deleteMany({ where: { eventId: 'inconnu' } })).rejects.toThrow(/permission denied|42501/i);
+    await expect(bot().operationLoadoutItem.updateMany({ where: { eventId: 'inconnu' }, data: { quantity: 2 } })).rejects.toThrow(
+      /permission denied|42501/i,
+    );
+  });
   it.each([
     ['MemberAvailability', () => bot().memberAvailability.findMany({ take: 1 })],
     ['MemberGear', () => bot().memberGear.findMany({ take: 1 })],
@@ -31,7 +38,6 @@ describe.runIf(usingBotRole)('rôle PostgreSQL du bot — COMMAND CENTER', () =>
     ['Mission', () => bot().mission.findMany({ take: 1 })],
     ['MissionComment', () => bot().missionComment.findMany({ take: 1 })],
     ['OperationChecklistTick', () => bot().operationChecklistTick.findMany({ take: 1 })],
-    ['OperationLoadoutItem', () => bot().operationLoadoutItem.findMany({ take: 1 })],
     ['CommandSettings', () => bot().commandSettings.findMany({ take: 1 })],
   ])('refuse la lecture de %s', async (_name, read) => {
     await expect(read()).rejects.toThrow(/permission denied|42501/i);

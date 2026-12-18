@@ -9,6 +9,7 @@ import {
   type PermissionKey,
 } from '@robrun/core';
 import { handleButtonInteraction } from '../../bot/src/commands/handler';
+import { testPrisma } from '../../../test-support/db';
 import { FakeButton, person, setupCommands, type Ctx } from './phase4-helpers';
 
 let c: Ctx;
@@ -135,5 +136,51 @@ describe('annonce Discord COMMAND CENTER', () => {
     const denied = new FakeButton(eventButtonId(id, 'b'), nobody.id);
     await handleButtonInteraction(c.cmd, denied);
     expect(JSON.stringify(denied.privates)).not.toContain('point A');
+  });
+
+  it('bouton Briefing : matériel PLANIFIÉ (quantité, portée, lien de fiche), jamais l’équipement déclaré ni un budget', async () => {
+    const prisma = c.env.deps.prisma;
+    const lead = await person(c, 'chef2', [ROLE]);
+    const member = await person(c, 'membre2', [ROLE]);
+    // Le rôle du bot n'a que SELECT sur le catalogue et l'encyclopédie : amorçage par le client propriétaire.
+    const owner = testPrisma();
+    await owner.knowledgeEntry.deleteMany();
+    const asset = await owner.gameAsset.create({ data: { slug: 'cb45-mk1', nameEn: 'CB45 Mk1', category: 'weapons', itemType: 'SMG' } });
+    await owner.knowledgeEntry.create({
+      data: { slug: 'cb45-mk1', kind: 'WEAPON', category: 'weapons', nameEn: 'CB45 Mk1', status: 'PUBLISHED' },
+    });
+    const perms = P('events.view', 'events.respond', 'events.create', 'events.update');
+    const now = c.cmd.now();
+    const created = await createOperation(
+      prisma,
+      { discordId: lead.id, username: 'chef2' },
+      {
+        title: 'Raid 2',
+        description: '',
+        objective: '',
+        startsAt: new Date(now.getTime() + 4 * 86_400_000),
+        durationMinutes: 60,
+        capacity: null,
+        roleIds: [],
+        reminderOffsets: [],
+      },
+      {
+        kind: 'heist',
+        briefing: 'Départ au dépôt.',
+        objectives: [{ label: 'Objectif', isMain: true }],
+        loadout: [{ assetId: asset.id, label: 'SMG', quantity: 2, perMember: true }],
+      },
+      'REGISTRATION',
+      now,
+      { perms, guildId: c.cmd.guildId, discordChannelId: '999000000000000002' },
+    );
+    if (!created.ok) throw new Error(JSON.stringify(created));
+    const btn = new FakeButton(eventButtonId(created.eventId, 'b'), member.id);
+    await handleButtonInteraction(c.cmd, btn);
+    const text = JSON.stringify(btn.privates);
+    expect(text).toContain('Départ au dépôt');
+    expect(text).toContain('Matériel à prévoir');
+    expect(text).toContain('2 × [CB45 Mk1](https://clan.example/encyclopedie/cb45-mk1) · par membre');
+    expect(text).not.toMatch(/budget|MemberGear/i);
   });
 });

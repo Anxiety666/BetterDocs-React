@@ -1,0 +1,10 @@
+— Étape 1 : aperçu —
+Aperçu : 8 prêt(s), 0 ignoré(s), 0 illisible(s) → /home/user/BetterDocs-React/robrun/tools/reports/assets-import/apercu.html
+— Étape 2 : proposition atomique du lot —
+Lot lot-20261218T231237Z-0939c2 : 8 proposition(s) enregistrée(s) en une transaction · poids 104 Ko · stockage PRIVÉ /home/user/BetterDocs-React/robrun/storage/assets-staging/lots/lot-20261218T231237Z-0939c2
+Rien n’est affiché ni publié : validez le lot dans /admin/ressources, puis `npm run assets:publier`. Annuler : --annuler=lot-20261218T231237Z-0939c2
+— Étape 3 : validation de 8 image(s) (licence décrite) —
+Validées : 8 · refusées : 0
+— Étape 4 : publication —
+8 image(s) validée(s) publiée(s), 0 fichier(s) retiré(s), 0 problème(s).
+Couverture authentique : 8/495 objets illustrés (validés et affichables) · en attente : 0 · silhouettes de repli pour le reste.

@@ -1,0 +1,992 @@
+{
+  "families": [
+    {
+      "family": "AP Scalar",
+      "type": "SMG",
+      "variants": [
+        {
+          "slug": "ap-scalar-mk1",
+          "mk": 1,
+          "icon": "apscalar_m1",
+          "tier": 1,
+          "expectedFile": "apscalar_m1.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 1,
+            "Magazine": 25,
+            "Full damage range": 30,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "ap-scalar-mk2",
+          "mk": 2,
+          "icon": "apscalar_m2",
+          "tier": 2,
+          "expectedFile": "apscalar_m2.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 1,
+            "Magazine": 25,
+            "Full damage range": 30,
+            "Reload": 2.3,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "ap-scalar-mk3",
+          "mk": 3,
+          "icon": "apscalar_m3",
+          "tier": 3,
+          "expectedFile": "apscalar_m3.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 1,
+            "Magazine": 45,
+            "Full damage range": 34,
+            "Reload": 2.3,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "smg-ammo",
+      "issues": []
+    },
+    {
+      "family": "CB45",
+      "type": "SMG",
+      "variants": [
+        {
+          "slug": "cb45-mk1",
+          "mk": 1,
+          "icon": "cb45_m1",
+          "tier": 1,
+          "expectedFile": "cb45_m1.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 545,
+            "Magazine": 25,
+            "Full damage range": 34,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "cb45-mk2",
+          "mk": 2,
+          "icon": "cb45_m2",
+          "tier": 2,
+          "expectedFile": "cb45_m2.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 545,
+            "Magazine": 25,
+            "Full damage range": 34,
+            "Reload": 2.4,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "cb45-mk3",
+          "mk": 3,
+          "icon": "cb45_m3",
+          "tier": 3,
+          "expectedFile": "cb45_m3.webp",
+          "stats": {
+            "Damage": 14,
+            "Headshot": 1.5,
+            "Rate of fire": 545,
+            "Magazine": 40,
+            "Full damage range": 40,
+            "Reload": 2.4,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "smg-ammo",
+      "issues": []
+    },
+    {
+      "family": "DP-9",
+      "type": "Pistol",
+      "variants": [
+        {
+          "slug": "dp-9-mk1",
+          "mk": 1,
+          "icon": "dp9_m1",
+          "tier": 1,
+          "expectedFile": "dp9_m1.webp",
+          "stats": {
+            "Damage": 18,
+            "Headshot": 1.5,
+            "Rate of fire": 333,
+            "Magazine": 14,
+            "Full damage range": 20,
+            "Reload": 2.2,
+            "Aiming": 0.2,
+            "Draw": 0.25
+          }
+        },
+        {
+          "slug": "dp-9-mk2",
+          "mk": 2,
+          "icon": "dp9_m2",
+          "tier": 2,
+          "expectedFile": "dp9_m2.webp",
+          "stats": {
+            "Damage": 18,
+            "Headshot": 1.5,
+            "Rate of fire": 333,
+            "Magazine": 14,
+            "Full damage range": 20,
+            "Reload": 2.2,
+            "Aiming": 0.15,
+            "Draw": 0.25
+          }
+        }
+      ],
+      "mkPresent": [1, 2],
+      "mkGaps": [],
+      "ammoSlug": "pistol-ammo",
+      "issues": []
+    },
+    {
+      "family": "DRM-14",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "drm-14-mk1",
+          "mk": 1,
+          "icon": "drm14_m1",
+          "tier": 1,
+          "expectedFile": "drm14_m1.webp",
+          "stats": {
+            "Damage": 34,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 10,
+            "Full damage range": 95,
+            "Reload": 2.5,
+            "Aiming": 0.3,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "drm-14-mk2",
+          "mk": 2,
+          "icon": "drm14_m2",
+          "tier": 2,
+          "expectedFile": "drm14_m2.webp",
+          "stats": {
+            "Damage": 34,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 10,
+            "Full damage range": 95,
+            "Reload": 2.5,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "drm-14-mk3",
+          "mk": 3,
+          "icon": "drm14_m3",
+          "tier": 3,
+          "expectedFile": "drm14_m3.webp",
+          "stats": {
+            "Damage": 34,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 20,
+            "Full damage range": 100,
+            "Reload": 2.5,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": []
+    },
+    {
+      "family": "Harris 500",
+      "type": "Shotgun",
+      "variants": [
+        {
+          "slug": "harris-500-mk1",
+          "mk": 1,
+          "icon": "harris500_m1",
+          "tier": 1,
+          "expectedFile": "harris500_m1.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 120,
+            "Magazine": 5,
+            "Full damage range": 7,
+            "Reload": 0.35,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "harris-500-mk2",
+          "mk": 2,
+          "icon": "harris500_m2",
+          "tier": 2,
+          "expectedFile": "harris500_m2.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 120,
+            "Magazine": 5,
+            "Full damage range": 7,
+            "Reload": 0.35,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "harris-500-mk3",
+          "mk": 3,
+          "icon": "harris500_m3",
+          "tier": 3,
+          "expectedFile": "harris500_m3.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 120,
+            "Magazine": 7,
+            "Full damage range": 9,
+            "Reload": 0.35,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "shotgun-ammo",
+      "issues": []
+    },
+    {
+      "family": "JP-7",
+      "type": "SMG",
+      "variants": [
+        {
+          "slug": "jp-7-mk1",
+          "mk": 1,
+          "icon": "jp7_m1",
+          "tier": 1,
+          "expectedFile": "jp7_m1.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 25,
+            "Full damage range": 27,
+            "Reload": 2.2,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "jp-7-mk2",
+          "mk": 2,
+          "icon": "jp7_m2",
+          "tier": 2,
+          "expectedFile": "jp7_m2.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 25,
+            "Full damage range": 27,
+            "Reload": 2.2,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "jp-7-mk3",
+          "mk": 3,
+          "icon": "jp7_m3",
+          "tier": 3,
+          "expectedFile": "jp7_m3.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 40,
+            "Full damage range": 31,
+            "Reload": 2.2,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "smg-ammo",
+      "issues": []
+    },
+    {
+      "family": "KL-545",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "kl-545-mk1",
+          "mk": 1,
+          "icon": "kl545_m1",
+          "tier": 1,
+          "expectedFile": "kl545_m1.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 600,
+            "Magazine": 30,
+            "Full damage range": 45,
+            "Reload": 2.4,
+            "Aiming": 0.3,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "kl-545-mk2",
+          "mk": 2,
+          "icon": "kl545_m2",
+          "tier": 2,
+          "expectedFile": "kl545_m2.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 600,
+            "Magazine": 30,
+            "Full damage range": 45,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "kl-545-mk3",
+          "mk": 3,
+          "icon": "kl545_m3",
+          "tier": 3,
+          "expectedFile": "kl545_m3.webp",
+          "stats": {
+            "Damage": 15,
+            "Headshot": 1.5,
+            "Rate of fire": 600,
+            "Magazine": 45,
+            "Full damage range": 50,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": []
+    },
+    {
+      "family": "LBR-44",
+      "type": "Pistol",
+      "variants": [
+        {
+          "slug": "lbr-44-mk1",
+          "mk": 1,
+          "icon": "lbr44_m1",
+          "tier": 1,
+          "expectedFile": "lbr44_m1.webp",
+          "stats": {
+            "Damage": 34,
+            "Headshot": 1.5,
+            "Rate of fire": 200,
+            "Magazine": 6,
+            "Full damage range": 35,
+            "Reload": 2.5,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "lbr-44-mk2",
+          "mk": 2,
+          "icon": "lbr44_m2",
+          "tier": 2,
+          "expectedFile": "lbr44_m2.webp",
+          "stats": {
+            "Damage": 34,
+            "Headshot": 1.5,
+            "Rate of fire": 200,
+            "Magazine": 6,
+            "Full damage range": 35,
+            "Reload": 2.5,
+            "Aiming": 0.15,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2],
+      "mkGaps": [],
+      "ammoSlug": "pistol-ammo",
+      "issues": []
+    },
+    {
+      "family": "LM 249",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "lm-249-mk2",
+          "mk": 2,
+          "icon": "lmg_m2",
+          "tier": 2,
+          "expectedFile": "lmg_m2.webp",
+          "stats": {
+            "Damage": 18,
+            "Headshot": 1.5,
+            "Rate of fire": 706,
+            "Magazine": 200,
+            "Full damage range": 75,
+            "Reload": 5,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [2],
+      "mkGaps": [1],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": [
+        "variante absente de la source : Mk1 (non inventée)",
+        "identifiant d’icône ≠ identifiant d’objet : lm-249-mk2 → lmg_m2 (association par identifiant d’icône, jamais par le nom)"
+      ]
+    },
+    {
+      "family": "MC-10",
+      "type": "SMG",
+      "variants": [
+        {
+          "slug": "mc-10-mk1",
+          "mk": 1,
+          "icon": "mc10_m1",
+          "tier": 1,
+          "expectedFile": "mc10_m1.webp",
+          "stats": {
+            "Damage": 12,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 20,
+            "Full damage range": 25,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "mc-10-mk2",
+          "mk": 2,
+          "icon": "mc10_m2",
+          "tier": 2,
+          "expectedFile": "mc10_m2.webp",
+          "stats": {
+            "Damage": 12,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 20,
+            "Full damage range": 25,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "mc-10-mk3",
+          "mk": 3,
+          "icon": "mc10_m3",
+          "tier": 3,
+          "expectedFile": "mc10_m3.webp",
+          "stats": {
+            "Damage": 12,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 40,
+            "Full damage range": 29,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "smg-ammo",
+      "issues": []
+    },
+    {
+      "family": "ORDR-12",
+      "type": "Shotgun",
+      "variants": [
+        {
+          "slug": "ordr-12-mk1",
+          "mk": 1,
+          "icon": "ordr12_m1",
+          "tier": 1,
+          "expectedFile": "ordr12_m1.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 171,
+            "Magazine": 6,
+            "Full damage range": 7,
+            "Reload": 0.35,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "ordr-12-mk2",
+          "mk": 2,
+          "icon": "ordr12_m2",
+          "tier": 2,
+          "expectedFile": "ordr12_m2.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 171,
+            "Magazine": 6,
+            "Full damage range": 7,
+            "Reload": 0.35,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "ordr-12-mk3",
+          "mk": 3,
+          "icon": "ordr12_m3",
+          "tier": 3,
+          "expectedFile": "ordr12_m3.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 171,
+            "Magazine": 8,
+            "Full damage range": 9,
+            "Reload": 0.35,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "shotgun-ammo",
+      "issues": []
+    },
+    {
+      "family": "PDW90",
+      "type": "SMG",
+      "variants": [
+        {
+          "slug": "pdw90-mk1",
+          "mk": 1,
+          "icon": "pdw90_m1",
+          "tier": 1,
+          "expectedFile": "pdw90_m1.webp",
+          "stats": {
+            "Damage": 13,
+            "Headshot": 1.5,
+            "Rate of fire": 857,
+            "Magazine": 50,
+            "Full damage range": 31,
+            "Reload": 2.6,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "pdw90-mk2",
+          "mk": 2,
+          "icon": "pdw90_m2",
+          "tier": 2,
+          "expectedFile": "pdw90_m2.webp",
+          "stats": {
+            "Damage": 13,
+            "Headshot": 1.5,
+            "Rate of fire": 857,
+            "Magazine": 50,
+            "Full damage range": 31,
+            "Reload": 2.6,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "pdw90-mk3",
+          "mk": 3,
+          "icon": "pdw90_m3",
+          "tier": 3,
+          "expectedFile": "pdw90_m3.webp",
+          "stats": {
+            "Damage": 13,
+            "Headshot": 1.5,
+            "Rate of fire": 857,
+            "Magazine": 50,
+            "Full damage range": 35,
+            "Reload": 2.4,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "smg-ammo",
+      "issues": []
+    },
+    {
+      "family": "RC 5.56",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "rc-5-56-mk1",
+          "mk": 1,
+          "icon": "rc556_m1",
+          "tier": 1,
+          "expectedFile": "rc556_m1.webp",
+          "stats": {
+            "Damage": 16,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 30,
+            "Full damage range": 55,
+            "Reload": 2.3,
+            "Aiming": 0.3,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "rc-5-56-mk2",
+          "mk": 2,
+          "icon": "rc556_m2",
+          "tier": 2,
+          "expectedFile": "rc556_m2.webp",
+          "stats": {
+            "Damage": 16,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 30,
+            "Full damage range": 55,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "rc-5-56-mk3",
+          "mk": 3,
+          "icon": "rc556_m3",
+          "tier": 3,
+          "expectedFile": "rc556_m3.webp",
+          "stats": {
+            "Damage": 16,
+            "Headshot": 1.5,
+            "Rate of fire": 667,
+            "Magazine": 50,
+            "Full damage range": 60,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": []
+    },
+    {
+      "family": "SR Reaper",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "sr-reaper-mk1",
+          "mk": 1,
+          "icon": "srreaper_m1",
+          "tier": 1,
+          "expectedFile": "srreaper_m1.webp",
+          "stats": {
+            "Damage": 17,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 20,
+            "Full damage range": 65,
+            "Reload": 2.3,
+            "Aiming": 0.3,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "sr-reaper-mk2",
+          "mk": 2,
+          "icon": "srreaper_m2",
+          "tier": 2,
+          "expectedFile": "srreaper_m2.webp",
+          "stats": {
+            "Damage": 17,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 20,
+            "Full damage range": 65,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "sr-reaper-mk3",
+          "mk": 3,
+          "icon": "srreaper_m3",
+          "tier": 3,
+          "expectedFile": "srreaper_m3.webp",
+          "stats": {
+            "Damage": 17,
+            "Headshot": 1.5,
+            "Rate of fire": 750,
+            "Magazine": 40,
+            "Full damage range": 70,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": []
+    },
+    {
+      "family": "STAR-H",
+      "type": "Assault Rifle",
+      "variants": [
+        {
+          "slug": "star-h-mk1",
+          "mk": 1,
+          "icon": "starh_m1",
+          "tier": 1,
+          "expectedFile": "starh_m1.webp",
+          "stats": {
+            "Damage": 21,
+            "Headshot": 1.5,
+            "Rate of fire": 500,
+            "Magazine": 20,
+            "Full damage range": 50,
+            "Reload": 2.4,
+            "Aiming": 0.3,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "star-h-mk2",
+          "mk": 2,
+          "icon": "starh_m2",
+          "tier": 2,
+          "expectedFile": "starh_m2.webp",
+          "stats": {
+            "Damage": 21,
+            "Headshot": 1.5,
+            "Rate of fire": 500,
+            "Magazine": 20,
+            "Full damage range": 50,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "star-h-mk3",
+          "mk": 3,
+          "icon": "starh_m3",
+          "tier": 3,
+          "expectedFile": "starh_m3.webp",
+          "stats": {
+            "Damage": 21,
+            "Headshot": 1.5,
+            "Rate of fire": 500,
+            "Magazine": 40,
+            "Full damage range": 55,
+            "Reload": 2.4,
+            "Aiming": 0.25,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "assault-rifle-ammo",
+      "issues": []
+    },
+    {
+      "family": "TAG-12K",
+      "type": "Shotgun",
+      "variants": [
+        {
+          "slug": "tag-12k-mk1",
+          "mk": 1,
+          "icon": "tag12k_m1",
+          "tier": 1,
+          "expectedFile": "tag12k_m1.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 5,
+            "Full damage range": 8,
+            "Reload": 2.3,
+            "Aiming": 0.25,
+            "Draw": 0.5
+          }
+        },
+        {
+          "slug": "tag-12k-mk2",
+          "mk": 2,
+          "icon": "tag12k_m2",
+          "tier": 2,
+          "expectedFile": "tag12k_m2.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 5,
+            "Full damage range": 8,
+            "Reload": 2.3,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        },
+        {
+          "slug": "tag-12k-mk3",
+          "mk": 3,
+          "icon": "tag12k_m3",
+          "tier": 3,
+          "expectedFile": "tag12k_m3.webp",
+          "stats": {
+            "Damage": 9,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 8,
+            "Full damage range": 10,
+            "Reload": 2.3,
+            "Aiming": 0.2,
+            "Draw": 0.35
+          }
+        }
+      ],
+      "mkPresent": [1, 2, 3],
+      "mkGaps": [],
+      "ammoSlug": "shotgun-ammo",
+      "issues": []
+    },
+    {
+      "family": "Vulture 50",
+      "type": "Pistol",
+      "variants": [
+        {
+          "slug": "vulture-50-mk1",
+          "mk": 1,
+          "icon": "vulture50_m1",
+          "tier": 1,
+          "expectedFile": "vulture50_m1.webp",
+          "stats": {
+            "Damage": 36,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 7,
+            "Full damage range": 40,
+            "Reload": 2.3,
+            "Aiming": 0.2,
+            "Draw": 0.25
+          }
+        },
+        {
+          "slug": "vulture-50-mk2",
+          "mk": 2,
+          "icon": "vulture50_m2",
+          "tier": 2,
+          "expectedFile": "vulture50_m2.webp",
+          "stats": {
+            "Damage": 36,
+            "Headshot": 1.5,
+            "Rate of fire": 240,
+            "Magazine": 7,
+            "Full damage range": 40,
+            "Reload": 2.3,
+            "Aiming": 0.15,
+            "Draw": 0.25
+          }
+        }
+      ],
+      "mkPresent": [1, 2],
+      "mkGaps": [],
+      "ammoSlug": "pistol-ammo",
+      "issues": []
+    }
+  ],
+  "totalWeapons": 46,
+  "familyCount": 17,
+  "shapes": {
+    "Mk1-Mk2-Mk3": [
+      "AP Scalar",
+      "CB45",
+      "DRM-14",
+      "Harris 500",
+      "JP-7",
+      "KL-545",
+      "MC-10",
+      "ORDR-12",
+      "PDW90",
+      "RC 5.56",
+      "SR Reaper",
+      "STAR-H",
+      "TAG-12K"
+    ],
+    "Mk1-Mk2": ["DP-9", "LBR-44", "Vulture 50"],
+    "Mk2": ["LM 249"]
+  },
+  "issues": [
+    {
+      "family": "LM 249",
+      "kind": "variante absente de la source",
+      "detail": "Mk1 (non inventée)"
+    },
+    {
+      "family": "LM 249",
+      "kind": "identifiant d’icône ≠ identifiant d’objet",
+      "detail": "lm-249-mk2 → lmg_m2 (association par identifiant d’icône, jamais par le nom)"
+    }
+  ]
+}

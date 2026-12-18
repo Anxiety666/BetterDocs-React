@@ -320,8 +320,10 @@ export function FactGrid({ facts }: { facts: Fact[] }) {
       {facts.map((f) => (
         <div key={f.label} className="card p-4">
           <dt className="text-xs text-muted">{f.label}</dt>
-          <dd className="mt-1 text-lg font-medium tabular-nums">{f.value}</dd>
-          {f.hint && <p className="mt-1 text-xs text-muted">{f.hint}</p>}
+          <dd className="mt-1">
+            <span className="text-lg font-medium tabular-nums">{f.value}</span>
+            {f.hint && <span className="mt-1 block text-xs text-muted">{f.hint}</span>}
+          </dd>
         </div>
       ))}
     </dl>

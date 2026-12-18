@@ -32,6 +32,8 @@
     "assets:publier": "node node_modules/tsx/dist/cli.mjs scripts/assets-publier.ts",
     "assets:import": "node node_modules/tsx/dist/cli.mjs scripts/assets-import.ts",
     "assets:correspondance": "node node_modules/tsx/dist/cli.mjs scripts/assets-correspondance.ts",
+    "assets:armes": "node node_modules/tsx/dist/cli.mjs scripts/armes-verification.ts",
+    "assets:final": "node node_modules/tsx/dist/cli.mjs scripts/assets-final.ts",
     "assets:sync": "node node_modules/tsx/dist/cli.mjs scripts/assets-sync.ts",
     "wiki:diagnostic": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/knowledge-diagnostic.ts",
     "wiki:embed": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-embed.ts",

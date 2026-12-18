@@ -412,7 +412,13 @@ async function handleEventButton(
     if (i.guildId !== env.guildId) return await i.followUpPrivate(one(errorEmbed(WRONG_GUILD)));
     const r = await runEventButton(env, { eventId: b.eventId, action: b.action, discordId: i.user.id });
     const embed: Embed = r.ok
-      ? { color: COLOR.success, title: r.title, description: r.text, footer: { text: FOOTER } }
+      ? {
+          color: COLOR.success,
+          title: r.title,
+          description: r.text,
+          footer: { text: FOOTER },
+          ...(r.thumbnailUrl ? { thumbnail: { url: r.thumbnailUrl } } : {}),
+        }
       : errorEmbed(r.text, r.title);
     await i.followUpPrivate(one(embed));
   } catch (error) {

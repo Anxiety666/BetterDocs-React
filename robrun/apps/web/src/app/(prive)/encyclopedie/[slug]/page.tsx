@@ -13,8 +13,8 @@ import { AppShell } from '@/components/app-shell';
 import { AttachToOperation } from '@/components/command/attach-to-operation';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
-import { GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
-import { GameItemVisual } from '@/components/assets/game-images';
+import { glyphKindOf } from '@/components/ui/glyphs';
+import { GameItemVisual, SilhouetteNote } from '@/components/assets/game-images';
 import { FactGrid, MarkdownLite, ReliabilityBadge, WikiNav, df, kindLabel, money, type Fact } from '@/components/wiki/wiki-ui';
 import { fromParam } from '@/lib/wiki-links';
 import { getDeps } from '@/server/deps';
@@ -131,7 +131,7 @@ export default async function WikiEntry({
         {(e.kind === 'WEAPON' || e.kind === 'VEHICLE') && (
           <div className="card flex flex-wrap items-center gap-4 p-4">
             <GameItemVisual slug={e.slug} kind={glyphKindOf(s(d.type) ?? s(d.typeFr))} className="h-14 w-40 u-text" />
-            <GlyphNote />
+            <SilhouetteNote slug={e.slug} />
           </div>
         )}
         <FactGrid facts={essentials(e.kind, d)} />
