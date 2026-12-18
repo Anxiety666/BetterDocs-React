@@ -14,35 +14,39 @@ datasource db {
 /// Membre Discord connu de la plateforme. Discord reste la source de vérité des rôles :
 /// `roleIds` n'est qu'un cache, rafraîchi par le bot (événements + réconciliation) ou par vérification en direct.
 model User {
-  id              String         @id @default(cuid())
-  discordId       String         @unique
-  username        String
-  globalName      String?
-  avatar          String?
+  id                String               @id @default(cuid())
+  discordId         String               @unique
+  username          String
+  globalName        String?
+  avatar            String?
   /// Vrai uniquement si la présence sur le serveur configuré a été vérifiée.
-  inGuild         Boolean        @default(false)
+  inGuild           Boolean              @default(false)
   /// IDs des rôles Discord détenus (hors @everyone).
-  roleIds         String[]       @default([])
+  roleIds           String[]             @default([])
   /// Dernière vérification faisant foi auprès de Discord (événement, réconciliation ou appel direct).
-  rolesVerifiedAt DateTime?
+  rolesVerifiedAt   DateTime?
   /// Date d'arrivée sur le serveur Discord (donnée Discord ; absente tant qu'elle n'a pas été observée).
-  joinedGuildAt   DateTime?
+  joinedGuildAt     DateTime?
   /// Première connexion AU SITE (null = membre du serveur qui n'a jamais utilisé le site). Ce n'est pas une présence Discord.
-  firstLoginAt    DateTime?
+  firstLoginAt      DateTime?
   /// Dernière connexion AU SITE (jamais la présence en ligne sur Discord).
-  lastLoginAt     DateTime?
+  lastLoginAt       DateTime?
   /// Départ du serveur Discord (renseigné au départ ; absent pour les départs antérieurs à la phase 6.2 : on retombe alors sur la dernière vérification).
-  leftGuildAt     DateTime?      @db.Timestamptz(3)
+  leftGuildAt       DateTime?            @db.Timestamptz(3)
   /// Pseudo ROB RUN DÉCLARATIF (non vérifié : aucune intégration officielle du jeu n'existe).
-  robPseudo       String?
+  robPseudo         String?
   /// Courte présentation facultative, éditée par le membre lui-même.
-  bio             String?
+  bio               String?
   /// Compte robot (donnée Discord) : jamais destinataire d'un rappel. Faux par défaut ; renseigné par la synchronisation.
-  isBot           Boolean        @default(false)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  sessions        Session[]
-  contributions   Contribution[]
+  isBot             Boolean              @default(false)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+  sessions          Session[]
+  contributions     Contribution[]
+  commandPreference MemberPreference?
+  availability      MemberAvailability[]
+  gear              MemberGear[]
+  squadMemberships  SquadMember[]
 
   @@index([inGuild])
 }
@@ -749,6 +753,7 @@ model ClanEvent {
   reminders       ClanEventReminder[]
   notices         ClanEventNotice[]
   wipe            WipeDeparture?
+  plan            OperationPlan?
 
   @@index([startsAt])
   @@index([status, endsAt])
@@ -1867,18 +1872,18 @@ model CollectiveGoal {
 
 /// File des annonces Discord facultatives (montée de niveau, trophée, objectif atteint). Aucune donnée sensible ; salon choisi par l'administration.
 model ProgressionNotice {
-  id        String    @id @default(cuid())
+  id            String    @id @default(cuid())
   /// LEVEL_UP | TROPHY | GOAL
-  kind      String
-  userId    String?
-  ref       String
-  payload   Json      @default("{}")
+  kind          String
+  userId        String?
+  ref           String
+  payload       Json      @default("{}")
   /// PENDING | SENT | SKIPPED | ERROR
-  status    String    @default("PENDING")
-  attempts  Int       @default(0)
-  messageId String?
-  createdAt DateTime  @default(now()) @db.Timestamptz(3)
-  sentAt    DateTime? @db.Timestamptz(3)
+  status        String    @default("PENDING")
+  attempts      Int       @default(0)
+  messageId     String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  sentAt        DateTime? @db.Timestamptz(3)
   /// Code court de l'échec définitif (channel_refused | attempts_exhausted) ; jamais de message brut.
   failureReason String?
   failedAt      DateTime? @db.Timestamptz(3)
@@ -1887,4 +1892,284 @@ model ProgressionNotice {
 
   @@unique([kind, userId, ref])
   @@index([status, createdAt])
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 13.4 — EL ZOBIUM COMMAND CENTER. Extensions ADDITIVES des opérations existantes (`ClanEvent`) : aucune table existante
+// n'est modifiée. L'inscription reste `ClanEventParticipation` (réponse) et la présence réelle `attendance`.
+// Aucune fonction d'escouade ne modifie une permission ni un rôle Discord. Disponibilités et inventaire = déclarés par le membre.
+// ---------------------------------------------------------------------------------------------------------------------
+
+enum OperationLifecycle {
+  DRAFT
+  PLANNED
+  REGISTRATION
+  READY
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+/// Plan d'une opération (1:1 avec `ClanEvent`). `budgetEstimate` = estimation en argent virtuel d'après le catalogue, jamais une écriture financière.
+model OperationPlan {
+  eventId           String                   @id
+  event             ClanEvent                @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  /// Catégorie (clé d'un modèle : heist, gathering, base, transport, exploration, training, wipe_prep, community, other).
+  kind              String                   @default("other")
+  templateKey       String?
+  difficulty        String                   @default("STANDARD")
+  lifecycle         OperationLifecycle       @default(PLANNED)
+  prerequisites     String                   @default("")
+  briefing          String                   @default("")
+  budgetEstimate    Decimal?                 @db.Decimal(24, 0)
+  minParticipants   Int?
+  leaderDiscordId   String?
+  /// Récurrence : les occurrences sont de vraies opérations indépendantes ; ce champ relie la série.
+  recurrenceGroupId String?
+  version           Int                      @default(1)
+  updatedBy         String?
+  createdAt         DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime                 @default(now()) @updatedAt @db.Timestamptz(3)
+  objectives        OperationObjective[]
+  checklist         OperationChecklistItem[]
+  loadout           OperationLoadoutItem[]
+  roster            OperationRosterEntry[]
+  squads            OperationSquad[]
+  debrief           OperationDebrief?
+
+  @@index([kind])
+  @@index([lifecycle])
+  @@index([recurrenceGroupId])
+}
+
+model OperationObjective {
+  id       String        @id @default(cuid())
+  eventId  String
+  plan     OperationPlan @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  label    String
+  isMain   Boolean       @default(true)
+  /// OPEN | DONE | MISSED (renseigné au débriefing).
+  status   String        @default("OPEN")
+  position Int           @default(0)
+
+  @@index([eventId, position])
+}
+
+/// TEAM : une case pour tout le monde (cochée par un responsable). PERSONAL : chaque membre coche la sienne (`OperationChecklistTick`).
+model OperationChecklistItem {
+  id       String                   @id @default(cuid())
+  eventId  String
+  plan     OperationPlan            @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  scope    String                   @default("TEAM")
+  label    String
+  position Int                      @default(0)
+  doneAt   DateTime?                @db.Timestamptz(3)
+  doneBy   String?
+  ticks    OperationChecklistTick[]
+
+  @@index([eventId, position])
+}
+
+model OperationChecklistTick {
+  itemId String
+  item   OperationChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userId String
+  doneAt DateTime               @default(now()) @db.Timestamptz(3)
+
+  @@id([itemId, userId])
+  @@index([userId])
+}
+
+/// Équipement recommandé : identifiant du catalogue central (`GameAsset.id`), jamais le nom seul.
+model OperationLoadoutItem {
+  id          String        @id @default(cuid())
+  eventId     String
+  plan        OperationPlan @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  assetId     String
+  label       String
+  quantity    Int           @default(1)
+  /// true : quantité par membre ; false : quantité pour toute l'opération.
+  perMember   Boolean       @default(true)
+  squadId     String?
+  /// Alternative acceptable (texte court, jamais inventée : saisie par le responsable).
+  alternative String?
+  position    Int           @default(0)
+
+  @@index([eventId, position])
+  @@index([assetId])
+}
+
+/// Titulaire ou remplaçant validé par le responsable (distinct de l'inscription et de la présence réelle).
+model OperationRosterEntry {
+  eventId String
+  plan    OperationPlan @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  userId  String
+  /// PRIMARY | SUBSTITUTE
+  slot    String        @default("PRIMARY")
+  squadId String?
+  addedBy String
+  addedAt DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@id([eventId, userId])
+  @@index([userId])
+}
+
+model OperationSquad {
+  eventId String
+  plan    OperationPlan @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  squadId String
+  squad   Squad         @relation(fields: [squadId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, squadId])
+  @@index([squadId])
+}
+
+/// Débriefing. `financialNote` n'est lu que par `contributions.view`. Aucune statistique inventée : les participants réels viennent de `attendance`.
+model OperationDebrief {
+  eventId       String        @id
+  plan          OperationPlan @relation(fields: [eventId], references: [eventId], onDelete: Cascade)
+  difficulties  String        @default("")
+  lessons       String        @default("")
+  suggestions   String        @default("")
+  financialNote String        @default("")
+  writtenBy     String
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Préférences volontaires. `listed` : le membre accepte d'être nommé dans la liste des disponibles des responsables.
+model MemberPreference {
+  userId        String   @id
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activityKinds String[] @default([])
+  specialties   String[] @default([])
+  listed        Boolean  @default(false)
+  updatedAt     DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Créneau déclaré. WEEKLY : jour (1 = lundi … 7) + minutes depuis minuit (heure de Paris). ONEOFF : plage datée. UNAVAILABLE : absence temporaire.
+model MemberAvailability {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind        String
+  weekday     Int?
+  startMinute Int?
+  endMinute   Int?
+  startsAt    DateTime? @db.Timestamptz(3)
+  endsAt      DateTime? @db.Timestamptz(3)
+  note        String    @default("")
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, kind])
+}
+
+/// Inventaire déclaré par le membre (jamais lu depuis le jeu).
+model MemberGear {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  assetId   String
+  quantity  Int      @default(1)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@id([userId, assetId])
+  @@index([assetId])
+}
+
+model Squad {
+  id           String           @id @default(cuid())
+  name         String
+  /// PERMANENT | TEMPORARY
+  kind         String           @default("TEMPORARY")
+  leaderUserId String?
+  objective    String           @default("")
+  specialties  String[]         @default([])
+  active       Boolean          @default(true)
+  expiresAt    DateTime?        @db.Timestamptz(3)
+  createdBy    String
+  createdAt    DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+  members      SquadMember[]
+  operations   OperationSquad[]
+  missions     Mission[]
+
+  @@index([active])
+}
+
+model SquadMember {
+  squadId  String
+  squad    Squad    @relation(fields: [squadId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Fonction libre dans l'escouade (« éclaireur »…) : aucun effet sur les permissions ni les rôles Discord.
+  function String   @default("")
+  joinedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([squadId, userId])
+  @@index([userId])
+}
+
+/// Mission collective. Statuts : TODO | ASSIGNED | IN_PROGRESS | BLOCKED | DONE. Aucune expérience n'est jamais attribuée pour une mission.
+model Mission {
+  id             String           @id @default(cuid())
+  title          String
+  description    String           @default("")
+  status         String           @default("TODO")
+  /// LOW | NORMAL | HIGH | URGENT
+  priority       String           @default("NORMAL")
+  dueAt          DateTime?        @db.Timestamptz(3)
+  eventId        String?
+  squadId        String?
+  squad          Squad?           @relation(fields: [squadId], references: [id], onDelete: SetNull)
+  assigneeUserId String?
+  blockedReason  String           @default("")
+  checklist      Json             @default("[]")
+  position       Int              @default(0)
+  version        Int              @default(1)
+  createdBy      String
+  createdAt      DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime         @default(now()) @updatedAt @db.Timestamptz(3)
+  completedAt    DateTime?        @db.Timestamptz(3)
+  comments       MissionComment[]
+  history        MissionHistory[]
+
+  @@index([status, position])
+  @@index([assigneeUserId])
+  @@index([eventId])
+}
+
+model MissionComment {
+  id         String   @id @default(cuid())
+  missionId  String
+  mission    Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  authorId   String
+  authorName String
+  body       String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([missionId, createdAt])
+}
+
+model MissionHistory {
+  id        String   @id @default(cuid())
+  missionId String
+  mission   Mission  @relation(fields: [missionId], references: [id], onDelete: Cascade)
+  actorId   String
+  actorName String
+  action    String
+  details   Json     @default("{}")
+  at        DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([missionId, at])
+}
+
+/// Réglages du centre de commandement (ligne unique) : limites de participation et règles d'inscription proposées par défaut.
+model CommandSettings {
+  id                 String   @id @default("command")
+  defaultCapacity    Int?
+  maxOpenSignups     Int      @default(8)
+  recurrenceMaxCount Int      @default(12)
+  squadMaxMembers    Int      @default(12)
+  updatedBy          String?
+  updatedAt          DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
