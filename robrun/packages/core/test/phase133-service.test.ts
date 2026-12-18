@@ -242,8 +242,8 @@ describe('revue de sécurité 13.3.1 : membres partis et podium des saisons', ()
     const full = await pg.getSeasons(p, { userId: a.id, canFinance: true });
     const pubXp = Object.fromEntries(pub.seasons[0]!.podium.map((r: { name: string; xp: number }) => [r.name, r.xp]));
     const fullXp = Object.fromEntries(full.seasons[0]!.podium.map((r: { name: string; xp: number }) => [r.name, r.xp]));
-    expect(pubXp['riche'] ?? 0).toBeLessThanOrEqual(fullXp['riche'] ?? 0);
-    if (fullXp['riche']) expect(pubXp['riche'] ?? 0).toBeLessThan(fullXp['riche']);
+    expect(pubXp.riche ?? 0).toBeLessThanOrEqual(fullXp.riche ?? 0);
+    if (fullXp.riche) expect(pubXp.riche ?? 0).toBeLessThan(fullXp.riche);
   });
 });
 
