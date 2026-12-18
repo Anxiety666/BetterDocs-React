@@ -31,7 +31,7 @@ function failure(e: unknown): Response {
 }
 async function run<T>(f: () => Promise<T>): Promise<Response> {
   try {
-    return jsonResponse((await f()));
+    return jsonResponse(await f());
   } catch (e) {
     return failure(e);
   }
