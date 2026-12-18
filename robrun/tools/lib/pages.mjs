@@ -23,6 +23,7 @@ export const PAGES = [
   ['membre', '/encyclopedie/recherche?type=ITEM', 'encyclopedie-objets'],
   ['membre', '/strategie?onglet=equipement&budget=60000&style=polyvalent', 'strategy-equipement'],
   ['membre', '/classement', 'classement'],
+  ['membre', '/progression', 'progression'],
   ['membre', '/aide', 'aide'],
   ['capitaine', '/finances', 'finances'],
   ['proprio', '/banque', 'banque'],
@@ -39,6 +40,7 @@ export const PAGES = [
   ['proprio', '/admin/ressources', 'admin-ressources'],
   ['proprio', '/admin/permissions', 'admin-permissions'],
   ['proprio', '/admin/bot', 'admin-bot'],
+  ['proprio', '/admin/progression', 'admin-progression'],
 ];
 /** Page publique (sans session). */
 export const PUBLIC_PAGES = [['', '/connexion', 'connexion']];

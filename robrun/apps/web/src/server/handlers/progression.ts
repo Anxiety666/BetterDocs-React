@@ -132,12 +132,13 @@ export async function handleProgressionSeen(deps: Deps, req: Request): Promise<R
 
 // ------------------------------------------------------------------------------------------------------ administration
 export async function handleAdminProgression(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ['settings.view'], userLimit: adminRead });
+  const g = await guardApi(deps, req, { required: ['settings.view'], consider: ['contributions.view'], userLimit: adminRead });
   if (!g.ok) return g.response;
+  const viewer = { canFinance: g.ctx.permissions.has('contributions.view') };
   return run(async () => ({
-    ...(await pg.adminOverview(deps.prisma, deps.now())),
-    awards: await pg.recentAwards(deps.prisma, 40),
-    abuse: await pg.detectAbuse(deps.prisma, deps.now()),
+    ...(await pg.adminOverview(deps.prisma, deps.now(), viewer)),
+    awards: await pg.recentAwards(deps.prisma, 40, viewer),
+    abuse: await pg.detectAbuse(deps.prisma, deps.now(), viewer),
     metrics: pg.CHALLENGE_METRIC_KEYS.map((k) => ({ key: k })),
     suggestions: GOAL_SUGGESTIONS.map((s) => ({ key: s.key, title: s.title, description: s.description })),
   }));

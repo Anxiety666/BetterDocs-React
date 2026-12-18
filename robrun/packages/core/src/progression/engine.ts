@@ -418,15 +418,15 @@ async function reconcileTx(
     planned,
   };
 
-  const lastSeen = profile?.lastSeenLevel ?? level;
+  // `lastSeenLevel` n'avance JAMAIS ici : seul le membre (célébration vue) le fait, sinon la montée de niveau ne serait jamais montrée.
   await tx.progressionProfile.upsert({
     where: { userId },
     create: { userId, xpTotal, lastSeenLevel: level, lastSyncAt: now },
-    update: { xpTotal, lastSyncAt: now, lastSeenLevel: Math.max(lastSeen, level) },
+    update: { xpTotal, lastSyncAt: now },
   });
   if (profile && !o.silent && !o.dryRun && cfg.notifyChannelId && profile.visibility === 'CLAN') {
     const notices: Prisma.ProgressionNoticeCreateManyInput[] = [];
-    if (cfg.notifyLevelUps && level > lastSeen && level >= cfg.notifyMinLevel)
+    if (cfg.notifyLevelUps && level > levelBefore && level >= cfg.notifyMinLevel)
       notices.push({ kind: 'LEVEL_UP', userId, ref: `L${level}`, payload: { level } });
     if (cfg.notifyTrophies)
       for (const t of trophiesAdded)

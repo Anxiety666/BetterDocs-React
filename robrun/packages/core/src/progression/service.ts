@@ -63,6 +63,13 @@ async function financialEventFilter(db: Db) {
   return { NOT: { OR: or } };
 }
 
+/** Expérience hors événements financiers (celle qu'un salon ou un membre sans droit sur les finances peut déduire). */
+export async function publicXp(db: Db, userId: string): Promise<number> {
+  const f = await financialEventFilter(db);
+  const r = await db.xpEvent.aggregate({ where: { userId, ...f }, _sum: { points: true } });
+  return Math.max(0, r._sum.points ?? 0);
+}
+
 export async function userState(
   db: Db,
   userId: string,
@@ -196,10 +203,18 @@ export interface TitleDto {
   equipped: boolean;
   secret: boolean;
 }
-function titleUnlocked(def: TitleDef, st: UserState): boolean {
+/** Mesures déduites de l'expérience complète (donc indirectement des contributions) : invisibles pour qui n'a pas le droit de voir les finances. */
+const XP_DERIVED_METRICS = new Set<string>(['level', 'weeks_active', 'challenges_completed', 'goals_helped']);
+const XP_DERIVED_TROPHY_KEYS: string[] = TROPHIES.filter((t) => XP_DERIVED_METRICS.has(t.metric)).map((t) => t.key);
+function titleXpDerived(def: TitleDef): boolean {
+  const cond = def.condition;
+  if (cond.kind !== 'trophy') return false;
+  return XP_DERIVED_METRICS.has(TROPHY_BY_KEY.get(cond.key)?.metric ?? '');
+}
+function titleUnlocked(def: TitleDef, st: UserState, publicView = false): boolean {
   const c = def.condition;
   if (c.kind === 'always') return true;
-  if (c.kind === 'level') return levelOf(st.xpTotal) >= c.level;
+  if (c.kind === 'level') return levelOf(publicView ? st.xpPublic : st.xpTotal) >= c.level;
   return st.awards.some((a) => a.trophyKey === c.key && a.tier >= c.tier && !a.revokedAt);
 }
 export function titlesFor(st: UserState, equipped: string | null, v: { canFinance: boolean }): TitleDto[] {
@@ -598,9 +613,13 @@ export async function getPlayerCard(
   const full = self || viewer.canFinance;
   const xp = full ? st.xpTotal : st.xpPublic;
   const lp = levelProgress(xp);
-  const active = st.awards.filter((a) => !a.revokedAt && (full || !FINANCIAL_TROPHY_KEYS.includes(a.trophyKey)));
+  const active = st.awards.filter(
+    (a) =>
+      !a.revokedAt &&
+      (full || (!FINANCIAL_TROPHY_KEYS.includes(a.trophyKey) && !XP_DERIVED_METRICS.has(TROPHY_BY_KEY.get(a.trophyKey)?.metric ?? ''))),
+  );
   const title = prof.equippedTitle ? TITLE_BY_KEY.get(prof.equippedTitle) : undefined;
-  const titleOk = title && titleUnlocked(title, st) && (full || !isFinancialTitle(title));
+  const titleOk = title && titleUnlocked(title, st, !full) && (full || (!isFinancialTitle(title) && !titleXpDerived(title)));
   return {
     userId: targetUserId,
     level: lp.level,
@@ -613,7 +632,8 @@ export async function getPlayerCard(
       return d && active.some((a) => a.trophyKey === k) ? [trophyDto(d, st)] : [];
     }),
     recent: active
-      .sort((a, b) => b.awardedAt.getTime() - a.awardedAt.getTime())
+      .sort((a, b) => b.awardedAt.getTime() - a.awardedAt.getTime() || b.tier - a.tier)
+      .filter((a, i, all) => all.findIndex((o) => o.trophyKey === a.trophyKey) === i) // un trophée une seule fois (son palier le plus haut/récent)
       .slice(0, 3)
       .flatMap((a) => {
         const d = TROPHY_BY_KEY.get(a.trophyKey);
@@ -698,7 +718,7 @@ export async function getLeaderboard(
   if (board === 'trophies') {
     const rows = await prisma.trophyAward.groupBy({
       by: ['userId'],
-      where: { userId: { in: ids }, revokedAt: null, NOT: { trophyKey: { in: FINANCIAL_TROPHY_KEYS } } },
+      where: { userId: { in: ids }, revokedAt: null, NOT: { trophyKey: { in: [...FINANCIAL_TROPHY_KEYS, ...XP_DERIVED_TROPHY_KEYS] } } },
       _count: { userId: true },
     });
     totals = rows.map((r) => ({ userId: r.userId, value: r._count.userId }));
@@ -800,27 +820,29 @@ export async function syncGlobal(
   if (!cfg.enabled) return { ran: false, users: 0, goals: 0 };
   if (!opts.force && cfg.lastGlobalSyncAt && now.getTime() - cfg.lastGlobalSyncAt.getTime() < GLOBAL_SYNC_MIN_INTERVAL_MS)
     return { ran: false, users: 0, goals: 0 };
-  const got = await prisma.$queryRaw<{ ok: boolean }[]>`SELECT pg_try_advisory_lock(hashtext('xp:global')) AS ok`;
-  if (!got[0]?.ok) return { ran: false, users: 0, goals: 0 };
-  try {
-    await ensureSystemChallenges(prisma);
-    const users = await prisma.user.findMany({ where: { inGuild: true }, select: { id: true }, orderBy: { id: 'asc' } });
-    const profs = new Map(
-      (await prisma.progressionProfile.findMany({ select: { userId: true, lastSyncAt: true } })).map((p) => [p.userId, p.lastSyncAt]),
-    );
-    const order = users.sort((a, b) => (profs.get(a.id)?.getTime() ?? 0) - (profs.get(b.id)?.getTime() ?? 0)).slice(0, opts.limit ?? 150);
-    let n = 0;
-    for (const u of order) if (await reconcileUser(prisma, u.id, { now })) n++;
-    const goals = (await evaluateGoals(prisma, now)).length;
-    await prisma.progressionSettings.update({ where: { id: 1 }, data: { lastGlobalSyncAt: now } });
-    return { ran: true, users: n, goals };
-  } finally {
-    await prisma.$queryRaw`SELECT pg_advisory_unlock(hashtext('xp:global'))`;
-  }
+  // Verrou de transaction : libéré automatiquement avec la connexion qui le porte (jamais « perdu » dans le pool de connexions).
+  return prisma.$transaction(
+    async (lockTx) => {
+      const got = await lockTx.$queryRaw<{ ok: boolean }[]>`SELECT pg_try_advisory_xact_lock(hashtext('xp:global')) AS ok`;
+      if (!got[0]?.ok) return { ran: false, users: 0, goals: 0 };
+      await ensureSystemChallenges(prisma);
+      const users = await prisma.user.findMany({ where: { inGuild: true }, select: { id: true }, orderBy: { id: 'asc' } });
+      const profs = new Map(
+        (await prisma.progressionProfile.findMany({ select: { userId: true, lastSyncAt: true } })).map((p) => [p.userId, p.lastSyncAt]),
+      );
+      const order = users.sort((a, b) => (profs.get(a.id)?.getTime() ?? 0) - (profs.get(b.id)?.getTime() ?? 0)).slice(0, opts.limit ?? 150);
+      let n = 0;
+      for (const u of order) if (await reconcileUser(prisma, u.id, { now })) n++;
+      const goals = (await evaluateGoals(prisma, now)).length;
+      await prisma.progressionSettings.update({ where: { id: 1 }, data: { lastGlobalSyncAt: now } });
+      return { ran: true, users: n, goals };
+    },
+    { timeout: 300_000, maxWait: 10_000 },
+  );
 }
 
 // ---------------------------------------------------------------------------------------------------------- administration : aperçu, revue, abus
-export async function adminOverview(prisma: PrismaClient, now: Date = new Date()) {
+export async function adminOverview(prisma: PrismaClient, now: Date = new Date(), viewer: { canFinance: boolean } = { canFinance: false }) {
   const [cfg, rules, challenges, goals, seasons, members, events, trophies] = await Promise.all([
     loadConfig(prisma),
     loadRules(prisma),
@@ -834,29 +856,36 @@ export async function adminOverview(prisma: PrismaClient, now: Date = new Date()
   return {
     now: now.toISOString(),
     settings: { ...cfg, disabledFeatures: [...cfg.disabledFeatures] },
-    rules: [...rules.values()].map((r) => ({
-      key: r.def.key,
-      label: r.def.label,
-      source: r.def.source,
-      financial: r.def.financial,
-      reversible: r.def.reversible,
-      defaultPoints: r.def.points,
-      points: r.points,
-      defaultCap: r.def.weeklyCap,
-      weeklyCap: r.weeklyCap,
-      enabled: r.enabled,
-      diminishAfter: r.def.diminishAfter,
-      configurable: !['challenge.reward', 'goal.reward', 'trophy.award'].includes(r.def.key),
-    })),
-    challenges,
-    goals: await Promise.all(goals.map((g) => goalProgress(prisma, g, cfg.minAttendeesForXp, now))),
+    rules: [...rules.values()]
+      .filter((r) => viewer.canFinance || !r.def.financial)
+      .map((r) => ({
+        key: r.def.key,
+        label: r.def.label,
+        source: r.def.source,
+        financial: r.def.financial,
+        reversible: r.def.reversible,
+        defaultPoints: r.def.points,
+        points: r.points,
+        defaultCap: r.def.weeklyCap,
+        weeklyCap: r.weeklyCap,
+        enabled: r.enabled,
+        diminishAfter: r.def.diminishAfter,
+        configurable: !['challenge.reward', 'goal.reward', 'trophy.award'].includes(r.def.key),
+      })),
+    challenges: challenges.filter((c) => viewer.canFinance || !(c.metric in METRICS && METRICS[c.metric as MetricKey].financial)),
+    goals: await Promise.all(
+      goals
+        .filter((g) => viewer.canFinance || !isFinancialClanMetric(g.metric))
+        .map((g) => goalProgress(prisma, g, cfg.minAttendeesForXp, now)),
+    ),
     seasons,
     counts: { members, events, trophies },
   };
 }
 
-export async function recentAwards(prisma: PrismaClient, take = 50) {
-  const rows = await prisma.xpEvent.findMany({ orderBy: { createdAt: 'desc' }, take: Math.min(take, 200) });
+export async function recentAwards(prisma: PrismaClient, take = 50, viewer: { canFinance: boolean } = { canFinance: false }) {
+  const fin = viewer.canFinance ? {} : await financialEventFilter(prisma);
+  const rows = await prisma.xpEvent.findMany({ where: fin, orderBy: { createdAt: 'desc' }, take: Math.min(take, 200) });
   const users = await prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.userId))] } },
     select: { id: true, username: true, globalName: true },
@@ -888,13 +917,18 @@ export interface AbuseFlag {
   detail: string;
 }
 /** Détection simple et explicable (aucun apprentissage automatique) : signale, ne sanctionne jamais. */
-export async function detectAbuse(prisma: PrismaClient, now: Date = new Date()): Promise<AbuseFlag[]> {
+export async function detectAbuse(
+  prisma: PrismaClient,
+  now: Date = new Date(),
+  viewer: { canFinance: boolean } = { canFinance: false },
+): Promise<AbuseFlag[]> {
   const flags: AbuseFlag[] = [];
+  const fin = viewer.canFinance ? {} : await financialEventFilter(prisma);
   const day = new Date(now.getTime() - 86_400_000);
   const month = new Date(now.getTime() - 30 * 86_400_000);
   const fast = await prisma.xpEvent.groupBy({
     by: ['userId'],
-    where: { kind: 'AWARD', occurredAt: { gte: day }, ruleKey: { notIn: ['trophy.award', 'goal.reward', 'challenge.reward'] } },
+    where: { ...fin, kind: 'AWARD', occurredAt: { gte: day }, ruleKey: { notIn: ['trophy.award', 'goal.reward', 'challenge.reward'] } },
     _sum: { points: true },
   });
   for (const r of fast)
@@ -916,7 +950,7 @@ export async function detectAbuse(prisma: PrismaClient, now: Date = new Date()):
       });
   const manual = await prisma.xpEvent.groupBy({
     by: ['actorDiscordId'],
-    where: { kind: 'MANUAL', createdAt: { gte: weekAgo } },
+    where: { ...fin, kind: 'MANUAL', createdAt: { gte: weekAgo } },
     _count: { _all: true },
   });
   for (const r of manual)
@@ -929,7 +963,7 @@ export async function detectAbuse(prisma: PrismaClient, now: Date = new Date()):
       });
   const rev = await prisma.xpEvent.groupBy({
     by: ['userId'],
-    where: { kind: 'REVERSAL', createdAt: { gte: month } },
+    where: { ...fin, kind: 'REVERSAL', createdAt: { gte: month } },
     _count: { _all: true },
   });
   for (const r of rev)

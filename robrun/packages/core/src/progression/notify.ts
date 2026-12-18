@@ -3,9 +3,10 @@ import { DiscordApiError, type DiscordClient } from '../discord/client';
 import { escapeMarkdown } from '../events/embed';
 import type { Logger } from '../logger';
 import { TROPHY_BY_KEY, describeTier, trophyFinancial, type Rarity } from './catalog';
-import { levelBand } from './curve';
+import { levelBand, levelOf } from './curve';
 import { loadConfig } from './engine';
 import { isFinancialClanMetric } from './goals';
+import { publicXp } from './service';
 
 /**
  * Notifications Discord de progression (phase 13.3) : désactivées par défaut, salon choisi par l'administrateur. Le site met en file
@@ -69,6 +70,8 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
   if (n.kind === 'LEVEL_UP') {
     const level = Number(payload.level);
     if (!Number.isInteger(level)) return null;
+    // Le niveau annoncé dans un salon ne doit jamais révéler d'expérience financière : au-delà du niveau « public », rien n'est annoncé.
+    if (level > levelOf(await publicXp(prisma, n.userId))) return null;
     return {
       embeds: [
         {

@@ -160,3 +160,85 @@ describe('administration : settings.view / settings.manage (en direct)', () => {
     expect(await db().xpEvent.count({ where: { kind: 'MANUAL' } })).toBe(0);
   });
 });
+
+describe('fuites indirectes de l’expérience financière', () => {
+  const fin = (userId: string, points: number) =>
+    db().xpEvent.create({
+      data: { userId, ruleKey: 'contribution.validated', sourceRef: `t:${userId}:${points}`, points, occurredAt: new Date() },
+    });
+  const userId = async (discordId: string) => (await db().user.findFirstOrThrow({ where: { discordId } })).id;
+
+  it('niveau, titre et trophées dérivés du niveau : invisibles sans contributions.view quand seule l’expérience financière les justifie', async () => {
+    const target = await member(env, 'riche', [R_VIEW]);
+    const reader = await member(env, 'lecteur', [R_MEMBERS]);
+    const finance = await member(env, 'finance', [R_FIN]);
+    const tid = await userId(target.id);
+    await pg.setVisibility(db(), tid, 'CLAN');
+    await fin(tid, 30000);
+    await db().trophyAward.create({ data: { userId: tid, trophyKey: 'ascension', tier: 1 } }); // dérivé du niveau
+    await db().progressionProfile.update({ where: { userId: tid }, data: { equippedTitle: 'veteran', showcase: ['ascension'] } });
+    const get = async (s: LoginResult) => {
+      const r = await handleProgressionMember(env.deps, R(`/api/progression/members/${tid}`, s), tid);
+      expect(r.status).toBe(200);
+      return (await r.json()) as { level: number; title: string | null; recent: unknown[]; showcase: unknown[] };
+    };
+    const asReader = await get(reader.session);
+    expect(asReader.level).toBe(1);
+    expect(asReader.title).toBeNull();
+    expect(asReader.recent).toHaveLength(0);
+    expect(asReader.showcase).toHaveLength(0);
+    const asFinance = await get(finance.session);
+    expect(asFinance.level).toBeGreaterThan(20);
+    expect(asFinance.title).toBe('Vétéran');
+  });
+
+  it('le classement des trophées ne compte pas les trophées dérivés de l’expérience complète', async () => {
+    const a = await member(env, 'a', [R_VIEW]);
+    const b = await member(env, 'b', [R_VIEW]);
+    const aid = await userId(a.id);
+    const bid = await userId(b.id);
+    await pg.setVisibility(db(), aid, 'CLAN');
+    await pg.setVisibility(db(), bid, 'CLAN');
+    await db().trophyAward.create({ data: { userId: aid, trophyKey: 'ascension', tier: 1 } });
+    const board = await pg.getLeaderboard(db(), { userId: bid, canFinance: false }, 'trophies');
+    expect(JSON.stringify(board)).not.toContain(aid);
+  });
+
+  it('l’administration sans contributions.view ne voit ni règle, ni attribution, ni alerte financières', async () => {
+    const reader = await member(env, 'lecteur', [R_ADMIN_READ]);
+    const t = await member(env, 'cible', [R_VIEW]);
+    const tid = await userId(t.id);
+    await fin(tid, 900); // > 500 en 24 h : déclencherait « gain très rapide »
+    const body = (await (await handleAdminProgression(env.deps, R('/api/admin/progression', reader.session))).json()) as {
+      rules: { key: string }[];
+      awards: unknown[];
+      abuse: unknown[];
+    };
+    expect(body.rules.some((r) => r.key.startsWith('contribution.'))).toBe(false);
+    expect(body.awards).toHaveLength(0);
+    expect(body.abuse).toHaveLength(0);
+  });
+
+  it('la célébration de montée de niveau reste visible après une synchronisation (marqueur « vu » séparé)', async () => {
+    const m = await member(env, 'joueur', [R_VIEW]);
+    const uid = await userId(m.id);
+    await pg.setVisibility(db(), uid, 'CLAN');
+    await db().xpEvent.create({
+      data: {
+        userId: uid,
+        ruleKey: 'manual.award',
+        sourceRef: 'm1',
+        points: 3000,
+        kind: 'MANUAL',
+        occurredAt: new Date(),
+        reason: 'Jeu de test',
+        actorDiscordId: '1',
+      },
+    });
+    const ov = (await (await handleProgressionOverview(env.deps, R('/api/progression', m.session))).json()) as { celebrate: unknown };
+    expect(ov.celebrate).not.toBeNull();
+    await pg.markLevelSeen(db(), uid);
+    const after = (await (await handleProgressionOverview(env.deps, R('/api/progression', m.session))).json()) as { celebrate: unknown };
+    expect(after.celebrate).toBeNull();
+  });
+});

@@ -178,7 +178,7 @@ switch (cmd) {
       );
     const before = listRefs();
     for (const p of pages) {
-      const grep = `^${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
+      const grep = ` ${p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
       execFileSync('npx', ['playwright', 'test', '-c', 'playwright.config.mjs', '--update-snapshots', '--grep', grep], {
         cwd: ROOT,
         stdio: 'inherit',

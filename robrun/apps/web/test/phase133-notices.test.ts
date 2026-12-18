@@ -16,6 +16,20 @@ async function member(name: string, visibility: 'PRIVATE' | 'CLAN') {
   await db().progressionProfile.upsert({ where: { userId: u.id }, create: { userId: u.id, visibility }, update: { visibility } });
   return u;
 }
+/** Expérience inscrite au registre (ajustement manuel = jamais financier, `contribution.validated` = financier). */
+const giveXp = (userId: string, points: number, ruleKey = 'manual.award') =>
+  db().xpEvent.create({
+    data: {
+      userId,
+      ruleKey,
+      sourceRef: `t:${ruleKey}:${points}`,
+      points,
+      kind: 'MANUAL',
+      occurredAt: new Date(),
+      reason: 'jeu de test',
+      actorDiscordId: '830000000000000001',
+    },
+  });
 const settings = (extra: Record<string, unknown> = {}) =>
   db().progressionSettings.upsert({ where: { id: 1 }, create: { id: 1, enabled: true, ...extra }, update: { enabled: true, ...extra } });
 
@@ -28,6 +42,7 @@ describe('notifications de progression', () => {
   it('n’envoient rien tant qu’aucun salon n’est choisi', async () => {
     await settings();
     const u = await member('alice', 'CLAN');
+    await giveXp(u.id, 5000);
     await db().progressionNotice.create({ data: { kind: 'LEVEL_UP', userId: u.id, ref: 'L5', payload: { level: 5 } } });
     expect(await run()).toEqual({ sent: 0, skipped: 0 });
     expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
@@ -36,6 +51,7 @@ describe('notifications de progression', () => {
   it('envoient une fois, sans mention, et ne rejouent jamais un message envoyé', async () => {
     await settings({ notifyChannelId: CH });
     const u = await member('alice', 'CLAN');
+    await giveXp(u.id, 5000);
     await db().progressionNotice.create({ data: { kind: 'LEVEL_UP', userId: u.id, ref: 'L5', payload: { level: 5 } } });
     expect((await run()).sent).toBe(1);
     expect((await run()).sent).toBe(0);
@@ -69,9 +85,22 @@ describe('notifications de progression', () => {
   it('marquent ERROR un salon refusé (jamais relancé)', async () => {
     await settings({ notifyChannelId: '830000000000009999' });
     const u = await member('alice', 'CLAN');
+    await giveXp(u.id, 9000);
     await db().progressionNotice.create({ data: { kind: 'LEVEL_UP', userId: u.id, ref: 'L7', payload: { level: 7 } } });
     await run();
     expect((await db().progressionNotice.findFirstOrThrow()).status).toBe('ERROR');
     expect((await run()).sent).toBe(0);
+  });
+
+  it('n’annoncent jamais un niveau atteint grâce à l’expérience des contributions (fuite indirecte)', async () => {
+    await settings({ notifyChannelId: CH });
+    const u = await member('riche', 'CLAN');
+    const level = 5; // niveau annoncé : bien au-delà du niveau public (1)
+    await giveXp(u.id, 5000, 'contribution.validated'); // seule source : financière
+    await db().progressionNotice.create({ data: { kind: 'LEVEL_UP', userId: u.id, ref: `L${level}`, payload: { level } } });
+    const r = await run();
+    expect(r.sent).toBe(0);
+    expect(c.env.fake.messagesIn(CH)).toHaveLength(0);
+    expect((await db().progressionNotice.findFirstOrThrow()).status).toBe('SKIPPED');
   });
 });
