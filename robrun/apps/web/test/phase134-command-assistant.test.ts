@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createOperation, resetLocalRateLimits } from '@robrun/core';
 import { handleAssistantAsk } from '@/server/handlers/assistant';
 import { testPrisma } from '../../../test-support/db';
+import { GUILD_ID } from '../../../test-support/fake-discord';
 import { OWNER_ID, request, setup, type Env, type LoginResult } from './helpers';
 import { member } from './phase2-helpers';
 
@@ -15,7 +16,10 @@ describe('assistant : questions sur le clan', () => {
   let both: LoginResult;
   let wikiOnly: LoginResult;
   const ask = (s: LoginResult, question: string) =>
-    handleAssistantAsk(env.deps, request('/api/assistant/ask', { method: 'POST', body: { question }, cookie: s.cookie!, csrf: s.csrf }));
+    handleAssistantAsk(
+      env.deps,
+      request('/api/assistant/ask', { method: 'POST', body: { question }, cookie: s.cookie!, csrf: s.csrf ?? undefined }),
+    );
   interface Res {
     answer: { status: string; title: string; tool?: string; links?: { href: string }[]; sections: { lines: string[] }[] };
     saved: boolean;
@@ -53,7 +57,7 @@ describe('assistant : questions sur le clan', () => {
       { kind: 'heist' },
       'REGISTRATION',
       NOW,
-      { perms: new Set(['events.create', 'events.update', 'events.view']), guildId: env.guildId, discordChannelId: null },
+      { perms: new Set(['events.create', 'events.update', 'events.view']), guildId: GUILD_ID, discordChannelId: null },
     );
     if (!created.ok) throw new Error(JSON.stringify(created));
     both = (await member(env, 'alice', [R_BOTH])).session;
