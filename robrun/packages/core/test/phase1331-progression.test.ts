@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { cancelContribution, recordContribution, reconcileUser } from '../src';
+import { cancelContribution, progression as pg, recordContribution, reconcileUser } from '../src';
 import { resetDb, testPrisma } from '../../../test-support/db';
 
 /** Phase 13.3.1 : anti-fractionnement des contributions (une par membre et par jour du clan). */
@@ -65,5 +65,59 @@ describe('anti-fractionnement', () => {
     expect(r.ok).toBe(true);
     await reconcileUser(p, u.id, { now: NOW, force: true });
     expect(await contribXp(u.id)).toBe(before);
+  });
+});
+
+describe('récompenses manquées : absence prolongée', () => {
+  const DAY = 86_400_000;
+  const settings = async (countingFrom: Date) => {
+    await p.progressionSettings.upsert({
+      where: { id: 1 },
+      create: { id: 1, enabled: true, countingFrom },
+      update: { enabled: true, countingFrom },
+    });
+    await pg.ensureSystemChallenges(p);
+  };
+  const weeklyRewards = async (userId: string) => {
+    const ch = await p.challenge.findUniqueOrThrow({ where: { key: 'w-academy' } });
+    return p.xpEvent.count({ where: { userId, ruleKey: 'challenge.reward', kind: 'AWARD', sourceRef: { startsWith: `${ch.id}:` } } });
+  };
+  async function member(label: string, agos: number[]) {
+    const u = await p.user.create({
+      data: { discordId: `${label.length}55555555555555${label.length}`.slice(0, 18).padEnd(18, '1'), username: label, inGuild: true },
+    });
+    for (const [i, ago] of agos.entries()) {
+      const slug = `${label}-m${i}`;
+      await p.academyModule.create({ data: { slug, trackId: 'recrue', title: slug } });
+      await p.academyProgress.create({ data: { userId: u.id, moduleSlug: slug, completedAt: new Date(NOW.getTime() - ago * DAY) } });
+    }
+    return u;
+  }
+
+  it.each([7, 30, 90])(
+    'un membre absent depuis %i jours retrouve le défi hebdomadaire de sa dernière activité, une seule fois',
+    async (ago) => {
+      await settings(new Date(NOW.getTime() - 400 * DAY));
+      const u = await member('abs', [ago]);
+      await reconcileUser(p, u.id, { now: NOW, force: true });
+      const first = await weeklyRewards(u.id);
+      expect(first).toBe(1);
+      await reconcileUser(p, u.id, { now: NOW, force: true });
+      expect(await weeklyRewards(u.id)).toBe(first);
+    },
+  );
+
+  it('plusieurs semaines manquées sont toutes reconstituées', async () => {
+    await settings(new Date(NOW.getTime() - 400 * DAY));
+    const u = await member('multi', [10, 17, 24, 45, 90]);
+    await reconcileUser(p, u.id, { now: NOW, force: true });
+    expect(await weeklyRewards(u.id)).toBe(5);
+  });
+
+  it('rien d’antérieur au début du comptage n’est jamais rattrapé', async () => {
+    await settings(new Date(NOW.getTime() - 20 * DAY));
+    const u = await member('borne', [10, 60]);
+    await reconcileUser(p, u.id, { now: NOW, force: true });
+    expect(await weeklyRewards(u.id)).toBe(1);
   });
 });

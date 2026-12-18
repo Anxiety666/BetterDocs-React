@@ -132,6 +132,27 @@ const stripN = (ref: string): string => ref.replace(/~\d+$/, '');
 
 type Tx = Prisma.TransactionClient;
 
+/**
+ * Nombre maximal de périodes passées reconstituées à chaque synchronisation (phase 13.3.1) : un membre absent 7, 30 ou 90 jours retrouve
+ * TOUTES les récompenses de défis périodiques qu'il a méritées (reconstituées depuis les événements réellement enregistrés), pas seulement
+ * la période précédente. L'attribution reste unique par (défi, période) : relancer ne crée jamais de doublon. Borné par le début du
+ * comptage (`countingFrom`) : rien d'antérieur à l'activation n'est jamais rattrapé.
+ */
+export const CATCH_UP_PERIODS: Record<'DAILY' | 'WEEKLY' | 'MONTHLY', number> = { DAILY: 14, WEEKLY: 26, MONTHLY: 12 };
+
+/** Période en cours puis périodes précédentes (de la plus récente à la plus ancienne), sans remonter avant `floor`. */
+export function recentWindows(period: 'DAILY' | 'WEEKLY' | 'MONTHLY', now: Date, floor: Date | null) {
+  const out: ReturnType<typeof periodWindow>[] = [];
+  let w = periodWindow(period, now);
+  for (let i = 0; i < CATCH_UP_PERIODS[period]; i++) {
+    if (i > 0 && floor && w.end && w.end <= floor) break;
+    out.push(w);
+    if (!w.start) break;
+    w = periodWindow(period, new Date(w.start.getTime() - 1));
+  }
+  return out;
+}
+
 async function seasonList(tx: Tx, cfg: ProgressionConfig) {
   if (!cfg.seasonsEnabled) return [];
   return tx.season.findMany({ where: { status: { in: ['ACTIVE', 'CLOSED'] } }, select: { id: true, startsAt: true, endsAt: true } });
@@ -202,7 +223,7 @@ async function reconcileTx(
       const period = ch.period as ChallengePeriod;
       const windows =
         period === 'DAILY' || period === 'WEEKLY' || period === 'MONTHLY'
-          ? [periodWindow(period, now), periodWindow(period, new Date((periodWindow(period, now).start ?? now).getTime() - 1))]
+          ? recentWindows(period, now, floor)
           : [periodWindow(period, now, { startsAt: ch.startsAt, endsAt: ch.endsAt })];
       for (const w of windows) {
         if (period === 'EVENT' && ch.startsAt && ch.startsAt > now) continue;
