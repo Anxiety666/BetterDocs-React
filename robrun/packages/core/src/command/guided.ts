@@ -43,7 +43,7 @@ export async function createOperation(
           code: 'event_invalid',
           reason: created === 'unknown' ? 'Organisateur inconnu.' : 'Droit insuffisant.',
         } as const;
-      const saved = await savePlanInTx(tx, actor, ctx.perms, created, plan, null);
+      const saved = await savePlanInTx(tx, actor, ctx.perms, created, plan, null, 'PLANNED');
       if (!saved.ok) throw new RollbackPlan(saved);
       if (state !== 'PLANNED')
         await tx.operationPlan.update({ where: { eventId: created }, data: { lifecycle: state, version: { increment: 1 } } });

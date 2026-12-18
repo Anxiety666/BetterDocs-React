@@ -258,6 +258,8 @@ export async function handleRespondEvent(deps: Deps, req: Request, id: string): 
       return apiError(409, 'operation_commencee', 'Cette opération a déjà commencé : les réponses sont closes.');
     case 'full':
       return apiError(409, 'operation_complete', 'Il n’y a plus de place. Répondez « Incertain » ou réessayez si quelqu’un se désiste.');
+    case 'not_open':
+      return apiError(409, 'inscriptions_fermees', 'Les inscriptions de cette opération ne sont pas encore ouvertes.');
     case 'forbidden':
       return apiError(403, 'permission_insuffisante', 'Vous n’avez pas le droit de répondre aux opérations.');
   }

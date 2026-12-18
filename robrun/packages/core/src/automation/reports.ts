@@ -469,7 +469,13 @@ const staffReport: Builder = async (env) => {
       },
     }),
     env.db.user.count({ where: { inGuild: true, lastLoginAt: { lt: before } } }),
-    env.db.clanEvent.count({ where: { status: 'OPEN', startsAt: { gte: env.now, lt: new Date(env.now.getTime() + 7 * MS.DAY) } } }),
+    env.db.clanEvent.count({
+      where: {
+        status: 'OPEN',
+        NOT: { plan: { is: { lifecycle: 'DRAFT' } } },
+        startsAt: { gte: env.now, lt: new Date(env.now.getTime() + 7 * MS.DAY) },
+      },
+    }),
   ]);
   return send(
     buildEmbedMessage({
@@ -494,7 +500,11 @@ const staffReport: Builder = async (env) => {
 const eventsDigest: Builder = async (env) => {
   const days = num(env.cfg.params.days, 7);
   const rows = await env.db.clanEvent.findMany({
-    where: { status: 'OPEN', startsAt: { gte: env.now, lt: new Date(env.now.getTime() + days * MS.DAY) } },
+    where: {
+      status: 'OPEN',
+      NOT: { plan: { is: { lifecycle: 'DRAFT' } } },
+      startsAt: { gte: env.now, lt: new Date(env.now.getTime() + days * MS.DAY) },
+    },
     orderBy: { startsAt: 'asc' },
     take: 25,
     select: {
@@ -528,7 +538,11 @@ const eventsDigest: Builder = async (env) => {
 const eventsSignupReminder: Builder = async (env) => {
   const hours = num(env.cfg.params.hoursBefore, 24);
   const events = await env.db.clanEvent.findMany({
-    where: { status: 'OPEN', startsAt: { gt: env.now, lte: new Date(env.now.getTime() + hours * 3_600_000) } },
+    where: {
+      status: 'OPEN',
+      NOT: { plan: { is: { lifecycle: 'DRAFT' } } },
+      startsAt: { gt: env.now, lte: new Date(env.now.getTime() + hours * 3_600_000) },
+    },
     orderBy: { startsAt: 'asc' },
     take: 10,
     select: {
@@ -582,7 +596,11 @@ const eventsLowParticipation: Builder = async (env) => {
   const hours = num(env.cfg.params.hoursBefore, 12);
   const min = num(env.cfg.params.minPresent, 3);
   const events = await env.db.clanEvent.findMany({
-    where: { status: 'OPEN', startsAt: { gt: env.now, lte: new Date(env.now.getTime() + hours * 3_600_000) } },
+    where: {
+      status: 'OPEN',
+      NOT: { plan: { is: { lifecycle: 'DRAFT' } } },
+      startsAt: { gt: env.now, lte: new Date(env.now.getTime() + hours * 3_600_000) },
+    },
     orderBy: { startsAt: 'asc' },
     take: 25,
     select: { id: true, title: true, startsAt: true, participations: { select: { response: true } } },

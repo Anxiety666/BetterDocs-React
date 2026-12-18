@@ -79,7 +79,7 @@ describe('réglages du COMMAND CENTER', () => {
     expect(res.status).toBe(200);
     const body = (await (await get(manager)).json()) as { settings: Record<string, unknown>; updatedBy: string | null };
     expect(body.settings).toEqual(valid);
-    expect(body.updatedBy).toBe('responsable');
+    expect(body.updatedBy).toBeNull(); // l'auteur n'est jamais stocké dans le réglage (RGPD) : le journal d'audit le garde
     const audit = await testPrisma().auditLog.findFirst({ where: { action: 'command.settings_updated' }, orderBy: { createdAt: 'desc' } });
     expect(JSON.stringify(audit?.details)).toContain('maxOpenSignups');
     expect(JSON.stringify(audit?.details)).not.toContain('"6"');

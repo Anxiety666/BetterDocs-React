@@ -123,6 +123,8 @@ export async function savePlanInTx(
   eventId: string,
   input: PlanInput,
   expectedVersion: number | null,
+  /** État d'un plan CRÉÉ ici : une opération déjà ouverte aux réponses le reste (jamais fermée en silence). */
+  initialLifecycle: Lifecycle = 'REGISTRATION',
 ): Promise<PlanResult<{ version: number }>> {
   {
     await lock(tx, eventId);
@@ -154,11 +156,11 @@ export async function savePlanInTx(
       minParticipants: input.minParticipants,
       budgetEstimate: input.budgetEstimate === undefined ? undefined : input.budgetEstimate,
       leaderDiscordId: input.leaderDiscordId,
-      updatedBy: actor.username.slice(0, 100),
+      updatedBy: actor.discordId,
     };
     const plan = ev.plan
       ? await tx.operationPlan.update({ where: { eventId }, data: { ...data, version: { increment: 1 } } })
-      : await tx.operationPlan.create({ data: { eventId, ...data, templateKey: data.templateKey ?? null, lifecycle: 'PLANNED' } });
+      : await tx.operationPlan.create({ data: { eventId, ...data, templateKey: data.templateKey ?? null, lifecycle: initialLifecycle } });
 
     if (input.objectives) {
       const keep = input.objectives.flatMap((o) => (o.id ? [o.id] : []));
@@ -241,7 +243,7 @@ export async function setLifecycle(
     if ((to === 'IN_PROGRESS' || to === 'DONE') && ev.startsAt > now) return { ok: false, code: 'not_started' } as const;
     await tx.operationPlan.update({
       where: { eventId },
-      data: { lifecycle: to, version: { increment: 1 }, updatedBy: actor.username.slice(0, 100) },
+      data: { lifecycle: to, version: { increment: 1 }, updatedBy: actor.discordId },
     });
     await writeAudit(tx, {
       category: 'SYSTEM',
@@ -450,7 +452,13 @@ export async function getPlanView(prisma: PrismaClient, v: PlanViewer, eventId: 
   const gear = primaryUserIds.length
     ? await prisma.memberGear.findMany({ where: { userId: { in: primaryUserIds } }, select: { assetId: true, quantity: true } })
     : [];
-  const needs = equipmentNeeds(plan.loadout, Math.max(primaryUserIds.length, parts.filter((p) => p.response === 'PRESENT').length), gear);
+  const rawNeeds = equipmentNeeds(
+    plan.loadout,
+    Math.max(primaryUserIds.length, parts.filter((p) => p.response === 'PRESENT').length),
+    gear,
+  );
+  // Hors gestionnaires, jamais la quantité déclarée par un membre (avec un seul titulaire elle l'identifierait) : couvert ou non, rien de plus.
+  const needs = canManage ? rawNeeds : rawNeeds.map((n) => (n.missing === 0 ? n : { ...n, available: 0, missing: n.needed }));
   const team = plan.checklist.filter((c) => c.scope === 'TEAM');
   const score = readinessScore({
     teamDone: team.filter((c) => c.doneAt).length,
@@ -500,7 +508,7 @@ export async function getPlanView(prisma: PrismaClient, v: PlanViewer, eventId: 
         userId: r.userId,
         name: u?.globalName ?? u?.username ?? 'Membre',
         slot: r.slot,
-        attended: u ? (att.get(u.discordId) ?? null) : null,
+        attended: canManage && u ? (att.get(u.discordId) ?? null) : null,
       };
     }),
     registrations: {

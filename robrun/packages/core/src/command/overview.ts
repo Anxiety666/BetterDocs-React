@@ -180,7 +180,7 @@ export async function createSeries(
           minParticipants: plan.minParticipants,
           leaderDiscordId: plan.leaderDiscordId,
           recurrenceGroupId: group,
-          updatedBy: actor.username.slice(0, 100),
+          updatedBy: actor.discordId,
         },
       });
       for (const o of plan.objectives)

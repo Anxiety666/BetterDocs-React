@@ -36,8 +36,9 @@ export async function saveOperationSettings(
     const before = await getOperationSettings(tx);
     await tx.commandSettings.upsert({
       where: { id: 'command' },
-      create: { id: 'command', ...v.values, updatedBy: actor.username.slice(0, 100) },
-      update: { ...v.values, updatedBy: actor.username.slice(0, 100) },
+      create: { id: 'command', ...v.values },
+      // L'auteur n'est PAS stocké ici (donnée personnelle hors chaîne d'effacement) : le journal d'audit le garde.
+      update: { ...v.values },
     });
     const changed = (Object.keys(v.values) as (keyof CommandSettingsValues)[]).filter((k) => v.values[k] !== before[k]);
     await writeAudit(tx, {

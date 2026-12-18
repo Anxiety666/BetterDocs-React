@@ -681,7 +681,7 @@ export async function cancelEvent(
 
 export type RespondResult =
   | { ok: true; response: EventResponseValue; event: EventDto }
-  | { ok: false; code: 'not_found' | 'cancelled' | 'started' | 'full' | 'forbidden' };
+  | { ok: false; code: 'not_found' | 'cancelled' | 'started' | 'full' | 'forbidden' | 'not_open' };
 
 /**
  * Réponse d'un membre (site ET boutons Discord : même règle). Visibilité vérifiée sur les rôles ACTUELS ; opération introuvable
@@ -700,10 +700,13 @@ export async function respondToEvent(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'clanevent:' + eventId}, 0))`;
     const ev = await tx.clanEvent.findFirst({
       where: { AND: [{ id: eventId }, visibleFilter(actor.roleIds, actor.permissions.has('events.update'))] },
+      include: { plan: { select: { lifecycle: true } } },
     });
     if (!ev) return { ok: false, code: 'not_found' } as const;
     if (ev.status === 'CANCELLED') return { ok: false, code: 'cancelled' } as const;
     if (ev.startsAt <= now) return { ok: false, code: 'started' } as const;
+    // Une opération préparée avec le COMMAND CENTER n'accepte de réponses qu'inscriptions ouvertes (ou équipe prête).
+    if (ev.plan && (ev.plan.lifecycle === 'DRAFT' || ev.plan.lifecycle === 'PLANNED')) return { ok: false, code: 'not_open' } as const;
     const mine = await tx.clanEventParticipation.findUnique({
       where: { eventId_memberDiscordId: { eventId, memberDiscordId: actor.discordId } },
     });

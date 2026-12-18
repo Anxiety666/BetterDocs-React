@@ -79,6 +79,9 @@ describe('plan d’opération', () => {
     const lead = await mkUser(1);
     const id = await mkEvent(lead);
     expect((await savePlan(prisma, actorOf(lead), LEAD, id, { kind: 'heist' }, null)).ok).toBe(true);
+    // une opération déjà ouverte aux réponses le reste quand on lui ajoute un plan (jamais fermée en silence)
+    expect((await prisma.operationPlan.findUniqueOrThrow({ where: { eventId: id } })).lifecycle).toBe('REGISTRATION');
+    await prisma.operationPlan.update({ where: { eventId: id }, data: { lifecycle: 'PLANNED' } });
     expect((await setLifecycle(prisma, actorOf(lead), LEAD, id, 'REGISTRATION', NOW)).ok).toBe(true);
     const bad = await setLifecycle(prisma, actorOf(lead), LEAD, id, 'DONE', NOW);
     expect(bad).toMatchObject({ ok: false, code: 'bad_state' });

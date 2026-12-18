@@ -185,3 +185,41 @@ describe('Synthèse collective du responsable', () => {
     expect(await teamReadiness(prisma, pv(a, MEMBER), id)).toBeNull();
   });
 });
+
+describe('revue de sécurité 13.4 : correctifs', () => {
+  it('une opération non ouverte (brouillon, planifiée) refuse les réponses ; ouverte, elles passent', async () => {
+    const lead = await mkUser(901);
+    const m = await mkUser(902);
+    const id = await mkEvent(lead, 2);
+    await savePlan(prisma, actorOf(lead), LEAD, id, { kind: 'transport' }, null);
+    await prisma.operationPlan.update({ where: { eventId: id }, data: { lifecycle: 'PLANNED' } });
+    const ask = () => respondToEvent(prisma, { ...actorOf(m), roleIds: [], permissions: MEMBER }, id, 'PRESENT', NOW, GUILD_ID);
+    expect(await ask()).toMatchObject({ ok: false, code: 'not_open' });
+    await prisma.operationPlan.update({ where: { eventId: id }, data: { lifecycle: 'REGISTRATION' } });
+    expect((await ask()).ok).toBe(true);
+  });
+  it('hors gestionnaires, la quantité d’équipement déclarée par un titulaire n’est jamais révélée', async () => {
+    const lead = await mkUser(911);
+    const m = await mkUser(912);
+    const asset = await prisma.gameAsset.create({
+      data: { slug: 'rev-fusil', source: 'demo', nameEn: 'Fusil', nameFr: 'Fusil', category: 'weapon' },
+    });
+    const id = await mkEvent(lead, 2);
+    await savePlan(
+      prisma,
+      actorOf(lead),
+      LEAD,
+      id,
+      { kind: 'transport', loadout: [{ assetId: asset.id, label: 'Fusil', quantity: 3, perMember: false, alternative: null }] },
+      null,
+    );
+    await respondToEvent(prisma, { ...actorOf(m), roleIds: [], permissions: MEMBER }, id, 'PRESENT', NOW, GUILD_ID);
+    await setRoster(prisma, actorOf(lead), LEAD, id, [{ userId: m.id, slot: 'PRIMARY' }]);
+    await setGear(prisma, who(m, MEMBER), [{ assetId: asset.id, quantity: 2 }]);
+    const { getPlanView } = await import('../src');
+    const mine = await getPlanView(prisma, pv(m, MEMBER), id);
+    expect(mine?.needs[0]).toMatchObject({ available: 0, missing: 3 }); // « non couvert », pas « il en déclare 2 »
+    const boss = await getPlanView(prisma, pv(lead, LEAD), id);
+    expect(boss?.needs[0]).toMatchObject({ available: 2, missing: 1 });
+  });
+});

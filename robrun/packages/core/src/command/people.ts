@@ -244,16 +244,20 @@ export async function saveSquad(prisma: PrismaClient, actor: Who, id: string | n
 
 export async function archiveSquad(prisma: PrismaClient, actor: Who, id: string): Promise<Res> {
   if (!canManageSquads(actor.permissions)) return { ok: false, code: 'forbidden' };
-  const n = await prisma.squad.updateMany({ where: { id, active: true }, data: { active: false } });
-  if (!n.count) return { ok: false, code: 'not_found' };
-  await writeAudit(prisma, {
-    category: 'SYSTEM',
-    action: 'squad.archived',
-    actorDiscordId: actor.discordId,
-    actorName: actor.username,
-    targetType: 'squad',
-    targetId: id,
+  const done = await prisma.$transaction(async (tx) => {
+    const n = await tx.squad.updateMany({ where: { id, active: true }, data: { active: false } });
+    if (!n.count) return false;
+    await writeAudit(tx, {
+      category: 'SYSTEM',
+      action: 'squad.archived',
+      actorDiscordId: actor.discordId,
+      actorName: actor.username,
+      targetType: 'squad',
+      targetId: id,
+    });
+    return true;
   });
+  if (!done) return { ok: false, code: 'not_found' };
   return { ok: true };
 }
 

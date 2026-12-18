@@ -143,6 +143,7 @@ describe('COMMAND CENTER : opérations et plan', () => {
     const lead = await member(env, 'chef', [ROLE_LEAD]);
     const id = await mkEvent(lead.session);
     await handleOperationPlanSave(env.deps, R(`/api/command/operations/${id}`, lead.session, 'PUT', { expectedVersion: null }), id);
+    await env.deps.prisma.operationPlan.update({ where: { eventId: id }, data: { lifecycle: 'PLANNED' } });
     const act = (s: LoginResult, body: unknown) =>
       handleOperationAction(env.deps, R(`/api/command/operations/${id}/actions`, s, 'POST', body), id);
     expect((await act(lead.session, { action: 'lifecycle', to: 'REGISTRATION' })).status).toBe(200);

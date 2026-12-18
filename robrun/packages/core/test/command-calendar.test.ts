@@ -64,6 +64,6 @@ describe('calendrier du centre de commandement', () => {
     expect(lines.some((l) => l.startsWith('ATTENDEE'))).toBe(false);
     expect(lines.some((l) => l.startsWith('URL:'))).toBe(false);
     expect(lines.filter((l) => l === 'END:VEVENT')).toHaveLength(1);
-    expect(ics.match(/\r(?!\n)/)).toBeNull();
+    expect(/\r(?!\n)/.exec(ics)).toBeNull();
   });
 });

@@ -98,6 +98,7 @@ export async function runEventButton(
     cancelled: ['Opération annulée', 'Cette opération a été annulée.'],
     started: ['Réponses closes', 'Cette opération a déjà commencé : les réponses sont closes.'],
     full: ['Complet', 'Il n’y a plus de place. Répondez « Incertain » ou réessayez si quelqu’un se désiste.'],
+    not_open: ['Inscriptions pas encore ouvertes', 'Le responsable n’a pas encore ouvert les inscriptions de cette opération.'],
     forbidden: ['Accès refusé', 'Vous n’avez pas le droit de répondre aux opérations.'],
   } as const;
   const [title, text] = messages[res.code];
