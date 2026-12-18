@@ -13,7 +13,7 @@ const ITEMS: RawCatalogItem[] = [
 ];
 
 beforeEach(async () => {
-  await resetDb(p);
+  await resetDb();
 });
 
 describe('couverture du catalogue (13.4.1)', () => {
