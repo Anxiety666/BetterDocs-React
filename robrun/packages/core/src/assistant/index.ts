@@ -16,3 +16,4 @@ export * from './tools';
 export * from './llm-assist';
 export { converse, type ConverseDeps, type ConverseOptions } from './converse';
 export * from './memory';
+export { clanAnswer } from './clan';

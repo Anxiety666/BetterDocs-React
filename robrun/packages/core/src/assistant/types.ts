@@ -149,6 +149,8 @@ export interface Answer {
   route?: RouteKind;
   interpretedAs?: string;
   tool?: string;
+  /** Liens internes du site (réponses du compagnon du QG) : toujours des chemins du site, jamais d'URL externe. */
+  links?: { label: string; href: string }[];
   /** Rédaction par un vrai modèle de langage : jamais présent sans que la passerelle l'ait réellement appelé. */
   llm?: { providerId: string; model: string; simulated: boolean; cached: boolean };
 }

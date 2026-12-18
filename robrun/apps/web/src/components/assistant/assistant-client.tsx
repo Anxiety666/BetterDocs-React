@@ -879,6 +879,11 @@ function TurnView({
                 {TOOL_LINK[a.tool]!.label}
               </Link>
             )}
+            {a.links?.map((l) => (
+              <Link key={l.href} href={l.href} className="btn min-h-11 lg:min-h-9">
+                {l.label}
+              </Link>
+            ))}
             {canPrepareOperation && a.status === 'ANSWER' && a.tool === 'composition' && (
               <Link href={`/admin/operations?titre=${encodeURIComponent(turn.question.slice(0, 120))}`} className="btn min-h-11 lg:min-h-9">
                 Préparer une opération

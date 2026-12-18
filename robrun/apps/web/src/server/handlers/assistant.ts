@@ -2,6 +2,7 @@ import 'server-only';
 import {
   FEEDBACK_REASONS,
   askInConversation,
+  clanAnswer,
   deleteAllConversations,
   deleteConversation,
   getConversation,
@@ -103,6 +104,27 @@ export async function handleAssistantAsk(deps: Deps, req: Request): Promise<Resp
       verdict.message,
     );
   }
+  // Questions sur le clan ou sur soi : compagnon déterministe du QG (droits recalculés, jamais enregistré ni envoyé à un modèle).
+  const clan = await clanAnswer(
+    deps.prisma,
+    {
+      discordId: g.ctx.user.discordId,
+      userId: g.ctx.user.id,
+      roleIds: g.ctx.roleIds,
+      permissions: g.ctx.permissions,
+      username: g.ctx.user.username,
+    },
+    body.data.question,
+    new Date(),
+    (body.data.context as AssistantContext | undefined) ?? {},
+  );
+  if (clan)
+    return jsonResponse({
+      conversationId: null,
+      answer: clan,
+      saved: false,
+      engine: { id: ENGINE_ID, label: ENGINE_LABEL_FR, usesLanguageModel: false },
+    });
   const started = Date.now();
   const llm = getWebLlm(deps);
   const turn = await askInConversation({ ...deps, llm }, g.ctx.user.id, {
