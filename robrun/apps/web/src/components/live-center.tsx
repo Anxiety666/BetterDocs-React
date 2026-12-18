@@ -1,5 +1,7 @@
 'use client';
 
+import { GameItemVisual } from './assets/game-images';
+import { glyphKindOf } from '@/lib/glyph-kind';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
@@ -359,7 +361,8 @@ export function LiveCenter({ csrfToken, canWiki }: { csrfToken: string; canWiki:
                 {published.slice(0, 6).map((p) => (
                   <li key={p.slug}>
                     <Link href={`/encyclopedie/${p.slug}`} className="flex min-h-11 items-center justify-between gap-3 py-2 hover:text-fg">
-                      <span className="min-w-0">
+                      <GameItemVisual slug={p.slug} kind={glyphKindOf(p.kindLabel)} className="h-9 w-14 shrink-0 text-dim" />
+                      <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{p.title}</span>
                         <span className="text-xs text-muted">
                           {p.kindLabel} · {p.change === 'NEW' ? 'nouvelle fiche' : 'fiche mise à jour'} · {when(p.at)}

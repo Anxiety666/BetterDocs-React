@@ -1,5 +1,7 @@
 'use client';
 
+import { GameItemVisual } from '../assets/game-images';
+import { glyphKindOf } from '@/lib/glyph-kind';
 import Link from 'next/link';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { Countdown, OpLink, ReadinessPill, fmtDay, fmtTime, useGet, useNow } from './command-shared';
@@ -8,7 +10,7 @@ interface Plan {
   readiness: { score: number | null; state: 'unknown' | 'low' | 'partial' | 'ready' };
   checklist: { id: string; scope: string; label: string; done: boolean; progress?: string }[];
   objectives: { id: string; label: string; isMain: boolean }[];
-  loadout: { id: string; label: string; quantity: number }[];
+  loadout: { id: string; assetId?: string; label: string; quantity: number }[];
   roster: { userId: string; name: string; slot: string }[];
   lifecycleLabel?: string;
 }
@@ -119,6 +121,21 @@ export function CommandWipe() {
                   {n.plan.loadout.length} élément{n.plan.loadout.length > 1 ? 's' : ''} d’équipement recommandé
                   {n.plan.loadout.length > 1 ? 's' : ''}
                 </p>
+                {n.plan.loadout.length > 0 && (
+                  <ul className="mt-2 flex flex-wrap gap-2" aria-label="Équipement recommandé">
+                    {n.plan.loadout.slice(0, 8).map((l) => (
+                      <li
+                        key={l.id}
+                        className="flex w-20 flex-col items-center gap-1 rounded-lg border border-line bg-black/20 p-2 text-center"
+                      >
+                        <GameItemVisual slug={l.assetId} kind={glyphKindOf(l.label)} className="h-9 w-full text-dim" />
+                        <span className="line-clamp-2 text-[11px] leading-tight">
+                          {l.label} <span className="text-dim">×{l.quantity}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           ) : (

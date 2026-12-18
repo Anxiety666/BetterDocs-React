@@ -14,7 +14,8 @@ import { RECURRENCE_LABEL, RECURRENCES } from '@robrun/core/src/command/calendar
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
-import { GameImageThumb } from '../assets/game-images';
+import { GameItemVisual } from '../assets/game-images';
+import { GlyphNote, glyphKindOf } from '../ui/glyphs';
 import { TeamReadinessPanel } from './team-readiness';
 import { ReadinessPill, fmtDay, fmtTime, fmtWhen, kindLabel, useGet } from './command-shared';
 
@@ -449,7 +450,7 @@ function PlanBody({
               {plan.needs.map((n) => (
                 <li key={n.assetId} className="flex flex-wrap items-center justify-between gap-2 py-2">
                   <span className="flex items-center gap-3">
-                    <GameImageThumb slug={n.assetId} size={56} label={n.label} />
+                    <GameItemVisual slug={n.assetId} kind={glyphKindOf(n.label)} className="h-9 w-16 shrink-0 text-dim" label={n.label} />
                     <span>
                       {n.label} <span className="text-dim">× {n.needed}</span>
                       {n.alternative && <span className="block text-xs text-dim">Alternative : {n.alternative}</span>}
@@ -479,6 +480,7 @@ function PlanBody({
             </Link>
           </p>
           {manage && !cancelled && <LoadoutEditor plan={plan} onSave={(loadout) => savePlan({ loadout }, 'Équipement enregistré.')} />}
+          {plan.needs.length > 0 && <GlyphNote />}
         </section>
 
         {(plan.debrief ?? (manage && started && !cancelled)) && (
@@ -756,7 +758,7 @@ function LoadoutEditor({ plan, onSave }: { plan: PlanView; onSave: (l: unknown[]
           {current.map((l, i) => (
             <li key={l.id} className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                <GameImageThumb slug={l.assetId} size={40} label={l.label} />
+                <GameItemVisual slug={l.assetId} kind={glyphKindOf(l.label)} className="h-8 w-14 shrink-0 text-dim" label={l.label} />
                 <span>
                   {l.label} × {l.quantity} {l.perMember ? 'par membre' : 'au total'}
                 </span>

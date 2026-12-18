@@ -1,0 +1,161 @@
+{
+  "releve": "2026-12-18",
+  "total": 495,
+  "paires": [
+    {
+      "category": "weapons",
+      "type": "Assault Rifle",
+      "objets": 16
+    },
+    {
+      "category": "weapons",
+      "type": "SMG",
+      "objets": 15
+    },
+    {
+      "category": "weapons",
+      "type": "Shotgun",
+      "objets": 9
+    },
+    {
+      "category": "weapons",
+      "type": "Pistol",
+      "objets": 6
+    },
+    {
+      "category": "armor-bags",
+      "type": "Bag",
+      "objets": 7
+    },
+    {
+      "category": "armor-bags",
+      "type": "Armor",
+      "objets": 7
+    },
+    {
+      "category": "medicine",
+      "type": "Medicine",
+      "objets": 5
+    },
+    {
+      "category": "ammo-grenades",
+      "type": "Ammo",
+      "objets": 5
+    },
+    {
+      "category": "valuables",
+      "type": "Electronics",
+      "objets": 33
+    },
+    {
+      "category": "valuables",
+      "type": "Jewellery",
+      "objets": 33
+    },
+    {
+      "category": "valuables",
+      "type": "Alcohol & Tobacco",
+      "objets": 19
+    },
+    {
+      "category": "valuables",
+      "type": "Goods",
+      "objets": 34
+    },
+    {
+      "category": "valuables",
+      "type": "Collectible",
+      "objets": 46
+    },
+    {
+      "category": "valuables",
+      "type": "Medical Goods",
+      "objets": 14
+    },
+    {
+      "category": "valuables",
+      "type": "Cash",
+      "objets": 1
+    },
+    {
+      "category": "keys-tools",
+      "type": "Key",
+      "objets": 34
+    },
+    {
+      "category": "keys-tools",
+      "type": "Tool",
+      "objets": 17
+    },
+    {
+      "category": "drugs",
+      "type": "Drugs",
+      "objets": 13
+    },
+    {
+      "category": "valuables",
+      "type": "Gear",
+      "objets": 36
+    },
+    {
+      "category": "ammo-grenades",
+      "type": "Grenade",
+      "objets": 4
+    },
+    {
+      "category": "vehicles",
+      "type": "Car",
+      "objets": 7
+    },
+    {
+      "category": "vehicles",
+      "type": "Helicopter",
+      "objets": 1
+    },
+    {
+      "category": "base",
+      "type": "Structure",
+      "objets": 24
+    },
+    {
+      "category": "base",
+      "type": "Furniture",
+      "objets": 14
+    },
+    {
+      "category": "base",
+      "type": "Workbench Upgrade",
+      "objets": 32
+    },
+    {
+      "category": "car-upgrades",
+      "type": "Car Upgrade",
+      "objets": 17
+    },
+    {
+      "category": "keys-tools",
+      "type": "Cargo Sheet",
+      "objets": 6
+    },
+    {
+      "category": "base",
+      "type": "Security & Raids",
+      "objets": 13
+    },
+    {
+      "category": "valuables",
+      "type": "Car Parts",
+      "objets": 21
+    },
+    {
+      "category": "keys-tools",
+      "type": "Evidence",
+      "objets": 1
+    },
+    {
+      "category": "valuables",
+      "type": "Casino Chip",
+      "objets": 5
+    }
+  ]
+}
