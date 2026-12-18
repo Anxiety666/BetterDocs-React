@@ -177,7 +177,10 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('Challenge', 'SELECT, INSERT, UPDATE', 'SELECT'),
     ('ChallengeCompletion', 'SELECT, INSERT', 'SELECT'),
     ('CollectiveGoal', 'SELECT, INSERT, UPDATE', 'SELECT'),
-    ('ProgressionNotice', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('ProgressionNotice', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Rejeu sur installation existante : droits déjà fixés par leurs migrations, réaffirmés ici pour que le bot ne reçoive jamais l'octroi général (mémoire Discord de l'assistant : lecture seule ; catalogue des ressources : lecture seule)
+    ('AssistantDiscordMemory', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
+    ('GameAsset', 'SELECT, INSERT, UPDATE', 'SELECT')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 \if :is_bot
@@ -198,7 +201,12 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
     ('AcademyProgress', 'SELECT, INSERT, UPDATE, DELETE'),
     ('AcademyFavorite', 'SELECT, INSERT, DELETE'),
     ('AcademyContribution', 'SELECT, INSERT, UPDATE'),
-    ('KnowledgeChange', 'SELECT, INSERT, UPDATE')
+    ('KnowledgeChange', 'SELECT, INSERT, UPDATE'),
+    -- Rejeu sur installation existante : le bot n'a AUCUN droit (embeddings, réglages et usage LLM, sauvegardes : site seulement)
+    ('KnowledgeEmbedding', 'SELECT, INSERT, UPDATE, DELETE'),
+    ('LlmSettings', 'SELECT, INSERT, UPDATE'),
+    ('LlmUsage', 'SELECT, INSERT, UPDATE'),
+    ('BackupRecord', 'SELECT, INSERT, UPDATE')
   ) AS t(name, app)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 SELECT format('REVOKE ALL ON TABLE public."_prisma_migrations" FROM %I', :'app_role')
