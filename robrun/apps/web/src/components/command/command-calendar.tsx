@@ -113,7 +113,7 @@ export function CommandCalendar({ canCreate }: { canCreate: boolean }) {
             ›
           </button>
         </div>
-        <label className="flex items-center gap-2 text-sm text-dim">
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm text-dim">
           Aller au
           <input
             type="date"
@@ -200,10 +200,14 @@ export function CommandCalendar({ canCreate }: { canCreate: boolean }) {
                   const list = byDay.get(d) ?? [];
                   if (view === 'month' && list.length === 0) return null;
                   return (
-                    <div key={d} className="card p-3" data-today={d === today ? '1' : undefined}>
+                    <div
+                      key={d}
+                      className={`card ${list.length === 0 ? 'flex items-baseline justify-between px-3 py-2' : 'p-3'}`}
+                      data-today={d === today ? '1' : undefined}
+                    >
                       <h3 className={`text-sm font-medium ${d === today ? 'text-[var(--u)]' : ''}`}>{fmtShortDay(`${d}T12:00:00Z`)}</h3>
                       {list.length === 0 ? (
-                        <p className="mt-1 text-xs text-dim">Rien de prévu.</p>
+                        <p className="text-xs text-dim">Rien de prévu</p>
                       ) : (
                         <ul className="mt-2 space-y-2">
                           {list.map((i) => (

@@ -147,7 +147,7 @@ export function CommandMissions({ csrfToken, canManage }: { csrfToken: string; c
             ))}
           </div>
         )}
-        <p className="flex-1 text-xs text-dim">
+        <p className="w-full flex-1 text-xs text-dim sm:w-auto">
           Une mission n’apporte jamais d’expérience : elle sert à s’organiser, pas à gagner des points.
         </p>
         {canManage && (
