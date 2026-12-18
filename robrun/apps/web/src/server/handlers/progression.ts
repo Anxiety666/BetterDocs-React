@@ -31,7 +31,7 @@ function failure(e: unknown): Response {
 }
 async function run<T>(f: () => Promise<T>): Promise<Response> {
   try {
-    return jsonResponse((await f()) as never);
+    return jsonResponse((await f()));
   } catch (e) {
     return failure(e);
   }
@@ -85,7 +85,7 @@ export async function handleProgressionMember(deps: Deps, req: Request, id: stri
   if (!ID.test(id)) return apiError(404, 'introuvable', 'Membre introuvable.');
   const card = await pg.getPlayerCard(deps.prisma, viewerOf(g.ctx), id, deps.now());
   // Membre privé, inexistant ou fonction désactivée : même réponse (on ne révèle pas l'existence du compte).
-  return card ? jsonResponse(card as never) : apiError(404, 'introuvable', 'Progression non disponible.');
+  return card ? jsonResponse(card) : apiError(404, 'introuvable', 'Progression non disponible.');
 }
 
 const titleSchema = z.object({ key: z.string().regex(KEY).nullable() }).strict();
@@ -170,7 +170,7 @@ export async function handleAdminProgressionSettings(deps: Deps, req: Request): 
   const body = await readJson(req, settingsSchema, 4096);
   if (!body.ok) return body.response;
   return run(async () => {
-    await pg.saveSettings(deps.prisma, body.data as pg.SettingsInput, actorOf(g.ctx), deps.now());
+    await pg.saveSettings(deps.prisma, body.data, actorOf(g.ctx), deps.now());
     return { ok: true };
   });
 }

@@ -50,9 +50,7 @@ async function financialEventFilter(db: Db) {
     db.challenge.findMany({ select: { id: true, metric: true } }),
     db.collectiveGoal.findMany({ select: { id: true, metric: true } }),
   ]);
-  const finCh = chs
-    .filter((c) => METRICS[c.metric as MetricKey]?.financial !== false && c.metric in METRICS && METRICS[c.metric as MetricKey].financial)
-    .map((c) => c.id);
+  const finCh = chs.filter((c) => c.metric in METRICS && METRICS[c.metric as MetricKey].financial).map((c) => c.id);
   const finGoals = goals.filter((g) => isFinancialClanMetric(g.metric)).map((g) => g.id);
   const or = [
     { ruleKey: { in: [...FINANCIAL_RULES] } },

@@ -67,7 +67,7 @@ export async function saveSettings(prisma: PrismaClient, input: SettingsInput, a
   if (input.notifyMinRarity !== undefined && !RARITIES.includes(input.notifyMinRarity))
     throw new ProgressionError('rarity', 'Rareté inconnue.');
   if (input.notifyChannelId && !isChannel(input.notifyChannelId)) throw new ProgressionError('channel', 'Identifiant de salon invalide.');
-  if (input.disabledFeatures && input.disabledFeatures.some((f) => !(FEATURES as readonly string[]).includes(f)))
+  if (input.disabledFeatures?.some((f) => !(FEATURES as readonly string[]).includes(f)))
     throw new ProgressionError('feature', 'Fonction inconnue.');
 
   return prisma.$transaction(async (tx) => {
@@ -222,7 +222,7 @@ export async function reverseAward(prisma: PrismaClient, eventId: string, reason
   const r = reason.trim();
   if (r.length < 5 || r.length > 300) throw new ProgressionError('reason', 'Le motif est obligatoire (5 à 300 caractères).');
   const ev = await prisma.xpEvent.findUnique({ where: { id: eventId } });
-  if (!ev || ev.kind !== 'AWARD') throw new ProgressionError('event', 'Attribution introuvable.', 404);
+  if (ev?.kind !== 'AWARD') throw new ProgressionError('event', 'Attribution introuvable.', 404);
   await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`xp:${ev.userId}`}))`;
     const already = await tx.xpEvent.findFirst({ where: { reversesId: ev.id } });

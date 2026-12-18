@@ -53,8 +53,8 @@ async function reset(): Promise<void> {
     .$executeRawUnsafe(
       'TRUNCATE TABLE "Contribution","ContributionRevision","ClanEventParticipation","ClanEvent","AcademyProgress","AcademyModule","XpEvent","TrophyAward","ChallengeCompletion","Challenge","CollectiveGoal","ProgressionProfile","ProgressionSettings","ProgressionNotice","AuditLog","User" RESTART IDENTITY CASCADE',
     )
-    .catch(async () => {
-      // Les journaux en ajout seul refusent TRUNCATE sur certaines bases : repli table par table.
+    .catch(() => {
+      // Les journaux en ajout seul refusent TRUNCATE sur certaines bases.
       throw new Error('Impossible de vider la base de simulation (utilisez la base de test du dépôt).');
     });
 }
