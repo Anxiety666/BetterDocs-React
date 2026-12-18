@@ -39,6 +39,11 @@ const SAMPLE = new Set([
   'progression-accomplissements',
   'progression-defis',
   'admin-automatisation',
+  'commandement',
+  'commandement-preparation',
+  'commandement-calendrier',
+  'commandement-missions',
+  'commandement-escouades',
 ]);
 
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
