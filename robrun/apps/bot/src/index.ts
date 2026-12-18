@@ -17,6 +17,7 @@ import { startHeartbeat } from './heartbeat';
 import { KeyedQueue } from './queue';
 import { startAnnouncementSyncLoop } from './announcement-loop';
 import { startFinanceNotificationLoop } from './finance-notification-loop';
+import { startProgressionNoticeLoop } from './progression-notice-loop';
 import { startEventLoop } from './event-loop';
 import { startAutomationLoop } from './automation-loop';
 import { startReminderLoop } from './reminder-loop';
@@ -78,6 +79,7 @@ const financeNotifications = startFinanceNotificationLoop({
   siteUrl: config.siteUrl,
   logger,
 });
+const progressionNotices = startProgressionNoticeLoop({ prisma, client: rest, siteUrl: config.siteUrl, logger });
 const events = startEventLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const privacyPurges = startPrivacyPurgeLoop({ prisma, logger });
 const automation = startAutomationLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl ?? undefined, logger });
@@ -103,6 +105,7 @@ client.once(Events.ClientReady, (c) => {
   void commands.trigger('démarrage');
   void announcements.trigger();
   void financeNotifications.trigger();
+  void progressionNotices.trigger();
   void events.trigger();
   void automation.trigger();
   void intel.trigger();
@@ -146,6 +149,7 @@ async function shutdown(signal: string) {
   commands.stop();
   announcements.stop();
   financeNotifications.stop();
+  progressionNotices.stop();
   events.stop();
   automation.stop();
   reminders.stop();
