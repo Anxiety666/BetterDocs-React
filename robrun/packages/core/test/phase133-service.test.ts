@@ -269,7 +269,10 @@ describe('objectifs collectifs', () => {
     const a = await mkUser('a');
     const before = await p.treasuryEntry.count();
     const g = await pg.createGoalFromSuggestion(p, 'contrib-30', ADMIN, new Date(NOW.getTime() - DAY));
-    for (let i = 0; i < 3; i++) await contribute(a.discordId, '12345678901');
+    // Phase 13.3.1 : un seul jour de contribution compte par membre et par jour (anti-fractionnement) → 3 membres = 3.
+    const b = await mkUser('b');
+    const c = await mkUser('c');
+    for (const m of [a, b, c]) await contribute(m.discordId, '12345678901');
     const none = await pg.getClanOverview(p, { canFinance: false }, NOW);
     expect(none.goals.some((x) => x.id === g.id)).toBe(false);
     const fin = await pg.getClanOverview(p, { canFinance: true }, NOW);

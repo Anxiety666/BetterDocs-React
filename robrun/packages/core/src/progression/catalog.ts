@@ -40,6 +40,21 @@ export const METRICS = {
   fast_start: { label: 'Démarrage express', financial: false, windowed: false },
 } as const;
 export type MetricKey = keyof typeof METRICS;
+
+/** Action directe qui fait progresser une mesure (lien interne du site). Les mesures sans action propre n'en ont pas. */
+export const METRIC_ACTION: Partial<Record<MetricKey, { href: string; label: string }>> = {
+  academy_modules: { href: '/academie', label: 'Ouvrir l’Académie' },
+  academy_quiz_pass: { href: '/academie', label: 'Passer un quiz' },
+  academy_quiz_perfect: { href: '/academie', label: 'Passer un quiz' },
+  academy_tracks: { href: '/academie', label: 'Reprendre un parcours' },
+  academy_proposals: { href: '/academie', label: 'Proposer une amélioration' },
+  events_attended: { href: '/operations', label: 'Voir les opérations' },
+  departures_attended: { href: '/operations', label: 'Voir les opérations' },
+  ops_best_week: { href: '/operations', label: 'Voir les opérations' },
+  challenges_completed: { href: '/progression?onglet=defis', label: 'Voir les défis' },
+  goals_helped: { href: '/progression?onglet=objectifs', label: 'Voir les objectifs' },
+  seasons_played: { href: '/progression?onglet=saisons', label: 'Voir la saison' },
+};
 export const WINDOWED_METRICS = (Object.keys(METRICS) as MetricKey[]).filter((k) => METRICS[k].windowed);
 export type Facts = Record<MetricKey, number>;
 export function emptyFacts(): Facts {
@@ -288,7 +303,7 @@ export const TROPHIES: readonly TrophyDef[] = [
     description: '{n} parcours d’Académie terminés en entier.',
     metric: 'academy_tracks',
     emblem: 'cap',
-    tiers: t([1, 'RARE'], [3, 'EPIC'], [5, 'LEGENDARY']),
+    tiers: t([1, 'RARE'], [3, 'EPIC']),
   },
   {
     key: 'erudit',
@@ -297,7 +312,7 @@ export const TROPHIES: readonly TrophyDef[] = [
     description: '{n} quiz réussis (70 % ou plus).',
     metric: 'academy_quiz_pass',
     emblem: 'scroll',
-    tiers: t([3, 'COMMON'], [10, 'UNCOMMON'], [30, 'RARE'], [60, 'EPIC']),
+    tiers: t([3, 'COMMON'], [10, 'UNCOMMON'], [15, 'RARE'], [30, 'EPIC']),
   },
   {
     key: 'sans-faute',
@@ -363,7 +378,7 @@ export const TROPHIES: readonly TrophyDef[] = [
     metric: 'ops_best_week',
     emblem: 'flame',
     secret: true,
-    tiers: t([3, 'EPIC']),
+    tiers: t([4, 'EPIC']),
   },
   {
     key: 'secret-demarrage',

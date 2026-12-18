@@ -16,10 +16,12 @@ import {
   trophyFinancial,
   type ChallengePeriod,
   type MetricKey,
+  METRIC_ACTION,
   type Rarity,
   type TitleDef,
   type TrophyDef,
 } from './catalog';
+import { metricCeiling } from './ceilings';
 import { levelBand, levelOf, levelProgress, type LevelProgress } from './curve';
 import { loadUserData, lifetimeFacts, metricValue } from './data';
 import { loadConfig, loadRules, reconcileUser, touchUser, type ProgressionConfig } from './engine';
@@ -123,6 +125,8 @@ export interface TrophyTierDto {
   unlocked: boolean;
   unlockedAt: string | null;
   description: string;
+  /** Faux = ce palier dépasse ce que le contenu actuel permet (il nécessite du nouveau contenu). */
+  available: boolean;
 }
 export interface TrophyDto {
   key: string;
@@ -139,7 +143,14 @@ export interface TrophyDto {
   nextAt: number | null;
   percent: number | null;
   bestRarity: Rarity | null;
+  /** Action directe pour progresser (lien interne), si elle existe. */
+  action: { href: string; label: string } | null;
 }
+
+const tierAvailable = (def: TrophyDef, at: number): boolean => {
+  const ceiling = metricCeiling(def.metric);
+  return ceiling === null || at <= ceiling;
+};
 
 export function trophyDto(def: TrophyDef, st: UserState): TrophyDto {
   const mine = st.awards.filter((a) => a.trophyKey === def.key && !a.revokedAt);
@@ -160,6 +171,7 @@ export function trophyDto(def: TrophyDef, st: UserState): TrophyDto {
       nextAt: null,
       percent: null,
       bestRarity: null,
+      action: null,
     };
   }
   const value = st.facts[def.metric];
@@ -182,6 +194,7 @@ export function trophyDto(def: TrophyDef, st: UserState): TrophyDto {
         unlocked: !!a,
         unlockedAt: a?.awardedAt.toISOString() ?? null,
         description: describeTier(def, i + 1),
+        available: tierAvailable(def, t.at),
       };
     }),
     currentTier,
@@ -189,6 +202,7 @@ export function trophyDto(def: TrophyDef, st: UserState): TrophyDto {
     nextAt: next?.at ?? null,
     percent: next ? Math.max(0, Math.min(100, Math.round(((value - prev) / (next.at - prev)) * 100))) : 100,
     bestRarity: currentTier > 0 ? def.tiers[currentTier - 1]!.rarity : null,
+    action: METRIC_ACTION[def.metric] ?? null,
   };
 }
 
@@ -309,13 +323,24 @@ export interface NearItem {
   target: number;
   percent: number;
   rarity: Rarity | null;
+  /** Lien direct vers l'action qui fait progresser (page du site), si elle existe. */
+  href: string | null;
+  actionLabel: string | null;
 }
+/**
+ * « Bientôt à portée » : seulement ce qui est réellement proche. Un palier à 0 % n'est JAMAIS « presque débloqué » (il va dans `discoverIdeas`),
+ * un palier qui dépasse le contenu actuel n'est jamais proposé, un titre de niveau n'apparaît que s'il est à quelques niveaux.
+ */
 export function nearUnlocks(st: UserState, v: { canFinance: boolean }, limit = 5): NearItem[] {
   const items: NearItem[] = [];
   for (const def of visibleTrophyDefs(v)) {
     if (def.secret) continue; // un secret ne se « suggère » jamais
     const t = trophyDto(def, st);
     if (t.nextAt === null || t.value === null || t.percent === null) continue;
+    if (!tierAvailable(def, t.nextAt)) continue;
+    const remaining = t.nextAt - t.value;
+    if (t.percent < 25 && remaining > 2) continue;
+    if (t.value <= 0) continue;
     const tier = def.tiers[t.currentTier]!;
     items.push({
       kind: 'trophy',
@@ -326,25 +351,30 @@ export function nearUnlocks(st: UserState, v: { canFinance: boolean }, limit = 5
       target: t.nextAt,
       percent: t.percent,
       rarity: tier.rarity,
+      href: t.action?.href ?? null,
+      actionLabel: t.action?.label ?? null,
     });
   }
-  const lp = levelProgress(st.xpTotal);
-  if (lp.level < 100)
+  const lp = levelProgress(v.canFinance ? st.xpTotal : st.xpPublic);
+  const lvl = lp.level;
+  if (lvl < 100)
     items.push({
       kind: 'level',
-      key: `level:${lp.level + 1}`,
-      label: `Niveau ${lp.level + 1}`,
+      key: `level:${lvl + 1}`,
+      label: `Niveau ${lvl + 1}`,
       hint: `Encore ${lp.needed - lp.into} points d’expérience.`,
       value: lp.into,
       target: lp.needed,
       percent: Math.round(lp.ratio * 100),
       rarity: null,
+      href: '/progression?onglet=defis',
+      actionLabel: 'Voir les défis',
     });
-  // Titres atteignables par un niveau.
+  // Titres atteignables par un niveau : seulement quand le niveau est proche (≤ 10 niveaux ou ≥ 60 % du chemin).
   for (const t of TITLES) {
-    if (t.condition.kind !== 'level' || titleUnlocked(t, st)) continue;
+    if (t.condition.kind !== 'level' || titleUnlocked(t, st, !v.canFinance)) continue;
     const need = t.condition.level;
-    const lvl = levelOf(st.xpTotal);
+    if (need - lvl > 10 && lvl / need < 0.6) continue;
     items.push({
       kind: 'title',
       key: t.key,
@@ -354,12 +384,47 @@ export function nearUnlocks(st: UserState, v: { canFinance: boolean }, limit = 5
       target: need,
       percent: Math.round((lvl / need) * 100),
       rarity: null,
+      href: null,
+      actionLabel: null,
     });
   }
   return items
     .filter((i) => i.percent < 100)
     .sort((a, b) => b.percent - a.percent || a.key.localeCompare(b.key))
     .slice(0, limit);
+}
+
+export interface DiscoverItem {
+  key: string;
+  label: string;
+  hint: string;
+  rarity: Rarity;
+  href: string | null;
+  actionLabel: string | null;
+}
+/** Premiers pas : accomplissements encore à 0 % et réalisables AUJOURD'HUI (contenu existant), les plus accessibles d'abord, avec le lien de l'action. */
+export function discoverIdeas(st: UserState, v: { canFinance: boolean }, limit = 3): DiscoverItem[] {
+  const out: (DiscoverItem & { at: number })[] = [];
+  for (const def of visibleTrophyDefs(v)) {
+    if (def.secret) continue;
+    const t = trophyDto(def, st);
+    if (t.currentTier > 0 || (t.value ?? 0) > 0 || !tierAvailable(def, def.tiers[0]!.at)) continue;
+    const action = METRIC_ACTION[def.metric];
+    if (!action) continue; // pas d'action directe = pas d'idée à proposer (ancienneté, régularité…)
+    out.push({
+      key: def.key,
+      label: def.name,
+      hint: describeTier(def, 1),
+      rarity: def.tiers[0]!.rarity,
+      href: action.href,
+      actionLabel: action.label,
+      at: def.tiers[0]!.at,
+    });
+  }
+  return out
+    .sort((a, b) => a.at - b.at || RARITY_RANK[a.rarity] - RARITY_RANK[b.rarity] || a.key.localeCompare(b.key))
+    .slice(0, limit)
+    .map(({ at: _at, ...rest }) => rest);
 }
 
 // ---------------------------------------------------------------------------------------------------------- vue d'ensemble (« mon espace »)
@@ -375,6 +440,7 @@ export interface Overview {
   recent: { key: string; name: string; tier: number; rarity: Rarity; at: string }[];
   trophyCount: { unlocked: number; total: number };
   near: NearItem[];
+  discover: DiscoverItem[];
   challenges: ChallengeDto[];
   goals: GoalProgress[];
   stats: { label: string; value: string }[];
@@ -398,6 +464,7 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
     recent: [],
     trophyCount: { unlocked: 0, total: 0 },
     near: [],
+    discover: [],
     challenges: [],
     goals: [],
     stats: [],
@@ -471,6 +538,7 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
       total: defs.length,
     },
     near: nearUnlocks(st, viewer),
+    discover: discoverIdeas(st, viewer),
     challenges: await challengesFor(prisma, viewer.userId, cfg, viewer, now),
     goals,
     stats,

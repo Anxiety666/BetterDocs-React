@@ -7,22 +7,22 @@ Document généré par `npm run progression:catalogue` à partir du code : il ne
 | Niveau | Points cumulés | Palier |
 | --- | ---: | --- |
 | 1 | 0 | Recrue |
-| 2 | 10 | Recrue |
-| 3 | 40 | Recrue |
-| 5 | 135 | Recrue |
-| 10 | 560 | Éclaireur |
-| 15 | 1215 | Éclaireur |
-| 20 | 2075 | Combattant |
-| 25 | 3125 | Combattant |
-| 30 | 4350 | Vétéran |
-| 40 | 7305 | Tacticien |
-| 50 | 10890 | Maître |
-| 60 | 15070 | Champion |
-| 75 | 22405 | Légende |
-| 90 | 30945 | Mythe |
-| 100 | 37285 | Mythe |
+| 2 | 5 | Recrue |
+| 3 | 20 | Recrue |
+| 5 | 60 | Recrue |
+| 10 | 250 | Éclaireur |
+| 15 | 535 | Éclaireur |
+| 20 | 915 | Combattant |
+| 25 | 1380 | Combattant |
+| 30 | 1920 | Vétéran |
+| 40 | 3225 | Tacticien |
+| 50 | 4810 | Maître |
+| 60 | 6655 | Champion |
+| 75 | 9895 | Légende |
+| 90 | 13670 | Mythe |
+| 100 | 16470 | Mythe |
 
-Le niveau 100 demande 37285 points. Niveau 1 → 2 : 10 points.
+Le niveau 100 demande 16470 points. Niveau 1 → 2 : 5 points.
 
 ## Règles d’expérience
 
@@ -35,7 +35,7 @@ Le niveau 100 demande 37285 points. Niveau 1 → 2 : 10 points.
 | Proposition retenue par le staff | Académie | 25 | 100 | — | non | non |
 | Opération effectuée (présence marquée) | Opérations | 30 | 120 | — | oui | non |
 | Départ collectif effectué | Opérations | 20 | 40 | — | oui | non |
-| Contribution validée (comptée, jamais le montant) | Finances | 10 | 40 | après 2 | oui | oui (jamais visible des autres) |
+| Contribution validée (une par jour, jamais le montant) | Finances | 10 | 40 | après 2 | oui | oui (jamais visible des autres) |
 | Défi accompli | Défis | 0 | — | — | non | non |
 | Objectif collectif atteint | Objectifs collectifs | 0 | — | — | non | non |
 | Trophée obtenu | Trophées | 0 | — | — | oui | non |
@@ -44,7 +44,7 @@ Bonus de trophée selon la rareté : Commun 10, Peu commun 25, Rare 50, Épique 
 
 ## Succès
 
-17 succès, 57 paliers, 3 secrets.
+17 succès, 56 paliers, 3 secrets.
 
 ### Ancienneté
 
@@ -70,7 +70,7 @@ Bonus de trophée selon la rareté : Commun 10, Peu commun 25, Rare 50, Épique 
 
 | Succès | Mesure | Paliers (rareté) | Particularité |
 | --- | --- | --- | --- |
-| Bienfaiteur | Contributions validées | 1 contributions validées en argent virtuel. (Commun) ; 10 contributions validées en argent virtuel. (Peu commun) ; 30 contributions validées en argent virtuel. (Rare) ; 75 contributions validées en argent virtuel. (Épique) ; 150 contributions validées en argent virtuel. (Légendaire) | financier |
+| Bienfaiteur | Jours avec une contribution validée | 1 contributions validées en argent virtuel. (Commun) ; 10 contributions validées en argent virtuel. (Peu commun) ; 30 contributions validées en argent virtuel. (Rare) ; 75 contributions validées en argent virtuel. (Épique) ; 150 contributions validées en argent virtuel. (Légendaire) | financier |
 
 ### Contributions
 
@@ -83,7 +83,7 @@ Bonus de trophée selon la rareté : Commun 10, Peu commun 25, Rare 50, Épique 
 | Succès | Mesure | Paliers (rareté) | Particularité |
 | --- | --- | --- | --- |
 | Studieux | Modules d’Académie terminés | 1 modules d’Académie terminés. (Commun) ; 5 modules d’Académie terminés. (Peu commun) ; 15 modules d’Académie terminés. (Rare) ; 30 modules d’Académie terminés. (Épique) | — |
-| Diplômé | Parcours d’Académie terminés | 1 parcours d’Académie terminés en entier. (Rare) ; 3 parcours d’Académie terminés en entier. (Épique) ; 5 parcours d’Académie terminés en entier. (Légendaire) | — |
+| Diplômé | Parcours d’Académie terminés | 1 parcours d’Académie terminés en entier. (Rare) ; 3 parcours d’Académie terminés en entier. (Épique) | — |
 | *(secret : nom masqué avant déblocage)* Bibliothécaire | Tous les parcours terminés | — | secret |
 | *(secret : nom masqué avant déblocage)* Démarrage express | Démarrage express | — | secret |
 
@@ -91,7 +91,7 @@ Bonus de trophée selon la rareté : Commun 10, Peu commun 25, Rare 50, Épique 
 
 | Succès | Mesure | Paliers (rareté) | Particularité |
 | --- | --- | --- | --- |
-| Érudit | Quiz réussis (70 % ou plus) | 3 quiz réussis (70 % ou plus). (Commun) ; 10 quiz réussis (70 % ou plus). (Peu commun) ; 30 quiz réussis (70 % ou plus). (Rare) ; 60 quiz réussis (70 % ou plus). (Épique) | — |
+| Érudit | Quiz réussis (70 % ou plus) | 3 quiz réussis (70 % ou plus). (Commun) ; 10 quiz réussis (70 % ou plus). (Peu commun) ; 15 quiz réussis (70 % ou plus). (Rare) ; 30 quiz réussis (70 % ou plus). (Épique) | — |
 | Sans faute | Quiz sans faute | 1 quiz terminés sans aucune erreur. (Peu commun) ; 5 quiz terminés sans aucune erreur. (Rare) ; 15 quiz terminés sans aucune erreur. (Épique) | — |
 
 ### Coopération
