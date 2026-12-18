@@ -816,8 +816,19 @@ export async function getLeaderboard(
     where: { id: { in: [...need] } },
     select: { id: true, username: true, globalName: true, avatar: true, discordId: true },
   });
-  const pubXp = await prisma.xpEvent.groupBy({ by: ['userId'], where: { userId: { in: [...need] }, ...fin }, _sum: { points: true } });
-  const lvl = new Map(pubXp.map((p) => [p.userId, levelOf(Math.max(0, p._sum.points ?? 0))]));
+  // Cohérence des niveaux entre interfaces (13.3.1) : qui détient le droit financier voit l'expérience COMPLÈTE de chacun, et chacun voit
+  // sa PROPRE ligne avec son niveau complet (celui de sa page PROGRESSION) ; les autres lignes restent calculées sur l'expérience publique.
+  const showFull = viewer.canFinance;
+  const lvlRows = await prisma.xpEvent.groupBy({
+    by: ['userId'],
+    where: { userId: { in: [...need] }, ...(showFull ? {} : fin) },
+    _sum: { points: true },
+  });
+  const lvl = new Map(lvlRows.map((p) => [p.userId, levelOf(Math.max(0, p._sum.points ?? 0))]));
+  if (!showFull && need.has(viewer.userId)) {
+    const own = await prisma.xpEvent.aggregate({ where: { userId: viewer.userId }, _sum: { points: true } });
+    lvl.set(viewer.userId, levelOf(Math.max(0, own._sum.points ?? 0)));
+  }
   const titleOf = new Map(visible.map((p) => [p.userId, p.equippedTitle]));
   const uMap = new Map(users.map((u) => [u.id, u]));
   return {
@@ -839,6 +850,9 @@ export async function getLeaderboard(
       };
     }),
     me: me ? { rank: me.rank, value: me.value } : null,
+    note: showFull
+      ? 'Niveaux calculés sur l’expérience complète. Les contributions financières ne comptent jamais dans les classements de points.'
+      : `${note} Le niveau des autres membres est calculé sur leur expérience publique ; le vôtre est celui de votre page PROGRESSION.`,
   };
 }
 
