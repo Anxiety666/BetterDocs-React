@@ -56,7 +56,11 @@ const who = (ctx: AuthContext): Who => ({
 });
 const actorOf = (ctx: AuthContext, ip: string) => ({ discordId: ctx.user.discordId, username: ctx.user.username, ip });
 
-interface Fail { ok: false; code: string; message?: string }
+interface Fail {
+  ok: false;
+  code: string;
+  message?: string;
+}
 /** Correspondance des codes du cœur → réponses HTTP. Une opération/mission invisible = 404, jamais 403. */
 function failure(r: Fail): Response {
   switch (r.code) {
@@ -649,12 +653,17 @@ export async function handleCommandAssets(deps: Deps, req: Request): Promise<Res
     take: 20,
     select: { id: true, nameEn: true, nameFr: true, category: true, variantRank: true },
   });
-  return jsonResponse({ assets: rows.map((r) => ({ id: r.id, label: r.nameFr ?? r.nameEn, category: r.category, variantRank: r.variantRank })) });
+  return jsonResponse({
+    assets: rows.map((r) => ({ id: r.id, label: r.nameFr ?? r.nameEn, category: r.category, variantRank: r.variantRank })),
+  });
 }
 
 /** GET /api/command/members?q= — sélecteur de membres (même exposition que l'annuaire : `events.update` ET `members.view`). */
 export async function handleCommandMembers(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ['events.update', 'members.view'], userLimit: { name: 'command-members', limit: 90, windowMs: 60_000 } });
+  const g = await guardApi(deps, req, {
+    required: ['events.update', 'members.view'],
+    userLimit: { name: 'command-members', limit: 90, windowMs: 60_000 },
+  });
   if (!g.ok) return g.response;
   const q = parseQuery(req, z.object({ q: z.string().trim().max(40).optional() }).strict());
   if (!q.ok) return q.response;
@@ -662,7 +671,9 @@ export async function handleCommandMembers(deps: Deps, req: Request): Promise<Re
     where: {
       inGuild: true,
       NOT: { discordId: { startsWith: 'anon_' } },
-      ...(q.data.q ? { OR: [{ username: { contains: q.data.q, mode: 'insensitive' } }, { globalName: { contains: q.data.q, mode: 'insensitive' } }] } : {}),
+      ...(q.data.q
+        ? { OR: [{ username: { contains: q.data.q, mode: 'insensitive' } }, { globalName: { contains: q.data.q, mode: 'insensitive' } }] }
+        : {}),
     },
     orderBy: [{ globalName: 'asc' }, { username: 'asc' }],
     take: 100,

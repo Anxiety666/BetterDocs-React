@@ -62,7 +62,7 @@ export async function calendarItems(prisma: PrismaClient, v: PlanViewer, from: D
       cancelled: r.status === 'CANCELLED',
       kind,
       kindLabel: isOperationKind(kind) ? KIND_LABEL[kind] : KIND_LABEL.other,
-      lifecycle: (r.plan?.lifecycle) ?? null,
+      lifecycle: r.plan?.lifecycle ?? null,
       lifecycleLabel: r.plan ? LIFECYCLE_LABEL[r.plan.lifecycle] : null,
       difficulty: r.plan?.difficulty ?? null,
       capacity: r.capacity,

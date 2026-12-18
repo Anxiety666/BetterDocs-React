@@ -422,7 +422,14 @@ function Scene_command() {
           <path d={`M240 ${30 + i * 32}H640`} />
         </g>
       ))}
-      <path d="M300 220C360 220 380 150 440 150S520 100 580 80" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 9" />
+      <path
+        d="M300 220C360 220 380 150 440 150S520 100 580 80"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray="2 9"
+      />
       {[
         [300, 220],
         [440, 150],

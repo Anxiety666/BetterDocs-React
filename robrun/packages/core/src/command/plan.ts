@@ -481,7 +481,9 @@ async function candidatesOf(prisma: PrismaClient, eventId: string) {
     select: { id: true, discordId: true, username: true, globalName: true },
   });
   const resp = new Map(parts.map((p) => [p.memberDiscordId, p.response]));
-  return users.map((u) => ({ userId: u.id, name: u.globalName ?? u.username, response: resp.get(u.discordId) ?? 'MAYBE' })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  return users
+    .map((u) => ({ userId: u.id, name: u.globalName ?? u.username, response: resp.get(u.discordId) ?? 'MAYBE' }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 }
 
 /** Enseignements des débriefings d'opérations TERMINÉES de la même catégorie, visibles du lecteur. Rien n'est calculé ni inventé. */

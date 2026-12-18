@@ -19,21 +19,27 @@ beforeEach(async () => {
     await db.discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 30 } });
     await db.rolePermission.createMany({ data: perms.map((permission) => ({ roleId: id, permission })) });
   }
-  await db.gameAsset.create({ data: { slug: 'asset-test-1', nameEn: 'Test Rifle', nameFr: 'Fusil de test', category: 'weapon', variantRank: 0 } as never });
+  await db.gameAsset.create({
+    data: { slug: 'asset-test-1', nameEn: 'Test Rifle', nameFr: 'Fusil de test', category: 'weapon', variantRank: 0 } as never,
+  });
 });
 
 describe('COMMAND CENTER : sélecteurs', () => {
   it('assets : 401 sans session, 403 sans events.view, renvoie id/label/catégorie seulement', async () => {
     expect((await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil'))).status).toBe(401);
     const none = await member(env, 'sans', [ROLES.PROFILE]);
-    expect((await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil', { cookie: none.session.cookie! }))).status).toBe(403);
+    expect((await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil', { cookie: none.session.cookie! }))).status).toBe(
+      403,
+    );
     const viewer = await member(env, 'lecteur', [ROLE_VIEW]);
     const res = await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil', { cookie: viewer.session.cookie! }));
     expect(res.status).toBe(200);
     const body = await json<{ assets: Record<string, unknown>[] }>(res);
     expect(body.assets.length).toBeGreaterThan(0);
     expect(Object.keys(body.assets[0]!).sort()).toEqual(['category', 'id', 'label', 'variantRank']);
-    expect((await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil&x=1', { cookie: viewer.session.cookie! }))).status).toBe(400);
+    expect(
+      (await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil&x=1', { cookie: viewer.session.cookie! }))).status,
+    ).toBe(400);
   });
 
   it('membres : exige events.update ET members.view, ne renvoie que id + nom', async () => {
@@ -48,6 +54,8 @@ describe('COMMAND CENTER : sélecteurs', () => {
     const body = await json<{ members: Record<string, unknown>[] }>(res);
     expect(body.members.length).toBeGreaterThan(0);
     for (const m of body.members) expect(Object.keys(m).sort()).toEqual(['id', 'name']);
-    expect((await handleCommandMembers(env.deps, request('/api/command/members?q=' + 'a'.repeat(41), { cookie: lead.session.cookie! }))).status).toBe(400);
+    expect(
+      (await handleCommandMembers(env.deps, request('/api/command/members?q=' + 'a'.repeat(41), { cookie: lead.session.cookie! }))).status,
+    ).toBe(400);
   });
 });

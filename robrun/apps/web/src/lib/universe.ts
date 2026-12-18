@@ -21,7 +21,11 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
   live: { id: 'live', label: 'ZOBIUM LIVE', tagline: 'Le jeu en direct : serveurs, joueurs, actualités.' },
   clan: { id: 'clan', label: 'Clan et finances', tagline: 'Les comptes du clan, en toute rigueur.' },
   progress: { id: 'progress', label: 'PROGRESSION', tagline: 'Niveaux, trophées, défis et objectifs : ce que vous accomplissez compte.' },
-  command: { id: 'command', label: 'COMMAND CENTER', tagline: 'Opérations, escouades, disponibilités et missions : le clan s’organise ici.' },
+  command: {
+    id: 'command',
+    label: 'COMMAND CENTER',
+    tagline: 'Opérations, escouades, disponibilités et missions : le clan s’organise ici.',
+  },
   admin: { id: 'admin', label: 'Administration', tagline: 'Les réglages du site, du bot et des accès.' },
 };
 
