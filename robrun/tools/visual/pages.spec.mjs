@@ -30,6 +30,16 @@ const KEEP = [
   'operations',
   'admin-automatisation',
   'admin',
+  // Phase 13.3.1 : espace PROGRESSION (jeu de démonstration enrichi, voir PROCEDURE.md) — onglets, fiche et administration.
+  'progression',
+  'progression-accomplissements',
+  'progression-defis',
+  'progression-titres',
+  'progression-objectifs',
+  'progression-classements',
+  'progression-historique',
+  'progression-saisons',
+  'admin-progression',
 ];
 const sessions = new Map();
 const COMPTE_A_REBOURS = /^\s*(\d{1,2}\s*j\s*)?\d{1,2}\s*h\s*\d{1,2}\s*min(\s*\d{1,2}\s*s)?\s*$/;

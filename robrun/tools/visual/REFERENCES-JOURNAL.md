@@ -24,3 +24,15 @@
 - Motif : Revue relue : entrée PROGRESSION du menu + données Steam et dépêche du cache de démonstration, sans changement d'interface
 - Images modifiées : iphone-se/live.png, pc/live.png, pixel-7/live.png
 - Empreinte des données : e3dba226b3a16ab6
+
+## v5 — 2026-12-18
+- Pages : progression, progression-accomplissements, progression-defis, progression-titres, progression-objectifs
+- Motif : Nouvelles pages PROGRESSION 13.3.1 : première référence sur le jeu de démonstration enrichi fictif
+- Images modifiées : iphone-se/progression-accomplissements.png, iphone-se/progression-defis.png, iphone-se/progression-objectifs.png, iphone-se/progression-titres.png, iphone-se/progression.png, pc/progression-accomplissements.png, pc/progression-defis.png, pc/progression-objectifs.png, pc/progression-titres.png, pc/progression.png, pixel-7/progression-accomplissements.png, pixel-7/progression-defis.png, pixel-7/progression-objectifs.png, pixel-7/progression-titres.png, pixel-7/progression.png
+- Empreinte des données : e3dba226b3a16ab6
+
+## v6 — 2026-12-18
+- Pages : progression-classements, progression-historique, progression-saisons, admin-progression
+- Motif : Nouvelles pages PROGRESSION 13.3.1 : première référence sur le jeu de démonstration enrichi fictif
+- Images modifiées : iphone-se/admin-progression.png, iphone-se/progression-classements.png, iphone-se/progression-historique.png, iphone-se/progression-saisons.png, pc/admin-progression.png, pc/progression-classements.png, pc/progression-historique.png, pc/progression-saisons.png, pixel-7/admin-progression.png, pixel-7/progression-classements.png, pixel-7/progression-historique.png, pixel-7/progression-saisons.png
+- Empreinte des données : e3dba226b3a16ab6

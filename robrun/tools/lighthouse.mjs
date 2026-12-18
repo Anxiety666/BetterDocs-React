@@ -35,6 +35,9 @@ const SAMPLE = new Set([
   'strategy',
   'intelligence',
   'classement',
+  'progression',
+  'progression-accomplissements',
+  'progression-defis',
   'admin-automatisation',
 ]);
 

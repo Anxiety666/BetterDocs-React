@@ -271,7 +271,7 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
             <Bar percent={lp.ratio * 100} label="Progression vers le niveau suivant" />
           </div>
           <dl className="prog-card-stats">
-            <div>
+            <div data-volatile>
               <dt>Cette semaine</dt>
               <dd className="stat-num">+{o.xpThisWeek.toLocaleString('fr-FR')}</dd>
             </div>
@@ -403,7 +403,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
           <span className="chip chip-u">{c.periodLabel}</span>
           <span className="font-medium">{c.title}</span>
         </div>
-        <span className="text-sm text-dim">
+        <span className="text-sm text-dim" data-volatile>
           {c.state === 'DONE' ? 'Accompli' : c.state === 'UPCOMING' ? 'Bientôt' : left}
           {c.rewardXp > 0 && ` · +${c.rewardXp} points`}
         </span>
@@ -567,7 +567,7 @@ function Overview_({ o, csrf, goto, onChange }: { o: Overview; csrf: string; got
         <h2 id="stats" className="sec-title">
           Vos chiffres
         </h2>
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-volatile>
           {o.stats.map((s) => (
             <div key={s.label} className="card p-3">
               <dt className="text-xs text-dim">{s.label}</dt>

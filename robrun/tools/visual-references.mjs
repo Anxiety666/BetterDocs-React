@@ -3,7 +3,8 @@
 //
 //   node visual-references.mjs init  [--note "…"]        écrit le manifeste des références existantes (empreintes SHA-256)
 //   node visual-references.mjs verify                    contrôle que chaque image correspond au manifeste (modification silencieuse = échec)
-//   node visual-references.mjs fingerprint               empreinte des données de démonstration (DEMO_DATABASE_URL, base « test »)
+//   node visual-references.mjs fingerprint [--progression]  empreinte des données de démonstration (DEMO_DATABASE_URL, base « test ») ; --progression = jeu enrichi des pages PROGRESSION
+//   node visual-references.mjs record-progression         enregistre l'empreinte du jeu enrichi (action volontaire, après `npm run progression:demo`)
 //   node visual-references.mjs review                    après un échec de `playwright test` : liste les écarts, rassemble attendu/obtenu/diff
 //   node visual-references.mjs accept <page…> --reason "…"  régénère CES pages seulement, APRÈS revue, et journalise la décision
 //
@@ -47,7 +48,7 @@ function writeManifest(m) {
 }
 
 /** Empreinte des données de démonstration : comptes et contenu publié (pas d'horodatage, donc stable d'un jour à l'autre). */
-function demoFingerprint() {
+function demoFingerprint(withProgression = false) {
   const url = process.env.DEMO_DATABASE_URL;
   if (!url || !/test|demo/i.test(url)) return { value: null, reason: 'DEMO_DATABASE_URL absente ou sans « test »/« demo » dans son nom' };
   const q = (sql) => execFileSync('psql', [url, '-At', '-c', sql], { encoding: 'utf8' }).trim();
@@ -58,6 +59,10 @@ function demoFingerprint() {
     q('SELECT count(*) FROM "ClanEvent"'),
     q('SELECT count(*) FROM "Contribution"'),
     q('SELECT count(*) FROM "DiscordRole"'),
+    // Phase 13.3.1 : les pages PROGRESSION se comparent sur le jeu de démonstration ENRICHI (npm run progression:demo).
+    ...(withProgression
+      ? [q('SELECT count(*) FROM "XpEvent"'), q('SELECT count(*) FROM "TrophyAward"'), q('SELECT count(*) FROM "CollectiveGoal"')]
+      : []),
   ];
   return { value: sha(parts.join('|')).slice(0, 16), reason: null };
 }
@@ -126,8 +131,18 @@ switch (cmd) {
     console.log(`OK : ${Object.keys(now).length} références conformes au manifeste (v${m.version}).`);
     break;
   }
+  case 'record-progression': {
+    const m = readManifest();
+    if (!m) throw new Error('Manifeste absent : lancez `init`.');
+    const fp = demoFingerprint(true);
+    if (!fp.value) throw new Error(fp.reason);
+    m.demoDataFingerprintProgression = fp.value;
+    writeManifest(m);
+    console.log(`empreinte du jeu enrichi PROGRESSION enregistrée : ${fp.value}`);
+    break;
+  }
   case 'fingerprint': {
-    const fp = demoFingerprint();
+    const fp = demoFingerprint(args.includes('--progression'));
     if (!fp.value) {
       console.error(fp.reason);
       process.exit(2);
@@ -171,10 +186,16 @@ switch (cmd) {
     const reviewed = existsSync(join(REVIEW_DIR, 'pages.json')) ? JSON.parse(readFileSync(join(REVIEW_DIR, 'pages.json'), 'utf8')) : [];
     const unknown = pages.filter((p) => !reviewed.includes(p));
     if (unknown.length) throw new Error(`Aucun écart relu pour : ${unknown.join(', ')}. Lancez la suite puis \`review\`.`);
-    const fp = demoFingerprint();
-    if (m.demoDataFingerprint && fp.value !== m.demoDataFingerprint)
+    // Les pages PROGRESSION (13.3.1) se comparent sur le jeu enrichi ; toutes les autres, sur le jeu d'origine. Jamais de mélange dans un appel.
+    const isProg = (p) => /^(admin-)?progression/.test(p);
+    if (pages.some(isProg) && !pages.every(isProg)) throw new Error('Ne mélangez pas pages PROGRESSION et autres pages : deux jeux de données distincts.');
+    const prog = pages.every(isProg);
+    const expected = prog ? m.demoDataFingerprintProgression : m.demoDataFingerprint;
+    const fp = demoFingerprint(prog);
+    if (prog && !expected) throw new Error('Empreinte du jeu enrichi absente : `record-progression` (après `npm run progression:demo`).');
+    if (expected && fp.value !== expected)
       throw new Error(
-        `Données de démonstration différentes (${fp.value ?? fp.reason} ≠ ${m.demoDataFingerprint}) : l’écart peut venir des données. Rétablissez-les ou refaites tout le jeu volontairement (init).`,
+        `Données de démonstration différentes (${fp.value ?? fp.reason} ≠ ${expected}) : l’écart peut venir des données. Rétablissez-les ou refaites tout le jeu volontairement (init).`,
       );
     const before = listRefs();
     for (const p of pages) {
