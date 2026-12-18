@@ -36,3 +36,15 @@
 - Motif : Nouvelles pages PROGRESSION 13.3.1 : première référence sur le jeu de démonstration enrichi fictif
 - Images modifiées : iphone-se/admin-progression.png, iphone-se/progression-classements.png, iphone-se/progression-historique.png, iphone-se/progression-saisons.png, pc/admin-progression.png, pc/progression-classements.png, pc/progression-historique.png, pc/progression-saisons.png, pixel-7/admin-progression.png, pixel-7/progression-classements.png, pixel-7/progression-historique.png, pixel-7/progression-saisons.png
 - Empreinte des données : e3dba226b3a16ab6
+
+## v7 — 2026-12-18
+- Pages : accueil, operations, live
+- Motif : Revue relue : entrée COMMAND CENTER du menu latéral (phase 13.4, voulue) ; horloge de test fixée (opération à venir) ; données du cache de démonstration pour LIVE, sans changement d'interface
+- Images modifiées : iphone-se/accueil.png, iphone-se/live.png, iphone-se/operations.png, pc/accueil.png, pc/live.png, pc/operations.png, pixel-7/accueil.png, pixel-7/live.png, pixel-7/operations.png
+- Empreinte des données : e3dba226b3a16ab6
+
+## v8 — 2026-12-18
+- Pages : progression, progression-accomplissements, progression-historique
+- Motif : Revue relue : entrée COMMAND CENTER du menu latéral (phase 13.4, voulue) ; jeu enrichi re-semé (XP de rattrapage dépendant de l'horloge, empreinte réenregistrée), historique et chiffres du niveau mis à jour
+- Images modifiées : iphone-se/progression-historique.png, pc/progression-accomplissements.png, pc/progression-historique.png, pc/progression.png, pixel-7/progression-historique.png
+- Empreinte des données : e3dba226b3a16ab6
