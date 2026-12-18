@@ -395,8 +395,31 @@ export const TROPHY_BY_KEY: ReadonlyMap<string, TrophyDef> = new Map(TROPHIES.ma
 export function trophyFinancial(def: TrophyDef): boolean {
   return METRICS[def.metric].financial;
 }
+/** Accords du singulier pour « 1 » (le gabarit est écrit au pluriel : « {n} départs collectifs effectués »). */
+const SINGULAR: readonly [RegExp, string][] = [
+  [/départs collectifs effectués/, 'départ collectif effectué'],
+  [/propositions retenues/, 'proposition retenue'],
+  [/objectifs collectifs atteints/, 'objectif collectif atteint'],
+  [/contributions validées/, 'contribution validée'],
+  [/opérations réellement effectuées/, 'opération réellement effectuée'],
+  [/modules d’Académie terminés/, 'module d’Académie terminé'],
+  [/parcours d’Académie terminés/, 'parcours d’Académie terminé'],
+  [/quiz réussis/, 'quiz réussi'],
+  [/quiz terminés/, 'quiz terminé'],
+  [/défis accomplis/, 'défi accompli'],
+  [/jours passés/, 'jour passé'],
+  [/semaines différentes/, 'semaine différente'],
+  [/saisons/, 'saison'],
+  [/opérations au cours/, 'opération au cours'],
+];
+/** Remplace `{n}` par le seuil et accorde le texte quand le seuil vaut 1. */
+export function fillCount(template: string, n: number): string {
+  let text = template.replace('{n}', String(n));
+  if (n === 1) for (const [re, one] of SINGULAR) text = text.replace(re, one);
+  return text;
+}
 export function describeTier(def: TrophyDef, tier: number): string {
-  return def.description.replace('{n}', String(def.tiers[tier - 1]?.at ?? ''));
+  return fillCount(def.description, def.tiers[tier - 1]?.at ?? 0);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------- titres (cosmétiques)

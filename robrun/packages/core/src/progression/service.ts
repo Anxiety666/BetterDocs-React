@@ -11,6 +11,7 @@ import {
   TROPHY_BY_KEY,
   XP_RULES,
   describeTier,
+  fillCount,
   isoWeekOf,
   periodWindow,
   trophyFinancial,
@@ -184,7 +185,7 @@ export function trophyDto(def: TrophyDef, st: UserState): TrophyDto {
     emblem: def.emblem,
     secret: !!def.secret,
     locked: !unlocked,
-    description: def.description.replace('{n}', String(def.tiers[Math.min(currentTier, def.tiers.length - 1)]!.at)),
+    description: fillCount(def.description, def.tiers[Math.min(currentTier, def.tiers.length - 1)]!.at),
     tiers: def.tiers.map((t, i) => {
       const a = mine.find((m) => m.tier === i + 1);
       return {

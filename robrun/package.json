@@ -39,6 +39,7 @@
     "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts",
     "progression:simuler": "tsx scripts/progression-simulate.ts",
     "progression:catalogue": "tsx scripts/progression-catalogue.ts",
+    "progression:demo": "tsx scripts/progression-demo-seed.ts",
     "progression:audit": "tsx scripts/progression-audit.ts"
   },
   "devDependencies": {

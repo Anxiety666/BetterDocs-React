@@ -474,72 +474,72 @@ function Overview_({ o, csrf, goto, onChange }: { o: Overview; csrf: string; got
           <NearList items={o.near} />
           {o.discover.length > 0 && (
             <>
-              <h3 className="text-sm font-medium text-dim">Pour démarrer</h3>
+              <h3 className="text-sm font-medium text-dim">{o.level.level < 10 ? 'Pour démarrer' : 'À découvrir'}</h3>
               <DiscoverList items={o.discover} />
             </>
           )}
         </section>
-        <section aria-labelledby="vitrine" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 id="vitrine" className="sec-title">
-              Votre vitrine
-            </h2>
-            <button type="button" className="btn-quiet text-sm" onClick={() => goto('accomplissements')}>
-              Choisir les trophées
-            </button>
-          </div>
-          {o.showcase.length ? (
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
-              {o.showcase.map((t) => (
-                <li key={t.key} className="flex flex-col items-center gap-1 text-center">
-                  <TrophyArt emblem={t.emblem} rarity={t.bestRarity} size={64} artKey={t.key} tier={t.currentTier} />
-                  <span className="text-xs text-dim">{t.name}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>Vitrine vide : épinglez jusqu’à six trophées dans l’onglet Accomplissements.</Empty>
-          )}
-          <p className="text-sm text-dim">
-            {o.trophyCount.unlocked} trophée{o.trophyCount.unlocked > 1 ? 's' : ''} sur {o.trophyCount.total}.
-          </p>
-        </section>
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="def" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 id="def" className="sec-title">
-              Défi en cours
-            </h2>
-            <button type="button" className="btn-quiet text-sm" onClick={() => goto('defis')}>
-              Tous les défis
-            </button>
-          </div>
-          {current ? (
-            <ul>
-              <ChallengeCard c={current} />
-            </ul>
-          ) : (
-            <Empty>Aucun défi actif pour le moment. Rien à rattraper : revenez quand vous voulez.</Empty>
-          )}
-        </section>
-        <section aria-labelledby="obj" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 id="obj" className="sec-title">
-              Objectif collectif
-            </h2>
-            <button type="button" className="btn-quiet text-sm" onClick={() => goto('objectifs')}>
-              Voir tout
-            </button>
-          </div>
-          {goal ? (
-            <ul>
-              <GoalCard g={goal} />
-            </ul>
-          ) : (
-            <Empty>Aucun objectif collectif en cours.</Empty>
-          )}
-        </section>
+        <div className="space-y-6">
+          <section aria-labelledby="vitrine" className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 id="vitrine" className="sec-title">
+                Votre vitrine
+              </h2>
+              <button type="button" className="btn-quiet text-sm" onClick={() => goto('accomplissements')}>
+                Choisir les trophées
+              </button>
+            </div>
+            {o.showcase.length ? (
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-3 xl:grid-cols-6">
+                {o.showcase.map((t) => (
+                  <li key={t.key} className="flex flex-col items-center gap-1 text-center">
+                    <TrophyArt emblem={t.emblem} rarity={t.bestRarity} size={64} artKey={t.key} tier={t.currentTier} />
+                    <span className="text-xs text-dim">{t.name}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <Empty>Vitrine vide : épinglez jusqu’à six trophées dans l’onglet Accomplissements.</Empty>
+            )}
+            <p className="text-sm text-dim">
+              {o.trophyCount.unlocked} trophée{o.trophyCount.unlocked > 1 ? 's' : ''} sur {o.trophyCount.total}.
+            </p>
+          </section>
+          <section aria-labelledby="def" className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 id="def" className="sec-title">
+                Défi en cours
+              </h2>
+              <button type="button" className="btn-quiet text-sm" onClick={() => goto('defis')}>
+                Tous les défis
+              </button>
+            </div>
+            {current ? (
+              <ul>
+                <ChallengeCard c={current} />
+              </ul>
+            ) : (
+              <Empty>Aucun défi actif pour le moment. Rien à rattraper : revenez quand vous voulez.</Empty>
+            )}
+          </section>
+          <section aria-labelledby="obj" className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 id="obj" className="sec-title">
+                Objectif collectif
+              </h2>
+              <button type="button" className="btn-quiet text-sm" onClick={() => goto('objectifs')}>
+                Voir tout
+              </button>
+            </div>
+            {goal ? (
+              <ul>
+                <GoalCard g={goal} />
+              </ul>
+            ) : (
+              <Empty>Aucun objectif collectif en cours.</Empty>
+            )}
+          </section>
+        </div>
       </div>
       <section aria-labelledby="rec" className="space-y-3">
         <h2 id="rec" className="sec-title">
@@ -756,16 +756,18 @@ function Trophies({
                   {t.nextAt !== null && t.tiers.find((x) => x.tier === t.currentTier + 1 && !x.available) && (
                     <p className="text-xs text-muted">Palier suivant : nécessite du contenu à venir.</p>
                   )}
-                  {t.action && t.nextAt !== null && t.tiers.find((x) => x.tier === t.currentTier + 1)?.available && (
-                    <Link href={t.action.href} className="btn-quiet text-sm">
-                      {t.action.label}
-                    </Link>
-                  )}
-                  {!t.locked && (
-                    <button type="button" className="btn-quiet text-sm" aria-pressed={pinned} onClick={() => void togglePin(t.key)}>
-                      {pinned ? 'Retirer de la vitrine' : 'Mettre en vitrine'}
-                    </button>
-                  )}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                    {t.action && t.nextAt !== null && t.tiers.find((x) => x.tier === t.currentTier + 1)?.available && (
+                      <Link href={t.action.href} className="btn-quiet text-sm">
+                        {t.action.label}
+                      </Link>
+                    )}
+                    {!t.locked && (
+                      <button type="button" className="btn-quiet text-sm" aria-pressed={pinned} onClick={() => void togglePin(t.key)}>
+                        {pinned ? 'Retirer de la vitrine' : 'Mettre en vitrine'}
+                      </button>
+                    )}
+                  </div>
                 </div>
               </li>
             );
@@ -1062,31 +1064,38 @@ function Seasons({ csrf }: { csrf: string }) {
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
           {d.seasons.map((s) => (
-            <li key={s.id} className="card space-y-2 p-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-medium">
-                  Saison {s.number} · {s.name}
-                </h3>
-                <span className="chip">{s.status === 'ACTIVE' ? 'En cours' : 'Terminée'}</span>
+            <li key={s.id} className="season-card" data-state={s.status}>
+              <div className="season-num" aria-hidden="true">
+                <span>Saison</span>
+                <strong>{s.number}</strong>
               </div>
-              <p className="text-xs text-dim">
-                {formatDate(s.startsAt)}
-                {s.endsAt ? ` → ${formatDate(s.endsAt)}` : ''}
-              </p>
-              {s.mine && (
-                <p className="text-sm">
-                  Votre résultat : <strong>n° {s.mine.rank}</strong>, {s.mine.xp.toLocaleString('fr-FR')} points.
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-medium">{s.name}</h3>
+                  <span className="chip">{s.status === 'ACTIVE' ? 'En cours' : 'Terminée'}</span>
+                </div>
+                <p className="text-xs text-dim">
+                  {formatDate(s.startsAt)}
+                  {s.endsAt ? ` → ${formatDate(s.endsAt)}` : ' → sans date de fin'}
                 </p>
-              )}
-              {s.podium.length > 0 && (
-                <ol className="space-y-0.5 text-sm text-dim">
-                  {s.podium.map((p) => (
-                    <li key={p.rank + p.name}>
-                      {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
-                    </li>
-                  ))}
-                </ol>
-              )}
+                {s.status === 'ACTIVE' && (
+                  <p className="text-sm text-dim">Le classement « Saison » de l’onglet Classements suit cette saison en direct.</p>
+                )}
+                {s.mine && (
+                  <p className="text-sm">
+                    Votre résultat : <strong>n° {s.mine.rank}</strong>, {s.mine.xp.toLocaleString('fr-FR')} points.
+                  </p>
+                )}
+                {s.podium.length > 0 && (
+                  <ol className="space-y-0.5 text-sm text-dim">
+                    {s.podium.map((p) => (
+                      <li key={p.rank + p.name}>
+                        {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
             </li>
           ))}
         </ul>
