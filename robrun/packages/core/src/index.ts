@@ -42,3 +42,5 @@ export * from './resilience';
 export * from './llm';
 export * from './assets';
 export * from './progression/curve';
+export * from './progression/engine';
+export * from './progression/catalog';

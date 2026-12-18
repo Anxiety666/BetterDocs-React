@@ -27,3 +27,6 @@ backups/
 # Sorties générées des vérifications visuelles (jamais commitées)
 tools/reports/visual-results.json
 tools/reports/visual-review/
+
+# Stockage privé des images importées non validées (phase 13.3) : jamais versionné ni dans les images Docker
+storage/

@@ -6,15 +6,21 @@
  *   --fichier=items.json       catalogue hors ligne (données MetaForge brutes) au lieu de la base ; --remplacer = autorise le remplacement d'images validées
  * Jamais de validation ici : elle se fait dans /admin/ressources (aperçu, licence décrite, validation groupée).
  */
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { createPrisma } from '@robrun/db';
 import {
   IMPORT_REASON_LABEL,
-  applyImportPlan,
+  ZipError,
+  applyImportAtomic,
   imageVariantPath,
+  readSafeZip,
+  revertImportBatch,
+  stagingRoot,
+  BATCH_ID,
+  type BatchManifest,
   planImport,
   toAssetDraft,
   type CatalogRef,
@@ -36,18 +42,35 @@ type SharpLike = (input: Buffer) => SharpImage;
 
 async function main(): Promise<void> {
   const dir = arg('dir');
-  if (!dir || (!flag('apercu') && !flag('appliquer'))) {
-    process.stderr.write('Usage : --dir=<dossier> (--apercu | --appliquer) [--fichier=items.json] [--remplacer]\n');
+  const archive = arg('archive');
+  const undo = arg('annuler');
+  if (undo === undefined && ((!dir && !archive) || (dir && archive) || (!flag('apercu') && !flag('appliquer')))) {
+    process.stderr.write(
+      'Usage : (--dir=<dossier> | --archive=<fichier.zip>) (--apercu | --appliquer) [--fichier=items.json] [--remplacer]\n        --annuler=<lot-…>\n',
+    );
     process.exit(1);
   }
   const sharp = createRequire(path.resolve('tools/package.json'))('sharp') as SharpLike;
   const dbUrl = process.env.DATABASE_URL;
-  const needsDb = flag('appliquer') || !arg('fichier');
+  const needsDb = flag('appliquer') || !arg('fichier') || undo !== undefined;
   if (needsDb && (!dbUrl || !/^postgres(ql)?:\/\//.test(dbUrl))) {
     process.stderr.write('DATABASE_URL est absent ou invalide.\n');
     process.exit(1);
   }
   const prisma = needsDb && dbUrl ? createPrisma(dbUrl, { silent: true }) : null;
+  const staging = stagingRoot();
+  if (undo !== undefined) {
+    if (!BATCH_ID.test(undo)) throw new Error('Identifiant de lot invalide.');
+    const lotDir = path.join(staging, 'lots', undo);
+    const manifest = JSON.parse(readFileSync(path.join(lotDir, 'manifest.json'), 'utf8')) as BatchManifest;
+    const res = await revertImportBatch(prisma!, manifest, { discordId: 'import-par-lot', name: 'assets:import' });
+    rmSync(lotDir, { recursive: true, force: true });
+    process.stdout.write(
+      `Lot ${undo} annulé : ${res.restored.length} objet(s) restauré(s), ${res.skipped.length} laissé(s) tel(s) quel(s) (validé ou modifié depuis).\n`,
+    );
+    await prisma?.$disconnect();
+    return;
+  }
   let catalog: CatalogRef[];
   if (arg('fichier')) {
     const raw = JSON.parse(readFileSync(arg('fichier')!, 'utf8')) as { items: RawCatalogItem[] };
@@ -61,13 +84,27 @@ async function main(): Promise<void> {
 
   const sources = new Map<string, Buffer>();
   const rejected: { file: string; reason: string }[] = [];
-  for (const f of readdirSync(dir).sort()) {
-    if (!/\.(png|webp|avif)$/i.test(f)) continue;
-    const bytes = readFileSync(path.join(dir, f));
-    if (bytes.length > MAX_BYTES) {
-      rejected.push({ file: f, reason: 'fichier trop volumineux' });
-      continue;
+  let inputs: { name: string; bytes: Buffer }[];
+  if (archive) {
+    try {
+      inputs = readSafeZip(readFileSync(archive)).map((f) => ({ name: f.name, bytes: f.data }));
+    } catch (e) {
+      process.stderr.write(`Archive refusée : ${e instanceof ZipError ? e.message : 'illisible'} (aucune extraction, rien d’écrit)\n`);
+      process.exit(2);
     }
+  } else {
+    inputs = [];
+    for (const f of readdirSync(dir!).sort()) {
+      if (!/\.(png|webp|avif)$/i.test(f)) continue;
+      const bytes = readFileSync(path.join(dir!, f));
+      if (bytes.length > MAX_BYTES) {
+        rejected.push({ file: f, reason: 'fichier trop volumineux' });
+        continue;
+      }
+      inputs.push({ name: f, bytes });
+    }
+  }
+  for (const { name: f, bytes } of inputs) {
     try {
       const m = await sharp(bytes).metadata();
       if (!m.width || !m.height || m.width > 4096 || m.height > 4096 || !['png', 'webp', 'heif', 'avif'].includes(m.format ?? '')) {
@@ -97,32 +134,52 @@ async function main(): Promise<void> {
   const thumbs = new Map<string, string>();
   const written: { slug: string; imagePath: string; sha256: string }[] = [];
   let bytesTotal = 0;
-  const outRoot = path.resolve('apps/web/public/game-assets/items');
-  if (flag('appliquer')) mkdirSync(outRoot, { recursive: true });
-  for (const e of todo) {
-    const src = sources.get(e.file)!;
-    if (flag('appliquer')) {
-      const master = await webp(src, 384);
-      const imagePath = `/game-assets/items/${e.slug}.webp`;
-      writeFileSync(path.join(outRoot, `${e.slug}.webp`), master);
-      bytesTotal += master.length;
-      for (const w of SIZES.filter((s) => s !== 384)) {
-        const v = await webp(src, w);
-        writeFileSync(path.resolve('apps/web/public', `.${imageVariantPath(imagePath, w)}`), v);
-        bytesTotal += v.length;
+  const batchId = `lot-${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}-${randomBytes(3).toString('hex')}`;
+  const lotsRoot = path.join(staging, 'lots');
+  const tmpDir = path.join(lotsRoot, `.tmp-${batchId}`);
+  if (flag('appliquer')) mkdirSync(path.join(tmpDir, 'items'), { recursive: true });
+  try {
+    for (const e of todo) {
+      const src = sources.get(e.file)!;
+      if (flag('appliquer')) {
+        const master = await webp(src, 384);
+        const imagePath = `/game-assets/items/${e.slug}.webp`;
+        writeFileSync(path.join(tmpDir, 'items', `${e.slug}.webp`), master);
+        bytesTotal += master.length;
+        for (const w of SIZES.filter((x) => x !== 384)) {
+          const v = await webp(src, w);
+          writeFileSync(path.join(tmpDir, 'items', path.basename(imageVariantPath(imagePath, w))), v);
+          bytesTotal += v.length;
+        }
+        written.push({ slug: e.slug!, imagePath, sha256: createHash('sha256').update(master).digest('hex') });
+      } else {
+        thumbs.set(e.file, `data:image/webp;base64,${(await webp(src, 96)).toString('base64')}`);
       }
-      written.push({ slug: e.slug!, imagePath, sha256: createHash('sha256').update(master).digest('hex') });
-    } else {
-      thumbs.set(e.file, `data:image/webp;base64,${(await webp(src, 96)).toString('base64')}`);
     }
+    if (flag('appliquer') && written.length > 0) {
+      // Atomique : toutes les propositions en une transaction ; les fichiers ne sont rendus visibles dans le stockage privé qu'ensuite.
+      const manifest = await applyImportAtomic(prisma!, batchId, written, { discordId: 'import-par-lot', name: 'assets:import' });
+      writeFileSync(path.join(tmpDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+      try {
+        renameSync(tmpDir, path.join(lotsRoot, batchId));
+      } catch (e) {
+        await revertImportBatch(prisma!, manifest, { discordId: 'import-par-lot', name: 'assets:import' });
+        throw e;
+      }
+    }
+  } finally {
+    if (existsSync(tmpDir)) rmSync(tmpDir, { recursive: true, force: true });
   }
 
   if (flag('appliquer')) {
-    const res = await applyImportPlan(prisma!, written, { discordId: 'import-par-lot', name: 'assets:import' });
     process.stdout.write(
-      `Propositions enregistrées : ${res.done.length} · échecs : ${res.failed.length} · poids écrit : ${(bytesTotal / 1024).toFixed(0)} Ko\n`,
+      `Lot ${written.length ? batchId : '(vide)'} : ${written.length} proposition(s) enregistrée(s) en une transaction · poids ${(bytesTotal / 1024).toFixed(0)} Ko · stockage PRIVÉ ${path.join(lotsRoot, batchId)}\n`,
     );
-    process.stdout.write('Rien n’est affiché : validez le lot dans /admin/ressources (licence décrite).\n');
+    process.stdout.write(
+      'Rien n’est affiché ni publié : validez le lot dans /admin/ressources, puis `npm run assets:publier`. Annuler : --annuler=' +
+        batchId +
+        '\n',
+    );
   } else {
     const outDir = path.resolve(arg('apercu-dir') ?? 'tools/reports/assets-import');
     mkdirSync(outDir, { recursive: true });

@@ -1325,36 +1325,36 @@ model KnowledgeChunk {
 /// (`slug` MetaForge = identifiant stable, `externalId` = clé d'icône de la source), jamais par ressemblance de nom. Aucune image n'est affichée tant que
 /// `imageStatus = VALIDATED` ET `licenseStatus = VERIFIED` ET un fichier local avec empreinte existe (voir `assets/policy.ts`). Jamais de DELETE.
 model GameAsset {
-  id             String    @id @default(cuid())
-  slug           String    @unique
-  source         String    @default("metaforge")
-  externalId     String?
-  nameEn         String
-  nameFr         String?
-  translations   Json      @default("{}")
-  category       String
-  itemType       String?
-  variantFamily  String?
-  variantRank    Int?
-  tier           Int?
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  source        String    @default("metaforge")
+  externalId    String?
+  nameEn        String
+  nameFr        String?
+  translations  Json      @default("{}")
+  category      String
+  itemType      String?
+  variantFamily String?
+  variantRank   Int?
+  tier          Int?
   /// Fichier local servi par le site (jamais une URL externe) et son empreinte SHA-256.
-  imagePath      String?
-  imageSha256    String?
+  imagePath     String?
+  imageSha256   String?
   /// Images secondaires : liste de {path, sha256, kind}.
-  images         Json      @default("[]")
-  model3dPath    String?
-  sourceUrl      String?
-  license        String?
-  licenseStatus  String    @default("UNVERIFIED")
-  imageStatus    String    @default("MISSING")
-  availability   String    @default("AVAILABLE")
-  gameVersion    String?
-  verifiedAt     DateTime? @db.Timestamptz(3)
+  images        Json      @default("[]")
+  model3dPath   String?
+  sourceUrl     String?
+  license       String?
+  licenseStatus String    @default("UNVERIFIED")
+  imageStatus   String    @default("MISSING")
+  availability  String    @default("AVAILABLE")
+  gameVersion   String?
+  verifiedAt    DateTime? @db.Timestamptz(3)
   /// Champs corrigés à la main : une synchronisation ne les écrase jamais.
-  lockedFields   String[]  @default([])
-  note           String?
-  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
+  lockedFields  String[]  @default([])
+  note          String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
 
   @@index([category])
   @@index([imageStatus])
@@ -1646,27 +1646,240 @@ model KnowledgeChange {
 // Phase 13.1 — historique des sauvegardes PostgreSQL (métadonnées seulement : jamais le contenu, jamais de chemin ni de clé).
 
 model BackupRecord {
-  id               String    @id @default(cuid())
+  id              String    @id @default(cuid())
   /// MANUAL | SCHEDULED | PRE_MIGRATION | DRILL
-  kind             String
+  kind            String
   /// OK | FAILED
-  status           String
-  startedAt        DateTime  @db.Timestamptz(3)
-  finishedAt       DateTime? @db.Timestamptz(3)
-  sizeBytes        BigInt?
-  sha256           String?
-  encrypted        Boolean   @default(false)
+  status          String
+  startedAt       DateTime  @db.Timestamptz(3)
+  finishedAt      DateTime? @db.Timestamptz(3)
+  sizeBytes       BigInt?
+  sha256          String?
+  encrypted       Boolean   @default(false)
   /// Nom du fichier (sans dossier).
-  fileName         String?
-  pgVersion        String?
-  migrationsCount  Int?
+  fileName        String?
+  pgVersion       String?
+  migrationsCount Int?
   /// Nombre de lignes par table au moment de la sauvegarde (contrôle de restauration).
-  tableCounts      Json?
-  verifiedAt       DateTime? @db.Timestamptz(3)
-  verifyOk         Boolean?
+  tableCounts     Json?
+  verifiedAt      DateTime? @db.Timestamptz(3)
+  verifyOk        Boolean?
   /// Message d'erreur NETTOYÉ (jamais de mot de passe ni d'URL de connexion).
-  error            String?
-  createdBy        String?
+  error           String?
+  createdBy       String?
 
   @@index([startedAt])
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Phase 13.3 — EL ZOBIUM PROGRESSION. Indépendant du moteur financier : lecture seule des sources, aucune écriture financière.
+// Aucun niveau, trophée ni titre n'attribue de rôle Discord ni de permission.
+
+/// Réglages (une seule ligne, id = 1). Tout est désactivé par défaut ; aucune notification publique sans salon choisi par l'administration.
+model ProgressionSettings {
+  id                Int       @id @default(1)
+  enabled           Boolean   @default(false)
+  rankingsEnabled   Boolean   @default(false)
+  seasonsEnabled    Boolean   @default(false)
+  /// Une opération ne rapporte de l'expérience que si au moins ce nombre de présences réelles y est marqué (anti-ferme à points).
+  minAttendeesForXp Int       @default(3)
+  notifyChannelId   String?
+  notifyLevelUps    Boolean   @default(false)
+  notifyTrophies    Boolean   @default(false)
+  notifyGoals       Boolean   @default(false)
+  notifyMinLevel    Int       @default(5)
+  notifyMinRarity   String    @default("EPIC")
+  /// Fonctions désactivées : challenges, titles, goals, trophies.
+  disabledFeatures  String[]  @default([])
+  lastGlobalSyncAt  DateTime? @db.Timestamptz(3)
+  /// Date à partir de laquelle les activités comptent (posée à la première activation ; reculée seulement par une reprise historique confirmée).
+  countingFrom      DateTime? @db.Timestamptz(3)
+  /// Journal des reprises historiques : [{ batchId, from, previousFrom, at, by, undone }].
+  historyLog        Json      @default("[]")
+  updatedBy         String?
+  updatedAt         DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Surcharges des règles d'expérience définies dans le code (valeurs absentes = valeurs par défaut du catalogue).
+model XpRuleOverride {
+  key       String   @id
+  points    Int?
+  weeklyCap Int?
+  enabled   Boolean?
+  updatedBy String?
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Saison (facultative) : bornes de dates uniquement ; ne réinitialise ni trophées ni expérience permanente ; jamais ouverte ni fermée automatiquement.
+model Season {
+  id            String         @id @default(cuid())
+  number        Int            @unique
+  name          String
+  startsAt      DateTime       @db.Timestamptz(3)
+  endsAt        DateTime?      @db.Timestamptz(3)
+  /// PLANNED | ACTIVE | CLOSED
+  status        String         @default("ACTIVE")
+  /// Session de jeu liée à titre indicatif (jamais un déclencheur).
+  gameSessionId String?
+  closedAt      DateTime?      @db.Timestamptz(3)
+  createdBy     String?
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  results       SeasonResult[]
+
+  @@index([status])
+}
+
+/// Classement figé à la clôture d'une saison.
+model SeasonResult {
+  seasonId String
+  season   Season @relation(fields: [seasonId], references: [id], onDelete: Restrict)
+  userId   String
+  xp       Int
+  rank     Int
+  level    Int
+
+  @@id([seasonId, userId])
+  @@index([userId])
+}
+
+/// Profil de progression (cache d'expérience + choix du membre). Les choix de visibilité sont ceux du MEMBRE, privé par défaut.
+model ProgressionProfile {
+  userId        String    @id
+  xpTotal       Int       @default(0)
+  /// PRIVATE (moi seul) | CLAN (visible des membres autorisés à consulter les profils, classements inclus).
+  visibility    String    @default("PRIVATE")
+  equippedTitle String?
+  /// Clés de trophées mis en vitrine (6 au plus).
+  showcase      String[]  @default([])
+  lastSeenLevel Int       @default(1)
+  lastSyncAt    DateTime? @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([xpTotal])
+}
+
+/// Registre d'expérience en AJOUT SEUL (déclencheur) : une attribution = un événement identifiable (règle + référence de la source).
+/// Une correction est une écriture inverse (REVERSAL) liée à l'écriture d'origine ; jamais d'UPDATE ni de DELETE.
+model XpEvent {
+  id             String   @id @default(cuid())
+  userId         String
+  ruleKey        String
+  /// Identifiant de la source (module, opération, contribution…) : jamais un montant ni un texte libre.
+  sourceRef      String
+  /// Positif pour AWARD ; négatif pour REVERSAL ; signé pour MANUAL.
+  points         Int
+  /// AWARD | REVERSAL | MANUAL
+  kind           String   @default("AWARD")
+  reversesId     String?  @unique
+  occurredAt     DateTime @db.Timestamptz(3)
+  seasonId       String?
+  /// Lot de reprise historique (annulable en bloc).
+  batchId        String?
+  actorDiscordId String?
+  /// Motif d'une attribution manuelle ou d'une correction (obligatoire dans ces cas).
+  reason         String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, occurredAt])
+  @@index([userId, ruleKey, sourceRef])
+  @@index([seasonId, userId])
+  @@index([batchId])
+  @@index([occurredAt])
+}
+
+/// Trophée obtenu (un palier = une ligne). Conservé après un Wipe ; retiré (revokedAt) seulement si ses conditions ne sont plus remplies après une correction.
+model TrophyAward {
+  userId       String
+  trophyKey    String
+  tier         Int       @default(1)
+  awardedAt    DateTime  @default(now()) @db.Timestamptz(3)
+  /// AUTO | MANUAL
+  source       String    @default("AUTO")
+  seasonId     String?
+  revokedAt    DateTime? @db.Timestamptz(3)
+  revokeReason String?
+
+  @@id([userId, trophyKey, tier])
+  @@index([trophyKey])
+  @@index([userId, awardedAt])
+}
+
+/// Défi : critère = une mesure du catalogue du code (`metric`) sur une période. La progression est CALCULÉE (jamais perdue).
+model Challenge {
+  id          String                @id @default(cuid())
+  /// Clé stable d'un défi du catalogue système (null pour un défi créé par l'administration).
+  key         String?               @unique
+  title       String
+  description String                @default("")
+  /// DAILY | WEEKLY | MONTHLY | PERMANENT | EVENT
+  period      String
+  metric      String
+  target      Int
+  rewardXp    Int                   @default(0)
+  startsAt    DateTime?             @db.Timestamptz(3)
+  endsAt      DateTime?             @db.Timestamptz(3)
+  active      Boolean               @default(true)
+  createdBy   String?
+  createdAt   DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime              @default(now()) @updatedAt @db.Timestamptz(3)
+  completions ChallengeCompletion[]
+
+  @@index([active, period])
+}
+
+model ChallengeCompletion {
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Restrict)
+  userId      String
+  /// Période close ou en cours (`2027-W05`, `2027-02`, `2027-02-03`, `ONCE`).
+  periodKey   String
+  completedAt DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@id([challengeId, userId, periodKey])
+  @@index([userId])
+}
+
+/// Objectif collectif du clan : agrégat anonyme (jamais une ligne par membre). Les objectifs financiers restent lecture seule (aucun effet sur la banque).
+model CollectiveGoal {
+  id          String    @id @default(cuid())
+  key         String?   @unique
+  title       String
+  description String    @default("")
+  metric      String
+  target      Int
+  /// Étapes intermédiaires : [{ at: nombre, label }].
+  stages      Json      @default("[]")
+  startsAt    DateTime  @db.Timestamptz(3)
+  endsAt      DateTime? @db.Timestamptz(3)
+  /// Expérience offerte à chaque membre ayant participé quand l'objectif est atteint.
+  rewardXp    Int       @default(0)
+  active      Boolean   @default(true)
+  seasonId    String?
+  completedAt DateTime? @db.Timestamptz(3)
+  finalValue  Int?
+  createdBy   String?
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([active, startsAt])
+}
+
+/// File des annonces Discord facultatives (montée de niveau, trophée, objectif atteint). Aucune donnée sensible ; salon choisi par l'administration.
+model ProgressionNotice {
+  id        String    @id @default(cuid())
+  /// LEVEL_UP | TROPHY | GOAL
+  kind      String
+  userId    String?
+  ref       String
+  payload   Json      @default("{}")
+  /// PENDING | SENT | SKIPPED | ERROR
+  status    String    @default("PENDING")
+  attempts  Int       @default(0)
+  messageId String?
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  sentAt    DateTime? @db.Timestamptz(3)
+
+  @@unique([kind, userId, ref])
+  @@index([status, createdAt])
 }

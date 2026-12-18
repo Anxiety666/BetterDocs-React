@@ -6,12 +6,14 @@ import {
   assetStats,
   fetchItems,
   fileSha256,
+  isInside,
   isSafeAssetPath,
   listAssets,
   proposeImage,
   rejectBatch,
   rejectImage,
   sharedIconGroups,
+  stagingRoot,
   syncAssetCatalog,
   validateBatch,
   validateImage,
@@ -118,16 +120,29 @@ export async function handleAssetAction(deps: Deps, req: Request, slug: string):
     if (d.action === 'propose') {
       if (!isSafeAssetPath(d.imagePath))
         return apiError(422, 'chemin_invalide', 'Le chemin doit être /game-assets/… en .webp, .avif ou .png.');
-      const root = path.resolve(process.cwd(), 'public');
-      const file = path.resolve(root, `.${d.imagePath}`);
-      if (!file.startsWith(path.join(root, 'game-assets') + path.sep))
-        return apiError(422, 'chemin_invalide', 'Chemin hors du dossier des ressources.');
-      let bytes: Buffer;
-      try {
-        bytes = await readFile(file);
-      } catch {
-        return apiError(422, 'fichier_absent', 'Aucun fichier à cet emplacement : déposez-le d’abord dans public/game-assets.');
+      // Les fichiers non validés vivent dans le stockage PRIVÉ (hors de `public/`) ; `public/game-assets` n'est lu que pour les fichiers déjà publiés.
+      const rel = d.imagePath.slice('/game-assets/'.length);
+      const roots = [
+        path.join(stagingRoot(process.env, path.resolve(process.cwd(), '../..')), 'manual'),
+        path.resolve(process.cwd(), 'public/game-assets'),
+      ];
+      let bytes: Buffer | null = null;
+      for (const r of roots) {
+        const file = path.resolve(r, rel);
+        if (!isInside(r, file)) return apiError(422, 'chemin_invalide', 'Chemin hors du dossier des ressources.');
+        try {
+          bytes = await readFile(file);
+          break;
+        } catch {
+          /* essayer la racine suivante */
+        }
       }
+      if (!bytes)
+        return apiError(
+          422,
+          'fichier_absent',
+          'Aucun fichier à cet emplacement : déposez-le d’abord dans le stockage privé (storage/assets-staging/manual).',
+        );
       if (bytes.length > 2_000_000) return apiError(422, 'fichier_trop_gros', 'Fichier trop volumineux (2 Mo maximum).');
       await proposeImage(deps.prisma, slug, {
         imagePath: d.imagePath,
