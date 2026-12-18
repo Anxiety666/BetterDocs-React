@@ -14,6 +14,7 @@ import { publicXp } from './service';
  * événement (clé unique + nonce stable), SANS mention (`allowed_mentions` vide), jamais de donnée financière ni de trophée secret, et
  * seulement pour les membres dont la progression est encore « visible du clan » au moment de l'envoi. Aucun rôle Discord n'est modifié.
  */
+export const NOTICE_MARKER_PREFIX = 'Progression n° ';
 const MAX_ATTEMPTS = 4;
 const BATCH = 5;
 const RARITY_LABEL: Record<Rarity, string> = {
@@ -44,7 +45,8 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
     siteUrl && /^https?:\/\//u.test(siteUrl)
       ? [{ type: 1, components: [{ type: 2, style: 5, label: 'Voir la progression', url: `${siteUrl.replace(/\/+$/u, '')}/progression` }] }]
       : [];
-  const footer = { text: 'PROGRESSION · EL ZOBIUM' };
+  // Repère unique et stable (jamais réécrit par la marque) : permet de retrouver le message si le bot s'arrête entre l'envoi et l'écriture en base.
+  const footer = { text: `${NOTICE_MARKER_PREFIX}${n.id}` };
   if (n.kind === 'GOAL') {
     const goal = await prisma.collectiveGoal.findUnique({ where: { id: n.ref } });
     if (!goal || isFinancialClanMetric(goal.metric)) return null; // jamais d'objectif financier dans un salon
@@ -105,6 +107,23 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
   return null;
 }
 
+async function findAlreadyPublished(
+  p: { discord: DiscordClient; logger: Logger },
+  channelId: string,
+  noticeId: string,
+): Promise<string | null> {
+  try {
+    const bot = await p.discord.getBotUser();
+    if (!bot) return null;
+    const recent = await p.discord.listRecentMessages(channelId, 50);
+    return recent.find((m) => m.authorId === bot.id && m.footers.some((f) => f === `${NOTICE_MARKER_PREFIX}${noticeId}`))?.id ?? null;
+  } catch (error) {
+    // Historique illisible (droit manquant) : le nonce de Discord protège les doublons récents.
+    if (error instanceof DiscordApiError && (error.status === 403 || error.status === 404)) return null;
+    throw error;
+  }
+}
+
 export async function processProgressionNotices(p: {
   prisma: PrismaClient;
   discord: DiscordClient;
@@ -134,8 +153,12 @@ export async function processProgressionNotices(p: {
         skipped++;
         continue;
       }
-      const r = await p.discord.createMessage(cfg.notifyChannelId, { ...msg, allowed_mentions: { parse: [], roles: [] } }, `prog:${n.id}`);
-      await p.prisma.progressionNotice.update({ where: { id: n.id }, data: { status: 'SENT', messageId: r.id, sentAt: new Date() } });
+      // Reprise après interruption : si le message est déjà dans le salon (envoyé juste avant l'arrêt), on le rattache sans le renvoyer.
+      const existing = n.attempts > 0 ? await findAlreadyPublished(p, cfg.notifyChannelId, n.id) : null;
+      const messageId =
+        existing ??
+        (await p.discord.createMessage(cfg.notifyChannelId, { ...msg, allowed_mentions: { parse: [], roles: [] } }, `prog:${n.id}`)).id;
+      await p.prisma.progressionNotice.update({ where: { id: n.id }, data: { status: 'SENT', messageId, sentAt: new Date() } });
       sent++;
     } catch (error) {
       // Refus définitif du salon (supprimé, droits retirés) : ERROR, jamais relancé. Panne temporaire : reprise au tour suivant.

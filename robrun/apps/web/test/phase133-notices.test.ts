@@ -62,6 +62,21 @@ describe('notifications de progression', () => {
     expect((await db().progressionNotice.findFirstOrThrow()).status).toBe('SENT');
   });
 
+  it('après une interruption entre l’envoi et l’écriture en base, le message déjà publié est rattaché sans doublon', async () => {
+    await settings({ notifyChannelId: CH });
+    const u = await member('alice', 'CLAN');
+    await giveXp(u.id, 5000);
+    const n = await db().progressionNotice.create({ data: { kind: 'LEVEL_UP', userId: u.id, ref: 'L5', payload: { level: 5 } } });
+    expect((await run()).sent).toBe(1);
+    const first = await db().progressionNotice.findUniqueOrThrow({ where: { id: n.id } });
+    // Interruption simulée : le message existe, mais la base ne le sait pas (retour en attente, une tentative déjà consommée).
+    await db()
+      .$executeRaw`UPDATE "ProgressionNotice" SET "status"='PENDING', "messageId"=NULL, "sentAt"=NULL, "attempts"=1 WHERE "id"=${n.id}`;
+    expect((await run()).sent).toBe(1);
+    expect(c.env.fake.messagesIn(CH)).toHaveLength(1);
+    expect((await db().progressionNotice.findUniqueOrThrow({ where: { id: n.id } })).messageId).toBe(first.messageId);
+  });
+
   it('ignorent un membre redevenu privé, un trophée inconnu, secret ou financier', async () => {
     await settings({ notifyChannelId: CH });
     const priv = await member('prive', 'PRIVATE');

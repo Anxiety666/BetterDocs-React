@@ -167,3 +167,16 @@ describe('fiabilité de l’administration', () => {
     await expect(pg.resumeHistory(p, done.batchId, ADM, NOW)).rejects.toMatchObject({ status: 409 });
   });
 });
+
+describe('fiche d’un membre parti', () => {
+  it('un membre qui a quitté le serveur n’a plus de fiche visible des autres', async () => {
+    await p.progressionSettings.upsert({ where: { id: 1 }, create: { id: 1, enabled: true }, update: { enabled: true } });
+    const a = await p.user.create({ data: { discordId: '777777777777777771', username: 'parti', inGuild: true } });
+    const b = await p.user.create({ data: { discordId: '777777777777777772', username: 'reste', inGuild: true } });
+    await p.progressionProfile.create({ data: { userId: a.id, visibility: 'CLAN' } });
+    expect(await pg.getPlayerCard(p, { userId: b.id, canFinance: false }, a.id, NOW)).not.toBeNull();
+    await p.user.update({ where: { id: a.id }, data: { inGuild: false } });
+    expect(await pg.getPlayerCard(p, { userId: b.id, canFinance: false }, a.id, NOW)).toBeNull();
+    expect(await pg.getPlayerCard(p, { userId: a.id, canFinance: false }, a.id, NOW)).not.toBeNull();
+  });
+});

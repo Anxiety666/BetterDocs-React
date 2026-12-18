@@ -1,5 +1,5 @@
 import 'server-only';
-import { CHALLENGE_PERIODS, GOAL_SUGGESTIONS, RARITIES, progression as pg } from '@robrun/core';
+import { CHALLENGE_PERIODS, GOAL_SUGGESTIONS, RARITIES, checkPublishTarget, loadChannelContext, progression as pg } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
@@ -74,9 +74,11 @@ export async function handleProgressionLeaderboard(deps: Deps, req: Request): Pr
   const board = new URL(req.url).searchParams.get('board') ?? 'xp';
   if (!(pg.BOARDS as readonly string[]).includes(board)) return apiError(400, 'requete_invalide', 'Classement inconnu.');
   // Opportuniste et limité (verrou + intervalle minimal) : garde les classements à jour sans service permanent.
-  await pg
-    .syncGlobal(deps.prisma, deps.now(), { limit: 60 })
+  // Une lecture n'attend jamais plus de 1,5 s : au-delà, la synchronisation continue en arrière-plan (verrou, temps borné).
+  const sync = pg
+    .syncGlobal(deps.prisma, deps.now(), { limit: 60, budgetMs: 8_000 })
     .catch((error) => deps.logger.warn('Synchronisation de la progression', { error }));
+  await Promise.race([sync, new Promise<void>((resolve) => setTimeout(resolve, 1_500).unref())]);
   return run(() => pg.getLeaderboard(deps.prisma, viewerOf(g.ctx), board as pg.Board, deps.now()));
 }
 export async function handleProgressionMember(deps: Deps, req: Request, id: string): Promise<Response> {
@@ -171,6 +173,25 @@ export async function handleAdminProgressionSettings(deps: Deps, req: Request): 
   const body = await readJson(req, settingsSchema, 4096);
   if (!body.ok) return body.response;
   return run(async () => {
+    // Phase 13.3.1 : le salon est contrôlé EN DIRECT (existant, bot autorisé à y publier) AVANT d'être enregistré.
+    if (body.data.notifyChannelId) {
+      let check;
+      try {
+        check = checkPublishTarget(await loadChannelContext(deps.discord, deps.config.guildId), body.data.notifyChannelId, {
+          targetRoleIds: [],
+          mentionRoleId: null,
+        });
+      } catch {
+        throw new pg.ProgressionError('discord', 'Discord est injoignable : le salon n’a pas pu être vérifié, réessayez.', 503);
+      }
+      if (!check.ok)
+        throw new pg.ProgressionError(
+          'channel',
+          check.code === 'channel_not_found'
+            ? 'Ce salon n’existe pas sur le serveur.'
+            : 'Le bot ne peut pas publier dans ce salon (droits manquants : voir/envoyer des messages, intégrer des liens).',
+        );
+    }
     await pg.saveSettings(deps.prisma, body.data, actorOf(g.ctx), deps.now());
     return { ok: true };
   });

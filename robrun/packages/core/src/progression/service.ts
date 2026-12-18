@@ -676,6 +676,8 @@ export async function getPlayerCard(
   const self = viewer.userId === targetUserId;
   const prof = await prisma.progressionProfile.findUnique({ where: { userId: targetUserId } });
   if (!prof || (!self && prof.visibility !== 'CLAN')) return null;
+  // Un membre parti du serveur n'a plus de fiche visible des autres (la sienne reste lisible pour lui-même).
+  if (!self && !(await prisma.user.findUnique({ where: { id: targetUserId }, select: { inGuild: true } }))?.inGuild) return null;
   const st = await userState(prisma, targetUserId, now, cfg);
   if (!st) return null;
   const full = self || viewer.canFinance;
@@ -882,7 +884,7 @@ const GLOBAL_SYNC_MIN_INTERVAL_MS = 5 * 60_000;
 export async function syncGlobal(
   prisma: PrismaClient,
   now: Date = new Date(),
-  opts: { limit?: number; force?: boolean } = {},
+  opts: { limit?: number; force?: boolean; budgetMs?: number } = {},
 ): Promise<{ ran: boolean; users: number; goals: number }> {
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled) return { ran: false, users: 0, goals: 0 };
@@ -900,7 +902,13 @@ export async function syncGlobal(
       );
       const order = users.sort((a, b) => (profs.get(a.id)?.getTime() ?? 0) - (profs.get(b.id)?.getTime() ?? 0)).slice(0, opts.limit ?? 150);
       let n = 0;
-      for (const u of order) if (await reconcileUser(prisma, u.id, { now })) n++;
+      // Temps borné : un traitement long ne retient jamais le verrou ni une lecture ; le reste est repris au prochain passage.
+      const started = Date.now();
+      const budget = opts.budgetMs ?? 20_000;
+      for (const u of order) {
+        if (Date.now() - started > budget) break;
+        if (await reconcileUser(prisma, u.id, { now })) n++;
+      }
       const goals = (await evaluateGoals(prisma, now)).length;
       await prisma.progressionSettings.update({ where: { id: 1 }, data: { lastGlobalSyncAt: now } });
       return { ran: true, users: n, goals };

@@ -129,6 +129,9 @@ describe('administration : settings.view / settings.manage (en direct)', () => {
     expect((await settings(admin.session, { rankingsEnabled: false }, { origin: 'https://evil.example' })).status).toBe(403);
     expect((await settings(admin.session, { inconnu: true })).status).toBe(400);
     expect((await settings(admin.session, { notifyChannelId: 'pas-un-identifiant' })).status).toBe(400);
+    // Phase 13.3.1 : un salon inexistant est refusé AVANT enregistrement (contrôle en direct).
+    expect((await settings(admin.session, { notifyChannelId: '123456789012345678' })).status).toBe(422);
+    expect((await db().progressionSettings.findUnique({ where: { id: 1 } }))?.notifyChannelId ?? null).toBeNull();
     expect((await settings(admin.session, { minAttendeesForXp: 999 })).status).toBe(422);
     expect((await settings(admin.session, { rankingsEnabled: false })).status).toBe(200);
 
