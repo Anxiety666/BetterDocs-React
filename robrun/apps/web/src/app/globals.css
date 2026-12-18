@@ -1773,18 +1773,68 @@ html {
   flex: none;
   --ring: var(--u);
 }
-.cc-ring[data-tone='low'] { --ring: #e0675a; }
-.cc-ring[data-tone='partial'] { --ring: #e0b04a; }
-.cc-ring[data-tone='ready'] { --ring: #6fcf8f; }
-.cc-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cc-ring-bg { fill: none; stroke: color-mix(in srgb, currentColor 14%, transparent); stroke-width: 7; }
-.cc-ring-fg { fill: none; stroke: var(--ring); stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray 0.6s ease; }
-.cc-ring figcaption { position: relative; display: grid; justify-items: center; line-height: 1.1; }
-.cc-issue { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0.75rem; border-left: 3px solid var(--u); background: var(--u-soft); border-radius: 0 0.5rem 0.5rem 0; }
-.cc-issue[data-tone='low'] { border-left-color: #e0675a; }
-.cc-issue[data-tone='partial'] { border-left-color: #e0b04a; }
-.cc-member { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 0.75rem; align-items: center; padding: 0.5rem 0; }
-@media (prefers-reduced-motion: reduce) { .cc-ring-fg { transition: none; } }
+.cc-ring[data-tone='low'] {
+  --ring: #e0675a;
+}
+.cc-ring[data-tone='partial'] {
+  --ring: #e0b04a;
+}
+.cc-ring[data-tone='ready'] {
+  --ring: #6fcf8f;
+}
+.cc-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cc-ring-bg {
+  fill: none;
+  stroke: color-mix(in srgb, currentColor 14%, transparent);
+  stroke-width: 7;
+}
+.cc-ring-fg {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.6s ease;
+}
+.cc-ring figcaption {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+.cc-issue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border-left: 3px solid var(--u);
+  background: var(--u-soft);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.cc-issue[data-tone='low'] {
+  border-left-color: #e0675a;
+}
+.cc-issue[data-tone='partial'] {
+  border-left-color: #e0b04a;
+}
+.cc-member {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding: 0.5rem 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-ring-fg {
+    transition: none;
+  }
+}
 
 @media (pointer: coarse) {
   .btn,

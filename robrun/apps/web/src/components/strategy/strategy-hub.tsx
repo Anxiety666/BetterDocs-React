@@ -25,6 +25,7 @@ import type { StrategyData } from '@robrun/core/src/strategy/types';
 import { useFeedback } from '../feedback';
 import { WeaponsWorkshop } from './weapons-workshop';
 import { tabIndexForKey } from './tab-keys';
+import { AttachToOperation } from '../command/attach-to-operation';
 import { Bars, Field, NumberInput, Notes, Stat, ToolHeader, Warn, parseAmount } from './ui';
 
 const TABS = [
@@ -65,10 +66,12 @@ export interface StrategyInitial {
 export function StrategyHub({
   data,
   canPlanOperation,
+  csrfToken,
   initial,
 }: {
   data: StrategyData;
   canPlanOperation: boolean;
+  csrfToken?: string | undefined;
   initial?: StrategyInitial;
 }) {
   // Mémoire de l'établi : sans lien explicite, on rouvre le dernier outil utilisé sur ce navigateur (jamais envoyé au serveur).
@@ -156,7 +159,7 @@ export function StrategyHub({
         {tab === 'vehicules' && <VehiclesPanel data={data} />}
         {tab === 'rentabilite' && <ProfitPanel />}
         {tab === 'braquage' && <HeistPanel data={data} canPlanOperation={canPlanOperation} />}
-        {tab === 'equipement' && <LoadoutPanel data={data} initial={initial} />}
+        {tab === 'equipement' && <LoadoutPanel data={data} initial={initial} csrfToken={csrfToken} />}
         {tab === 'progression' && <ProgressionPanel data={data} />}
         {tab === 'wipe' && <WipePanel data={data} />}
         {tab === 'lieux' && <PlacesPanel data={data} />}
@@ -543,7 +546,15 @@ function LoadoutBag({ lines, budget, total }: { lines: Loadout['lines']; budget:
   );
 }
 
-function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: StrategyInitial | undefined }) {
+function LoadoutPanel({
+  data,
+  initial,
+  csrfToken,
+}: {
+  data: StrategyData;
+  initial?: StrategyInitial | undefined;
+  csrfToken?: string | undefined;
+}) {
   const fb = useFeedback();
   const [budget, setBudget] = useState(initial?.budget && parseAmount(initial.budget) !== undefined ? initial.budget : '50000');
   const [style, setStyle] = useState<PlayStyle>(STYLES.find((x) => x === initial?.style) ?? 'polyvalent');
@@ -609,6 +620,9 @@ function LoadoutPanel({ data, initial }: { data: StrategyData; initial?: Strateg
         <Stat label="Budget" value={fmtMoney(plan.budget)} />
       </div>
       <LoadoutBag lines={plan.lines} budget={plan.budget} total={plan.total} />
+      {csrfToken && (
+        <AttachToOperation csrfToken={csrfToken} items={plan.lines.flatMap((l) => (l.slug ? [{ slug: l.slug, label: l.name }] : []))} />
+      )}
       <Warn items={[...plan.warnings, ...(plan.unpriced.length ? [`Prix non documenté : ${plan.unpriced.join(', ')}.`] : [])]} />
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn" onClick={save}>

@@ -105,7 +105,7 @@ function Hub({ initial, canManage, canCreate }: CommandAppProps) {
             </p>
             <div className="flex flex-wrap gap-2">
               {canCreate && (
-                <Link href="/admin/operations" className="btn">
+                <Link href="/commandement/nouvelle" className="btn">
                   Planifier une opération
                 </Link>
               )}

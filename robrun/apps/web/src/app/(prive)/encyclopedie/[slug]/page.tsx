@@ -10,6 +10,7 @@ import {
   type RelationType,
 } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
+import { AttachToOperation } from '@/components/command/attach-to-operation';
 import { FavoriteButton, TrackView } from '@/components/wiki/wiki-client';
 import { headingsOf } from '@/components/wiki/markdown-parse';
 import { GlyphNote, glyphKindOf } from '@/components/ui/glyphs';
@@ -123,6 +124,9 @@ export default async function WikiEntry({
           </span>
         </div>
         {e.summary && <p className="text-base text-dim">{e.summary}</p>}
+        {(ctx.permissions.has('events.update') || ctx.permissions.has('events.create')) &&
+          !EDITORIAL_KINDS.has(e.kind) &&
+          e.kind !== 'HEIST' && <AttachToOperation csrfToken={ctx.csrfToken} items={[{ slug: e.slug, label: name }]} />}
         {e.outdatedNote && <p className="card border-signal/60 p-4 text-sm">{e.outdatedNote}</p>}
         {(e.kind === 'WEAPON' || e.kind === 'VEHICLE') && (
           <div className="card flex flex-wrap items-center gap-4 p-4">

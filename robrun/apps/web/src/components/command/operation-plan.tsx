@@ -337,9 +337,16 @@ function PlanBody({
         )}
         {manage && !cancelled && (
           <section className="card space-y-2 p-4" aria-labelledby="pl-life">
-            <h2 id="pl-life" className="sec-title">
-              État de l’opération
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="pl-life" className="sec-title">
+                État de l’opération
+              </h2>
+              {canCreate && (
+                <Link href={`/commandement/nouvelle?copie=${id}`} className="btn-quiet btn !py-1 text-sm">
+                  Dupliquer (sans inscrits ni résultats)
+                </Link>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="cc-pill" data-tone="live">
                 {LIFECYCLE_LABEL[plan.lifecycle]}

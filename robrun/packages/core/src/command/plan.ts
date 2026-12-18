@@ -62,14 +62,8 @@ export interface PlanInput {
 }
 
 /** Crée ou met à jour le plan. Réservé à qui gère l'opération ; concurrence optimiste par `expectedVersion` (absent = création). */
-export async function savePlan(
-  prisma: PrismaClient,
-  actor: EventActor,
-  perms: Perms,
-  eventId: string,
-  input: PlanInput,
-  expectedVersion: number | null,
-): Promise<PlanResult<{ version: number }>> {
+/** Contrôles sans accès à la base (réutilisés par la création guidée avant d'ouvrir sa transaction). */
+export function precheckPlan(input: PlanInput): PlanResult | null {
   if (input.budgetEstimate !== null && input.budgetEstimate !== undefined && !/^\d{1,15}$/.test(input.budgetEstimate))
     return { ok: false, code: 'invalid', message: 'Budget estimé invalide.' };
   if (input.kind !== undefined && !isOperationKind(input.kind)) return { ok: false, code: 'invalid', message: 'Catégorie inconnue.' };
@@ -79,7 +73,32 @@ export async function savePlan(
     return { ok: false, code: 'too_many' };
   if (input.loadout?.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 999))
     return { ok: false, code: 'invalid', message: 'Quantité invalide.' };
-  return prisma.$transaction(async (tx) => {
+  return null;
+}
+
+export async function savePlan(
+  prisma: PrismaClient,
+  actor: EventActor,
+  perms: Perms,
+  eventId: string,
+  input: PlanInput,
+  expectedVersion: number | null,
+): Promise<PlanResult<{ version: number }>> {
+  const bad = precheckPlan(input);
+  if (bad) return bad as PlanResult<{ version: number }>;
+  return prisma.$transaction((tx) => savePlanInTx(tx, actor, perms, eventId, input, expectedVersion));
+}
+
+/** Corps de l'enregistrement, dans une transaction déjà ouverte (la création guidée écrit l'opération et son plan d'un seul bloc). */
+export async function savePlanInTx(
+  tx: Prisma.TransactionClient,
+  actor: EventActor,
+  perms: Perms,
+  eventId: string,
+  input: PlanInput,
+  expectedVersion: number | null,
+): Promise<PlanResult<{ version: number }>> {
+  {
     await lock(tx, eventId);
     const ev = await tx.clanEvent.findUnique({ where: { id: eventId }, include: { plan: true } });
     if (!ev || !canManageEvent(perms, actor.discordId, ev)) return { ok: false, code: 'not_found' } as const;
@@ -166,7 +185,7 @@ export async function savePlan(
       ip: actor.ip ?? null,
     });
     return { ok: true, version: plan.version } as const;
-  });
+  }
 }
 
 /** Cycle de vie manuel. `DONE` exige que l'opération ait commencé ; `CANCELLED` passe par `cancelEvent` (avis aux participants). */

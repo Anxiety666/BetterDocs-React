@@ -6,6 +6,9 @@ import {
   archiveSquad,
   calendarItems,
   commandOverview,
+  createOperation,
+  getEventSettings,
+  type EventInput,
   myPreparation,
   teamReadiness,
   createMission,
@@ -39,6 +42,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
+import { checkDiscordTarget, eventFields, parseEventFields } from './events';
 import { parseQuery, readJson } from './http';
 
 const ID = /^[a-z0-9]{20,32}$/;
@@ -647,10 +651,24 @@ export async function handleWipePrep(deps: Deps, req: Request): Promise<Response
 export async function handleCommandAssets(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: ['events.view'], userLimit: { name: 'command-assets', limit: 90, windowMs: 60_000 } });
   if (!g.ok) return g.response;
-  const q = parseQuery(req, z.object({ q: z.string().trim().min(2).max(40) }).strict());
+  const q = parseQuery(
+    req,
+    z
+      .object({
+        q: z.string().trim().min(2).max(40).optional(),
+        slug: z
+          .string()
+          .regex(/^[a-z0-9][a-z0-9._-]{0,120}$/)
+          .optional(),
+      })
+      .strict()
+      .refine((v) => (v.q === undefined) !== (v.slug === undefined), 'q ou slug'),
+  );
   if (!q.ok) return q.response;
   const rows = await deps.prisma.gameAsset.findMany({
-    where: { OR: [{ nameEn: { contains: q.data.q, mode: 'insensitive' } }, { nameFr: { contains: q.data.q, mode: 'insensitive' } }] },
+    where: q.data.slug
+      ? { slug: q.data.slug }
+      : { OR: [{ nameEn: { contains: q.data.q, mode: 'insensitive' } }, { nameFr: { contains: q.data.q, mode: 'insensitive' } }] },
     orderBy: [{ nameEn: 'asc' }],
     take: 20,
     select: { id: true, nameEn: true, nameFr: true, category: true, variantRank: true },
@@ -710,4 +728,87 @@ export async function handleTeamReadiness(deps: Deps, req: Request, id: string):
   const r = await teamReadiness(deps.prisma, pv(g.ctx), id);
   if (!r) return apiError(404, 'introuvable', 'Opération introuvable.');
   return jsonResponse({ readiness: r });
+}
+
+// ------------------------------------------------------------------------------------------------ création guidée
+const createOperationSchema = z
+  .object({
+    event: z
+      .object({
+        title: eventFields.title,
+        startsAtLocal: eventFields.startsAtLocal,
+        description: eventFields.description.optional(),
+        objective: eventFields.objective.optional(),
+        durationMinutes: eventFields.durationMinutes.optional(),
+        capacity: eventFields.capacity.optional(),
+        roleIds: eventFields.roleIds.optional(),
+        organizerId: eventFields.organizerId.optional(),
+        reminderOffsets: eventFields.reminderOffsets.optional(),
+      })
+      .strict(),
+    plan: planSchema.omit({ expectedVersion: true }),
+    state: z.enum(['DRAFT', 'PLANNED', 'REGISTRATION']),
+    publishToDiscord: z.boolean().optional(),
+  })
+  .strict();
+
+/**
+ * POST /api/command/operations — parcours guidé : opération + plan en un seul bloc. Un brouillon n'est jamais publié et reste invisible
+ * des membres ; la publication Discord reprend les contrôles de la création classique (salon, confidentialité, droits du bot).
+ */
+export async function handleOperationCreate(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['events.create'],
+    mutate: true,
+    userLimit: { name: 'operation-create', limit: 15, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, createOperationSchema, 64 * 1024);
+  if (!body.ok) return body.response;
+  const now = deps.now();
+  const settings = await getEventSettings(deps.prisma);
+  const parsed = parseEventFields(
+    {
+      description: '',
+      objective: '',
+      durationMinutes: null,
+      capacity: null,
+      roleIds: [],
+      reminderOffsets: settings.reminderOffsets,
+      ...body.data.event,
+    },
+    now,
+    false,
+  );
+  if (!parsed.ok) return parsed.response;
+  const v = parsed.value;
+  const input: EventInput = {
+    title: v.title!,
+    description: v.description ?? '',
+    objective: v.objective ?? '',
+    startsAt: v.startsAt!,
+    durationMinutes: v.durationMinutes ?? null,
+    capacity: v.capacity ?? null,
+    roleIds: v.roleIds ?? [],
+    organizerId: v.organizerId,
+    reminderOffsets: v.reminderOffsets ?? [],
+  };
+  let channelId: string | null = null;
+  if (body.data.publishToDiscord) {
+    if (body.data.state === 'DRAFT')
+      return apiError(422, 'donnees_invalides', 'Un brouillon ne se publie pas sur Discord : passez d’abord à « inscriptions ouvertes ».');
+    if (!settings.channelId)
+      return apiError(409, 'salon_non_configure', 'Aucun salon Discord n’est configuré pour les opérations (réglage « Salon Discord »).');
+    const refused = await checkDiscordTarget(deps, settings.channelId, input.roleIds);
+    if (refused) return refused;
+    channelId = settings.channelId;
+  }
+  const r = await createOperation(deps.prisma, actorOf(g.ctx, g.ip), input, body.data.plan, body.data.state, now, {
+    perms: g.ctx.permissions,
+    guildId: deps.config.guildId,
+    discordChannelId: channelId,
+  });
+  if (r.ok) return jsonResponse({ eventId: r.eventId, lifecycle: r.lifecycle }, 201);
+  if (r.code === 'event_invalid') return apiError(422, 'donnees_invalides', r.reason);
+  return failure(r);
 }

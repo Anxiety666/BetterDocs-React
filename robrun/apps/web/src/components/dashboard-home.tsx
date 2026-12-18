@@ -203,6 +203,20 @@ export function DashboardHero({
                   <Link href="/operations" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
                     {quick ? 'Détails et participants' : 'Voir les détails'}
                   </Link>
+                  <Link
+                    href="/commandement?vue=preparation"
+                    className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                  >
+                    Ma préparation
+                  </Link>
+                  {quick && (
+                    <Link
+                      href={`/commandement/operations/${quick.id}`}
+                      className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                    >
+                      Briefing et équipe
+                    </Link>
+                  )}
                   {departure && canPlanDeparture && (
                     <Link href="/admin/depart-collectif" className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
                       Gérer le départ
@@ -219,7 +233,7 @@ export function DashboardHero({
                 <p className="mt-2 hidden text-sm text-dim sm:block">
                   Dès qu’un organisateur en crée une, elle apparaît ici avec son compte à rebours.
                 </p>
-                <Link href="/operations" className="btn mt-3 !min-h-11 sm:mt-4">
+                <Link href="/commandement?vue=calendrier" className="btn mt-3 !min-h-11 sm:mt-4">
                   Voir le calendrier
                 </Link>
               </>

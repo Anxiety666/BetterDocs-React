@@ -445,3 +445,7 @@ export async function handlePutEventSettings(deps: Deps, req: Request): Promise<
 }
 
 export { toParisLocal };
+
+/** Utilisé par le parcours guidé du COMMAND CENTER (même contrôle de saisie et même vérification du salon que la création classique). */
+export { parseFields as parseEventFields, checkDiscordTarget, fields as eventFields };
+export { getEventSettings };

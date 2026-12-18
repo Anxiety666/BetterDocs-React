@@ -162,7 +162,7 @@ export async function myPreparation(prisma: PrismaClient, v: PlanViewer, now: Da
       endsAt: pick.endsAt,
       kind: plan?.kind ?? 'other',
       kindLabel: plan && plan.kind in KIND_LABEL ? KIND_LABEL[plan.kind as keyof typeof KIND_LABEL] : 'Autre',
-      lifecycle: (plan?.lifecycle) ?? null,
+      lifecycle: plan?.lifecycle ?? null,
       lifecycleLabel: plan ? LIFECYCLE_LABEL[plan.lifecycle] : null,
       difficulty: plan?.difficulty ?? null,
       mainObjective: plan?.objectives.find((o) => o.isMain)?.label ?? null,

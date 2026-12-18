@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { handleCommandAssets, handleCommandMembers, handleMyPreparation, handleTeamReadiness } from '@/server/handlers/command';
-import { R as ROLES, json, member, request, setupPhase2, type Env } from './phase2-helpers';
+import {
+  handleCommandAssets,
+  handleCommandMembers,
+  handleMyPreparation,
+  handleOperationCreate,
+  handleTeamReadiness,
+} from '@/server/handlers/command';
+import { R as ROLES, call, json, member, request, setupPhase2, type Env } from './phase2-helpers';
 
 let env: Env;
 const ROLE_VIEW = '740000000000000011'; // events.view seul
 const ROLE_LEAD = '740000000000000012'; // events.update + members.view
 const ROLE_UPDATE_ONLY = '740000000000000013'; // events.update sans members.view
+const ROLE_CREATE = '740000000000000014'; // events.create
 
 beforeEach(async () => {
   env = await setupPhase2();
@@ -14,6 +21,7 @@ beforeEach(async () => {
     [ROLE_VIEW, ['events.view']],
     [ROLE_LEAD, ['events.view', 'events.update', 'members.view']],
     [ROLE_UPDATE_ONLY, ['events.view', 'events.update']],
+    [ROLE_CREATE, ['events.view', 'events.respond', 'events.create']],
   ] as [string, string[]][]) {
     env.fake.addRole(id, `Rôle ${id.slice(-2)}`, 30);
     await db.discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 30 } });
@@ -40,6 +48,13 @@ describe('COMMAND CENTER : sélecteurs', () => {
     expect(
       (await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil&x=1', { cookie: viewer.session.cookie! }))).status,
     ).toBe(400);
+    const c = { cookie: viewer.session.cookie! };
+    expect((await handleCommandAssets(env.deps, request('/api/command/assets', c))).status).toBe(400);
+    expect((await handleCommandAssets(env.deps, request('/api/command/assets?q=fusil&slug=x', c))).status).toBe(400);
+    const one = await json<{ assets: { id: string }[] }>(
+      await handleCommandAssets(env.deps, request('/api/command/assets?slug=inconnu-xyz', c)),
+    );
+    expect(one.assets).toEqual([]);
   });
 
   it('membres : exige events.update ET members.view, ne renvoie que id + nom', async () => {
@@ -76,5 +91,32 @@ describe('COMMAND CENTER : sélecteurs', () => {
         .status,
     ).toBe(404);
     expect((await handleTeamReadiness(env.deps, request(`/api/command/operations/${id}/readiness`), id)).status).toBe(401);
+  });
+
+  it('création guidée : 401/403, CSRF, brouillon jamais publié, plan et opération créés ensemble', async () => {
+    const lead = await member(env, 'chef', [ROLE_CREATE]);
+    const viewer = await member(env, 'lecteur', [ROLE_VIEW]);
+    const body = {
+      event: { title: 'Convoi', startsAtLocal: `${new Date(Date.now() + 4 * 86_400_000).toISOString().slice(0, 10)}T20:00` },
+      plan: { kind: 'transport', objectives: [{ label: 'Livrer', isMain: true }] },
+      state: 'DRAFT',
+    };
+    const post = (s: typeof lead, b: unknown, extra: Parameters<typeof request>[1] = {}) =>
+      handleOperationCreate(env.deps, request('/api/command/operations', { method: 'POST', ...call(s.session), body: b, ...extra }));
+    expect((await handleOperationCreate(env.deps, request('/api/command/operations', { method: 'POST', body }))).status).toBe(401);
+    expect((await post(viewer, body)).status).toBe(403);
+    expect(
+      (await handleOperationCreate(env.deps, request('/api/command/operations', { method: 'POST', cookie: lead.session.cookie!, body })))
+        .status,
+    ).toBe(403);
+    expect((await post(lead, { ...body, surprise: 1 })).status).toBe(400);
+    expect((await post(lead, { ...body, publishToDiscord: true })).status).toBe(422);
+    const ok = await post(lead, body);
+    expect(ok.status, await ok.clone().text()).toBe(201);
+    const { eventId } = await json<{ eventId: string }>(ok);
+    expect(await env.deps.prisma.operationPlan.findUnique({ where: { eventId }, select: { lifecycle: true } })).toEqual({
+      lifecycle: 'DRAFT',
+    });
+    expect(await env.deps.prisma.clanEventDiscord.count({ where: { eventId } })).toBe(0);
   });
 });

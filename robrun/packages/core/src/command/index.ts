@@ -4,3 +4,4 @@ export * from './plan';
 export * from './people';
 export * from './overview';
 export * from './prep';
+export * from './guided';

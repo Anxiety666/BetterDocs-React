@@ -25,6 +25,7 @@ export default async function StrategyPage({ searchParams }: { searchParams: Pro
       <StrategyHub
         data={data}
         canPlanOperation={ctx.permissions.has('events.create')}
+        csrfToken={ctx.permissions.has('events.create') || ctx.permissions.has('events.update') ? ctx.csrfToken : undefined}
         initial={{
           tab: one('onglet') ?? (picks.length > 0 ? 'armes' : undefined),
           budget: one('budget'),
