@@ -12,7 +12,8 @@ import { isSnowflake } from '../discord/snowflake';
 import { REMINDER_GRACE_MS } from './constants';
 import { buildWipeMessage } from '../departures/embed';
 import type { WipeRegion } from '../departures/constants';
-import { buildEventMessage, buildEventNotice, buildEventReminder } from './embed';
+import { DIFFICULTY_LABEL, isDifficulty } from '../command/templates';
+import { buildEventMessage, buildEventNotice, buildEventReminder, type EventPlanSummary } from './embed';
 import { endOf, eventPhase } from './service';
 
 /**
@@ -52,6 +53,33 @@ function makeCtxLoader(env: SyncEnv): () => Promise<ChannelContext> {
 async function siteLook(env: SyncEnv) {
   const s = await env.prisma.siteSettings.findUnique({ where: { id: 'site' }, select: { displayName: true, primaryColor: true } });
   return { siteName: s?.displayName ?? 'ROB RUN', primaryColor: s?.primaryColor ?? '#c0392b' };
+}
+
+/** Résumé du plan pour l'annonce (null = opération sans plan COMMAND CENTER : annonce inchangée). Jamais de budget ni d'équipement. */
+async function planSummary(env: SyncEnv, eventId: string): Promise<EventPlanSummary | null> {
+  const plan = await env.prisma.operationPlan.findUnique({
+    where: { eventId },
+    select: {
+      difficulty: true,
+      lifecycle: true,
+      briefing: true,
+      minParticipants: true,
+      leaderDiscordId: true,
+      objectives: { where: { isMain: true }, orderBy: { position: 'asc' }, take: 1, select: { label: true } },
+    },
+  });
+  if (!plan) return null;
+  const leader = plan.leaderDiscordId
+    ? await env.prisma.user.findUnique({ where: { discordId: plan.leaderDiscordId }, select: { username: true } })
+    : null;
+  return {
+    difficultyLabel: isDifficulty(plan.difficulty) ? DIFFICULTY_LABEL[plan.difficulty] : 'Standard',
+    lifecycle: plan.lifecycle,
+    mainObjective: plan.objectives[0]?.label ?? null,
+    leaderName: leader?.username ?? null,
+    minParticipants: plan.minParticipants,
+    hasBriefing: plan.briefing.trim().length > 0,
+  };
 }
 
 /** Membres à notifier : « présent » ou « incertain », identifiants Discord réels uniquement (jamais un pseudonyme d'effacement). */
@@ -204,6 +232,7 @@ async function syncOne(env: SyncEnv, eventId: string, getCtx: () => Promise<Chan
           counts,
           restricted: ev.roles.length > 0,
           siteUrl: env.siteUrl,
+          plan: await planSummary(env, eventId),
           ...(await siteLook(env)),
         });
     if (row.messageId) {

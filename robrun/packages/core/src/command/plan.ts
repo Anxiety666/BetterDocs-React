@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
-import { canManageEvent, visibleFilter, type EventActor } from '../events/service';
+import { canManageEvent, requestDiscordRefresh, visibleFilter, type EventActor } from '../events/service';
 import type { PermissionKey } from '../permissions';
 import { cleanText } from '../text';
 import {
@@ -184,6 +184,7 @@ export async function savePlanInTx(
       details: { fields: Object.keys(input) },
       ip: actor.ip ?? null,
     });
+    await requestDiscordRefresh(tx, eventId); // l'annonce existante est modifiée, jamais republiée
     return { ok: true, version: plan.version } as const;
   }
 }
@@ -221,6 +222,7 @@ export async function setLifecycle(
       details: { from, to },
       ip: actor.ip ?? null,
     });
+    await requestDiscordRefresh(tx, eventId);
     return { ok: true, lifecycle: to } as const;
   });
 }

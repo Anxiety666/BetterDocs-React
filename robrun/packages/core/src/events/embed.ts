@@ -20,7 +20,7 @@ export function escapeMarkdown(text: string): string {
 }
 
 export const EVENT_BUTTON_PREFIX = 'ev';
-export const EVENT_ACTIONS = { p: 'PRESENT', m: 'MAYBE', a: 'ABSENT', l: 'LIST' } as const;
+export const EVENT_ACTIONS = { p: 'PRESENT', m: 'MAYBE', a: 'ABSENT', l: 'LIST', b: 'BRIEFING' } as const;
 export type EventButtonAction = keyof typeof EVENT_ACTIONS;
 
 export const eventButtonId = (eventId: string, action: EventButtonAction) => `${EVENT_BUTTON_PREFIX}:${eventId}:${action}`;
@@ -28,7 +28,7 @@ export const eventButtonId = (eventId: string, action: EventButtonAction) => `${
 export function parseEventButton(customId: string): { eventId: string; action: EventButtonAction } | null {
   const [prefix, eventId, action, extra] = customId.split(':');
   if (prefix !== EVENT_BUTTON_PREFIX || extra !== undefined || !eventId || !/^[a-z0-9]{20,32}$/.test(eventId)) return null;
-  if (action !== 'p' && action !== 'm' && action !== 'a' && action !== 'l') return null;
+  if (action !== 'p' && action !== 'm' && action !== 'a' && action !== 'l' && action !== 'b') return null;
   return { eventId, action };
 }
 
@@ -59,7 +59,29 @@ export interface EventMessageInput {
   siteName: string;
   primaryColor: string;
   siteUrl: string | null;
+  /** Plan COMMAND CENTER (facultatif) : l'annonce reste identique sans lui. */
+  plan?: EventPlanSummary | null;
 }
+
+/** Résumé public du plan d'une opération pour l'annonce Discord : jamais de budget, d'équipement ni de nom de participant. */
+export interface EventPlanSummary {
+  difficultyLabel: string;
+  lifecycle: 'DRAFT' | 'PLANNED' | 'REGISTRATION' | 'READY' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
+  mainObjective: string | null;
+  leaderName: string | null;
+  minParticipants: number | null;
+  hasBriefing: boolean;
+}
+
+const LIFECYCLE_REGISTRATION: Record<EventPlanSummary['lifecycle'], string> = {
+  DRAFT: 'Brouillon',
+  PLANNED: 'Pas encore ouvertes',
+  REGISTRATION: 'Inscriptions ouvertes',
+  READY: 'Équipe prête',
+  IN_PROGRESS: 'Opération en cours',
+  DONE: 'Terminée',
+  CANCELLED: 'Annulée',
+};
 
 const PHASE_LABEL: Record<EventPhase, string> = {
   upcoming: 'Opération',
@@ -82,6 +104,20 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
     { name: 'Début', value: when, inline: false },
     ...(i.durationMinutes ? [{ name: 'Durée', value: formatDuration(i.durationMinutes), inline: true }] : []),
     { name: 'Organisateur', value: truncate(escapeMarkdown(i.organizerName), 100), inline: true },
+    ...(i.plan?.leaderName ? [{ name: 'Chef d’opération', value: truncate(escapeMarkdown(i.plan.leaderName), 100), inline: true }] : []),
+    ...(i.plan
+      ? [
+          { name: 'Difficulté', value: i.plan.difficultyLabel, inline: true },
+          {
+            name: 'Inscriptions',
+            value: `${LIFECYCLE_REGISTRATION[i.plan.lifecycle]}${i.plan.minParticipants ? ` · minimum ${i.plan.minParticipants}` : ''}`,
+            inline: true,
+          },
+        ]
+      : []),
+    ...(i.plan?.mainObjective
+      ? [{ name: 'Objectif principal', value: truncate(neutralizeLinks(i.plan.mainObjective), 300), inline: false }]
+      : []),
     ...(i.objective ? [{ name: 'Objectif', value: truncate(neutralizeLinks(i.objective), 400), inline: false }] : []),
     { name: 'Places', value: places, inline: true },
     {
@@ -90,7 +126,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
       inline: false,
     },
   ];
-  const link = i.siteUrl ? `${i.siteUrl}/operations` : null;
+  const link = i.siteUrl ? (i.plan ? `${i.siteUrl}/commandement/operations/${i.id}` : `${i.siteUrl}/operations`) : null;
   const embed: Record<string, unknown> = {
     title: truncate(title, EMBED_LIMITS.title),
     description: truncate(neutralizeLinks(i.description), 1800),
@@ -109,6 +145,7 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
         { type: 2, style: 2, label: 'Incertain', custom_id: eventButtonId(i.id, 'm') },
         { type: 2, style: 4, label: 'Absent', custom_id: eventButtonId(i.id, 'a') },
         { type: 2, style: 2, label: 'Qui vient ?', custom_id: eventButtonId(i.id, 'l') },
+        ...(i.plan?.hasBriefing ? [{ type: 2, style: 1, label: 'Briefing', custom_id: eventButtonId(i.id, 'b') }] : []),
       ]
     : [];
   if (link) buttons.push({ type: 2, style: 5, label: 'Ouvrir sur le site', url: link });

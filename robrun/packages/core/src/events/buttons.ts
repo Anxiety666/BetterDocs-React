@@ -67,6 +67,17 @@ export async function runEventButton(
     return { ok: true, title: ev.title, text: [line('PRESENT'), line('MAYBE'), line('ABSENT')].join('\n').slice(0, 3800) };
   }
 
+  if (p.action === 'b') {
+    // Briefing : lu pour le membre qui voit l'opération (404 sinon), jamais de budget, d'équipement ni de noms.
+    const ev = await getEvent(env.prisma, viewer, p.eventId, now);
+    const plan = ev
+      ? await env.prisma.operationPlan.findUnique({ where: { eventId: p.eventId }, select: { briefing: true, lifecycle: true } })
+      : null;
+    if (!ev || !plan || plan.lifecycle === 'DRAFT')
+      return { ok: false, title: 'Opération introuvable', text: 'Cette opération n’existe plus ou ne vous est pas ouverte.' };
+    const text = plan.briefing.trim() ? escapeMarkdown(plan.briefing).slice(0, 3800) : 'Aucun briefing n’a encore été rédigé.';
+    return { ok: true, title: `Briefing · ${ev.title}`.slice(0, 250), text };
+  }
   const response: EventResponseValue = EVENT_ACTIONS[p.action];
   const res = await respondToEvent(
     env.prisma,

@@ -1,0 +1,139 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  buildEventMessage,
+  createOperation,
+  eventButtonId,
+  parseEventButton,
+  savePlan,
+  setLifecycle,
+  type PermissionKey,
+} from '@robrun/core';
+import { handleButtonInteraction } from '../../bot/src/commands/handler';
+import { FakeButton, person, setupCommands, type Ctx } from './phase4-helpers';
+
+let c: Ctx;
+const ROLE = '740000000000000011';
+const P = (...p: PermissionKey[]) => new Set<PermissionKey>(p);
+
+beforeEach(async () => {
+  c = await setupCommands();
+  await c.env.deps.prisma.discordRole.create({ data: { id: ROLE, name: 'Opérations', position: 40 } });
+  c.env.fake.addRole(ROLE, 'Opérations', 40);
+  await c.env.deps.prisma.rolePermission.createMany({
+    data: ['events.view', 'events.respond'].map((permission) => ({ roleId: ROLE, permission })),
+  });
+});
+
+const base = {
+  id: 'cabcdefghijklmnopqrstuvw',
+  title: 'Convoi',
+  description: '',
+  objective: '',
+  startsAt: new Date('2030-01-01T20:00:00Z'),
+  durationMinutes: 60,
+  capacity: 6,
+  organizerName: 'chef',
+  phase: 'upcoming' as const,
+  counts: { present: 2, maybe: 1, absent: 0 },
+  restricted: false,
+  siteName: 'EL ZOBIUM',
+  primaryColor: '#c0392b',
+  siteUrl: 'https://exemple.test',
+};
+
+describe('annonce Discord COMMAND CENTER', () => {
+  it('sans plan : annonce inchangée ; avec plan : difficulté, état, objectif, chef, briefing, lien précis', () => {
+    const plain = buildEventMessage(base);
+    expect(JSON.stringify(plain)).not.toContain('Difficulté');
+    const rich = buildEventMessage({
+      ...base,
+      plan: {
+        difficultyLabel: 'Difficile',
+        lifecycle: 'REGISTRATION',
+        mainObjective: 'Livrer *le* convoi',
+        leaderName: 'Léa',
+        minParticipants: 4,
+        hasBriefing: true,
+      },
+    });
+    const text = JSON.stringify(rich);
+    for (const needle of ['Difficulté', 'Difficile', 'Inscriptions ouvertes', 'minimum 4', 'Objectif principal', 'Léa', 'Briefing'])
+      expect(text).toContain(needle);
+    expect(text).toContain(`/commandement/operations/${base.id}`);
+    expect(parseEventButton(eventButtonId(base.id, 'b'))).toEqual({ eventId: base.id, action: 'b' });
+    expect(JSON.stringify(rich)).toContain('"parse":[]'); // aucune mention
+    const closed = buildEventMessage({
+      ...base,
+      phase: 'past',
+      plan: {
+        ...(base as object),
+        difficultyLabel: 'Standard',
+        lifecycle: 'DONE',
+        mainObjective: null,
+        leaderName: null,
+        minParticipants: null,
+        hasBriefing: true,
+      },
+    });
+    expect(JSON.stringify(closed)).not.toContain('"label":"Briefing"'); // plus de boutons une fois l'opération commencée
+  });
+
+  it('plan enregistré ou état changé : le message existant est marqué à réécrire (jamais un second message) ; bouton Briefing privé, brouillon introuvable', async () => {
+    const prisma = c.env.deps.prisma;
+    const lead = await person(c, 'chef', [ROLE]);
+    const member = await person(c, 'membre', [ROLE]);
+    const actor = { discordId: lead.id, username: 'chef' };
+    const perms = P('events.view', 'events.respond', 'events.create', 'events.update');
+    const now = c.cmd.now();
+    const created = await createOperation(
+      prisma,
+      actor,
+      {
+        title: 'Raid',
+        description: '',
+        objective: '',
+        startsAt: new Date(now.getTime() + 4 * 86_400_000),
+        durationMinutes: 60,
+        capacity: null,
+        roleIds: [],
+        reminderOffsets: [],
+      },
+      { kind: 'heist', briefing: 'Rendez-vous *au point A*.', objectives: [{ label: 'Objectif', isMain: true }] },
+      'REGISTRATION',
+      now,
+      { perms, guildId: c.cmd.guildId, discordChannelId: '999000000000000002' },
+    );
+    if (!created.ok) throw new Error(JSON.stringify(created));
+    const id = created.eventId;
+    const before = await prisma.clanEventDiscord.findUniqueOrThrow({ where: { eventId: id } });
+    await prisma.clanEventDiscord.update({ where: { eventId: id }, data: { status: 'PUBLISHED', messageId: '123456789012345678' } });
+
+    const saved = await savePlan(
+      prisma,
+      actor,
+      perms,
+      id,
+      { difficulty: 'HARD' },
+      (await prisma.operationPlan.findUniqueOrThrow({ where: { eventId: id } })).version,
+    );
+    expect(saved, JSON.stringify(saved)).toMatchObject({ ok: true });
+    const afterPlan = await prisma.clanEventDiscord.findUniqueOrThrow({ where: { eventId: id } });
+    expect(afterPlan.desiredVersion).toBe(before.desiredVersion + 1);
+    expect(afterPlan.status).toBe('PENDING');
+    expect(afterPlan.messageId).toBe('123456789012345678'); // même message, modifié
+
+    const lc = await setLifecycle(prisma, actor, perms, id, 'READY', now);
+    expect(lc.ok).toBe(true);
+    expect((await prisma.clanEventDiscord.findUniqueOrThrow({ where: { eventId: id } })).desiredVersion).toBe(afterPlan.desiredVersion + 1);
+
+    const btn = new FakeButton(eventButtonId(id, 'b'), member.id);
+    await handleButtonInteraction(c.cmd, btn);
+    expect(btn.edits).toHaveLength(0);
+    expect(JSON.stringify(btn.privates)).toContain('point A');
+
+    const nobody = await person(c, 'rien', []);
+    const denied = new FakeButton(eventButtonId(id, 'b'), nobody.id);
+    await handleButtonInteraction(c.cmd, denied);
+    expect(JSON.stringify(denied.privates)).not.toContain('point A');
+  });
+});
