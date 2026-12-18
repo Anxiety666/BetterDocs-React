@@ -63,9 +63,16 @@ async function financialEventFilter(db: Db) {
   return { NOT: { OR: or } };
 }
 
-export async function userState(db: Db, userId: string, now: Date, cfg?: ProgressionConfig): Promise<UserState | null> {
+export async function userState(
+  db: Db,
+  userId: string,
+  now: Date,
+  cfg?: ProgressionConfig,
+  opts: { readOnly?: boolean } = {},
+): Promise<UserState | null> {
   const c = cfg ?? (await loadConfig(db));
-  const raw = await loadUserData(db, userId, now);
+  // Lecture seule (bot) : le rôle PostgreSQL du bot n'a aucun droit sur l'Académie → ces mesures viennent du registre d'expérience écrit par le site.
+  const raw = await loadUserData(db, userId, now, { noAcademy: opts.readOnly });
   if (!raw) return null;
   const [sum, pub, ledger, awards, completions, seasons] = await Promise.all([
     db.xpEvent.aggregate({ where: { userId }, _sum: { points: true } }),
@@ -90,6 +97,14 @@ export async function userState(db: Db, userId: string, now: Date, cfg?: Progres
     goalsHelped,
     seasonsPlayed: seasons,
   });
+  if (opts.readOnly) {
+    // Parcours terminés : relevés dans le registre (les parcours ne sont pas lisibles par le rôle du bot).
+    const done = await db.xpEvent.findMany({ where: { userId, kind: 'AWARD', ruleKey: 'academy.track' }, select: { id: true } });
+    const undone = done.length
+      ? await db.xpEvent.count({ where: { userId, kind: 'REVERSAL', reversesId: { in: done.map((d) => d.id) } } })
+      : 0;
+    facts.academy_tracks = Math.max(0, done.length - undone);
+  }
   return { xpTotal, xpPublic: Math.max(0, pub._sum?.points ?? 0), facts, awards };
 }
 
@@ -226,11 +241,11 @@ export async function challengesFor(
   db: Db,
   userId: string,
   cfg: ProgressionConfig,
-  v: { canFinance: boolean },
+  v: { canFinance: boolean; readOnly?: boolean },
   now: Date,
 ): Promise<ChallengeDto[]> {
   if (cfg.disabledFeatures.has('challenges')) return [];
-  const raw = await loadUserData(db, userId, now);
+  const raw = await loadUserData(db, userId, now, { noAcademy: v.readOnly });
   if (!raw) return [];
   const chs = await db.challenge.findMany({ where: { active: true }, orderBy: [{ period: 'asc' }, { createdAt: 'asc' }] });
   const floor = cfg.countingFrom;
@@ -380,7 +395,7 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
     await ensureSystemChallenges(prisma);
     await touchUser(prisma, viewer.userId, now);
   }
-  const st = await userState(prisma, viewer.userId, now, cfg);
+  const st = await userState(prisma, viewer.userId, now, cfg, { readOnly: viewer.readOnly });
   if (!st) return empty();
   const prof = await prisma.progressionProfile.findUnique({ where: { userId: viewer.userId } });
   const lp = levelProgress(st.xpTotal);
@@ -400,7 +415,7 @@ export async function getOverview(prisma: PrismaClient, viewer: Viewer, now: Dat
             orderBy: { startsAt: 'desc' },
             take: 8,
           })
-        ).map((g) => goalProgress(prisma, g, cfg.minAttendeesForXp, now)),
+        ).map((g) => goalProgress(prisma, g, cfg.minAttendeesForXp, now, viewer.readOnly)),
       ).then((l) => l.filter((g) => viewer.canFinance || !g.financial));
   const recent = active
     .filter((a) => viewer.canFinance || !FINANCIAL_TROPHY_KEYS.includes(a.trophyKey))
@@ -464,7 +479,7 @@ export async function getTrophies(
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled || cfg.disabledFeatures.has('trophies')) return { categories: [], unlocked: 0, total: 0 };
   if (!viewer.readOnly) await touchUser(prisma, viewer.userId, now);
-  const st = await userState(prisma, viewer.userId, now, cfg);
+  const st = await userState(prisma, viewer.userId, now, cfg, { readOnly: viewer.readOnly });
   if (!st) return { categories: [], unlocked: 0, total: 0 };
   const defs = visibleTrophyDefs(viewer);
   const cats = new Map<string, TrophyDto[]>();
@@ -484,7 +499,7 @@ export async function getTrophies(
 export async function getTitles(prisma: PrismaClient, viewer: Viewer, now: Date = new Date()): Promise<TitleDto[]> {
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled || cfg.disabledFeatures.has('titles')) return [];
-  const st = await userState(prisma, viewer.userId, now, cfg);
+  const st = await userState(prisma, viewer.userId, now, cfg, { readOnly: viewer.readOnly });
   if (!st) return [];
   const prof = await prisma.progressionProfile.findUnique({ where: { userId: viewer.userId }, select: { equippedTitle: true } });
   return titlesFor(st, prof?.equippedTitle ?? null, viewer);
@@ -752,7 +767,7 @@ export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance
     : (
         await Promise.all(
           (await prisma.collectiveGoal.findMany({ orderBy: { startsAt: 'desc' }, take: 20 })).map((g) =>
-            goalProgress(prisma, g, cfg.minAttendeesForXp, now),
+            goalProgress(prisma, g, cfg.minAttendeesForXp, now, viewer.readOnly),
           ),
         )
       ).filter((g) => viewer.canFinance || !g.financial);
@@ -761,7 +776,8 @@ export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance
   const milestones = [];
   for (const m of CLAN_MILESTONES) {
     if (!viewer.canFinance && isFinancialClanMetric(m.metric)) continue;
-    if (!metrics.has(m.metric)) metrics.set(m.metric, await clanMetricValue(prisma, m.metric, from, null, cfg.minAttendeesForXp));
+    if (!metrics.has(m.metric))
+      metrics.set(m.metric, await clanMetricValue(prisma, m.metric, from, null, cfg.minAttendeesForXp, viewer.readOnly));
     const value = metrics.get(m.metric)!;
     milestones.push({ key: m.key, name: m.name, rarity: m.rarity, at: m.at, value: Math.min(value, m.at), reached: value >= m.at });
   }

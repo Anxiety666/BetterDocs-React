@@ -27,19 +27,23 @@ export interface RawUserData {
 
 const PASS_RATIO = 0.7;
 
-export async function loadUserData(db: Db, userId: string, now: Date): Promise<RawUserData | null> {
+export async function loadUserData(db: Db, userId: string, now: Date, opts: { noAcademy?: boolean } = {}): Promise<RawUserData | null> {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { id: true, discordId: true, firstLoginAt: true, joinedGuildAt: true, createdAt: true },
   });
   if (!user) return null;
   const [progress, modules, proposals, parts, contributions] = await Promise.all([
-    db.academyProgress.findMany({ where: { userId } }),
-    db.academyModule.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true, trackId: true } }),
-    db.academyContribution.findMany({
-      where: { authorId: userId, status: 'ACCEPTED', reviewedAt: { not: null } },
-      select: { id: true, reviewedAt: true },
-    }),
+    opts.noAcademy ? Promise.resolve([]) : db.academyProgress.findMany({ where: { userId } }),
+    opts.noAcademy
+      ? Promise.resolve([])
+      : db.academyModule.findMany({ where: { status: 'PUBLISHED' }, select: { slug: true, trackId: true } }),
+    opts.noAcademy
+      ? Promise.resolve([])
+      : db.academyContribution.findMany({
+          where: { authorId: userId, status: 'ACCEPTED', reviewedAt: { not: null } },
+          select: { id: true, reviewedAt: true },
+        }),
     db.clanEventParticipation.findMany({
       where: { memberDiscordId: user.discordId, attendance: 'ATTENDED', event: { status: 'OPEN', endsAt: { lte: now } } },
       select: { eventId: true, event: { select: { startsAt: true, wipe: { select: { status: true } } } } },
@@ -64,20 +68,24 @@ export async function loadUserData(db: Db, userId: string, now: Date): Promise<R
       })
     : [];
   const countOf = new Map(counts.map((c) => [c.eventId, c._count._all]));
+  // Lecture seule (bot) : l'Académie n'est pas lisible par son rôle PostgreSQL → reconstruite depuis le registre d'expérience (écrit par le site).
+  const led = opts.noAcademy ? await academyFromLedger(db, userId) : null;
   return {
     userId,
     discordId: user.discordId,
     firstLoginAt: user.firstLoginAt,
     tenureFrom: user.joinedGuildAt ?? user.firstLoginAt ?? user.createdAt,
-    progress: progress.map((p) => ({
-      slug: p.moduleSlug,
-      trackId: trackOf.get(p.moduleSlug) ?? null,
-      completedAt: p.completedAt,
-      pass: p.bestMax !== null && p.bestScore !== null && p.bestMax > 0 && p.bestScore >= p.bestMax * PASS_RATIO,
-      perfect: p.bestMax !== null && p.bestScore !== null && p.bestMax > 0 && p.bestScore === p.bestMax,
-    })),
+    progress: led
+      ? led.progress
+      : progress.map((p) => ({
+          slug: p.moduleSlug,
+          trackId: trackOf.get(p.moduleSlug) ?? null,
+          completedAt: p.completedAt,
+          pass: p.bestMax !== null && p.bestScore !== null && p.bestMax > 0 && p.bestScore >= p.bestMax * PASS_RATIO,
+          perfect: p.bestMax !== null && p.bestScore !== null && p.bestMax > 0 && p.bestScore === p.bestMax,
+        })),
     trackSlugs,
-    proposals: proposals.map((p) => ({ id: p.id, at: p.reviewedAt! })),
+    proposals: led ? led.proposals : proposals.map((p) => ({ id: p.id, at: p.reviewedAt! })),
     events: parts.map((p) => ({
       id: p.eventId,
       startsAt: p.event.startsAt,
@@ -85,6 +93,28 @@ export async function loadUserData(db: Db, userId: string, now: Date): Promise<R
       attendedCount: countOf.get(p.eventId) ?? 0,
     })),
     contributions: contributions.map((c) => ({ id: c.id, at: c.contributedAt })),
+  };
+}
+
+async function academyFromLedger(db: Db, userId: string): Promise<Pick<RawUserData, 'progress' | 'proposals'>> {
+  const rows = await db.xpEvent.findMany({
+    where: { userId, ruleKey: { startsWith: 'academy.' }, kind: { in: ['AWARD', 'REVERSAL'] } },
+    select: { id: true, ruleKey: true, sourceRef: true, kind: true, reversesId: true, occurredAt: true },
+  });
+  const reversed = new Set(rows.filter((r) => r.kind === 'REVERSAL' && r.reversesId).map((r) => r.reversesId));
+  const live = rows.filter((r) => r.kind === 'AWARD' && !reversed.has(r.id));
+  const mods = new Map<string, { slug: string; trackId: string | null; completedAt: Date; pass: boolean; perfect: boolean }>();
+  for (const r of live.filter((x) => x.ruleKey === 'academy.module'))
+    mods.set(r.sourceRef, { slug: r.sourceRef, trackId: null, completedAt: r.occurredAt, pass: false, perfect: false });
+  for (const r of live) {
+    const m = mods.get(r.sourceRef);
+    if (!m) continue;
+    if (r.ruleKey === 'academy.quiz_pass') m.pass = true;
+    if (r.ruleKey === 'academy.quiz_perfect') m.perfect = true;
+  }
+  return {
+    progress: [...mods.values()],
+    proposals: live.filter((x) => x.ruleKey === 'academy.proposal').map((r) => ({ id: r.sourceRef, at: r.occurredAt })),
   };
 }
 

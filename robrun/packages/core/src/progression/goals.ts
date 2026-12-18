@@ -3,7 +3,15 @@ import { CLAN_METRICS, type ClanMetricKey } from './catalog';
 import { loadConfig } from './engine';
 
 /** Valeur d'une mesure du clan sur [from, to[ — calculée à la demande depuis les tables sources (jamais copiée, jamais financière en montant). */
-export async function clanMetricValue(db: Db, metric: string, from: Date, to: Date | null, minAttendees: number): Promise<number> {
+export async function clanMetricValue(
+  db: Db,
+  metric: string,
+  from: Date,
+  to: Date | null,
+  minAttendees: number,
+  /** Lecture seule (bot) : l'Académie n'est pas lisible par son rôle PostgreSQL → lue dans le registre d'expérience écrit par le site. */
+  fromLedger = false,
+): Promise<number> {
   const range = { gte: from, ...(to && { lt: to }) };
   switch (metric as ClanMetricKey) {
     case 'clan_events_attended':
@@ -29,8 +37,17 @@ export async function clanMetricValue(db: Db, metric: string, from: Date, to: Da
       return n;
     }
     case 'clan_academy_modules':
+      if (fromLedger) return db.xpEvent.count({ where: { ruleKey: 'academy.module', kind: 'AWARD', occurredAt: range } });
       return db.academyProgress.count({ where: { completedAt: range } });
     case 'clan_members_trained': {
+      if (fromLedger) {
+        const led = await db.xpEvent.findMany({
+          where: { ruleKey: 'academy.module', kind: 'AWARD', occurredAt: range },
+          distinct: ['userId'],
+          select: { userId: true },
+        });
+        return led.length;
+      }
       const rows = await db.academyProgress.findMany({ where: { completedAt: range }, distinct: ['userId'], select: { userId: true } });
       return rows.length;
     }
@@ -67,11 +84,12 @@ export async function goalProgress(
   g: Awaited<ReturnType<Db['collectiveGoal']['findMany']>>[number],
   minAttendees: number,
   now: Date,
+  fromLedger = false,
 ): Promise<GoalProgress> {
   const value =
     g.completedAt && g.finalValue !== null
       ? g.finalValue
-      : await clanMetricValue(db, g.metric, g.startsAt, g.endsAt && g.endsAt < now ? g.endsAt : null, minAttendees);
+      : await clanMetricValue(db, g.metric, g.startsAt, g.endsAt && g.endsAt < now ? g.endsAt : null, minAttendees, fromLedger);
   const stages = ((g.stages as unknown as { at: number; label: string }[] | null) ?? []).map((s) => ({ ...s, reached: value >= s.at }));
   return {
     id: g.id,
