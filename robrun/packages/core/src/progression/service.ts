@@ -938,3 +938,47 @@ export async function adminResync(prisma: PrismaClient, actor: ProgressionActor,
   });
   return r;
 }
+
+// ---------------------------------------------------------------------------------------------------------- saisons (consultation)
+export interface SeasonView {
+  id: string;
+  number: number;
+  name: string;
+  status: string;
+  startsAt: string;
+  endsAt: string | null;
+  mine: { rank: number; xp: number; level: number } | null;
+  /** Podium : uniquement les membres qui ont choisi la visibilité « Clan ». */
+  podium: { rank: number; name: string; xp: number }[];
+}
+/** Saisons passées et en cours : la saison est une couche SÉPARÉE de la progression permanente (jamais de remise à zéro des trophées ni de l'expérience globale). */
+export async function getSeasons(prisma: PrismaClient, viewer: Viewer): Promise<{ enabled: boolean; seasons: SeasonView[] }> {
+  const cfg = await loadConfig(prisma);
+  if (!cfg.enabled || !cfg.seasonsEnabled) return { enabled: false, seasons: [] };
+  const seasons = await prisma.season.findMany({ orderBy: { number: 'desc' }, take: 12 });
+  const visible = new Set(
+    (await prisma.progressionProfile.findMany({ where: { visibility: 'CLAN' }, select: { userId: true } })).map((p) => p.userId),
+  );
+  const out: SeasonView[] = [];
+  for (const s of seasons) {
+    const results = await prisma.seasonResult.findMany({ where: { seasonId: s.id }, orderBy: [{ rank: 'asc' }, { userId: 'asc' }] });
+    const mine = results.find((r) => r.userId === viewer.userId);
+    const top = results.filter((r) => visible.has(r.userId)).slice(0, 3);
+    const users = await prisma.user.findMany({
+      where: { id: { in: top.map((t) => t.userId) } },
+      select: { id: true, username: true, globalName: true },
+    });
+    const nm = new Map(users.map((u) => [u.id, u.globalName ?? u.username]));
+    out.push({
+      id: s.id,
+      number: s.number,
+      name: s.name,
+      status: s.status,
+      startsAt: s.startsAt.toISOString(),
+      endsAt: s.endsAt?.toISOString() ?? null,
+      mine: mine ? { rank: mine.rank, xp: mine.xp, level: mine.level } : null,
+      podium: top.map((t) => ({ rank: t.rank, name: nm.get(t.userId) ?? 'Membre', xp: t.xp })),
+    });
+  }
+  return { enabled: true, seasons: out };
+}

@@ -1,16 +1,16 @@
 /**
  * Courbe de niveaux d'EL ZOBIUM PROGRESSION (phase 13.3) : fonctions PURES, 100 niveaux, extensible en relevant MAX_LEVEL (la table se recalcule).
- * Expérience cumulée pour ATTEINDRE le niveau n : arrondie à 5 près de 30·(n−1)^1,75 (l'arrondi rend le résultat insensible aux écarts de dernier bit
- * des moteurs JavaScript). Niveau 2 = 30 (un module d'Académie), niveau 10 = 1 405, niveau 25 = 7 805, niveau 50 = 27 225, niveau 100 = 93 215.
- * Rythme visé : un membre actif (~150 à 200 XP par semaine) atteint le niveau 25 en un an et le niveau 50 en 2 à 3 ans ; un membre occasionnel
- * (~50 XP par semaine) le niveau 12 en un an ; le niveau 100 est une distinction de très long terme.
+ * Expérience cumulée pour ATTEINDRE le niveau n : arrondie à 5 près de 12·(n−1)^1,75 (l'arrondi rend le résultat insensible aux écarts de dernier bit
+ * des moteurs JavaScript). Niveau 2 = 10, niveau 3 = 40 (un module d'Académie y mène), niveau 10 = 560, niveau 25 = 3 125, niveau 50 = 10 890, niveau 100 = 37 285.
+ * Rythme mesuré par simulation du VRAI moteur (`npm run progression:simuler`, docs/EQUILIBRAGE-PROGRESSION-13-3.md) : en un an, un membre occasionnel
+ * atteint environ le niveau 25, un régulier le niveau 40, un très assidu le niveau 57 ; le niveau 100 demande plus de 3 ans d'activité maximale.
  * Un niveau n'attribue JAMAIS de rôle Discord ni de droit ; l'expérience ne dérive d'aucun montant d'argent.
  */
 export const MAX_LEVEL = 100;
 
 const TABLE: number[] = (() => {
   const t: number[] = [];
-  for (let n = 1; n <= MAX_LEVEL; n++) t.push(n === 1 ? 0 : Math.round((30 * Math.pow(n - 1, 1.75)) / 5) * 5);
+  for (let n = 1; n <= MAX_LEVEL; n++) t.push(n === 1 ? 0 : Math.round((12 * Math.pow(n - 1, 1.75)) / 5) * 5);
   return t;
 })();
 

@@ -36,7 +36,8 @@
     "wiki:embed": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-embed.ts",
     "wiki:import": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-import.ts",
     "assistant:benchmark": "node node_modules/tsx/dist/cli.mjs scripts/assistant-benchmark.ts",
-    "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts"
+    "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts",
+    "progression:simuler": "tsx scripts/progression-simulate.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

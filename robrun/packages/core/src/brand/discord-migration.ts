@@ -59,6 +59,12 @@ export const DISCORD_REF_SPECS: readonly DiscordRefSpec[] = [
   },
   { table: 'FinancialNotificationSettings', column: 'withdrawalsChannelId', kind: 'channel', action: 'Idem.' },
   {
+    table: 'ProgressionSettings',
+    column: 'notifyChannelId',
+    kind: 'channel',
+    action: 'Salon des annonces de progression (désactivées par défaut) : à rechoisir.',
+  },
+  {
     table: 'AutomationConfig',
     column: 'channelId',
     kind: 'channel',

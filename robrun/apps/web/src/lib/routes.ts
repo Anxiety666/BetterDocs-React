@@ -52,6 +52,7 @@ const NAV_RANK = [
   '/annonces',
   '/operations',
   '/membres',
+  '/progression',
   '/encyclopedie',
   '/academie',
   '/live',
@@ -185,6 +186,17 @@ export const ROUTES = [
     section: 'general',
     group: 'prepare',
     navLabel: 'ZOBIUM STRATEGY',
+    icon: 'trophy',
+  },
+  {
+    href: '/progression',
+    label: 'PROGRESSION',
+    description:
+      'Votre niveau, vos trophées, vos titres, vos défis et les objectifs du clan. Une progression qui récompense ce que vous faites réellement : aucun rôle Discord ni droit n’est jamais attribué.',
+    requires: ['profile.view'],
+    section: 'general',
+    group: 'home',
+    navLabel: 'PROGRESSION',
     icon: 'trophy',
   },
   {
@@ -342,6 +354,17 @@ export const ROUTES = [
     group: 'admin-site',
     navLabel: 'Encyclopédie',
     icon: 'scroll',
+  },
+  {
+    href: '/admin/progression',
+    label: 'Gestion de la progression',
+    description:
+      'Règles d’expérience, défis, objectifs collectifs, saisons, reprise historique, corrections motivées et détection d’abus. Tout est désactivé par défaut ; aucun rôle Discord n’est jamais modifié.',
+    requires: ['settings.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Progression',
+    icon: 'trophy',
   },
   {
     href: '/admin/academie',

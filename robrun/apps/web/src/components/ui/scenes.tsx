@@ -373,6 +373,43 @@ function Scene_admin() {
   );
 }
 
+function Scene_progress() {
+  // Marches de progression montant vers un trophée : motif original, sans image du jeu.
+  const steps = [0, 1, 2, 3, 4, 5];
+  return (
+    <>
+      <Defs id="progress" />
+      {steps.map((i) => (
+        <rect
+          key={i}
+          x={250 + i * 56}
+          y={250 - i * 28}
+          width="50"
+          height={50 + i * 28}
+          rx="4"
+          fill="currentColor"
+          fillOpacity={0.1 + i * 0.05}
+          stroke="currentColor"
+          strokeOpacity="0.35"
+        />
+      ))}
+      <path
+        d="M262 232L318 204L374 176L430 148L486 120L542 92"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeDasharray="2 9"
+      />
+      <g transform="translate(560 40)" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+        <path d="M-18 0h36v18a18 18 0 01-36 0z" fill="currentColor" fillOpacity="0.18" />
+        <path d="M-18 6h-10a10 10 0 0010 14M18 6h10a10 10 0 01-10 14M0 36v10M-12 46h24" />
+      </g>
+      <circle cx="560" cy="58" r="30" fill="url(#progress-glow)" />
+    </>
+  );
+}
+
 const SCENES: Record<SceneId, () => ReactNode> = {
   home: Scene_home,
   wiki: Scene_wiki,
@@ -383,6 +420,7 @@ const SCENES: Record<SceneId, () => ReactNode> = {
   intel: Scene_intel,
   clan: Scene_clan,
   admin: Scene_admin,
+  progress: Scene_progress,
 };
 
 /** Contenu SVG (viewBox 640×300) de l'illustration d'un univers. */

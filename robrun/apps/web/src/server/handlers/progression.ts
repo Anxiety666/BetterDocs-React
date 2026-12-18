@@ -1,0 +1,357 @@
+import 'server-only';
+import { CHALLENGE_PERIODS, GOAL_SUGGESTIONS, RARITIES, progression as pg } from '@robrun/core';
+import { z } from 'zod';
+import type { Deps } from '../deps';
+import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
+import { readJson } from './http';
+
+/**
+ * EL ZOBIUM PROGRESSION (phase 13.3). Aucune permission nouvelle :
+ *  - sa propre progression : `profile.view` (tout membre connecté) ;
+ *  - la fiche d'un AUTRE membre : `members.view` ET choix du membre (visibilité « Clan ») ;
+ *  - les classements : `profile.view`, seuls les membres ayant choisi « Clan » y figurent ;
+ *  - administration : `settings.view` (lecture), `settings.manage` (écriture, vérification EN DIRECT).
+ * Le droit de consulter les finances (`contributions.view`) ne change que ce qui est montré : jamais de montant, jamais de donnée financière indirecte sans lui.
+ */
+const OWN = ['profile.view'] as const;
+const read = { name: 'progression-read', limit: 120, windowMs: 60_000 } as const;
+const write = { name: 'progression-write', limit: 40, windowMs: 60_000 } as const;
+const adminRead = { name: 'progression-admin-read', limit: 60, windowMs: 60_000 } as const;
+const adminWrite = { name: 'progression-admin-write', limit: 30, windowMs: 60_000 } as const;
+const ID = /^[a-z0-9]{20,32}$/u;
+const KEY = /^[a-z0-9][a-z0-9._:-]{0,60}$/u;
+
+const viewerOf = (c: AuthContext): pg.Viewer => ({ userId: c.user.id, canFinance: c.permissions.has('contributions.view') });
+const actorOf = (c: AuthContext) => ({ discordId: c.user.discordId, name: c.user.globalName ?? c.user.username });
+
+/** Erreur métier de la progression → réponse HTTP claire (jamais d'exception brute vers le client). */
+function failure(e: unknown): Response {
+  if (e instanceof pg.ProgressionError) return apiError(e.status, e.code, e.message);
+  throw e;
+}
+async function run<T>(f: () => Promise<T>): Promise<Response> {
+  try {
+    return jsonResponse((await f()) as never);
+  } catch (e) {
+    return failure(e);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------------ membre
+export async function handleProgressionOverview(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  return run(() => pg.getOverview(deps.prisma, viewerOf(g.ctx), deps.now()));
+}
+export async function handleProgressionTrophies(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  return run(() => pg.getTrophies(deps.prisma, viewerOf(g.ctx), deps.now()));
+}
+export async function handleProgressionTitles(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  return run(async () => ({ titles: await pg.getTitles(deps.prisma, viewerOf(g.ctx), deps.now()) }));
+}
+export async function handleProgressionHistory(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  return run(async () => ({ items: await pg.getHistory(deps.prisma, viewerOf(g.ctx)) }));
+}
+export async function handleProgressionClan(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  return run(() => pg.getClanOverview(deps.prisma, viewerOf(g.ctx), deps.now()));
+}
+export async function handleProgressionSeasons(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, userLimit: read });
+  if (!g.ok) return g.response;
+  return run(() => pg.getSeasons(deps.prisma, viewerOf(g.ctx)));
+}
+export async function handleProgressionLeaderboard(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, userLimit: read });
+  if (!g.ok) return g.response;
+  const board = new URL(req.url).searchParams.get('board') ?? 'xp';
+  if (!(pg.BOARDS as readonly string[]).includes(board)) return apiError(400, 'requete_invalide', 'Classement inconnu.');
+  // Opportuniste et limité (verrou + intervalle minimal) : garde les classements à jour sans service permanent.
+  await pg
+    .syncGlobal(deps.prisma, deps.now(), { limit: 60 })
+    .catch((error) => deps.logger.warn('Synchronisation de la progression', { error }));
+  return run(() => pg.getLeaderboard(deps.prisma, viewerOf(g.ctx), board as pg.Board, deps.now()));
+}
+export async function handleProgressionMember(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, { required: [...OWN, 'members.view'], consider: ['contributions.view'], userLimit: read });
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(404, 'introuvable', 'Membre introuvable.');
+  const card = await pg.getPlayerCard(deps.prisma, viewerOf(g.ctx), id, deps.now());
+  // Membre privé, inexistant ou fonction désactivée : même réponse (on ne révèle pas l'existence du compte).
+  return card ? jsonResponse(card as never) : apiError(404, 'introuvable', 'Progression non disponible.');
+}
+
+const titleSchema = z.object({ key: z.string().regex(KEY).nullable() }).strict();
+export async function handleProgressionEquipTitle(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], mutate: true, userLimit: write });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, titleSchema, 512);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.equipTitle(deps.prisma, viewerOf(g.ctx), body.data.key, deps.now());
+    return { ok: true };
+  });
+}
+const showcaseSchema = z.object({ keys: z.array(z.string().regex(KEY)).max(6) }).strict();
+export async function handleProgressionShowcase(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], mutate: true, userLimit: write });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, showcaseSchema, 1024);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.setShowcase(deps.prisma, viewerOf(g.ctx), body.data.keys);
+    return { ok: true };
+  });
+}
+const visibilitySchema = z.object({ visibility: z.enum(['PRIVATE', 'CLAN']) }).strict();
+export async function handleProgressionVisibility(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, mutate: true, userLimit: write });
+  if (!g.ok) return g.response;
+  const body = await readJson(req, visibilitySchema, 256);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.setVisibility(deps.prisma, g.ctx.user.id, body.data.visibility);
+    return { ok: true };
+  });
+}
+export async function handleProgressionSeen(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: OWN, mutate: true, userLimit: write });
+  if (!g.ok) return g.response;
+  return run(async () => {
+    await pg.markLevelSeen(deps.prisma, g.ctx.user.id);
+    return { ok: true };
+  });
+}
+
+// ------------------------------------------------------------------------------------------------------ administration
+export async function handleAdminProgression(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, { required: ['settings.view'], userLimit: adminRead });
+  if (!g.ok) return g.response;
+  return run(async () => ({
+    ...(await pg.adminOverview(deps.prisma, deps.now())),
+    awards: await pg.recentAwards(deps.prisma, 40),
+    abuse: await pg.detectAbuse(deps.prisma, deps.now()),
+    metrics: pg.CHALLENGE_METRIC_KEYS.map((k) => ({ key: k })),
+    suggestions: GOAL_SUGGESTIONS.map((s) => ({ key: s.key, title: s.title, description: s.description })),
+  }));
+}
+
+const settingsSchema = z
+  .object({
+    enabled: z.boolean().optional(),
+    rankingsEnabled: z.boolean().optional(),
+    seasonsEnabled: z.boolean().optional(),
+    minAttendeesForXp: z.number().int().optional(),
+    notifyChannelId: z
+      .string()
+      .regex(/^[0-9]{15,25}$/u)
+      .nullable()
+      .optional(),
+    notifyLevelUps: z.boolean().optional(),
+    notifyTrophies: z.boolean().optional(),
+    notifyGoals: z.boolean().optional(),
+    notifyMinLevel: z.number().int().optional(),
+    notifyMinRarity: z.enum(RARITIES).optional(),
+    disabledFeatures: z.array(z.string().max(20)).max(8).optional(),
+  })
+  .strict();
+const SENSITIVE = { required: ['settings.manage'], mutate: true, fresh: true, userLimit: adminWrite } as const;
+
+export async function handleAdminProgressionSettings(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  const body = await readJson(req, settingsSchema, 4096);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.saveSettings(deps.prisma, body.data as pg.SettingsInput, actorOf(g.ctx), deps.now());
+    return { ok: true };
+  });
+}
+
+const ruleSchema = z
+  .object({
+    points: z.number().int().nullable().optional(),
+    weeklyCap: z.number().int().nullable().optional(),
+    enabled: z.boolean().nullable().optional(),
+  })
+  .strict();
+export async function handleAdminProgressionRule(deps: Deps, req: Request, key: string): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (!KEY.test(key)) return apiError(404, 'introuvable', 'Règle inconnue.');
+  if (req.method === 'DELETE')
+    return run(async () => {
+      await pg.resetRule(deps.prisma, key, actorOf(g.ctx));
+      return { ok: true };
+    });
+  const body = await readJson(req, ruleSchema, 512);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.setRuleOverride(deps.prisma, key, body.data, actorOf(g.ctx));
+    return { ok: true };
+  });
+}
+
+const manualSchema = z.object({ userId: z.string().regex(ID), points: z.number().int(), reason: z.string().max(400) }).strict();
+export async function handleAdminProgressionManual(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  const body = await readJson(req, manualSchema, 1024);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.manualAward(deps.prisma, body.data, actorOf(g.ctx), deps.now());
+    return { ok: true };
+  });
+}
+const reverseSchema = z.object({ reason: z.string().max(400) }).strict();
+export async function handleAdminProgressionReverse(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(404, 'introuvable', 'Attribution introuvable.');
+  const body = await readJson(req, reverseSchema, 1024);
+  if (!body.ok) return body.response;
+  return run(async () => {
+    await pg.reverseAward(deps.prisma, id, body.data.reason, actorOf(g.ctx), deps.now());
+    return { ok: true };
+  });
+}
+
+const dateOpt = z.string().datetime().nullable().optional();
+const challengeSchema = z
+  .object({
+    title: z.string().max(100),
+    description: z.string().max(400).optional(),
+    period: z.enum(CHALLENGE_PERIODS),
+    metric: z.string().max(40),
+    target: z.number().int(),
+    rewardXp: z.number().int(),
+    startsAt: dateOpt,
+    endsAt: dateOpt,
+    active: z.boolean().optional(),
+  })
+  .strict();
+export async function handleAdminProgressionChallenge(deps: Deps, req: Request, id: string | null): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (id !== null && !ID.test(id)) return apiError(404, 'introuvable', 'Défi introuvable.');
+  const body = await readJson(req, challengeSchema, 4096);
+  if (!body.ok) return body.response;
+  const d = body.data;
+  return run(async () =>
+    pg.saveChallenge(
+      deps.prisma,
+      id,
+      {
+        title: d.title,
+        ...(d.description !== undefined && { description: d.description }),
+        period: d.period,
+        metric: d.metric as pg.ChallengeInput['metric'],
+        target: d.target,
+        rewardXp: d.rewardXp,
+        startsAt: d.startsAt ? new Date(d.startsAt) : null,
+        endsAt: d.endsAt ? new Date(d.endsAt) : null,
+        ...(d.active !== undefined && { active: d.active }),
+      },
+      actorOf(g.ctx),
+    ),
+  );
+}
+
+const goalSchema = z
+  .object({
+    suggestion: z.string().regex(KEY).optional(),
+    title: z.string().max(100).optional(),
+    description: z.string().max(400).optional(),
+    metric: z.string().max(40).optional(),
+    target: z.number().int().optional(),
+    rewardXp: z.number().int().optional(),
+    stages: z
+      .array(z.object({ at: z.number().int(), label: z.string().max(80) }).strict())
+      .max(8)
+      .optional(),
+    startsAt: z.string().datetime().optional(),
+    endsAt: dateOpt,
+    active: z.boolean().optional(),
+  })
+  .strict();
+export async function handleAdminProgressionGoal(deps: Deps, req: Request, id: string | null): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (id !== null && !ID.test(id)) return apiError(404, 'introuvable', 'Objectif introuvable.');
+  const body = await readJson(req, goalSchema, 4096);
+  if (!body.ok) return body.response;
+  const d = body.data;
+  if (d.suggestion && id === null) return run(() => pg.createGoalFromSuggestion(deps.prisma, d.suggestion!, actorOf(g.ctx), deps.now()));
+  if (d.title === undefined || d.metric === undefined || d.target === undefined || d.rewardXp === undefined)
+    return apiError(400, 'requete_invalide', 'Titre, mesure, objectif et récompense sont obligatoires.');
+  return run(() =>
+    pg.saveGoal(
+      deps.prisma,
+      id,
+      {
+        title: d.title!,
+        ...(d.description !== undefined && { description: d.description }),
+        metric: d.metric as pg.GoalInput['metric'],
+        target: d.target!,
+        rewardXp: d.rewardXp!,
+        ...(d.stages && { stages: d.stages }),
+        startsAt: d.startsAt ? new Date(d.startsAt) : deps.now(),
+        endsAt: d.endsAt ? new Date(d.endsAt) : null,
+        ...(d.active !== undefined && { active: d.active }),
+      },
+      actorOf(g.ctx),
+    ),
+  );
+}
+
+const seasonSchema = z.object({ name: z.string().max(80) }).strict();
+export async function handleAdminProgressionSeasonCreate(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  const body = await readJson(req, seasonSchema, 512);
+  if (!body.ok) return body.response;
+  return run(() => pg.createSeason(deps.prisma, { name: body.data.name }, actorOf(g.ctx), deps.now()));
+}
+const closeSchema = z.object({ confirm: z.literal(true) }).strict();
+export async function handleAdminProgressionSeasonClose(deps: Deps, req: Request, id: string): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (!ID.test(id)) return apiError(404, 'introuvable', 'Saison introuvable.');
+  const body = await readJson(req, closeSchema, 256);
+  if (!body.ok) return body.response;
+  return run(() => pg.closeSeason(deps.prisma, id, actorOf(g.ctx), deps.now()));
+}
+
+const historySchema = z.object({ from: z.string().datetime(), apply: z.boolean() }).strict();
+export async function handleAdminProgressionHistory(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  const body = await readJson(req, historySchema, 512);
+  if (!body.ok) return body.response;
+  const from = new Date(body.data.from);
+  return run<unknown>(() =>
+    body.data.apply ? pg.applyHistory(deps.prisma, from, actorOf(g.ctx), deps.now()) : pg.previewHistory(deps.prisma, from, deps.now()),
+  );
+}
+export async function handleAdminProgressionHistoryRevert(deps: Deps, req: Request, batchId: string): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  if (!/^hist-[a-z0-9]{6,12}$/u.test(batchId)) return apiError(404, 'introuvable', 'Reprise introuvable.');
+  return run(() => pg.revertHistory(deps.prisma, batchId, actorOf(g.ctx), deps.now()));
+}
+export async function handleAdminProgressionResync(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, SENSITIVE);
+  if (!g.ok) return g.response;
+  return run(() => pg.adminResync(deps.prisma, actorOf(g.ctx), deps.now()));
+}
+
+export const handleAdminProgressionChallengeNew = (deps: Deps, req: Request): Promise<Response> =>
+  handleAdminProgressionChallenge(deps, req, null);
+export const handleAdminProgressionGoalNew = (deps: Deps, req: Request): Promise<Response> => handleAdminProgressionGoal(deps, req, null);
