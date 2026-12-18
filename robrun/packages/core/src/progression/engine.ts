@@ -45,6 +45,8 @@ export interface HistoryEntry {
   at: string;
   by: string;
   undone?: boolean;
+  /** Absent tant que la reprise est en cours ou interrompue (reprenable). */
+  completedAt?: string;
 }
 
 export async function loadConfig(db: Db): Promise<ProgressionConfig> {

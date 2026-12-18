@@ -330,15 +330,23 @@ export async function handleAdminProgressionSeasonClose(deps: Deps, req: Request
   return run(() => pg.closeSeason(deps.prisma, id, actorOf(g.ctx), deps.now()));
 }
 
-const historySchema = z.object({ from: z.string().datetime(), apply: z.boolean() }).strict();
+const historySchema = z.union([
+  z.object({ from: z.string().datetime(), apply: z.literal(false) }).strict(),
+  z.object({ from: z.string().datetime(), apply: z.literal(true), fingerprint: z.string().regex(/^[0-9a-f]{64}$/u) }).strict(),
+  z.object({ resume: z.string().regex(/^hist-[a-z0-9]{6,12}$/u) }).strict(),
+]);
 export async function handleAdminProgressionHistory(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, SENSITIVE);
   if (!g.ok) return g.response;
   const body = await readJson(req, historySchema, 512);
   if (!body.ok) return body.response;
-  const from = new Date(body.data.from);
+  const d = body.data;
+  if ('resume' in d) return run<unknown>(() => pg.resumeHistory(deps.prisma, d.resume, actorOf(g.ctx), deps.now()));
+  const from = new Date(d.from);
   return run<unknown>(() =>
-    body.data.apply ? pg.applyHistory(deps.prisma, from, actorOf(g.ctx), deps.now()) : pg.previewHistory(deps.prisma, from, deps.now()),
+    d.apply
+      ? pg.applyHistory(deps.prisma, from, actorOf(g.ctx), d.fingerprint, deps.now())
+      : pg.previewHistory(deps.prisma, from, deps.now()),
   );
 }
 export async function handleAdminProgressionHistoryRevert(deps: Deps, req: Request, batchId: string): Promise<Response> {

@@ -250,12 +250,13 @@ describe('reprise historique', () => {
     expect(prev.changed).toBe(1);
     expect(await xp(a.id)).toBe(base);
     expect((await pg.previewHistory(p, from, NOW)).xpTotal).toBe(prev.xpTotal);
-    const applied = await pg.applyHistory(p, from, ADMIN, NOW);
+    await expect(pg.applyHistory(p, from, ADMIN, 'a'.repeat(64), NOW)).rejects.toMatchObject({ status: 409 });
+    const applied = await pg.applyHistory(p, from, ADMIN, prev.fingerprint, NOW);
     const after = await xp(a.id);
     expect(after).toBeGreaterThan(base);
     await reconcileUser(p, a.id, { now: NOW });
     expect(await xp(a.id)).toBe(after);
-    await expect(pg.applyHistory(p, from, ADMIN, NOW)).rejects.toThrow();
+    await expect(pg.applyHistory(p, from, ADMIN, prev.fingerprint, NOW)).rejects.toThrow();
     await pg.revertHistory(p, applied.batchId, ADMIN, NOW);
     expect(await xp(a.id)).toBe(base);
     await expect(pg.revertHistory(p, applied.batchId, ADMIN, NOW)).rejects.toThrow();

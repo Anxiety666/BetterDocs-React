@@ -121,3 +121,49 @@ describe('récompenses manquées : absence prolongée', () => {
     expect(await weeklyRewards(u.id)).toBe(1);
   });
 });
+
+describe('fiabilité de l’administration', () => {
+  const DAY = 86_400_000;
+  const ADM = { discordId: '223456789012345678', name: 'Admin' };
+  it('un administrateur ne peut pas modifier sa propre expérience, un autre le peut', async () => {
+    const self = await p.user.create({ data: { discordId: ADM.discordId, username: 'admin', inGuild: true } });
+    const other = await p.user.create({ data: { discordId: '555555555555555551', username: 'autre', inGuild: true } });
+    await expect(pg.manualAward(p, { userId: self.id, points: 50, reason: 'Auto-attribution' }, ADM, NOW)).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(pg.manualAward(p, { userId: self.id, points: -5, reason: 'Auto-retrait' }, ADM, NOW)).rejects.toMatchObject({
+      status: 403,
+    });
+    await expect(pg.manualAward(p, { userId: other.id, points: 50, reason: 'Aide ponctuelle' }, ADM, NOW)).resolves.toBeTruthy();
+  });
+
+  it('la reprise historique exige la simulation, refuse une simulation périmée et se reprend après interruption', async () => {
+    await p.progressionSettings.upsert({
+      where: { id: 1 },
+      create: { id: 1, enabled: true, countingFrom: new Date(NOW.getTime() - 5 * DAY) },
+      update: { enabled: true, countingFrom: new Date(NOW.getTime() - 5 * DAY) },
+    });
+    const u = await p.user.create({ data: { discordId: '666666666666666661', username: 'ancien', inGuild: true } });
+    await p.academyModule.create({ data: { slug: 'h-m', trackId: 'recrue', title: 'h' } });
+    await p.academyProgress.create({ data: { userId: u.id, moduleSlug: 'h-m', completedAt: new Date(NOW.getTime() - 40 * DAY) } });
+    const from = new Date(NOW.getTime() - 100 * DAY);
+    await expect(pg.applyHistory(p, from, ADM, 'pas-une-empreinte', NOW)).rejects.toMatchObject({ status: 422 });
+    const sim = await pg.previewHistory(p, from, NOW);
+    // Données modifiées après la simulation → refus.
+    await p.academyModule.create({ data: { slug: 'h-m2', trackId: 'recrue', title: 'h2' } });
+    await p.academyProgress.create({ data: { userId: u.id, moduleSlug: 'h-m2', completedAt: new Date(NOW.getTime() - 41 * DAY) } });
+    await expect(pg.applyHistory(p, from, ADM, sim.fingerprint, NOW)).rejects.toMatchObject({ status: 409 });
+    const sim2 = await pg.previewHistory(p, from, NOW);
+    const done = await pg.applyHistory(p, from, ADM, sim2.fingerprint, NOW);
+    const cfg = await p.progressionSettings.findUniqueOrThrow({ where: { id: 1 } });
+    expect((cfg.historyLog as { completedAt?: string }[])[0]?.completedAt).toBeTruthy();
+    // Interruption simulée : le lot redevient « en cours » → reprise sans doublon.
+    const log = (cfg.historyLog as { batchId: string }[]).map((h) => ({ ...h, completedAt: undefined }));
+    await p.progressionSettings.update({ where: { id: 1 }, data: { historyLog: log as never } });
+    const before = await p.xpEvent.count({ where: { userId: u.id } });
+    await expect(pg.applyHistory(p, new Date(from.getTime() - DAY), ADM, sim2.fingerprint, NOW)).rejects.toMatchObject({ status: 409 });
+    await pg.resumeHistory(p, done.batchId, ADM, NOW);
+    expect(await p.xpEvent.count({ where: { userId: u.id } })).toBe(before);
+    await expect(pg.resumeHistory(p, done.batchId, ADM, NOW)).rejects.toMatchObject({ status: 409 });
+  });
+});

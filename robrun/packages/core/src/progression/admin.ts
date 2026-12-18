@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Db, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import {
@@ -176,8 +177,15 @@ export async function manualAward(
     .$transaction(
       async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`xp:${input.userId}`}))`;
-        const user = await tx.user.findUnique({ where: { id: input.userId }, select: { id: true } });
+        const user = await tx.user.findUnique({ where: { id: input.userId }, select: { id: true, discordId: true } });
         if (!user) throw new ProgressionError('member', 'Membre introuvable.', 404);
+        // Phase 13.3.1 : un administrateur ne peut jamais ajuster sa PROPRE expérience (ni en plus ni en moins) : un autre acteur est requis.
+        if (user.discordId === actor.discordId)
+          throw new ProgressionError(
+            'self',
+            'Vous ne pouvez pas modifier votre propre expérience : demandez à un autre administrateur.',
+            403,
+          );
         const sum = await tx.xpEvent.aggregate({ where: { userId: input.userId }, _sum: { points: true } });
         const total = sum._sum.points ?? 0;
         if (total + input.points < 0) throw new ProgressionError('negative', 'L’expérience d’un membre ne peut pas devenir négative.');
@@ -522,6 +530,8 @@ export interface HistoryPreview {
   xpTotal: number;
   trophies: number;
   top: { userId: string; xp: number; level: number }[];
+  /** Empreinte de la simulation : l'application la recalcule et refuse (409) si les données ou les réglages ont changé depuis. */
+  fingerprint: string;
 }
 const HISTORY_MAX_BACK_DAYS = 3650;
 
@@ -546,7 +556,22 @@ export async function previewHistory(prisma: PrismaClient, from: Date, now: Date
     top.push({ userId: id, xp: r.xpTotal, level: r.level });
   }
   top.sort((a, b) => b.xp - a.xp || a.userId.localeCompare(b.userId));
-  return { from, members: ids.length, changed, xpTotal, trophies, top: top.slice(0, 10) };
+  const cfg = await loadConfig(prisma);
+  const fingerprint = createHash('sha256')
+    .update(
+      JSON.stringify({
+        from: from.toISOString(),
+        countingFrom: cfg.countingFrom?.toISOString() ?? null,
+        log: cfg.historyLog.map((h) => `${h.batchId}:${h.undone ? 1 : 0}:${h.completedAt ?? ''}`),
+        members: ids.length,
+        changed,
+        xpTotal,
+        trophies,
+        top,
+      }),
+    )
+    .digest('hex');
+  return { from, members: ids.length, changed, xpTotal, trophies, top: top.slice(0, 10), fingerprint };
 }
 function checkFrom(from: Date, now: Date): void {
   if (Number.isNaN(from.getTime()) || from > now) throw new ProgressionError('from', 'La date de départ doit être dans le passé.');
@@ -554,9 +579,23 @@ function checkFrom(from: Date, now: Date): void {
 }
 
 /** Applique une reprise : recule `countingFrom` puis réconcilie tous les membres, SANS annonce. Réversible par `revertHistory`. */
-export async function applyHistory(prisma: PrismaClient, from: Date, actor: ProgressionActor, now: Date = new Date()) {
+export async function applyHistory(
+  prisma: PrismaClient,
+  from: Date,
+  actor: ProgressionActor,
+  expectedFingerprint: string,
+  now: Date = new Date(),
+) {
   checkFrom(from, now);
+  if (!/^[0-9a-f]{64}$/u.test(expectedFingerprint))
+    throw new ProgressionError('simulation', 'Lancez d’abord la simulation : l’application exige son empreinte.', 422);
   const cfg = await loadConfig(prisma);
+  if (cfg.historyLog.some((h) => !h.undone && !h.completedAt))
+    throw new ProgressionError('pending', 'Une reprise est déjà en cours ou interrompue : reprenez-la ou annulez-la d’abord.', 409);
+  // Simulation obligatoire : l'état doit être identique à celui qui a été simulé (données, réglages, reprises).
+  const check = await previewHistory(prisma, from, now);
+  if (check.fingerprint !== expectedFingerprint)
+    throw new ProgressionError('stale', 'Les données ou les réglages ont changé depuis la simulation : relancez-la.', 409);
   if (cfg.countingFrom && from >= cfg.countingFrom)
     throw new ProgressionError('from', 'La reprise doit remonter avant le début actuel du comptage.', 409);
   const batchId = `hist-${now.getTime().toString(36)}`;
@@ -584,11 +623,43 @@ export async function applyHistory(prisma: PrismaClient, from: Date, actor: Prog
       targetId: batchId,
     });
   });
+  return finishHistory(prisma, batchId, now);
+}
+
+/**
+ * Réconcilie tous les membres par PETITS LOTS (une transaction par membre, idempotente) puis marque la reprise terminée. Interrompue
+ * (arrêt du service, erreur), elle reste « en cours » : `resumeHistory` la reprend sans doublon, `revertHistory` l'annule par compensation.
+ */
+async function finishHistory(prisma: PrismaClient, batchId: string, now: Date) {
   let n = 0;
   for (const id of await allUserIds(prisma)) {
     if (await reconcileUser(prisma, id, { now, silent: true, force: true, batchId })) n++;
   }
+  await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('xp:settings'))`;
+    const cur = await loadConfig(tx);
+    const log = cur.historyLog.map((h) => (h.batchId === batchId && !h.completedAt ? { ...h, completedAt: now.toISOString() } : h));
+    await tx.progressionSettings.update({ where: { id: 1 }, data: { historyLog: log as never } });
+  });
   return { batchId, members: n };
+}
+
+/** Reprend une reprise historique interrompue (même lot, mêmes règles, aucune annonce, aucun doublon). */
+export async function resumeHistory(prisma: PrismaClient, batchId: string, actor: ProgressionActor, now: Date = new Date()) {
+  const cfg = await loadConfig(prisma);
+  const entry = cfg.historyLog.find((h) => h.batchId === batchId);
+  if (!entry) throw new ProgressionError('batch', 'Reprise introuvable.', 404);
+  if (entry.undone) throw new ProgressionError('undone', 'Reprise déjà annulée.', 409);
+  if (entry.completedAt) throw new ProgressionError('done', 'Cette reprise est déjà terminée.', 409);
+  await writeAudit(prisma, {
+    category: 'SYSTEM',
+    action: 'progression.history_resumed',
+    actorDiscordId: actor.discordId,
+    actorName: actor.name,
+    targetType: 'ProgressionSettings',
+    targetId: batchId,
+  });
+  return finishHistory(prisma, batchId, now);
 }
 
 /** Annule la dernière reprise : restaure le début de comptage précédent ; les attributions devenues sans source sont inversées. */

@@ -774,6 +774,7 @@ interface HistResult {
   awards?: number;
   points?: number;
   batchId?: string;
+  fingerprint?: string;
   [k: string]: unknown;
 }
 function HistoryPanel({ ro, csrf, onDone }: { ro: boolean; csrf: string; onDone: () => void }) {
@@ -783,13 +784,25 @@ function HistoryPanel({ ro, csrf, onDone }: { ro: boolean; csrf: string; onDone:
   const [batch, setBatch] = useState('');
   const iso = from ? new Date(`${from}T00:00:00.000Z`).toISOString() : '';
   const run = async (apply: boolean) => {
-    const r = await api<HistResult>('/api/admin/progression/history', csrf, { method: 'POST', json: { from: iso, apply } });
-    if (!r.ok) return fb.error(r.message);
+    const json = apply ? { from: iso, apply: true, fingerprint: preview?.fingerprint ?? '' } : { from: iso, apply: false };
+    const r = await api<HistResult>('/api/admin/progression/history', csrf, { method: 'POST', json });
+    if (!r.ok) {
+      if (apply) setPreview(null); // simulation périmée : il faut la relancer
+      return fb.error(r.message);
+    }
     setPreview(r.data);
     if (apply) {
       fb.success('Reprise appliquée.');
+      if (r.data.batchId) setBatch(r.data.batchId);
       onDone();
     }
+  };
+  const resume = async () => {
+    const r = await api('/api/admin/progression/history', csrf, { method: 'POST', json: { resume: batch } });
+    if (r.ok) {
+      fb.success('Reprise terminée.');
+      onDone();
+    } else fb.error(r.message);
   };
   const revert = async () => {
     const r = await api(`/api/admin/progression/history/${encodeURIComponent(batch)}/revert`, csrf, { method: 'POST', json: {} });
@@ -802,7 +815,7 @@ function HistoryPanel({ ro, csrf, onDone }: { ro: boolean; csrf: string; onDone:
     <div className="space-y-4">
       <p className="text-sm text-dim">
         Rejoue l’activité passée depuis une date, sans jamais créditer deux fois un même événement ni toucher aux finances. Simulez d’abord
-        : l’aperçu n’écrit rien.
+        : l’aperçu n’écrit rien, et l’application est refusée si les données ont changé depuis la simulation.
       </p>
       <div className="card flex flex-wrap items-end gap-3 p-4">
         <Field label="À partir du" htmlFor="h-d">
@@ -821,6 +834,9 @@ function HistoryPanel({ ro, csrf, onDone }: { ro: boolean; csrf: string; onDone:
           <Field label="Identifiant du lot à compenser" htmlFor="h-b">
             <input id="h-b" className="input" value={batch} onChange={(e) => setBatch(e.target.value)} />
           </Field>
+          <button type="button" className="btn" disabled={!batch} onClick={() => void resume()}>
+            Reprendre le lot interrompu
+          </button>
           <button type="button" className="btn" disabled={!batch} onClick={() => void revert()}>
             Compenser le lot
           </button>
