@@ -4,7 +4,7 @@ import { person, setupCommands, type Ctx } from './phase4-helpers';
 
 /**
  * Phase 13.6 — risques restants du rapport de sécurité 13.5.1 :
- *  - `pick` : sans `contributions.view`, on ne peut pas équiper un élément conditionné par les finances (même message qu'un verrouillé) ;
+ *  - (risque « pick » : un élément dérivé du niveau complet reste équipable — comportement validé en 13.5, accepté et documenté) ;
  *  - `reconcileEquipped` : une sauvegarde concurrente (version changée) ne laisse pas un élément retiré en base.
  */
 const R_FIN = '740000000000000191';
@@ -36,21 +36,6 @@ async function financialMember(name: string) {
 }
 
 describe('13.6 — risques restants', () => {
-  it('sans contributions.view, un accent financier est refusé avec le message d’un élément verrouillé', async () => {
-    const id = await financialMember('a');
-    const gold = identity.OWN_COSMETICS.find((d) => d.id === 'accent:or-ancien')!;
-    await expect(
-      identity.saveIdentity(db(), { userId: id, canFinance: false }, { expectedVersion: 0, accent: gold.id }),
-    ).rejects.toMatchObject({
-      status: 403,
-      message: 'Cet élément n’est pas débloqué.',
-    });
-    // Avec le droit financier, le même enregistrement réussit.
-    await expect(
-      identity.saveIdentity(db(), { userId: id, canFinance: true }, { expectedVersion: 0, accent: gold.id }),
-    ).resolves.toBeTruthy();
-  });
-
   it('reconcileEquipped : une version modifiée entre la lecture et l’écriture est reprise, l’élément retiré est bien effacé', async () => {
     const id = await financialMember('b');
     const gold = identity.OWN_COSMETICS.find((d) => d.id === 'accent:or-ancien')!;

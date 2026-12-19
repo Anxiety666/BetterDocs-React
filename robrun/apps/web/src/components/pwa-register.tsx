@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
  * Enregistre le service worker (production seulement : en développement il masquerait les modifications ; `localStorage['robrun.pwa.dev']='1'`
@@ -24,8 +24,9 @@ export function PwaRegister() {
 /** À la déconnexion : ordre de purge au service worker et effacement des données locales du mode En partie (Safari ignore Clear-Site-Data). */
 export function purgeLocalPrivateData(): void {
   try {
-    void navigator.serviceWorker?.controller?.postMessage({ type: 'purge' });
-    void caches?.keys().then((names) => Promise.all(names.filter((n) => n.startsWith('rr-')).map((n) => caches.delete(n))));
+    if ('serviceWorker' in navigator) navigator.serviceWorker.controller?.postMessage({ type: 'purge' });
+    if (typeof caches !== 'undefined')
+      void caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith('rr-')).map((n) => caches.delete(n))));
     for (const k of Object.keys(localStorage)) if (k.startsWith('robrun.enpartie.')) localStorage.removeItem(k);
   } catch {
     /* rien à purger */
@@ -37,21 +38,27 @@ interface InstallEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+type InstallMode = 'unknown' | 'installed' | 'ios' | 'other';
+const noopSubscribe = () => () => undefined;
+function detectMode(): InstallMode {
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  return standalone ? 'installed' : ios ? 'ios' : 'other';
+}
+
 /** Bouton « Installer l'application » : invite native (Android/Chrome) ou consigne pas à pas (iPhone/iPad, Safari). */
 export function InstallApp() {
   const [event, setEvent] = useState<InstallEvent | null>(null);
-  const [mode, setMode] = useState<'unknown' | 'installed' | 'ios' | 'other'>('unknown');
+  const [installed, setInstalled] = useState(false);
+  const detected = useSyncExternalStore(noopSubscribe, detectMode, (): InstallMode => 'unknown');
+  const mode: InstallMode = installed ? 'installed' : detected;
   useEffect(() => {
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
-    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    setMode(standalone ? 'installed' : ios ? 'ios' : 'other');
     const on = (e: Event) => {
       e.preventDefault();
       setEvent(e as InstallEvent);
     };
     window.addEventListener('beforeinstallprompt', on);
-    const done = () => setMode('installed');
+    const done = () => setInstalled(true);
     window.addEventListener('appinstalled', done);
     return () => {
       window.removeEventListener('beforeinstallprompt', on);

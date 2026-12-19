@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { InstallApp } from '../pwa-register';
 
 export interface PocketLink {
@@ -16,37 +16,60 @@ export interface PocketEvent {
   myResponse: string | null;
 }
 
+const RESPONSE_FR: Record<string, string> = { PRESENT: 'Présent', MAYBE: 'Incertain', ABSENT: 'Absent' };
 const PRESETS = [5, 10, 15, 30] as const;
 const MAX_NOTES = 12;
 const key = (userId: string, name: string) => `robrun.enpartie.${userId}.${name}`;
 
+const LOCAL_EVENT = 'robrun:enpartie';
+const noopSubscribe = () => () => undefined;
+const subscribeLocal = (cb: () => void) => {
+  window.addEventListener(LOCAL_EVENT, cb);
+  window.addEventListener('storage', cb);
+  return () => {
+    window.removeEventListener(LOCAL_EVENT, cb);
+    window.removeEventListener('storage', cb);
+  };
+};
+
 /** Lecture/écriture tolérantes : un stockage indisponible ou altéré ne casse jamais l'écran (le contenu reste sur l'appareil). */
 function useLocal<T>(storageKey: string, initial: T, valid: (v: unknown) => v is T): [T, (v: T) => void] {
-  const [value, setValue] = useState<T>(initial);
-  useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        const parsed: unknown = JSON.parse(raw);
-        if (valid(parsed)) setValue(parsed);
+  const raw = useSyncExternalStore(
+    subscribeLocal,
+    () => {
+      try {
+        return window.localStorage.getItem(storageKey);
+      } catch {
+        return null;
       }
+    },
+    () => null,
+  );
+  const [value, setValue] = useState<{ raw: string | null; v: T } | null>(null);
+  let current = initial;
+  if (raw) {
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      if (valid(parsed)) current = parsed;
     } catch {
-      /* ignoré */
+      /* contenu altéré : ignoré */
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- lecture unique au montage
-  }, [storageKey]);
+  }
+  const shown = value?.raw === raw ? value.v : current;
   const set = useCallback(
     (v: T) => {
-      setValue(v);
+      const next = JSON.stringify(v);
+      setValue({ raw: next, v });
       try {
-        localStorage.setItem(storageKey, JSON.stringify(v));
+        window.localStorage.setItem(storageKey, next);
       } catch {
         /* quota ou mode privé : l'état reste en mémoire */
       }
+      window.dispatchEvent(new Event(LOCAL_EVENT));
     },
     [storageKey],
   );
-  return [value, set];
+  return [shown, set];
 }
 
 interface Timer {
@@ -62,11 +85,23 @@ interface Note {
 const isTimers = (v: unknown): v is Timer[] =>
   Array.isArray(v) &&
   v.length <= 6 &&
-  v.every((t) => t && typeof t.id === 'string' && typeof t.label === 'string' && typeof t.endsAt === 'number');
+  v.every((t: Partial<Timer> | null) => !!t && typeof t.id === 'string' && typeof t.label === 'string' && typeof t.endsAt === 'number');
 const isNotes = (v: unknown): v is Note[] =>
   Array.isArray(v) &&
   v.length <= MAX_NOTES &&
-  v.every((n) => n && typeof n.id === 'string' && typeof n.text === 'string' && typeof n.done === 'boolean');
+  v.every((n: Partial<Note> | null) => !!n && typeof n.id === 'string' && typeof n.text === 'string' && typeof n.done === 'boolean');
+
+/** Fonctions d'écriture hors rendu : l'horloge locale n'est lue que lors d'un geste de la personne. */
+function withTimer(timers: Timer[], minutes: number): Timer[] {
+  const now = Date.now();
+  return [
+    ...timers.filter((t) => t.endsAt > now - 60_000),
+    { id: `${now}-${minutes}`, label: `${minutes} min`, endsAt: now + minutes * 60_000 },
+  ].slice(-6);
+}
+function withNote(notes: Note[], text: string): Note[] {
+  return [...notes, { id: `${Date.now()}`, text, done: false }];
+}
 
 function fmt(ms: number): string {
   const s = Math.max(0, Math.ceil(ms / 1000));
@@ -104,66 +139,63 @@ export function EnPartie({
   canAsk: boolean;
 }) {
   // Horloge calée sur le serveur : un téléphone mal réglé ne fausse pas les comptes à rebours des opérations.
-  const skew = useMemo(() => new Date(serverNow).getTime() - Date.now(), [serverNow]);
-  const [tick, setTick] = useState(() => Date.now() + skew);
+  const skew = useRef(0);
+  const [clock, setClock] = useState(() => ({ server: new Date(serverNow).getTime(), local: new Date(serverNow).getTime() }));
   useEffect(() => {
-    const id = setInterval(() => setTick(Date.now() + skew), 1000);
+    skew.current = new Date(serverNow).getTime() - Date.now();
+    const id = setInterval(() => setClock({ server: Date.now() + skew.current, local: Date.now() }), 1000);
     return () => clearInterval(id);
-  }, [skew]);
+  }, [serverNow]);
+  const tick = clock.server;
 
   const [timers, setTimers] = useLocal<Timer[]>(key(userId, 'timers'), [], isTimers);
   const [notes, setNotes] = useLocal<Note[]>(key(userId, 'notes'), [], isNotes);
   const [draft, setDraft] = useState('');
   const [awake, setAwake] = useState(false);
-  const [wakeOk, setWakeOk] = useState(true);
   const lock = useRef<{ release: () => Promise<void> } | null>(null);
   const alerted = useRef(new Set<string>());
 
   // Signal discret à la fin d'un minuteur : vibration si disponible (jamais de son imposé, jamais de notification système).
   useEffect(() => {
     for (const t of timers) {
-      if (t.endsAt <= Date.now() && !alerted.current.has(t.id)) {
+      if (t.endsAt <= clock.local && !alerted.current.has(t.id)) {
         alerted.current.add(t.id);
-        navigator.vibrate?.([200, 100, 200]);
+        if ('vibrate' in navigator) navigator.vibrate([200, 100, 200]);
       }
     }
-  }, [tick, timers]);
+  }, [clock, timers]);
 
+  const wakeOk = useSyncExternalStore(
+    noopSubscribe,
+    () => 'wakeLock' in navigator,
+    () => true,
+  );
   useEffect(() => {
-    const nav = navigator as Navigator & { wakeLock?: { request: (t: 'screen') => Promise<{ release: () => Promise<void> }> } };
-    if (!nav.wakeLock) {
-      setWakeOk(false);
-      return;
-    }
+    if (!wakeOk) return;
+    const api = navigator.wakeLock;
     if (!awake) {
       void lock.current?.release().catch(() => undefined);
       lock.current = null;
       return;
     }
     const grab = () =>
-      nav
-        .wakeLock!.request('screen')
+      api
+        .request('screen')
         .then((l) => (lock.current = l))
         .catch(() => setAwake(false));
     void grab();
-    const again = () => document.visibilityState === 'visible' && awake && void grab();
+    const again = () => {
+      if (document.visibilityState === 'visible') void grab();
+    };
     document.addEventListener('visibilitychange', again);
     return () => document.removeEventListener('visibilitychange', again);
-  }, [awake]);
+  }, [awake, wakeOk]);
 
-  const addTimer = (minutes: number) => {
-    const id = `${Date.now()}-${minutes}`;
-    setTimers(
-      [
-        ...timers.filter((t) => t.endsAt > Date.now() - 60_000),
-        { id, label: `${minutes} min`, endsAt: Date.now() + minutes * 60_000 },
-      ].slice(-6),
-    );
-  };
+  const addTimer = (minutes: number) => setTimers(withTimer(timers, minutes));
   const addNote = () => {
     const text = draft.trim().slice(0, 120);
     if (!text || notes.length >= MAX_NOTES) return;
-    setNotes([...notes, { id: `${Date.now()}`, text, done: false }]);
+    setNotes(withNote(notes, text));
     setDraft('');
   };
 
@@ -198,7 +230,7 @@ export function EnPartie({
         </button>
       </section>
 
-      {(event || departure) && (
+      {(event ?? departure) && (
         <section aria-labelledby="ep-next" className="card p-4">
           <h2 id="ep-next" className="eyebrow">
             À venir
@@ -224,7 +256,7 @@ export function EnPartie({
                     {event.title}
                   </Link>
                   <span className="block text-sm text-dim">
-                    {event.myResponse ? `Votre réponse : ${event.myResponse}` : 'Pas encore de réponse'}
+                    {event.myResponse ? `Votre réponse : ${RESPONSE_FR[event.myResponse] ?? event.myResponse}` : 'Pas encore de réponse'}
                   </span>
                 </span>
                 <span className="stat-num shrink-0 text-xl tabular-nums">{eventMs > 0 ? fmt(eventMs) : 'En cours'}</span>
@@ -248,7 +280,7 @@ export function EnPartie({
         {timers.length > 0 && (
           <ul className="mt-3 space-y-2">
             {timers.map((t) => {
-              const left = t.endsAt - tick;
+              const left = t.endsAt - clock.local;
               return (
                 <li key={t.id} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-line bg-panel-2 px-3">
                   <span className="text-sm text-dim">{t.label}</span>
@@ -295,7 +327,7 @@ export function EnPartie({
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Ex. clé rouge, sac plein"
           />
-          <button type="submit" className="btn btn-primary min-h-12" disabled={!draft.trim() || notes.length >= MAX_NOTES}>
+          <button type="submit" className="btn btn-primary min-h-12" disabled={draft.trim() === '' || notes.length >= MAX_NOTES}>
             Ajouter
           </button>
         </form>

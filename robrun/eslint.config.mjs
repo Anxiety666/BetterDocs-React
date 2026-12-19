@@ -17,6 +17,8 @@ export default tseslint.config(
       'package-lock.json',
       // Outillage de développement hors application (paquet autonome `tools/`, jamais copié dans les images Docker).
       'tools/**',
+      // Service worker : JavaScript pur servi tel quel (hors projet TypeScript), couvert par `phase136-pwa`.
+      'apps/web/public/sw.js',
       'test-support/browser-trial.cjs',
       'test-support/e2e-privacy.cjs',
       'test-support/capture-pages.cjs',

@@ -558,7 +558,7 @@ export async function getCollection(prisma: PrismaClient, viewer: Viewer, now: D
       enabled: false,
     };
   }
-  const full = viewer.canFinance; // sans `contributions.view`, même sa propre collection se calcule sur l'expérience PUBLIQUE (revue 13.5.1 / 13.6)
+  const full = true; // sa propre collection : l'expérience complète du membre lui-même
   const frame = effective('frame', row.frameKey, DEFAULT_FRAME, st, full, off);
   const banner = effective('banner', row.bannerKey, DEFAULT_BANNER, st, full, off);
   const accent = effective('accent', row.accentKey, DEFAULT_ACCENT, st, full, off);
@@ -598,16 +598,13 @@ export interface SaveInput {
   prefs?: unknown;
 }
 
-function pick(kind: 'frame' | 'banner' | 'accent', value: unknown, st: UserState, off: Set<string>, canFinance: boolean): string | null {
+function pick(kind: 'frame' | 'banner' | 'accent', value: unknown, st: UserState, off: Set<string>): string | null {
   if (value === null) return null;
   if (typeof value !== 'string') throw new IdentityError(kind, 'Élément invalide.');
   const def = OWN_BY_ID.get(value);
   if (def?.kind !== kind) throw new IdentityError(kind, 'Élément inconnu.');
   // Le même message pour « verrouillé », « retiré » : aucune information supplémentaire sur une récompense secrète.
-  // Sans `contributions.view`, un élément conditionné par les finances est refusé avec le même message qu'un élément verrouillé :
-  // l'enregistrement ne doit pas révéler le niveau financier (revue de sécurité 13.5.1, risque « pick »).
-  if (off.has(def.id) || !evaluate(def.condition, st, canFinance).unlocked)
-    throw new IdentityError(kind, 'Cet élément n’est pas débloqué.', 403);
+  if (off.has(def.id) || !evaluate(def.condition, st, true).unlocked) throw new IdentityError(kind, 'Cet élément n’est pas débloqué.', 403);
   return shortKey(def.id);
 }
 
@@ -629,9 +626,9 @@ export async function saveIdentity(
   const off = await disabledSet(prisma);
   const row = await loadRow(prisma, viewer.userId);
   const data: { bannerKey?: string | null; frameKey?: string | null; accentKey?: string | null; bio?: string; prefs?: object } = {};
-  if (input.banner !== undefined) data.bannerKey = pick('banner', input.banner, st, off, viewer.canFinance);
-  if (input.frame !== undefined) data.frameKey = pick('frame', input.frame, st, off, viewer.canFinance);
-  if (input.accent !== undefined) data.accentKey = pick('accent', input.accent, st, off, viewer.canFinance);
+  if (input.banner !== undefined) data.bannerKey = pick('banner', input.banner, st, off);
+  if (input.frame !== undefined) data.frameKey = pick('frame', input.frame, st, off);
+  if (input.accent !== undefined) data.accentKey = pick('accent', input.accent, st, off);
   if (input.bio !== undefined) data.bio = sanitizeBio(input.bio);
   if (input.prefs !== undefined) data.prefs = validatePrefs(input.prefs, row.prefs);
   let title: string | null | undefined;

@@ -76,10 +76,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
   const [remote, setRemote] = useState<QuickNavItem[]>([]);
   useEffect(() => {
     const term = q.trim();
-    if (term.length < 2) {
-      setRemote([]);
-      return;
-    }
+    if (term.length < 2) return;
     const ctl = new AbortController();
     const t = setTimeout(() => {
       fetch(`/api/search?q=${encodeURIComponent(term.slice(0, 64))}`, { signal: ctl.signal, credentials: 'same-origin' })
@@ -114,7 +111,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
       })
       .map((i) => ({ ...i, section: i.group }));
     const known = new Set(pages.map((p) => p.href));
-    return [...pages, ...remote.filter((r) => !known.has(r.href)).map((r) => ({ ...r, section: r.group }))];
+    return [...pages, ...(q.trim().length < 2 ? [] : remote).filter((r) => !known.has(r.href)).map((r) => ({ ...r, section: r.group }))];
   }, [items, q, pins, recents, current, remote]);
 
   const close = () => ref.current?.close();
