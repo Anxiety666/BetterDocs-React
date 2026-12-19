@@ -7,18 +7,19 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
 
-const SRC = path.resolve('reports/zobbot/messages.json');
-const OUT = path.resolve('reports/zobbot');
-const GALLERY = path.resolve('../docs/captures-zobbot');
+// ZOBBOT_DIR / ZOBBOT_GALLERY : variante « avant »/« après » de la comparaison 13.6.1 (sans les réponses de commandes réelles).
+const VARIANT = Boolean(process.env.ZOBBOT_DIR);
+const SRC = path.resolve(process.env.ZOBBOT_DIR ?? 'reports/zobbot', 'messages.json');
+const GALLERY = path.resolve(process.env.ZOBBOT_GALLERY ?? '../docs/captures-zobbot');
 const { messages, generatedFor } = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 // Phase 13.3.1 : réponses RÉELLES des commandes de progression (générées par le test apps/web/test/phase1331-discord-preview.test.ts).
 const ASSETS_SRC = path.resolve('reports/zobbot/assets-messages.json');
-if (fs.existsSync(ASSETS_SRC)) messages.push(...JSON.parse(fs.readFileSync(ASSETS_SRC, 'utf8')));
+if (!VARIANT && fs.existsSync(ASSETS_SRC)) messages.push(...JSON.parse(fs.readFileSync(ASSETS_SRC, 'utf8')));
 const PROGRESSION_SRC = path.resolve('reports/zobbot/progression-messages.json');
-if (fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
+if (!VARIANT && fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
 // Phase 13.5.1 : identité (accent, emblème, titre, classement enrichi, annonce de niveau) — test apps/web/test/phase1351-discord-complete.test.ts.
 const IDENTITY_SRC = path.resolve('reports/zobbot/identity-messages.json');
-if (fs.existsSync(IDENTITY_SRC)) messages.push(...JSON.parse(fs.readFileSync(IDENTITY_SRC, 'utf8')));
+if (!VARIANT && fs.existsSync(IDENTITY_SRC)) messages.push(...JSON.parse(fs.readFileSync(IDENTITY_SRC, 'utf8')));
 fs.mkdirSync(GALLERY, { recursive: true });
 
 /** Vignette d'embed : une icône premium du site (`/icons/<id>-<n>.webp`) est lue sur le disque local (aucun réseau) ; toute autre image reste un cadre de test. */

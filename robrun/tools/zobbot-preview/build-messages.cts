@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {
   AUTOMATIONS,
+  AUTOMATION_GROUP_ICON,
   GROUP_LABELS,
   PRESET_STYLES,
   PRESET_STYLE_LABELS,
@@ -31,7 +32,8 @@ import {
   SEPARATOR,
 } from '../../apps/bot/src/commands/design';
 
-const SITE = 'https://exemple.invalide';
+// ZOBBOT_SITE : adresse du site fictive ; en http (« avant 13.6.1 ») aucune vignette n'est ajoutée, comme avant la phase.
+const SITE = process.env['ZOBBOT_SITE'] ?? 'https://exemple.invalide';
 const NOW = new Date('2027-01-15T18:30:00.000Z'); // date fixe : galerie reproductible
 const ROLE_PREVIEW = '710000000000000099';
 
@@ -55,7 +57,7 @@ for (const def of AUTOMATIONS) {
       style,
       styleLabel: PRESET_STYLE_LABELS[style].label,
       recommended: recommendedStyle(def) === style,
-      body: withSiteButton(body, SITE, presetLinkOf(def['key'])),
+      body: withSiteButton(body, SITE, presetLinkOf(def['key']), AUTOMATION_GROUP_ICON[def.group]),
     });
   }
 }
@@ -94,6 +96,7 @@ messages.push(
       ),
       SITE,
       presetLinkOf(first['key']),
+      AUTOMATION_GROUP_ICON[first.group],
     ),
   ),
   variant(
@@ -228,7 +231,7 @@ messages.push(
   commandOp('op-plain', 'Annonce sans plan (inchangée depuis la phase 7)', buildEventMessage(opBase)),
 );
 
-const out = path.resolve('tools/reports/zobbot');
+const out = path.resolve(process.env['ZOBBOT_OUT'] ?? 'tools/reports/zobbot');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(
   path.join(out, 'messages.json'),
