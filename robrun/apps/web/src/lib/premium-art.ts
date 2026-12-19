@@ -1,3 +1,4 @@
+import { LEVEL_EMBLEM_BY_BAND, levelEmblemId } from '@robrun/core/src/progression/curve';
 import type { UniverseId } from './universe';
 
 /**
@@ -44,17 +45,7 @@ export const TITLE_ICON: Record<Rarity, string> = {
  * Écusson d'un palier de niveau. Le moteur compte 9 paliers (Recrue … Mythe, `LEVEL_BANDS` du cœur) : ils partagent 5 écussons
  * (acier, bronze, argent, or, légendaire), le dernier palier étant le seul à porter le rendu légendaire. Cosmétique pur.
  */
-export const LEVEL_EMBLEM_BY_BAND = [
-  'niveau-1',
-  'niveau-1',
-  'niveau-2',
-  'niveau-2',
-  'niveau-3',
-  'niveau-3',
-  'niveau-4',
-  'niveau-4',
-  'niveau-5',
-] as const;
+export { LEVEL_EMBLEM_BY_BAND };
 export const LEVEL_EMBLEM_LABEL: Record<string, string> = {
   'niveau-1': 'Acier',
   'niveau-2': 'Bronze',
@@ -62,8 +53,7 @@ export const LEVEL_EMBLEM_LABEL: Record<string, string> = {
   'niveau-4': 'Or',
   'niveau-5': 'Légendaire',
 };
-export const levelIcon = (bandIndex: number): string =>
-  LEVEL_EMBLEM_BY_BAND[Math.max(0, Math.min(bandIndex, LEVEL_EMBLEM_BY_BAND.length - 1))]!;
+export const levelIcon = levelEmblemId;
 
 /** Coupe de la vitrine / des saisons selon la rareté. */
 export const TROPHY_ICON: Record<Rarity, string> = {

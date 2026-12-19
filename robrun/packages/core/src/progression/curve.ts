@@ -81,3 +81,21 @@ export function levelBand(level: number): { index: number; name: string } {
   });
   return { index: idx, name: LEVEL_BANDS[idx]!.name };
 }
+
+/**
+ * Écusson d'un palier de niveau (icônes premium, phase 13.4.2) : les 9 paliers partagent 5 écussons (acier, bronze, argent, or,
+ * légendaire), le dernier étant le seul à porter le rendu légendaire. Cosmétique pur, partagé par le site et le bot.
+ */
+export const LEVEL_EMBLEM_BY_BAND = [
+  'niveau-1',
+  'niveau-1',
+  'niveau-2',
+  'niveau-2',
+  'niveau-3',
+  'niveau-3',
+  'niveau-4',
+  'niveau-4',
+  'niveau-5',
+] as const;
+export const levelEmblemId = (bandIndex: number): string =>
+  LEVEL_EMBLEM_BY_BAND[Math.max(0, Math.min(bandIndex, LEVEL_EMBLEM_BY_BAND.length - 1))]!;

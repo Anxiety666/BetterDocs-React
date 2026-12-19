@@ -1,4 +1,4 @@
-import { COLOR, FOOTER, callout, headline, inlineStats, meter, nextStep, problemBlock, subtitle } from './design';
+import { COLOR, FOOTER, callout, headline, iconThumb, inlineStats, meter, nextStep, problemBlock, subtitle } from './design';
 import { commandSheet, isStaffCommand } from './help-sheets';
 import {
   PERIOD_CHOICES,
@@ -423,6 +423,7 @@ export function helpEmbed(
             : 'Voici les commandes que vos rôles vous permettent d’utiliser. Les réponses sont privées par défaut.' +
               (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
     ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
+    ...(iconThumb(siteUrl, 'bot-embleme') ? { thumbnail: iconThumb(siteUrl, 'bot-embleme')! } : {}),
   };
   if (hasStaff && embed.description)
     embed.description += '\n🛡️ = commande réservée au staff. Choisissez une commande dans le menu pour voir sa fiche avec des exemples.';

@@ -1,6 +1,6 @@
-import { levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
+import { levelEmblemId, levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
 import { COLOR, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
-import { callout, headline, inlineStats, meter, nextStep, siteButton } from './design';
+import { callout, headline, iconThumb, inlineStats, meter, nextStep, siteButton } from './design';
 import type { CommandInteractionLike } from './handler';
 
 /**
@@ -19,6 +19,10 @@ function siteRow(siteUrl: string | null, view: string, label: string, also: [str
   return buttons.length ? [{ type: 1, components: buttons }] : [];
 }
 export const PROGRESSION_FOOTER = 'PROGRESSION · mise à jour par le site';
+const thumbOf = (siteUrl: string | null | undefined, id: string): { thumbnail: { url: string } } | null => {
+  const t = iconThumb(siteUrl, id);
+  return t ? { thumbnail: t } : null;
+};
 const num = (n: number): string => n.toLocaleString('fr-FR');
 const lim = (s: string, max = 1000): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
 
@@ -64,6 +68,7 @@ export async function runProgressionCommandInteraction(
         .filter(Boolean)
         .join('\n\n'),
       footer,
+      ...(thumbOf(env.siteUrl, levelEmblemId(o.band.index)) ?? {}),
     };
     return i.editReply(
       reply(

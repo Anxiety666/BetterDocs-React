@@ -18,6 +18,18 @@ const PROGRESSION_SRC = path.resolve('reports/zobbot/progression-messages.json')
 if (fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
 fs.mkdirSync(GALLERY, { recursive: true });
 
+/** Vignette d'embed : une icône premium du site (`/icons/<id>-<n>.webp`) est lue sur le disque local (aucun réseau) ; toute autre image reste un cadre de test. */
+const ICON_DIR = path.resolve('../apps/web/public/icons');
+function thumbHtml(url) {
+  const m = /\/icons\/([a-z0-9-]+)\.webp$/.exec(String(url));
+  const file = m ? path.join(ICON_DIR, `${m[1]}.webp`) : null;
+  if (file && fs.existsSync(file)) {
+    const b64 = fs.readFileSync(file).toString('base64');
+    return `<img alt="" src="data:image/webp;base64,${b64}" style="float:right;width:80px;height:80px;border-radius:6px;object-fit:contain;margin-left:12px">`;
+  }
+  return `<div style="float:right;width:64px;height:64px;border-radius:6px;background:#3a3d44;color:#b5bac1;font:10px sans-serif;display:grid;place-items:center;text-align:center;padding:4px;box-sizing:border-box">vignette<br>(image de TEST)</div>`;
+}
+
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Sous-ensemble du Markdown de Discord : gras, italique, code, citation, lien masqué ; mentions de rôle/membre en pastille. Le texte est échappé AVANT. */
@@ -56,7 +68,7 @@ function embedHtml(e) {
     )
     .join('');
   return `<div class="embed" style="border-left-color:${hex(e.color)}">
-    ${e.thumbnail?.url ? `<div style="float:right;width:64px;height:64px;border-radius:6px;background:#3a3d44;color:#b5bac1;font:10px sans-serif;display:grid;place-items:center;text-align:center;padding:4px;box-sizing:border-box">vignette<br>(image de TEST)</div>` : ''}
+    ${e.thumbnail?.url ? thumbHtml(e.thumbnail.url) : ''}
     ${e.author ? `<div class="eauthor">${esc(e.author.name)}</div>` : ''}
     ${e.title ? `<div class="etitle">${md(e.title)}</div>` : ''}
     ${e.description ? `<div class="edesc">${md(e.description)}</div>` : ''}
