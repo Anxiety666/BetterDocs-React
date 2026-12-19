@@ -713,6 +713,7 @@ export async function getPlayerCard(
   viewer: Viewer,
   targetUserId: string,
   now: Date = new Date(),
+  opts: { publicOnly?: boolean } = {},
 ): Promise<PlayerCard | null> {
   const cfg = await loadConfig(prisma);
   if (!cfg.enabled) return null;
@@ -723,7 +724,8 @@ export async function getPlayerCard(
   if (!self && !(await prisma.user.findUnique({ where: { id: targetUserId }, select: { inGuild: true } }))?.inGuild) return null;
   const st = await userState(prisma, targetUserId, now, cfg, { readOnly: viewer.readOnly });
   if (!st) return null;
-  const full = self || viewer.canFinance;
+  // `publicOnly` : vue des AUTRES même pour le membre lui-même (carte exportée, partageable hors du site).
+  const full = !opts.publicOnly && (self || viewer.canFinance);
   const xp = full ? st.xpTotal : st.xpPublic;
   const lp = levelProgress(xp);
   const active = st.awards.filter(

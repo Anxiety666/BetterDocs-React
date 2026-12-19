@@ -20,6 +20,7 @@ import { useFeedback } from '../feedback';
 import { GameIcon } from '../ui/game-icon';
 import { useScrollHints } from '../ui/scroll-rail';
 import { RARITY_STYLE } from '../progression/trophy-art';
+import { ExportPanel } from './export-panel';
 import { applyPrefsToDocument } from './prefs-seed';
 import { FramedAvatar, Banner, PlayerCard } from './player-card';
 
@@ -41,11 +42,12 @@ interface Draft {
   bio: string;
   prefs: IdentityPrefs;
 }
-type Tab = 'apparence' | 'collection' | 'preferences';
+type Tab = 'apparence' | 'collection' | 'preferences' | 'export';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'apparence', label: 'Apparence' },
   { id: 'collection', label: 'Collection' },
   { id: 'preferences', label: 'Préférences' },
+  { id: 'export', label: 'Exporter ma carte' },
 ];
 const RANK = { COMMON: 0, UNCOMMON: 1, RARE: 2, EPIC: 3, LEGENDARY: 4 } as const;
 const norm = (s: string) =>
@@ -403,6 +405,12 @@ export function AtelierApp({
           {tab === 'collection' && (
             <div role="tabpanel" id="at-panel-collection" aria-labelledby="at-tab-collection">
               <CollectionGallery collection={collection} me={me} draft={draft} onEquip={(i) => equip(i)} />
+            </div>
+          )}
+
+          {tab === 'export' && (
+            <div role="tabpanel" id="at-panel-export" aria-labelledby="at-tab-export">
+              <ExportPanel dirty={dirty} />
             </div>
           )}
 
