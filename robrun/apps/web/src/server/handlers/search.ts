@@ -45,7 +45,12 @@ export async function handleSearch(deps: Deps, req: Request): Promise<Response> 
     const words = fold(q).split(/\s+/).filter(Boolean);
     const events = await listUpcomingEvents(
       deps.prisma,
-      { discordId: g.ctx.user.discordId, roleIds: g.ctx.roleIds, permissions: perms, guildId: deps.config.guildId },
+      {
+        discordId: g.ctx.user.discordId,
+        roleIds: g.ctx.roleIds,
+        permissions: new Set([...perms].filter((p) => p !== 'events.update')),
+        guildId: deps.config.guildId,
+      },
       deps.now(),
       60,
     );

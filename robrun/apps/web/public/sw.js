@@ -20,7 +20,7 @@ function isCacheableUrl(url) {
 
 /** Une réponse n'est stockée que si elle est réussie, sans cookie et non marquée privée. */
 function isCacheableResponse(res) {
-  if (!res || res.status !== 200 || res.type === 'opaque' || res.type === 'opaqueredirect') return false;
+  if (!res || res.status !== 200 || res.type === 'opaque' || res.type === 'opaqueredirect' || res.redirected) return false;
   if (res.headers.has('set-cookie')) return false;
   const cc = (res.headers.get('cache-control') || '').toLowerCase();
   return !/(no-store|private)/.test(cc);

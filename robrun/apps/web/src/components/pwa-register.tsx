@@ -27,7 +27,8 @@ export function purgeLocalPrivateData(): void {
     if ('serviceWorker' in navigator) navigator.serviceWorker.controller?.postMessage({ type: 'purge' });
     if (typeof caches !== 'undefined')
       void caches.keys().then((names) => Promise.all(names.filter((n) => n.startsWith('rr-')).map((n) => caches.delete(n))));
-    for (const k of Object.keys(localStorage)) if (k.startsWith('robrun.enpartie.')) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage))
+      if (k.startsWith('robrun.enpartie.') || k.startsWith('robrun.nav.v1.')) localStorage.removeItem(k);
   } catch {
     /* rien à purger */
   }

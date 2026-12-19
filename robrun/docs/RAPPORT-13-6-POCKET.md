@@ -29,3 +29,9 @@ Captures iPhone SE / Pixel 7 de En partie et COMMAND CENTER relues (aucun débor
 
 ## 7. Limites
 Aucune validation sur un vrai téléphone ni vrai Discord ; installation PWA non testée sur appareil réel (production en HTTPS requise) ; Lighthouse local seulement.
+
+## 8. Revue de sécurité indépendante (sous-agent `security-reviewer`, lecture seule)
+Résultat : 0 faille confirmée, 4 risques potentiels, 6 recommandations.
+- **Appliqué** : purge locale élargie à `robrun.nav.v1.*` ; le service worker n'enregistre jamais une réponse redirigée ; `limitInputPixels` (4 Mpx) sur le décodage de l'avatar ; la recherche retire `events.update` comme le tableau de bord.
+- **Accepté** : les notes de En partie restent dans `localStorage` si la session expire sans déconnexion volontaire (l'écran le dit : « effacé à la déconnexion », notes locales à l'appareil) ; `reconcileEquipped` n'a pas de garde de version sur titre/vitrine (effet cosmétique, fenêtre très courte, l'affichage retombe déjà sur le défaut) ; plafond de rendus PNG par processus (3 par instance) ; incrémenter `VERSION` de `sw.js` lors d'un changement d'illustration.
+- Non vérifié : comportement réel sur Safari/iOS et Android, vrai Discord, Railway.

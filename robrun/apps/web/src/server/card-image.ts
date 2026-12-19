@@ -33,7 +33,7 @@ async function readPublic(rel: string): Promise<Buffer | null> {
 async function toPng(buf: Buffer, width: number): Promise<string | null> {
   try {
     const sharp = (await import('sharp')).default;
-    const out = await sharp(buf).resize({ width, withoutEnlargement: true }).png().toBuffer();
+    const out = await sharp(buf, { limitInputPixels: 4_000_000 }).resize({ width, withoutEnlargement: true }).png().toBuffer();
     return `data:image/png;base64,${out.toString('base64')}`;
   } catch {
     return null;
