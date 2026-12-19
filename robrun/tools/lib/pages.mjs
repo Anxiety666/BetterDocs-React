@@ -27,6 +27,9 @@ export const PAGES = [
   ['membre', '/encyclopedie/recherche?type=ITEM', 'encyclopedie-objets'],
   ['membre', '/strategie?onglet=equipement&budget=60000&style=polyvalent', 'strategy-equipement'],
   ['membre', '/classement', 'classement'],
+  ['membre', '/profil/atelier', 'atelier-identite'],
+  ['membre', '/profil/atelier?vue=collection', 'atelier-collection'],
+  ['membre', '/profil/atelier?vue=preferences', 'atelier-preferences'],
   ['membre', '/progression', 'progression'],
   ['membre', '/progression?vue=accomplissements', 'progression-accomplissements'],
   ['membre', '/progression?vue=defis', 'progression-defis'],
@@ -61,6 +64,7 @@ export const PAGES = [
   ['proprio', '/admin/permissions', 'admin-permissions'],
   ['proprio', '/admin/bot', 'admin-bot'],
   ['proprio', '/admin/progression', 'admin-progression'],
+  ['proprio', '/admin/identite', 'admin-identite'],
 ];
 /** Page publique (sans session). */
 export const PUBLIC_PAGES = [['', '/connexion', 'connexion']];

@@ -6,7 +6,7 @@
  *   DEMO_DATABASE_URL=postgresql://…/robrun_shots_test npx tsx scripts/progression-demo-seed.ts
  */
 import { createPrisma } from '@robrun/db';
-import { ensureAcademy, progression as pg, recordContribution, reconcileUser } from '@robrun/core';
+import { ensureAcademy, identity as idy, progression as pg, recordContribution, reconcileUser } from '@robrun/core';
 
 const url = process.env.DEMO_DATABASE_URL ?? '';
 if (!/test/i.test(url)) {
@@ -233,6 +233,45 @@ async function main(): Promise<void> {
   await pg.createSeason(db, { name: 'Saison fictive d’automne', startsAt: new Date('2026-10-01T00:00:00Z') }, ACTOR, END);
   // Dernière synchronisation globale (états des défis, objectifs et saison).
   await pg.syncGlobal(db, END, { budgetMs: 120_000 });
+  // EL ZOBIUM IDENTITY (13.5) : chaque membre fictif équipe ses meilleurs éléments DÉBLOQUÉS (mêmes règles serveur que le site).
+  await db.identityProfile.deleteMany({});
+  const BANNERS = [
+    'banner:aube-legendaire',
+    'banner:table-de-guerre',
+    'banner:bibliotheque',
+    'banner:salle-des-veilles',
+    'banner:amphitheatre',
+    'banner:quartier-general',
+  ];
+  const ACCENTS = ['accent:or-ancien', 'accent:azur', 'accent:sauge', 'accent:camelia', 'accent:orchidee', 'accent:braise'];
+  let n = 0;
+  for (const persona of PERSONAS) {
+    const u = await db.user.findUnique({ where: { discordId: persona.user }, select: { id: true } });
+    if (!u) continue;
+    const viewer = { userId: u.id, canFinance: false };
+    const col = await idy.getCollection(db, viewer, END);
+    if (!col?.enabled) continue;
+    const order = ['LEGENDARY', 'EPIC', 'RARE', 'UNCOMMON', 'COMMON'];
+    const best = (kind: string) =>
+      col.items
+        .filter((i) => i.kind === kind && !i.locked && i.equippable)
+        .sort((a, b) => order.indexOf(a.rarity) - order.indexOf(b.rarity))[0]?.id;
+    const pick = (list: string[]) => col.items.find((i) => list[n % list.length] === i.id && !i.locked)?.id ?? null;
+    await idy.saveIdentity(
+      db,
+      viewer,
+      {
+        expectedVersion: 0,
+        frame: best('frame') ?? null,
+        banner: pick(BANNERS),
+        accent: pick(ACCENTS),
+        bio: `${persona.label} — carte de démonstration fictive.`,
+      },
+      END,
+    );
+    n++;
+  }
+  console.log(`Identités fictives équipées : ${n}.`);
   console.log('Jeu de démonstration prêt.');
   await db.$disconnect();
 }

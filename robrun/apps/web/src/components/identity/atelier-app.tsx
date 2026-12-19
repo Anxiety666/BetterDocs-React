@@ -286,7 +286,7 @@ export function AtelierApp({
                   aria-controls={`at-panel-${t.id}`}
                   tabIndex={tab === t.id ? 0 : -1}
                   onClick={() => setTab(t.id)}
-                  className="min-h-11"
+                  className="prog-tab"
                 >
                   {t.label}
                 </button>
