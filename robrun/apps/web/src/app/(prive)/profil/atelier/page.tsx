@@ -30,10 +30,10 @@ export default async function AtelierPage({ searchParams }: { searchParams: Prom
       variant="compact"
       subtitle="Composez votre carte de joueur. Tout se débloque par vos accomplissements réels."
     >
-      {collection && collection.enabled ? (
+      {collection?.enabled ? (
         <AtelierApp
           csrf={ctx.csrfToken}
-          collection={JSON.parse(JSON.stringify(collection))}
+          collection={collection}
           me={{
             name,
             username: ctx.user.username,
