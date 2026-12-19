@@ -1,0 +1,401 @@
+{
+  "phase": "13.6.1",
+  "modele": "flux.2-pro",
+  "styleBase": "Photorealistic 3D rendered game icon, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, tactical post-apocalyptic military style (same style as the existing premium icon library), single object centred, no text, no letters, no logo, no watermark, flat pure magenta #FF00FF background, no shadow on the background, object fully inside its cell with margin, readable at 32 px",
+  "grille": "2x2 (les planches 3x3 ont donné de moins bons objets : leçon 13.4.2)",
+  "megapixels": 4,
+  "coutPlancheMesure": 0.05625,
+  "icones": [
+    {
+      "id": "recompense-caisse",
+      "lot": "A",
+      "categorie": "récompenses",
+      "phase": "13.4.2 (remplacement)",
+      "sujet": "a closed steel military supply crate with stencil-less riveted panels and a brass latch",
+      "usage": "Remplace la caisse refusée (REWARD_ICON.crate) : coffres de récompense, saisons",
+      "priorite": 0
+    },
+    {
+      "id": "vide-recherche",
+      "lot": "A",
+      "categorie": "états vides",
+      "phase": "13.4.2 (remplacement)",
+      "sujet": "a pair of heavy steel binoculars with scratched lenses reflecting amber light",
+      "usage": "Remplace vide-recherche : recherche sans résultat (encyclopédie, recherche universelle)",
+      "priorite": 0
+    },
+    {
+      "id": "vide-hors-ligne",
+      "lot": "A",
+      "categorie": "états vides",
+      "phase": "13.4.2 (remplacement)",
+      "sujet": "a field radio with a bent telescopic antenna and a dark dial, no signal",
+      "usage": "Remplace vide-hors-ligne : page hors ligne de la PWA (13.6), erreurs réseau",
+      "priorite": 0
+    },
+    {
+      "id": "trophee-saison",
+      "lot": "A",
+      "categorie": "trophées",
+      "phase": "13.4.2 (remplacement)",
+      "sujet": "a dark steel trophy cup with a small bronze hourglass at its foot",
+      "usage": "Remplace trophee-saison : récompenses saisonnières, classements de saison",
+      "priorite": 0
+    },
+    {
+      "id": "erreur-verrou",
+      "lot": "A",
+      "categorie": "erreurs",
+      "phase": "13.6",
+      "sujet": "a heavy steel padlock with a red indicator lamp",
+      "usage": "Erreur 403 / accès refusé / contenu réservé",
+      "priorite": 0
+    },
+    {
+      "id": "erreur-introuvable",
+      "lot": "A",
+      "categorie": "erreurs",
+      "phase": "13.6",
+      "sujet": "a cracked brass compass with a spinning needle",
+      "usage": "Erreur 404 / opération ou fiche introuvable",
+      "priorite": 0
+    },
+    {
+      "id": "erreur-serveur",
+      "lot": "A",
+      "categorie": "erreurs",
+      "phase": "13.6",
+      "sujet": "a battered portable generator with an amber warning lamp",
+      "usage": "Erreur 500 / indisponibilité / panne Discord (503)",
+      "priorite": 0
+    },
+    {
+      "id": "notif-cloche",
+      "lot": "A",
+      "categorie": "notifications",
+      "phase": "13.6",
+      "sujet": "a brass alarm bell on a steel bracket",
+      "usage": "Notifications (site, aperçu Discord, étude Web Push)",
+      "priorite": 0
+    },
+    {
+      "id": "identite-atelier",
+      "lot": "B",
+      "categorie": "identité",
+      "phase": "13.5",
+      "sujet": "a workbench anvil holding a small steel banner and a paint brush",
+      "usage": "Atelier d'identité (en-tête, raccourcis)",
+      "priorite": 1
+    },
+    {
+      "id": "identite-collection",
+      "lot": "B",
+      "categorie": "identité",
+      "phase": "13.5",
+      "sujet": "a glass-front steel display case holding three small medals",
+      "usage": "Collection de cosmétiques",
+      "priorite": 1
+    },
+    {
+      "id": "identite-carte",
+      "lot": "B",
+      "categorie": "identité",
+      "phase": "13.5",
+      "sujet": "a dark steel player ID card with a bronze corner and a rank chevron, no text",
+      "usage": "Carte de joueur, export PNG, aperçu Discord",
+      "priorite": 1
+    },
+    {
+      "id": "identite-raccourcis",
+      "lot": "B",
+      "categorie": "identité",
+      "phase": "13.5",
+      "sujet": "a steel pin board with three brass pins and a red-ribbon marker",
+      "usage": "Raccourcis personnels, favoris, En partie",
+      "priorite": 1
+    },
+    {
+      "id": "pocket-minuteur",
+      "lot": "B",
+      "categorie": "mode En partie",
+      "phase": "13.6",
+      "sujet": "a rugged steel stopwatch with a red hand and a brass crown",
+      "usage": "Minuteurs du mode En partie",
+      "priorite": 1
+    },
+    {
+      "id": "pocket-aide-memoire",
+      "lot": "B",
+      "categorie": "mode En partie",
+      "phase": "13.6",
+      "sujet": "a steel clipboard with a paper checklist and a brass clip, no readable text",
+      "usage": "Aide-mémoire du mode En partie",
+      "priorite": 1
+    },
+    {
+      "id": "pocket-installer",
+      "lot": "B",
+      "categorie": "mode En partie",
+      "phase": "13.6",
+      "sujet": "a rugged phone case holding a dark phone with a small amber arrow glowing, no text",
+      "usage": "Installation de l'application (PWA), invite « Installer »",
+      "priorite": 1
+    },
+    {
+      "id": "notif-rappel",
+      "lot": "B",
+      "categorie": "notifications",
+      "phase": "13.6",
+      "sujet": "a steel wall clock with a red alarm hand and a brass rim",
+      "usage": "Rappels d'opération, comptes à rebours",
+      "priorite": 1
+    },
+    {
+      "id": "mission-combat",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "two crossed steel combat knives over a bronze plate",
+      "usage": "Mission : combat",
+      "priorite": 2
+    },
+    {
+      "id": "mission-butin",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "an open military duffel bag overflowing with brass and steel scrap",
+      "usage": "Mission : butin / collecte",
+      "priorite": 2
+    },
+    {
+      "id": "mission-logistique",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a stack of three steel ammunition boxes with a brass hand truck",
+      "usage": "Mission : logistique / ravitaillement",
+      "priorite": 2
+    },
+    {
+      "id": "mission-escorte",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a small armored truck seen from the front with amber headlights",
+      "usage": "Mission : escorte / transport",
+      "priorite": 2
+    },
+    {
+      "id": "mission-reconnaissance",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a steel periscope with a brass eyepiece and a red lens flare",
+      "usage": "Mission : reconnaissance",
+      "priorite": 2
+    },
+    {
+      "id": "mission-construction",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a steel claw hammer crossed with a brass wrench on a plate",
+      "usage": "Mission : construction",
+      "priorite": 2
+    },
+    {
+      "id": "banniere-escouade",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a steel flagpole with a plain dark cloth banner, a bronze finial, a red stripe (the colour is tinted in code per squad)",
+      "usage": "Bannière d'escouade (COMMAND CENTER, cartes)",
+      "priorite": 2
+    },
+    {
+      "id": "notif-depart",
+      "lot": "C",
+      "categorie": "missions et escouades",
+      "phase": "13.4/13.6",
+      "sujet": "a dark steel signal flare launcher pointing up with a red flare trail",
+      "usage": "Départ collectif, annonces de départ",
+      "priorite": 2
+    },
+    {
+      "id": "grade-eclaireur",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a steel heraldic shield emblem with a single bronze chevron and a small star, relief engraved",
+      "usage": "Grade Éclaireur (niveaux 10-19)",
+      "priorite": 3
+    },
+    {
+      "id": "grade-tacticien",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a steel heraldic shield emblem with a silver chess knight silhouette and two chevrons",
+      "usage": "Grade Tacticien (niveaux 40-49)",
+      "priorite": 3
+    },
+    {
+      "id": "grade-champion",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a steel heraldic shield emblem with a gold laurel wreath and three chevrons",
+      "usage": "Grade Champion (niveaux 60-74)",
+      "priorite": 3
+    },
+    {
+      "id": "grade-legende",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a dark steel heraldic shield emblem with a gold winged crest and a red gem",
+      "usage": "Grade Légende (niveaux 75-89)",
+      "priorite": 3
+    },
+    {
+      "id": "anneau-niveau-acier",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a circular steel ring frame, empty centre, brushed steel with small rivets",
+      "usage": "Cadre de niveau (centre vide : le numéro est écrit en code) — niveaux 1-29",
+      "priorite": 3
+    },
+    {
+      "id": "anneau-niveau-bronze",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a circular bronze ring frame, empty centre, engraved edge",
+      "usage": "Cadre de niveau — niveaux 30-59",
+      "priorite": 3
+    },
+    {
+      "id": "anneau-niveau-or",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a circular gold ring frame, empty centre, engraved laurel edge",
+      "usage": "Cadre de niveau — niveaux 60-89",
+      "priorite": 3
+    },
+    {
+      "id": "anneau-niveau-mythe",
+      "lot": "D",
+      "categorie": "grades et niveaux",
+      "phase": "13.3/13.5",
+      "sujet": "a circular dark steel ring frame, empty centre, with red-glowing runic cuts and gold studs",
+      "usage": "Cadre de niveau — niveaux 90-100",
+      "priorite": 3
+    },
+    {
+      "id": "saison-sceau",
+      "lot": "E",
+      "categorie": "saisons et événements",
+      "phase": "13.3/13.6",
+      "sujet": "a round steel wax-seal style stamp with a bronze star, no text",
+      "usage": "Récompense de saison : sceau",
+      "priorite": 4
+    },
+    {
+      "id": "saison-recompense",
+      "lot": "E",
+      "categorie": "saisons et événements",
+      "phase": "13.3/13.6",
+      "sujet": "a wrapped steel gift crate with a red ribbon and a brass tag",
+      "usage": "Récompense de saison : colis",
+      "priorite": 4
+    },
+    {
+      "id": "defi-evenement",
+      "lot": "E",
+      "categorie": "saisons et événements",
+      "phase": "13.3/13.6",
+      "sujet": "a steel flag-and-torch crossed over a bronze plate",
+      "usage": "Défis d'événement / de saison spéciale",
+      "priorite": 4
+    },
+    {
+      "id": "objectif-collectif-atteint",
+      "lot": "E",
+      "categorie": "saisons et événements",
+      "phase": "13.3/13.6",
+      "sujet": "a steel flag planted on a brass summit plate with a gold star",
+      "usage": "Objectif collectif atteint, célébration",
+      "priorite": 4
+    }
+  ],
+  "reutilisation": [
+    {
+      "element": "Les 100 niveaux",
+      "decision": "9 paliers → 5 écussons existants (niveau-1…5) + 4 grades nouveaux (lot D) + 4 anneaux ; le numéro 1-100 est écrit en code (texte), pas dans l'image",
+      "identifiants": "niveau-1…niveau-5, anneau-niveau-*, grade-*"
+    },
+    {
+      "element": "Médailles et trophées",
+      "decision": "existants : medaille-* (5), trophee-argent/bronze/or/couronne ; seul trophee-saison est à remplacer",
+      "identifiants": "MEDAL_ICON, TROPHY_ICON"
+    },
+    {
+      "element": "Titres et distinctions",
+      "decision": "plaques titre-commun/rare/legendaire existantes",
+      "identifiants": "TITLE_ICON"
+    },
+    {
+      "element": "Cadres de profil",
+      "decision": "profil-cadre-vitrine/legendaire existants ; 7 cadres cosmétiques rendus par CSS à partir de ces deux images (teinte)",
+      "identifiants": "PROFILE_FRAME_ICON"
+    },
+    {
+      "element": "Bannières de profil",
+      "decision": "8 bannières = fonds en code (dégradés neutres) : aucune image nécessaire",
+      "identifiants": "—"
+    },
+    {
+      "element": "Cartes de joueur",
+      "decision": "composées à partir des cadres, anneaux, médailles : aucune image supplémentaire hors identite-carte",
+      "identifiants": "cardsFor, card-image.ts"
+    },
+    {
+      "element": "Catégories de missions",
+      "decision": "cc-missions (générique) existe ; 6 icônes spécialisées proposées (lot C)",
+      "identifiants": "COMMAND_ICON"
+    },
+    {
+      "element": "Objectifs collectifs",
+      "decision": "clan-objectif, clan-sac-butin (intégrés en 13.6.1), clan-serie (prête, en attente de la métrique de série) + objectif-collectif-atteint (lot E)",
+      "identifiants": "CLAN_ICON"
+    },
+    {
+      "element": "Défis",
+      "decision": "defi-quotidien/hebdo/saison existants + defi-evenement (lot E)",
+      "identifiants": "CHALLENGE_ICON"
+    },
+    {
+      "element": "Notifications",
+      "decision": "bot-embleme + notif-cloche, notif-rappel, notif-depart (lots A, B, C) ; niveau/trophée réutilisent niveau-* et medaille-*",
+      "identifiants": "BOT_ICON"
+    },
+    {
+      "element": "Mode En partie",
+      "decision": "cc-operations, cc-wipe réutilisés ; 3 nouvelles (lot B) ; écran allumé = pictogramme interface existant",
+      "identifiants": "COMMAND_ICON"
+    },
+    {
+      "element": "États vides et erreurs",
+      "decision": "vide-coffre existant ; 2 remplacements + 3 erreurs (lot A)",
+      "identifiants": "EMPTY_ICON"
+    },
+    {
+      "element": "Fonctionnalités du bot",
+      "decision": "réutilisation des icônes d'univers existantes (univers-*), aucune génération : 6 catégories de commandes → univers-encyclopedie, -strategy, -intelligence, -command-center, -progression, -banque",
+      "identifiants": "UNIVERSE_ICON, iconThumb"
+    }
+  ]
+}

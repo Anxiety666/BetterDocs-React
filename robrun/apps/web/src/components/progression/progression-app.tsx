@@ -13,7 +13,7 @@ import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
 import { GameIcon } from '@/components/ui/game-icon';
 import type { CardMap } from '@robrun/core/src/identity/view';
 import { CardAvatar, LevelTag, cardOf } from '@/components/identity/card-bits';
-import { CHALLENGE_ICON, LEVEL_EMBLEM_LABEL, TITLE_ICON, levelIcon } from '@/lib/premium-art';
+import { CHALLENGE_ICON, CLAN_ICON, LEVEL_EMBLEM_LABEL, PROFILE_FRAME_ICON, TITLE_ICON, levelIcon } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
 interface LevelProgress {
@@ -442,9 +442,12 @@ function GoalCard({ g, cards }: { g: Goal; cards?: CardMap }) {
   return (
     <li className="card space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="font-medium">{g.title}</h3>
-          {g.description && <p className="text-sm text-dim">{g.description}</p>}
+        <div className="flex items-start gap-3">
+          <GameIcon id={g.financial ? CLAN_ICON.loot : CLAN_ICON.goal} size={40} className="shrink-0" />
+          <div>
+            <h3 className="font-medium">{g.title}</h3>
+            {g.description && <p className="text-sm text-dim">{g.description}</p>}
+          </div>
         </div>
         <span className="chip">{g.state === 'COMPLETED' ? 'Atteint' : g.state === 'EXPIRED' ? 'Expiré' : 'En cours'}</span>
       </div>
@@ -511,7 +514,8 @@ function Overview_({ o, csrf, goto, onChange }: { o: Overview; csrf: string; got
         <div className="space-y-6">
           <section aria-labelledby="vitrine" className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 id="vitrine" className="sec-title">
+              <h2 id="vitrine" className="sec-title flex items-center gap-2">
+                <GameIcon id={o.showcase.length >= 6 ? PROFILE_FRAME_ICON.legendary : PROFILE_FRAME_ICON.standard} size={32} />
                 Votre vitrine
               </h2>
               <button type="button" className="btn-quiet text-sm" onClick={() => goto('accomplissements')}>
