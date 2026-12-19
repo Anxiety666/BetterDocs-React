@@ -1,0 +1,69 @@
+{
+ "retouchees": [
+  "academie-cible",
+  "cc-wipe",
+  "clan-objectif",
+  "medaille-legendaire",
+  "niveau-5",
+  "profil-cadre-legendaire",
+  "recompense-cle",
+  "titre-legendaire",
+  "trophee-couronne"
+ ],
+ "rapport": {
+  "academie-cible": {
+   "avant_pct": 0.33,
+   "apres_pct": 0.0,
+   "pixels_corriges": 28,
+   "bande": 8368
+  },
+  "cc-wipe": {
+   "avant_pct": 0.31,
+   "apres_pct": 0.0,
+   "pixels_corriges": 57,
+   "bande": 18120
+  },
+  "clan-objectif": {
+   "avant_pct": 0.9,
+   "apres_pct": 0.0,
+   "pixels_corriges": 106,
+   "bande": 11752
+  },
+  "medaille-legendaire": {
+   "avant_pct": 3.08,
+   "apres_pct": 0.03,
+   "pixels_corriges": 725,
+   "bande": 23800
+  },
+  "niveau-5": {
+   "avant_pct": 6.28,
+   "apres_pct": 0.0,
+   "pixels_corriges": 1184,
+   "bande": 18858
+  },
+  "profil-cadre-legendaire": {
+   "avant_pct": 2.31,
+   "apres_pct": 0.0,
+   "pixels_corriges": 982,
+   "bande": 42521
+  },
+  "recompense-cle": {
+   "avant_pct": 0.31,
+   "apres_pct": 0.0,
+   "pixels_corriges": 44,
+   "bande": 14378
+  },
+  "titre-legendaire": {
+   "avant_pct": 0.78,
+   "apres_pct": 0.0,
+   "pixels_corriges": 226,
+   "bande": 29150
+  },
+  "trophee-couronne": {
+   "avant_pct": 0.6,
+   "apres_pct": 0.26,
+   "pixels_corriges": 251263,
+   "bande": 32735
+  }
+ }
+}

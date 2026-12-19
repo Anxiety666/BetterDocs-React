@@ -1,0 +1,278 @@
+{
+ "academie-cible": {
+  "avant_pct": 0.33,
+  "apres_pct": 0.0,
+  "pixels_corriges": 28,
+  "bande": 8368
+ },
+ "academie-diplome": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 13240
+ },
+ "academie-podium": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 16048
+ },
+ "bot-embleme": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 11257
+ },
+ "cc-escouades": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 10360
+ },
+ "cc-missions": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 17123
+ },
+ "cc-operations": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12531
+ },
+ "cc-wipe": {
+  "avant_pct": 0.31,
+  "apres_pct": 0.0,
+  "pixels_corriges": 57,
+  "bande": 18120
+ },
+ "clan-objectif": {
+  "avant_pct": 0.9,
+  "apres_pct": 0.0,
+  "pixels_corriges": 106,
+  "bande": 11752
+ },
+ "clan-sac-butin": {
+  "avant_pct": 0.08,
+  "apres_pct": 0.0,
+  "pixels_corriges": 9,
+  "bande": 11571
+ },
+ "clan-serie": {
+  "avant_pct": 0.13,
+  "apres_pct": 0.07,
+  "pixels_corriges": 9,
+  "bande": 15145
+ },
+ "defi-hebdo": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 11227
+ },
+ "defi-quotidien": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12582
+ },
+ "defi-saison": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 11199
+ },
+ "medaille-commune": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 13648
+ },
+ "medaille-epique": {
+  "avant_pct": 0.01,
+  "apres_pct": 0.0,
+  "pixels_corriges": 2,
+  "bande": 18815
+ },
+ "medaille-legendaire": {
+  "avant_pct": 3.08,
+  "apres_pct": 0.03,
+  "pixels_corriges": 725,
+  "bande": 23800
+ },
+ "medaille-peu-commune": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 13428
+ },
+ "medaille-rare": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 13074
+ },
+ "niveau-1": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12262
+ },
+ "niveau-2": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 10949
+ },
+ "niveau-3": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12724
+ },
+ "niveau-4": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 11400
+ },
+ "niveau-5": {
+  "avant_pct": 6.28,
+  "apres_pct": 0.0,
+  "pixels_corriges": 1184,
+  "bande": 18858
+ },
+ "profil-cadre-legendaire": {
+  "avant_pct": 2.31,
+  "apres_pct": 0.0,
+  "pixels_corriges": 982,
+  "bande": 42521
+ },
+ "profil-cadre-vitrine": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 21930
+ },
+ "recompense-cle": {
+  "avant_pct": 0.31,
+  "apres_pct": 0.0,
+  "pixels_corriges": 44,
+  "bande": 14378
+ },
+ "recompense-coffre": {
+  "avant_pct": 0.01,
+  "apres_pct": 0.0,
+  "pixels_corriges": 1,
+  "bande": 12151
+ },
+ "recompense-jeton": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 10171
+ },
+ "titre-commun": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 11730
+ },
+ "titre-legendaire": {
+  "avant_pct": 0.78,
+  "apres_pct": 0.0,
+  "pixels_corriges": 226,
+  "bande": 29150
+ },
+ "titre-rare": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 13146
+ },
+ "trophee-argent": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 1,
+  "bande": 22484
+ },
+ "trophee-bronze": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 1,
+  "bande": 20512
+ },
+ "trophee-couronne": {
+  "avant_pct": 0.6,
+  "apres_pct": 0.26,
+  "pixels_corriges": 251263,
+  "bande": 32735
+ },
+ "trophee-or": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 20738
+ },
+ "univers-academy": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 17628
+ },
+ "univers-banque": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 14122
+ },
+ "univers-command-center": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 19343
+ },
+ "univers-encyclopedie": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12162
+ },
+ "univers-intelligence": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 19193
+ },
+ "univers-live": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 18602
+ },
+ "univers-progression": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12350
+ },
+ "univers-qg": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 15008
+ },
+ "univers-strategy": {
+  "avant_pct": 0.0,
+  "apres_pct": 0.0,
+  "pixels_corriges": 0,
+  "bande": 12057
+ },
+ "vide-coffre": {
+  "avant_pct": 0.23,
+  "apres_pct": 0.0,
+  "pixels_corriges": 35,
+  "bande": 15330
+ }
+}
