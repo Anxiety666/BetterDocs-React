@@ -6,10 +6,7 @@
       "promptId": "Q2:j041",
       "modele": "flux.2-pro",
       "graine": "8301",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "academie-cible",
       "sha256Original": "96ad7543e931b4f6b7d2492887151ff1c215cc6c9e313f9fc1e86f9e68ff1a65",
       "sha256Master": "0a61c3b4bba38faf3e854d5411f3d0ded230144506f9f9a63d5b90b5a0d696a1",
@@ -30,10 +27,7 @@
       "promptId": "R3:j044",
       "modele": "flux.2-pro",
       "graine": "8502",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "academie-diplome",
       "sha256Original": "93856d0fe067653fefd31ad00419d35a179557d5f65b2d01bff5b7ea8c4da57a",
       "sha256Master": "eae8ecc289bc45778c17b7d97b53d69e5402ae697a46a03b754614d1d7dcdd1d",
@@ -43,10 +37,7 @@
         "contrast32": 64.5,
         "semiTransparent": 0.0,
         "opaque": 0.231,
-        "issues": [
-          "résidu de fond 0.418%",
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["résidu de fond 0.418%", "objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -57,10 +48,7 @@
       "promptId": "R3:j044",
       "modele": "flux.2-pro",
       "graine": "8502",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "academie-podium",
       "sha256Original": "93856d0fe067653fefd31ad00419d35a179557d5f65b2d01bff5b7ea8c4da57a",
       "sha256Master": "51587c6c96ea27a1f5d8ff65b6af612b4d1bdf75b8c0335441adee1565d19276",
@@ -70,9 +58,7 @@
         "contrast32": 40.8,
         "semiTransparent": 0.0,
         "opaque": 0.452,
-        "issues": [
-          "résidu de fond 1.316%"
-        ],
+        "issues": ["résidu de fond 1.316%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -83,10 +69,7 @@
       "promptId": "R4:j045",
       "modele": "flux.2-pro",
       "graine": "8510",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "bot-embleme",
       "sha256Original": "e1a54762c6bf31fa8c8b3cbd0dbfc5dc402b085c3049234b2b8eb474cbb16361",
       "sha256Master": "d250fcbaf4cc0dd60fbb7ce66b6e7c8c428ef8c49e96f9de6824b467132431b8",
@@ -96,9 +79,7 @@
         "contrast32": 41.6,
         "semiTransparent": 0.0,
         "opaque": 0.592,
-        "issues": [
-          "résidu de fond 3.058%"
-        ],
+        "issues": ["résidu de fond 3.058%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -109,10 +90,7 @@
       "promptId": "P3:j030",
       "modele": "flux.2-pro",
       "graine": "8101",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "cc-escouades",
       "sha256Original": "68fbea9192d1ead0fcf412570225c108822f7dae2cdbd2e23a72391ef18605b5",
       "sha256Master": "99a0fb51bbf2e2c7f7a88b4113c82111d0c8dec010658dca964880eb12bb2fef",
@@ -133,10 +111,7 @@
       "promptId": "P3:j030",
       "modele": "flux.2-pro",
       "graine": "8101",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "cc-missions",
       "sha256Original": "68fbea9192d1ead0fcf412570225c108822f7dae2cdbd2e23a72391ef18605b5",
       "sha256Master": "d0d7fc137ef2c1fcdf26c9eae4d87dc33bc91f481551e64ace829bfe861f71f0",
@@ -146,9 +121,7 @@
         "contrast32": 32.8,
         "semiTransparent": 0.0,
         "opaque": 0.493,
-        "issues": [
-          "résidu de fond 2.372%"
-        ],
+        "issues": ["résidu de fond 2.372%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -159,10 +132,7 @@
       "promptId": "P3:j030",
       "modele": "flux.2-pro",
       "graine": "8101",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "cc-operations",
       "sha256Original": "68fbea9192d1ead0fcf412570225c108822f7dae2cdbd2e23a72391ef18605b5",
       "sha256Master": "f694adc6020f0574cba9ccf5ce40796247118de838222f24a71e58be9b201927",
@@ -183,10 +153,7 @@
       "promptId": "P4:j031",
       "modele": "flux.2-pro",
       "graine": "8102",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "cc-wipe",
       "sha256Original": "acdac14e783816cd6a621bbf2b296992365f05380d69009b7399de9cb1496877",
       "sha256Master": "490774e6930b319e159ec3a6c355dcd39b606094001e28d799fee6ebdb65c6af",
@@ -196,9 +163,7 @@
         "contrast32": 33.3,
         "semiTransparent": 0.0,
         "opaque": 0.364,
-        "issues": [
-          "résidu de fond 4.092%"
-        ],
+        "issues": ["résidu de fond 4.092%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -209,10 +174,7 @@
       "promptId": "Q2:j041",
       "modele": "flux.2-pro",
       "graine": "8301",
-      "case": [
-        1,
-        2
-      ],
+      "case": [1, 2],
       "caseNom": "clan-objectif",
       "sha256Original": "96ad7543e931b4f6b7d2492887151ff1c215cc6c9e313f9fc1e86f9e68ff1a65",
       "sha256Master": "12619ec65a06ef7f84be1150361712118e4915f95477f79e8884b8bfd30b8a7c",
@@ -222,9 +184,7 @@
         "contrast32": 23.6,
         "semiTransparent": 0.0,
         "opaque": 0.269,
-        "issues": [
-          "objet trop petit dans le cadre (27%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (27%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -235,10 +195,7 @@
       "promptId": "Q2:j041",
       "modele": "flux.2-pro",
       "graine": "8301",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "clan-sac-butin",
       "sha256Original": "96ad7543e931b4f6b7d2492887151ff1c215cc6c9e313f9fc1e86f9e68ff1a65",
       "sha256Master": "f47edf13a4f755bbc9cccb1840c97bf6d35410399ad6d2ae144b55327aba4d4a",
@@ -259,10 +216,7 @@
       "promptId": "Q2:j041",
       "modele": "flux.2-pro",
       "graine": "8301",
-      "case": [
-        2,
-        0
-      ],
+      "case": [2, 0],
       "caseNom": "clan-serie",
       "sha256Original": "96ad7543e931b4f6b7d2492887151ff1c215cc6c9e313f9fc1e86f9e68ff1a65",
       "sha256Master": "ae7e6cb2843e3be0ed7733d276cc98ad14c64a961f2597a950559fcfd1df14bc",
@@ -283,10 +237,7 @@
       "promptId": "R1:j042",
       "modele": "flux.2-pro",
       "graine": "8500",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "defi-hebdo",
       "sha256Original": "49ac582c788d4f8ed83b72878bffed01fbe99a3f92ba2c5af6b092c06db1bbef",
       "sha256Master": "e510b49e58cd6e037b35f695e75e6e0e4e0601b45ebf598d007cba094dee9447",
@@ -307,10 +258,7 @@
       "promptId": "P7:j034",
       "modele": "flux.2-pro",
       "graine": "8105",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "defi-quotidien",
       "sha256Original": "25c83dccf74241e2639da515f3cfa629d6d79521087bba62e2952b7af6bfd6b8",
       "sha256Master": "88e74369569aa63172455ba824d28d6b3f8d7645ba848ecf99441d13e322d17b",
@@ -331,15 +279,12 @@
       "promptId": "R1:j042",
       "modele": "flux.2-pro",
       "graine": "8500",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "defi-saison",
       "sha256Original": "49ac582c788d4f8ed83b72878bffed01fbe99a3f92ba2c5af6b092c06db1bbef",
       "sha256Master": "eb7c67459e1956a7edba92709975eab2dfde21bf96cc3b5e368867dceff4a80a",
       "qualiteAuto": {
-        "magentaResidue": 5e-05,
+        "magentaResidue": 5e-5,
         "fill": 0.574,
         "contrast32": 28.7,
         "semiTransparent": 0.0,
@@ -355,10 +300,7 @@
       "promptId": "P5:j032",
       "modele": "flux.2-pro",
       "graine": "8103",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "medaille-commune",
       "sha256Original": "8965e9aa6aa40ed1cab5f6676a3877686be16c7a53bec03d17353e43a7818d40",
       "sha256Master": "9ead75f0dff6f1fe3e9d8e2f5a2bfc7f419c2fdd0ee90d7cc349e7f829e612be",
@@ -368,9 +310,7 @@
         "contrast32": 32.5,
         "semiTransparent": 0.0,
         "opaque": 0.302,
-        "issues": [
-          "résidu de fond 0.803%"
-        ],
+        "issues": ["résidu de fond 0.803%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -381,10 +321,7 @@
       "promptId": "P6:j033",
       "modele": "flux.2-pro",
       "graine": "8104",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "medaille-epique",
       "sha256Original": "f309e11f1efe2ce73869ce9ee7ada360ecd60b3e71066f26f4b62c81bfd66385",
       "sha256Master": "cef3a0f53033742669e71989e1a043556ca833e909581620cd1ca934f0782939",
@@ -405,10 +342,7 @@
       "promptId": "medaille-legendaire:j036",
       "modele": "flux.2-pro",
       "graine": "8251",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "medaille-legendaire",
       "sha256Original": "9e6f3e701273e756f73c5cd7874ed73cf77a598dcb824c8cb21b70379293e5da",
       "sha256Master": "9074e72b3b9dc095069baaf00e687e8e4c8fc88a502bb52d88782f0dbf3cc60f",
@@ -429,10 +363,7 @@
       "promptId": "P5:j032",
       "modele": "flux.2-pro",
       "graine": "8103",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "medaille-peu-commune",
       "sha256Original": "8965e9aa6aa40ed1cab5f6676a3877686be16c7a53bec03d17353e43a7818d40",
       "sha256Master": "cb114142f2447d694eca99ca4ea43080c5238b716056a15832009965681de408",
@@ -453,10 +384,7 @@
       "promptId": "P5:j032",
       "modele": "flux.2-pro",
       "graine": "8103",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "medaille-rare",
       "sha256Original": "8965e9aa6aa40ed1cab5f6676a3877686be16c7a53bec03d17353e43a7818d40",
       "sha256Master": "dcfedc66889e55fdb7e66caf91281c5857964374843f7a3bff1499555b8edf7e",
@@ -466,9 +394,7 @@
         "contrast32": 28.5,
         "semiTransparent": 0.0,
         "opaque": 0.318,
-        "issues": [
-          "résidu de fond 1.305%"
-        ],
+        "issues": ["résidu de fond 1.305%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -479,10 +405,7 @@
       "promptId": "P4:j031",
       "modele": "flux.2-pro",
       "graine": "8102",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "niveau-1",
       "sha256Original": "acdac14e783816cd6a621bbf2b296992365f05380d69009b7399de9cb1496877",
       "sha256Master": "119416a61a7163b54ccb1e91d0d5ca9e168af064d8ec9cde95642c42caf58adb",
@@ -492,9 +415,7 @@
         "contrast32": 26.0,
         "semiTransparent": 0.0,
         "opaque": 0.449,
-        "issues": [
-          "résidu de fond 1.598%"
-        ],
+        "issues": ["résidu de fond 1.598%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -505,15 +426,12 @@
       "promptId": "P4:j031",
       "modele": "flux.2-pro",
       "graine": "8102",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "niveau-2",
       "sha256Original": "acdac14e783816cd6a621bbf2b296992365f05380d69009b7399de9cb1496877",
       "sha256Master": "d7337e96152836f073b51708b97852c4d651b4368f52e277e785e8c768d84e1f",
       "qualiteAuto": {
-        "magentaResidue": 3e-05,
+        "magentaResidue": 3e-5,
         "fill": 0.479,
         "contrast32": 42.3,
         "semiTransparent": 0.0,
@@ -529,10 +447,7 @@
       "promptId": "P4:j031",
       "modele": "flux.2-pro",
       "graine": "8102",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "niveau-3",
       "sha256Original": "acdac14e783816cd6a621bbf2b296992365f05380d69009b7399de9cb1496877",
       "sha256Master": "65d623df6ec8799a52f1726ebd26d68faf2d128214a3c8760ff3f0791a72d025",
@@ -553,10 +468,7 @@
       "promptId": "P5:j032",
       "modele": "flux.2-pro",
       "graine": "8103",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "niveau-4",
       "sha256Original": "8965e9aa6aa40ed1cab5f6676a3877686be16c7a53bec03d17353e43a7818d40",
       "sha256Master": "af00e81bde0616617f2ea5478bb04d95553f2c6c56f1e469201c1fa538c9bd43",
@@ -577,10 +489,7 @@
       "promptId": "niveau-5:j035",
       "modele": "flux.2-pro",
       "graine": "8250",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "niveau-5",
       "sha256Original": "8fea28284a6d18ff6c64cccaa055f88d44aa56a2443f2e8d30c00b1fb3503450",
       "sha256Master": "1990f43b63d5ecd5a2c1072b3c47409defe29dafdf1ed5951746c2fd50aaa2e3",
@@ -601,10 +510,7 @@
       "promptId": "profil-cadre-legendaire:j039",
       "modele": "flux.2-pro",
       "graine": "8254",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "profil-cadre-legendaire",
       "sha256Original": "b9f10f3a878d664b09abc9090b87449dd2bcc2231ee411d77883da89509e0aa5",
       "sha256Master": "fd0909324461dd5a981efb2ba418dbacabae90fb8bf4b25501a0404165b0497a",
@@ -625,22 +531,17 @@
       "promptId": "R2:j043",
       "modele": "flux.2-pro",
       "graine": "8501",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "profil-cadre-vitrine",
       "sha256Original": "6c9593faa1cbdcca37e48d038eeb9b9b73438365277f9545497e061442c55beb",
       "sha256Master": "26cb2d95ca82106d4cc8fb4be97800076c373db863763b99f5226df136c66f5f",
       "qualiteAuto": {
-        "magentaResidue": 1e-05,
+        "magentaResidue": 1e-5,
         "fill": 0.293,
         "contrast32": 36.6,
         "semiTransparent": 0.0,
         "opaque": 0.293,
-        "issues": [
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -651,10 +552,7 @@
       "promptId": "R2:j043",
       "modele": "flux.2-pro",
       "graine": "8501",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "recompense-cle",
       "sha256Original": "6c9593faa1cbdcca37e48d038eeb9b9b73438365277f9545497e061442c55beb",
       "sha256Master": "3762f8cbe6c90917314e78018e274feec87835b62ca3c4ba73ebc7a2dc0ed235",
@@ -664,10 +562,7 @@
         "contrast32": 44.9,
         "semiTransparent": 0.0,
         "opaque": 0.168,
-        "issues": [
-          "résidu de fond 1.979%",
-          "objet trop petit dans le cadre (17%)"
-        ],
+        "issues": ["résidu de fond 1.979%", "objet trop petit dans le cadre (17%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -678,15 +573,12 @@
       "promptId": "R2:j043",
       "modele": "flux.2-pro",
       "graine": "8501",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "recompense-coffre",
       "sha256Original": "6c9593faa1cbdcca37e48d038eeb9b9b73438365277f9545497e061442c55beb",
       "sha256Master": "6221c252f9b1920cd80954ab0d652c541102216c3d681700e265c885b2171ca5",
       "qualiteAuto": {
-        "magentaResidue": 4e-05,
+        "magentaResidue": 4e-5,
         "fill": 0.452,
         "contrast32": 40.6,
         "semiTransparent": 0.0,
@@ -702,15 +594,12 @@
       "promptId": "R2:j043",
       "modele": "flux.2-pro",
       "graine": "8501",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "recompense-jeton",
       "sha256Original": "6c9593faa1cbdcca37e48d038eeb9b9b73438365277f9545497e061442c55beb",
       "sha256Master": "5b35af74331cea6c43687957afac410ecf0e9a49f353e050c12acd7bd8bea5c7",
       "qualiteAuto": {
-        "magentaResidue": 2e-05,
+        "magentaResidue": 2e-5,
         "fill": 0.558,
         "contrast32": 43.5,
         "semiTransparent": 0.0,
@@ -726,10 +615,7 @@
       "promptId": "P7:j034",
       "modele": "flux.2-pro",
       "graine": "8105",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "titre-commun",
       "sha256Original": "25c83dccf74241e2639da515f3cfa629d6d79521087bba62e2952b7af6bfd6b8",
       "sha256Master": "2738da03fd8cec5cecb3ca7941c0cd52e2d3eebb50218e0f9dcad5659f771a2a",
@@ -750,10 +636,7 @@
       "promptId": "titre-legendaire:j038",
       "modele": "flux.2-pro",
       "graine": "8253",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "titre-legendaire",
       "sha256Original": "2f8c2ace7f99a6d48f34a6f3e16183e52345fa75b3dd436defd2d16680a46b32",
       "sha256Master": "a9ae022aa2ef8a700d10d8257cb44233fe8c1d6359e85384cfc3be30b6672568",
@@ -763,10 +646,7 @@
         "contrast32": 40.7,
         "semiTransparent": 0.0,
         "opaque": 0.27,
-        "issues": [
-          "résidu de fond 0.837%",
-          "objet trop petit dans le cadre (27%)"
-        ],
+        "issues": ["résidu de fond 0.837%", "objet trop petit dans le cadre (27%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -777,10 +657,7 @@
       "promptId": "P7:j034",
       "modele": "flux.2-pro",
       "graine": "8105",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "titre-rare",
       "sha256Original": "25c83dccf74241e2639da515f3cfa629d6d79521087bba62e2952b7af6bfd6b8",
       "sha256Master": "1a1bbb40e12c25997c2a843dc1341a92832accf143b13707681766d881f5b0cc",
@@ -801,10 +678,7 @@
       "promptId": "P6:j033",
       "modele": "flux.2-pro",
       "graine": "8104",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "trophee-argent",
       "sha256Original": "f309e11f1efe2ce73869ce9ee7ada360ecd60b3e71066f26f4b62c81bfd66385",
       "sha256Master": "fdd23fa94b2d74f784cdba657db9377049d04d7b74684f2ccce4c3720a5e7620",
@@ -814,9 +688,7 @@
         "contrast32": 49.6,
         "semiTransparent": 0.0,
         "opaque": 0.324,
-        "issues": [
-          "résidu de fond 1.093%"
-        ],
+        "issues": ["résidu de fond 1.093%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -827,10 +699,7 @@
       "promptId": "P6:j033",
       "modele": "flux.2-pro",
       "graine": "8104",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "trophee-bronze",
       "sha256Original": "f309e11f1efe2ce73869ce9ee7ada360ecd60b3e71066f26f4b62c81bfd66385",
       "sha256Master": "282728d40a655b16a5eac5dd74879f541ff59d28a29f73f7429cdb84b3e18877",
@@ -851,10 +720,7 @@
       "promptId": "trophee-couronne:j037",
       "modele": "flux.2-pro",
       "graine": "8252",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "trophee-couronne",
       "sha256Original": "b3a6175985c93c62e524af671b4462200fb6167f8a5082c559080cd8c2f4041d",
       "sha256Master": "6e5a6aa630da052664c2ac1c1d695f079fec12ae7d2fa610df1c260cc2a1b80d",
@@ -875,10 +741,7 @@
       "promptId": "P6:j033",
       "modele": "flux.2-pro",
       "graine": "8104",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "trophee-or",
       "sha256Original": "f309e11f1efe2ce73869ce9ee7ada360ecd60b3e71066f26f4b62c81bfd66385",
       "sha256Master": "c67ecc5d22aa0030feb1549fdd6ff85574a9e0f83ba2d63d38b15441d8b01397",
@@ -899,10 +762,7 @@
       "promptId": "R1:j042",
       "modele": "flux.2-pro",
       "graine": "8500",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "univers-academy",
       "sha256Original": "49ac582c788d4f8ed83b72878bffed01fbe99a3f92ba2c5af6b092c06db1bbef",
       "sha256Master": "393dd52a57202ed47a77e614f608ac790f62dcbe2ea215f6af7f5562b63bf7ba",
@@ -912,9 +772,7 @@
         "contrast32": 26.7,
         "semiTransparent": 0.0,
         "opaque": 0.262,
-        "issues": [
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -925,10 +783,7 @@
       "promptId": "P2:j029",
       "modele": "flux.2-pro",
       "graine": "8100",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "univers-banque",
       "sha256Original": "baf66a42c9e3c5a753adcb7f78206babb42d88f31e9bbdf0d3f2ea6508222b10",
       "sha256Master": "5b0f61d44fd1af566482d3e73ef2b80106784bacdb29a44de854adbb290120aa",
@@ -949,10 +804,7 @@
       "promptId": "P2:j029",
       "modele": "flux.2-pro",
       "graine": "8100",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "univers-command-center",
       "sha256Original": "baf66a42c9e3c5a753adcb7f78206babb42d88f31e9bbdf0d3f2ea6508222b10",
       "sha256Master": "780bdfd2e540c39c932044f31a60d63b9400d1135f1372302d6851077d8b758a",
@@ -962,9 +814,7 @@
         "contrast32": 39.7,
         "semiTransparent": 0.0,
         "opaque": 0.279,
-        "issues": [
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -975,15 +825,12 @@
       "promptId": "P1:j028",
       "modele": "flux.2-pro",
       "graine": "8000",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "univers-encyclopedie",
       "sha256Original": "1d52d789cf3f1b9c7c744224ff1622e5cf873988f5b9e6cf12d325428fe41334",
       "sha256Master": "6e989f08133e8292a6728cd976bb9e2b09aab000e2058b798d0f38387ae52c26",
       "qualiteAuto": {
-        "magentaResidue": 1e-05,
+        "magentaResidue": 1e-5,
         "fill": 0.586,
         "contrast32": 20.0,
         "semiTransparent": 0.0,
@@ -999,10 +846,7 @@
       "promptId": "P2:j029",
       "modele": "flux.2-pro",
       "graine": "8100",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "univers-intelligence",
       "sha256Original": "baf66a42c9e3c5a753adcb7f78206babb42d88f31e9bbdf0d3f2ea6508222b10",
       "sha256Master": "0099470fab90c7728cdf5871897d957ae6d4c23c045d2db176e14eb7d0a30f37",
@@ -1012,9 +856,7 @@
         "contrast32": 44.2,
         "semiTransparent": 0.0,
         "opaque": 0.307,
-        "issues": [
-          "résidu de fond 1.662%"
-        ],
+        "issues": ["résidu de fond 1.662%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -1025,10 +867,7 @@
       "promptId": "P2:j029",
       "modele": "flux.2-pro",
       "graine": "8100",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "univers-live",
       "sha256Original": "baf66a42c9e3c5a753adcb7f78206babb42d88f31e9bbdf0d3f2ea6508222b10",
       "sha256Master": "400fb9585df9bc5ecab1ef0d3e871572913adcc486d06f802e4e0f07436ba0a6",
@@ -1038,9 +877,7 @@
         "contrast32": 36.2,
         "semiTransparent": 0.0,
         "opaque": 0.385,
-        "issues": [
-          "résidu de fond 0.664%"
-        ],
+        "issues": ["résidu de fond 0.664%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -1051,10 +888,7 @@
       "promptId": "P3:j030",
       "modele": "flux.2-pro",
       "graine": "8101",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "univers-progression",
       "sha256Original": "68fbea9192d1ead0fcf412570225c108822f7dae2cdbd2e23a72391ef18605b5",
       "sha256Master": "0aa23077b26f56070ebb0fee911a1e62bc324509c348f4add9ecb48d3cbe55ef",
@@ -1064,9 +898,7 @@
         "contrast32": 44.0,
         "semiTransparent": 0.0,
         "opaque": 0.49,
-        "issues": [
-          "résidu de fond 0.758%"
-        ],
+        "issues": ["résidu de fond 0.758%"],
         "ok": false
       },
       "revueHumaine": "retenue",
@@ -1077,10 +909,7 @@
       "promptId": "P1:j028",
       "modele": "flux.2-pro",
       "graine": "8000",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "univers-qg",
       "sha256Original": "1d52d789cf3f1b9c7c744224ff1622e5cf873988f5b9e6cf12d325428fe41334",
       "sha256Master": "eb6206e234cdf7a666a7df0a70550541fb1a3e5107d8afa0b253ab8a3ab7a643",
@@ -1101,15 +930,12 @@
       "promptId": "P1:j028",
       "modele": "flux.2-pro",
       "graine": "8000",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "univers-strategy",
       "sha256Original": "1d52d789cf3f1b9c7c744224ff1622e5cf873988f5b9e6cf12d325428fe41334",
       "sha256Master": "73a74c68416dbc0e5b9a88b5ab26ee47abd5fb0e020a12aad69d5bc9630054dc",
       "qualiteAuto": {
-        "magentaResidue": 4e-05,
+        "magentaResidue": 4e-5,
         "fill": 0.582,
         "contrast32": 46.6,
         "semiTransparent": 0.0,
@@ -1125,10 +951,7 @@
       "promptId": "Q2:j041",
       "modele": "flux.2-pro",
       "graine": "8301",
-      "case": [
-        0,
-        2
-      ],
+      "case": [0, 2],
       "caseNom": "vide-coffre",
       "sha256Original": "96ad7543e931b4f6b7d2492887151ff1c215cc6c9e313f9fc1e86f9e68ff1a65",
       "sha256Master": "f48433eaaa0367b5d9dadb9fae02267013574caf86db89746de454e0ab76ed4a",
@@ -1151,13 +974,5 @@
     "vide-hors-ligne": "prise (R4) : corps noir mat creusé par le détourage ; antenne (Q2) : mât fin illisible",
     "trophee-saison": "disque encoché sans rapport avec un trophée de saison"
   },
-  "tailles": [
-    32,
-    48,
-    64,
-    96,
-    128,
-    256,
-    512
-  ]
+  "tailles": [32, 48, 64, 96, 128, 256, 512]
 }

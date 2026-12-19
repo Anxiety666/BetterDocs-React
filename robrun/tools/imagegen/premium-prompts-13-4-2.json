@@ -8,12 +8,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-qg",
-        "univers-encyclopedie",
-        "univers-strategy",
-        "univers-academy"
-      ],
+      "icones": ["univers-qg", "univers-encyclopedie", "univers-strategy", "univers-academy"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, flat pure magenta #FF00FF background with no shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a fortified command bunker door with a heavy steel wheel lock, amber lamp above; top-right: a thick riveted steel field codex, closed, with a brass clasp and a red ribbon marker; bottom-left: a brass tactical compass and ruler on a steel plate, red north needle; bottom-right: a graduation cap made of dark steel plates with a bronze tassel"
     },
     {
@@ -21,12 +16,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-intelligence",
-        "univers-live",
-        "univers-command-center",
-        "univers-banque"
-      ],
+      "icones": ["univers-intelligence", "univers-live", "univers-command-center", "univers-banque"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a salvaged military radio receiver with a glowing amber dial and antenna; top-right: a heavy steel signal beacon lamp emitting a red glow; bottom-left: a steel strategy table with a map and small bronze markers seen at a three-quarter angle; bottom-right: a riveted steel vault safe with bronze hinges, door slightly open, warm amber light inside"
     },
     {
@@ -34,12 +24,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-progression",
-        "cc-operations",
-        "cc-escouades",
-        "cc-missions"
-      ],
+      "icones": ["univers-progression", "cc-operations", "cc-escouades", "cc-missions"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a stack of three ascending metal chevrons with a glowing red edge; top-right: a rolled tactical map and a bronze pin on a steel clipboard; bottom-left: three interlocked dark steel shield badges in a triangle; bottom-right: a sealed steel mission dossier case with a red band and a bronze latch"
     },
     {
@@ -47,12 +32,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "cc-wipe",
-        "niveau-1",
-        "niveau-2",
-        "niveau-3"
-      ],
+      "icones": ["cc-wipe", "niveau-1", "niveau-2", "niveau-3"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a heavy old-fashioned steel stopwatch with a red countdown sector; top-right: a shield-shaped emblem of raw dark steel engraved with one chevron; bottom-left: a shield-shaped emblem of dark steel with bronze trim engraved with two chevrons; bottom-right: a shield-shaped emblem with polished silver trim engraved with three chevrons"
     },
     {
@@ -60,12 +40,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "niveau-4",
-        "medaille-commune",
-        "medaille-peu-commune",
-        "medaille-rare"
-      ],
+      "icones": ["niveau-4", "medaille-commune", "medaille-peu-commune", "medaille-rare"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a shield-shaped emblem with ornate gold trim and a small star, engraved with chevrons; top-right: a plain round steel medal on a short red ribbon; bottom-left: a round steel medal with a bronze rim on a red ribbon; bottom-right: a round medal with a silver rim and a central engraved star on a red ribbon"
     },
     {
@@ -73,12 +48,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "medaille-epique",
-        "trophee-bronze",
-        "trophee-argent",
-        "trophee-or"
-      ],
+      "icones": ["medaille-epique", "trophee-bronze", "trophee-argent", "trophee-or"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a round medal with a gold rim, engraved laurel and an amber gem on a red ribbon; top-right: a bronze trophy cup with two handles on a dark steel base; bottom-left: a polished silver trophy cup with two handles on a dark steel base; bottom-right: a gold trophy cup with two handles and an engraved band on a dark steel base"
     },
     {
@@ -86,12 +56,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "trophee-saison",
-        "titre-commun",
-        "titre-rare",
-        "defi-quotidien"
-      ],
+      "icones": ["trophee-saison", "titre-commun", "titre-rare", "defi-quotidien"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a tall gold and steel trophy with a globe-like top and amber lights on the base; top-right: a small rectangular raw steel nameplate with four rivets, blank face; bottom-left: a rectangular steel nameplate with silver border and four rivets, blank face; bottom-right: a round steel target token with one graduation notch, bronze rim"
     },
     {
@@ -135,12 +100,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "bot-embleme",
-        "vide-hors-ligne",
-        "recompense-caisse",
-        "vide-recherche"
-      ],
+      "icones": ["bot-embleme", "vide-hors-ligne", "recompense-caisse", "vide-recherche"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a round steel shield badge with a glowing amber lantern shape in relief at the centre, red rim, bronze ring; top-right: an unplugged steel power plug with bronze prongs and a short cut cable lying coiled beside it; bottom-left: a closed rectangular dark steel supply crate with a hinged lid, two side handles and bronze corner caps; bottom-right: a pair of steel field binoculars with bronze rings, seen from the front three-quarter view"
     },
     {
@@ -148,12 +108,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-academy",
-        "defi-hebdo",
-        "defi-saison",
-        "recompense-caisse"
-      ],
+      "icones": ["univers-academy", "defi-hebdo", "defi-saison", "recompense-caisse"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a flat square steel mortarboard graduation cap seen from a three-quarter top view, bronze tassel hanging from the centre button, clearly a cap and not a book; top-right: a round steel calendar disc with seven radial segments, five lit amber, a bronze rim; bottom-left: a heavy round steel medallion with a four-spoke season wheel in relief, bronze and red accents; bottom-right: a closed small dark steel supply crate with bronze corner plates and a handle, whole crate visible"
     },
     {
@@ -161,12 +116,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "recompense-coffre",
-        "recompense-cle",
-        "profil-cadre-vitrine",
-        "recompense-jeton"
-      ],
+      "icones": ["recompense-coffre", "recompense-cle", "profil-cadre-vitrine", "recompense-jeton"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a heavy iron strongbox with gold bands, lid slightly raised, warm amber light inside, whole box visible; top-right: an ornate brass key with a steel bow and a red stone, lying diagonally, whole key visible; bottom-left: an empty rectangular display frame of dark steel and bronze with a hollow centre, thick bevelled border; bottom-right: a thick round bronze token with an engraved star, shown slightly tilted so the edge is visible"
     },
     {
@@ -174,12 +124,7 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "academie-diplome",
-        "academie-podium",
-        "vide-hors-ligne",
-        "bot-embleme"
-      ],
+      "icones": ["academie-diplome", "academie-podium", "vide-hors-ligne", "bot-embleme"],
       "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a rolled diploma scroll tied with a red ribbon and a red wax seal, bronze tube ends; top-right: a three-step steel podium with bronze top plates, front three-quarter view; bottom-left: a steel radio antenna mast with a snapped cable, mounted on a small round steel base plate, whole object visible; bottom-right: a compact round steel badge showing a lit amber lantern silhouette in relief with a red rim, bronze ring"
     }
   ],
@@ -219,61 +164,37 @@
     {
       "id": "lot-0-essai",
       "objet": "Planche P1 seule : porte de contrôle qualité (revue humaine, détourage local, lecture à 32 px). Les autres lots ne partent qu’après validation de ce premier rendu.",
-      "planches": [
-        "P1"
-      ],
+      "planches": ["P1"],
       "singles": []
     },
     {
       "id": "lot-1-priorite-1",
       "objet": "Planches P2 à P7 (reste du lot prioritaire).",
-      "planches": [
-        "P2",
-        "P3",
-        "P4",
-        "P5",
-        "P6",
-        "P7"
-      ],
+      "planches": ["P2", "P3", "P4", "P5", "P6", "P7"],
       "singles": []
     },
     {
       "id": "lot-2-heros",
       "objet": "Cinq rendus héros (rareté la plus haute de chaque famille), en cases seules.",
       "planches": [],
-      "singles": [
-        "niveau-5",
-        "medaille-legendaire",
-        "trophee-couronne",
-        "titre-legendaire",
-        "profil-cadre-legendaire"
-      ]
+      "singles": ["niveau-5", "medaille-legendaire", "trophee-couronne", "titre-legendaire", "profil-cadre-legendaire"]
     },
     {
       "id": "lot-3-secondaire",
       "objet": "Planches 3×3 (priorités 2 et 3).",
-      "planches": [
-        "Q1",
-        "Q2"
-      ],
+      "planches": ["Q1", "Q2"],
       "singles": []
     },
     {
       "id": "lot-5-reprises-bis",
       "objet": "Dernière reprise (R3 : deux cases ignorées par le modèle) : emblème du bot, hors ligne, caisse, recherche.",
-      "planches": [
-        "R4"
-      ],
+      "planches": ["R4"],
       "singles": []
     },
     {
       "id": "lot-4-reprises",
       "objet": "Reprises en 2×2 des icônes inutilisables de Q1/Q2 (3×3 rendu trop grand, mortier = livre, case vide).",
-      "planches": [
-        "R1",
-        "R2",
-        "R3"
-      ],
+      "planches": ["R1", "R2", "R3"],
       "singles": []
     }
   ],

@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/client-api';
+import { ACADEMY_ICON } from '@/lib/premium-art';
+import { GameIcon } from '../ui/game-icon';
 import { useFeedback } from '../feedback';
 
 interface Result {
@@ -132,7 +134,8 @@ export function ModulePlayer({ csrfToken, slug, questions, checklist, initialFav
           </>
         )}
         {result && (
-          <p className="text-lg font-display" role="status">
+          <p className="flex items-center gap-3 text-lg font-display" role="status">
+            <GameIcon id={ACADEMY_ICON.target} size={40} />
             Score : {result.score} / {result.max}
             {saved ? ' — progression enregistrée.' : ''}
           </p>

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { academyOverview, getMember, progression } from '@robrun/core';
+import { academyOverview, getMember, levelBand, progression } from '@robrun/core';
 import { RARITY_STYLE, TrophyArt } from '@/components/progression/trophy-art';
 import { AppShell } from '@/components/app-shell';
+import { GameIcon } from '@/components/ui/game-icon';
+import { LEVEL_EMBLEM_LABEL, levelIcon } from '@/lib/premium-art';
 import { ContributionsPanel } from '@/components/contributions-panel';
 import { MemberAvatar } from '@/components/member-avatar';
 import { RoleChip, discordColorToHex } from '@/components/role-chip';
@@ -155,6 +157,12 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                     <span className="block text-xs text-dim">Niveau</span>
                     <span className="stat-num block text-4xl">{card.level}</span>
                   </div>
+                  <GameIcon
+                    id={levelIcon(levelBand(card.level).index)}
+                    size={56}
+                    className="level-emblem"
+                    label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(levelBand(card.level).index)] ?? ''}`.trim()}
+                  />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2" style={{ minWidth: '12rem' }}>
                   <h2 id="mp-prog" className="display text-2xl leading-tight">

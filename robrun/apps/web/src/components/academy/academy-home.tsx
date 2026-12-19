@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
+import { ACADEMY_ICON } from '@/lib/premium-art';
+import { GameIcon } from '../ui/game-icon';
 
 interface Mod {
   slug: string;
@@ -66,8 +68,13 @@ function Milestones({ tracks, doneCount, totalModules }: { tracks: Track[]; done
   const nextStep = steps.find((x) => !x.ok);
   return (
     <section aria-labelledby="ac-jalons" className="da-raised p-5 sm:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="ac-jalons" className="sec-title">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="ac-jalons" className="sec-title flex items-center gap-3">
+          <GameIcon
+            id={got === steps.length ? ACADEMY_ICON.podium : trackDone >= 1 ? ACADEMY_ICON.diploma : ACADEMY_ICON.target}
+            size={48}
+            className="ac-carnet-icon"
+          />
           Votre carnet
         </h2>
         <p className="text-sm text-dim tabular-nums">

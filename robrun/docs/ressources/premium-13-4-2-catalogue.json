@@ -82,18 +82,12 @@
       "classement-trophees / classement-medailles / classement-ecussons / classement-chevrons / classement-etoiles / emblème-niveau",
       "Cinq familles quasi identiques (même objet décliné) : fusionnées en trois familles distinctes — Niveaux (écusson), Médailles (disque + ruban), Trophées (coupes) — avec une échelle de rareté unique."
     ],
-    [
-      "radar (doublon de l’univers INTELLIGENCE)",
-      "Supprimé : l’univers INTELLIGENCE porte déjà l’émetteur radio."
-    ],
+    ["radar (doublon de l’univers INTELLIGENCE)", "Supprimé : l’univers INTELLIGENCE porte déjà l’émetteur radio."],
     [
       "univers admin / compte-aide / communauté",
       "Retirés du lot raster : surfaces sobres, restent vectorielles (peu de valeur visuelle, risque de surcharge)."
     ],
-    [
-      "grades (8 écussons)",
-      "Remplacés par les 5 niveaux (acier → légendaire), qui correspondent aux paliers réels de la courbe 1-100."
-    ],
+    ["grades (8 écussons)", "Remplacés par les 5 niveaux (acier → légendaire), qui correspondent aux paliers réels de la courbe 1-100."],
     [
       "accomplissements (8) + récompenses (5)",
       "Réorganisés par rareté (médailles) et par usage (récompenses : caisse, coffre, clé, jeton) ; les icônes sans emplacement d’interface réel sont écartées."
@@ -102,34 +96,19 @@
   "usageReel": {
     "constat": "Au 2026-12-19, GameIcon n’est utilisé que par assistant-client.tsx (catégories armes/véhicules/guides/objets) et le manifeste public est vide : aucune icône premium n’est encore affichée. Les écrans listés ci-dessous passent par des composants vectoriels (Emblem, scènes) ou n’ont pas de visuel.",
     "interfaceCible": [
-      [
-        "Accueil / QG",
-        "cartes d’univers (UniverseWalk) → univers-*"
-      ],
+      ["Accueil / QG", "cartes d’univers (UniverseWalk) → univers-*"],
       [
         "Encyclopédie / STRATEGY / ACADEMY / INTELLIGENCE / LIVE / COMMAND CENTER",
         "en-tête de page (variante d’en-tête, PageHero) → univers-*"
       ],
-      [
-        "Banque",
-        "carte d’univers uniquement, jamais à côté d’un montant → univers-banque"
-      ],
-      [
-        "Opérations / Escouades / Missions / Wipe",
-        "onglets et blocs de la préparation → cc-*"
-      ],
+      ["Banque", "carte d’univers uniquement, jamais à côté d’un montant → univers-banque"],
+      ["Opérations / Escouades / Missions / Wipe", "onglets et blocs de la préparation → cc-*"],
       [
         "Progression / Profils / Trophées / Titres / Défis / Récompenses",
         "galerie de succès, vitrine du profil, célébration de niveau → niveau-*, medaille-*, trophee-*, titre-*, defi-*, recompense-*, profil-*"
       ],
-      [
-        "Discord",
-        "vignette d’embed (thumbnail) → bot-embleme, niveau-*, medaille-* ; jamais sur une URL non https du site"
-      ],
-      [
-        "États vides",
-        "vide-* dans les listes et recherches sans résultat"
-      ]
+      ["Discord", "vignette d’embed (thumbnail) → bot-embleme, niveau-*, medaille-* ; jamais sur une URL non https du site"],
+      ["États vides", "vide-* dans les listes et recherches sans résultat"]
     ],
     "regles": [
       "Image décorative = alt vide ; image porteuse de sens = libellé.",
@@ -595,84 +574,49 @@
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-qg",
-        "univers-encyclopedie",
-        "univers-strategy",
-        "univers-academy"
-      ]
+      "icones": ["univers-qg", "univers-encyclopedie", "univers-strategy", "univers-academy"]
     },
     {
       "id": "P2",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-intelligence",
-        "univers-live",
-        "univers-command-center",
-        "univers-banque"
-      ]
+      "icones": ["univers-intelligence", "univers-live", "univers-command-center", "univers-banque"]
     },
     {
       "id": "P3",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "univers-progression",
-        "cc-operations",
-        "cc-escouades",
-        "cc-missions"
-      ]
+      "icones": ["univers-progression", "cc-operations", "cc-escouades", "cc-missions"]
     },
     {
       "id": "P4",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "cc-wipe",
-        "niveau-1",
-        "niveau-2",
-        "niveau-3"
-      ]
+      "icones": ["cc-wipe", "niveau-1", "niveau-2", "niveau-3"]
     },
     {
       "id": "P5",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "niveau-4",
-        "medaille-commune",
-        "medaille-peu-commune",
-        "medaille-rare"
-      ]
+      "icones": ["niveau-4", "medaille-commune", "medaille-peu-commune", "medaille-rare"]
     },
     {
       "id": "P6",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "medaille-epique",
-        "trophee-bronze",
-        "trophee-argent",
-        "trophee-or"
-      ]
+      "icones": ["medaille-epique", "trophee-bronze", "trophee-argent", "trophee-or"]
     },
     {
       "id": "P7",
       "grille": 2,
       "megapixels": 4,
       "coutMesure": 0.05625,
-      "icones": [
-        "trophee-saison",
-        "titre-commun",
-        "titre-rare",
-        "defi-quotidien"
-      ]
+      "icones": ["trophee-saison", "titre-commun", "titre-rare", "defi-quotidien"]
     },
     {
       "id": "Q1",
@@ -740,43 +684,25 @@
     {
       "id": "lot-0-essai",
       "objet": "Planche P1 seule : porte de contrôle qualité (revue humaine, détourage local, lecture à 32 px). Les autres lots ne partent qu’après validation de ce premier rendu.",
-      "planches": [
-        "P1"
-      ],
+      "planches": ["P1"],
       "singles": []
     },
     {
       "id": "lot-1-priorite-1",
       "objet": "Planches P2 à P7 (reste du lot prioritaire).",
-      "planches": [
-        "P2",
-        "P3",
-        "P4",
-        "P5",
-        "P6",
-        "P7"
-      ],
+      "planches": ["P2", "P3", "P4", "P5", "P6", "P7"],
       "singles": []
     },
     {
       "id": "lot-2-heros",
       "objet": "Cinq rendus héros (rareté la plus haute de chaque famille), en cases seules.",
       "planches": [],
-      "singles": [
-        "niveau-5",
-        "medaille-legendaire",
-        "trophee-couronne",
-        "titre-legendaire",
-        "profil-cadre-legendaire"
-      ]
+      "singles": ["niveau-5", "medaille-legendaire", "trophee-couronne", "titre-legendaire", "profil-cadre-legendaire"]
     },
     {
       "id": "lot-3-secondaire",
       "objet": "Planches 3×3 (priorités 2 et 3).",
-      "planches": [
-        "Q1",
-        "Q2"
-      ],
+      "planches": ["Q1", "Q2"],
       "singles": []
     }
   ],

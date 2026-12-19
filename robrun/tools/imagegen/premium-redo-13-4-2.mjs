@@ -23,7 +23,10 @@ const R = [
   [
     'R1',
     [
-      ['univers-academy', 'a flat square steel mortarboard graduation cap seen from a three-quarter top view, bronze tassel hanging from the centre button, clearly a cap and not a book'],
+      [
+        'univers-academy',
+        'a flat square steel mortarboard graduation cap seen from a three-quarter top view, bronze tassel hanging from the centre button, clearly a cap and not a book',
+      ],
       ['defi-hebdo', 'a round steel calendar disc with seven radial segments, five lit amber, a bronze rim'],
       ['defi-saison', 'a heavy round steel medallion with a four-spoke season wheel in relief, bronze and red accents'],
       ['recompense-caisse', 'a closed small dark steel supply crate with bronze corner plates and a handle, whole crate visible'],
@@ -43,7 +46,10 @@ const R = [
     [
       ['academie-diplome', 'a rolled diploma scroll tied with a red ribbon and a red wax seal, bronze tube ends'],
       ['academie-podium', 'a three-step steel podium with bronze top plates, front three-quarter view'],
-      ['vide-hors-ligne', 'a steel radio antenna mast with a snapped cable, mounted on a small round steel base plate, whole object visible'],
+      [
+        'vide-hors-ligne',
+        'a steel radio antenna mast with a snapped cable, mounted on a small round steel base plate, whole object visible',
+      ],
       ['bot-embleme', 'a compact round steel badge showing a lit amber lantern silhouette in relief with a red rim, bronze ring'],
     ],
   ],
@@ -70,7 +76,15 @@ const planches = R.map(([id, cells]) => ({
   prompt: `${BASE}. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; ${MARGIN}. ${cells.map((c, i) => `${POS[i]}: ${c[1]}`).join('; ')}`,
 }));
 P.planches = [...P.planches.filter((s) => !planches.some((n) => n.id === s.id)), ...planches];
-const lot = { id: ONLY, objet: ONLY === 'lot-4-reprises' ? 'Reprises en 2×2 des icônes inutilisables de Q1/Q2 (3×3 rendu trop grand, mortier = livre, case vide).' : 'Dernière reprise (R3 : deux cases ignorées par le modèle) : emblème du bot, hors ligne, caisse, recherche.', planches: planches.map((s) => s.id), singles: [] };
+const lot = {
+  id: ONLY,
+  objet:
+    ONLY === 'lot-4-reprises'
+      ? 'Reprises en 2×2 des icônes inutilisables de Q1/Q2 (3×3 rendu trop grand, mortier = livre, case vide).'
+      : 'Dernière reprise (R3 : deux cases ignorées par le modèle) : emblème du bot, hors ligne, caisse, recherche.',
+  planches: planches.map((s) => s.id),
+  singles: [],
+};
 P.lots = [...P.lots.filter((l) => l.id !== lot.id), lot];
 fs.writeFileSync(file, JSON.stringify(P, null, 2) + '\n');
 

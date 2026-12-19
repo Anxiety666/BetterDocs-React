@@ -22,7 +22,8 @@ export async function inspect(buffer, cfg, expected) {
   const luma = st.channels.slice(0, 3).reduce((n, c) => n + c.mean, 0) / 3;
   const sd = st.channels.slice(0, 3).reduce((n, c) => n + c.stdev, 0) / 3;
   if (sd < cfg.minLumaStdDev) problems.push(`contraste trop faible (écart-type ${sd.toFixed(1)}) : image plate`);
-  if (luma > cfg.maxMeanLuma && expected?.kind !== 'icon-sheet') problems.push(`trop claire (luminance moyenne ${luma.toFixed(0)}) : le thème du site est sombre`);
+  if (luma > cfg.maxMeanLuma && expected?.kind !== 'icon-sheet')
+    problems.push(`trop claire (luminance moyenne ${luma.toFixed(0)}) : le thème du site est sombre`);
   return {
     ok: problems.length === 0,
     problems,
