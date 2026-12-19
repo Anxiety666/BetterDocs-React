@@ -84,7 +84,9 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     const v = viewer(u.id);
     await expect(id.saveIdentity(p, v, { expectedVersion: 0, frame: 'frame:couronne' }, NOW)).rejects.toMatchObject({ status: 403 });
     await expect(id.saveIdentity(p, v, { expectedVersion: 0, frame: 'frame:inconnu' }, NOW)).rejects.toMatchObject({ status: 422 });
-    await expect(id.saveIdentity(p, v, { expectedVersion: 0, frame: 'banner:quartier-general' }, NOW)).rejects.toMatchObject({ status: 422 });
+    await expect(id.saveIdentity(p, v, { expectedVersion: 0, frame: 'banner:quartier-general' }, NOW)).rejects.toMatchObject({
+      status: 422,
+    });
     await expect(id.saveIdentity(p, v, { expectedVersion: 0, title: 'legende-du-clan' }, NOW)).rejects.toMatchObject({ status: 403 });
     await expect(id.saveIdentity(p, v, { expectedVersion: 0, showcase: ['presence'] }, NOW)).rejects.toMatchObject({ status: 403 });
     expect(await p.identityProfile.count()).toBe(0);
@@ -102,7 +104,12 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     const u = await member('equipe');
     await giveXp(u.id, xpForLevel(12));
     const v = viewer(u.id);
-    const r1 = await id.saveIdentity(p, v, { expectedVersion: 0, frame: 'frame:acier', accent: 'accent:ambre', bio: '  Chasseur   de nuit ' }, NOW);
+    const r1 = await id.saveIdentity(
+      p,
+      v,
+      { expectedVersion: 0, frame: 'frame:acier', accent: 'accent:ambre', bio: '  Chasseur   de nuit ' },
+      NOW,
+    );
     expect(r1.version).toBe(1);
     const c = await catalogue(u.id);
     expect(c.equipped.frame).toBe('frame:acier');
@@ -129,7 +136,12 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     await giveXp(u.id, xpForLevel(12));
     await p.trophyAward.create({ data: { userId: u.id, trophyKey: 'anciennete', tier: 1 } });
     const v = viewer(u.id);
-    await id.saveIdentity(p, v, { expectedVersion: 0, frame: 'frame:acier', title: 'nouvelle-recrue', showcase: ['anciennete'], bio: 'Salut' }, NOW);
+    await id.saveIdentity(
+      p,
+      v,
+      { expectedVersion: 0, frame: 'frame:acier', title: 'nouvelle-recrue', showcase: ['anciennete'], bio: 'Salut' },
+      NOW,
+    );
     const out = await id.resetAppearance(p, v, 1, NOW);
     expect(out.version).toBe(2);
     const c = await catalogue(u.id);
@@ -142,7 +154,10 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     await p.trophyAward.create({ data: { userId: u.id, trophyKey: 'presence', tier: 3 } });
     await id.saveIdentity(p, viewer(u.id), { expectedVersion: 0, frame: 'frame:operateur' }, NOW);
     expect((await catalogue(u.id)).equipped.frame).toBe('frame:operateur');
-    await p.trophyAward.update({ where: { userId_trophyKey_tier: { userId: u.id, trophyKey: 'presence', tier: 3 } }, data: { revokedAt: NOW } });
+    await p.trophyAward.update({
+      where: { userId_trophyKey_tier: { userId: u.id, trophyKey: 'presence', tier: 3 } },
+      data: { revokedAt: NOW },
+    });
     expect((await catalogue(u.id)).equipped.frame).toBe('frame:recrue');
     const st = await id.appearancesFor(p, viewer(u.id), [u.id]);
     expect(st.get(u.id)!.frame.id).toBe('frame:recrue');
@@ -153,7 +168,9 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     await id.saveIdentity(p, viewer(u.id), { expectedVersion: 0, accent: 'accent:azur' }, NOW);
     await id.setCosmeticDisabled(p, actor, 'accent:azur', true);
     expect((await catalogue(u.id)).equipped.accent).toBe('accent:braise');
-    await expect(id.saveIdentity(p, viewer(u.id), { expectedVersion: 1, accent: 'accent:azur' }, NOW)).rejects.toMatchObject({ status: 403 });
+    await expect(id.saveIdentity(p, viewer(u.id), { expectedVersion: 1, accent: 'accent:azur' }, NOW)).rejects.toMatchObject({
+      status: 403,
+    });
     await expect(id.setCosmeticDisabled(p, actor, 'frame:recrue', true)).rejects.toMatchObject({ status: 409 });
     await expect(id.setCosmeticDisabled(p, actor, 'frame:nexiste-pas', true)).rejects.toMatchObject({ status: 404 });
     const log = await p.auditLog.findFirstOrThrow({ where: { action: 'identity.cosmetic_disabled' } });
@@ -184,7 +201,9 @@ describe('présentation et préférences : validation stricte', () => {
     expect(b.version).toBe(a.version + 1);
     await expect(id.savePrefs(p, u.id, { density: 'enorme' })).rejects.toMatchObject({ status: 422 });
     await expect(id.savePrefs(p, u.id, { shortcuts: ['https://evil.example'] })).rejects.toMatchObject({ status: 422 });
-    await expect(id.savePrefs(p, u.id, { shortcuts: Array.from({ length: 13 }, (_, i) => `/p${i}`) })).rejects.toMatchObject({ status: 422 });
+    await expect(id.savePrefs(p, u.id, { shortcuts: Array.from({ length: 13 }, (_, i) => `/p${i}`) })).rejects.toMatchObject({
+      status: 422,
+    });
     await expect(id.savePrefs(p, u.id, { universes: ['inconnu'] })).rejects.toMatchObject({ status: 422 });
     // lecture tolérante d'une valeur altérée en base
     expect(id.parsePrefs({ density: 'x', shortcuts: [1, '/ok', '../../etc'], reduceMotion: 'oui' })).toMatchObject({

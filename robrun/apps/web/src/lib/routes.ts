@@ -66,6 +66,7 @@ const NAV_RANK = [
   '/corrections',
   '/sessions',
   '/profil',
+  '/profil/atelier',
   '/aide',
 ];
 export function navItems(routes: readonly RouteDef[], group: RouteDef['group']): RouteDef[] {
@@ -275,6 +276,17 @@ export const ROUTES = [
     icon: 'profile',
   },
   {
+    href: '/profil/atelier',
+    label: 'Atelier d’identité',
+    description:
+      'Personnalisez votre carte de joueur : bannière, cadre, couleur, titre, vitrine et préférences. Parcourez votre collection de cosmétiques. Aucun changement n’est enregistré avant votre validation.',
+    requires: ['profile.view'],
+    section: 'general',
+    group: 'help',
+    navLabel: 'Atelier d’identité',
+    icon: 'profile',
+  },
+  {
     href: '/admin',
     label: 'Administration',
     description: 'Espace réservé aux administrateurs.',
@@ -387,6 +399,17 @@ export const ROUTES = [
     section: 'admin',
     group: 'admin-site',
     navLabel: 'Progression',
+    icon: 'trophy',
+  },
+  {
+    href: '/admin/identite',
+    label: 'Gestion de l’identité',
+    description:
+      'Catalogue des cosmétiques (cadres, bannières, couleurs, titres), conditions de déblocage, éléments retirés, usage anonymisé et incohérences. Un cosmétique ne donne jamais de permission ni de rôle Discord.',
+    requires: ['settings.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Identité',
     icon: 'trophy',
   },
   {

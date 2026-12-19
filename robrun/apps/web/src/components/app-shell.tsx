@@ -10,11 +10,12 @@ import { Icon } from './icons';
 import { Logo } from './logo';
 import { SiteFooter } from './site-footer';
 import { ShellFrame, SidebarToggle } from './shell-frame';
-import { countFailedFinancialNotifications } from '@robrun/core';
+import { countFailedFinancialNotifications, identity as idy } from '@robrun/core';
 import { loadGameImages } from '@/server/game-images';
 import { GameImagesProvider } from './assets/game-images';
 import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
+import { PrefsSeed } from './identity/prefs-seed';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
 import { QuickNavButton, QuickNavDialog, QuickNavIconButton, type QuickNavItem } from './quick-nav';
 
@@ -229,8 +230,15 @@ export async function AppShell({
     ctx.permissions.has('admin.access') && ctx.permissions.has('settings.view')
       ? await countFailedFinancialNotifications(getDeps().prisma).catch(() => 0)
       : 0;
+  // Préférences personnelles conservées entre appareils (présentation, animations, favoris) : une seule lecture légère.
+  const { prefs } = await idy.getPrefs(getDeps().prisma, ctx.user.id);
   return (
     <ShellFrame>
+      <PrefsSeed
+        userId={ctx.user.id}
+        csrf={ctx.csrfToken}
+        prefs={{ shortcuts: prefs.shortcuts, density: prefs.density, reduceMotion: prefs.reduceMotion }}
+      />
       <WelcomeGuide steps={steps} />
       <QuickNavDialog items={quickItems} current={current} userId={ctx.user.id} />
       <a

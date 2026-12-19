@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { academyOverview, getMember, levelBand, progression } from '@robrun/core';
+import { academyOverview, getMember, identity, levelBand, progression } from '@robrun/core';
+import { PlayerCard } from '@/components/identity/player-card';
 import { RARITY_STYLE, TrophyArt } from '@/components/progression/trophy-art';
 import { AppShell } from '@/components/app-shell';
 import { GameIcon } from '@/components/ui/game-icon';
 import { LEVEL_EMBLEM_LABEL, levelIcon } from '@/lib/premium-art';
 import { ContributionsPanel } from '@/components/contributions-panel';
-import { MemberAvatar } from '@/components/member-avatar';
-import { RoleChip, discordColorToHex } from '@/components/role-chip';
+import { RoleChip } from '@/components/role-chip';
 import { formatDate } from '@/lib/format';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
@@ -63,6 +63,14 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
         deps.now(),
       )
     : null;
+  // Identité : mêmes règles que la fiche (visibilité « Clan », règle financière) ; sans fiche visible, apparence par défaut et aucune devise.
+  const appearance = card
+    ? ((
+        await identity.appearancesFor(deps.prisma, { userId: ctx.user.id, canFinance: ctx.permissions.has('contributions.view') }, [m.id], {
+          includeBio: true,
+        })
+      ).get(m.id) ?? identity.DEFAULT_APPEARANCE())
+    : identity.DEFAULT_APPEARANCE();
   const doneModules = overview ? overview.tracks.reduce((n, t) => n + t.done, 0) : 0;
   const totalModules = overview ? overview.tracks.reduce((n, t) => n + t.modules.length, 0) : 0;
   const since = detail ? seniority(detail.joinedGuildAt, deps.now()) : null;
@@ -78,35 +86,45 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
       eyebrow={mine ? 'Votre profil vu par les autres membres' : 'Profil de membre'}
     >
       <div className="grid gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]" data-u="clan">
-        <aside
-          className="da-raised da-brackets overflow-hidden lg:sticky lg:top-4 lg:self-start"
-          style={{ '--rar': discordColorToHex(m.roles.find((r) => r.color > 0)?.color ?? 0) ?? 'var(--u)' } as React.CSSProperties}
-        >
-          <div className="da-banner" aria-hidden="true" />
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-5 pb-5 text-left lg:flex-col lg:text-center">
-            <div className="-mt-10 rounded-full border-4 border-[#1d191e]">
-              <MemberAvatar src={m.avatarUrl} size={80} name={m.displayName} />
+        <aside className="lg:sticky lg:top-4 lg:self-start" aria-label="Carte de joueur">
+          <PlayerCard
+            variant="full"
+            data={{
+              name: m.displayName,
+              username: m.username,
+              avatarUrl: m.avatarUrl,
+              appearance,
+              level: card?.level ?? null,
+              band: card?.band ?? null,
+              emblemId: card ? levelIcon(levelBand(card.level).index) : null,
+              title: card?.title ?? null,
+              ratio: card?.ratio ?? null,
+              bio: appearance.bio || null,
+              badge: m.inGuild ? null : 'A quitté le serveur',
+            }}
+          >
+            <div className="space-y-2 border-t border-line pt-3 text-sm">
+              {m.robPseudo && (
+                <p>
+                  <span className="text-dim">Pseudo ROB RUN</span>
+                  <br />
+                  <strong>{m.robPseudo}</strong>
+                  <span className="block text-xs text-muted">Déclaratif, non vérifié</span>
+                </p>
+              )}
+              {since && <p className="text-dim">{since}</p>}
+              {mine && (
+                <div className="flex flex-col gap-2 pt-1">
+                  <Link href="/profil/atelier" className="btn btn-primary min-h-11 w-full">
+                    Personnaliser ma carte
+                  </Link>
+                  <Link href="/profil" className="btn min-h-11 w-full">
+                    Modifier mon profil
+                  </Link>
+                </div>
+              )}
             </div>
-            <div className="min-w-0 flex-1 lg:flex-none">
-              <p className="display truncate text-xl">{m.displayName}</p>
-              <p className="text-sm text-dim">@{m.username}</p>
-              {!m.inGuild && <span className="chip mt-1">A quitté le serveur</span>}
-            </div>
-            {m.robPseudo && (
-              <p className="w-full text-sm">
-                <span className="text-dim">Pseudo ROB RUN</span>
-                <br />
-                <strong>{m.robPseudo}</strong>
-                <span className="block text-xs text-muted">Déclaratif, non vérifié</span>
-              </p>
-            )}
-            {since && <p className="w-full text-sm text-dim">{since}</p>}
-            {mine && (
-              <Link href="/profil" className="btn btn-primary min-h-11 w-full">
-                Modifier mon profil
-              </Link>
-            )}
-          </div>
+          </PlayerCard>
         </aside>
 
         <div className="min-w-0 space-y-5">

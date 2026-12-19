@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 
 /**
- * Préférences de navigation PRIVÉES (favoris et pages récentes) : stockées uniquement dans le navigateur (`localStorage`),
- * sous une clé propre à l'utilisateur, jamais envoyées au serveur. Elles ne donnent aucun droit : chaque page reste contrôlée
- * côté serveur, et l'affichage ne retient que les pages que le menu autorise déjà.
+ * Préférences de navigation PRIVÉES. Les pages récentes restent propres au navigateur (`localStorage`, jamais envoyées au serveur) ;
+ * les FAVORIS sont conservés entre appareils (phase 13.5) : le navigateur les garde pour l'affichage immédiat, et le serveur
+ * (`IdentityProfile.prefs.shortcuts`, `PUT /api/identity/prefs`) fait foi à l'ouverture d'une page (`PrefsSeed`).
+ * Elles ne donnent aucun droit : chaque page reste contrôlée côté serveur, et l'affichage ne retient que les pages que le menu autorise.
  */
 export interface NavPrefs {
   pins: string[];
   recents: string[];
 }
-const MAX_PINS = 6;
+const MAX_PINS = 12;
 const MAX_RECENTS = 6;
 const EMPTY: NavPrefs = { pins: [], recents: [] };
 const EVENT = 'robrun:navprefs';
@@ -52,6 +53,22 @@ function write(userId: string, next: NavPrefs) {
   window.dispatchEvent(new Event(EVENT));
 }
 
+/** Écrit les favoris reçus du serveur (appareil différent) dans le navigateur ; ne notifie pas le serveur. */
+export function adoptServerPins(userId: string, pins: string[]) {
+  const cur = read(userId);
+  const next = clean(pins).slice(0, MAX_PINS);
+  if (next.join('|') === cur.pins.join('|')) return;
+  write(userId, { ...cur, pins: next });
+}
+export function localPins(userId: string): string[] {
+  return read(userId).pins;
+}
+let pinSync: ((pins: string[]) => void) | null = null;
+/** Enregistré par `PrefsSeed` : reçoit chaque nouvelle liste de favoris pour la conserver côté serveur. */
+export function setPinSync(fn: ((pins: string[]) => void) | null) {
+  pinSync = fn;
+}
+
 export function useNavPrefs(userId: string) {
   const subscribe = useCallback((cb: () => void) => {
     window.addEventListener(EVENT, cb);
@@ -71,6 +88,7 @@ export function useNavPrefs(userId: string) {
       const cur = read(userId);
       const pins = cur.pins.includes(href) ? cur.pins.filter((h) => h !== href) : [...cur.pins, href].slice(-MAX_PINS);
       write(userId, { ...cur, pins });
+      pinSync?.(pins);
     },
     [userId],
   );

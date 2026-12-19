@@ -1,5 +1,13 @@
 import 'server-only';
-import { CHALLENGE_PERIODS, GOAL_SUGGESTIONS, RARITIES, checkPublishTarget, loadChannelContext, progression as pg } from '@robrun/core';
+import {
+  CHALLENGE_PERIODS,
+  GOAL_SUGGESTIONS,
+  RARITIES,
+  checkPublishTarget,
+  identity as idy,
+  loadChannelContext,
+  progression as pg,
+} from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
@@ -87,7 +95,10 @@ export async function handleProgressionMember(deps: Deps, req: Request, id: stri
   if (!ID.test(id)) return apiError(404, 'introuvable', 'Membre introuvable.');
   const card = await pg.getPlayerCard(deps.prisma, viewerOf(g.ctx), id, deps.now());
   // Membre privé, inexistant ou fonction désactivée : même réponse (on ne révèle pas l'existence du compte).
-  return card ? jsonResponse(card) : apiError(404, 'introuvable', 'Progression non disponible.');
+  if (!card) return apiError(404, 'introuvable', 'Progression non disponible.');
+  // Identité : mêmes règles de visibilité que la fiche (déjà contrôlées ci-dessus), même règle financière.
+  const appearance = (await idy.appearancesFor(deps.prisma, viewerOf(g.ctx), [id], { includeBio: true })).get(id) ?? null;
+  return jsonResponse({ ...card, appearance });
 }
 
 const titleSchema = z.object({ key: z.string().regex(KEY).nullable() }).strict();

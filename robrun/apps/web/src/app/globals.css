@@ -1997,6 +1997,265 @@ html {
   }
 }
 
+/* ===== Phase 13.5 — EL ZOBIUM IDENTITY : cadres, bannières, carte de joueur, atelier, collection =====
+   Cosmétiques purs. Le cadre est un anneau CSS (teinte + forme) autour de l'avatar ; la bannière est une scène existante recadrée
+   et teintée (aucune image générée pour l'occasion). La couleur d'accent (--acc) ne colore que la carte du membre. */
+.idf {
+  --idf: #8a8a92;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+  padding: var(--idf-w, 3px);
+  background: var(--idf);
+  line-height: 0;
+}
+.idf > .idf-in {
+  display: block;
+  border-radius: 9999px;
+  border: var(--idf-gap, 2px) solid #17141a;
+  overflow: hidden;
+  line-height: 0;
+}
+.idf[data-style='double'] {
+  box-shadow:
+    0 0 0 2px #17141a,
+    0 0 0 4px color-mix(in srgb, var(--idf) 70%, transparent);
+}
+.idf[data-style='notched'] {
+  background: repeating-conic-gradient(from -11deg, var(--idf) 0 22deg, color-mix(in srgb, var(--idf) 25%, #17141a) 22deg 45deg);
+}
+.idf[data-style='crown'] {
+  background: conic-gradient(from 200deg, #fff0b8, var(--idf), #a8741a, var(--idf), #fff0b8);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--idf) 45%, transparent);
+}
+.idf-badge {
+  position: absolute;
+  right: -22%;
+  bottom: -18%;
+  width: 46%;
+  height: 46%;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6));
+}
+.idf[data-rarity='LEGENDARY']::after,
+.idf[data-rarity='EPIC']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--idf) 55%, transparent);
+  pointer-events: none;
+}
+.idb {
+  position: relative;
+  overflow: hidden;
+  background: #15121a;
+  isolation: isolate;
+}
+.idb > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.idb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, transparent 35%, rgb(12 10 14 / 0.88)),
+    linear-gradient(120deg, color-mix(in srgb, var(--idb-tint, var(--u)) 38%, transparent), transparent 70%);
+}
+.pc {
+  --acc: #ec6b5e;
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, #221e24, #1a171c);
+  text-align: left;
+  color: inherit;
+  transition: border-color 0.15s;
+}
+a.pc:hover,
+a.pc:focus-visible {
+  border-color: color-mix(in srgb, var(--acc) 65%, transparent);
+}
+.pc-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.pc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  font-size: 0.8125rem;
+  color: color-mix(in srgb, var(--acc) 70%, #fff);
+}
+.pc-bio {
+  border-left: 3px solid var(--acc);
+  padding-left: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--color-dim);
+  overflow-wrap: anywhere;
+}
+.pc-lvl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  color: var(--color-dim);
+}
+.pc-lvl strong {
+  color: var(--acc);
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+.pc-xp {
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+}
+.pc-xp > span {
+  display: block;
+  height: 100%;
+  background: var(--acc);
+}
+/* Atelier : aperçu à gauche (collant sur ordinateur), choix à droite ; sur téléphone l'aperçu reste visible en haut. */
+.at-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1024px) {
+  .at-grid {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: start;
+  }
+  .at-preview {
+    position: sticky;
+    top: 1rem;
+  }
+}
+@media (max-width: 1023px) {
+  .at-preview {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+}
+.at-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid var(--color-line-strong);
+  background: rgb(19 17 20 / 0.96);
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  backdrop-filter: blur(6px);
+}
+.cz-grid {
+  display: grid;
+  gap: 0.625rem;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+}
+html[data-density='compact'] .cz-grid {
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.375rem;
+}
+.cz-tile {
+  --rar: #8a8a92;
+  position: relative;
+  display: flex;
+  min-height: 5.5rem;
+  flex-direction: column;
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--rar) 45%, rgb(255 255 255 / 0.08));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--rar) 12%, #1d1a20), #17141a);
+  padding: 0.625rem;
+  text-align: left;
+  color: inherit;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.cz-tile[data-locked='true'] {
+  border-style: dashed;
+  border-color: rgb(255 255 255 / 0.14);
+  background: #17141a;
+}
+.cz-tile[data-locked='true'] .cz-art {
+  filter: grayscale(1) brightness(0.55);
+}
+button.cz-tile:hover:not(:disabled) {
+  border-color: var(--rar);
+}
+.cz-tile[aria-pressed='true'],
+.cz-tile[data-on='true'] {
+  border-color: var(--rar);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--rar) 55%, transparent);
+}
+.cz-art {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+}
+.cz-bar {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+}
+.cz-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--rar);
+}
+.cz-swatch {
+  display: inline-block;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(255 255 255 / 0.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) button.cz-tile:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  html:not([data-motion='reduce']) .pc,
+  html:not([data-motion='reduce']) .idf {
+    transition:
+      border-color 0.15s,
+      box-shadow 0.25s;
+  }
+}
+/* Réduction des animations choisie dans l'atelier (conservée entre appareils) : même effet que la préférence du système. */
+html[data-motion='reduce'] *,
+html[data-motion='reduce'] *::before,
+html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {

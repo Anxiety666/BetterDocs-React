@@ -22,11 +22,10 @@ import {
   trophyFinancial,
 } from '../progression/catalog';
 import type { MetricKey, Rarity, TitleDef, TrophyDef } from '../progression/catalog';
-import { LEVEL_BANDS, levelOf } from '../progression/curve';
+import { LEVEL_BANDS, levelBand, levelOf } from '../progression/curve';
 import { ProgressionError } from '../progression/admin';
 import { loadConfig } from '../progression/engine';
 import {
-  FINANCIAL_TROPHY_KEYS,
   financialEventFilter,
   isFinancialTitle,
   isXpDerivedMetric,
@@ -73,6 +72,7 @@ const conflict = (): IdentityError =>
   );
 
 // ------------------------------------------------------------------------------------------------------------------ validation
+// eslint-disable-next-line no-control-regex -- l'objet de ce motif est de retirer les caractères de contrôle
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
 /** Présentation personnelle : texte brut, sans lien, sans mention de masse, sans caractère de contrôle ni de réorientation du texte. */
 export function sanitizeBio(raw: unknown): string {
@@ -128,7 +128,7 @@ export function validatePrefs(input: unknown, base: IdentityPrefs): IdentityPref
   }
   if ('reduceMotion' in o) {
     if (o.reduceMotion !== null && typeof o.reduceMotion !== 'boolean') throw new IdentityError('prefs', 'Réglage d’animation invalide.');
-    next.reduceMotion = o.reduceMotion as boolean | null;
+    next.reduceMotion = o.reduceMotion;
   }
   return next;
 }
@@ -459,7 +459,7 @@ export async function getCollection(prisma: PrismaClient, viewer: Viewer, now: D
   const titleDef = prof?.equippedTitle ? TITLE_BY_KEY.get(prof.equippedTitle) : undefined;
   const titleOk = !!titleDef && titleUnlocked(titleDef, st) && (viewer.canFinance || !isFinancialTitle(titleDef));
   const showcase = (prof?.showcase ?? []).filter((k) => st.awards.some((a) => a.trophyKey === k && !a.revokedAt));
-  const equippedIds = new Set([frame, banner, accent, titleOk ? `title:${titleDef!.key}` : '']);
+  const equippedIds = new Set([frame, banner, accent, titleOk ? `title:${titleDef.key}` : '']);
   const showSet = new Set(showcase);
   const items = entries(viewer.canFinance).map((e) => toDto(e, st, full, equippedIds, off, showSet));
   const counts = zero;
@@ -469,7 +469,7 @@ export async function getCollection(prisma: PrismaClient, viewer: Viewer, now: D
   }
   return {
     items,
-    equipped: { frame, banner, accent, title: titleOk ? titleDef!.key : null, showcase },
+    equipped: { frame, banner, accent, title: titleOk ? titleDef.key : null, showcase },
     version: row.version,
     bio: row.bio,
     prefs: row.prefs,
@@ -495,7 +495,7 @@ function pick(kind: 'frame' | 'banner' | 'accent', value: unknown, st: UserState
   if (value === null) return null;
   if (typeof value !== 'string') throw new IdentityError(kind, 'Élément invalide.');
   const def = OWN_BY_ID.get(value);
-  if (!def || def.kind !== kind) throw new IdentityError(kind, 'Élément inconnu.');
+  if (def?.kind !== kind) throw new IdentityError(kind, 'Élément inconnu.');
   // Le même message pour « verrouillé », « retiré » : aucune information supplémentaire sur une récompense secrète.
   if (off.has(def.id) || !evaluate(def.condition, st, true).unlocked) throw new IdentityError(kind, 'Cet élément n’est pas débloqué.', 403);
   return shortKey(def.id);
@@ -548,7 +548,7 @@ export async function saveIdentity(
     let version: number;
     if (input.expectedVersion === 0) {
       const created = await tx.identityProfile.createMany({
-        data: [{ userId: viewer.userId, version: 1, ...data, prefs: (data.prefs ?? DEFAULT_PREFS) as object }],
+        data: [{ userId: viewer.userId, version: 1, ...data, prefs: data.prefs ?? DEFAULT_PREFS }],
         skipDuplicates: true,
       });
       if (created.count !== 1) throw conflict();
@@ -588,12 +588,12 @@ export async function savePrefs(prisma: PrismaClient, userId: string, patch: unk
     const row = await loadRow(prisma, userId);
     const prefs = validatePrefs(patch, row.prefs);
     if (row.version === 0) {
-      const c = await prisma.identityProfile.createMany({ data: [{ userId, version: 1, prefs: prefs as object }], skipDuplicates: true });
+      const c = await prisma.identityProfile.createMany({ data: [{ userId, version: 1, prefs: prefs }], skipDuplicates: true });
       if (c.count === 1) return { prefs, version: 1 };
     } else {
       const u = await prisma.identityProfile.updateMany({
         where: { userId, version: row.version },
-        data: { prefs: prefs as object, version: { increment: 1 } },
+        data: { prefs: prefs, version: { increment: 1 } },
       });
       if (u.count === 1) return { prefs, version: row.version + 1 };
     }
@@ -654,21 +654,8 @@ export async function appearanceFor(prisma: PrismaClient, st: UserState, targetU
   };
 }
 
-/**
- * Apparence de plusieurs membres (annuaire, classements, escouades) sans recalculer l'état de chacun : les conditions sont relues en LOT
- * (niveaux et trophées), ce qui garde le coût indépendant de la taille du clan. Sans le droit financier, tout ce qui se déduit de
- * l'expérience complète ou des contributions retombe sur la valeur par défaut. `selfId` : le lecteur voit sa propre ligne en entier.
- * L'appelant ne passe QUE des membres dont la fiche est visible pour ce lecteur.
- */
-export async function appearancesFor(
-  prisma: PrismaClient,
-  viewer: Viewer,
-  userIds: string[],
-  opts: { includeBio?: boolean } = {},
-): Promise<Map<string, Appearance>> {
-  const out = new Map<string, Appearance>();
-  const ids = [...new Set(userIds)].slice(0, 500);
-  if (!ids.length) return out;
+/** Lecture en LOT (niveaux et trophées) partagée par les listes : coût indépendant de la taille du clan. */
+async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[]) {
   const fin = await financialEventFilter(prisma);
   const [rows, off, awards, pub, tot] = await Promise.all([
     prisma.identityProfile.findMany({ where: { userId: { in: ids } } }),
@@ -688,34 +675,107 @@ export async function appearancesFor(
   const totXp = new Map(tot.map((p) => [p.userId, Math.max(0, p._sum.points ?? 0)]));
   const awardsBy = new Map<string, { trophyKey: string; tier: number }[]>();
   for (const a of awards) (awardsBy.get(a.userId) ?? awardsBy.set(a.userId, []).get(a.userId)!).push(a);
-  const allowed = (def: CosmeticDef, uid: string): boolean => {
+  const xpOf = (uid: string): { xp: number; full: boolean } => {
     const full = viewer.canFinance || uid === viewer.userId;
+    return { xp: full ? (totXp.get(uid) ?? 0) : (pubXp.get(uid) ?? 0), full };
+  };
+  const allowed = (def: { condition: UnlockCondition }, uid: string): boolean => {
+    const { xp, full } = xpOf(uid);
     const cls = conditionClass(def.condition);
     if (!full && (cls.financial || cls.xpDerived)) return false;
-    const c = def.condition;
-    if (c.kind === 'always') return true;
-    if (c.kind === 'level') return levelOf(full ? (totXp.get(uid) ?? 0) : (pubXp.get(uid) ?? 0)) >= c.level;
-    if (c.kind === 'trophy') return (awardsBy.get(uid) ?? []).some((a) => a.trophyKey === c.key && a.tier >= c.tier);
+    const cond = def.condition;
+    if (cond.kind === 'always') return true;
+    if (cond.kind === 'level') return levelOf(xp) >= cond.level;
+    if (cond.kind === 'trophy') return (awardsBy.get(uid) ?? []).some((a) => a.trophyKey === cond.key && a.tier >= cond.tier);
     // Mesures non financières et non dérivées de l'expérience complète : la condition a été contrôlée à l'enregistrement
-    // (et relue à chaque ouverture de l'atelier par le membre) ; l'annuaire ne la recalcule pas pour rester à coût constant.
+    // (et relue à chaque ouverture de l'atelier par le membre) ; les listes ne la recalculent pas pour rester à coût constant.
     return true;
   };
-  for (const uid of ids) {
-    const r = byUser.get(uid);
-    const choose = (kind: 'frame' | 'banner' | 'accent', key: string | null | undefined, fb: string): string => {
-      const cid = fullId(kind, key, fb);
-      const d = OWN_BY_ID.get(cid);
-      return d && !off.has(cid) && allowed(d, uid) ? cid : fb;
-    };
-    out.set(uid, {
-      frame: view(choose('frame', r?.frameKey, DEFAULT_FRAME)),
-      banner: view(choose('banner', r?.bannerKey, DEFAULT_BANNER)),
-      accent: accentView(choose('accent', r?.accentKey, DEFAULT_ACCENT)),
-      bio: opts.includeBio ? (r?.bio ?? '') : '',
+  return { byUser, off, allowed, xpOf };
+}
+type Batch = Awaited<ReturnType<typeof loadBatch>>;
+function appearanceOf(b: Batch, uid: string, includeBio: boolean): Appearance {
+  const r = b.byUser.get(uid);
+  const choose = (kind: 'frame' | 'banner' | 'accent', key: string | null | undefined, fb: string): string => {
+    const cid = fullId(kind, key, fb);
+    const d = OWN_BY_ID.get(cid);
+    return d && !b.off.has(cid) && b.allowed(d, uid) ? cid : fb;
+  };
+  return {
+    frame: view(choose('frame', r?.frameKey, DEFAULT_FRAME)),
+    banner: view(choose('banner', r?.bannerKey, DEFAULT_BANNER)),
+    accent: accentView(choose('accent', r?.accentKey, DEFAULT_ACCENT)),
+    bio: includeBio ? (r?.bio ?? '') : '',
+  };
+}
+
+/**
+ * Apparence de plusieurs membres sans recalculer l'état de chacun. Sans le droit financier, tout ce qui se déduit de l'expérience
+ * complète ou des contributions retombe sur la valeur par défaut. Le lecteur voit sa propre ligne en entier.
+ * L'appelant ne passe QUE des membres dont la fiche est visible pour ce lecteur.
+ */
+export async function appearancesFor(
+  prisma: PrismaClient,
+  viewer: Viewer,
+  userIds: string[],
+  opts: { includeBio?: boolean } = {},
+): Promise<Map<string, Appearance>> {
+  const out = new Map<string, Appearance>();
+  const ids = [...new Set(userIds)].slice(0, 500);
+  if (!ids.length) return out;
+  const b = await loadBatch(prisma, viewer, ids);
+  for (const uid of ids) out.set(uid, appearanceOf(b, uid, !!opts.includeBio));
+  return out;
+}
+
+export interface MiniCard {
+  appearance: Appearance;
+  level: number;
+  bandIndex: number;
+  title: string | null;
+}
+/**
+ * Cartes compactes (annuaire, escouades, opérations) : uniquement les membres dont la fiche est visible pour ce lecteur
+ * (visibilité « Clan », encore présents sur le serveur, ou le lecteur lui-même), avec les mêmes règles financières que la fiche de joueur.
+ * Les autres n'apparaissent pas dans le résultat : l'appelant affiche alors la carte par défaut, sans niveau.
+ */
+export async function miniCardsFor(prisma: PrismaClient, viewer: Viewer, userIds: string[]): Promise<Map<string, MiniCard>> {
+  const out = new Map<string, MiniCard>();
+  const ids = [...new Set(userIds)].slice(0, 500);
+  if (!ids.length) return out;
+  const cfg = await loadConfig(prisma);
+  if (!cfg.enabled) return out;
+  const [profiles, present] = await Promise.all([
+    prisma.progressionProfile.findMany({
+      where: { userId: { in: ids }, OR: [{ visibility: 'CLAN' }, { userId: viewer.userId }] },
+      select: { userId: true, equippedTitle: true },
+    }),
+    prisma.user.findMany({ where: { id: { in: ids }, OR: [{ inGuild: true }, { id: viewer.userId }] }, select: { id: true } }),
+  ]);
+  const here = new Set(present.map((u) => u.id));
+  const visible = profiles.filter((p) => here.has(p.userId));
+  if (!visible.length) return out;
+  const b = await loadBatch(
+    prisma,
+    viewer,
+    visible.map((p) => p.userId),
+  );
+  for (const p of visible) {
+    const { xp, full } = b.xpOf(p.userId);
+    const level = levelOf(xp);
+    const def = p.equippedTitle ? TITLE_BY_KEY.get(p.equippedTitle) : undefined;
+    const titleOk =
+      !!def &&
+      !b.off.has(`title:${def.key}`) &&
+      b.allowed({ condition: def.condition }, p.userId) &&
+      (full || (!isFinancialTitle(def) && !titleXpDerived(def)));
+    out.set(p.userId, {
+      appearance: appearanceOf(b, p.userId, false),
+      level,
+      bandIndex: levelBand(level).index,
+      title: titleOk ? def.label : null,
     });
   }
-  void FINANCIAL_TROPHY_KEYS;
-  void titleXpDerived;
   return out;
 }
 
