@@ -18,6 +18,9 @@ describe('iconThumb', () => {
   it('refuse un site non https, un identifiant douteux et accepte un identifiant du catalogue', () => {
     expect(iconThumb('http://clan.example', 'bot-embleme')).toBeNull();
     expect(iconThumb(null, 'bot-embleme')).toBeNull();
+    expect(iconThumb('https://u:p@clan.example', 'bot-embleme')).toBeNull();
+    expect(iconThumb('https://clan.example/?x=1', 'bot-embleme')).toBeNull();
+    expect(iconThumb('pas une adresse', 'bot-embleme')).toBeNull();
     expect(iconThumb('https://clan.example', '../secret')).toBeNull();
     expect(iconThumb('https://clan.example', 'Bot Embleme')).toBeNull();
     expect(iconThumb('https://clan.example/', 'bot-embleme', 64)).toEqual({ url: 'https://clan.example/icons/bot-embleme-64.webp' });

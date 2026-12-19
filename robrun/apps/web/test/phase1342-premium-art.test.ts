@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../src/lib/game-icons.manifest.json';
 import { referencedIconIds, levelIcon, LEVEL_EMBLEM_BY_BAND, MEDAL_ICON } from '../src/lib/premium-art';
@@ -49,5 +49,13 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
     expect(iconSrc('vide-recherche', 48)).toBeNull();
     expect(iconSrc('../etc/passwd', 48)).toBeNull();
     expect(iconSrc('univers-qg', 20)).toBe('/icons/univers-qg-32.webp');
+  });
+
+  it('public/icons ne contient que des WebP d’icônes au bon format (le dossier est public, sans session)', () => {
+    const files = readdirSync(join(__dirname, '..', 'public', 'icons'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) expect(f, f).toMatch(/^[a-z0-9-]+-(32|48|64|96|128|256|512)\.webp$/u);
+    for (const id of manifest.available)
+      for (const n of [32, 48, 64, 96, 128, 256, 512]) expect(files, `${id}-${n}`).toContain(`${id}-${n}.webp`);
   });
 });

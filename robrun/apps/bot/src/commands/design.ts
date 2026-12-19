@@ -86,6 +86,14 @@ export const inlineStats = (pairs: readonly (readonly [string, string])[]): stri
  * https (Discord ne charge pas les autres) ; les icônes `/icons/` sont publiques. Identifiant au format du catalogue, validé.
  */
 export function iconThumb(siteUrl: string | null | undefined, iconId: string, size: 64 | 96 | 128 = 128): { url: string } | null {
-  if (!siteUrl || !/^https:\/\//u.test(siteUrl) || !/^[a-z0-9][a-z0-9-]{0,60}$/u.test(iconId)) return null;
-  return { url: `${siteUrl.replace(/\/+$/u, '')}/icons/${iconId}-${size}.webp` };
+  if (!siteUrl || !/^[a-z0-9][a-z0-9-]{0,60}$/u.test(iconId)) return null;
+  let base: URL;
+  try {
+    base = new URL(siteUrl);
+  } catch {
+    return null;
+  }
+  // https seulement, sans identifiants, requête ni fragment : l'adresse du site vient de la configuration, on la durcit quand même.
+  if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
+  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/icons/${iconId}-${size}.webp` };
 }
