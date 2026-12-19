@@ -55,6 +55,26 @@
 - L'intégration visuelle n'a pas été étendue page par page à tous les écrans listés au cahier des charges (STRATEGY, ACADEMY, INTELLIGENCE, LIVE, Banque, Opérations, profils conservent leur en-tête d'univers existant avec la puce d'icône) ; les icônes `ACADEMY_ICON`, `CLAN_ICON`, `PROFILE_FRAME_ICON`, `REWARD_ICON` sont au catalogue mais pas encore toutes affichées.
 - Vignettes Discord limitées à `/niveau` et `/aide` ; les autres embeds ne sont pas modifiés.
 
-## 6. Validation
+## 6. Résultats de validation
 
-Voir la section « Résultats » ajoutée en fin de phase (tests, axe, Lighthouse, CI).
+| Contrôle | Résultat |
+| --- | --- |
+| Suite complète (base propriétaire) | 170 fichiers passés, 4 ignorés ; **2126 tests réussis**, 26 ignorés, 0 échec |
+| Suite web + bot sous rôles PostgreSQL restreints (`robrun_app`, `robrun_bot`) | 99 fichiers, **1260 tests réussis** |
+| Tests ajoutés | `phase1342-premium-art` (catalogue, manifeste, fichiers, contenu public de `/icons`), `phase1342-discord-premium` (vignettes https seulement, URL durcie, vraies réponses `/niveau` et `/aide`) |
+| TypeScript (core, web, bot), ESLint, Prettier, gardes d'API (216 gestionnaires) | propres |
+| `npm run build` | réussi |
+| `npm audit --omit=dev` | 0 vulnérabilité |
+| axe-core (8 pages × iPhone SE et ordinateur, 16 mesures) | **0 violation** (`tools/reports/a11y-axe-13-4-2.json`) |
+| Lighthouse production locale (`next start`, session de membre ordinaire, base de démonstration) | performance 100 / accessibilité 100 / bonnes pratiques 96 sur accueil, ACADEMY, STRATEGY, PROGRESSION, COMMAND CENTER, ordinateur et mobile (LCP 217–332 ms ordinateur, 788–1519 ms mobile ; CLS 0). Mesure sur la machine de travail, pas sur Railway |
+| Revue de sécurité (sous-agent en lecture seule) | 0 faille confirmée ; recommandations appliquées (test de contenu de `/icons`, URL de vignette sans identifiants/requête, appel unique) |
+| CI GitHub | 5e8af38 : verifier réussi après relance (test de migration instable, délai dépassé), docker réussi ; f2ee624 : échec Prettier (9 fichiers générés), corrigé ; 12c23ba : échec ESLint (`startsWith`), corrigé en 665bb76 ; **665bb76 : verifier et docker réussis** |
+
+Note de la revue de sécurité (code antérieur à cette phase, non modifié ici) : `titlesFor` évalue les titres de niveau sur l'expérience complète du membre pour sa propre vue ; la règle « fuites indirectes » de la phase 13.3 vise la vue des autres membres. À reconfirmer par un test si cette vue évolue.
+
+Captures avant/après : « avant » = captures de la phase 13.4.1, « après » = captures de cette phase, mêmes pages et mêmes appareils (ordinateur, iPhone SE, Pixel 7). Deux passages de lecture visuelle ont été faits (encyclopédie et progression mobile, COMMAND CENTER, ACADEMY), avec correction du rail d'onglets de la progression au second passage (fondu de bord absent).
+
+## 7. Limites de validation
+- Aucun envoi sur un vrai Discord : le rendu réel des vignettes dans Discord n'est pas validé (aperçu local et faux Discord seulement).
+- La page d'encyclopédie n'a pas été remesurée par Lighthouse dans le dernier lot (axe : 0 violation).
+- Les icônes de récompenses (`REWARD_ICON`) et de cadres de profil (`PROFILE_FRAME_ICON`) sont au catalogue mais n'ont pas d'emplacement dans l'interface actuelle (aucune galerie de récompenses de ce type n'existe encore).
