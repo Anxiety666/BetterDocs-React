@@ -2269,6 +2269,20 @@ html[data-motion='reduce'] *::after {
   scroll-behavior: auto !important;
 }
 
+/* Présentation « compacte » (atelier d'identité) : resserre aussi les tableaux, listes et tuiles des autres écrans. */
+html[data-density='compact'] main table :is(td, th) {
+  padding-block: 0.25rem;
+}
+html[data-density='compact'] main :is(ul, ol).divide-y > li {
+  padding-block: 0.375rem;
+}
+html[data-density='compact'] .xp-walk {
+  gap: 0.5rem;
+}
+html[data-density='compact'] main .sec-title {
+  font-size: 1rem;
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {

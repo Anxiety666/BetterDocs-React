@@ -213,8 +213,13 @@ const WALK: { href: string; alt?: string; scene: string; universe: string; title
 /** Icône d'univers d'une tuile (les identifiants de WALK sont des univers connus ; inconnu = aucune icône). */
 const walkIcon = (universe: string): string | null => (UNIVERSE_ICON as Record<string, string | null>)[universe] ?? null;
 
-export function UniverseWalk({ available }: { available: string[] }) {
-  const items = WALK.filter((w) => available.includes(w.href));
+export function UniverseWalk({ available, favorites = [] }: { available: string[]; favorites?: string[] }) {
+  const rank = (u: string) => {
+    const i = favorites.indexOf(u);
+    return i < 0 ? favorites.length : i;
+  };
+  // Univers favoris (atelier d'identité) d'abord, dans l'ordre choisi ; les autres gardent leur ordre d'origine.
+  const items = WALK.filter((w) => available.includes(w.href)).sort((a, b) => rank(a.universe) - rank(b.universe));
   if (items.length < 2) return null;
   return (
     <section aria-labelledby="dh-walk" className="space-y-3">
@@ -222,14 +227,17 @@ export function UniverseWalk({ available }: { available: string[] }) {
         Se balader dans les univers
       </h2>
       <ul className="xp-walk">
-        {items.map((w) => (
-          <li key={w.href} data-u={w.universe} className={w.big ? 'xp-walk-big' : undefined}>
+        {items.map((w, i) => (
+          <li key={w.href} data-u={w.universe} className={w.big && (favorites.length === 0 || i === 0) ? 'xp-walk-big' : undefined}>
             <Link href={w.href} className="xp-tile">
               {/* eslint-disable-next-line @next/next/no-img-element -- illustration locale décorative, chargée à la demande */}
               <img src={`/scenes/${w.scene}-tel.webp`} alt="" loading="lazy" decoding="async" width="1200" height="700" />
               {walkIcon(w.universe) && <GameIcon id={walkIcon(w.universe)!} size={64} className="xp-tile-icon" />}
               <span className="xp-tile-body">
-                <span className="display text-xl sm:text-2xl">{w.title}</span>
+                <span className="display text-xl sm:text-2xl">
+                  {w.title}
+                  {favorites.includes(w.universe) && <span className="ml-2 align-middle text-xs font-normal text-dim">Favori</span>}
+                </span>
                 <span className="text-sm text-fg/80">{w.text}</span>
                 <span className="xp-tile-cta u-text">
                   Entrer <span aria-hidden="true">→</span>

@@ -5,6 +5,7 @@ import {
   countRecentAutomationFailures,
   getActiveSession,
   getNextDeparture,
+  identity as idy,
   knowledgeReadiness,
   progression,
   listUpcomingEvents,
@@ -174,6 +175,10 @@ export default async function DashboardPage() {
         .catch(() => null)
     : null;
 
+  const favoriteUniverses = await idy
+    .getPrefs(deps.prisma, ctx.user.id)
+    .then((r) => r.prefs.universes)
+    .catch(() => [] as string[]);
   const routes = visibleRoutes(ctx.permissions).filter((r) => r.href !== '/tableau-de-bord' && r.href !== '/admin');
   const toShortcut = (r: (typeof routes)[number]): Shortcut => ({
     href: r.href,
@@ -236,7 +241,7 @@ export default async function DashboardPage() {
         {discoveries && discoveries.picks.length > 0 && (
           <DiscoverRow picks={discoveries.picks} canStrategy={ctx.permissions.has('wiki.view')} />
         )}
-        <UniverseWalk available={routes.map((r) => r.href)} />
+        <UniverseWalk available={routes.map((r) => r.href)} favorites={favoriteUniverses} />
         {(canWiki || prog !== null || ctx.permissions.has('contributions.view')) && (
           <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
             {academy && <AcademyCard overview={academy} />}
