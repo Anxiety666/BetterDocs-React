@@ -46,6 +46,7 @@
     "command:demo": "tsx scripts/command-demo-seed.ts",
     "command:perf": "tsx scripts/command-perf.ts",
     "progression:perf": "tsx scripts/progression-perf.ts",
+    "identity:perf": "tsx scripts/identity-perf.ts",
     "progression:audit": "tsx scripts/progression-audit.ts"
   },
   "devDependencies": {
