@@ -9,6 +9,7 @@ import {
   isSnowflake,
   listFilterRoles,
   listMembers,
+  identity,
 } from '@robrun/core';
 import { z } from 'zod';
 import type { Deps } from '../deps';
@@ -43,7 +44,17 @@ export async function handleListMembers(deps: Deps, req: Request): Promise<Respo
   const details = g.ctx.permissions.has('members.details.view');
   const { role, ...rest } = q.data;
   const [page, roles] = await Promise.all([listMembers(deps.prisma, { ...rest, roleId: role }, details), listFilterRoles(deps.prisma)]);
-  return jsonResponse({ ...page, roles, details });
+  // Cartes compactes : seulement avec `profile.view`, et seulement pour les fiches que ce lecteur a le droit de voir.
+  const cards: Record<string, identity.MiniCard> = {};
+  if (g.ctx.permissions.has('profile.view')) {
+    const m = await identity.miniCardsFor(
+      deps.prisma,
+      { userId: g.ctx.user.id, canFinance: g.ctx.permissions.has('contributions.view') },
+      page.members.map((x) => x.id),
+    );
+    for (const [id, c] of m) cards[id] = c;
+  }
+  return jsonResponse({ ...page, roles, details, cards });
 }
 
 /** GET /api/members/{id} */

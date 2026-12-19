@@ -588,12 +588,15 @@ export async function savePrefs(prisma: PrismaClient, userId: string, patch: unk
     const row = await loadRow(prisma, userId);
     const prefs = validatePrefs(patch, row.prefs);
     if (row.version === 0) {
-      const c = await prisma.identityProfile.createMany({ data: [{ userId, version: 1, prefs: prefs }], skipDuplicates: true });
+      const c = await prisma.identityProfile.createMany({
+        data: [{ userId, version: 1, prefs: { ...prefs } }],
+        skipDuplicates: true,
+      });
       if (c.count === 1) return { prefs, version: 1 };
     } else {
       const u = await prisma.identityProfile.updateMany({
         where: { userId, version: row.version },
-        data: { prefs: prefs, version: { increment: 1 } },
+        data: { prefs: { ...prefs }, version: { increment: 1 } },
       });
       if (u.count === 1) return { prefs, version: row.version + 1 };
     }

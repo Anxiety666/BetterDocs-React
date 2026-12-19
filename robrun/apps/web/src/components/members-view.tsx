@@ -8,6 +8,8 @@ import { formatDate } from '@/lib/format';
 import { ContributionsPanel } from './contributions-panel';
 import { Icon } from './icons';
 import { RoleChip } from './role-chip';
+import { FramedAvatar } from './identity/player-card';
+import type { CosmeticView } from '@robrun/core/src/identity/service';
 import { Empty, ErrorBox, Loading } from './ui/states';
 
 interface RoleDto {
@@ -41,6 +43,7 @@ interface Page {
   pageCount: number;
   details: boolean;
   roles: RoleDto[];
+  cards?: Record<string, { appearance: { frame: CosmeticView }; level: number; title: string | null }>;
 }
 
 const BASIC_SORTS = [
@@ -424,13 +427,23 @@ export function MembersView({
                       {/* Nom accessible = texte visible précédé de l'action (WCAG 2.5.3 : le texte visible doit faire partie du nom). */}
                       <span className="sr-only">Ouvrir la fiche de </span>
                       <span className="flex items-center gap-3">
-                        <Avatar src={m.avatarUrl} size={48} name={m.displayName} />
+                        {data.cards?.[m.id] ? (
+                          <FramedAvatar src={m.avatarUrl} size={48} name={m.displayName} frame={data.cards[m.id]!.appearance.frame} />
+                        ) : (
+                          <Avatar src={m.avatarUrl} size={48} name={m.displayName} />
+                        )}
                         <span className="min-w-0">
                           <span className="block truncate font-semibold">{m.displayName}</span>
                           <span className="block truncate text-xs text-dim">
                             @{m.username}
                             {m.robPseudo ? ` · ROB RUN : ${m.robPseudo}` : ''}
                           </span>
+                          {data.cards?.[m.id] && (
+                            <span className="block truncate text-xs text-dim">
+                              Niveau {data.cards[m.id]!.level}
+                              {data.cards[m.id]!.title ? ` · ${data.cards[m.id]!.title}` : ''}
+                            </span>
+                          )}
                         </span>
                       </span>
                       <span className="flex flex-wrap gap-1.5">

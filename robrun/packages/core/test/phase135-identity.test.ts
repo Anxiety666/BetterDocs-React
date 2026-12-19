@@ -265,3 +265,48 @@ describe('RGPD : l’effacement supprime l’identité', () => {
     expect(await p.identityProfile.count({ where: { userId: u.id } })).toBe(0);
   });
 });
+
+describe('cartes compactes (annuaire) : visibilité et règles financières', () => {
+  it('seules les fiches visibles (Clan, présentes) ou la sienne apparaissent ; un membre parti ou privé reste absent', async () => {
+    const lecteur = await member('lecteur');
+    const clan = await member('clan');
+    const prive = await member('prive');
+    const parti = await member('parti');
+    for (const u of [lecteur, clan, prive, parti]) await giveXp(u.id, xpForLevel(11));
+    for (const u of [lecteur, clan, prive, parti]) {
+      const visibility = u.id === clan.id || u.id === parti.id ? 'CLAN' : 'PRIVATE';
+      await p.progressionProfile.upsert({ where: { userId: u.id }, create: { userId: u.id, visibility }, update: { visibility } });
+    }
+    await p.user.update({ where: { id: parti.id }, data: { inGuild: false } });
+    const cards = await id.miniCardsFor(p, viewer(lecteur.id), [lecteur.id, clan.id, prive.id, parti.id]);
+    expect(cards.has(clan.id)).toBe(true);
+    expect(cards.has(prive.id)).toBe(false);
+    expect(cards.has(parti.id)).toBe(false);
+    expect(cards.get(clan.id)?.appearance.frame.id).toBeTruthy();
+    expect(JSON.stringify([...cards.values()])).not.toMatch(/discordId|contributions/);
+  });
+
+  it('un lecteur sans droit financier voit le niveau sur l’expérience publique, jamais sur l’expérience financière', async () => {
+    const lecteur = await member('lecteur2');
+    const riche = await member('riche');
+    await p.progressionProfile.upsert({
+      where: { userId: riche.id },
+      create: { userId: riche.id, visibility: 'CLAN' },
+      update: { visibility: 'CLAN' },
+    });
+    await giveXp(riche.id, xpForLevel(3));
+    await p.xpEvent.create({
+      data: {
+        userId: riche.id,
+        ruleKey: 'contribution.validated',
+        sourceRef: `f${++seq}`,
+        points: xpForLevel(40),
+        kind: 'AWARD',
+        occurredAt: NOW,
+      },
+    });
+    const sans = (await id.miniCardsFor(p, viewer(lecteur.id, false), [riche.id])).get(riche.id);
+    const avec = (await id.miniCardsFor(p, viewer(lecteur.id, true), [riche.id])).get(riche.id);
+    expect(sans?.level).toBeLessThan(avec?.level ?? 0);
+  });
+});
