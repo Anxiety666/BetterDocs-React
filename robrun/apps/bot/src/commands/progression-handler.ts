@@ -1,4 +1,4 @@
-import { levelEmblemId, levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
+import { identity, levelEmblemId, levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
 import { COLOR, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
 import { callout, headline, iconThumb, inlineStats, meter, nextStep, siteButton } from './design';
 import type { CommandInteractionLike } from './handler';
@@ -25,6 +25,20 @@ const thumbOf = (siteUrl: string | null | undefined, id: string): { thumbnail: {
 };
 const num = (n: number): string => n.toLocaleString('fr-FR');
 const lim = (s: string, max = 1000): string => (s.length > max ? `${s.slice(0, max - 1)}…` : s);
+
+/**
+ * Couleur d'accent choisie par le membre dans l'atelier (lecture seule, revalidée côté cœur : un élément verrouillé retombe sur le défaut).
+ * C'est uniquement la couleur de l'embed : le bot ne modifie jamais l'avatar, le cadre ni la bannière du vrai compte Discord.
+ */
+async function accentColor(env: CommandEnv, viewer: { userId: string; canFinance: boolean; readOnly: true }): Promise<number> {
+  try {
+    const a = (await identity.appearancesFor(env.prisma, viewer, [viewer.userId])).get(viewer.userId);
+    const m = /^#([0-9a-f]{6})$/i.exec(a?.accent.tint ?? '');
+    return m?.[1] ? parseInt(m[1], 16) : COLOR.brand;
+  } catch {
+    return COLOR.brand;
+  }
+}
 
 export async function runProgressionCommandInteraction(
   env: CommandEnv,
@@ -55,7 +69,7 @@ export async function runProgressionCommandInteraction(
       .slice(0, 3)
       .map((n) => `• **${plain(n.label)}** — ${num(n.value)}/${num(n.target)}${n.percent > 0 ? ` (${n.percent} %)` : ''}`);
     const embed: Embed = {
-      color: COLOR.brand,
+      color: await accentColor(env, viewer),
       title: headline('ranking', 'Votre progression'),
       description: [
         lines.join('\n'),
