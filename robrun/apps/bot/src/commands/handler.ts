@@ -58,7 +58,7 @@ import {
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
 import { siteButton } from './design';
-import { progressionProfileEmbed, runProgressionCommandInteraction } from './progression-handler';
+import { leaderboardTags, progressionProfileEmbed, runProgressionCommandInteraction } from './progression-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
 import { explainDiscordError } from './discord-errors';
@@ -187,7 +187,18 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
         period: pick(i.option.string('periode'), PERIODS, 'all'),
         page: pageOf(i.option.integer('page')),
       });
-      return send(one(leaderboardEmbed(data)));
+      return send(
+        one(
+          leaderboardEmbed(
+            data,
+            await leaderboardTags(
+              env,
+              actor,
+              data.entries.map((e) => e.memberId),
+            ),
+          ),
+        ),
+      );
     }
     case 'finances':
       return send(one(financesEmbed(await financesData(env, actor, { period: pick(i.option.string('periode'), PERIODS, 'all') }))));

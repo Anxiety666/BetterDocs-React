@@ -16,6 +16,9 @@ const ASSETS_SRC = path.resolve('reports/zobbot/assets-messages.json');
 if (fs.existsSync(ASSETS_SRC)) messages.push(...JSON.parse(fs.readFileSync(ASSETS_SRC, 'utf8')));
 const PROGRESSION_SRC = path.resolve('reports/zobbot/progression-messages.json');
 if (fs.existsSync(PROGRESSION_SRC)) messages.push(...JSON.parse(fs.readFileSync(PROGRESSION_SRC, 'utf8')));
+// Phase 13.5.1 : identité (accent, emblème, titre, classement enrichi, annonce de niveau) — test apps/web/test/phase1351-discord-complete.test.ts.
+const IDENTITY_SRC = path.resolve('reports/zobbot/identity-messages.json');
+if (fs.existsSync(IDENTITY_SRC)) messages.push(...JSON.parse(fs.readFileSync(IDENTITY_SRC, 'utf8')));
 fs.mkdirSync(GALLERY, { recursive: true });
 
 /** Vignette d'embed : une icône premium du site (`/icons/<id>-<n>.webp`) est lue sur le disque local (aucun réseau) ; toute autre image reste un cadre de test. */

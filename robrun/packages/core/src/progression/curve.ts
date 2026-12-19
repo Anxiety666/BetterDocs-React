@@ -97,5 +97,13 @@ export const LEVEL_EMBLEM_BY_BAND = [
   'niveau-4',
   'niveau-5',
 ] as const;
+/** Coupe d'un trophée selon la rareté (site, carte exportée et Discord partagent cette table). */
+export const TROPHY_ICON_BY_RARITY = {
+  COMMON: 'trophee-bronze',
+  UNCOMMON: 'trophee-bronze',
+  RARE: 'trophee-argent',
+  EPIC: 'trophee-or',
+  LEGENDARY: 'trophee-couronne',
+} as const;
 export const levelEmblemId = (bandIndex: number): string =>
   LEVEL_EMBLEM_BY_BAND[Math.max(0, Math.min(bandIndex, LEVEL_EMBLEM_BY_BAND.length - 1))]!;

@@ -13,11 +13,14 @@ const NOT_ENABLED = 'La progression n’est pas activée sur ce serveur : rien n
 
 function siteRow(siteUrl: string | null, view: string, label: string, also: [string, string][] = []): ActionRow[] {
   const buttons = [[view, label] as [string, string], ...also]
-    .map(([v, l]) => siteButton(siteUrl, `/progression${v ? `?vue=${v}` : ''}`, l))
+    .map(([v, l]) => siteButton(siteUrl, v.startsWith('/') ? v : `/progression${v ? `?vue=${v}` : ''}`, l))
     .filter((b): b is NonNullable<typeof b> => b !== null)
     .slice(0, 5);
   return buttons.length ? [{ type: 1, components: buttons }] : [];
 }
+/** Liens directs vers la collection et l'atelier d'identité (page du site, `profil.view`). */
+export const COLLECTION_LINK: [string, string] = ['/profil/atelier?vue=collection', 'Ma collection'];
+export const ATELIER_LINK: [string, string] = ['/profil/atelier', 'Atelier'];
 export const PROGRESSION_FOOTER = 'PROGRESSION · mise à jour par le site';
 const thumbOf = (siteUrl: string | null | undefined, id: string): { thumbnail: { url: string } } | null => {
   const t = iconThumb(siteUrl, id);
@@ -38,6 +41,29 @@ async function accentColor(env: CommandEnv, viewer: { userId: string; canFinance
   } catch {
     return COLOR.brand;
   }
+}
+
+/**
+ * Niveau et titre publics des joueurs d'une page de classement financier : mêmes règles que la fiche de joueur (membre « Clan », présent sur
+ * le serveur, jamais d'expérience financière sans `contributions.view`). Échec = pas d'étiquette, jamais d'échec de la commande.
+ */
+export async function leaderboardTags(
+  env: CommandEnv,
+  actor: CommandActor,
+  userIds: string[],
+): Promise<Map<string, { level: number; title: string | null }>> {
+  const out = new Map<string, { level: number; title: string | null }>();
+  try {
+    const cards = await identity.cardsFor(
+      env.prisma,
+      { userId: actor.user.id, canFinance: actor.permissions.has('contributions.view'), readOnly: true },
+      userIds.slice(0, 100),
+    );
+    for (const [id, c] of Object.entries(cards)) out.set(id, { level: c.level, title: c.title });
+  } catch {
+    /* pas d'étiquette */
+  }
+  return out;
 }
 
 export async function runProgressionCommandInteraction(
@@ -90,6 +116,8 @@ export async function runProgressionCommandInteraction(
         siteRow(env.siteUrl, '', 'Ouvrir PROGRESSION', [
           ['accomplissements', 'Trophées'],
           ['defis', 'Défis'],
+          COLLECTION_LINK,
+          ATELIER_LINK,
         ]),
       ),
     );
@@ -120,7 +148,8 @@ export async function runProgressionCommandInteraction(
       .slice(0, 12);
     const near = o.near.filter((n) => n.kind === 'trophy').slice(0, 3);
     const embed: Embed = {
-      color: COLOR.brand,
+      color: await accentColor(env, viewer),
+      ...(thumbOf(env.siteUrl, levelEmblemId(o.band.index)) ?? {}),
       title: headline('ranking', `Accomplissements · ${t.unlocked}/${t.total}`),
       description: near.length
         ? `**Presque débloqués**\n${near.map((n) => `• **${plain(n.label)}** — ${num(n.value)}/${num(n.target)}`).join('\n')}`
@@ -131,10 +160,7 @@ export async function runProgressionCommandInteraction(
     return i.editReply(
       reply(
         [embed],
-        siteRow(env.siteUrl, 'accomplissements', 'Galerie des trophées', [
-          ['titres', 'Titres'],
-          ['', 'Vue d’ensemble'],
-        ]),
+        siteRow(env.siteUrl, 'accomplissements', 'Galerie des trophées', [['titres', 'Titres'], COLLECTION_LINK, ['', 'Vue d’ensemble']]),
       ),
     );
   }
@@ -144,7 +170,8 @@ export async function runProgressionCommandInteraction(
     if (!o.enabled) return i.editReply(reply([errorEmbed(NOT_ENABLED, 'Progression')]));
     const list = o.challenges.filter((c) => c.state !== 'EXPIRED');
     const embed: Embed = {
-      color: COLOR.brand,
+      color: await accentColor(env, viewer),
+      ...(thumbOf(env.siteUrl, levelEmblemId(o.band.index)) ?? {}),
       title: headline('operation', 'Défis'),
       description: list.length
         ? list
@@ -161,13 +188,18 @@ export async function runProgressionCommandInteraction(
   }
 
   if (name === 'titres') {
-    const titles = await progression.getTitles(env.prisma, viewer);
+    const [titles, o] = await Promise.all([progression.getTitles(env.prisma, viewer), progression.getOverview(env.prisma, viewer)]);
     const mine = titles.filter((t) => t.unlocked);
+    const equipped = titles.find((t) => t.equipped);
     const embed: Embed = {
-      color: COLOR.brand,
+      color: await accentColor(env, viewer),
+      ...(thumbOf(env.siteUrl, levelEmblemId(o.band.index)) ?? {}),
       title: headline('ranking', 'Titres honorifiques'),
       description: titles.length
         ? [
+            equipped
+              ? `**Titre équipé** : ${plain(equipped.label)}${RARITY[equipped.rarity] ? ` _(${RARITY[equipped.rarity]})_` : ''}`
+              : '',
             mine.length
               ? `**Débloqués**\n${mine.map((t) => `${t.equipped ? '▶ ' : '• '}${plain(t.label)}`).join('\n')}`
               : '_Aucun titre débloqué._',
@@ -182,17 +214,19 @@ export async function runProgressionCommandInteraction(
               'tip',
               'Un titre est honorifique : il ne change ni grade, ni permissions, ni rôles Discord. L’équipement se fait sur le site.',
             ),
-          ].join('\n\n')
+          ]
+            .filter(Boolean)
+            .join('\n\n')
         : NOT_ENABLED,
       footer,
     };
-    return i.editReply(reply([embed], siteRow(env.siteUrl, 'titres', 'Équiper un titre')));
+    return i.editReply(reply([embed], siteRow(env.siteUrl, 'titres', 'Équiper un titre', [ATELIER_LINK, COLLECTION_LINK])));
   }
 
   // objectifs
   const c = await progression.getClanOverview(env.prisma, { canFinance: viewer.canFinance, readOnly: true });
   const embed: Embed = {
-    color: COLOR.brand,
+    color: await accentColor(env, viewer),
     title: headline('operation', 'Objectifs du clan'),
     description: c.goals.length
       ? c.goals

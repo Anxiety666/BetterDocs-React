@@ -216,7 +216,10 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
   };
 }
 
-export function leaderboardEmbed(data: FinanceLeaderboardPage): Embed {
+/** Niveau et titre PUBLICS d'un joueur (13.5.1), joints au classement financier par identifiant de membre ; absents si l'identité n'est pas visible. */
+export type LeaderboardTags = ReadonlyMap<string, { level: number; title: string | null }>;
+
+export function leaderboardEmbed(data: FinanceLeaderboardPage, tags?: LeaderboardTags): Embed {
   const lines = data.entries.map((e) => {
     const detail =
       data.sort === 'net'
@@ -228,7 +231,9 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage): Embed {
             : data.sort === 'count'
               ? count(e.contributionCount + e.expenseCount, 'transaction', 'transactions')
               : ratioText(e.ratioKind, e.ratio);
-    return `**${e.rank}.** ${medal(e.rank)}${plain(e.displayName)} — **${detail}**\n↳ rapporté ${formatAmountText(e.earned)} · dépensé ${formatAmountText(e.spent)}`;
+    const tag = tags?.get(e.memberId);
+    const who = tag && tag.level > 0 ? ` · Niv. ${tag.level}${tag.title ? ` · ${plain(tag.title)}` : ''}` : '';
+    return `**${e.rank}.** ${medal(e.rank)}${plain(e.displayName)}${who} — **${detail}**\n↳ rapporté ${formatAmountText(e.earned)} · dépensé ${formatAmountText(e.spent)}`;
   });
   return {
     ...base(COLOR.brand),

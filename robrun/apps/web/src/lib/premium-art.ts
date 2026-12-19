@@ -1,4 +1,4 @@
-import { LEVEL_EMBLEM_BY_BAND, levelEmblemId } from '@robrun/core/src/progression/curve';
+import { LEVEL_EMBLEM_BY_BAND, TROPHY_ICON_BY_RARITY, levelEmblemId } from '@robrun/core/src/progression/curve';
 import { IDENTITY_ICON_IDS } from '@robrun/core/src/identity/catalog';
 import type { UniverseId } from './universe';
 
@@ -57,13 +57,7 @@ export const LEVEL_EMBLEM_LABEL: Record<string, string> = {
 export const levelIcon = levelEmblemId;
 
 /** Coupe de la vitrine / des saisons selon la rareté. */
-export const TROPHY_ICON: Record<Rarity, string> = {
-  COMMON: 'trophee-bronze',
-  UNCOMMON: 'trophee-bronze',
-  RARE: 'trophee-argent',
-  EPIC: 'trophee-or',
-  LEGENDARY: 'trophee-couronne',
-};
+export const TROPHY_ICON: Record<Rarity, string> = TROPHY_ICON_BY_RARITY;
 
 /** Défis périodiques. */
 export const CHALLENGE_ICON = { DAILY: 'defi-quotidien', WEEKLY: 'defi-hebdo', SEASON: 'defi-saison' } as const;

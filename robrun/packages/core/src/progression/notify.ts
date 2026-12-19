@@ -3,7 +3,8 @@ import { DiscordApiError, type DiscordClient } from '../discord/client';
 import { escapeMarkdown } from '../events/embed';
 import type { Logger } from '../logger';
 import { TROPHY_BY_KEY, describeTier, trophyFinancial, type Rarity } from './catalog';
-import { levelBand, levelOf } from './curve';
+import { TROPHY_ICON_BY_RARITY, levelBand, levelEmblemId, levelOf } from './curve';
+import { appearancesFor } from '../identity/service';
 import { loadConfig } from './engine';
 import { isFinancialClanMetric } from './goals';
 import { isXpDerivedMetric, publicXp } from './service';
@@ -25,6 +26,18 @@ const RARITY_LABEL: Record<Rarity, string> = {
   LEGENDARY: 'Légendaire',
 };
 const RARITY_COLOR: Record<Rarity, number> = { COMMON: 0x9ca3af, UNCOMMON: 0x2e8b57, RARE: 0x3b82f6, EPIC: 0x9b59b6, LEGENDARY: 0xe0a82e };
+
+/** Vignette premium hébergée par le site (https seulement, sans identifiants ni requête) ; `null` si le site n'est pas public. */
+export function noticeThumb(siteUrl: string | null, iconId: string): { url: string } | null {
+  if (!siteUrl || !/^[a-z0-9][a-z0-9-]{0,60}$/u.test(iconId)) return null;
+  try {
+    const u = new URL(siteUrl);
+    if (u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return null;
+    return { url: `${u.origin}${u.pathname.replace(/\/+$/u, '')}/icons/${iconId}-128.webp` };
+  } catch {
+    return null;
+  }
+}
 
 interface Notice {
   id: string;
@@ -74,12 +87,19 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
     if (!Number.isInteger(level)) return null;
     // Le niveau annoncé dans un salon ne doit jamais révéler d'expérience financière : au-delà du niveau « public », rien n'est annoncé.
     if (level > levelOf(await publicXp(prisma, n.userId))) return null;
+    // Identité PUBLIQUE du membre : couleur d'accent et titre équipé tels que les autres membres les voient (jamais d'élément financier).
+    const look = (await appearancesFor(prisma, { userId: n.userId, canFinance: false, readOnly: true }, [n.userId]).catch(() => null))?.get(
+      n.userId,
+    );
+    const accent = /^#([0-9a-f]{6})$/iu.exec(look?.accent.tint ?? '')?.[1];
+    const thumbnail = noticeThumb(siteUrl, levelEmblemId(levelBand(level).index));
     return {
       embeds: [
         {
-          color: 0xc0392b,
+          color: accent ? parseInt(accent, 16) : 0xc0392b,
           title: `⬆️ Niveau ${level}`,
           description: `**${name}** passe au niveau **${level}** (${escapeMarkdown(levelBand(level).name)}).`,
+          ...(thumbnail ? { thumbnail } : {}),
           footer,
         },
       ],
@@ -98,6 +118,9 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
           color: RARITY_COLOR[t.rarity],
           title: `🏆 ${escapeMarkdown(def.name)}`,
           description: `**${name}** débloque ce trophée (${RARITY_LABEL[t.rarity]}).\n_${escapeMarkdown(describeTier(def, tier))}_`,
+          ...(noticeThumb(siteUrl, TROPHY_ICON_BY_RARITY[t.rarity])
+            ? { thumbnail: noticeThumb(siteUrl, TROPHY_ICON_BY_RARITY[t.rarity]) }
+            : {}),
           footer,
         },
       ],
