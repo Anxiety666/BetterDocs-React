@@ -3,6 +3,8 @@ import { KIND_LABELS_FR, type AcademyOverview, type Discovery } from '@robrun/co
 import { Emblem, emblemKindOf } from '@/components/ui/emblems';
 import { rarityOf } from '@/components/wiki/wiki-ui';
 import { Icon } from './icons';
+import { GameIcon } from '@/components/ui/game-icon';
+import { UNIVERSE_ICON } from '@/lib/premium-art';
 import type { Shortcut } from './dashboard-home';
 
 /** Questions d'exemple proposées à l'accueil : ouvrent l'assistant avec la question déjà saisie (rien n'est envoyé sans clic sur « Envoyer »). */
@@ -208,6 +210,9 @@ const WALK: { href: string; alt?: string; scene: string; universe: string; title
   },
 ];
 
+/** Icône d'univers d'une tuile (les identifiants de WALK sont des univers connus ; inconnu = aucune icône). */
+const walkIcon = (universe: string): string | null => (UNIVERSE_ICON as Record<string, string | null>)[universe] ?? null;
+
 export function UniverseWalk({ available }: { available: string[] }) {
   const items = WALK.filter((w) => available.includes(w.href));
   if (items.length < 2) return null;
@@ -222,6 +227,7 @@ export function UniverseWalk({ available }: { available: string[] }) {
             <Link href={w.href} className="xp-tile">
               {/* eslint-disable-next-line @next/next/no-img-element -- illustration locale décorative, chargée à la demande */}
               <img src={`/scenes/${w.scene}-tel.webp`} alt="" loading="lazy" decoding="async" width="1200" height="700" />
+              {walkIcon(w.universe) && <GameIcon id={walkIcon(w.universe)!} size={64} className="xp-tile-icon" />}
               <span className="xp-tile-body">
                 <span className="display text-xl sm:text-2xl">{w.title}</span>
                 <span className="text-sm text-fg/80">{w.text}</span>

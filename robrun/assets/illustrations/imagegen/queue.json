@@ -1232,7 +1232,7 @@
       "label": "premium 13.4.2 lot-0-essai",
       "maxSpendPollen": 0.15,
       "spentPollen": 0.05625,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j028"
       ],
@@ -1243,7 +1243,7 @@
       "label": "premium 13.4.2 lot-1-priorite-1",
       "maxSpendPollen": 0.45,
       "spentPollen": 0.3375,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j029",
         "j030",
@@ -1259,7 +1259,7 @@
       "label": "premium 13.4.2 lot-2-heros",
       "maxSpendPollen": 0.25,
       "spentPollen": 0.03375,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j035",
         "j036",
@@ -1274,7 +1274,7 @@
       "label": "premium 13.4.2 lot-3-secondaire",
       "maxSpendPollen": 0.2,
       "spentPollen": 0.1125,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j040",
         "j041"
@@ -1286,7 +1286,7 @@
       "label": "premium 13.4.2 lot-4-reprises",
       "maxSpendPollen": 0.2,
       "spentPollen": 0.16875,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j042",
         "j043",
@@ -1299,7 +1299,7 @@
       "label": "premium 13.4.2 lot-5-reprises-bis",
       "maxSpendPollen": 0.08,
       "spentPollen": 0.05625,
-      "status": "approved",
+      "status": "closed",
       "jobIds": [
         "j045"
       ],

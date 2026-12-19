@@ -12,6 +12,7 @@ export function SiteFooter({ className = '' }: { className?: string }) {
           Politique de confidentialité
         </Link>
       </nav>
+      <p className="pb-2 text-xs">Illustrations générées par IA, originales : ce ne sont pas des images du jeu ROB RUN.</p>
     </footer>
   );
 }

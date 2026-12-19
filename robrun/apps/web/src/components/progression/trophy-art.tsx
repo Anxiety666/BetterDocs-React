@@ -97,7 +97,14 @@ export function TrophyArt({
         {/* eslint-disable-next-line @next/next/no-img-element -- médaille locale pré-dimensionnée */}
         <img src={medal} width={size} height={size} alt="" aria-hidden="true" loading="lazy" decoding="async" />
         {locked && (
-          <svg className="medal-lock" viewBox="0 0 24 24" width={Math.max(14, size / 3.5)} height={Math.max(14, size / 3.5)} aria-hidden="true" focusable="false">
+          <svg
+            className="medal-lock"
+            viewBox="0 0 24 24"
+            width={Math.max(14, size / 3.5)}
+            height={Math.max(14, size / 3.5)}
+            aria-hidden="true"
+            focusable="false"
+          >
             <path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
           </svg>
         )}

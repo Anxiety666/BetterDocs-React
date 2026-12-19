@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../icons';
+import { EMPTY_ICON } from '@/lib/premium-art';
+import { GameIcon } from './game-icon';
 
 /** États standard d'un bloc de données : chargement, erreur, indisponible, vide. Jamais de chiffre inventé. */
 export function Loading({ label = 'Chargement…' }: { label?: string }) {
@@ -35,5 +37,10 @@ export function Unavailable({ what }: { what: string }) {
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-line p-4 text-sm text-dim">{children}</p>;
+  return (
+    <div className="empty-state flex items-center gap-4 rounded-lg border border-dashed border-line p-4 text-sm text-dim">
+      <GameIcon id={EMPTY_ICON.chest} size={48} className="empty-state-art" />
+      <p className="min-w-0 flex-1">{children}</p>
+    </div>
+  );
 }

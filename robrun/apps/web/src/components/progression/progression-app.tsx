@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useScrollHints } from '@/components/ui/scroll-rail';
 import Link from 'next/link';
 import { TITLES } from '@robrun/core/src/progression/catalog';
 import { LEVEL_BANDS, MAX_LEVEL, xpForLevel } from '@robrun/core/src/progression/curve';
@@ -10,7 +11,7 @@ import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
 import { GameIcon } from '@/components/ui/game-icon';
-import { LEVEL_EMBLEM_LABEL, levelIcon } from '@/lib/premium-art';
+import { CHALLENGE_ICON, LEVEL_EMBLEM_LABEL, TITLE_ICON, levelIcon } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
 interface LevelProgress {
@@ -118,6 +119,7 @@ interface TitleDto {
   unlocked: boolean;
   equipped: boolean;
   secret: boolean;
+  rarity: RarityId;
 }
 interface BoardRow {
   rank: number;
@@ -241,7 +243,12 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
     <section className={`prog-card ${celebrate ? 'level-celebrate' : ''}`} data-band={o.band.index} aria-labelledby="prog-level">
       <div className="prog-card-body">
         <div className="level-orb level-orb-lg" style={{ ['--p' as string]: Math.round(lp.ratio * 100) }}>
-          <GameIcon id={levelIcon(o.band.index)} size={56} className="level-emblem" label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(o.band.index)] ?? ''}`.trim()} />
+          <GameIcon
+            id={levelIcon(o.band.index)}
+            size={56}
+            className="level-emblem"
+            label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(o.band.index)] ?? ''}`.trim()}
+          />
           <div className="text-center leading-none">
             <span className="block text-xs text-dim">Niveau</span>
             <span className="stat-num block text-5xl" id="prog-level">
@@ -397,6 +404,10 @@ function DiscoverList({ items }: { items: Discover[] }) {
   );
 }
 
+/** Icône d'un défi selon sa période (cosmétique) : quotidien, hebdomadaire, sinon saison/événement. */
+const challengeIcon = (periodLabel: string): string =>
+  periodLabel === 'Quotidien' ? CHALLENGE_ICON.DAILY : periodLabel === 'Hebdomadaire' ? CHALLENGE_ICON.WEEKLY : CHALLENGE_ICON.SEASON;
+
 function ChallengeCard({ c }: { c: Challenge }) {
   const [now] = useState(() => Date.now());
   const left = deadlineLabel(c.deadline, now);
@@ -404,6 +415,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
     <li className="card space-y-2 p-3" data-state={c.state}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
+          <GameIcon id={challengeIcon(c.periodLabel)} size={32} className="challenge-icon" />
           <span className="chip chip-u">{c.periodLabel}</span>
           <span className="font-medium">{c.title}</span>
         </div>
@@ -844,8 +856,14 @@ function Titles({ csrf, onChange }: { csrf: string; onChange: () => void }) {
       </p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {titles.map((t) => (
-          <li key={t.key} className={`card flex items-center justify-between gap-3 p-3 ${t.unlocked ? '' : 'opacity-60'}`}>
-            <div>
+          <li
+            key={t.key}
+            data-rarity={t.rarity}
+            data-locked={t.unlocked ? undefined : ''}
+            className={`card title-plaque flex items-center justify-between gap-3 p-3 ${t.unlocked ? '' : 'opacity-60'}`}
+          >
+            <GameIcon id={TITLE_ICON[t.rarity]} size={56} className="title-plaque-art" />
+            <div className="min-w-0 flex-1">
               <p className="font-medium">{t.label}</p>
               <p className="text-sm text-dim">{t.unlocked ? 'Débloqué' : t.hint}</p>
             </div>
@@ -1115,6 +1133,7 @@ export function ProgressionApp({ initial, csrfToken, initialTab }: { initial: Ov
   const anim = useSyncExternalStore(subscribeAnim, readAnim, () => true);
   const [celebrate, setCelebrate] = useState<Overview['celebrate']>(initial.celebrate);
   const tablist = useRef<HTMLDivElement>(null);
+  useScrollHints(tablist, '[aria-selected="true"]');
 
   // Montée de niveau : célébrée UNE fois (puis marquée comme vue côté serveur), jamais en boucle.
   useEffect(() => {
@@ -1175,7 +1194,7 @@ export function ProgressionApp({ initial, csrfToken, initialTab }: { initial: Ov
         </div>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div ref={tablist} role="tablist" aria-label="Sections de la progression" className="prog-tabs" onKeyDown={onKey}>
+        <div ref={tablist} role="tablist" aria-label="Sections de la progression" className="prog-tabs scroll-rail" onKeyDown={onKey}>
           {TABS.map(([k, l]) => (
             <button
               key={k}

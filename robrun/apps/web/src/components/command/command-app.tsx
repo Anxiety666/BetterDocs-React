@@ -1,6 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { GameIcon } from '@/components/ui/game-icon';
+import { ScrollRail } from '@/components/ui/scroll-rail';
+import { COMMAND_ICON, UNIVERSE_ICON } from '@/lib/premium-art';
 import { useState } from 'react';
 import { CommandCalendar } from './command-calendar';
 import { CommandPrep } from './command-prep';
@@ -19,11 +22,20 @@ export interface CommandAppProps {
   canCreate: boolean;
 }
 
+/** Icône d'onglet (cosmétique) : seules les sections qui ont une illustration dédiée en portent une. */
+const COMMAND_TAB_ICON: Partial<Record<TabId, string>> = {
+  centre: UNIVERSE_ICON.command ?? undefined,
+  escouades: COMMAND_ICON.squads,
+  missions: COMMAND_ICON.missions,
+  wipe: COMMAND_ICON.wipe,
+  calendrier: COMMAND_ICON.operations,
+};
+
 export function CommandApp(props: CommandAppProps) {
   const tab: TabId = TABS.find((t) => t.id === props.initialTab)?.id ?? 'centre';
   return (
     <div className="space-y-5">
-      <nav aria-label="Sections du COMMAND CENTER" className="cc-tabs">
+      <ScrollRail label="Sections du COMMAND CENTER" className="cc-tabs">
         {TABS.map((t) => (
           <Link
             key={t.id}
@@ -31,10 +43,11 @@ export function CommandApp(props: CommandAppProps) {
             className="cc-tab"
             aria-current={t.id === tab ? 'page' : undefined}
           >
+            {COMMAND_TAB_ICON[t.id] && <GameIcon id={COMMAND_TAB_ICON[t.id]!} size={24} className="cc-tab-icon" />}
             {t.label}
           </Link>
         ))}
-      </nav>
+      </ScrollRail>
       {tab === 'centre' && <Hub {...props} />}
       {tab === 'preparation' && <CommandPrep csrfToken={props.csrfToken} canRespond={props.canRespond} />}
       {tab === 'calendrier' && <CommandCalendar canCreate={props.canCreate} />}

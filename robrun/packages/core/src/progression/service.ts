@@ -217,6 +217,8 @@ export interface TitleDto {
   unlocked: boolean;
   equipped: boolean;
   secret: boolean;
+  /** Rareté d'affichage (cosmétique : plaque du titre), déduite de la condition ; jamais une règle d'attribution. */
+  rarity: Rarity;
 }
 /** Mesures déduites de l'expérience complète (donc indirectement des contributions) : invisibles pour qui n'a pas le droit de voir les finances. */
 const XP_DERIVED_METRICS = new Set<string>(['level', 'weeks_active', 'challenges_completed', 'goals_helped']);
@@ -243,8 +245,26 @@ export function titlesFor(st: UserState, equipped: string | null, v: { canFinanc
       unlocked,
       equipped: unlocked && equipped === t.key,
       secret: !!t.secret,
+      // un titre secret verrouillé ne révèle pas sa rareté
+      rarity: t.secret && !unlocked ? 'COMMON' : titleRarity(t),
     };
   });
+}
+/** Rareté d'affichage d'un titre : toujours = commun ; niveau = selon le palier ; trophée = rareté du palier exigé. */
+function titleRarity(def: TitleDef): Rarity {
+  const cond = def.condition;
+  if (cond.kind === 'always') return 'COMMON';
+  if (cond.kind === 'level')
+    return cond.level >= 75
+      ? 'LEGENDARY'
+      : cond.level >= 50
+        ? 'EPIC'
+        : cond.level >= 25
+          ? 'RARE'
+          : cond.level >= 10
+            ? 'UNCOMMON'
+            : 'COMMON';
+  return TROPHY_BY_KEY.get(cond.key)?.tiers[cond.tier - 1]?.rarity ?? 'COMMON';
 }
 const isFinancialTitle = (t: TitleDef): boolean =>
   t.condition.kind === 'trophy' &&

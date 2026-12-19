@@ -1916,6 +1916,87 @@ html {
   }
 }
 
+/* Rail défilant (phase 13.4.2) : le dégradé de bord n'apparaît que du côté où il reste du contenu ; l'onglet courant est centré par le composant. */
+.scroll-rail {
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.scroll-rail::-webkit-scrollbar {
+  display: none;
+}
+.scroll-rail > *,
+.scroll-rail a {
+  scroll-snap-align: center;
+}
+.scroll-rail[data-more-end] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 3rem), transparent);
+}
+.scroll-rail[data-more-start] {
+  -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(270deg, #000 calc(100% - 3rem), transparent);
+}
+.scroll-rail[data-more-start][data-more-end] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 3rem), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem, #000 calc(100% - 3rem), transparent);
+}
+
+/* Icônes premium d'interface (phase 13.4.2) : décoratives, jamais à côté d'un montant. */
+.cc-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cc-tab-icon {
+  flex: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.5));
+}
+.cc-tab:not([aria-current='page']) .cc-tab-icon {
+  opacity: 0.75;
+}
+.xp-tile-icon {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.6));
+  pointer-events: none;
+}
+.empty-state-art {
+  flex: none;
+  opacity: 0.9;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5));
+}
+.challenge-icon {
+  flex: none;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.5));
+}
+.title-plaque {
+  position: relative;
+  overflow: hidden;
+}
+.title-plaque-art {
+  flex: none;
+  width: 5.5rem;
+  height: auto;
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.55));
+}
+.title-plaque[data-locked] .title-plaque-art {
+  filter: grayscale(1) brightness(0.35);
+}
+.title-plaque[data-rarity='LEGENDARY']:not([data-locked]) .title-plaque-art {
+  filter: drop-shadow(0 0 10px rgb(255 190 80 / 0.55)) drop-shadow(0 3px 6px rgb(0 0 0 / 0.55));
+}
+.title-plaque[data-rarity='EPIC']:not([data-locked]) .title-plaque-art {
+  filter: drop-shadow(0 0 8px rgb(190 120 255 / 0.4)) drop-shadow(0 3px 6px rgb(0 0 0 / 0.55));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scroll-rail {
+    scroll-behavior: smooth;
+  }
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { KIND_LABELS_FR, RELIABILITY_HELP_FR, RELIABILITY_LABELS_FR, type KnowledgeKind, type Reliability } from '@robrun/core';
 import type { CSSProperties, ReactNode } from 'react';
 import { Emblem, emblemKindOf } from '@/components/ui/emblems';
+import { ScrollRail } from '@/components/ui/scroll-rail';
 import { glyphKindOf } from '@/components/ui/glyphs';
 import { GameItemVisual } from '@/components/assets/game-images';
 
@@ -28,7 +29,7 @@ const SECTIONS: { label: string; href: string; kind?: KnowledgeKind | 'TOOLS' }[
 ];
 export function WikiNav({ active }: { active?: string }) {
   return (
-    <nav aria-label="Sections de l’encyclopédie" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <ScrollRail label="Sections de l’encyclopédie" className="-mx-4 px-4 sm:mx-0 sm:px-0">
       <ul className="flex min-w-max gap-2 pb-1">
         {SECTIONS.map((s) => {
           const on = (s.kind ?? 'HOME') === (active ?? 'HOME');
@@ -47,7 +48,7 @@ export function WikiNav({ active }: { active?: string }) {
           );
         })}
       </ul>
-    </nav>
+    </ScrollRail>
   );
 }
 
