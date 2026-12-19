@@ -95,6 +95,7 @@ export interface ReminderMessageInput {
 
 /** Message privé : embed + boutons « Se connecter » / conditions / confidentialité (liens vers le site) et « Ne plus recevoir de rappels ». */
 export function buildReminderMessage(i: ReminderMessageInput): DiscordMessageBody {
+  const thumb = iconThumbnail(i.siteUrl, MESSAGE_ICON.reminder);
   const links = i.siteUrl
     ? [
         { type: 2, style: 5, label: 'Se connecter', emoji: { name: '🔗' }, url: `${i.siteUrl}/connexion` },
@@ -108,7 +109,7 @@ export function buildReminderMessage(i: ReminderMessageInput): DiscordMessageBod
         title: `${i.siteName} — Connexion à l’espace membre`.slice(0, 256),
         description: renderReminderText(i.custom, i.name).slice(0, 4000),
         color: BRAND_RED,
-        ...(iconThumbnail(i.siteUrl, MESSAGE_ICON.reminder) ? { thumbnail: iconThumbnail(i.siteUrl, MESSAGE_ICON.reminder) } : {}),
+        ...(thumb ? { thumbnail: thumb } : {}),
         footer: { text: `${i.siteName} · Rappel${i.footerNumber ? ` n° ${i.footerNumber}` : ''}`.slice(0, 2048) },
       },
     ],
