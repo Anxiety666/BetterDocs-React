@@ -50,7 +50,7 @@ afterAll(() => {
   psql(DB, ['-c', `DROP OWNED BY ${ROLE}`]);
   psql('postgres', ['-c', `DROP DATABASE IF EXISTS ${DB}`]);
   psql('postgres', ['-c', `DROP ROLE IF EXISTS ${ROLE}`]);
-});
+}, 60_000);
 
 const DONOR = '900000000000000001';
 const WHO = '900000000000000002';
