@@ -1,0 +1,789 @@
+{
+  "phase": "13.4.2",
+  "releve": "2026-12-19",
+  "note": "Catalogue définitif de 50 icônes premium raster. AUCUNE génération lancée, aucune dépense.",
+  "count": 50,
+  "parPriorite": {
+    "P1": 28,
+    "P2": 18,
+    "P3": 4
+  },
+  "familles": {
+    "univers": {
+      "nom": "Univers",
+      "identite": "Emblème-objet en acier noirci, un seul accent (couleur d’univers) en lumière de contour.",
+      "ou": "Cartes d’univers de l’accueil, en-têtes de page, menu, recherche rapide"
+    },
+    "commandement": {
+      "nom": "COMMAND CENTER",
+      "identite": "Objets tactiques de table d’état-major : métal brut, cuivre, ambre.",
+      "ou": "Hub /commandement, préparation d’opération, escouades, missions, état vide"
+    },
+    "niveaux": {
+      "nom": "Niveaux",
+      "identite": "Écusson-bouclier gravé d’un chevron ; la matière monte acier → bronze → argent → or → platine.",
+      "ou": "Profil, classement, célébration de niveau, embed /niveau"
+    },
+    "medailles": {
+      "nom": "Médailles",
+      "identite": "Disque suspendu à un ruban rouge ; le liseré et l’éclat montent avec la rareté.",
+      "ou": "Galerie de succès, profil, embed /succes"
+    },
+    "trophees": {
+      "nom": "Trophées",
+      "identite": "Coupes et couronne sur socle d’acier ; bronze, argent, or, puis saison et couronne.",
+      "ou": "Vitrine du profil, saisons, classements"
+    },
+    "titres": {
+      "nom": "Titres",
+      "identite": "Plaques rectangulaires rivetées, sans texte : seule la matière et le cadre changent.",
+      "ou": "Profil (titre porté), liste des titres"
+    },
+    "defis": {
+      "nom": "Défis",
+      "identite": "Jetons-cibles ronds à graduation : le nombre de crans marque la période.",
+      "ou": "Page Défis, embed /defis, accueil"
+    },
+    "recompenses": {
+      "nom": "Récompenses",
+      "identite": "Contenants de butin : caisse, coffre, clé, jeton — cuivre et acier, serrures lumineuses.",
+      "ou": "Galerie des récompenses, notifications de gain"
+    },
+    "profils": {
+      "nom": "Profils",
+      "identite": "Cadres de vitrine : métal ouvragé autour d’un vide central transparent.",
+      "ou": "Fiche de joueur, bannière de profil"
+    },
+    "academie": {
+      "nom": "ACADEMY",
+      "identite": "Objets de formation : diplôme scellé, cible, tableau de classement.",
+      "ou": "Parcours, quiz, fin de module"
+    },
+    "vides": {
+      "nom": "États vides",
+      "identite": "Objet seul, posé, éclairé de biais : sobre, jamais décoratif.",
+      "ou": "États vides (recherche, coffre, hors ligne)"
+    },
+    "clan": {
+      "nom": "Clan et bot",
+      "identite": "Objets du clan : sac, objectif, série, emblème du bot.",
+      "ou": "Objectifs collectifs, série d’assiduité, embeds Discord"
+    }
+  },
+  "echelleRarete": [
+    "commune (acier)",
+    "peu commune (bronze)",
+    "rare (argent)",
+    "épique (or)",
+    "légendaire (or + platine + émail rouge, rendu héros)"
+  ],
+  "doublonsElimines": [
+    [
+      "classement-trophees / classement-medailles / classement-ecussons / classement-chevrons / classement-etoiles / emblème-niveau",
+      "Cinq familles quasi identiques (même objet décliné) : fusionnées en trois familles distinctes — Niveaux (écusson), Médailles (disque + ruban), Trophées (coupes) — avec une échelle de rareté unique."
+    ],
+    ["radar (doublon de l’univers INTELLIGENCE)", "Supprimé : l’univers INTELLIGENCE porte déjà l’émetteur radio."],
+    [
+      "univers admin / compte-aide / communauté",
+      "Retirés du lot raster : surfaces sobres, restent vectorielles (peu de valeur visuelle, risque de surcharge)."
+    ],
+    ["grades (8 écussons)", "Remplacés par les 5 niveaux (acier → légendaire), qui correspondent aux paliers réels de la courbe 1-100."],
+    [
+      "accomplissements (8) + récompenses (5)",
+      "Réorganisés par rareté (médailles) et par usage (récompenses : caisse, coffre, clé, jeton) ; les icônes sans emplacement d’interface réel sont écartées."
+    ]
+  ],
+  "usageReel": {
+    "constat": "Au 2026-12-19, GameIcon n’est utilisé que par assistant-client.tsx (catégories armes/véhicules/guides/objets) et le manifeste public est vide : aucune icône premium n’est encore affichée. Les écrans listés ci-dessous passent par des composants vectoriels (Emblem, scènes) ou n’ont pas de visuel.",
+    "interfaceCible": [
+      ["Accueil / QG", "cartes d’univers (UniverseWalk) → univers-*"],
+      [
+        "Encyclopédie / STRATEGY / ACADEMY / INTELLIGENCE / LIVE / COMMAND CENTER",
+        "en-tête de page (variante d’en-tête, PageHero) → univers-*"
+      ],
+      ["Banque", "carte d’univers uniquement, jamais à côté d’un montant → univers-banque"],
+      ["Opérations / Escouades / Missions / Wipe", "onglets et blocs de la préparation → cc-*"],
+      [
+        "Progression / Profils / Trophées / Titres / Défis / Récompenses",
+        "galerie de succès, vitrine du profil, célébration de niveau → niveau-*, medaille-*, trophee-*, titre-*, defi-*, recompense-*, profil-*"
+      ],
+      ["Discord", "vignette d’embed (thumbnail) → bot-embleme, niveau-*, medaille-* ; jamais sur une URL non https du site"],
+      ["États vides", "vide-* dans les listes et recherches sans résultat"]
+    ],
+    "regles": [
+      "Image décorative = alt vide ; image porteuse de sens = libellé.",
+      "Aucun écran ne dépend de l’image : GameIcon ne rend rien tant que l’identifiant n’est pas au manifeste.",
+      "Pas d’icône à côté d’une donnée financière."
+    ]
+  },
+  "icones": [
+    {
+      "id": "univers-qg",
+      "famille": "univers",
+      "libelle": "Quartier général",
+      "sujet": "a fortified command bunker door with a heavy steel wheel lock, amber lamp above",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers Accueil/QG, en-tête"
+    },
+    {
+      "id": "univers-encyclopedie",
+      "famille": "univers",
+      "libelle": "Encyclopédie",
+      "sujet": "a thick riveted steel field codex, closed, with a brass clasp and a red ribbon marker",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête Encyclopédie"
+    },
+    {
+      "id": "univers-strategy",
+      "famille": "univers",
+      "libelle": "STRATEGY",
+      "sujet": "a brass tactical compass and ruler on a steel plate, red north needle",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête STRATEGY"
+    },
+    {
+      "id": "univers-academy",
+      "famille": "univers",
+      "libelle": "ACADEMY",
+      "sujet": "a graduation cap made of dark steel plates with a bronze tassel",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête ACADEMY"
+    },
+    {
+      "id": "univers-intelligence",
+      "famille": "univers",
+      "libelle": "INTELLIGENCE",
+      "sujet": "a salvaged military radio receiver with a glowing amber dial and antenna",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête INTELLIGENCE"
+    },
+    {
+      "id": "univers-live",
+      "famille": "univers",
+      "libelle": "LIVE",
+      "sujet": "a heavy steel signal beacon lamp emitting a red glow",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête LIVE"
+    },
+    {
+      "id": "univers-command-center",
+      "famille": "univers",
+      "libelle": "COMMAND CENTER",
+      "sujet": "a steel strategy table with a map and small bronze markers seen at a three-quarter angle",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, hub /commandement"
+    },
+    {
+      "id": "univers-banque",
+      "famille": "univers",
+      "libelle": "Banque",
+      "sujet": "a riveted steel vault safe with bronze hinges, door slightly open, warm amber light inside",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête Banque (sans montant)"
+    },
+    {
+      "id": "univers-progression",
+      "famille": "univers",
+      "libelle": "Progression",
+      "sujet": "a stack of three ascending metal chevrons with a glowing red edge",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Carte d’univers, en-tête Progression"
+    },
+    {
+      "id": "cc-operations",
+      "famille": "commandement",
+      "libelle": "Opérations",
+      "sujet": "a rolled tactical map and a bronze pin on a steel clipboard",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Liste et préparation des opérations"
+    },
+    {
+      "id": "cc-escouades",
+      "famille": "commandement",
+      "libelle": "Escouades",
+      "sujet": "three interlocked dark steel shield badges in a triangle",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Composition des escouades"
+    },
+    {
+      "id": "cc-missions",
+      "famille": "commandement",
+      "libelle": "Missions",
+      "sujet": "a sealed steel mission dossier case with a red band and a bronze latch",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Objectifs et missions d’une opération"
+    },
+    {
+      "id": "cc-wipe",
+      "famille": "commandement",
+      "libelle": "Départ collectif",
+      "sujet": "a heavy old-fashioned steel stopwatch with a red countdown sector",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Planification du départ collectif"
+    },
+    {
+      "id": "niveau-1",
+      "famille": "niveaux",
+      "libelle": "Niveau — acier",
+      "sujet": "a shield-shaped emblem of raw dark steel engraved with one chevron",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Palier 1-19"
+    },
+    {
+      "id": "niveau-2",
+      "famille": "niveaux",
+      "libelle": "Niveau — bronze",
+      "sujet": "a shield-shaped emblem of dark steel with bronze trim engraved with two chevrons",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Palier 20-39"
+    },
+    {
+      "id": "niveau-3",
+      "famille": "niveaux",
+      "libelle": "Niveau — argent",
+      "sujet": "a shield-shaped emblem with polished silver trim engraved with three chevrons",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Palier 40-59"
+    },
+    {
+      "id": "niveau-4",
+      "famille": "niveaux",
+      "libelle": "Niveau — or",
+      "sujet": "a shield-shaped emblem with ornate gold trim and a small star, engraved with chevrons",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Palier 60-79"
+    },
+    {
+      "id": "niveau-5",
+      "famille": "niveaux",
+      "libelle": "Niveau — légendaire",
+      "sujet": "a masterwork shield-shaped emblem of platinum and gold with red enamel inlay, crowned with a small star cluster, intense rim light",
+      "priorite": 1,
+      "hero": true,
+      "utilite": "Palier 80-100 (rendu héros)"
+    },
+    {
+      "id": "medaille-commune",
+      "famille": "medailles",
+      "libelle": "Médaille commune",
+      "sujet": "a plain round steel medal on a short red ribbon",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Succès communs"
+    },
+    {
+      "id": "medaille-peu-commune",
+      "famille": "medailles",
+      "libelle": "Médaille peu commune",
+      "sujet": "a round steel medal with a bronze rim on a red ribbon",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Succès peu communs"
+    },
+    {
+      "id": "medaille-rare",
+      "famille": "medailles",
+      "libelle": "Médaille rare",
+      "sujet": "a round medal with a silver rim and a central engraved star on a red ribbon",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Succès rares"
+    },
+    {
+      "id": "medaille-epique",
+      "famille": "medailles",
+      "libelle": "Médaille épique",
+      "sujet": "a round medal with a gold rim, engraved laurel and an amber gem on a red ribbon",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Succès épiques"
+    },
+    {
+      "id": "medaille-legendaire",
+      "famille": "medailles",
+      "libelle": "Médaille légendaire",
+      "sujet": "a masterwork gold and platinum medal with a faceted red gem, laurel wreath, wings, on a red ribbon, intense rim light",
+      "priorite": 1,
+      "hero": true,
+      "utilite": "Succès légendaires (rendu héros)"
+    },
+    {
+      "id": "trophee-bronze",
+      "famille": "trophees",
+      "libelle": "Coupe de bronze",
+      "sujet": "a bronze trophy cup with two handles on a dark steel base",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Trophées communs"
+    },
+    {
+      "id": "trophee-argent",
+      "famille": "trophees",
+      "libelle": "Coupe d’argent",
+      "sujet": "a polished silver trophy cup with two handles on a dark steel base",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Trophées rares"
+    },
+    {
+      "id": "trophee-or",
+      "famille": "trophees",
+      "libelle": "Coupe d’or",
+      "sujet": "a gold trophy cup with two handles and an engraved band on a dark steel base",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Trophées épiques"
+    },
+    {
+      "id": "trophee-saison",
+      "famille": "trophees",
+      "libelle": "Trophée de saison",
+      "sujet": "a tall gold and steel trophy with a globe-like top and amber lights on the base",
+      "priorite": 1,
+      "hero": false,
+      "utilite": "Fin de saison"
+    },
+    {
+      "id": "trophee-couronne",
+      "famille": "trophees",
+      "libelle": "Couronne",
+      "sujet": "a spiked war crown of gold and dark steel with red gems, floating slightly, intense rim light",
+      "priorite": 1,
+      "hero": true,
+      "utilite": "Classement n° 1 (rendu héros)"
+    },
+    {
+      "id": "titre-commun",
+      "famille": "titres",
+      "libelle": "Plaque commune",
+      "sujet": "a small rectangular raw steel nameplate with four rivets, blank face",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Titres communs"
+    },
+    {
+      "id": "titre-rare",
+      "famille": "titres",
+      "libelle": "Plaque rare",
+      "sujet": "a rectangular steel nameplate with silver border and four rivets, blank face",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Titres rares"
+    },
+    {
+      "id": "titre-legendaire",
+      "famille": "titres",
+      "libelle": "Plaque légendaire",
+      "sujet": "a masterwork rectangular nameplate of gold and dark steel with red inlay border and winged ends, blank face, intense rim light",
+      "priorite": 2,
+      "hero": true,
+      "utilite": "Titres légendaires (rendu héros)"
+    },
+    {
+      "id": "defi-quotidien",
+      "famille": "defis",
+      "libelle": "Défi quotidien",
+      "sujet": "a round steel target token with one graduation notch, bronze rim",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Défis du jour"
+    },
+    {
+      "id": "defi-hebdo",
+      "famille": "defis",
+      "libelle": "Défi hebdomadaire",
+      "sujet": "a round steel target token with seven graduation notches, silver rim",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Défis de la semaine"
+    },
+    {
+      "id": "defi-saison",
+      "famille": "defis",
+      "libelle": "Défi de saison",
+      "sujet": "a round steel target token with twelve graduation notches, gold rim and a red centre",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Défis de saison"
+    },
+    {
+      "id": "recompense-caisse",
+      "famille": "recompenses",
+      "libelle": "Caisse",
+      "sujet": "a closed military supply crate of dark steel and wood with bronze corners",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Récompense standard"
+    },
+    {
+      "id": "recompense-coffre",
+      "famille": "recompenses",
+      "libelle": "Coffre",
+      "sujet": "a heavy iron treasure chest with gold bands, slightly open with amber light inside",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Récompense rare"
+    },
+    {
+      "id": "recompense-cle",
+      "famille": "recompenses",
+      "libelle": "Clé dorée",
+      "sujet": "an ornate golden key with a steel bow and red gem",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Déblocage"
+    },
+    {
+      "id": "recompense-jeton",
+      "famille": "recompenses",
+      "libelle": "Jeton",
+      "sujet": "a thick coin-like bronze token with an engraved star, edge on view",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Gain simple"
+    },
+    {
+      "id": "profil-cadre-vitrine",
+      "famille": "profils",
+      "libelle": "Cadre de vitrine",
+      "sujet": "an empty ornate frame of dark steel and bronze with a hollow centre",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Vitrine du profil"
+    },
+    {
+      "id": "profil-cadre-legendaire",
+      "famille": "profils",
+      "libelle": "Cadre légendaire",
+      "sujet": "an empty masterwork frame of gold and dark steel with red inlay and winged corners and a hollow centre, intense rim light",
+      "priorite": 2,
+      "hero": true,
+      "utilite": "Profil d’exception (rendu héros)"
+    },
+    {
+      "id": "academie-diplome",
+      "famille": "academie",
+      "libelle": "Diplôme",
+      "sujet": "a rolled diploma with a red wax seal and bronze tube end",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Fin de parcours"
+    },
+    {
+      "id": "academie-podium",
+      "famille": "academie",
+      "libelle": "Podium",
+      "sujet": "a three-step steel podium with bronze top plates",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Classements"
+    },
+    {
+      "id": "academie-cible",
+      "famille": "academie",
+      "libelle": "Quiz",
+      "sujet": "a steel target board with a bronze arrow in the centre ring",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "Quiz"
+    },
+    {
+      "id": "vide-recherche",
+      "famille": "vides",
+      "libelle": "Aucun résultat",
+      "sujet": "a steel magnifying glass lying on its side, lens empty, soft amber light",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "État vide recherche"
+    },
+    {
+      "id": "vide-coffre",
+      "famille": "vides",
+      "libelle": "Rien à afficher",
+      "sujet": "an open empty steel crate seen from above",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "État vide galerie"
+    },
+    {
+      "id": "vide-hors-ligne",
+      "famille": "vides",
+      "libelle": "Hors ligne",
+      "sujet": "a radio with a cut cable and dark dial",
+      "priorite": 2,
+      "hero": false,
+      "utilite": "État vide hors ligne"
+    },
+    {
+      "id": "clan-sac-butin",
+      "famille": "clan",
+      "libelle": "Sac de butin",
+      "sujet": "a worn canvas and steel loot duffel bag with bronze buckles",
+      "priorite": 3,
+      "hero": false,
+      "utilite": "Équipement / butin"
+    },
+    {
+      "id": "clan-objectif",
+      "famille": "clan",
+      "libelle": "Objectif collectif",
+      "sujet": "a steel flag pole with a red banner planted on a small rocky base",
+      "priorite": 3,
+      "hero": false,
+      "utilite": "Objectifs collectifs"
+    },
+    {
+      "id": "clan-serie",
+      "famille": "clan",
+      "libelle": "Série d’assiduité",
+      "sujet": "a steel chain of five linked rings with the last ring glowing amber",
+      "priorite": 3,
+      "hero": false,
+      "utilite": "Série d’assiduité"
+    },
+    {
+      "id": "bot-embleme",
+      "famille": "clan",
+      "libelle": "Emblème du bot",
+      "sujet": "a small round robot sentry head of dark steel with one glowing red eye",
+      "priorite": 3,
+      "hero": false,
+      "utilite": "Embed Discord (vignette)"
+    }
+  ],
+  "planches": [
+    {
+      "id": "P1",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["univers-qg", "univers-encyclopedie", "univers-strategy", "univers-academy"]
+    },
+    {
+      "id": "P2",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["univers-intelligence", "univers-live", "univers-command-center", "univers-banque"]
+    },
+    {
+      "id": "P3",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["univers-progression", "cc-operations", "cc-escouades", "cc-missions"]
+    },
+    {
+      "id": "P4",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["cc-wipe", "niveau-1", "niveau-2", "niveau-3"]
+    },
+    {
+      "id": "P5",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["niveau-4", "medaille-commune", "medaille-peu-commune", "medaille-rare"]
+    },
+    {
+      "id": "P6",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["medaille-epique", "trophee-bronze", "trophee-argent", "trophee-or"]
+    },
+    {
+      "id": "P7",
+      "grille": 2,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": ["trophee-saison", "titre-commun", "titre-rare", "defi-quotidien"]
+    },
+    {
+      "id": "Q1",
+      "grille": 3,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": [
+        "defi-hebdo",
+        "defi-saison",
+        "recompense-caisse",
+        "recompense-coffre",
+        "recompense-cle",
+        "recompense-jeton",
+        "profil-cadre-vitrine",
+        "academie-diplome",
+        "academie-podium"
+      ]
+    },
+    {
+      "id": "Q2",
+      "grille": 3,
+      "megapixels": 4,
+      "coutMesure": 0.05625,
+      "icones": [
+        "academie-cible",
+        "vide-recherche",
+        "vide-coffre",
+        "vide-hors-ligne",
+        "clan-sac-butin",
+        "clan-objectif",
+        "clan-serie",
+        "bot-embleme"
+      ]
+    }
+  ],
+  "heros": [
+    {
+      "id": "niveau-5",
+      "coutMesure": 0.03375,
+      "taille": "1024x1024"
+    },
+    {
+      "id": "medaille-legendaire",
+      "coutMesure": 0.03375,
+      "taille": "1024x1024"
+    },
+    {
+      "id": "trophee-couronne",
+      "coutMesure": 0.03375,
+      "taille": "1024x1024"
+    },
+    {
+      "id": "titre-legendaire",
+      "coutMesure": 0.03375,
+      "taille": "1024x1024"
+    },
+    {
+      "id": "profil-cadre-legendaire",
+      "coutMesure": 0.03375,
+      "taille": "1024x1024"
+    }
+  ],
+  "lots": [
+    {
+      "id": "lot-0-essai",
+      "objet": "Planche P1 seule : porte de contrôle qualité (revue humaine, détourage local, lecture à 32 px). Les autres lots ne partent qu’après validation de ce premier rendu.",
+      "planches": ["P1"],
+      "singles": []
+    },
+    {
+      "id": "lot-1-priorite-1",
+      "objet": "Planches P2 à P7 (reste du lot prioritaire).",
+      "planches": ["P2", "P3", "P4", "P5", "P6", "P7"],
+      "singles": []
+    },
+    {
+      "id": "lot-2-heros",
+      "objet": "Cinq rendus héros (rareté la plus haute de chaque famille), en cases seules.",
+      "planches": [],
+      "singles": ["niveau-5", "medaille-legendaire", "trophee-couronne", "titre-legendaire", "profil-cadre-legendaire"]
+    },
+    {
+      "id": "lot-3-secondaire",
+      "objet": "Planches 3×3 (priorités 2 et 3).",
+      "planches": ["Q1", "Q2"],
+      "singles": []
+    }
+  ],
+  "cout": {
+    "tarifsMesures": {
+      "sheet4mp": 0.05625,
+      "single": 0.03375
+    },
+    "planches": 9,
+    "heros": 5,
+    "coutBase": 0.675,
+    "margeCorrection": 0.4,
+    "coutAvecMarge": 0.945,
+    "soldeLecture": {
+      "free": 0.248,
+      "paid": 1.2325,
+      "total": 1.4805,
+      "date": "2026-12-19",
+      "paiement": "aucune dépense effectuée"
+    },
+    "cumulDepenseMesure": 0.7675,
+    "plafondOutilActuel": 1,
+    "margeSecuriteOutil": 0.15,
+    "resteSousPlafondActuel": 0.0825,
+    "plafondNecessaire": 1.862,
+    "autorisationRequise": "Relever budget.maxSpendPollen de 1 à 1.9 ; le solde payant (1.2325) couvre 0.945 sans recharge.",
+    "strategies": [
+      {
+        "nom": "A — mixte (recommandée)",
+        "description": "2×2 pour le lot prioritaire (≈ 1 024 px par icône), 3×3 pour le secondaire (≈ 682 px), héros en cases seules.",
+        "planches": 9,
+        "cellulesSeules": 5,
+        "coutBase": 0.675,
+        "coutAvecMarge": 0.945,
+        "recommandee": true
+      },
+      {
+        "nom": "B — économique",
+        "description": "Tout en 3×3 (45 icônes = 5 planches) + 5 héros seuls : plus petit, mais 682 px par icône même pour les emblèmes affichés en grand.",
+        "planches": 5,
+        "cellulesSeules": 5,
+        "coutBase": 0.45,
+        "coutAvecMarge": 0.63,
+        "recommandee": false
+      },
+      {
+        "nom": "C — cases seules",
+        "description": "50 images de 1 024² : qualité maximale, mais 2,5 fois plus cher et sans gain visible à 32–128 px.",
+        "planches": 0,
+        "cellulesSeules": 50,
+        "coutBase": 1.6875,
+        "coutAvecMarge": 2.3625,
+        "recommandee": false
+      },
+      {
+        "nom": "D — tout en 2×2 + héros",
+        "description": "12 planches 2×2 (48 cases) + 5 héros : mêmes résolutions que A, sans lot secondaire en 3×3.",
+        "planches": 12,
+        "cellulesSeules": 5,
+        "coutBase": 0.84375,
+        "coutAvecMarge": 1.18125,
+        "recommandee": false
+      }
+    ]
+  },
+  "licences": {
+    "etat": "Conditions de réutilisation NON établies par écrit pour le clan (docs/LICENCES-ILLUSTRATIONS-12-9-4.md, vérifié le 2026-12-16).",
+    "detail": [
+      "BFL (FLUX.2 Pro) : le « Développeur » API est Pollinations, pas le clan ; la propriété des sorties n’est pas transmise explicitement.",
+      "Pollinations : « les licences de modèles varient, à vérifier avant usage commercial » ; aucune clause sur la propriété des sorties.",
+      "Usage retenu : site privé du clan, sans exploitation commerciale. Aucun modèle Seedream (droits BytePlus non établis).",
+      "C2PA : ne jamais retirer les métadonnées des originaux conservés."
+    ],
+    "brouillon": "Une demande de confirmation écrite à Pollinations est à RÉDIGER seulement ; rien n’est envoyé sans l’accord de l’utilisateur."
+  },
+  "controles": [
+    "Un seul modèle (flux.2-pro), une graine consignée par planche",
+    "Détourage local (premium-process.py) : clé magenta, dé-contamination des bords, îlots supprimés, marge de 7 %",
+    "Contrôles automatiques : résidu magenta > 0,4 %, objet touchant le bord, remplissage < 30 %, maître < 512 px, contraste à 32 px, semi-transparence > 12 %",
+    "Limite connue : un objet réellement magenta serait effacé (les sujets évitent le magenta)",
+    "Relecture humaine obligatoire (revue.json en « a-relire ») : rien n’entre au manifeste sans validation explicite",
+    "Originaux conservés intacts (originaux/, SHA-256), provenance dans rapport.json (modèle, graine, prompt, empreinte)",
+    "Exports WebP 32/48/64/96/128/256/512 + PNG maître + contrôle à 32/64 px sur fond sombre et clair"
+  ]
+}

@@ -183,4 +183,71 @@ describe('annonce Discord COMMAND CENTER', () => {
     expect(text).toContain('2 × [CB45 Mk1](https://clan.example/encyclopedie/cb45-mk1) · par membre');
     expect(text).not.toMatch(/budget|MemberGear/i);
   });
+
+  it('bouton Briefing : sans droit events.view/respond ou sans visibilité (rôle ciblé), ni briefing ni matériel ne sont lus', async () => {
+    const prisma = c.env.deps.prisma;
+    const OTHER = '740000000000000022';
+    const NOPERM = '740000000000000033';
+    for (const [id, name, pos] of [
+      [OTHER, 'Autre', 41],
+      [NOPERM, 'Sans droit', 42],
+    ] as const) {
+      await prisma.discordRole.create({ data: { id, name, position: pos } });
+      c.env.fake.addRole(id, name, pos);
+    }
+    await prisma.rolePermission.createMany({
+      data: [
+        { roleId: OTHER, permission: 'events.view' },
+        { roleId: OTHER, permission: 'events.respond' },
+      ],
+    });
+    const lead = await person(c, 'chef3', [ROLE]);
+    const owner = testPrisma();
+    await owner.knowledgeEntry.deleteMany();
+    const asset = await owner.gameAsset.create({ data: { slug: 'cb45-mk1', nameEn: 'CB45 Mk1', category: 'weapons', itemType: 'SMG' } });
+    await owner.knowledgeEntry.create({
+      data: { slug: 'cb45-mk1', kind: 'WEAPON', category: 'weapons', nameEn: 'CB45 Mk1', status: 'PUBLISHED' },
+    });
+    const perms = P('events.view', 'events.respond', 'events.create', 'events.update');
+    const now = c.cmd.now();
+    const created = await createOperation(
+      prisma,
+      { discordId: lead.id, username: 'chef3' },
+      {
+        title: 'Raid ciblé',
+        description: '',
+        objective: '',
+        startsAt: new Date(now.getTime() + 4 * 86_400_000),
+        durationMinutes: 60,
+        capacity: null,
+        roleIds: [ROLE],
+        reminderOffsets: [],
+      },
+      {
+        kind: 'heist',
+        briefing: 'Secret de l’opération ciblée.',
+        objectives: [{ label: 'Objectif', isMain: true }],
+        loadout: [{ assetId: asset.id, label: 'SMG', quantity: 1, perMember: false }],
+      },
+      'REGISTRATION',
+      now,
+      { perms, guildId: c.cmd.guildId, discordChannelId: '999000000000000002' },
+    );
+    if (!created.ok) throw new Error(JSON.stringify(created));
+    const id = eventButtonId(created.eventId, 'b');
+    const noRight = await person(c, 'sansdroit', [NOPERM]);
+    const outsider = await person(c, 'horscible', [OTHER]);
+    for (const who of [noRight, outsider]) {
+      const btn = new FakeButton(id, who.id);
+      await handleButtonInteraction(c.cmd, btn);
+      const text = JSON.stringify(btn.privates);
+      expect(text).not.toContain('Secret de l’opération');
+      expect(text).not.toContain('Matériel à prévoir');
+      expect(text).not.toContain('CB45');
+    }
+    const insider = await person(c, 'cible', [ROLE]);
+    const ok = new FakeButton(id, insider.id);
+    await handleButtonInteraction(c.cmd, ok);
+    expect(JSON.stringify(ok.privates)).toContain('Matériel à prévoir');
+  });
 });
