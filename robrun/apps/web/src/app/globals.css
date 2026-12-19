@@ -2172,6 +2172,13 @@ a.pc:focus-visible {
     bottom: calc(3.75rem + env(safe-area-inset-bottom));
     padding: 0.5rem 0.75rem;
   }
+  .at-bar[data-clean='true'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .at-bar[data-clean='true'] > p {
+    grid-column: auto;
+  }
   .at-bar > p {
     grid-column: 1 / -1;
     font-size: 0.75rem;

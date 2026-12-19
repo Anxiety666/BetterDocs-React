@@ -572,19 +572,23 @@ export function AtelierApp({
         </div>
       </div>
 
-      <div className="at-bar" role="region" aria-label="Enregistrement de l’apparence">
+      <div className="at-bar" data-clean={dirty ? undefined : 'true'} role="region" aria-label="Enregistrement de l’apparence">
         <p className="min-w-0 flex-1 text-sm" aria-live="polite">
           {dirty ? 'Modifications non enregistrées' : 'Tout est enregistré'}
         </p>
         <button type="button" className="btn min-h-11" onClick={toDefault} disabled={busy}>
           Apparence par défaut
         </button>
-        <button type="button" className="btn min-h-11" onClick={cancel} disabled={!dirty || busy}>
-          Annuler
-        </button>
-        <button type="button" className="btn btn-primary min-h-11" onClick={() => void save()} disabled={!dirty || busy}>
-          {busy ? 'Enregistrement…' : 'Enregistrer'}
-        </button>
+        {dirty && (
+          <>
+            <button type="button" className="btn min-h-11" onClick={cancel} disabled={busy}>
+              Annuler
+            </button>
+            <button type="button" className="btn btn-primary min-h-11" onClick={() => void save()} disabled={busy}>
+              {busy ? 'Enregistrement…' : 'Enregistrer'}
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

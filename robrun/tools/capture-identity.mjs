@@ -63,7 +63,10 @@ for (const dev of LOGIN_ONLY ? ['pc'] : ['pc', 'se', 'p7']) {
 // Même fiche (Membre légendaire) vue AVEC puis SANS permission financière : le niveau et les titres financiers diffèrent.
 const legId = arg('legendaire-id', '');
 if (legId) {
-  for (const [suffixe, role] of [['avec-finance', 'capitaine'], ['sans-finance', 'lieutenant']]) {
+  for (const [suffixe, role] of [
+    ['avec-finance', 'capitaine'],
+    ['sans-finance', 'lieutenant'],
+  ]) {
     for (const dev of ['pc', 'se']) {
       const ctx = await newContext(browser, dev, { reducedMotion: 'reduce' });
       const page = await ctx.newPage();

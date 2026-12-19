@@ -1,4 +1,3 @@
-/* eslint-disable no-console */
 import { writeFileSync } from 'node:fs';
 import { KIND_LABEL, KIND_USE, OWN_COSMETICS, auditCosmetics, auditTitles, conditionText } from '@robrun/core/src/identity/all';
 import { TITLES } from '@robrun/core/src/progression/catalog';
