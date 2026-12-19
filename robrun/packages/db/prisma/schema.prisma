@@ -1764,6 +1764,30 @@ model ProgressionProfile {
   @@index([xpTotal])
 }
 
+/// Phase 13.5 : identité personnelle d'un membre (apparence + préférences). Le titre équipé et la vitrine restent dans ProgressionProfile.
+/// Aucune clé étrangère : l'effacement RGPD supprime la ligne (robrun_privacy_anonymize_p135).
+model IdentityProfile {
+  userId    String   @id
+  bannerKey String?
+  frameKey  String?
+  accentKey String?
+  /// Présentation personnelle (200 caractères au plus, texte brut, nettoyé côté serveur).
+  bio       String   @default("")
+  /// Préférences personnelles validées côté serveur (raccourcis, univers favoris, densité, réduction des animations).
+  prefs     Json     @default("{}")
+  /// Contrôle optimiste des modifications concurrentes.
+  version   Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Cosmétique désactivé par l'administration (le catalogue lui-même est défini dans le code). Aucune donnée de membre.
+model IdentityCosmeticOverride {
+  key       String   @id
+  disabled  Boolean  @default(false)
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
 /// Registre d'expérience en AJOUT SEUL (déclencheur) : une attribution = un événement identifiable (règle + référence de la source).
 /// Une correction est une écriture inverse (REVERSAL) liée à l'écriture d'origine ; jamais d'UPDATE ni de DELETE.
 model XpEvent {

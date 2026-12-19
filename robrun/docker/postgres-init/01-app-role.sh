@@ -178,6 +178,9 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('ChallengeCompletion', 'SELECT, INSERT', 'SELECT'),
     ('CollectiveGoal', 'SELECT, INSERT, UPDATE', 'SELECT'),
     ('ProgressionNotice', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 13.5 : identité (le site écrit ; le bot lit seulement la couleur d'accent et la présentation pour les embeds)
+    ('IdentityProfile', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('IdentityCosmeticOverride', 'SELECT, INSERT, UPDATE', 'SELECT'),
     -- Phase 13.4 : centre de commandement (le site écrit ; le bot LIT seulement le plan et ses objectifs, pour l'annonce et le bouton Briefing ; les autres tables, personnelles, lui sont fermées : voir plus bas)
     ('OperationPlan', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     ('OperationObjective', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),

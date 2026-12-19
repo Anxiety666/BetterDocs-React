@@ -39,10 +39,10 @@ export interface Viewer {
 
 const SHOWCASE_MAX = 6;
 const FINANCIAL_RULES: ReadonlySet<string> = new Set(XP_RULES.filter((r) => r.financial).map((r) => r.key));
-const FINANCIAL_TROPHY_KEYS: string[] = TROPHIES.filter(trophyFinancial).map((t) => t.key);
+export const FINANCIAL_TROPHY_KEYS: string[] = TROPHIES.filter(trophyFinancial).map((t) => t.key);
 
 // ---------------------------------------------------------------------------------------------------------- données du membre
-interface UserState {
+export interface UserState {
   xpTotal: number;
   /** Expérience hors contributions financières (celle qui sert aux classements et aux fiches des autres membres). */
   xpPublic: number;
@@ -50,7 +50,7 @@ interface UserState {
   awards: { trophyKey: string; tier: number; awardedAt: Date; revokedAt: Date | null }[];
 }
 
-async function financialEventFilter(db: Db) {
+export async function financialEventFilter(db: Db) {
   const [chs, goals] = await Promise.all([
     db.challenge.findMany({ select: { id: true, metric: true } }),
     db.collectiveGoal.findMany({ select: { id: true, metric: true } }),
@@ -224,12 +224,12 @@ export interface TitleDto {
 const XP_DERIVED_METRICS = new Set<string>(['level', 'weeks_active', 'challenges_completed', 'goals_helped']);
 export const isXpDerivedMetric = (metric: string): boolean => XP_DERIVED_METRICS.has(metric);
 const XP_DERIVED_TROPHY_KEYS: string[] = TROPHIES.filter((t) => XP_DERIVED_METRICS.has(t.metric)).map((t) => t.key);
-function titleXpDerived(def: TitleDef): boolean {
+export function titleXpDerived(def: TitleDef): boolean {
   const cond = def.condition;
   if (cond.kind !== 'trophy') return false;
   return XP_DERIVED_METRICS.has(TROPHY_BY_KEY.get(cond.key)?.metric ?? '');
 }
-function titleUnlocked(def: TitleDef, st: UserState, publicView = false): boolean {
+export function titleUnlocked(def: TitleDef, st: UserState, publicView = false): boolean {
   const c = def.condition;
   if (c.kind === 'always') return true;
   if (c.kind === 'level') return levelOf(publicView ? st.xpPublic : st.xpTotal) >= c.level;
@@ -251,7 +251,7 @@ export function titlesFor(st: UserState, equipped: string | null, v: { canFinanc
   });
 }
 /** Rareté d'affichage d'un titre : toujours = commun ; niveau = selon le palier ; trophée = rareté du palier exigé. */
-function titleRarity(def: TitleDef): Rarity {
+export function titleRarity(def: TitleDef): Rarity {
   const cond = def.condition;
   if (cond.kind === 'always') return 'COMMON';
   if (cond.kind === 'level')
@@ -266,7 +266,7 @@ function titleRarity(def: TitleDef): Rarity {
             : 'COMMON';
   return TROPHY_BY_KEY.get(cond.key)?.tiers[cond.tier - 1]?.rarity ?? 'COMMON';
 }
-const isFinancialTitle = (t: TitleDef): boolean =>
+export const isFinancialTitle = (t: TitleDef): boolean =>
   t.condition.kind === 'trophy' &&
   ((): boolean => {
     const d = TROPHY_BY_KEY.get((t.condition as { key: string }).key);

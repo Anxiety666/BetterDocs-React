@@ -47,3 +47,4 @@ export * from './progression/curve';
 export * from './progression/engine';
 export * from './progression/catalog';
 export * as progression from './progression/all';
+export * as identity from './identity/all';
