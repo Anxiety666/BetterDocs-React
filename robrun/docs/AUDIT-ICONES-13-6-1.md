@@ -4,6 +4,8 @@ Généré par `node tools/icons-audit.mjs --json=docs/ressources/audit-icones-13
 
 Principe : illustrations ORIGINALES générées par IA, jamais présentées comme des images du jeu ; aucun nom, logo ni marque modifié (identité provisoire).
 
+> **État actualisé (fin de phase 13.6.1)** : le **lot A est réalisé** (8 icônes générées, détourées et intégrées : `recompense-caisse`, `vide-recherche`, `erreur-verrou`, `erreur-introuvable`, `erreur-serveur`, `notif-cloche`, `vide-hors-ligne`, `trophee-saison`) pour **0,14625 pollen** sur 0,16875 autorisés (`docs/RAPPORT-DEPENSES-13-6-1.md`). La bibliothèque compte désormais **54 icônes retenues, 0 refusée, 54 utilisées** ; 7 anciennes icônes ont été retouchées localement (`docs/ressources/qualite-detourage-13-6-1.json`, 0 à retoucher). Les sections 1 et 2 ci-dessous décrivent l'état AVANT le lot A (46 retenues, 4 refusées) ; l'état courant est dans `docs/ressources/audit-icones-13-6-1.json` et la bibliothèque `docs/bibliotheque-graphique-13-6-1/index.html`. Lots B à E : préparés, jamais lancés (`docs/CATALOGUE-PROCHAINES-GENERATIONS-13-6-1.md`).
+
 ## 1. Les 46 icônes retenues
 
 | Icône | Variantes WebP | Statut | Constantes du catalogue | Placements (fichiers) |

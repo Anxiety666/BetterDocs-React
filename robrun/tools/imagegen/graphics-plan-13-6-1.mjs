@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Estimation de coût de la direction artistique 13.6.1. LECTURE SEULE : aucun appel réseau, aucune génération, aucune dépense.
-// Usage : node tools/imagegen/graphics-plan-13-6-1.mjs [--solde-paye=0.3325] [--depense=1.6675] [--plafond=1.9]
-// Les valeurs par défaut sont celles relevées par `node tools/imagegen/cli.mjs balance|spend` (lecture seule) le 2026-12-19.
+// Usage : node tools/imagegen/graphics-plan-13-6-1.mjs [--solde-paye=0.18625] [--depense=1.81375] [--plafond=1.9]
+// Les valeurs par défaut sont celles relevées par `node tools/imagegen/cli.mjs balance|spend` (lecture seule) le 2026-12-19, après le lot A (réalisé : 0,14625).
 import fs from 'node:fs';
 const arg = (n, d) => Number((process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=')[1]);
-const paid = arg('solde-paye', 0.3325);
-const spent = arg('depense', 1.6675);
+const paid = arg('solde-paye', 0.18625);
+const spent = arg('depense', 1.81375);
 const cap = arg('plafond', 1.9);
 const cat = JSON.parse(fs.readFileSync(new URL('../../docs/ressources/direction-artistique-13-6-1.json', import.meta.url), 'utf8'));
 const unit = cat.coutPlancheMesure;
 const lots = {};
-for (const i of cat.icones) (lots[i.lot] ??= []).push(i);
+// Le lot A est RÉALISÉ (déjà compté dans la dépense) : seuls les lots non lancés sont chiffrés.
+for (const i of cat.icones) if (i.statut !== 'generee-integree') (lots[i.lot] ??= []).push(i);
 let cumul = 0;
 console.log(
   `Planche 2×2 à 4 MP (${cat.modele}) : ${unit} pollen mesuré · solde payant ${paid} · dépense cumulée ${spent}/${cap} (reste sous le plafond : ${(cap - spent).toFixed(4)})`,

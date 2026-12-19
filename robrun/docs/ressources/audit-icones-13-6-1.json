@@ -69,7 +69,7 @@
       "ko512": 52,
       "constantes": ["COMMAND_ICON"],
       "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
-      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
     },
@@ -79,7 +79,7 @@
       "ko512": 37,
       "constantes": ["COMMAND_ICON"],
       "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
-      "referencesDirectes": ["apps/web/src/components/command/command-app.tsx"],
+      "referencesDirectes": ["apps/web/src/components/command/command-app.tsx", "packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 4.092%"]
     },
@@ -387,7 +387,7 @@
         "apps/web/src/components/dashboard-hq.tsx",
         "apps/web/src/components/command/command-app.tsx"
       ],
-      "referencesDirectes": [],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
     },
@@ -429,7 +429,7 @@
         "apps/web/src/components/dashboard-hq.tsx",
         "apps/web/src/components/command/command-app.tsx"
       ],
-      "referencesDirectes": [],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 1.662%"]
     },
@@ -443,7 +443,7 @@
         "apps/web/src/components/dashboard-hq.tsx",
         "apps/web/src/components/command/command-app.tsx"
       ],
-      "referencesDirectes": [],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 0.664%"]
     },
@@ -471,7 +471,7 @@
         "apps/web/src/components/dashboard-hq.tsx",
         "apps/web/src/components/command/command-app.tsx"
       ],
-      "referencesDirectes": [],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
     },
@@ -509,7 +509,7 @@
       "ko512": 52,
       "constantes": ["ERROR_ICON"],
       "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
-      "referencesDirectes": [],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 0.954%"]
     },
@@ -519,7 +519,7 @@
       "ko512": 49,
       "constantes": ["ERROR_ICON"],
       "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
-      "referencesDirectes": [],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
     },
@@ -529,7 +529,7 @@
       "ko512": 45,
       "constantes": ["ERROR_ICON"],
       "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
-      "referencesDirectes": [],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 1.574%"]
     },
@@ -542,7 +542,7 @@
         "apps/web/src/components/progression/progression-admin.tsx",
         "apps/web/src/components/financial-notifications-admin.tsx"
       ],
-      "referencesDirectes": [],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
     },
