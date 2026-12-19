@@ -7,6 +7,7 @@ import {
   DEFAULT_ACCENT,
   DEFAULT_BANNER,
   DEFAULT_FRAME,
+  KIND_USE,
   MAX_SHORTCUTS,
   MAX_UNIVERSES,
   UNIVERSE_IDS,
@@ -638,6 +639,15 @@ function CollectionGallery({
     i.id === draft.accent ||
     i.id === `title:${draft.title}` ||
     draft.showcase.includes(i.id.slice(7));
+  // Les trois récompenses visibles les plus avancées (secrets exclus : leur progression n'est jamais montrée).
+  const next = useMemo(
+    () =>
+      collection.items
+        .filter((i) => i.locked && !i.secret && !i.retired && i.progress && i.progress.percent > 0 && i.condition)
+        .sort((a, b) => b.progress!.percent - a.progress!.percent)
+        .slice(0, 3),
+    [collection.items],
+  );
   const total = collection.items.length;
   const got = collection.items.filter((i) => !i.locked).length;
 
@@ -647,6 +657,25 @@ function CollectionGallery({
         <strong className="text-fg">{got}</strong> sur {total} éléments débloqués. Chaque élément se débloque par un accomplissement réel :
         aucun achat, aucun tirage au sort.
       </p>
+      {next.length > 0 && (
+        <section aria-labelledby="co-next" className="card space-y-2 p-3">
+          <h3 id="co-next" className="text-sm font-medium">
+            Prochains déblocages
+          </h3>
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {next.map((i) => (
+              <li key={i.id} className="rounded-lg border border-line p-2 text-sm">
+                <span className="font-medium">{i.label}</span>
+                <span className="block text-xs text-dim">{i.condition}</span>
+                <span className="mt-1 block text-xs tabular-nums text-fg">
+                  {i.progress!.value} / {i.progress!.target} · {Math.round(i.progress!.percent)} %
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {kind !== 'all' && <p className="text-sm text-dim">{KIND_USE[kind]}</p>}
       <div className="flex flex-wrap gap-2" role="group" aria-label="Catégories">
         <button
           type="button"

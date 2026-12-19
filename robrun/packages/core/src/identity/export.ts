@@ -20,7 +20,14 @@ export interface ExportOptions {
   /** La devise (texte libre) n'est jamais incluse par défaut. */
   bio: boolean;
 }
-export const DEFAULT_EXPORT_OPTIONS: ExportOptions = { avatar: true, banner: true, title: true, specialties: true, trophies: true, bio: false };
+export const DEFAULT_EXPORT_OPTIONS: ExportOptions = {
+  avatar: true,
+  banner: true,
+  title: true,
+  specialties: true,
+  trophies: true,
+  bio: false,
+};
 
 export interface ExportModel {
   name: string;

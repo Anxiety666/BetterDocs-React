@@ -28,6 +28,19 @@ export const KIND_LABEL: Record<CosmeticKind, string> = {
   seasonal: 'Récompenses saisonnières',
   special: 'Récompenses spéciales',
 };
+/** À quoi sert concrètement chaque catégorie : où elle apparaît (affiché dans la collection). Aucune catégorie ne donne de pouvoir. */
+export const KIND_USE: Record<CosmeticKind, string> = {
+  frame:
+    'Entoure votre avatar partout où les autres membres vous voient : classements, escouades, participants, annuaire, fiche de joueur.',
+  banner: 'Fond de votre fiche de joueur et de votre carte exportée.',
+  accent: 'Colore votre fiche, votre aperçu et l’embed Discord de /niveau.',
+  title: 'S’affiche sous votre nom dans les classements, la fiche de joueur, la carte exportée et /niveau.',
+  emblem: 'L’écusson de votre palier de niveau suit votre nom dans la fiche, la carte exportée et Discord ; il se porte tout seul.',
+  medal: 'Marque vos accomplissements dans la liste de vos trophées ; elle se porte toute seule.',
+  trophy: 'Se choisit pour la vitrine de votre fiche de joueur et de votre carte exportée (jusqu’à six).',
+  seasonal: 'Distinction de collection : elle raconte votre parcours de saisons, sans effet sur l’apparence.',
+  special: 'Distinction de collection : elle marque un accomplissement collectif ou secret, sans effet sur l’apparence.',
+};
 /** Catégories qu'un membre peut équiper (les trophées se choisissent via la vitrine ; emblèmes et médailles se portent d'eux-mêmes). */
 export const EQUIPPABLE_KINDS = ['frame', 'banner', 'accent', 'title'] as const;
 export type EquippableKind = (typeof EQUIPPABLE_KINDS)[number];
