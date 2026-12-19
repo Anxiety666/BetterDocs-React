@@ -72,6 +72,27 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
     items.some((i) => i.href === current),
   );
 
+  // Recherche universelle : fiches, opérations et membres ; le serveur ne renvoie que ce que le droit du lecteur permet.
+  const [remote, setRemote] = useState<QuickNavItem[]>([]);
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) {
+      setRemote([]);
+      return;
+    }
+    const ctl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/search?q=${encodeURIComponent(term.slice(0, 64))}`, { signal: ctl.signal, credentials: 'same-origin' })
+        .then((r) => (r.ok ? (r.json() as Promise<{ results: { title: string; subtitle: string; href: string }[] }>) : { results: [] }))
+        .then((j) => setRemote(j.results.map((x) => ({ href: x.href, label: x.title, description: x.subtitle, group: x.subtitle }))))
+        .catch(() => setRemote([]));
+    }, 200);
+    return () => {
+      clearTimeout(t);
+      ctl.abort();
+    };
+  }, [q]);
+
   const results = useMemo(() => {
     const words = fold(q).split(/\s+/).filter(Boolean);
     if (words.length === 0) {
@@ -86,13 +107,15 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
         ...items.filter((i) => !used.has(i.href)).map((i) => ({ ...i, section: i.group })),
       ];
     }
-    return items
+    const pages = items
       .filter((i) => {
         const hay = fold(`${i.label} ${i.description} ${i.group}`);
         return words.every((w) => hay.includes(w));
       })
       .map((i) => ({ ...i, section: i.group }));
-  }, [items, q, pins, recents, current]);
+    const known = new Set(pages.map((p) => p.href));
+    return [...pages, ...remote.filter((r) => !known.has(r.href)).map((r) => ({ ...r, section: r.group }))];
+  }, [items, q, pins, recents, current, remote]);
 
   const close = () => ref.current?.close();
   const go = (href: string) => {
@@ -128,7 +151,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
   return (
     <dialog
       ref={ref}
-      aria-label="Aller à une page"
+      aria-label="Recherche"
       onClick={(e) => e.target === ref.current && close()}
       className="m-auto mt-[12vh] w-[min(36rem,calc(100vw-1.5rem))] card p-0 text-fg shadow-2xl backdrop:bg-black/60"
     >
@@ -158,7 +181,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
           aria-controls={listId}
           aria-activedescendant={results[safeActive] ? `${listId}-${safeActive}` : undefined}
           aria-label="Rechercher une page"
-          placeholder="Finances, opérations, permissions…"
+          placeholder="Page, fiche, opération, membre…"
           className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted"
         />
         <button type="button" onClick={close} className="btn !min-h-9 !px-2.5 text-xs">
@@ -166,7 +189,7 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
         </button>
       </div>
       <ul id={listId} role="listbox" aria-label="Pages" className="max-h-[50vh] overflow-y-auto p-2">
-        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-dim">Aucune page ne correspond à « {q} ».</li>}
+        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-dim">Aucun résultat pour « {q} ».</li>}
         {results.map((r, i) => (
           <li
             key={r.href}
