@@ -1,4 +1,5 @@
 import { LEVEL_EMBLEM_BY_BAND, levelEmblemId } from '@robrun/core/src/progression/curve';
+import { IDENTITY_ICON_IDS } from '@robrun/core/src/identity/catalog';
 import type { UniverseId } from './universe';
 
 /**
@@ -110,5 +111,6 @@ export function referencedIconIds(): string[] {
     ...Object.values(ACADEMY_ICON),
     ...Object.values(CLAN_ICON),
     BOT_ICON,
+    ...IDENTITY_ICON_IDS,
   ];
 }
