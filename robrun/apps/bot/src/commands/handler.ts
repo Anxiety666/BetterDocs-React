@@ -57,7 +57,7 @@ import {
 } from './embeds';
 import { newsEmbed, playersEmbed, serversEmbed } from './intel-embeds';
 import { handleWipeAnnounceButton, parseWipeAnnounceCid, runWipeCommand } from './wipe-handler';
-import { siteButton } from './design';
+import { siteButton, withErrorIcons } from './design';
 import { leaderboardTags, progressionProfileEmbed, runProgressionCommandInteraction } from './progression-handler';
 import { runStrategyCommandInteraction } from './strategy-handler';
 import { assistantAutocomplete, handleAssistantButton, runAssistantCommandInteraction } from './assistant-handler';
@@ -140,8 +140,11 @@ export async function handleCommandInteraction(env: CommandEnv, i: CommandIntera
     env.logger?.warn('Interaction expirée avant l’accusé de réception', { error });
     return;
   }
+  const withIcons: CommandInteractionLike = Object.create(i, {
+    editReply: { value: (payload: ReplyPayload) => i.editReply(withErrorIcons(payload, env.siteUrl)) },
+  }) as CommandInteractionLike;
   try {
-    await runCommand(env, i);
+    await runCommand(env, withIcons);
   } catch (error) {
     env.logger?.error('Erreur dans une commande Discord', { error, command: i.commandName });
     const why = explainDiscordError(error);

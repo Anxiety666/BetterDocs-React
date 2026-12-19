@@ -1,4 +1,5 @@
 import type { Db } from '@robrun/db';
+import { MESSAGE_ICON, iconThumbnail } from '../discord/icon-thumb';
 import { formatAmountText } from '../contributions/format';
 import type { DiscordMessageBody } from '../discord/types';
 import { escapeMarkdown } from '../events/embed';
@@ -100,6 +101,8 @@ export function buildFinancialMessage(i: FinancialMessageInput): DiscordMessageB
   };
   if (i.marker) embed.footer = { text: `${MARKER_PREFIX}${i.marker.replace(/[^a-f0-9]/gi, '').slice(0, 12)}` };
   if (i.siteUrl) embed.url = `${i.siteUrl}/${i.scope === 'MEMBER' ? 'finances' : 'banque'}`;
+  const thumb = iconThumbnail(i.siteUrl, MESSAGE_ICON.financeNotification);
+  if (thumb) embed.thumbnail = thumb;
   return { embeds: [embed], allowed_mentions: { parse: [], roles: [] } };
 }
 

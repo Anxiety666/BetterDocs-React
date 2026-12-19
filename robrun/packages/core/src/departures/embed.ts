@@ -1,4 +1,5 @@
 import { EMBED_LIMITS, neutralizeMentions } from '../announcements/discord-embed';
+import { MESSAGE_ICON, iconThumbnail } from '../discord/icon-thumb';
 import type { DiscordMessageBody } from '../discord/types';
 import { eventButtonId, escapeMarkdown, neutralizeLinks } from '../events/embed';
 import type { EventCounts, EventPhase } from '../events/service';
@@ -61,6 +62,8 @@ export function buildWipeMessage(i: WipeMessageInput): DiscordMessageBody {
     timestamp: i.startsAt.toISOString(),
   };
   if (link) embed.url = link;
+  const thumb = iconThumbnail(i.siteUrl, MESSAGE_ICON.departure);
+  if (thumb) embed.thumbnail = thumb;
   const buttons: unknown[] = open
     ? [
         { type: 2, style: 3, label: 'Présent', custom_id: eventButtonId(i.id, 'p') },

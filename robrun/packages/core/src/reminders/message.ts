@@ -1,4 +1,5 @@
 import { escapeMarkdown } from '../events/embed';
+import { MESSAGE_ICON, iconThumbnail } from '../discord/icon-thumb';
 import type { DiscordMessageBody } from '../discord/types';
 
 /** Rouge EL ZOBIUM : même teinte que le site (`--color-crimson`) et les autres embeds du bot. */
@@ -107,6 +108,7 @@ export function buildReminderMessage(i: ReminderMessageInput): DiscordMessageBod
         title: `${i.siteName} — Connexion à l’espace membre`.slice(0, 256),
         description: renderReminderText(i.custom, i.name).slice(0, 4000),
         color: BRAND_RED,
+        ...(iconThumbnail(i.siteUrl, MESSAGE_ICON.reminder) ? { thumbnail: iconThumbnail(i.siteUrl, MESSAGE_ICON.reminder) } : {}),
         footer: { text: `${i.siteName} · Rappel${i.footerNumber ? ` n° ${i.footerNumber}` : ''}`.slice(0, 2048) },
       },
     ],

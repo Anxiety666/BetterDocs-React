@@ -1,4 +1,5 @@
 import { EMBED_LIMITS, neutralizeMentions } from '../announcements/discord-embed';
+import { MESSAGE_ICON, iconThumbnail } from '../discord/icon-thumb';
 import type { DiscordMessageBody } from '../discord/types';
 import type { EventCounts, EventPhase } from './service';
 
@@ -145,6 +146,8 @@ export function buildEventMessage(i: EventMessageInput): DiscordMessageBody {
     timestamp: i.startsAt.toISOString(),
   };
   if (link) embed.url = link;
+  const thumb = iconThumbnail(i.siteUrl, MESSAGE_ICON.event);
+  if (thumb) embed.thumbnail = thumb;
   const buttons: unknown[] = open
     ? [
         ...(canRespond

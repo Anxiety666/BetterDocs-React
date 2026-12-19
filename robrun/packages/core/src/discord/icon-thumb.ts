@@ -1,0 +1,34 @@
+/**
+ * Vignette d'icône premium pour un message Discord (phase 13.6.1). Les icônes sont des illustrations ORIGINALES générées par IA
+ * (jamais des images du jeu), publiques sous `/icons/<id>-<taille>.webp`. Discord ne charge que de l'https : toute autre adresse,
+ * ou une adresse avec identifiants/requête/fragment, ne donne AUCUNE vignette (le message reste identique à l'ancien).
+ */
+export function iconThumbnail(siteUrl: string | null | undefined, iconId: string, size: 64 | 96 | 128 = 128): { url: string } | null {
+  if (!siteUrl || !/^[a-z0-9][a-z0-9-]{0,60}$/u.test(iconId)) return null;
+  let base: URL;
+  try {
+    base = new URL(siteUrl);
+  } catch {
+    return null;
+  }
+  if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
+  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/icons/${iconId}-${size}.webp` };
+}
+
+/** Icône d'un groupe d'automatisations (réutilise les icônes d'univers existantes : aucune génération). */
+export const AUTOMATION_GROUP_ICON: Record<'finance' | 'members' | 'events' | 'game' | 'tech', string> = {
+  finance: 'univers-banque',
+  members: 'univers-qg',
+  events: 'cc-operations',
+  game: 'univers-live',
+  tech: 'univers-intelligence',
+};
+
+/** Vignettes des autres messages du cœur. */
+export const MESSAGE_ICON = {
+  event: 'cc-operations',
+  departure: 'cc-wipe',
+  financeNotification: 'univers-banque',
+  announcement: 'notif-cloche',
+  reminder: 'notif-cloche',
+} as const;

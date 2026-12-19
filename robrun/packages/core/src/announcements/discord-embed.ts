@@ -1,4 +1,5 @@
 import type { AnnouncementImportance } from '@robrun/db';
+import { MESSAGE_ICON, iconThumbnail } from '../discord/icon-thumb';
 import type { DiscordMessageBody } from '../discord/types';
 
 /**
@@ -68,6 +69,8 @@ export function buildDiscordAnnouncement(input: DiscordAnnouncementInput): Disco
     embed.url = link;
     embed.fields = [{ name: 'Site du clan', value: `[Ouvrir les annonces](${link})`, inline: false }];
   }
+  const thumb = iconThumbnail(input.siteUrl, MESSAGE_ICON.announcement);
+  if (thumb) embed.thumbnail = thumb;
   const roles = input.mentionRoleId ? [input.mentionRoleId] : [];
   return {
     ...(input.mentionRoleId ? { content: `<@&${input.mentionRoleId}>` } : {}),

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { AUTOMATION_GROUP_ICON, iconThumbnail } from '../discord/icon-thumb';
 import type { PrismaClient } from '@robrun/db';
 import { loadChannelContext, type ChannelContext } from '../announcements/discord-sync';
 import { writeAudit } from '../audit';
@@ -41,11 +42,17 @@ export function withSiteButton(
   body: DiscordMessageBody,
   siteUrl: string | undefined,
   link: { path: string; label: string } | null,
+  iconId?: string,
 ): DiscordMessageBody {
   if (!siteUrl || !link || !/^https?:\/\//.test(siteUrl)) return body;
   const url = `${siteUrl.replace(/\/+$/, '')}${link.path}`;
   if (url.length > 512) return body;
-  return { ...body, components: [{ type: 1, components: [{ type: 2, style: 5, label: link.label.slice(0, 80), url }] }] };
+  const withButton = { ...body, components: [{ type: 1, components: [{ type: 2, style: 5, label: link.label.slice(0, 80), url }] }] };
+  // Phase 13.6.1 : vignette d'icône d'univers (https seulement, jamais en mode anonymisé : ce chemin n'est pas pris alors).
+  const thumb = iconId ? iconThumbnail(siteUrl, iconId) : null;
+  const first = withButton.embeds?.[0] as Record<string, unknown> | undefined;
+  if (!thumb || !first || first.thumbnail) return withButton;
+  return { ...withButton, embeds: [{ ...first, thumbnail: thumb }, ...(withButton.embeds as unknown[]).slice(1)] } as DiscordMessageBody;
 }
 
 const LOCK_MS = 120_000;
@@ -257,7 +264,10 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       { mentions: true },
     );
     const marked = withMarker(custom, row.nonce.slice(0, 12));
-    const body = verdict.delivery === 'anonymous' ? marked : withSiteButton(marked, env.siteUrl, presetLinkOf(row.automationKey));
+    const body =
+      verdict.delivery === 'anonymous'
+        ? marked
+        : withSiteButton(marked, env.siteUrl, presetLinkOf(row.automationKey), AUTOMATION_GROUP_ICON[def.group]);
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     step = 'adopt';
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));

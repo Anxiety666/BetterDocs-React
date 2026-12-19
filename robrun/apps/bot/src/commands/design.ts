@@ -1,3 +1,4 @@
+import { iconThumbnail } from '@robrun/core';
 /**
  * Système de design d'El Zobbot (phase 12.6) : une seule source pour les couleurs, le pied de page et les petits éléments communs
  * (icône par type de message, séparateur, bloc de chiffres, bouton de lien vers le site). Données pures, aucune dépendance à Discord.
@@ -86,14 +87,31 @@ export const inlineStats = (pairs: readonly (readonly [string, string])[]): stri
  * https (Discord ne charge pas les autres) ; les icônes `/icons/` sont publiques. Identifiant au format du catalogue, validé.
  */
 export function iconThumb(siteUrl: string | null | undefined, iconId: string, size: 64 | 96 | 128 = 128): { url: string } | null {
-  if (!siteUrl || !/^[a-z0-9][a-z0-9-]{0,60}$/u.test(iconId)) return null;
-  let base: URL;
-  try {
-    base = new URL(siteUrl);
-  } catch {
-    return null;
-  }
-  // https seulement, sans identifiants, requête ni fragment : l'adresse du site vient de la configuration, on la durcit quand même.
-  if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
-  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/icons/${iconId}-${size}.webp` };
+  return iconThumbnail(siteUrl, iconId, size);
+}
+
+/** Icône d'un embed d'erreur (⛔) d'après son contenu : droit refusé, introuvable ou erreur générale. */
+export function errorIconId(title: string | undefined, description: string | undefined): string | null {
+  if (!title?.startsWith('⛔')) return null;
+  const text = `${title} ${description ?? ''}`;
+  if (/permission|droit|autoris|accès|acces|réservé|reserve/iu.test(text)) return 'erreur-verrou';
+  if (/introuvable|inconnu|aucun résultat|aucun resultat|n’existe|n'existe/iu.test(text)) return 'erreur-introuvable';
+  return 'erreur-serveur';
+}
+
+/** Ajoute la vignette d'erreur aux embeds ⛔ sans vignette (site https seulement ; sinon message strictement inchangé). */
+export function withErrorIcons<T extends { embeds: { title?: string; description?: string; thumbnail?: { url: string } }[] }>(
+  payload: T,
+  siteUrl: string | null | undefined,
+): T {
+  if (!siteUrl || !payload.embeds.some((e) => !e.thumbnail && e.title?.startsWith('⛔'))) return payload;
+  return {
+    ...payload,
+    embeds: payload.embeds.map((e) => {
+      if (e.thumbnail) return e;
+      const id = errorIconId(e.title, e.description);
+      const thumb = id ? iconThumbnail(siteUrl, id, 96) : null;
+      return thumb ? { ...e, thumbnail: thumb } : e;
+    }),
+  };
 }
