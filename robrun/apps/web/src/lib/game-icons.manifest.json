@@ -1,7 +1,15 @@
 {
   "version": 1,
-  "note": "Icônes premium ORIGINALES (illustrations générées par IA, jamais des images du jeu) retenues après relecture ; provenance dans assets/illustrations/premium-13-4-2/provenance.json. Un identifiant absent de « available » n'affiche rien.",
-  "sizes": [32, 48, 64, 96, 128, 256, 512],
+  "note": "Icônes premium ORIGINALES (illustrations générées par IA, jamais des images du jeu) retenues après relecture ; provenance dans assets/illustrations/premium-13-4-2/provenance.json et premium-13-6-1/provenance.json. Un identifiant absent de « available » n'affiche rien.",
+  "sizes": [
+    32,
+    48,
+    64,
+    96,
+    128,
+    256,
+    512
+  ],
   "available": [
     "academie-cible",
     "academie-diplome",
@@ -17,6 +25,9 @@
     "defi-hebdo",
     "defi-quotidien",
     "defi-saison",
+    "erreur-introuvable",
+    "erreur-serveur",
+    "erreur-verrou",
     "medaille-commune",
     "medaille-epique",
     "medaille-legendaire",
@@ -27,8 +38,10 @@
     "niveau-3",
     "niveau-4",
     "niveau-5",
+    "notif-cloche",
     "profil-cadre-legendaire",
     "profil-cadre-vitrine",
+    "recompense-caisse",
     "recompense-cle",
     "recompense-coffre",
     "recompense-jeton",
@@ -39,6 +52,7 @@
     "trophee-bronze",
     "trophee-couronne",
     "trophee-or",
+    "trophee-saison",
     "univers-academy",
     "univers-banque",
     "univers-command-center",
@@ -48,6 +62,8 @@
     "univers-progression",
     "univers-qg",
     "univers-strategy",
-    "vide-coffre"
+    "vide-coffre",
+    "vide-hors-ligne",
+    "vide-recherche"
   ]
 }

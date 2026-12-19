@@ -47,3 +47,7 @@
 {"at":"2026-12-19T03:59:12.141Z","job":"j043","scene":"premium-R2","model":"black-forest-labs/flux.2-pro","seed":8501,"expected":0.05625,"measured":0.05625,"paidBefore":0.50125,"paidAfter":0.445,"cumulative":1.555}
 {"at":"2026-12-19T04:00:01.414Z","job":"j044","scene":"premium-R3","model":"black-forest-labs/flux.2-pro","seed":8502,"expected":0.05625,"measured":0.05625,"paidBefore":0.445,"paidAfter":0.38875,"cumulative":1.61125}
 {"at":"2026-12-19T04:02:10.344Z","job":"j045","scene":"premium-R4","model":"black-forest-labs/flux.2-pro","seed":8510,"expected":0.05625,"measured":0.05625,"paidBefore":0.38875,"paidAfter":0.3325,"cumulative":1.6675}
+{"at":"2026-12-19T21:43:13.955Z","job":"j046","scene":"premium2-A1","model":"black-forest-labs/flux.2-pro","seed":9000,"expected":0.05625,"measured":0.05625,"paidBefore":0.3325,"paidAfter":0.27625,"cumulative":1.72375}
+{"at":"2026-12-19T21:43:48.905Z","job":"j047","model":"black-forest-labs/flux.2-pro","error":"Unavailable","expected":0.05625,"measured":0,"note":"échec de génération"}
+{"at":"2026-12-19T21:45:02.593Z","job":"j048","scene":"premium2-A2b","model":"black-forest-labs/flux.2-pro","seed":9010,"expected":0.05625,"measured":0.05625,"paidBefore":0.27625,"paidAfter":0.22,"cumulative":1.78}
+{"at":"2026-12-19T21:45:38.242Z","job":"j049","scene":"premium2-A3","model":"black-forest-labs/flux.2-pro","seed":9020,"expected":0.03375,"measured":0.03375,"paidBefore":0.22,"paidAfter":0.18625,"cumulative":1.81375}

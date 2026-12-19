@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { GameIcon } from '@/components/ui/game-icon';
+import { EMPTY_ICON } from '@/lib/premium-art';
 import {
   DIFFICULTIES,
   DIFFICULTY_LABELS_FR,
@@ -323,6 +325,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
 
         {hits.length === 0 ? (
           <div className="card space-y-4 p-6" data-u="wiki">
+            <GameIcon id={EMPTY_ICON.search} size={64} />
             <div>
               <p className="display text-lg">Aucune fiche ne correspond</p>
               <p className="mt-1 text-sm text-dim">

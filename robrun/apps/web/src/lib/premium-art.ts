@@ -65,15 +65,21 @@ export const CHALLENGE_ICON = { DAILY: 'defi-quotidien', WEEKLY: 'defi-hebdo', S
 /** Sections du COMMAND CENTER. */
 export const COMMAND_ICON = { operations: 'cc-operations', squads: 'cc-escouades', missions: 'cc-missions', wipe: 'cc-wipe' } as const;
 
-/**
- * États vides. Les illustrations « recherche » et « hors ligne » ont été refusées à la relecture (budget de reprise épuisé,
- * `provenance.json` → `refusees`) : tous les états vides partagent le coffre vide, sans image cassée ni faux visuel.
- */
-export const EMPTY_ICON = { search: 'vide-coffre', chest: 'vide-coffre', offline: 'vide-coffre' } as const;
+/** États vides : coffre vide (défaut), jumelles (recherche sans résultat), radio (hors ligne). */
+export const EMPTY_ICON = { search: 'vide-recherche', chest: 'vide-coffre', offline: 'vide-hors-ligne' } as const;
 
-/** Récompenses et objets de collection (la caisse a été refusée à la relecture : le coffre la remplace). */
+/** Pages d'erreur : verrou (403), boussole brisée (404), groupe électrogène (500 / indisponibilité). */
+export const ERROR_ICON = { forbidden: 'erreur-verrou', notFound: 'erreur-introuvable', server: 'erreur-serveur' } as const;
+
+/** Notifications (cloche) ; les rappels et départs sont étudiés dans les lots B et C (non générés). */
+export const NOTIF_ICON = { bell: 'notif-cloche' } as const;
+
+/** Coupe des saisons (classement à part), distincte des trophées par rareté. */
+export const SEASON_ICON = 'trophee-saison';
+
+/** Récompenses et objets de collection (caisse de ravitaillement ajoutée en 13.6.1). */
 export const REWARD_ICON = {
-  crate: 'recompense-coffre',
+  crate: 'recompense-caisse',
   chest: 'recompense-coffre',
   key: 'recompense-cle',
   token: 'recompense-jeton',
@@ -100,6 +106,9 @@ export function referencedIconIds(): string[] {
     ...Object.values(CHALLENGE_ICON),
     ...Object.values(COMMAND_ICON),
     ...Object.values(EMPTY_ICON),
+    ...Object.values(ERROR_ICON),
+    ...Object.values(NOTIF_ICON),
+    SEASON_ICON,
     ...Object.values(REWARD_ICON),
     ...Object.values(PROFILE_FRAME_ICON),
     ...Object.values(ACADEMY_ICON),

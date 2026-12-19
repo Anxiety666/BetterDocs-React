@@ -1,6 +1,11 @@
 {
   "_note": "Outil de développement uniquement (jamais importé par le site ni le bot). Aucune clé ici : voir docs/GUIDE-GENERATION-IMAGES.md.",
-  "providerOrder": ["huggingface", "comfyui", "pollinations", "gemini"],
+  "providerOrder": [
+    "huggingface",
+    "comfyui",
+    "pollinations",
+    "gemini"
+  ],
   "maxAttempts": 4,
   "maxRateLimitStrikes": 3,
   "rateLimitPauseMinutes": 20,
@@ -16,7 +21,10 @@
       "paid": false,
       "minIntervalSec": 50,
       "defaultModel": "black-forest-labs/flux.1-schnell",
-      "hosts": ["gen.pollinations.ai", "image.pollinations.ai"],
+      "hosts": [
+        "gen.pollinations.ai",
+        "image.pollinations.ai"
+      ],
       "disabled": true,
       "disabledReason": "Désactivé sur décision de l'utilisateur : quota gratuit partagé refusé systématiquement (402 FREE_LIMIT). Réactiver seulement après décision explicite (gratuit ou payant)."
     },
@@ -24,25 +32,31 @@
       "paid": false,
       "minIntervalSec": 20,
       "defaultModel": "black-forest-labs/FLUX.1-schnell",
-      "hosts": ["router.huggingface.co"]
+      "hosts": [
+        "router.huggingface.co"
+      ]
     },
     "comfyui": {
       "paid": false,
       "minIntervalSec": 5,
       "defaultModel": "workflow-defaut",
-      "hosts": ["127.0.0.1:8188"]
+      "hosts": [
+        "127.0.0.1:8188"
+      ]
     },
     "gemini": {
       "paid": true,
       "minIntervalSec": 10,
       "defaultModel": "gemini-2.5-flash-image",
-      "hosts": ["generativelanguage.googleapis.com"]
+      "hosts": [
+        "generativelanguage.googleapis.com"
+      ]
     }
   },
   "budget": {
-    "authorizedBy": "utilisateur, 2026-12-19 : plafond cumulatif relevé à 1,90 pollen ET limite indépendante de 0,945 pollen pour la phase 13.4.2 ; aucune recharge, automatique ou manuelle",
+    "authorizedBy": "utilisateur, 2026-12-19 : plafond cumulatif 1,90 pollen conservé ; limite indépendante de 0,16875 pollen pour le lot A de la phase 13.6.1, reprises comprises ; aucune recharge, automatique ou manuelle",
     "maxSpendPollen": 1.9,
-    "safetyMarginPollen": 0.15,
+    "safetyMarginPollen": 0.06,
     "tolerancePct": 30,
     "autoTopUp": "jamais",
     "allowedModels": [
@@ -53,10 +67,10 @@
       "community/chigwell/gpt-image-2.5"
     ],
     "phaseBudget": {
-      "id": "13.4.2",
-      "maxSpendPollen": 0.945,
-      "startSpentPollen": 0.7675,
-      "note": "Limite indépendante : dépense cumulée mesurée − 0,7675 (cumul au démarrage de la phase) ne dépasse jamais 0,945."
+      "id": "13.6.1",
+      "maxSpendPollen": 0.16875,
+      "startSpentPollen": 1.6675,
+      "note": "Limite indépendante : dépense cumulée mesurée − 1,6675 ne dépasse jamais 0,16875 (3 planches 2×2 à 4 MP au plus : 2 planches + 1 reprise)."
     }
   }
 }

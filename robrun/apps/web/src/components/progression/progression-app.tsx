@@ -13,7 +13,7 @@ import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
 import { GameIcon } from '@/components/ui/game-icon';
 import type { CardMap } from '@robrun/core/src/identity/view';
 import { CardAvatar, LevelTag, cardOf } from '@/components/identity/card-bits';
-import { CHALLENGE_ICON, CLAN_ICON, LEVEL_EMBLEM_LABEL, PROFILE_FRAME_ICON, TITLE_ICON, levelIcon } from '@/lib/premium-art';
+import { CHALLENGE_ICON, CLAN_ICON, LEVEL_EMBLEM_LABEL, PROFILE_FRAME_ICON, SEASON_ICON, TITLE_ICON, levelIcon } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
 interface LevelProgress {
@@ -1107,6 +1107,7 @@ function Seasons({ csrf }: { csrf: string }) {
           {d.seasons.map((s) => (
             <li key={s.id} className="season-card" data-state={s.status}>
               <div className="season-num" aria-hidden="true">
+                <GameIcon id={SEASON_ICON} size={32} />
                 <span>Saison</span>
                 <strong>{s.number}</strong>
               </div>

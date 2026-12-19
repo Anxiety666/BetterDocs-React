@@ -9,14 +9,21 @@ const ROOT = join(__dirname, '..', '..', '..');
 const catalogue = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/premium-13-4-2-catalogue.json'), 'utf8')) as {
   icones: { id: string }[];
 };
-const provenance = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8')) as {
-  retenues: Record<string, { sha256Original: string; revueHumaine: string }>;
-  refusees: Record<string, string>;
+type Prov = { retenues: Record<string, { sha256Original: string; revueHumaine: string }>; refusees?: Record<string, string> };
+const prov1342 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8')) as Prov;
+// 13.6.1 (lot A) : les 4 icônes refusées en 13.4.2 ont été régénérées et retenues ; la provenance des deux phases s'additionne.
+const prov1361 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-6-1/provenance.json'), 'utf8')) as Prov;
+const provenance = {
+  retenues: { ...prov1342.retenues, ...prov1361.retenues },
+  refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
+};
+const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
+  icones: { id: string }[];
 };
 
 describe('catalogue graphique centralisé (13.4.2)', () => {
   it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
-    const ids = new Set(catalogue.icones.map((i) => i.id));
+    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id));
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
       expect(manifest.available, `${id} non retenu`).toContain(id);
@@ -33,7 +40,9 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
       expect(manifest.available).not.toContain(id);
       expect(iconSrc(id, 64)).toBeNull();
     }
-    expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(catalogue.icones.length);
+    expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(
+      catalogue.icones.length + Object.keys(prov1361.retenues).length - 4,
+    );
   });
 
   it('les 9 paliers de niveau et les 5 raretés ont une icône ; seul le dernier palier est légendaire', () => {
@@ -46,7 +55,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
   });
 
   it('une icône absente du manifeste ne rend rien (jamais d’image cassée)', () => {
-    expect(iconSrc('vide-recherche', 48)).toBeNull();
+    expect(iconSrc('mission-combat', 48)).toBeNull(); // lot C : préparé, jamais généré
     expect(iconSrc('../etc/passwd', 48)).toBeNull();
     expect(iconSrc('univers-qg', 20)).toBe('/icons/univers-qg-32.webp');
   });

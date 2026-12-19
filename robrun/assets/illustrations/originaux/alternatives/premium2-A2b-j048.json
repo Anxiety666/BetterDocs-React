@@ -1,0 +1,34 @@
+{
+  "id": "j048",
+  "scene": "premium2-A2b",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 9010,
+  "width": 2000,
+  "height": 2000,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a round steel door lock with a keyhole and a small amber lamp; top-right: a brass navigation compass with a cracked glass and a red needle; bottom-left: a steel power unit with cooling fins and an amber warning light; bottom-right: a brass alarm bell on a short steel bracket",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T21:44:20.099Z",
+  "batchId": "b008",
+  "file": "assets/illustrations/originaux/alternatives/premium2-A2b-j048.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2000,
+    "height": 2000,
+    "format": "jpeg",
+    "bytes": 620587,
+    "meanLuma": 145,
+    "contrastSd": 63.5
+  },
+  "finishedAt": "2026-12-19T21:45:02.263Z",
+  "cost": {
+    "paidSpent": 0.05625,
+    "priceExpected": 0.05625
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

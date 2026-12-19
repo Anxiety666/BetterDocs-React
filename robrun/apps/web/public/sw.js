@@ -32,7 +32,7 @@ const OFFLINE_HTML =
   '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0b;color:#e8e8ea;font:16px/1.5 system-ui,sans-serif}' +
   'main{max-width:28rem;padding:1.5rem}h1{font-size:1.4rem;margin:0 0 .75rem}p{margin:.5rem 0;color:#b4b4ba}' +
   'a{display:inline-block;margin-top:1rem;padding:.75rem 1.25rem;min-height:44px;box-sizing:border-box;border-radius:10px;background:#e8e8ea;color:#0a0a0b;text-decoration:none;font-weight:600}</style>' +
-  '</head><body><main><h1>Vous êtes hors connexion</h1>' +
+  '</head><body><main><img src="/icons/vide-hors-ligne-128.webp" width="96" height="96" alt=""><h1>Vous êtes hors connexion</h1>' +
   "<p>Cet espace est privé : ses pages ne sont jamais conservées sur votre téléphone. Rien de personnel n'est stocké pour une consultation hors ligne.</p>" +
   '<p>Reconnectez-vous au réseau, puis réessayez.</p><a href="/">Réessayer</a></main></body></html>';
 
@@ -42,7 +42,7 @@ function offlineResponse() {
     headers: {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
-      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
+      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'self'",
     },
   });
 }

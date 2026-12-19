@@ -36,10 +36,10 @@ export function Unavailable({ what }: { what: string }) {
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children, kind = 'chest' }: { children: ReactNode; kind?: 'chest' | 'search' }) {
   return (
     <div className="empty-state flex items-center gap-4 rounded-lg border border-dashed border-line p-4 text-sm text-dim">
-      <GameIcon id={EMPTY_ICON.chest} size={48} className="empty-state-art" />
+      <GameIcon id={EMPTY_ICON[kind]} size={48} className="empty-state-art" />
       <p className="min-w-0 flex-1">{children}</p>
     </div>
   );

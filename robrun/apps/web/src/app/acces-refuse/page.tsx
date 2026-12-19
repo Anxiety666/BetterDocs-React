@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { Logo } from '@/components/logo';
+import { GameIcon } from '@/components/ui/game-icon';
+import { ERROR_ICON } from '@/lib/premium-art';
 import { DEFAULT_DENIED, DENIED_REASONS } from '@/lib/messages';
 import { optionalContext } from '@/server/page-guard';
 import { loadPublicSettings } from '@/server/site';
@@ -22,8 +24,8 @@ export default async function AccessDenied({ searchParams }: { searchParams: Pro
           <div className="flex justify-center">
             <Logo site={await loadPublicSettings()} />
           </div>
-          <div className="mx-auto mt-8 flex size-14 items-center justify-center rounded-full border border-crimson/40 bg-crimson/10 text-signal">
-            <Icon name="lock" className="size-7" />
+          <div className="mx-auto mt-8 flex justify-center">
+            <GameIcon id={ERROR_ICON.forbidden} size={96} />
           </div>
           <p className="eyebrow mt-6">Erreur 403</p>
           <h1 className="mt-1 text-3xl font-display font-medium">{info.title}</h1>

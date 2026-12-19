@@ -1,0 +1,34 @@
+{
+  "id": "j049",
+  "scene": "premium2-A3",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 9020,
+  "width": 1408,
+  "height": 1408,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. Each object is NOT a box and NOT a crate. top-left: a handheld field radio transceiver with a long thin telescopic antenna, a dial and a speaker grille; top-right: the same kind of handheld field radio but with a bent antenna, seen from another angle; bottom-left: a goblet-shaped trophy cup with two handles on a round base, dark steel with a gold rim and a small bronze hourglass on the base; bottom-right: a tall trophy cup with two curved handles on a square plinth, dark steel and bronze, a small star on the cup",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T21:44:20.100Z",
+  "batchId": "b008",
+  "file": "assets/illustrations/originaux/alternatives/premium2-A3-j049.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1408,
+    "height": 1408,
+    "format": "jpeg",
+    "bytes": 270533,
+    "meanLuma": 117,
+    "contrastSd": 46.6
+  },
+  "finishedAt": "2026-12-19T21:45:37.889Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

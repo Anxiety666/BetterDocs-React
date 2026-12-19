@@ -1,5 +1,7 @@
 'use client';
 
+import { GameIcon } from '@/components/ui/game-icon';
+import { EMPTY_ICON } from '@/lib/premium-art';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavPrefs, useRecordVisit } from '@/lib/nav-prefs';
@@ -186,7 +188,12 @@ export function QuickNavDialog({ items, current, userId }: { items: QuickNavItem
         </button>
       </div>
       <ul id={listId} role="listbox" aria-label="Pages" className="max-h-[50vh] overflow-y-auto p-2">
-        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-dim">Aucun résultat pour « {q} ».</li>}
+        {results.length === 0 && (
+          <li className="flex flex-col items-center gap-2 px-3 py-6 text-center text-sm text-dim">
+            <GameIcon id={EMPTY_ICON.search} size={48} />
+            Aucun résultat pour « {q} ».
+          </li>
+        )}
         {results.map((r, i) => (
           <li
             key={r.href}

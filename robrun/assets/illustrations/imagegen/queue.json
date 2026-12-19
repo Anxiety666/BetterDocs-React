@@ -17,7 +17,9 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": ["dimensions trop faibles : 1024×704"],
+        "problems": [
+          "dimensions trop faibles : 1024×704"
+        ],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -589,7 +591,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-A-j025.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 163) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 163) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -620,7 +624,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 158) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 158) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -651,7 +657,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-C-j027.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 179) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 179) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -1196,13 +1204,126 @@
         "paidSpent": 0.05625,
         "priceExpected": 0.05625
       }
+    },
+    {
+      "id": "j046",
+      "scene": "premium2-A1",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 9000,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a closed steel military supply crate with stencil-less riveted panels and a brass latch; top-right: a pair of heavy steel binoculars with scratched lenses reflecting amber light; bottom-left: a field radio with a bent telescopic antenna and a dark dial, no signal; bottom-right: a dark steel trophy cup with a small bronze hourglass at its foot",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T21:42:44.340Z",
+      "batchId": "b008",
+      "file": "assets/illustrations/originaux/alternatives/premium2-A1-j046.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 676535,
+        "meanLuma": 110,
+        "contrastSd": 51.3
+      },
+      "finishedAt": "2026-12-19T21:43:13.673Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j047",
+      "scene": "premium2-A2",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 9001,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a heavy steel padlock with a red indicator lamp; top-right: a cracked brass compass with a spinning needle; bottom-left: a battered portable generator with an amber warning lamp; bottom-right: a brass alarm bell on a steel bracket",
+      "kind": "icon-sheet",
+      "status": "refused",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T21:42:44.343Z",
+      "batchId": "b008",
+      "error": "pollinations: HTTP 422 {\"success\":false,\"error\":{\"message\":\"Your request was rejected by content moderation. The prompt, input, or generated content was flagged as disallowed — adjust your input and try again. (Reason: {\\\"error\\\":{\\\"code\\\":\\\"content_safety_violation\\\",\\\"message\\\":\\\"Content violated RAI policy blocking cri"
+    },
+    {
+      "id": "j048",
+      "scene": "premium2-A2b",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 9010,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a round steel door lock with a keyhole and a small amber lamp; top-right: a brass navigation compass with a cracked glass and a red needle; bottom-left: a steel power unit with cooling fins and an amber warning light; bottom-right: a brass alarm bell on a short steel bracket",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T21:44:20.099Z",
+      "batchId": "b008",
+      "file": "assets/illustrations/originaux/alternatives/premium2-A2b-j048.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 620587,
+        "meanLuma": 145,
+        "contrastSd": 63.5
+      },
+      "finishedAt": "2026-12-19T21:45:02.263Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j049",
+      "scene": "premium2-A3",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 9020,
+      "width": 1408,
+      "height": 1408,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. Each object is NOT a box and NOT a crate. top-left: a handheld field radio transceiver with a long thin telescopic antenna, a dial and a speaker grille; top-right: the same kind of handheld field radio but with a bent antenna, seen from another angle; bottom-left: a goblet-shaped trophy cup with two handles on a round base, dark steel with a gold rim and a small bronze hourglass on the base; bottom-right: a tall trophy cup with two curved handles on a square plinth, dark steel and bronze, a small star on the cup",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T21:44:20.100Z",
+      "batchId": "b008",
+      "file": "assets/illustrations/originaux/alternatives/premium2-A3-j049.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1408,
+        "height": 1408,
+        "format": "jpeg",
+        "bytes": 270533,
+        "meanLuma": 117,
+        "contrastSd": 46.6
+      },
+      "finishedAt": "2026-12-19T21:45:37.889Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
     }
   ],
   "providers": {
     "pollinations": {
       "strikes": 0,
       "pausedUntil": 1797318885098,
-      "lastCall": 1797652906200
+      "lastCall": 1797716722702
     }
   },
   "batches": {
@@ -1212,7 +1333,11 @@
       "maxSpendPollen": 0.23,
       "spentPollen": 0.16875,
       "status": "closed",
-      "jobIds": ["j025", "j026", "j027"],
+      "jobIds": [
+        "j025",
+        "j026",
+        "j027"
+      ],
       "createdAt": "2026-12-17T15:19:00.767Z"
     },
     "b002": {
@@ -1221,7 +1346,9 @@
       "maxSpendPollen": 0.15,
       "spentPollen": 0.05625,
       "status": "closed",
-      "jobIds": ["j028"],
+      "jobIds": [
+        "j028"
+      ],
       "createdAt": "2026-12-19T02:57:46.751Z"
     },
     "b003": {
@@ -1230,7 +1357,14 @@
       "maxSpendPollen": 0.45,
       "spentPollen": 0.3375,
       "status": "closed",
-      "jobIds": ["j029", "j030", "j031", "j032", "j033", "j034"],
+      "jobIds": [
+        "j029",
+        "j030",
+        "j031",
+        "j032",
+        "j033",
+        "j034"
+      ],
       "createdAt": "2026-12-19T03:00:02.468Z"
     },
     "b004": {
@@ -1239,7 +1373,13 @@
       "maxSpendPollen": 0.25,
       "spentPollen": 0.03375,
       "status": "closed",
-      "jobIds": ["j035", "j036", "j037", "j038", "j039"],
+      "jobIds": [
+        "j035",
+        "j036",
+        "j037",
+        "j038",
+        "j039"
+      ],
       "createdAt": "2026-12-19T03:41:40.269Z"
     },
     "b005": {
@@ -1248,7 +1388,10 @@
       "maxSpendPollen": 0.2,
       "spentPollen": 0.1125,
       "status": "closed",
-      "jobIds": ["j040", "j041"],
+      "jobIds": [
+        "j040",
+        "j041"
+      ],
       "createdAt": "2026-12-19T03:41:40.302Z"
     },
     "b006": {
@@ -1257,7 +1400,11 @@
       "maxSpendPollen": 0.2,
       "spentPollen": 0.16875,
       "status": "closed",
-      "jobIds": ["j042", "j043", "j044"],
+      "jobIds": [
+        "j042",
+        "j043",
+        "j044"
+      ],
       "createdAt": "2026-12-19T03:57:52.076Z"
     },
     "b007": {
@@ -1266,8 +1413,24 @@
       "maxSpendPollen": 0.08,
       "spentPollen": 0.05625,
       "status": "closed",
-      "jobIds": ["j045"],
+      "jobIds": [
+        "j045"
+      ],
       "createdAt": "2026-12-19T04:01:44.345Z"
+    },
+    "b008": {
+      "id": "b008",
+      "label": "premium 13.6.1 lot-A",
+      "maxSpendPollen": 0.16875,
+      "spentPollen": 0.14625,
+      "status": "approved",
+      "jobIds": [
+        "j046",
+        "j047",
+        "j048",
+        "j049"
+      ],
+      "createdAt": "2026-12-19T21:42:44.343Z"
     }
   },
   "guardVersion": 2
