@@ -50,9 +50,9 @@ export function withSiteButton(
   const withButton = { ...body, components: [{ type: 1, components: [{ type: 2, style: 5, label: link.label.slice(0, 80), url }] }] };
   // Phase 13.6.1 : vignette d'icône d'univers (https seulement, jamais en mode anonymisé : ce chemin n'est pas pris alors).
   const thumb = iconId ? iconThumbnail(siteUrl, iconId) : null;
-  const first = withButton.embeds?.[0] as Record<string, unknown> | undefined;
+  const first = withButton.embeds[0] as Record<string, unknown> | undefined;
   if (!thumb || !first || first.thumbnail) return withButton;
-  return { ...withButton, embeds: [{ ...first, thumbnail: thumb }, ...(withButton.embeds as unknown[]).slice(1)] } as DiscordMessageBody;
+  return { ...withButton, embeds: [{ ...first, thumbnail: thumb }, ...withButton.embeds.slice(1)] };
 }
 
 const LOCK_MS = 120_000;

@@ -9,7 +9,10 @@ const ROOT = join(__dirname, '..', '..', '..');
 const catalogue = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/premium-13-4-2-catalogue.json'), 'utf8')) as {
   icones: { id: string }[];
 };
-type Prov = { retenues: Record<string, { sha256Original: string; revueHumaine: string }>; refusees?: Record<string, string> };
+interface Prov {
+  retenues: Record<string, { sha256Original: string; revueHumaine: string }>;
+  refusees?: Record<string, string>;
+}
 const prov1342 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8')) as Prov;
 // 13.6.1 (lot A) : les 4 icônes refusées en 13.4.2 ont été régénérées et retenues ; la provenance des deux phases s'additionne.
 const prov1361 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-6-1/provenance.json'), 'utf8')) as Prov;
