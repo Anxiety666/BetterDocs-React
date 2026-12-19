@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TROPHIES, progression } from '@robrun/core';
+import { TROPHIES, identity, progression } from '@robrun/core';
 import { person, setupCommands, slash, type Ctx } from './phase4-helpers';
 
 /**
@@ -63,6 +63,10 @@ describe('aperçu des embeds de progression (membres fictifs)', () => {
         data: { userId: vId, trophyKey: t.key, tier: 1, awardedAt: new Date(Date.now() - (i + 1) * 9 * DAY) },
       });
     }
+    // EL ZOBIUM IDENTITY (13.5) : le joueur confirmé équipe une couleur d'accent DÉBLOQUÉE (lue par le bot, couleur de l'embed /niveau).
+    const col = await identity.getCollection(db(), { userId: vId, canFinance: true }, new Date());
+    const accent = col?.items.find((i) => i.kind === 'accent' && !i.locked && i.equippable && i.id !== 'accent:braise');
+    if (accent) await identity.saveIdentity(db(), { userId: vId, canFinance: true }, { expectedVersion: 0, accent: accent.id }, new Date());
     const out: unknown[] = [];
     const grab = async (group: string, label: string, name: string, who: string, opts: Record<string, string | boolean> = {}) => {
       const i = await slash(c, name, who, opts);
