@@ -167,24 +167,25 @@ export async function renderCard(m: idy.ExportModel, a: CardAssets, brandName: s
       a.avatar ? img(a.avatar, inner, inner, { objectFit: 'cover' }) : initial,
     ),
   );
+  // Bloc d'identité positionné sous la bannière (jamais en flux : évite tout chevauchement avec spécialités et trophées).
   const identity = box(
-    { flexDirection: 'column', marginLeft: 272, marginTop: 20, width: 760 },
+    { position: 'absolute', left: 272, top: 214, flexDirection: 'column', width: 752 },
     box({ fontSize: 54, lineHeight: 1.1, color: '#ffffff' }, m.name),
     box(
-      { alignItems: 'center', marginTop: 10, fontSize: 28, color: tint },
+      { alignItems: 'center', marginTop: 8, fontSize: 28, color: tint },
       a.emblem && img(a.emblem, 44, 44, { marginRight: 12 }),
       `Niveau ${m.level} · ${m.band}`,
+      m.title &&
+        box(
+          { marginLeft: 20, fontSize: 22, color: '#d8d4cb' },
+          box({ padding: '2px 14px', borderRadius: 16, border: `2px solid ${tint}` }, m.title),
+        ),
     ),
     box(
-      { marginTop: 14, width: 520, height: 10, borderRadius: 5, background: '#2a2d34' },
+      { marginTop: 12, width: 520, height: 10, borderRadius: 5, background: '#2a2d34' },
       box({ width: Math.round(520 * Math.min(1, Math.max(0, m.ratio))), height: 10, borderRadius: 5, background: tint }),
     ),
-    m.title &&
-      box(
-        { marginTop: 12, fontSize: 24, color: '#d8d4cb' },
-        box({ padding: '4px 16px', borderRadius: 18, border: `2px solid ${tint}` }, m.title),
-      ),
-    m.bio && box({ marginTop: 12, fontSize: 22, color: '#b9b5ab' }, m.bio),
+    m.bio && box({ marginTop: 10, fontSize: 22, color: '#b9b5ab' }, m.bio),
   );
   const specialties =
     m.specialties.length > 0 &&
@@ -195,7 +196,7 @@ export async function renderCard(m: idy.ExportModel, a: CardAssets, brandName: s
         .slice(0, 3)
         .map((s) =>
           box(
-            { fontSize: 26, marginTop: 8 },
+            { fontSize: 24, marginTop: 4 },
             h('span', { style: { color: tint, marginRight: 10 } }, s.label),
             h('span', { style: { color: '#d8d4cb' } }, s.detail),
           ),
@@ -218,7 +219,7 @@ export async function renderCard(m: idy.ExportModel, a: CardAssets, brandName: s
       ),
     );
   const middle = box(
-    { position: 'absolute', left: 56, top: 332, width: 968, justifyContent: 'space-between' },
+    { position: 'absolute', left: 56, top: 392, width: 968, justifyContent: 'space-between' },
     specialties || box({}),
     trophies || box({}),
   );
