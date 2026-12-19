@@ -926,6 +926,17 @@ export async function getClanOverview(prisma: PrismaClient, viewer: { canFinance
           ),
         )
       ).filter((g) => viewer.canFinance || !g.financial);
+  // Membres récompensés par un objectif atteint (identifiants seulement ; l'appelant ne garde que ceux dont l'identité est visible).
+  for (const g of goals) {
+    if (g.state !== 'COMPLETED') continue;
+    const ev = await prisma.xpEvent.findMany({
+      where: { ruleKey: 'goal.reward', sourceRef: g.id, kind: 'AWARD' },
+      select: { userId: true },
+      orderBy: { occurredAt: 'asc' },
+      take: 60,
+    });
+    g.helpers = [...new Set(ev.map((e) => e.userId))];
+  }
   const from = cfg.countingFrom ?? new Date(0);
   const metrics = new Map<string, number>();
   const milestones = [];
@@ -1185,7 +1196,7 @@ export interface SeasonView {
   endsAt: string | null;
   mine: { rank: number; xp: number; level: number } | null;
   /** Podium : uniquement les membres qui ont choisi la visibilité « Clan ». */
-  podium: { rank: number; name: string; xp: number }[];
+  podium: { rank: number; userId: string; name: string; xp: number }[];
 }
 /** Saisons passées et en cours : la saison est une couche SÉPARÉE de la progression permanente (jamais de remise à zéro des trophées ni de l'expérience globale). */
 export async function getSeasons(prisma: PrismaClient, viewer: Viewer): Promise<{ enabled: boolean; seasons: SeasonView[] }> {
@@ -1233,7 +1244,7 @@ export async function getSeasons(prisma: PrismaClient, viewer: Viewer): Promise<
       startsAt: s.startsAt.toISOString(),
       endsAt: s.endsAt?.toISOString() ?? null,
       mine: mine ? { rank: mine.rank, xp: mine.xp, level: mine.level } : null,
-      podium: top.map((t) => ({ rank: t.rank, name: nm.get(t.userId) ?? 'Membre', xp: t.xp })),
+      podium: top.map((t) => ({ rank: t.rank, userId: t.userId, name: nm.get(t.userId) ?? 'Membre', xp: t.xp })),
     });
   }
   return { enabled: true, seasons: out };

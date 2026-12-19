@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import type { CardMap } from '@robrun/core/src/identity/view';
+import { CardAvatar, cardOf } from '../identity/card-bits';
 import { useState } from 'react';
 import {
   DIFFICULTY_LABEL,
@@ -45,6 +47,7 @@ interface PlanView {
 }
 interface PlanData {
   serverNow: string;
+  cards?: CardMap;
   plan: PlanView;
   lessons: { eventId: string; title: string; startsAt: string; lessons: string; suggestions: string }[];
 }
@@ -200,6 +203,7 @@ export function OperationPlan({
           csrfToken={csrfToken}
           plan={plan}
           lessons={pl.data.lessons}
+          cards={pl.data.cards}
           event={e}
           canCreate={canCreate}
           canFinance={canFinance}
@@ -280,12 +284,14 @@ function PlanBody({
   canCreate,
   canFinance,
   canRespond,
+  cards,
   onChange,
 }: {
   id: string;
   csrfToken: string;
   plan: PlanView;
   lessons: PlanData['lessons'];
+  cards?: CardMap;
   event: EventData['event'];
   canCreate: boolean;
   canFinance: boolean;
@@ -554,7 +560,10 @@ function PlanBody({
             <ul className="space-y-1 text-sm">
               {plan.roster.map((r) => (
                 <li key={r.userId} className="flex items-center justify-between gap-2">
-                  <span>{r.name}</span>
+                  <span className="flex items-center gap-2">
+                    <CardAvatar card={cardOf(cards, r.userId)} name={r.name} size={24} />
+                    {r.name}
+                  </span>
                   <span className="flex gap-1.5">
                     <span className="cc-pill">{r.slot === 'PRIMARY' ? 'Titulaire' : 'Remplaçant'}</span>
                     {r.attended && (

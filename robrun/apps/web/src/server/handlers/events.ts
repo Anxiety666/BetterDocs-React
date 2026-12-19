@@ -217,13 +217,20 @@ export async function handleEventHistory(deps: Deps, req: Request): Promise<Resp
 export async function handleGetEvent(deps: Deps, req: Request, id: string): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: ['events.view'],
-    consider: SEES_ALL,
+    consider: [...SEES_ALL, 'contributions.view', 'members.view'],
     userLimit: { name: 'events-detail', limit: 120, windowMs: 60_000 },
   });
   if (!g.ok) return g.response;
   if (!ID.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
   const v = viewerOf(g.ctx, deps);
-  const [event, participants] = await Promise.all([getEvent(deps.prisma, v, id, deps.now()), listParticipants(deps.prisma, v, id)]);
+  const [event, participants] = await Promise.all([
+    getEvent(deps.prisma, v, id, deps.now()),
+    listParticipants(deps.prisma, v, id, {
+      viewerUserId: g.ctx.user.id,
+      canFinance: g.ctx.permissions.has('contributions.view'),
+      withAvatars: g.ctx.permissions.has('members.view'),
+    }),
+  ]);
   if (!event || !participants) return apiError(404, 'operation_introuvable', 'Cette opération est introuvable.');
   return jsonResponse({ serverNow: deps.now().toISOString(), event, participants });
 }

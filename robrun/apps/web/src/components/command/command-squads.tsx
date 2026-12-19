@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
+import type { CardMap } from '@robrun/core/src/identity/view';
+import { CardAvatar, cardOf } from '../identity/card-bits';
 import { MemberPicker, useGet } from './command-shared';
 
 interface Squad {
@@ -30,7 +32,7 @@ interface Draft {
 const EMPTY: Draft = { id: null, name: '', kind: 'PERMANENT', objective: '', specialties: '', leaderUserId: null, members: [] };
 
 export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; canManage: boolean }) {
-  const { data, error, loading, reload } = useGet<{ squads: Squad[] }>('/api/command/squads');
+  const { data, error, loading, reload } = useGet<{ squads: Squad[]; cards?: CardMap }>('/api/command/squads');
   const fb = useFeedback();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [busy, setBusy] = useState(false);
@@ -222,7 +224,8 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
               <ul className="mt-3 space-y-1 text-sm">
                 {s.members.map((m) => (
                   <li key={m.userId} className="flex items-center justify-between gap-2">
-                    <span>
+                    <span className="flex items-center gap-2">
+                      <CardAvatar card={cardOf(data.cards, m.userId)} name={m.name} size={24} />
                       {m.name}
                       {s.leaderUserId === m.userId && <span className="ml-2 text-xs text-[var(--u)]">chef</span>}
                     </span>

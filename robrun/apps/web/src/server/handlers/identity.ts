@@ -94,7 +94,11 @@ export async function handleIdentityPrefsSave(deps: Deps, req: Request): Promise
 // ------------------------------------------------------------------------------------------------------ administration
 const KNOWN_ICONS = new Set<string>((manifest as { available: string[] }).available);
 export async function handleAdminIdentity(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: ['settings.view'], consider: ['contributions.view', 'settings.manage'], userLimit: adminRead });
+  const g = await guardApi(deps, req, {
+    required: ['settings.view'],
+    consider: ['contributions.view', 'settings.manage'],
+    userLimit: adminRead,
+  });
   if (!g.ok) return g.response;
   const access = { canFinance: g.ctx.permissions.has('contributions.view'), canManage: g.ctx.permissions.has('settings.manage') };
   return run(() => idy.getAdminOverview(deps.prisma, KNOWN_ICONS, access));

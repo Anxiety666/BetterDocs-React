@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import type { Db, Prisma, PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { isSnowflake } from '../discord/snowflake';
+import { cardsFor } from '../identity/service';
+import type { CardLite } from '../identity/view';
 import type { PermissionKey } from '../permissions';
 import { cleanText } from '../text';
 import {
@@ -89,6 +91,8 @@ export interface ParticipantDto {
   attendance: 'ATTENDED' | 'NO_SHOW' | null;
   /** Identifiant Discord : renvoyé UNIQUEMENT aux gestionnaires (marquage des présences). */
   memberId?: string;
+  /** Carte de joueur (cadre, emblème, titre), seulement si l'identité du membre est visible pour ce lecteur. Jamais d'identifiant. */
+  card?: CardLite;
 }
 
 const newNonce = () => randomBytes(18).toString('base64url');
@@ -333,7 +337,12 @@ export async function getEvent(prisma: PrismaClient, v: Viewer, id: string, now:
 }
 
 /** Liste des participants : visible de ceux qui voient l'opération. L'identifiant Discord n'est donné qu'aux gestionnaires. */
-export async function listParticipants(prisma: PrismaClient, v: Viewer, id: string): Promise<ParticipantDto[] | null> {
+export async function listParticipants(
+  prisma: PrismaClient,
+  v: Viewer,
+  id: string,
+  cardOpts?: { viewerUserId: string; canFinance: boolean; withAvatars: boolean },
+): Promise<ParticipantDto[] | null> {
   const ev = await prisma.clanEvent.findFirst({
     where: { AND: [{ id }, visibleFilter(v.roleIds, seesAll(v))] },
     select: { id: true, organizerId: true },
@@ -346,15 +355,25 @@ export async function listParticipants(prisma: PrismaClient, v: Viewer, id: stri
   });
   const users = await prisma.user.findMany({
     where: { discordId: { in: rows.map((r) => r.memberDiscordId) } },
-    select: { discordId: true, username: true, globalName: true },
+    select: { id: true, discordId: true, username: true, globalName: true },
   });
   const nameBy = new Map(users.map((u) => [u.discordId, (u.globalName ?? '').trim() || u.username]));
+  const cards = cardOpts
+    ? await cardsFor(
+        prisma,
+        { userId: cardOpts.viewerUserId, canFinance: cardOpts.canFinance },
+        users.map((u) => u.id),
+        { withAvatars: cardOpts.withAvatars },
+      )
+    : {};
+  const idBy = new Map(users.map((u) => [u.discordId, u.id]));
   const order = { PRESENT: 0, MAYBE: 1, ABSENT: 2 } as const;
   return rows
     .map((r) => ({
       name: nameBy.get(r.memberDiscordId) ?? 'Ancien membre',
       response: r.response,
       attendance: r.attendance,
+      ...(cards[idBy.get(r.memberDiscordId) ?? ''] ? { card: cards[idBy.get(r.memberDiscordId)!] } : {}),
       ...(manage ? { memberId: r.memberDiscordId } : {}),
     }))
     .sort((a, b) => order[a.response] - order[b.response] || a.name.localeCompare(b.name, 'fr'));

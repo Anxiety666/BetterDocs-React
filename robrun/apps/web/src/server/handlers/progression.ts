@@ -11,6 +11,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
+import { CARD_PERMISSIONS, cardsOf } from './cards';
 import { readJson } from './http';
 
 /**
@@ -67,17 +68,35 @@ export async function handleProgressionHistory(deps: Deps, req: Request): Promis
   return run(async () => ({ items: await pg.getHistory(deps.prisma, viewerOf(g.ctx)) }));
 }
 export async function handleProgressionClan(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  const g = await guardApi(deps, req, { required: OWN, consider: CARD_PERMISSIONS, userLimit: read });
   if (!g.ok) return g.response;
-  return run(() => pg.getClanOverview(deps.prisma, viewerOf(g.ctx), deps.now()));
+  return run(async () => {
+    const o = await pg.getClanOverview(deps.prisma, viewerOf(g.ctx), deps.now());
+    const cards = await cardsOf(
+      deps,
+      g.ctx,
+      o.goals.flatMap((x) => x.helpers ?? []),
+    );
+    // Seuls les membres dont l'identité est visible pour ce lecteur restent dans la liste des membres récompensés.
+    for (const goal of o.goals) if (goal.helpers) goal.helpers = goal.helpers.filter((id) => cards[id]).slice(0, 12);
+    return { ...o, cards };
+  });
 }
 export async function handleProgressionSeasons(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  const g = await guardApi(deps, req, { required: OWN, consider: CARD_PERMISSIONS, userLimit: read });
   if (!g.ok) return g.response;
-  return run(() => pg.getSeasons(deps.prisma, viewerOf(g.ctx)));
+  return run(async () => {
+    const o = await pg.getSeasons(deps.prisma, viewerOf(g.ctx));
+    const cards = await cardsOf(
+      deps,
+      g.ctx,
+      o.seasons.flatMap((x) => x.podium.map((p) => p.userId)),
+    );
+    return { ...o, cards };
+  });
 }
 export async function handleProgressionLeaderboard(deps: Deps, req: Request): Promise<Response> {
-  const g = await guardApi(deps, req, { required: OWN, consider: ['contributions.view'], userLimit: read });
+  const g = await guardApi(deps, req, { required: OWN, consider: CARD_PERMISSIONS, userLimit: read });
   if (!g.ok) return g.response;
   const board = new URL(req.url).searchParams.get('board') ?? 'xp';
   if (!(pg.BOARDS as readonly string[]).includes(board)) return apiError(400, 'requete_invalide', 'Classement inconnu.');
@@ -87,7 +106,17 @@ export async function handleProgressionLeaderboard(deps: Deps, req: Request): Pr
     .syncGlobal(deps.prisma, deps.now(), { limit: 60, budgetMs: 8_000 })
     .catch((error) => deps.logger.warn('Synchronisation de la progression', { error }));
   await Promise.race([sync, new Promise<void>((resolve) => setTimeout(resolve, 1_500).unref())]);
-  return run(() => pg.getLeaderboard(deps.prisma, viewerOf(g.ctx), board as pg.Board, deps.now()));
+  return run(async () => {
+    const result = await pg.getLeaderboard(deps.prisma, viewerOf(g.ctx), board as pg.Board, deps.now());
+    return {
+      ...result,
+      cards: await cardsOf(
+        deps,
+        g.ctx,
+        result.rows.map((r) => r.userId),
+      ),
+    };
+  });
 }
 export async function handleProgressionMember(deps: Deps, req: Request, id: string): Promise<Response> {
   const g = await guardApi(deps, req, { required: [...OWN, 'members.view'], consider: ['contributions.view'], userLimit: read });

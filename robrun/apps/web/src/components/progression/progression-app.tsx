@@ -11,6 +11,8 @@ import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
 import { GameIcon } from '@/components/ui/game-icon';
+import type { CardMap } from '@robrun/core/src/identity/view';
+import { CardAvatar, LevelTag, cardOf } from '@/components/identity/card-bits';
 import { CHALLENGE_ICON, LEVEL_EMBLEM_LABEL, TITLE_ICON, levelIcon } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
@@ -91,6 +93,7 @@ interface Goal {
   endsAt: string | null;
   completedAt: string | null;
   state: 'ACTIVE' | 'COMPLETED' | 'EXPIRED';
+  helpers?: string[];
 }
 export interface Overview {
   enabled: boolean;
@@ -136,6 +139,7 @@ interface BoardResult {
   enabled: boolean;
   unit: string;
   rows: BoardRow[];
+  cards?: CardMap;
   me: { rank: number; value: number } | null;
   optedIn: boolean;
   note: string;
@@ -148,7 +152,7 @@ interface Season {
   startsAt: string;
   endsAt: string | null;
   mine: { rank: number; xp: number; level: number } | null;
-  podium: { rank: number; name: string; xp: number }[];
+  podium: { rank: number; userId: string; name: string; xp: number }[];
 }
 
 const TABS = [
@@ -433,7 +437,7 @@ function ChallengeCard({ c }: { c: Challenge }) {
   );
 }
 
-function GoalCard({ g }: { g: Goal }) {
+function GoalCard({ g, cards }: { g: Goal; cards?: CardMap }) {
   const pct = (g.value / g.target) * 100;
   return (
     <li className="card space-y-3 p-4">
@@ -470,6 +474,15 @@ function GoalCard({ g }: { g: Goal }) {
           {g.rewardXp > 0 && ` · +${g.rewardXp} points pour chaque participant`}
         </span>
       </div>
+      {g.helpers && g.helpers.length > 0 && (
+        <ul className="flex flex-wrap items-center gap-1" aria-label="Membres récompensés">
+          {g.helpers.map((id) => (
+            <li key={id}>
+              <CardAvatar card={cardOf(cards, id)} name="Membre" size={28} />
+            </li>
+          ))}
+        </ul>
+      )}
       {g.financial && <p className="text-xs text-muted">Objectif en nombre de contributions : il ne modifie jamais la banque.</p>}
     </li>
   );
@@ -882,6 +895,7 @@ function Titles({ csrf, onChange }: { csrf: string; onChange: () => void }) {
 function Clan({ csrf }: { csrf: string }) {
   const [d, setD] = useState<{
     goals: Goal[];
+    cards?: CardMap;
     milestones: { key: string; name: string; rarity: RarityId; at: number; value: number; reached: boolean }[];
     records: { label: string; value: string }[];
   } | null>(null);
@@ -910,7 +924,7 @@ function Clan({ csrf }: { csrf: string }) {
         {d.goals.length ? (
           <ul className="grid gap-3 lg:grid-cols-2">
             {d.goals.map((g) => (
-              <GoalCard key={g.id} g={g} />
+              <GoalCard key={g.id} g={g} cards={d.cards} />
             ))}
           </ul>
         ) : (
@@ -1004,13 +1018,14 @@ function Boards({ csrf, overview }: { csrf: string; overview: Overview }) {
               {d.rows.map((r) => (
                 <li key={r.userId} className={`card flex items-center gap-3 p-3 ${r.me ? 'ring-1 ring-[var(--u)]' : ''}`}>
                   <span className={`stat-num w-9 text-center text-xl ${r.rank <= 3 ? 'u-text' : 'text-dim'}`}>{r.rank}</span>
+                  <CardAvatar card={cardOf(d.cards, r.userId)} name={r.name} src={r.avatar} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">
                       {r.name}
                       {r.me && <span className="ml-2 text-xs text-dim">(vous)</span>}
                     </p>
                     <p className="truncate text-xs text-dim">
-                      Niveau {r.level}
+                      <LevelTag card={cardOf(d.cards, r.userId)} level={r.level} />
                       {r.title ? ` · ${r.title}` : ''}
                     </p>
                   </div>
@@ -1064,10 +1079,10 @@ function History({ csrf }: { csrf: string }) {
 }
 
 function Seasons({ csrf }: { csrf: string }) {
-  const [d, setD] = useState<{ enabled: boolean; seasons: Season[] } | null>(null);
+  const [d, setD] = useState<{ enabled: boolean; seasons: Season[]; cards?: CardMap } | null>(null);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => {
-    void api<{ enabled: boolean; seasons: Season[] }>('/api/progression/seasons', csrf).then((r) => {
+    void api<{ enabled: boolean; seasons: Season[]; cards?: CardMap }>('/api/progression/seasons', csrf).then((r) => {
       if (r.ok) setD(r.data);
       else setErr(r.message);
     });
@@ -1109,10 +1124,13 @@ function Seasons({ csrf }: { csrf: string }) {
                   </p>
                 )}
                 {s.podium.length > 0 && (
-                  <ol className="space-y-0.5 text-sm text-dim">
+                  <ol className="space-y-1 text-sm text-dim">
                     {s.podium.map((p) => (
-                      <li key={p.rank + p.name}>
-                        {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
+                      <li key={p.rank + p.name} className="flex items-center gap-2">
+                        <CardAvatar card={cardOf(d.cards, p.userId)} name={p.name} size={28} />
+                        <span>
+                          {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
+                        </span>
                       </li>
                     ))}
                   </ol>

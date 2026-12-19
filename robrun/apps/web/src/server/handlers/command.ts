@@ -44,6 +44,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
+import { CARD_PERMISSIONS, cardsOf } from './cards';
 import { checkDiscordTarget, eventFields, parseEventFields } from './events';
 import { parseQuery, readJson } from './http';
 
@@ -309,13 +310,19 @@ const squadSchema = z
 export async function handleSquadList(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: ['events.view'],
-    consider: SEES,
+    consider: [...SEES, ...CARD_PERMISSIONS],
     userLimit: { name: 'squad-list', limit: 60, windowMs: 60_000 },
   });
   if (!g.ok) return g.response;
   const q = parseQuery(req, z.object({ archived: z.enum(['1']).optional() }).strict());
   if (!q.ok) return q.response;
-  return jsonResponse({ squads: await listSquads(deps.prisma, who(g.ctx), deps.now(), q.data.archived === '1') });
+  const squads = await listSquads(deps.prisma, who(g.ctx), deps.now(), q.data.archived === '1');
+  const cards = await cardsOf(
+    deps,
+    g.ctx,
+    squads.flatMap((s) => s.members.map((m) => m.userId)),
+  );
+  return jsonResponse({ squads, cards });
 }
 
 export async function handleSquadSave(deps: Deps, req: Request, id: string | null): Promise<Response> {
@@ -571,7 +578,7 @@ const actionSchema = z.discriminatedUnion('action', [
 export async function handleOperationPlanGet(deps: Deps, req: Request, id: string): Promise<Response> {
   const g = await guardApi(deps, req, {
     required: ['events.view'],
-    consider: SEES,
+    consider: [...SEES, ...CARD_PERMISSIONS],
     userLimit: { name: 'plan-get', limit: 120, windowMs: 60_000 },
   });
   if (!g.ok) return g.response;
@@ -579,7 +586,12 @@ export async function handleOperationPlanGet(deps: Deps, req: Request, id: strin
   const view = await getPlanView(deps.prisma, pv(g.ctx), id);
   if (!view) return apiError(404, 'introuvable', 'Opération introuvable ou sans plan.');
   const lessons = await lessonsForKind(deps.prisma, pv(g.ctx), view.kind, deps.now());
-  return jsonResponse({ serverNow: deps.now().toISOString(), plan: view, lessons: lessons.filter((l) => l.eventId !== id) });
+  const cards = await cardsOf(
+    deps,
+    g.ctx,
+    view.roster.map((r) => r.userId),
+  );
+  return jsonResponse({ serverNow: deps.now().toISOString(), plan: view, lessons: lessons.filter((l) => l.eventId !== id), cards });
 }
 
 export async function handleOperationPlanSave(deps: Deps, req: Request, id: string): Promise<Response> {

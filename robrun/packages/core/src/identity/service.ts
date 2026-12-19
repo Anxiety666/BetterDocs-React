@@ -60,6 +60,8 @@ import {
   type IdentityPrefs,
   type UnlockCondition,
 } from './catalog';
+import { accentView, view, type Appearance, type CardMap } from './view';
+import { avatarUrl } from '../discord/snowflake';
 
 const SHOWCASE_MAX = 6;
 const NEUTRAL = '#8a8a92';
@@ -771,42 +773,7 @@ export async function getPrefs(prisma: PrismaClient, userId: string): Promise<{ 
 }
 
 // ------------------------------------------------------------------------------------------------------------------ affichage public
-export interface CosmeticView {
-  id: string;
-  label: string;
-  rarity: Rarity;
-  tint: string;
-  icon: string | null;
-  frameStyle: string | null;
-  scene: string | null;
-  position: string | null;
-}
-export interface Appearance {
-  frame: CosmeticView;
-  banner: CosmeticView;
-  accent: { id: string; label: string; tint: string };
-  bio: string;
-}
-const view = (id: string): CosmeticView => {
-  const d = OWN_BY_ID.get(id)!;
-  return {
-    id: d.id,
-    label: d.label,
-    rarity: d.rarity,
-    tint: d.tint,
-    icon: d.icon ?? null,
-    frameStyle: d.frameStyle ?? null,
-    scene: d.scene ?? null,
-    position: d.position ?? null,
-  };
-};
-export const DEFAULT_APPEARANCE = (): Appearance => ({
-  frame: view(DEFAULT_FRAME),
-  banner: view(DEFAULT_BANNER),
-  accent: { id: DEFAULT_ACCENT, label: OWN_BY_ID.get(DEFAULT_ACCENT)!.label, tint: OWN_BY_ID.get(DEFAULT_ACCENT)!.tint },
-  bio: '',
-});
-const accentView = (id: string): Appearance['accent'] => ({ id, label: OWN_BY_ID.get(id)!.label, tint: OWN_BY_ID.get(id)!.tint });
+export { DEFAULT_APPEARANCE, DEFAULT_CARD, type Appearance, type CardLite, type CardMap, type CosmeticView } from './view';
 
 /** Apparence d'un membre pour UN lecteur, à partir de l'état déjà calculé (fiche de joueur). L'appelant a déjà contrôlé la visibilité. */
 export async function appearanceFor(prisma: PrismaClient, st: UserState, targetUserId: string, full: boolean): Promise<Appearance> {
@@ -973,6 +940,42 @@ export async function miniCardsFor(prisma: PrismaClient, viewer: Viewer, userIds
       bandIndex: levelBand(level).index,
       title: titleOk ? def.label : null,
     });
+  }
+  return out;
+}
+
+/**
+ * Cartes compactes pour les listes de TOUTES les pages (classements, podiums, escouades, composition, participants, objectifs) :
+ * mêmes règles de visibilité et de confidentialité que `miniCardsFor` (membres « Clan », présents sur le serveur, ou le lecteur lui-même ;
+ * règle financière). Un membre absent du résultat s'affiche avec la carte neutre. L'adresse de l'avatar contient l'identifiant Discord :
+ * elle n'est donnée qu'à qui peut déjà consulter les membres (`withAvatars`).
+ */
+export async function cardsFor(
+  prisma: PrismaClient,
+  viewer: Viewer,
+  userIds: string[],
+  opts: { withAvatars?: boolean } = {},
+): Promise<CardMap> {
+  const mini = await miniCardsFor(prisma, viewer, userIds);
+  const out: CardMap = {};
+  if (!mini.size) return out;
+  const avatars = new Map<string, string>();
+  if (opts.withAvatars) {
+    const users = await prisma.user.findMany({
+      where: { id: { in: [...mini.keys()] } },
+      select: { id: true, discordId: true, avatar: true },
+    });
+    for (const u of users) avatars.set(u.id, avatarUrl(u.discordId, u.avatar, 64));
+  }
+  for (const [uid, m] of mini) {
+    out[uid] = {
+      frame: m.appearance.frame,
+      accent: { id: m.appearance.accent.id, tint: m.appearance.accent.tint },
+      level: m.level,
+      bandIndex: m.bandIndex,
+      title: m.title,
+      ...(opts.withAvatars ? { avatarUrl: avatars.get(uid) ?? null } : {}),
+    };
   }
   return out;
 }

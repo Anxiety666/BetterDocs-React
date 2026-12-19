@@ -5,6 +5,7 @@ import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
 import { Icon } from './icons';
 import { Empty, ErrorBox, Loading } from './ui/states';
+import { CardAvatar } from './identity/card-bits';
 import {
   Countdown,
   RESPONSE_LABEL,
@@ -46,7 +47,10 @@ function Participants({ id, csrf }: { id: string; csrf: string }) {
             {data.participants
               .filter((p) => p.response === k)
               .map((p, i) => (
-                <li key={`${p.name}-${i}`}>{p.name}</li>
+                <li key={`${p.name}-${i}`} className="flex items-center gap-2">
+                  <CardAvatar card={p.card ?? null} name={p.name} size={24} />
+                  {p.name}
+                </li>
               ))}
           </ul>
         </div>

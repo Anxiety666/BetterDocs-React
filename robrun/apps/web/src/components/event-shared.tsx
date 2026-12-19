@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { CardLite } from '@robrun/core/src/identity/view';
 
 export type Response = 'PRESENT' | 'MAYBE' | 'ABSENT';
 export interface EventView {
@@ -31,6 +32,7 @@ export interface ParticipantView {
   response: Response;
   attendance: 'ATTENDED' | 'NO_SHOW' | null;
   memberId?: string;
+  card?: CardLite;
 }
 
 export const RESPONSE_LABEL: Record<Response, string> = { PRESENT: 'Présent', MAYBE: 'Incertain', ABSENT: 'Absent' };

@@ -82,6 +82,8 @@ export interface GoalProgress {
   endsAt: Date | null;
   completedAt: Date | null;
   state: 'ACTIVE' | 'COMPLETED' | 'EXPIRED';
+  /** Membres récompensés (objectif atteint) : identifiants, filtrés par l'appelant selon la visibilité de chacun. */
+  helpers?: string[];
 }
 
 export async function goalProgress(
