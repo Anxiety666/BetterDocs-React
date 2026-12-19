@@ -339,7 +339,14 @@ async function main() {
           try {
             const entry = (await prov.catalog()).find((x) => x.name === job.model);
             before = await prov.balance();
-            planned = checkBudget({ cfg: budgetCfg(), model: job.model, entry, paidNow: before.paid });
+            planned = checkBudget({
+              cfg: budgetCfg(),
+              model: job.model,
+              entry,
+              paidNow: before.paid,
+              width: job.width,
+              height: job.height,
+            });
             checkBatchBudget(batch, planned.reserve);
             console.log(
               `${job.id}: budget OK — prix ${planned.price}${planned.learned ? ' (mesuré)' : ' (catalogue, réserve ×4)'}, réserve ${planned.reserve}, dépensé ${planned.spent}, plafond effectif ${planned.cap}`,
@@ -408,7 +415,7 @@ async function main() {
               process.exit(5);
             }
             if (!planned.learned) {
-              learnCost(job.model, delta);
+              learnCost(job.model, delta, job.width, job.height);
               console.log(`${job.id}: coût réel de ${job.model} mesuré : ${delta} pollen (catalogue ${planned.price}).`);
             }
           } else if (before && prov.balance) {

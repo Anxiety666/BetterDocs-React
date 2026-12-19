@@ -17,7 +17,9 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": ["dimensions trop faibles : 1024×704"],
+        "problems": [
+          "dimensions trop faibles : 1024×704"
+        ],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -589,7 +591,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-A-j025.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 163) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 163) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -620,7 +624,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 158) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 158) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -651,7 +657,9 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-C-j027.jpg",
       "quality": {
         "ok": false,
-        "problems": ["trop claire (luminance moyenne 179) : le thème du site est sombre"],
+        "problems": [
+          "trop claire (luminance moyenne 179) : le thème du site est sombre"
+        ],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -664,13 +672,545 @@
         "paidSpent": 0.05625,
         "priceExpected": 0.05625
       }
+    },
+    {
+      "id": "j028",
+      "scene": "premium-P1",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8000,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, flat pure magenta #FF00FF background with no shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a fortified command bunker door with a heavy steel wheel lock, amber lamp above; top-right: a thick riveted steel field codex, closed, with a brass clasp and a red ribbon marker; bottom-left: a brass tactical compass and ruler on a steel plate, red north needle; bottom-right: a graduation cap made of dark steel plates with a bronze tassel",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T02:57:46.750Z",
+      "batchId": "b002",
+      "file": "assets/illustrations/originaux/alternatives/premium-P1-j028.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 648895,
+        "meanLuma": 138,
+        "contrastSd": 71.3
+      },
+      "finishedAt": "2026-12-19T02:58:22.455Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j029",
+      "scene": "premium-P2",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8100,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a salvaged military radio receiver with a glowing amber dial and antenna; top-right: a heavy steel signal beacon lamp emitting a red glow; bottom-left: a steel strategy table with a map and small bronze markers seen at a three-quarter angle; bottom-right: a riveted steel vault safe with bronze hinges, door slightly open, warm amber light inside",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P2-j029.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 652835,
+        "meanLuma": 114,
+        "contrastSd": 37.8
+      },
+      "finishedAt": "2026-12-19T03:00:36.745Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j030",
+      "scene": "premium-P3",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8101,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a stack of three ascending metal chevrons with a glowing red edge; top-right: a rolled tactical map and a bronze pin on a steel clipboard; bottom-left: three interlocked dark steel shield badges in a triangle; bottom-right: a sealed steel mission dossier case with a red band and a bronze latch",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P3-j030.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 592881,
+        "meanLuma": 136,
+        "contrastSd": 48.5
+      },
+      "finishedAt": "2026-12-19T03:01:26.034Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j031",
+      "scene": "premium-P4",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8102,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a heavy old-fashioned steel stopwatch with a red countdown sector; top-right: a shield-shaped emblem of raw dark steel engraved with one chevron; bottom-left: a shield-shaped emblem of dark steel with bronze trim engraved with two chevrons; bottom-right: a shield-shaped emblem with polished silver trim engraved with three chevrons",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P4-j031.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 755311,
+        "meanLuma": 121,
+        "contrastSd": 56.3
+      },
+      "finishedAt": "2026-12-19T03:02:19.914Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j032",
+      "scene": "premium-P5",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8103,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a shield-shaped emblem with ornate gold trim and a small star, engraved with chevrons; top-right: a plain round steel medal on a short red ribbon; bottom-left: a round steel medal with a bronze rim on a red ribbon; bottom-right: a round medal with a silver rim and a central engraved star on a red ribbon",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P5-j032.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 797726,
+        "meanLuma": 122,
+        "contrastSd": 41.7
+      },
+      "finishedAt": "2026-12-19T03:03:08.680Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j033",
+      "scene": "premium-P6",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8104,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a round medal with a gold rim, engraved laurel and an amber gem on a red ribbon; top-right: a bronze trophy cup with two handles on a dark steel base; bottom-left: a polished silver trophy cup with two handles on a dark steel base; bottom-right: a gold trophy cup with two handles and an engraved band on a dark steel base",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P6-j033.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 601204,
+        "meanLuma": 154,
+        "contrastSd": 53.8
+      },
+      "finishedAt": "2026-12-19T03:04:00.571Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j034",
+      "scene": "premium-P7",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8105,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a tall gold and steel trophy with a globe-like top and amber lights on the base; top-right: a small rectangular raw steel nameplate with four rivets, blank face; bottom-left: a rectangular steel nameplate with silver border and four rivets, blank face; bottom-right: a round steel target token with one graduation notch, bronze rim",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:00:02.468Z",
+      "batchId": "b003",
+      "file": "assets/illustrations/originaux/alternatives/premium-P7-j034.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 566908,
+        "meanLuma": 126,
+        "contrastSd": 35.5
+      },
+      "finishedAt": "2026-12-19T03:04:49.387Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j035",
+      "scene": "premium-niveau-5",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8250,
+      "width": 1408,
+      "height": 1408,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: a masterwork shield-shaped emblem of platinum and gold with red enamel inlay, crowned with a small star cluster, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 3,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:41:40.269Z",
+      "batchId": "b004",
+      "file": "assets/illustrations/originaux/alternatives/premium-niveau-5-j035.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 1408,
+        "height": 1408,
+        "format": "jpeg",
+        "bytes": 454590,
+        "meanLuma": 107,
+        "contrastSd": 53.4
+      },
+      "finishedAt": "2026-12-19T03:51:31.098Z",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j036",
+      "scene": "premium-medaille-legendaire",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8251,
+      "width": 1400,
+      "height": 1400,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: a masterwork gold and platinum medal with a faceted red gem, laurel wreath, wings, on a red ribbon, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 1797652063465,
+      "createdAt": "2026-12-19T03:41:40.269Z",
+      "batchId": "b004",
+      "file": "assets/illustrations/originaux/alternatives/premium-medaille-legendaire-j036.jpg",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j037",
+      "scene": "premium-trophee-couronne",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8252,
+      "width": 1400,
+      "height": 1400,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: a spiked war crown of gold and dark steel with red gems, floating slightly, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 1797652115071,
+      "createdAt": "2026-12-19T03:41:40.269Z",
+      "batchId": "b004",
+      "file": "assets/illustrations/originaux/alternatives/premium-trophee-couronne-j037.jpg",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j038",
+      "scene": "premium-titre-legendaire",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8253,
+      "width": 1400,
+      "height": 1400,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: a masterwork rectangular nameplate of gold and dark steel with red inlay border and winged ends, blank face, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 1797652165674,
+      "createdAt": "2026-12-19T03:41:40.269Z",
+      "batchId": "b004",
+      "file": "assets/illustrations/originaux/alternatives/premium-titre-legendaire-j038.jpg",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j039",
+      "scene": "premium-profil-cadre-legendaire",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8254,
+      "width": 1400,
+      "height": 1400,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: an empty masterwork frame of gold and dark steel with red inlay and winged corners and a hollow centre, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 1797652215968,
+      "createdAt": "2026-12-19T03:41:40.269Z",
+      "batchId": "b004",
+      "file": "assets/illustrations/originaux/alternatives/premium-profil-cadre-legendaire-j039.jpg",
+      "cost": {
+        "paidSpent": 0.03375,
+        "priceExpected": 0.03375
+      }
+    },
+    {
+      "id": "j040",
+      "scene": "premium-Q1",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8307,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 3x3 grid of 9 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a round steel target token with seven graduation notches, silver rim; top-centre: a round steel target token with twelve graduation notches, gold rim and a red centre; top-right: a closed field supply crate of dark steel and wood with bronze corners; middle-left: a heavy iron strongbox with gold bands, lid slightly raised, warm amber light inside; centre: an ornate brass key with a steel bow and a red stone; middle-right: a thick coin-like bronze token with an engraved star, edge on view; bottom-left: an empty ornate frame of dark steel and bronze with a hollow centre; bottom-centre: a rolled diploma with a red wax seal and bronze tube end; bottom-right: a three-step steel podium with bronze top plates",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 2,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:41:40.302Z",
+      "batchId": "b005",
+      "file": "assets/illustrations/originaux/alternatives/premium-Q1-j040.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 801051,
+        "meanLuma": 102,
+        "contrastSd": 44.3
+      },
+      "finishedAt": "2026-12-19T03:50:53.790Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j041",
+      "scene": "premium-Q2",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8301,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 3x3 grid of 9 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a steel target board with a bronze arrow in the centre ring; top-centre: a steel magnifying glass lying on its side, lens empty, soft amber light; top-right: an open empty steel crate seen from above; middle-left: a radio with a cut cable and dark dial; centre: a worn canvas and steel loot duffel bag with bronze buckles; middle-right: a steel flag pole with a red banner planted on a small rocky base; bottom-left: a steel chain of five linked rings with the last ring glowing amber; bottom-centre: a small round robot sentry head of dark steel with one glowing red eye; bottom-right: a flat square steel mortarboard graduation hat with a bronze tassel hanging from its centre button, clearly a hat and not a book",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:41:40.302Z",
+      "batchId": "b005",
+      "file": "assets/illustrations/originaux/alternatives/premium-Q2-j041.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 468190,
+        "meanLuma": 141,
+        "contrastSd": 49.9
+      },
+      "finishedAt": "2026-12-19T03:47:18.897Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j042",
+      "scene": "premium-R1",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8500,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a flat square steel mortarboard graduation cap seen from a three-quarter top view, bronze tassel hanging from the centre button, clearly a cap and not a book; top-right: a round steel calendar disc with seven radial segments, five lit amber, a bronze rim; bottom-left: a heavy round steel medallion with a four-spoke season wheel in relief, bronze and red accents; bottom-right: a closed small dark steel supply crate with bronze corner plates and a handle, whole crate visible",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:57:52.075Z",
+      "batchId": "b006",
+      "file": "assets/illustrations/originaux/alternatives/premium-R1-j042.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 838382,
+        "meanLuma": 124,
+        "contrastSd": 50.4
+      },
+      "finishedAt": "2026-12-19T03:58:20.842Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j043",
+      "scene": "premium-R2",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8501,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a heavy iron strongbox with gold bands, lid slightly raised, warm amber light inside, whole box visible; top-right: an ornate brass key with a steel bow and a red stone, lying diagonally, whole key visible; bottom-left: an empty rectangular display frame of dark steel and bronze with a hollow centre, thick bevelled border; bottom-right: a thick round bronze token with an engraved star, shown slightly tilted so the edge is visible",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:57:52.076Z",
+      "batchId": "b006",
+      "file": "assets/illustrations/originaux/alternatives/premium-R2-j043.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 745907,
+        "meanLuma": 134,
+        "contrastSd": 47.5
+      },
+      "finishedAt": "2026-12-19T03:59:11.796Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j044",
+      "scene": "premium-R3",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8502,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a rolled diploma scroll tied with a red ribbon and a red wax seal, bronze tube ends; top-right: a three-step steel podium with bronze top plates, front three-quarter view; bottom-left: a steel radio antenna mast with a snapped cable, mounted on a small round steel base plate, whole object visible; bottom-right: a compact round steel badge showing a lit amber lantern silhouette in relief with a red rim, bronze ring",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T03:57:52.076Z",
+      "batchId": "b006",
+      "file": "assets/illustrations/originaux/alternatives/premium-R3-j044.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 541720,
+        "meanLuma": 126,
+        "contrastSd": 50.4
+      },
+      "finishedAt": "2026-12-19T04:00:01.182Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
+    },
+    {
+      "id": "j045",
+      "scene": "premium-R4",
+      "provider": "pollinations",
+      "model": "black-forest-labs/flux.2-pro",
+      "seed": 8510,
+      "width": 2000,
+      "height": 2000,
+      "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a round steel shield badge with a glowing amber lantern shape in relief at the centre, red rim, bronze ring; top-right: an unplugged steel power plug with bronze prongs and a short cut cable lying coiled beside it; bottom-left: a closed rectangular dark steel supply crate with a hinged lid, two side handles and bronze corner caps; bottom-right: a pair of steel field binoculars with bronze rings, seen from the front three-quarter view",
+      "kind": "icon-sheet",
+      "status": "generated",
+      "attempts": 1,
+      "nextAt": 0,
+      "createdAt": "2026-12-19T04:01:44.345Z",
+      "batchId": "b007",
+      "file": "assets/illustrations/originaux/alternatives/premium-R4-j045.jpg",
+      "quality": {
+        "ok": true,
+        "problems": [],
+        "width": 2000,
+        "height": 2000,
+        "format": "jpeg",
+        "bytes": 426470,
+        "meanLuma": 160,
+        "contrastSd": 46.2
+      },
+      "finishedAt": "2026-12-19T04:02:10.095Z",
+      "cost": {
+        "paidSpent": 0.05625,
+        "priceExpected": 0.05625
+      }
     }
   ],
   "providers": {
     "pollinations": {
       "strikes": 0,
       "pausedUntil": 1797318885098,
-      "lastCall": 1797520852572
+      "lastCall": 1797652906200
     }
   },
   "batches": {
@@ -679,9 +1219,91 @@
       "label": "Essai icones premium 9 (plafond 0,23)",
       "maxSpendPollen": 0.23,
       "spentPollen": 0.16875,
-      "status": "approved",
-      "jobIds": ["j025", "j026", "j027"],
+      "status": "closed",
+      "jobIds": [
+        "j025",
+        "j026",
+        "j027"
+      ],
       "createdAt": "2026-12-17T15:19:00.767Z"
+    },
+    "b002": {
+      "id": "b002",
+      "label": "premium 13.4.2 lot-0-essai",
+      "maxSpendPollen": 0.15,
+      "spentPollen": 0.05625,
+      "status": "approved",
+      "jobIds": [
+        "j028"
+      ],
+      "createdAt": "2026-12-19T02:57:46.751Z"
+    },
+    "b003": {
+      "id": "b003",
+      "label": "premium 13.4.2 lot-1-priorite-1",
+      "maxSpendPollen": 0.45,
+      "spentPollen": 0.3375,
+      "status": "approved",
+      "jobIds": [
+        "j029",
+        "j030",
+        "j031",
+        "j032",
+        "j033",
+        "j034"
+      ],
+      "createdAt": "2026-12-19T03:00:02.468Z"
+    },
+    "b004": {
+      "id": "b004",
+      "label": "premium 13.4.2 lot-2-heros",
+      "maxSpendPollen": 0.25,
+      "spentPollen": 0.03375,
+      "status": "approved",
+      "jobIds": [
+        "j035",
+        "j036",
+        "j037",
+        "j038",
+        "j039"
+      ],
+      "createdAt": "2026-12-19T03:41:40.269Z"
+    },
+    "b005": {
+      "id": "b005",
+      "label": "premium 13.4.2 lot-3-secondaire",
+      "maxSpendPollen": 0.2,
+      "spentPollen": 0.1125,
+      "status": "approved",
+      "jobIds": [
+        "j040",
+        "j041"
+      ],
+      "createdAt": "2026-12-19T03:41:40.302Z"
+    },
+    "b006": {
+      "id": "b006",
+      "label": "premium 13.4.2 lot-4-reprises",
+      "maxSpendPollen": 0.2,
+      "spentPollen": 0.16875,
+      "status": "approved",
+      "jobIds": [
+        "j042",
+        "j043",
+        "j044"
+      ],
+      "createdAt": "2026-12-19T03:57:52.076Z"
+    },
+    "b007": {
+      "id": "b007",
+      "label": "premium 13.4.2 lot-5-reprises-bis",
+      "maxSpendPollen": 0.08,
+      "spentPollen": 0.05625,
+      "status": "approved",
+      "jobIds": [
+        "j045"
+      ],
+      "createdAt": "2026-12-19T04:01:44.345Z"
     }
   },
   "guardVersion": 2

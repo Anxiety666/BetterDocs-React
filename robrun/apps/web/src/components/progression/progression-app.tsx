@@ -9,6 +9,8 @@ import { formatDate } from '@/lib/format';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
+import { GameIcon } from '@/components/ui/game-icon';
+import { LEVEL_EMBLEM_LABEL, levelIcon } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
 interface LevelProgress {
@@ -239,6 +241,7 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
     <section className={`prog-card ${celebrate ? 'level-celebrate' : ''}`} data-band={o.band.index} aria-labelledby="prog-level">
       <div className="prog-card-body">
         <div className="level-orb level-orb-lg" style={{ ['--p' as string]: Math.round(lp.ratio * 100) }}>
+          <GameIcon id={levelIcon(o.band.index)} size={56} className="level-emblem" label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(o.band.index)] ?? ''}`.trim()} />
           <div className="text-center leading-none">
             <span className="block text-xs text-dim">Niveau</span>
             <span className="stat-num block text-5xl" id="prog-level">
@@ -311,7 +314,7 @@ function LevelPath({ level, ratio }: { level: number; ratio: number }) {
     const state = level >= next ? 'done' : level >= b.from ? 'current' : 'todo';
     const span = next - b.from;
     const within = state === 'current' ? Math.min(1, (level - b.from + ratio) / span) : state === 'done' ? 1 : 0;
-    return { ...b, next, state, within, titles: levelTitles.filter((t) => t.level >= b.from && t.level < next) };
+    return { ...b, idx: i, next, state, within, titles: levelTitles.filter((t) => t.level >= b.from && t.level < next) };
   });
   return (
     <section aria-labelledby="path" className="space-y-3">
@@ -322,6 +325,7 @@ function LevelPath({ level, ratio }: { level: number; ratio: number }) {
         {nodes.map((n) => (
           <li key={n.name} className="prog-node" data-state={n.state}>
             <span className="prog-node-dot" aria-hidden="true" />
+            <GameIcon id={levelIcon(n.idx)} size={40} className="prog-node-emblem" />
             <p className="font-medium">{n.name}</p>
             <p className="text-xs tabular-nums text-dim">
               Niveau {n.from}

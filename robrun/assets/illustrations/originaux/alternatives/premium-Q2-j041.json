@@ -1,0 +1,34 @@
+{
+  "id": "j041",
+  "scene": "premium-Q2",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 8301,
+  "width": 2000,
+  "height": 2000,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 3x3 grid of 9 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a steel target board with a bronze arrow in the centre ring; top-centre: a steel magnifying glass lying on its side, lens empty, soft amber light; top-right: an open empty steel crate seen from above; middle-left: a radio with a cut cable and dark dial; centre: a worn canvas and steel loot duffel bag with bronze buckles; middle-right: a steel flag pole with a red banner planted on a small rocky base; bottom-left: a steel chain of five linked rings with the last ring glowing amber; bottom-centre: a small round robot sentry head of dark steel with one glowing red eye; bottom-right: a flat square steel mortarboard graduation hat with a bronze tassel hanging from its centre button, clearly a hat and not a book",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T03:41:40.302Z",
+  "batchId": "b005",
+  "file": "assets/illustrations/originaux/alternatives/premium-Q2-j041.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2000,
+    "height": 2000,
+    "format": "jpeg",
+    "bytes": 468190,
+    "meanLuma": 141,
+    "contrastSd": 49.9
+  },
+  "finishedAt": "2026-12-19T03:47:18.897Z",
+  "cost": {
+    "paidSpent": 0.05625,
+    "priceExpected": 0.05625
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

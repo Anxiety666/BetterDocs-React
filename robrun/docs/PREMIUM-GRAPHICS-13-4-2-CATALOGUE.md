@@ -116,7 +116,7 @@ P1 : 28 · P2 : 18 · P3 : 4. Rendu héros (case seule) : 5.
 | P6 | 2×2 | medaille-epique, trophee-bronze, trophee-argent, trophee-or |
 | P7 | 2×2 | trophee-saison, titre-commun, titre-rare, defi-quotidien |
 | Q1 | 3×3 | defi-hebdo, defi-saison, recompense-caisse, recompense-coffre, recompense-cle, recompense-jeton, profil-cadre-vitrine, academie-diplome, academie-podium |
-| Q2 | 3×3 | academie-cible, vide-recherche, vide-coffre, vide-hors-ligne, clan-sac-butin, clan-objectif, clan-serie, bot-embleme |
+| Q2 | 3×3 | academie-cible, vide-recherche, vide-coffre, vide-hors-ligne, clan-sac-butin, clan-objectif, clan-serie, bot-embleme, univers-academy |
 
 | Lot | Contenu |
 | --- | --- |

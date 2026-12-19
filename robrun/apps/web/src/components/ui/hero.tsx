@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { UNIVERSES, type UniverseId } from '@/lib/universe';
 import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
 import { SCENE_PHOTOS } from '@/lib/scenes-manifest';
+import { UNIVERSE_ICON } from '@/lib/premium-art';
+import { GameIcon } from './game-icon';
 
 /**
  * Emplacement d'illustration originale (docs/ILLUSTRATIONS-A-FOURNIR.md) : déposer `public/scenes/<nom>.webp` (+ `<nom>-tel.webp`
@@ -81,7 +83,13 @@ export function PageHero({
   back?: { href: string; label: string };
 }) {
   const u = UNIVERSES[universe];
-  const chip = <p className="chip chip-u">{eyebrow ?? u.label}</p>;
+  const icon = UNIVERSE_ICON[universe];
+  const chip = (
+    <p className="chip chip-u">
+      {icon && <GameIcon id={icon} size={20} className="chip-icon" />}
+      {eyebrow ?? u.label}
+    </p>
+  );
   const actions = children && <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div>;
   const universePhoto = SCENE_PHOTOS[universe];
   if (variant === 'immersive' && universePhoto)

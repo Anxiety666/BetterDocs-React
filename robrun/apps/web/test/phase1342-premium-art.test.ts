@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import manifest from '../src/lib/game-icons.manifest.json';
+import { referencedIconIds, levelIcon, LEVEL_EMBLEM_BY_BAND, MEDAL_ICON } from '../src/lib/premium-art';
+import { iconSrc, ICON_SIZES } from '../src/lib/game-icons';
+
+const ROOT = join(__dirname, '..', '..', '..');
+const catalogue = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/premium-13-4-2-catalogue.json'), 'utf8')) as {
+  icones: { id: string }[];
+};
+const provenance = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8')) as {
+  retenues: Record<string, { sha256Original: string; revueHumaine: string }>;
+  refusees: Record<string, string>;
+};
+
+describe('catalogue graphique centralisé (13.4.2)', () => {
+  it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
+    const ids = new Set(catalogue.icones.map((i) => i.id));
+    for (const id of new Set(referencedIconIds())) {
+      expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
+      expect(manifest.available, `${id} non retenu`).toContain(id);
+      for (const s of ICON_SIZES) expect(existsSync(join(ROOT, 'apps/web/public/icons', `${id}-${s}.webp`)), `${id}-${s}`).toBe(true);
+    }
+  });
+
+  it('le manifeste ne contient que des icônes relues, avec provenance et empreinte ; les refusées n’y sont pas', () => {
+    for (const id of manifest.available) {
+      expect(provenance.retenues[id]?.revueHumaine).toBe('retenue');
+      expect(provenance.retenues[id]?.sha256Original).toMatch(/^[0-9a-f]{64}$/);
+    }
+    for (const id of Object.keys(provenance.refusees)) {
+      expect(manifest.available).not.toContain(id);
+      expect(iconSrc(id, 64)).toBeNull();
+    }
+    expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(catalogue.icones.length);
+  });
+
+  it('les 9 paliers de niveau et les 5 raretés ont une icône ; seul le dernier palier est légendaire', () => {
+    expect(LEVEL_EMBLEM_BY_BAND).toHaveLength(9);
+    expect(levelIcon(8)).toBe('niveau-5');
+    expect(levelIcon(7)).not.toBe('niveau-5');
+    expect(levelIcon(-3)).toBe('niveau-1');
+    expect(levelIcon(99)).toBe('niveau-5');
+    expect(new Set(Object.values(MEDAL_ICON)).size).toBe(5);
+  });
+
+  it('une icône absente du manifeste ne rend rien (jamais d’image cassée)', () => {
+    expect(iconSrc('vide-recherche', 48)).toBeNull();
+    expect(iconSrc('../etc/passwd', 48)).toBeNull();
+    expect(iconSrc('univers-qg', 20)).toBe('/icons/univers-qg-32.webp');
+  });
+});

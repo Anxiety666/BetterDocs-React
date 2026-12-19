@@ -3,7 +3,7 @@
 // 100 % LOCAL ET GRATUIT : ne contacte aucun fournisseur, ne dépense rien, ne lance aucun lot.
 // Sorties : docs/ressources/premium-13-4-2-catalogue.json, docs/PREMIUM-GRAPHICS-13-4-2-CATALOGUE.md,
 //           tools/imagegen/premium-prompts-13-4-2.json
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -115,7 +115,7 @@ const I = [
     'univers-academy',
     'univers',
     'ACADEMY',
-    'a graduation cap made of dark steel plates with a bronze tassel',
+    'a flat square steel mortarboard graduation hat with a bronze tassel hanging from its centre button, clearly a hat and not a book',
     1,
     0,
     'Carte d’univers, en-tête ACADEMY',
@@ -455,7 +455,7 @@ if (I.length !== 50) throw new Error(`50 icônes attendues, ${I.length} trouvée
 if (new Set(I.map((x) => x.id)).size !== 50) throw new Error('identifiants en double');
 
 const BASE =
-  'Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, flat pure magenta #FF00FF background with no shadow on the background, object fully inside its cell with margin, readable at 32 px';
+  'Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px';
 
 // Répartition : héros en cases seules ; non-héros P1 en planches 2×2 ; le reste en 3×3.
 const heroes = I.filter((x) => x.hero);
@@ -464,7 +464,9 @@ const p1 = sheetable.filter((x) => x.priorite === 1);
 const rest = sheetable.filter((x) => x.priorite !== 1);
 const spare = (4 - (p1.length % 4)) % 4;
 const p1cells = [...p1, ...rest.slice(0, spare)];
-const rest3 = rest.slice(spare);
+// Reprise : le mortier (univers-academy) rendu comme un livre sur la planche d'essai P1 est refait dans la case libre de la dernière planche 3×3.
+const REPRISES = ['univers-academy'];
+const rest3 = [...rest.slice(spare), ...REPRISES.map((id) => I.find((x) => x.id === id))];
 
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const sheets = [];
@@ -554,15 +556,34 @@ const strategies = [
   strat('D — tout en 2×2 + héros', '12 planches 2×2 (48 cases) + 5 héros : mêmes résolutions que A, sans lot secondaire en 3×3.', 12, 5),
 ];
 
+// Les prompts DÉJÀ ENVOYÉS sont figés (provenance exacte) : relus depuis la file de génération.
+const sent = (() => {
+  try {
+    const q = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/imagegen/queue.json'), 'utf8'));
+    return Object.fromEntries(
+      q.jobs.filter((j) => j.scene?.startsWith('premium-') && j.kind === 'icon-sheet').map((j) => [j.scene.slice(8), j.prompt]),
+    );
+  } catch {
+    return {};
+  }
+})();
+// Planches de reprise (R*) et lot « lot-4-reprises » : ajoutés par premium-redo-13-4-2.mjs, conservés à la régénération du catalogue.
+const previous = (() => {
+  try {
+    return JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'premium-prompts-13-4-2.json'), 'utf8'));
+  } catch {
+    return { planches: [], lots: [] };
+  }
+})();
 const sheetsOut = sheets.map((s) => ({
   id: s.id,
   grille: s.grille,
   megapixels: s.mp,
   coutMesure: COST.sheet4mp,
   icones: s.cells.map((c) => c.id),
-  prompt: sheetPrompt(s),
+  prompt: sent[s.id] ?? sheetPrompt(s),
 }));
-const singlesOut = heroes.map((h) => ({ id: h.id, coutMesure: COST.single, taille: '1024x1024', prompt: singlePrompt(h) }));
+const singlesOut = heroes.map((h) => ({ id: h.id, coutMesure: COST.single, taille: '1408x1408', prompt: singlePrompt(h) }));
 
 const replaced = [
   [
@@ -681,9 +702,9 @@ const prompts = {
   phase: '13.4.2',
   modele: 'flux.2-pro',
   styleBase: BASE,
-  planches: sheetsOut,
+  planches: [...sheetsOut, ...previous.planches.filter((x) => x.id.startsWith('R'))],
   heros: singlesOut,
-  lots: batches,
+  lots: [...batches, ...previous.lots.filter((l) => l.id.startsWith('lot-4-') || l.id.startsWith('lot-5-'))],
   avertissement: 'Rien n’a été lancé. Lancer un lot exige l’autorisation écrite de l’utilisateur et le relèvement du plafond de l’outil.',
 };
 

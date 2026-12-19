@@ -1,0 +1,34 @@
+{
+  "id": "j031",
+  "scene": "premium-P4",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 8102,
+  "width": 2000,
+  "height": 2000,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell. top-left: a heavy old-fashioned steel stopwatch with a red countdown sector; top-right: a shield-shaped emblem of raw dark steel engraved with one chevron; bottom-left: a shield-shaped emblem of dark steel with bronze trim engraved with two chevrons; bottom-right: a shield-shaped emblem with polished silver trim engraved with three chevrons",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T03:00:02.468Z",
+  "batchId": "b003",
+  "file": "assets/illustrations/originaux/alternatives/premium-P4-j031.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2000,
+    "height": 2000,
+    "format": "jpeg",
+    "bytes": 755311,
+    "meanLuma": 121,
+    "contrastSd": 56.3
+  },
+  "finishedAt": "2026-12-19T03:02:19.914Z",
+  "cost": {
+    "paidSpent": 0.05625,
+    "priceExpected": 0.05625
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

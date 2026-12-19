@@ -40,8 +40,8 @@
     }
   },
   "budget": {
-    "authorizedBy": "utilisateur, 2026-12-15 : budget cumulé maximal 1 pollen (≈1 $), aucune recharge automatique, aucun dépassement sans nouvel accord",
-    "maxSpendPollen": 1.0,
+    "authorizedBy": "utilisateur, 2026-12-19 : plafond cumulatif relevé à 1,90 pollen ET limite indépendante de 0,945 pollen pour la phase 13.4.2 ; aucune recharge, automatique ou manuelle",
+    "maxSpendPollen": 1.9,
     "safetyMarginPollen": 0.15,
     "tolerancePct": 30,
     "autoTopUp": "jamais",
@@ -51,6 +51,12 @@
       "bytedance/seedream-5.0-pro",
       "community/chigwell/gpt-image-2",
       "community/chigwell/gpt-image-2.5"
-    ]
+    ],
+    "phaseBudget": {
+      "id": "13.4.2",
+      "maxSpendPollen": 0.945,
+      "startSpentPollen": 0.7675,
+      "note": "Limite indépendante : dépense cumulée mesurée − 0,7675 (cumul au démarrage de la phase) ne dépasse jamais 0,945."
+    }
   }
 }

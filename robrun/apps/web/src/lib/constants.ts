@@ -9,12 +9,13 @@ export const STATE_COOKIE = prod ? '__Host-rr_oauth_state' : 'rr_oauth_state';
 export const PUBLIC_PATHS = ['/connexion', '/acces-refuse', '/conditions-utilisation', '/confidentialite'];
 
 export function isPublicPath(pathname: string): boolean {
-  // `/scenes/` : illustrations décoratives statiques (page de connexion publique) ; aucun contenu privé n'y est servi.
+  // `/scenes/` et `/icons/` : illustrations décoratives statiques (page de connexion, vignettes d'embeds Discord) ; aucun contenu privé n'y est servi.
   return (
     PUBLIC_PATHS.includes(pathname) ||
     pathname.startsWith('/api/auth/') ||
     pathname === '/api/health' ||
     pathname.startsWith('/scenes/') ||
+    pathname.startsWith('/icons/') ||
     pathname === '/icon.svg'
   );
 }

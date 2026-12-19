@@ -26,9 +26,67 @@ def sha256(path):
     return h.hexdigest()
 
 
-def key_alpha(rgb, lo=70.0, hi=150.0):
-    d = np.linalg.norm(rgb.astype(np.float32) - KEY, axis=2)
-    return np.clip((d - lo) / (hi - lo), 0, 1)
+def estimate_bg(rgb, frame=0.03):
+    """Couleur de fond MESURÉE : médiane d'un cadre étroit au bord de la case (le modèle rend rarement un magenta pur #FF00FF)."""
+    h, w, _ = rgb.shape
+    t = max(2, int(min(h, w) * frame))
+    strip = np.concatenate([rgb[:t].reshape(-1, 3), rgb[-t:].reshape(-1, 3), rgb[:, :t].reshape(-1, 3), rgb[:, -t:].reshape(-1, 3)])
+    return np.median(strip, axis=0).astype(np.float32)
+
+
+def purple_score(rgb):
+    """Teinte de fond : le modèle rend un violet/lilas lissé (vignette, ombres, lueurs). Une ombre ou un dégradé GARDENT ce rapport
+    chroma/luminosité alors que l'acier olive, le laiton et la rouille ont r-g et b-g de signes opposés ou nuls."""
+    p = rgb.astype(np.float32)
+    lum = 0.3 * p[..., 0] + 0.59 * p[..., 1] + 0.11 * p[..., 2]
+    return np.minimum(p[..., 0] - p[..., 1], p[..., 2] - p[..., 1]) / np.maximum(lum, 25.0)
+
+
+def key_alpha(rgb, bg=None, lo=0.55, hi=0.88):
+    """alpha = 0 sur le fond (score violet ≥ hi × score mesuré au bord), 1 sur la matière (≤ lo × score du bord)."""
+    sc = purple_score(rgb)
+    ref = float(np.median(purple_score(bg_strip(rgb))))
+    ref = max(ref, 0.08)
+    return np.clip((hi * ref - sc) / ((hi - lo) * ref), 0, 1)
+
+
+def bg_strip(rgb, frame=0.03):
+    h, w, _ = rgb.shape
+    t = max(2, int(min(h, w) * frame))
+    return np.concatenate([rgb[:t].reshape(-1, 3), rgb[-t:].reshape(-1, 3), rgb[:, :t].reshape(-1, 3), rgb[:, -t:].reshape(-1, 3)])
+
+
+def unmix(rgb, alpha, bg):
+    """Décontamination des bords : retire la part de fond mélangée à un pixel partiellement transparent (fg = (p − (1−a)·bg) / a)."""
+    p = rgb.astype(np.float32)
+    a = np.clip(alpha, 0.04, 1.0)[..., None]
+    fg = (p - (1 - a) * bg) / a
+    return np.clip(np.where(alpha[..., None] < 0.999, fg, p), 0, 255).astype(np.uint8)
+
+
+def fill_holes(mask):
+    """Trous intérieurs (reflets proches du fond) rendus opaques : tout ce qui n'est pas relié au bord de la case fait partie de l'objet."""
+    step = 4
+    small = ~mask[::step, ::step]
+    sh, sw = small.shape
+    seen = np.zeros_like(small)
+    q = deque()
+    for y in range(sh):
+        for x in (0, sw - 1):
+            if small[y, x] and not seen[y, x]:
+                seen[y, x] = True; q.append((y, x))
+    for x in range(sw):
+        for y in (0, sh - 1):
+            if small[y, x] and not seen[y, x]:
+                seen[y, x] = True; q.append((y, x))
+    while q:
+        cy, cx = q.popleft()
+        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ny, nx = cy + dy, cx + dx
+            if 0 <= ny < sh and 0 <= nx < sw and small[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True; q.append((ny, nx))
+    outside = np.kron(seen, np.ones((step, step), dtype=bool))[: mask.shape[0], : mask.shape[1]]
+    return ~outside
 
 
 def despill(rgb, alpha):
@@ -70,7 +128,18 @@ def keep_main_components(mask, min_ratio=0.02):
     if not sizes:
         return mask, 0
     biggest = max(sizes.values())
-    keep = {k for k, v in sizes.items() if v >= biggest * min_ratio}
+    big = max(sizes, key=sizes.get)
+    by, bx = np.where(label == big)
+    y0, y1, x0, x1 = by.min(), by.max(), bx.min(), bx.max()
+    keep = set()
+    for k, v in sizes.items():
+        if v < biggest * min_ratio:
+            continue
+        ky, kx = np.where(label == k)
+        # un îlot dont le centre sort de la boîte de l'objet principal (lueur au sol, reflet) n'appartient pas à l'icône
+        if k != big and not (y0 <= ky.mean() <= y1 and x0 <= kx.mean() <= x1):
+            continue
+        keep.add(k)
     keep_small = np.isin(label, list(keep))
     up = np.kron(keep_small, np.ones((step, step), dtype=bool))[:h, :w]
     return mask & up, len(sizes) - len(keep)
@@ -78,14 +147,65 @@ def keep_main_components(mask, min_ratio=0.02):
 
 def cut(tile, margin=0.07):
     rgb = np.array(tile.convert('RGB'))
-    a = key_alpha(rgb)
-    rgb = despill(rgb, a)
+    bg = estimate_bg(rgb)
+    a = key_alpha(rgb, bg)
+    rgb0 = rgb
+    rgb = unmix(rgb, a, bg)
+    a = np.where(rgb0.min(axis=-1) > 238, 0.0, a)  # liseré blanc de la gouttière
     mask = a > 0.5
     mask, removed = keep_main_components(mask)
+    # fermeture (≈ 6 px) : comble les taches du verre/lueur interne prises pour du fond
+    r = 3
+    pm = np.pad(mask, r)
+    dil = np.zeros_like(mask)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            dil |= pm[r + dy:r + dy + mask.shape[0], r + dx:r + dx + mask.shape[1]]
+    pd = np.pad(dil, r, constant_values=True)
+    ero = np.ones_like(mask)
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            ero &= pd[r + dy:r + dy + mask.shape[0], r + dx:r + dx + mask.shape[1]]
+    notbg = purple_score(rgb0) < 0.8 * max(float(np.median(purple_score(bg_strip(rgb0)))), 0.08)
+    # lissage de la frontière : une tache de « fond » entourée de matière sombre (reflet du sol sur l'objet) est de la matière
+    k = 11
+    H, W = mask.shape
+    pm2 = np.pad(mask.astype(np.float32), k)
+    cs = np.zeros((H + 2 * k + 1, W + 2 * k + 1), dtype=np.float32)
+    cs[1:, 1:] = pm2.cumsum(0).cumsum(1)
+    n = 2 * k + 1
+    box = (cs[n:n + H, n:n + W] - cs[:H, n:n + W] - cs[n:n + H, :W] + cs[:H, :W]) / float(n * n)
+    lum0 = 0.3 * rgb0[..., 0] + 0.59 * rgb0[..., 1] + 0.11 * rgb0[..., 2]
+    from PIL import ImageFilter
+    bgim = Image.fromarray(((~mask) * 255).astype(np.uint8))
+    bg_open = np.array(bgim.filter(ImageFilter.MinFilter(21)).filter(ImageFilter.MaxFilter(21))) > 127
+    dark_patch = ((box > 0.5) & ~mask & (lum0 < 125)) | (~mask & ~bg_open & (lum0 < 175))
+    add = (ero & ~mask & notbg) | dark_patch
+    a = np.where(add, 1.0, a)
+    rgb = np.where(add[..., None], rgb0, rgb)
+    mask = mask | add
+    filled = fill_holes(mask)
+    addf = filled & ~mask & (purple_score(rgb0) < 0.8 * max(float(np.median(purple_score(bg_strip(rgb0)))), 0.08))
+    a = np.where(addf, 1.0, a)
+    rgb = np.where(addf[..., None], rgb0, rgb)
+    mask = mask | addf
+    from PIL import ImageFilter as _IF
+    interior = np.array(Image.fromarray((mask * 255).astype(np.uint8)).filter(_IF.MinFilter(9))) > 127
+    a = np.where(interior, 1.0, a)
+    rgb = np.where(interior[..., None], rgb0, rgb)
     # Les pixels translucides hors des composantes retenues sont effacés ; le contour retenu garde son alpha doux.
     grown = np.zeros_like(mask)
     grown[1:-1, 1:-1] = mask[:-2, 1:-1] | mask[2:, 1:-1] | mask[1:-1, :-2] | mask[1:-1, 2:] | mask[1:-1, 1:-1]
     a = np.where(grown, a, 0.0)
+    refp = max(float(np.median(purple_score(bg_strip(rgb0)))), 0.08)
+    a = np.where((a < 0.999) & (purple_score(rgb0) > 0.5 * refp), 0.0, a)  # frange rose/violette du fond
+    # Resserrement d'1 px (minimum 3×3 de l'alpha) : retire le liseré de fond résiduel sans entamer la matière.
+    pad = np.pad(a, 1, mode='edge')
+    a = np.minimum.reduce([pad[dy:dy + a.shape[0], dx:dx + a.shape[1]] for dy in (0, 1, 2) for dx in (0, 1, 2)])
+    refq = max(float(np.median(purple_score(bg_strip(rgb0)))), 0.08)
+    lum_q = 0.3 * rgb0[..., 0] + 0.59 * rgb0[..., 1] + 0.11 * rgb0[..., 2]
+    band = mask & ~(np.array(Image.fromarray((mask * 255).astype(np.uint8)).filter(_IF.MinFilter(21))) > 127)
+    a = np.where(((purple_score(rgb0) > np.where(lum_q > 125, np.maximum(0.38 * refq, 0.12) / refq, 0.85) * refq) & (lum_q > 100)) | (band & (purple_score(rgb0) > 0.45 * refq)), 0.0, a)
     ys, xs = np.where(a > 0.05)
     if len(xs) == 0:
         raise ValueError('tuile vide : aucun pixel hors fond')
@@ -96,19 +216,20 @@ def cut(tile, margin=0.07):
     obj = Image.fromarray(rgba, 'RGBA').crop((x0, y0, x1 + 1, y1 + 1))
     canvas = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     canvas.paste(obj, ((side - bw) // 2, (side - bh) // 2))
-    return canvas, removed, (x0, y0, x1, y1, tile.size)
+    return canvas, removed, (x0, y0, x1, y1, tile.size), bg
 
 
-def quality(icon, bbox, tile_size, master_min):
+def quality(icon, bbox, tile_size, master_min, bg=None):
     arr = np.array(icon)
     rgb, al = arr[..., :3].astype(np.float32), arr[..., 3]
     solid = al > 200
     issues = []
     # 1. résidu magenta : pixels opaques proches de la clé
-    d = np.linalg.norm(rgb - KEY, axis=2)
-    magenta = float(((d < 110) & (al > 40)).sum()) / max(1, int((al > 40).sum()))
+    bgc = (KEY if bg is None else bg).astype(np.float32)
+    ref = max(float(purple_score(bgc.reshape(1, 1, 3))[0, 0]), 0.08)
+    magenta = float(((purple_score(rgb) > 0.6 * ref) & (al > 200)).sum()) / max(1, int((al > 40).sum()))
     if magenta > 0.004:
-        issues.append(f'résidu magenta {magenta:.3%}')
+        issues.append(f'résidu de fond {magenta:.3%}')
     # 2. objet coupé par le bord de la case
     x0, y0, x1, y1, (tw, th) = bbox
     if x0 <= 1 or y0 <= 1 or x1 >= tw - 2 or y1 >= th - 2:
@@ -142,7 +263,7 @@ def main():
     ap.add_argument('sheet'); ap.add_argument('out')
     ap.add_argument('--grille', type=int, default=2, choices=[1, 2, 3])
     ap.add_argument('--noms', required=True)
-    ap.add_argument('--gouttiere', type=float, default=0.015)
+    ap.add_argument('--gouttiere', type=float, default=0.03)
     ap.add_argument('--maitre-min', type=int, default=512)
     ap.add_argument('--modele', default='inconnu'); ap.add_argument('--graine', default=''); ap.add_argument('--prompt-id', default='')
     a = ap.parse_args()
@@ -170,8 +291,8 @@ def main():
         tile = sheet.crop((c * w // g + gut, r * h // g + gut, (c + 1) * w // g - gut, (r + 1) * h // g - gut))
         entry = {'nom': name, 'case': [r, c]}
         try:
-            icon, removed, bbox = cut(tile)
-            q = quality(icon, bbox, tile.size, a.maitre_min)
+            icon, removed, bbox, bg = cut(tile)
+            q = quality(icon, bbox, tile.size, a.maitre_min, bg)
             entry.update({'maitrePx': icon.size[0], 'ilotsSupprimes': removed, 'qualite': q})
             safe = name.replace('/', '__')
             icon.save(os.path.join(a.out, 'png', f'{safe}.png'), optimize=True)

@@ -1,13 +1,15 @@
 {
   "startPaid": 2,
   "startedAt": "2026-12-15T19:27:24.660Z",
-  "maxSpendPollen": 1,
+  "maxSpendPollen": 1.9,
   "authorizedBy": "utilisateur, 2026-12-15 : budget cumulé maximal 1 pollen (≈1 $), aucune recharge automatique, aucun dépassement sans nouvel accord",
   "costs": {
     "black-forest-labs/flux.2-pro": 0.05625,
     "bytedance/seedream-5.0-pro": 0.09,
     "community/chigwell/gpt-image-2": 0.05,
-    "community/chigwell/gpt-image-2.5": 0.065
+    "community/chigwell/gpt-image-2.5": 0.065,
+    "black-forest-labs/flux.2-pro@2MP": 0.03375,
+    "black-forest-labs/flux.2-pro@4MP": 0.05625
   },
-  "costsNote": "flux.2-pro 2000x2000 (4 MP) mesure 0.05625 ; ancienne mesure 1 MP : 0.03375"
+  "costsNote": "flux.2-pro : prix mesuré = 0,01125 × (1 + MP arrondis au supérieur) : 2 MP (1536x1024, 1400x1400) 0,03375 ; 4 MP (2000x2000) 0,05625 ; clés « modèle@NMP » depuis la phase 13.4.2"
 }

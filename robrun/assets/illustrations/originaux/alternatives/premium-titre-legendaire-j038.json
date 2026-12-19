@@ -1,0 +1,34 @@
+{
+  "id": "j038",
+  "scene": "premium-titre-legendaire",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 8253,
+  "width": 1408,
+  "height": 1408,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, object fully inside its cell with margin, readable at 32 px. One icon only, large, filling about 70% of the image: a masterwork rectangular nameplate of gold and dark steel with red inlay border and winged ends, blank face, intense rim light. Prestige hero render: richer materials, more intricate detail, stronger rim light.",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T03:41:40.269Z",
+  "batchId": "b004",
+  "file": "assets/illustrations/originaux/alternatives/premium-titre-legendaire-j038.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 1408,
+    "height": 1408,
+    "format": "jpeg",
+    "bytes": 295612,
+    "meanLuma": 162,
+    "contrastSd": 75.4
+  },
+  "finishedAt": "2026-12-19T03:44:37.147Z",
+  "cost": {
+    "paidSpent": 0.03375,
+    "priceExpected": 0.03375
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import manifest from '@/lib/progression-art.manifest.json';
+import { iconSrc } from '@/lib/game-icons';
+import { MEDAL_ICON } from '@/lib/premium-art';
 
 /**
  * Médailles de trophées : ORIGINALES, dessinées en vectoriel (métal à reflets, biseau, liseré de rareté). Ce sont des visuels PROVISOIRES neutres :
@@ -82,6 +84,25 @@ export function TrophyArt({
     );
   }
   const st = RARITY_STYLE[r];
+  // Médaille raster premium (phase 13.4.2) : la matière monte avec la rareté. Un accomplissement secret verrouillé garde la silhouette vectorielle « ? ».
+  const medal = locked && rarity === null ? null : iconSrc(MEDAL_ICON[r], size * 2);
+  if (medal)
+    return (
+      <span
+        className="medal-art trophy-art shrink-0"
+        data-rarity={r}
+        data-locked={locked ? 'true' : undefined}
+        style={{ width: size, height: size, ['--c' as string]: st.glow }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- médaille locale pré-dimensionnée */}
+        <img src={medal} width={size} height={size} alt="" aria-hidden="true" loading="lazy" decoding="async" />
+        {locked && (
+          <svg className="medal-lock" viewBox="0 0 24 24" width={Math.max(14, size / 3.5)} height={Math.max(14, size / 3.5)} aria-hidden="true" focusable="false">
+            <path d="M7 11V8a5 5 0 0110 0v3M5 11h14v10H5z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
+    );
   const id = `tr-${r}-${emblem}-${locked ? 'l' : 'u'}-${tier ?? 0}`;
   return (
     <svg

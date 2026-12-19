@@ -1,0 +1,34 @@
+{
+  "id": "j045",
+  "scene": "premium-R4",
+  "provider": "pollinations",
+  "model": "black-forest-labs/flux.2-pro",
+  "seed": 8510,
+  "width": 2000,
+  "height": 2000,
+  "prompt": "Photorealistic 3D rendered game icon, single object centred, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, readable at 32 px. A 2x2 grid of 4 separate icons on one image, each icon alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell; each object is shown COMPLETE and entirely inside its own cell, occupying about 60% of the cell, with a wide empty magenta margin on all four sides, nothing cropped, nothing touching a cell edge. top-left: a round steel shield badge with a glowing amber lantern shape in relief at the centre, red rim, bronze ring; top-right: an unplugged steel power plug with bronze prongs and a short cut cable lying coiled beside it; bottom-left: a closed rectangular dark steel supply crate with a hinged lid, two side handles and bronze corner caps; bottom-right: a pair of steel field binoculars with bronze rings, seen from the front three-quarter view",
+  "kind": "icon-sheet",
+  "status": "generated",
+  "attempts": 1,
+  "nextAt": 0,
+  "createdAt": "2026-12-19T04:01:44.345Z",
+  "batchId": "b007",
+  "file": "assets/illustrations/originaux/alternatives/premium-R4-j045.jpg",
+  "quality": {
+    "ok": true,
+    "problems": [],
+    "width": 2000,
+    "height": 2000,
+    "format": "jpeg",
+    "bytes": 426470,
+    "meanLuma": 160,
+    "contrastSd": 46.2
+  },
+  "finishedAt": "2026-12-19T04:02:10.095Z",
+  "cost": {
+    "paidSpent": 0.05625,
+    "priceExpected": 0.05625
+  },
+  "licence": "À confirmer auprès du fournisseur",
+  "note": "Image générée par IA, jamais une capture officielle ROB RUN."
+}

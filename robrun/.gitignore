@@ -30,3 +30,8 @@ tools/reports/visual-review/
 
 # Stockage privé des images importées non validées (phase 13.3) : jamais versionné ni dans les images Docker
 storage/
+
+# Phase 13.4.2 : masters PNG et planches de contrôle régénérables (dans le ZIP de livraison) ; originaux + provenance restent versionnés
+assets/illustrations/premium-13-4-2/masters/
+assets/illustrations/premium-13-4-2/controle/
+assets/illustrations/premium-13-4-2/originaux/
