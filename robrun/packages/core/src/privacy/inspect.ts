@@ -60,6 +60,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       (await db.academyFavorite.count({ where: { userId: user.id } })) +
       (await db.academyContribution.count({ where: { authorId: user.id, status: { not: 'ACCEPTED' } } }))
     : 0;
+  const identityRows = user ? await db.identityProfile.count({ where: { userId: user.id } }) : 0;
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
     const [a, b, c, d, e, f] = await Promise.all([
@@ -119,6 +120,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Rappels privés reçus et refus de rappels': reminders + reminderOptOut,
       'Conversations, signalements et réglages de l’assistant': assistantRows,
       'Progression, favoris et propositions de l’académie': academyRows,
+      'Identité (apparence, devise, préférences)': identityRows,
     },
     mentions,
     publishedAnnouncementsToEdit: live,

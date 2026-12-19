@@ -108,6 +108,12 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         }),
       ])
     : [[], [], []];
+  const identityRow = user
+    ? await db.identityProfile.findUnique({
+        where: { userId: user.id },
+        select: { bannerKey: true, frameKey: true, accentKey: true, bio: true, prefs: true, updatedAt: true },
+      })
+    : null;
   // COMMAND CENTER (13.4) : données déclarées ou rattachées au membre lui-même ; jamais les données des autres membres.
   const [cmdPref, cmdAvail, cmdGear, cmdSquads, cmdMissions, cmdRoster, cmdTicks] = user
     ? await Promise.all([
@@ -263,6 +269,16 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         at: iso(f.createdAt),
       })),
     },
+    identity: identityRow
+      ? {
+          banner: identityRow.bannerKey,
+          frame: identityRow.frameKey,
+          accent: identityRow.accentKey,
+          tagline: identityRow.bio,
+          preferences: identityRow.prefs,
+          updatedAt: iso(identityRow.updatedAt),
+        }
+      : null,
     academy: {
       progress: academyProgress.map((a) => ({ module: a.moduleSlug, bestScore: a.bestScore, outOf: a.bestMax, at: iso(a.completedAt) })),
       favorites: academyFavorites.map((f) => ({ kind: f.kind, ref: f.ref, at: iso(f.createdAt) })),

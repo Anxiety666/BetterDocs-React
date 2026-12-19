@@ -73,7 +73,7 @@ const conflict = (): IdentityError =>
 
 // ------------------------------------------------------------------------------------------------------------------ validation
 // eslint-disable-next-line no-control-regex -- l'objet de ce motif est de retirer les caractères de contrôle
-const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
+const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\u061c\u2060-\u2064]/g;
 /** Présentation personnelle : texte brut, sans lien, sans mention de masse, sans caractère de contrôle ni de réorientation du texte. */
 export function sanitizeBio(raw: unknown): string {
   if (typeof raw !== 'string') throw new IdentityError('bio', 'La présentation doit être un texte.');
@@ -310,6 +310,10 @@ function entries(canFinance: boolean): Entry[] {
   return out.filter((e) => canFinance || !conditionClass(e.def.condition).financial);
 }
 
+/** Un élément retiré par l'administration ne peut plus être équipé, quelle que soit la route (ex. l'ancienne route des titres). */
+export async function isCosmeticDisabled(prisma: PrismaClient, id: string): Promise<boolean> {
+  return (await disabledSet(prisma)).has(id);
+}
 async function disabledSet(prisma: PrismaClient): Promise<Set<string>> {
   const rows = await prisma.identityCosmeticOverride.findMany({ where: { disabled: true }, select: { key: true } });
   return new Set(rows.map((r) => r.key));

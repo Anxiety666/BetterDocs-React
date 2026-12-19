@@ -19,7 +19,7 @@ const EVENT = 'robrun:navprefs';
 const keyOf = (userId: string) => `robrun.nav.v1.${userId}`;
 const cache = new Map<string, { raw: string | null; value: NavPrefs }>();
 
-const isHref = (v: unknown): v is string => typeof v === 'string' && /^\/[a-z0-9/_-]{0,80}$/i.test(v);
+const isHref = (v: unknown): v is string => typeof v === 'string' && /^\/[a-z0-9/_-]{0,80}$/.test(v);
 const clean = (v: unknown): string[] => (Array.isArray(v) ? [...new Set(v.filter(isHref))] : []);
 
 function read(userId: string): NavPrefs {

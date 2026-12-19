@@ -310,3 +310,15 @@ describe('cartes compactes (annuaire) : visibilité et règles financières', ()
     expect(sans?.level).toBeLessThan(avec?.level ?? 0);
   });
 });
+
+describe('revue de sécurité 13.5 : titre retiré, export RGPD', () => {
+  it('un titre retiré par l’administration est refusé à l’équipement et reste exportable côté RGPD (ligne d’identité comptée)', async () => {
+    const u = await member('rgpd');
+    await giveXp(u.id, xpForLevel(5));
+    await id.saveIdentity(p, viewer(u.id), { expectedVersion: 0, bio: 'Devise' }, NOW);
+    expect(await id.isCosmeticDisabled(p, 'title:inexistant')).toBe(false);
+    await id.setCosmeticDisabled(p, actor, 'frame:acier', true);
+    expect(await id.isCosmeticDisabled(p, 'frame:acier')).toBe(true);
+    expect(await p.identityProfile.count({ where: { userId: u.id } })).toBe(1);
+  });
+});

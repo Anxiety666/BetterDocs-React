@@ -107,8 +107,11 @@ export async function handleProgressionEquipTitle(deps: Deps, req: Request): Pro
   if (!g.ok) return g.response;
   const body = await readJson(req, titleSchema, 512);
   if (!body.ok) return body.response;
+  const { key: titleKey } = body.data;
   return run(async () => {
-    await pg.equipTitle(deps.prisma, viewerOf(g.ctx), body.data.key, deps.now());
+    if (titleKey && (await idy.isCosmeticDisabled(deps.prisma, `title:${titleKey}`)))
+      throw new pg.ProgressionError('locked', 'Cet élément n’est pas débloqué.', 403);
+    await pg.equipTitle(deps.prisma, viewerOf(g.ctx), titleKey, deps.now());
     return { ok: true };
   });
 }
