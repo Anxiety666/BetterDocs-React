@@ -87,8 +87,9 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
     if (!Number.isInteger(level)) return null;
     // Le niveau annoncé dans un salon ne doit jamais révéler d'expérience financière : au-delà du niveau « public », rien n'est annoncé.
     if (level > levelOf(await publicXp(prisma, n.userId))) return null;
-    // Identité PUBLIQUE du membre : couleur d'accent et titre équipé tels que les autres membres les voient (jamais d'élément financier).
-    const look = (await appearancesFor(prisma, { userId: n.userId, canFinance: false, readOnly: true }, [n.userId]).catch(() => null))?.get(
+    // Identité PUBLIQUE du membre, telle que les autres la voient : le lecteur est volontairement un identifiant DIFFÉRENT de la cible
+    // (sinon `xpOf` le prendrait pour le membre lui-même et utiliserait son expérience complète : l'accent trahirait un niveau financier).
+    const look = (await appearancesFor(prisma, { userId: '', canFinance: false, readOnly: true }, [n.userId]).catch(() => null))?.get(
       n.userId,
     );
     const accent = /^#([0-9a-f]{6})$/iu.exec(look?.accent.tint ?? '')?.[1];

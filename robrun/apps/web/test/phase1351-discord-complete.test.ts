@@ -185,4 +185,29 @@ describe('annonces de progression enrichies', () => {
     expect(plain).not.toBeNull();
     expect((plain!.embeds[0] as { thumbnail?: unknown }).thumbnail).toBeUndefined();
   });
+
+  it('annonce de niveau : un accent conditionné par le niveau FINANCIER ne colore jamais l’embed (revue de sécurité 13.5.1)', async () => {
+    const p = await person(c, 'discret', [R_FIN]);
+    const id = await uid(p.id);
+    await progression.getOverview(db(), { userId: id, canFinance: true });
+    await db().progressionProfile.update({ where: { userId: id }, data: { visibility: 'CLAN' } });
+    const ev = (ref: string, ruleKey: string, points: number) =>
+      db().xpEvent.create({ data: { userId: id, ruleKey, sourceRef: ref, points, kind: 'AWARD', occurredAt: new Date() } });
+    await ev('pub', 'academy.module', 600); // expérience publique : niveau 2
+    await ev('fin', 'contribution.validated', 15000); // expérience financière : dépasse le niveau 50
+    await db().progressionProfile.update({ where: { userId: id }, data: { xpTotal: 15600 } });
+    const gold = identity.OWN_COSMETICS.find((d) => d.id === 'accent:or-ancien')!;
+    // Avec le droit financier, le membre peut équiper cet accent (niveau 50 atteint sur l'expérience complète).
+    await identity.saveIdentity(db(), { userId: id, canFinance: true }, { expectedVersion: 0, accent: gold.id }, new Date());
+    const built = await buildNotice(
+      db(),
+      { id: 'n2', kind: 'LEVEL_UP', userId: id, ref: 'y', payload: { level: 2 }, attempts: 0 },
+      'https://clan.example',
+    );
+    expect(built).not.toBeNull();
+    const color = (built!.embeds[0] as { color: number }).color;
+    expect(color).not.toBe(parseInt(String((gold as { tint?: string }).tint ?? '#000000').slice(1), 16));
+    const braise = identity.OWN_COSMETICS.find((d) => d.id === 'accent:braise')!;
+    expect(color).toBe(parseInt(String((braise as { tint?: string }).tint).slice(1), 16)); // repli sur l’accent par défaut : rien ne trahit le niveau financier
+  });
 });

@@ -24,7 +24,7 @@ function sql(conn, statement) {
 }
 
 /** `conn` = { host, port, user, password, db } ; `secret` = SESSION_SECRET du serveur mesuré ; `userId` = User.id d'un membre de démonstration. */
-export function mintSession({ conn, secret, userId }) {
+export function mintSession({ conn, secret, userId, refreshMs = 20_000 }) {
   if (!['localhost', '127.0.0.1'].includes(conn.host)) throw new Error('base refusée : locale uniquement');
   if (!/test/i.test(conn.db)) throw new Error('base refusée : le nom doit contenir « test » (base de démonstration)');
   if (!/^[a-z0-9]{20,32}$/.test(userId)) throw new Error('identifiant de membre invalide');
@@ -43,7 +43,7 @@ export function mintSession({ conn, secret, userId }) {
     } catch {
       /* la mesure échouera visiblement (503) plutôt que de rester silencieuse */
     }
-  }, 20_000);
+  }, refreshMs);
   return {
     token,
     stop() {

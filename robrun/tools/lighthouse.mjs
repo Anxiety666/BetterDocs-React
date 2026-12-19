@@ -98,7 +98,8 @@ for (const [role, pages] of rolePages) {
         db: arg('db', 'robrun_ui127_test'),
       },
       secret: process.env.MINT_SESSION_SECRET ?? '',
-      userId: DEMO_MEMBER_ID,
+      userId: arg('user', DEMO_MEMBER_ID),
+      refreshMs: Number(arg('refresh-ms', '20000')), // 5000 pour une page à permission sensible (fraîcheur 10 s) : ce module joue le rôle de la réconciliation du bot
     });
     activeMint = minted;
     await ctx.addCookies([
