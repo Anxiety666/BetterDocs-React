@@ -1,7 +1,7 @@
 {
   "phase": "13.6.1",
-  "retenues": 46,
-  "refusees": ["recompense-caisse", "vide-recherche", "vide-hors-ligne", "trophee-saison"],
+  "retenues": 54,
+  "refusees": [],
   "rows": [
     {
       "id": "academie-cible",
@@ -76,7 +76,7 @@
     {
       "id": "cc-wipe",
       "variantes": 7,
-      "ko512": 40,
+      "ko512": 37,
       "constantes": ["COMMAND_ICON"],
       "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
       "referencesDirectes": ["apps/web/src/components/command/command-app.tsx"],
@@ -86,9 +86,9 @@
     {
       "id": "clan-objectif",
       "variantes": 7,
-      "ko512": 23,
+      "ko512": 21,
       "constantes": ["CLAN_ICON"],
-      "utiliseePar": [],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
       "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["objet trop petit dans le cadre (27%)"]
@@ -98,19 +98,19 @@
       "variantes": 7,
       "ko512": 39,
       "constantes": ["CLAN_ICON"],
-      "utiliseePar": [],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
       "referencesDirectes": [],
-      "statut": "inutilisée",
+      "statut": "utilisée",
       "qualiteAuto": []
     },
     {
       "id": "clan-serie",
       "variantes": 7,
-      "ko512": 45,
+      "ko512": 43,
       "constantes": ["CLAN_ICON"],
-      "utiliseePar": [],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
       "referencesDirectes": [],
-      "statut": "inutilisée",
+      "statut": "utilisée",
       "qualiteAuto": []
     },
     {
@@ -248,7 +248,7 @@
       "variantes": 7,
       "ko512": 64,
       "constantes": ["PROFILE_FRAME_ICON"],
-      "utiliseePar": [],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
       "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
       "statut": "utilisée",
       "qualiteAuto": []
@@ -258,7 +258,7 @@
       "variantes": 7,
       "ko512": 38,
       "constantes": ["PROFILE_FRAME_ICON"],
-      "utiliseePar": [],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
       "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
       "statut": "utilisée",
       "qualiteAuto": ["objet trop petit dans le cadre (29%)"]
@@ -346,7 +346,7 @@
     {
       "id": "trophee-couronne",
       "variantes": 7,
-      "ko512": 62,
+      "ko512": 60,
       "constantes": [],
       "utiliseePar": [],
       "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/progression/curve.ts"],
@@ -422,7 +422,7 @@
     {
       "id": "univers-intelligence",
       "variantes": 7,
-      "ko512": 32,
+      "ko512": 23,
       "constantes": ["UNIVERSE_ICON"],
       "utiliseePar": [
         "apps/web/src/components/ui/hero.tsx",
@@ -494,11 +494,106 @@
       "variantes": 7,
       "ko512": 43,
       "constantes": ["EMPTY_ICON"],
-      "utiliseePar": ["apps/web/src/components/ui/states.tsx"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "erreur-introuvable",
+      "variantes": 7,
+      "ko512": 52,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.954%"]
+    },
+    {
+      "id": "erreur-serveur",
+      "variantes": 7,
+      "ko512": 49,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "erreur-verrou",
+      "variantes": 7,
+      "ko512": 45,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.574%"]
+    },
+    {
+      "id": "notif-cloche",
+      "variantes": 7,
+      "ko512": 53,
+      "constantes": ["NOTIF_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/progression/progression-admin.tsx",
+        "apps/web/src/components/financial-notifications-admin.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "recompense-caisse",
+      "variantes": 7,
+      "ko512": 41,
+      "constantes": ["REWARD_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "trophee-saison",
+      "variantes": 7,
+      "ko512": 47,
+      "constantes": ["SEASON_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 6.231%"]
+    },
+    {
+      "id": "vide-hors-ligne",
+      "variantes": 7,
+      "ko512": 33,
+      "constantes": ["EMPTY_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (25%)"]
+    },
+    {
+      "id": "vide-recherche",
+      "variantes": 7,
+      "ko512": 32,
+      "constantes": ["EMPTY_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
       "referencesDirectes": [],
       "statut": "utilisée",
       "qualiteAuto": []
     }
   ],
-  "constantesSansImporteur": ["PROFILE_FRAME_ICON", "CLAN_ICON", "BOT_ICON"]
+  "constantesSansImporteur": ["BOT_ICON"]
 }

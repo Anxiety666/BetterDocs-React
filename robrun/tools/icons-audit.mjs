@@ -6,7 +6,13 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const prov = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8'));
+const prov0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8'));
+const prov1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/illustrations/premium-13-6-1/provenance.json'), 'utf8'));
+// 13.6.1 : les 4 icônes refusées en 13.4.2 ont été régénérées (lot A) ; la provenance des deux phases s'additionne.
+const prov = {
+  retenues: { ...prov0.retenues, ...prov1.retenues },
+  refusees: Object.fromEntries(Object.entries(prov0.refusees ?? {}).filter(([id]) => !(id in prov1.retenues))),
+};
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/web/src/lib/game-icons.manifest.json'), 'utf8'));
 const mIds = new Set(Array.isArray(manifest) ? manifest.map((m) => m.id ?? m) : Object.keys(manifest.icons ?? manifest));
 const retained = Object.keys(prov.retenues);

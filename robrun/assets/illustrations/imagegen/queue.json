@@ -17,9 +17,7 @@
       "file": "assets/illustrations/originaux/alternatives/login-j001.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "dimensions trop faibles : 1024×704"
-        ],
+        "problems": ["dimensions trop faibles : 1024×704"],
         "width": 1024,
         "height": 704,
         "format": "jpeg",
@@ -591,9 +589,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-A-j025.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 163) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 163) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -624,9 +620,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-B-j026.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 158) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 158) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -657,9 +651,7 @@
       "file": "assets/illustrations/originaux/alternatives/icones-essai-C-j027.jpg",
       "quality": {
         "ok": false,
-        "problems": [
-          "trop claire (luminance moyenne 179) : le thème du site est sombre"
-        ],
+        "problems": ["trop claire (luminance moyenne 179) : le thème du site est sombre"],
         "width": 2000,
         "height": 2000,
         "format": "jpeg",
@@ -1333,11 +1325,7 @@
       "maxSpendPollen": 0.23,
       "spentPollen": 0.16875,
       "status": "closed",
-      "jobIds": [
-        "j025",
-        "j026",
-        "j027"
-      ],
+      "jobIds": ["j025", "j026", "j027"],
       "createdAt": "2026-12-17T15:19:00.767Z"
     },
     "b002": {
@@ -1346,9 +1334,7 @@
       "maxSpendPollen": 0.15,
       "spentPollen": 0.05625,
       "status": "closed",
-      "jobIds": [
-        "j028"
-      ],
+      "jobIds": ["j028"],
       "createdAt": "2026-12-19T02:57:46.751Z"
     },
     "b003": {
@@ -1357,14 +1343,7 @@
       "maxSpendPollen": 0.45,
       "spentPollen": 0.3375,
       "status": "closed",
-      "jobIds": [
-        "j029",
-        "j030",
-        "j031",
-        "j032",
-        "j033",
-        "j034"
-      ],
+      "jobIds": ["j029", "j030", "j031", "j032", "j033", "j034"],
       "createdAt": "2026-12-19T03:00:02.468Z"
     },
     "b004": {
@@ -1373,13 +1352,7 @@
       "maxSpendPollen": 0.25,
       "spentPollen": 0.03375,
       "status": "closed",
-      "jobIds": [
-        "j035",
-        "j036",
-        "j037",
-        "j038",
-        "j039"
-      ],
+      "jobIds": ["j035", "j036", "j037", "j038", "j039"],
       "createdAt": "2026-12-19T03:41:40.269Z"
     },
     "b005": {
@@ -1388,10 +1361,7 @@
       "maxSpendPollen": 0.2,
       "spentPollen": 0.1125,
       "status": "closed",
-      "jobIds": [
-        "j040",
-        "j041"
-      ],
+      "jobIds": ["j040", "j041"],
       "createdAt": "2026-12-19T03:41:40.302Z"
     },
     "b006": {
@@ -1400,11 +1370,7 @@
       "maxSpendPollen": 0.2,
       "spentPollen": 0.16875,
       "status": "closed",
-      "jobIds": [
-        "j042",
-        "j043",
-        "j044"
-      ],
+      "jobIds": ["j042", "j043", "j044"],
       "createdAt": "2026-12-19T03:57:52.076Z"
     },
     "b007": {
@@ -1413,9 +1379,7 @@
       "maxSpendPollen": 0.08,
       "spentPollen": 0.05625,
       "status": "closed",
-      "jobIds": [
-        "j045"
-      ],
+      "jobIds": ["j045"],
       "createdAt": "2026-12-19T04:01:44.345Z"
     },
     "b008": {
@@ -1424,12 +1388,7 @@
       "maxSpendPollen": 0.16875,
       "spentPollen": 0.14625,
       "status": "approved",
-      "jobIds": [
-        "j046",
-        "j047",
-        "j048",
-        "j049"
-      ],
+      "jobIds": ["j046", "j047", "j048", "j049"],
       "createdAt": "2026-12-19T21:42:44.343Z"
     }
   },

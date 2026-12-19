@@ -1,5 +1,7 @@
 'use client';
 
+import { GameIcon } from '@/components/ui/game-icon';
+import { NOTIF_ICON } from '@/lib/premium-art';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
@@ -181,7 +183,8 @@ export function FinancialNotificationsAdmin({ csrfToken }: { csrfToken: string }
   return (
     <section id="notifications-financieres" className="card space-y-5 p-6" aria-labelledby="fin-notif-titre">
       <div>
-        <h2 id="fin-notif-titre" className="text-lg font-display font-medium">
+        <h2 id="fin-notif-titre" className="flex items-center gap-2 text-lg font-display font-medium">
+          <GameIcon id={NOTIF_ICON.bell} size={32} />
           Notifications financières Discord
         </h2>
         <p className="mt-1 text-sm text-dim">

@@ -1,0 +1,78 @@
+{
+  "phase": "13.6.1",
+  "note": "Masters d'origine intacts (premium-13-4-2/masters) ; avant/après dans retouche-anciennes/.",
+  "icones": {
+    "cc-wipe": {
+      "operations": {
+        "fermeture": 22
+      },
+      "resultat": {
+        "pixelsEncochesComblees": 7687
+      }
+    },
+    "clan-objectif": {
+      "operations": {
+        "fermeture": 14
+      },
+      "resultat": {
+        "pixelsEncochesComblees": 3310
+      }
+    },
+    "clan-serie": {
+      "operations": {
+        "rose": true,
+        "fermeture": 10
+      },
+      "resultat": {
+        "pixelsRoseRetires": 272,
+        "pixelsEncochesComblees": 2100
+      }
+    },
+    "niveau-5": {
+      "operations": {
+        "frange": true
+      },
+      "resultat": {
+        "pixelsFrangeCorriges": 943
+      }
+    },
+    "trophee-couronne": {
+      "operations": {
+        "rose": true,
+        "rose2": {
+          "ymin": 0.0,
+          "dr": 95
+        }
+      },
+      "resultat": {
+        "pixelsRoseRetires": 11708,
+        "pixelsRose2Retires": 14740
+      }
+    },
+    "univers-intelligence": {
+      "operations": {
+        "rose": true,
+        "rose2": {
+          "ymin": 0.66,
+          "dr": 100
+        },
+        "coupe_bas": 0.705,
+        "fermeture": 8
+      },
+      "resultat": {
+        "pixelsRoseRetires": 5482,
+        "coupeBasDepuis": 0.705,
+        "pixelsRose2Retires": 9,
+        "pixelsEncochesComblees": 318
+      }
+    },
+    "trophee-saison": {
+      "operations": {
+        "frange": true
+      },
+      "resultat": {
+        "pixelsFrangeCorriges": 0
+      }
+    }
+  }
+}

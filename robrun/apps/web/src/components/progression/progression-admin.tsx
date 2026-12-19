@@ -1,5 +1,7 @@
 'use client';
 
+import { GameIcon } from '@/components/ui/game-icon';
+import { NOTIF_ICON } from '@/lib/premium-art';
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
@@ -312,7 +314,10 @@ function SettingsPanel({ s, ro, onSave }: { s: Settings; ro: boolean; onSave: (b
         </Field>
       </fieldset>
       <fieldset className="space-y-2" disabled={ro}>
-        <legend className="sec-title">Notifications Discord (désactivées par défaut)</legend>
+        <legend className="sec-title flex items-center gap-2">
+          <GameIcon id={NOTIF_ICON.bell} size={32} />
+          Notifications Discord (désactivées par défaut)
+        </legend>
         <Field
           label="Identifiant du salon"
           htmlFor="p-ch"
