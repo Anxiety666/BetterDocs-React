@@ -45,6 +45,25 @@ async function localImage(rel: string, width: number): Promise<string | null> {
   return b ? toPng(b, width) : null;
 }
 
+/** Lit le corps en flux et abandonne dès que la limite est dépassée (un en-tête menteur ne remplit jamais la mémoire). */
+async function readBounded(res: Response, max: number): Promise<Buffer | null> {
+  const reader = res.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return total === 0 ? null : Buffer.concat(chunks);
+}
+
 /** Avatar Discord : hôte exact, https, délai et taille bornés, type image vérifié ; toute anomalie = pas d'avatar (initiale). */
 export async function fetchAvatar(url: string | null): Promise<string | null> {
   if (!url) return null;
@@ -55,8 +74,10 @@ export async function fetchAvatar(url: string | null): Promise<string | null> {
     if (!res.ok) return null;
     const type = res.headers.get('content-type') ?? '';
     if (!/^image\/(png|jpeg|webp)/.test(type)) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (buf.length === 0 || buf.length > AVATAR_MAX) return null;
+    const declared = Number(res.headers.get('content-length') ?? '0');
+    if (Number.isFinite(declared) && declared > AVATAR_MAX) return null;
+    const buf = await readBounded(res, AVATAR_MAX);
+    if (!buf) return null;
     return await toPng(buf, 256);
   } catch {
     return null;
