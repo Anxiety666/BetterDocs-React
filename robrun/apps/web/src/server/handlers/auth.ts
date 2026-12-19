@@ -227,5 +227,9 @@ export async function handleLogout(deps: Deps, req: Request): Promise<Response> 
       });
     }
   }
-  return redirect(deps, '/connexion', [cleared]);
+  const done = redirect(deps, '/connexion', [cleared]);
+  // Confidentialité du cache : le navigateur vide le cache HTTP et les stockages du site (dont les caches du service worker) à la
+  // déconnexion ; sous Safari (non pris en charge) le client envoie aussi l'ordre de purge au service worker (pwa-register.tsx).
+  done.headers.set('Clear-Site-Data', '"cache", "storage"');
+  return done;
 }

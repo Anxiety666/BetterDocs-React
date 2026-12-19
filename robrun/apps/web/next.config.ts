@@ -37,6 +37,16 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' },
         ],
       },
+      // Service worker : jamais mis en cache par le navigateur (une mise à jour doit être vue à la visite suivante), portée = tout le site.
+      {
+        source: '/sw.js',
+        headers: [
+          ...common,
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
+          { key: 'Service-Worker-Allowed', value: '/' },
+        ],
+      },
       { source: OTHER_SOURCE, headers: [...common, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },
     ]);
   },

@@ -88,6 +88,15 @@ export const ROUTES = [
     icon: 'dashboard',
   },
   {
+    href: '/en-partie',
+    label: 'En partie',
+    description: 'Écran de poche pour jouer : prochaine opération, chronomètres, aide-mémoire et accès rapides, sur un seul écran.',
+    requires: ['dashboard.view'],
+    section: 'general',
+    group: 'home',
+    icon: 'calendar',
+  },
+  {
     href: '/membres',
     label: 'Membres',
     description: 'Annuaire des membres du serveur : rôles, pseudos, statut.',

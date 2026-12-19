@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoutFormShell } from './logout-form';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
 import { NAV_GROUPS, navItems, visibleRoutes, type RouteDef } from '@/lib/routes';
@@ -21,13 +22,12 @@ import { QuickNavButton, QuickNavDialog, QuickNavIconButton, type QuickNavItem }
 
 function LogoutForm({ csrf }: { csrf: string }) {
   return (
-    <form method="post" action="/api/auth/logout">
-      <input type="hidden" name="csrf" value={csrf} />
+    <LogoutFormShell csrf={csrf}>
       <button type="submit" className="btn w-full justify-start" title="Se déconnecter">
         <Icon name="logout" className="size-4" />
         <span className="group-data-[collapsed=true]/shell:lg:sr-only">Déconnexion</span>
       </button>
-    </form>
+    </LogoutFormShell>
   );
 }
 

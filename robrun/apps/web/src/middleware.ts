@@ -17,6 +17,8 @@ export function middleware(req: NextRequest) {
     "img-src 'self' data: https://cdn.discordapp.com",
     "font-src 'self'",
     "connect-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

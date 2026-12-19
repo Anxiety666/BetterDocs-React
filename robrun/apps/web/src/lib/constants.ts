@@ -16,6 +16,10 @@ export function isPublicPath(pathname: string): boolean {
     pathname === '/api/health' ||
     pathname.startsWith('/scenes/') ||
     pathname.startsWith('/icons/') ||
-    pathname === '/icon.svg'
+    pathname === '/icon.svg' ||
+    // Application installable : le manifeste, le service worker et les icônes ne contiennent aucune donnée de membre.
+    pathname === '/manifest.webmanifest' ||
+    pathname === '/sw.js' ||
+    pathname.startsWith('/pwa/')
   );
 }
