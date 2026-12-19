@@ -176,7 +176,12 @@ describe('équipement : vérifié côté serveur, atomique, concurrent', () => {
     const log = await p.auditLog.findFirstOrThrow({ where: { action: 'identity.cosmetic_disabled' } });
     expect(log.targetId).toBe('accent:azur');
     expect(JSON.stringify(log)).not.toContain(u.id);
+    // Phase 13.5.1 : le retrait est PERSISTÉ (plus aucun cosmétique indisponible ne reste équipé) : rétablir l'élément ne le rééquipe pas.
+    expect((await p.identityProfile.findUniqueOrThrow({ where: { userId: u.id } })).accentKey).toBeNull();
     await id.setCosmeticDisabled(p, actor, 'accent:azur', false);
+    const after = await catalogue(u.id);
+    expect(after.equipped.accent).toBe('accent:braise');
+    await id.saveIdentity(p, viewer(u.id), { expectedVersion: after.version, accent: 'accent:azur' }, NOW);
     expect((await catalogue(u.id)).equipped.accent).toBe('accent:azur');
   });
 });
@@ -242,7 +247,7 @@ describe('administration', () => {
     const b = await member('b');
     await id.saveIdentity(p, viewer(a.id), { expectedVersion: 0, accent: 'accent:azur', bio: 'x' }, NOW);
     await id.savePrefs(p, b.id, { density: 'compact', reduceMotion: true });
-    const o = await id.getAdminOverview(p, new Set(['profil-cadre-vitrine']));
+    const o = await id.getAdminOverview(p, new Set(['profil-cadre-vitrine']), { canFinance: true, canManage: true });
     expect(o.stats.withIdentity).toBe(2);
     expect(o.stats.withBio).toBe(1);
     expect(o.stats.density.compact).toBe(1);

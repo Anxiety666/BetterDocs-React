@@ -1,4 +1,5 @@
 import type { Db, Prisma, PrismaClient } from '@robrun/db';
+import { runUserReconciledHooks } from './hooks';
 import {
   METRICS,
   RARITY_RANK,
@@ -485,12 +486,14 @@ export async function reconcileUser(
   if (!cfg.enabled && !o.force) return null;
   const rules = await loadRules(prisma);
   try {
-    return await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`xp:${userId}`}))`;
       const r = await reconcileTx(tx, userId, cfg, rules, now, o);
       if (r && o.dryRun) throw new DryRun(r);
       return r;
     }, TX_OPTS);
+    if (result) await runUserReconciledHooks(prisma, userId);
+    return result;
   } catch (e) {
     if (e instanceof DryRun) return e.result;
     throw e;

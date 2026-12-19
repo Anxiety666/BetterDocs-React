@@ -80,6 +80,13 @@ export function IdentityAdmin({ csrfToken, canManage }: { csrfToken: string; can
         </p>
       </section>
 
+      {data.hiddenSecrets > 0 && (
+        <p className="text-sm text-dim">
+          {data.hiddenSecrets} récompense{data.hiddenSecrets > 1 ? 's' : ''} secrète{data.hiddenSecrets > 1 ? 's' : ''} non listée
+          {data.hiddenSecrets > 1 ? 's' : ''} : seules les personnes qui peuvent les retirer (modifier les réglages) en voient le détail.
+        </p>
+      )}
+
       {data.inconsistencies.length > 0 && (
         <section aria-labelledby="ia-inc" className="space-y-2">
           <h2 id="ia-inc" className="sec-title">

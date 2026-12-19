@@ -68,7 +68,7 @@ async function main(): Promise<void> {
     const collection = await time(() => idy.getCollection(db, viewer, NOW));
     const page25 = await time(() => idy.miniCardsFor(db, viewer, ids.slice(0, 25)));
     const all = await time(() => idy.miniCardsFor(db, viewer, ids));
-    const admin = await time(() => idy.getAdminOverview(db, new Set<string>()));
+    const admin = await time(() => idy.getAdminOverview(db, new Set<string>(), { canFinance: true, canManage: true }));
     rows.push(`| ${n} | ${collection.toFixed(0)} | ${page25.toFixed(0)} | ${all.toFixed(0)} | ${admin.toFixed(0)} |`);
     console.log(
       `${n} membres : collection ${collection.toFixed(0)} ms · annuaire (25) ${page25.toFixed(0)} ms · tous ${all.toFixed(0)} ms · admin ${admin.toFixed(0)} ms`,

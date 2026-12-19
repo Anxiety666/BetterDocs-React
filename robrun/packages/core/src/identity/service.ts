@@ -25,6 +25,7 @@ import type { MetricKey, Rarity, TitleDef, TrophyDef } from '../progression/cata
 import { LEVEL_BANDS, levelBand, levelOf } from '../progression/curve';
 import { ProgressionError } from '../progression/admin';
 import { loadConfig } from '../progression/engine';
+import { onUserReconciled } from '../progression/hooks';
 import {
   financialEventFilter,
   isFinancialTitle,
@@ -74,10 +75,109 @@ const conflict = (): IdentityError =>
 // ------------------------------------------------------------------------------------------------------------------ validation
 // eslint-disable-next-line no-control-regex -- l'objet de ce motif est de retirer les caractères de contrôle
 const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\u061c\u2060-\u2064]/g;
-/** Présentation personnelle : texte brut, sans lien, sans mention de masse, sans caractère de contrôle ni de réorientation du texte. */
+const PICTO = /^\p{Extended_Pictographic}$/u;
+const MARK = /^\p{M}$/u;
+const IGNORABLE = /^\p{Default_Ignorable_Code_Point}$/u;
+const KEYCAP_BASE = /^[0-9#*]$/;
+const HAN = /^\p{Script=Han}$/u;
+const BLANKS = /^[\u2800\u3000\u00a0\u1680\u2000-\u200a\u202f\u205f]$/;
+/** Au plus deux signes combinants d'affilée (les accents légitimes en demandent deux) : au-delà, ce sont des empilements abusifs. */
+const MAX_MARKS = 2;
+/** Au plus quatre jonctions d'émoji par séquence (une famille en utilise trois). */
+const MAX_JOINERS = 4;
+
+/**
+ * Nettoie les caractères invisibles ou abusifs SANS retirer les légitimes : le sélecteur d'émoji (U+FE0F) n'est conservé que juste
+ * après un pictogramme (au plus un), la jonction (U+200D) que ENTRE deux pictogrammes, le drapeau à étiquettes que derrière le
+ * pavillon noir, la variation idéographique que derrière un caractère han ; les signes combinants sont plafonnés ; tout le reste de
+ * ce qui est invisible (remplisseurs hangul, espace braille, trait d'union conditionnel, étiquettes isolées…) disparaît.
+ */
+export function stripInvisible(input: string): string {
+  const cps = [...input.normalize('NFC')];
+  const out: string[] = [];
+  let marks = 0;
+  let joiners = 0;
+  let selector = false;
+  let inTags = 0;
+  const prev = (): string => out[out.length - 1] ?? '';
+  const prevBase = (): string => {
+    for (let i = out.length - 1; i >= 0; i--) {
+      const c = out[i]!;
+      const p = c.codePointAt(0)!;
+      if (p === 0xfe0f || p === 0xfe0e || p === 0x200d) continue;
+      return c;
+    }
+    return '';
+  };
+  for (let n = 0; n < cps.length; n++) {
+    const ch = cps[n]!;
+    const cp = ch.codePointAt(0)!;
+    CONTROL.lastIndex = 0;
+    if ((cp !== 0x200d && CONTROL.test(ch)) || BLANKS.test(ch)) {
+      out.push(' ');
+      marks = 0;
+      joiners = 0;
+      selector = false;
+      inTags = 0;
+      continue;
+    }
+    if (cp === 0xfe0f || cp === 0xfe0e) {
+      const base = prevBase();
+      if (!selector && (PICTO.test(base) || KEYCAP_BASE.test(base)) && prev() === base) {
+        out.push(ch);
+        selector = true;
+      }
+      continue;
+    }
+    if (cp === 0x200d) {
+      const base = prevBase();
+      const next = cps[n + 1] ?? '';
+      if (joiners < MAX_JOINERS && PICTO.test(base) && PICTO.test(next)) {
+        out.push(ch);
+        joiners++;
+        selector = false;
+      }
+      continue;
+    }
+    if (cp >= 0xe0100 && cp <= 0xe01ef) {
+      if (HAN.test(prev()) && !selector) {
+        out.push(ch);
+        selector = true;
+      }
+      continue;
+    }
+    if (cp >= 0xe0020 && cp <= 0xe007f) {
+      const startsFlag = prevBase().codePointAt(0) === 0x1f3f4 || inTags > 0;
+      if (startsFlag && inTags < 8) {
+        out.push(ch);
+        inTags = cp === 0xe007f ? 0 : inTags + 1;
+      }
+      continue;
+    }
+    if (cp === 0x20e3) {
+      if (KEYCAP_BASE.test(prevBase()) && prevBase() === (out[out.length - (selector ? 2 : 1)] ?? '')) out.push(ch);
+      continue;
+    }
+    if (IGNORABLE.test(ch)) continue;
+    if (MARK.test(ch)) {
+      const base = prev();
+      if (base === '' || base === ' ' || marks >= MAX_MARKS) continue;
+      marks++;
+      out.push(ch);
+      continue;
+    }
+    marks = 0;
+    selector = false;
+    if (!PICTO.test(ch)) joiners = 0;
+    out.push(ch);
+  }
+  return out.join('');
+}
+
+/** Présentation personnelle : texte brut, sans lien, sans mention de masse, sans caractère de contrôle, de réorientation du texte ni invisible abusif. */
 export function sanitizeBio(raw: unknown): string {
   if (typeof raw !== 'string') throw new IdentityError('bio', 'La présentation doit être un texte.');
-  const clean = raw.replace(CONTROL, ' ').replace(/\s+/g, ' ').trim();
+  const clean = stripInvisible(raw).replace(/\s+/g, ' ').trim();
   if ([...clean].length > BIO_MAX) throw new IdentityError('bio', `La présentation contient ${BIO_MAX} caractères au plus.`);
   if (/(https?:\/\/|www\.|discord\.gg|discord(app)?\.com\/invite)/i.test(clean))
     throw new IdentityError('bio', 'Les liens ne sont pas autorisés dans la présentation.');
@@ -468,6 +568,7 @@ export async function getCollection(prisma: PrismaClient, viewer: Viewer, now: D
   const items = entries(viewer.canFinance).map((e) => toDto(e, st, full, equippedIds, off, showSet));
   const counts = zero;
   for (const it of items) {
+    if (it.secret && it.locked) continue; // les secrets non découverts ne comptent pas : le total ne révèle pas leur nombre
     counts[it.kind].total++;
     if (!it.locked) counts[it.kind].unlocked++;
   }
@@ -576,6 +677,63 @@ export async function saveIdentity(
   return { version: next };
 }
 
+/**
+ * Retire de la base tout élément équipé devenu indisponible (accomplissement corrigé ou révoqué, élément retiré par l'administration,
+ * trophée de vitrine perdu) : « aucun cosmétique verrouillé ne reste équipé ». Appelé après chaque réconciliation d'expérience.
+ * La version est incrémentée, donc un atelier resté ouvert reçoit un 409 `stale` au lieu d'écraser la correction.
+ * Renvoie la liste des éléments retirés (identifiants seulement).
+ */
+export async function reconcileEquipped(prisma: PrismaClient, userId: string, now: Date = new Date()): Promise<string[]> {
+  const cfg = await loadConfig(prisma);
+  if (!cfg.enabled) return [];
+  const [row, prof] = await Promise.all([
+    prisma.identityProfile.findUnique({ where: { userId }, select: { version: true, bannerKey: true, frameKey: true, accentKey: true } }),
+    prisma.progressionProfile.findUnique({ where: { userId }, select: { equippedTitle: true, showcase: true } }),
+  ]);
+  if (!row && !prof?.equippedTitle && !(prof?.showcase.length ?? 0)) return [];
+  const st = await userState(prisma, userId, now, cfg);
+  if (!st) return [];
+  const off = await disabledSet(prisma);
+  const removed: string[] = [];
+  const data: { bannerKey?: null; frameKey?: null; accentKey?: null } = {};
+  if (row) {
+    for (const [kind, key, field] of [
+      ['frame', row.frameKey, 'frameKey'],
+      ['banner', row.bannerKey, 'bannerKey'],
+      ['accent', row.accentKey, 'accentKey'],
+    ] as const) {
+      if (!key) continue;
+      const cid = fullId(kind, key, '');
+      const def = OWN_BY_ID.get(cid);
+      if (!def || off.has(cid) || !evaluate(def.condition, st, true).unlocked) {
+        data[field] = null;
+        removed.push(cid);
+      }
+    }
+  }
+  const patch: { equippedTitle?: null; showcase?: string[] } = {};
+  const title = prof?.equippedTitle ? TITLE_BY_KEY.get(prof.equippedTitle) : undefined;
+  if (prof?.equippedTitle && (!title || off.has(`title:${title.key}`) || !titleUnlocked(title, st))) {
+    patch.equippedTitle = null;
+    removed.push(`title:${prof.equippedTitle}`);
+  }
+  const kept = (prof?.showcase ?? []).filter((k) => st.awards.some((a) => a.trophyKey === k && !a.revokedAt));
+  if (prof && kept.length !== prof.showcase.length) {
+    patch.showcase = kept;
+    removed.push(...prof.showcase.filter((k) => !kept.includes(k)).map((k) => `trophy:${k}`));
+  }
+  if (!removed.length) return [];
+  await prisma.$transaction(async (tx) => {
+    if (row && Object.keys(data).length)
+      await tx.identityProfile.updateMany({ where: { userId, version: row.version }, data: { ...data, version: { increment: 1 } } });
+    if (Object.keys(patch).length) await tx.progressionProfile.update({ where: { userId }, data: patch });
+  });
+  return removed;
+}
+onUserReconciled(async (prisma, userId) => {
+  await reconcileEquipped(prisma, userId);
+});
+
 /** « Revenir à l'apparence par défaut » : cadre, bannière, couleur et titre ; la vitrine, la présentation et les préférences restent. */
 export async function resetAppearance(
   prisma: PrismaClient,
@@ -662,10 +820,15 @@ export async function appearanceFor(prisma: PrismaClient, st: UserState, targetU
 }
 
 /** Lecture en LOT (niveaux et trophées) partagée par les listes : coût indépendant de la taille du clan. */
-async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[]) {
+const METRIC_RECOMPUTE_CAP = 150;
+async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[], includeBio = false) {
   const fin = await financialEventFilter(prisma);
   const [rows, off, awards, pub, tot] = await Promise.all([
-    prisma.identityProfile.findMany({ where: { userId: { in: ids } } }),
+    // Colonnes explicites : le rôle PostgreSQL du bot n'a le droit de lire QUE ces colonnes (jamais la présentation ni les préférences).
+    prisma.identityProfile.findMany({
+      where: { userId: { in: ids } },
+      select: { userId: true, bannerKey: true, frameKey: true, accentKey: true },
+    }),
     disabledSet(prisma),
     prisma.trophyAward.findMany({ where: { userId: { in: ids }, revokedAt: null }, select: { userId: true, trophyKey: true, tier: true } }),
     prisma.xpEvent.groupBy({ by: ['userId'], where: { userId: { in: ids }, ...fin }, _sum: { points: true } }),
@@ -678,6 +841,11 @@ async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[]) {
       : Promise.resolve([] as { userId: string; _sum: { points: number | null } }[]),
   ]);
   const byUser = new Map(rows.map((r) => [r.userId, r]));
+  const bios = new Map<string, string>();
+  if (includeBio) {
+    const b = await prisma.identityProfile.findMany({ where: { userId: { in: ids } }, select: { userId: true, bio: true } });
+    for (const x of b) bios.set(x.userId, x.bio);
+  }
   const pubXp = new Map(pub.map((p) => [p.userId, Math.max(0, p._sum.points ?? 0)]));
   const totXp = new Map(tot.map((p) => [p.userId, Math.max(0, p._sum.points ?? 0)]));
   const awardsBy = new Map<string, { trophyKey: string; tier: number }[]>();
@@ -686,6 +854,24 @@ async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[]) {
     const full = viewer.canFinance || uid === viewer.userId;
     return { xp: full ? (totXp.get(uid) ?? 0) : (pubXp.get(uid) ?? 0), full };
   };
+  // Mesures : recalculées (phase 13.5.1) pour les seuls membres qui portent un élément conditionné par une mesure ; l'enregistrement
+  // persistant (`reconcileEquipped`) retire déjà ces éléments à chaque correction, ceci est un second filet à l'affichage.
+  const needFacts: string[] = [];
+  for (const r of rows) {
+    const chosen = [
+      fullId('frame', r.frameKey, DEFAULT_FRAME),
+      fullId('banner', r.bannerKey, DEFAULT_BANNER),
+      fullId('accent', r.accentKey, DEFAULT_ACCENT),
+    ];
+    if (chosen.some((cid) => OWN_BY_ID.get(cid)?.condition.kind === 'metric')) needFacts.push(r.userId);
+  }
+  const cfg = needFacts.length ? await loadConfig(prisma) : null;
+  const facts = new Map<string, Record<MetricKey, number>>();
+  const now = new Date();
+  for (const uid of needFacts.slice(0, METRIC_RECOMPUTE_CAP)) {
+    const st = await userState(prisma, uid, now, cfg ?? undefined, { readOnly: viewer.readOnly });
+    if (st) facts.set(uid, st.facts);
+  }
   const allowed = (def: { condition: UnlockCondition }, uid: string): boolean => {
     const { xp, full } = xpOf(uid);
     const cls = conditionClass(def.condition);
@@ -694,11 +880,16 @@ async function loadBatch(prisma: PrismaClient, viewer: Viewer, ids: string[]) {
     if (cond.kind === 'always') return true;
     if (cond.kind === 'level') return levelOf(xp) >= cond.level;
     if (cond.kind === 'trophy') return (awardsBy.get(uid) ?? []).some((a) => a.trophyKey === cond.key && a.tier >= cond.tier);
-    // Mesures non financières et non dérivées de l'expérience complète : la condition a été contrôlée à l'enregistrement
-    // (et relue à chaque ouverture de l'atelier par le membre) ; les listes ne la recalculent pas pour rester à coût constant.
-    return true;
+    if (cond.kind === 'rarity')
+      return (awardsBy.get(uid) ?? []).some((a) => {
+        const d = TROPHY_BY_KEY.get(a.trophyKey);
+        return !!d && (full || (!trophyFinancial(d) && !isXpDerivedMetric(d.metric))) && RARITY_OF_TIER(d, a.tier) === cond.rarity;
+      });
+    // Mesure : valeur recalculée ; au-delà du plafond de recalcul, on s'en remet à l'enregistrement (nettoyé à chaque réconciliation).
+    const f = facts.get(uid);
+    return f ? f[cond.metric] >= cond.at : needFacts.indexOf(uid) >= METRIC_RECOMPUTE_CAP;
   };
-  return { byUser, off, allowed, xpOf };
+  return { byUser, bios, off, allowed, xpOf };
 }
 type Batch = Awaited<ReturnType<typeof loadBatch>>;
 function appearanceOf(b: Batch, uid: string, includeBio: boolean): Appearance {
@@ -712,7 +903,7 @@ function appearanceOf(b: Batch, uid: string, includeBio: boolean): Appearance {
     frame: view(choose('frame', r?.frameKey, DEFAULT_FRAME)),
     banner: view(choose('banner', r?.bannerKey, DEFAULT_BANNER)),
     accent: accentView(choose('accent', r?.accentKey, DEFAULT_ACCENT)),
-    bio: includeBio ? (r?.bio ?? '') : '',
+    bio: includeBio ? (b.bios.get(uid) ?? '') : '',
   };
 }
 
@@ -730,7 +921,7 @@ export async function appearancesFor(
   const out = new Map<string, Appearance>();
   const ids = [...new Set(userIds)].slice(0, 500);
   if (!ids.length) return out;
-  const b = await loadBatch(prisma, viewer, ids);
+  const b = await loadBatch(prisma, viewer, ids, !!opts.includeBio);
   for (const uid of ids) out.set(uid, appearanceOf(b, uid, !!opts.includeBio));
   return out;
 }
@@ -801,6 +992,8 @@ export interface AdminCosmetic {
 }
 export interface AdminOverview {
   catalogue: AdminCosmetic[];
+  /** Récompenses secrètes non listées faute du droit de les gérer. */
+  hiddenSecrets: number;
   stats: {
     members: number;
     withIdentity: number;
@@ -815,7 +1008,18 @@ export interface AdminOverview {
   inconsistencies: { id: string; problem: string }[];
 }
 
-export async function getAdminOverview(prisma: PrismaClient, knownIcons: ReadonlySet<string>): Promise<AdminOverview> {
+/**
+ * Vue d'administration. Règles de confidentialité (phase 13.5.1) :
+ *  - sans `canFinance` (droit `contributions.view`), les titres financiers et tout ce qui s'en déduit (condition, effectifs, « jamais équipé »,
+ *    incohérences) n'existent pas dans la réponse ;
+ *  - sans `canManage` (droit `settings.manage`), les récompenses SECRÈTES sont omises en entier (nom, condition, effectif, identifiant) ;
+ *    seul leur nombre est indiqué. Elles ne sont gérables que par qui peut les retirer.
+ */
+export async function getAdminOverview(
+  prisma: PrismaClient,
+  knownIcons: ReadonlySet<string>,
+  access: { canFinance: boolean; canManage: boolean } = { canFinance: false, canManage: false },
+): Promise<AdminOverview> {
   const [rows, off, members] = await Promise.all([
     prisma.identityProfile.findMany({ select: { bannerKey: true, frameKey: true, accentKey: true, bio: true, prefs: true } }),
     disabledSet(prisma),
@@ -850,8 +1054,13 @@ export async function getAdminOverview(prisma: PrismaClient, knownIcons: Readonl
   });
   for (const t of titles) if (t.equippedTitle) used.set(`title:${t.equippedTitle}`, t._count._all);
   const catalogue: AdminCosmetic[] = [];
-  for (const e of entries(true)) {
+  let hiddenSecrets = 0;
+  for (const e of entries(access.canFinance)) {
     const d = e.def;
+    if (d.secret && !access.canManage) {
+      if (d.kind !== 'trophy' && d.kind !== 'emblem' && d.kind !== 'medal') hiddenSecrets++;
+      continue;
+    }
     if (d.kind === 'trophy' || d.kind === 'emblem' || d.kind === 'medal') continue; // dérivés de PROGRESSION : pas de réglage propre
     const c = d.condition;
     if (c.kind === 'trophy' && !TROPHY_BY_KEY.get(c.key))
@@ -880,6 +1089,7 @@ export async function getAdminOverview(prisma: PrismaClient, knownIcons: Readonl
   const defaults = new Set([DEFAULT_FRAME, DEFAULT_BANNER, DEFAULT_ACCENT, 'title:nouvelle-recrue']);
   return {
     catalogue,
+    hiddenSecrets,
     stats: {
       members,
       withIdentity: rows.length,
@@ -908,6 +1118,18 @@ export async function setCosmeticDisabled(
     throw new IdentityError('cosmetic', 'Les éléments par défaut ne peuvent pas être retirés.', 409);
   await prisma.$transaction(async (tx) => {
     await tx.identityCosmeticOverride.upsert({ where: { key: id }, create: { key: id, disabled }, update: { disabled } });
+    if (disabled) {
+      // Un élément retiré ne reste équipé chez personne : remise à la valeur par défaut, version incrémentée (un atelier ouvert reçoit un 409).
+      const short = shortKey(id);
+      const bump = { version: { increment: 1 } };
+      if (id.startsWith('frame:')) await tx.identityProfile.updateMany({ where: { frameKey: short }, data: { frameKey: null, ...bump } });
+      else if (id.startsWith('banner:'))
+        await tx.identityProfile.updateMany({ where: { bannerKey: short }, data: { bannerKey: null, ...bump } });
+      else if (id.startsWith('accent:'))
+        await tx.identityProfile.updateMany({ where: { accentKey: short }, data: { accentKey: null, ...bump } });
+      else if (id.startsWith('title:'))
+        await tx.progressionProfile.updateMany({ where: { equippedTitle: short }, data: { equippedTitle: null } });
+    }
     await writeAudit(tx, {
       category: 'SYSTEM',
       action: disabled ? 'identity.cosmetic_disabled' : 'identity.cosmetic_enabled',

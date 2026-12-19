@@ -49,6 +49,7 @@ model User {
   squadMemberships  SquadMember[]
 
   @@index([inGuild])
+  identity          IdentityProfile?
 }
 
 /// Session web. Seul le HMAC du jeton est stocké : une fuite de la base ne permet pas de rejouer une session.
@@ -1765,9 +1766,11 @@ model ProgressionProfile {
 }
 
 /// Phase 13.5 : identité personnelle d'un membre (apparence + préférences). Le titre équipé et la vitrine restent dans ProgressionProfile.
-/// Aucune clé étrangère : l'effacement RGPD supprime la ligne (robrun_privacy_anonymize_p135).
+/// Clé étrangère vers User (phase 13.5.1, ON DELETE CASCADE) : aucune ligne orpheline possible. L'effacement RGPD supprime de toute façon
+/// la ligne (robrun_privacy_anonymize_p135) ; un membre n'est jamais supprimé de User (il est anonymisé ou marqué absent du serveur).
 model IdentityProfile {
   userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   bannerKey String?
   frameKey  String?
   accentKey String?

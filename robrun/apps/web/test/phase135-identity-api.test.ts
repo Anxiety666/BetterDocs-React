@@ -149,4 +149,21 @@ describe('administration des cosmétiques', () => {
     expect(await db().auditLog.count({ where: { action: 'identity.cosmetic_disabled' } })).toBe(1);
     expect(idy.DEFAULT_APPEARANCE).toBeTruthy();
   });
+
+  it('13.5.1 : sans contributions.view aucun titre financier ; sans settings.manage aucune récompense secrète', async () => {
+    const reader = await member(env, 'reader2', [R_ADMIN_READ]);
+    const writer = await member(env, 'writer2', [R_ADMIN_WRITE]);
+    const read = async (s: LoginResult) =>
+      json<{ catalogue: { id: string; secret: boolean }[]; hiddenSecrets: number }>(
+        await handleAdminIdentity(env.deps, R('/api/admin/identity', s)),
+      );
+    const a = await read(reader.session);
+    expect(JSON.stringify(a)).not.toContain('bienfaiteur');
+    expect(a.catalogue.some((c) => c.secret)).toBe(false);
+    expect(a.hiddenSecrets).toBeGreaterThan(0);
+    const b = await read(writer.session);
+    expect(JSON.stringify(b)).not.toContain('bienfaiteur'); // settings.manage n'ouvre pas la finance
+    expect(b.catalogue.some((c) => c.secret)).toBe(true);
+    expect(b.hiddenSecrets).toBe(0);
+  });
 });

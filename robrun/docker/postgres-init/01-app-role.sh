@@ -197,6 +197,9 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
 -- Phase 13.3 : le bot ne met à jour QUE l'état d'envoi d'une notification de progression (colonnes précises).
 SELECT format('GRANT UPDATE ("status", "attempts", "messageId", "sentAt", "failureReason", "failedAt") ON TABLE public."ProgressionNotice" TO %I', :'app_role')
   WHERE to_regclass('public."ProgressionNotice"') IS NOT NULL \gexec
+-- Phase 13.5.1 : le bot ne lit QUE les colonnes d'apparence d'IdentityProfile (jamais la présentation, les préférences ni la version).
+SELECT format('REVOKE ALL ON TABLE public."IdentityProfile" FROM %I; GRANT SELECT ("userId", "bannerKey", "frameKey", "accentKey") ON TABLE public."IdentityProfile" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."IdentityProfile"') IS NOT NULL \gexec
 \endif
 -- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit sur ces tables (son contexte reste en mémoire) ; réglages et journal : voir plus haut (phase 12.4).
 SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
