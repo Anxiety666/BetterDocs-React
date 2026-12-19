@@ -66,7 +66,7 @@ const page = ctx.pages()[0] ?? (await ctx.newPage());
 const rolePages = new Map();
 for (const [role, p, name] of [...PUBLIC_PAGES, ...PAGES]) {
   if (!SAMPLE.has(name) || !FILTER.test(name)) continue;
-  if (MODE === 'prod' && role && !(MINTED && role === 'membre')) continue; // production : seules les pages de membre (permissions ordinaires) avec une session fabriquée
+  if (MODE === 'prod' && role && !(MINTED && ['membre', ...arg('roles', '').split(',')].includes(role))) continue; // production : seules les pages de membre (permissions ordinaires) avec une session fabriquée
   if (!rolePages.has(role)) rolePages.set(role, []);
   rolePages.get(role).push([p.replace('@premier', DEMO_MEMBER_ID), name]);
 }

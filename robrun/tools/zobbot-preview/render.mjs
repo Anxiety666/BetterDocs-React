@@ -132,6 +132,7 @@ const groups = [
   ['extra', 'Variantes'],
   ['commands', 'Commandes d’exemple'],
   ['progression', 'Progression et profil'],
+  ['identity', 'Identité : accent, emblème, titre, classement, annonces'],
   ['command', 'COMMAND CENTER : annonces d’opération'],
   ['assets', 'Visuels du catalogue (image de TEST)'],
 ];
