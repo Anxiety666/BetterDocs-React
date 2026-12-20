@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { ALTERNATIVES, DIR, ORIGINALS, loadQueue, log, readHistory, saveQueue } from './lib/store.mjs';
 import { AuthRequired, OutOfCredits, PROVIDERS, RateLimit, Unavailable } from './lib/providers.mjs';
 import { inspect } from './lib/quality.mjs';
+import { checkQuest, questDelta, questLedger, questPrice, questSpent, readQuestLedger } from './lib/quest.mjs';
 import { checkBudget, learnCost, ledger, readLedger, readState, spentSoFar } from './lib/budget.mjs';
 import {
   CRITERIA,
@@ -92,6 +93,80 @@ async function main() {
       const spent = st ? spentSoFar(st, b.paid) : 0;
       console.log(
         `Dépense cumulée mesurée : ${spent} pollen sur ${cfg.budget.maxSpendPollen} autorisé (marge de sécurité ${cfg.budget.safetyMarginPollen}) ; solde payant actuel ${b.paid} ; recharge automatique : ${cfg.budget.autoTopUp}.`,
+      );
+      return;
+    }
+    case 'quest-plan': {
+      // Lecture seule : modèles compatibles Quest (non paid_only), prix par mégapixel, soldes séparés.
+      const b = await PROVIDERS.pollinations.balance();
+      const spent = questSpent(readQuestLedger());
+      console.log(
+        `Soldes : Quest (palier) ${b.tier} · payant ${b.paid} · dépensé Quest ${spent}/${cfg.questBudget.maxSpendPollen} · clé Quest seule confirmée : ${cfg.questBudget.exclusiveKeyConfirmed}`,
+      );
+      for (const m of (await PROVIDERS.pollinations.catalog()).filter((x) => !x.community && !x.paid_only)) {
+        let p = 'tarif variable';
+        try {
+          p = `${questPrice(m)} /MP`;
+        } catch {}
+        console.log(
+          `${m.name} · ${p} · ${m.per_user_rpm ?? '?'} req/min${cfg.questBudget.allowedModels.includes(m.name) ? ' · autorisé' : ''}`,
+        );
+      }
+      return;
+    }
+    case 'quest-one': {
+      // Une seule génération, soldes relus avant ET après, arrêt si le solde payant baisse. Refus sans clé Quest seule déclarée.
+      const model = arg('model', '');
+      const width = Number(arg('width', '1024'));
+      const height = Number(arg('height', '1024'));
+      const mp = Math.max(1, Math.ceil((width * height) / 1e6 - 1e-9));
+      const file = arg('prompt-file', '');
+      const outPath = arg('out', '');
+      if (!model || !file || !outPath) throw new Error('--model, --prompt-file et --out sont obligatoires');
+      const qcfg = { ...cfg.questBudget, stageMaxPollen: Number(arg('stage-max', cfg.questBudget.stageMaxPollen)) };
+      const prov = PROVIDERS.pollinations;
+      const entry = (await prov.catalog()).find((x) => x.name === model);
+      const before = await prov.balance();
+      const rows = readQuestLedger();
+      const learned = rows.filter((r) => r.model === model && r.mp === mp && r.tierSpent > 0).at(-1)?.tierSpent;
+      const plan = checkQuest({ qcfg, entry, model, before, spent: questSpent(rows), mp, learned });
+      console.log(
+        `Quest OK : prix ${plan.price}, réserve ${plan.reserve}, plafond ${plan.cap} ; avant : Quest ${before.tier}, payant ${before.paid}`,
+      );
+      if (flag('dry')) return;
+      const prompt = fs.readFileSync(file, 'utf8').trim();
+      const seed = Number(arg('seed', '1'));
+      let out = null;
+      let err = null;
+      try {
+        out = await prov.generate({ prompt, width, height, seed, model, paidModel: true });
+      } catch (e) {
+        err = e;
+      }
+      const after = await prov.balance();
+      const d = questDelta(before, after);
+      questLedger({
+        model,
+        mp,
+        seed,
+        expected: plan.price,
+        tierSpent: d.tierSpent,
+        paidSpent: d.paidSpent,
+        tierBefore: before.tier,
+        tierAfter: after.tier,
+        paidBefore: before.paid,
+        paidAfter: after.paid,
+        error: err?.name,
+      });
+      if (!d.ok) {
+        console.error(`ALERTE : le solde PAYANT a baissé de ${d.paidSpent}. Arrêt immédiat, plus aucun appel.`);
+        process.exit(4);
+      }
+      if (err) throw err;
+      fs.mkdirSync(path.dirname(outPath), { recursive: true });
+      fs.writeFileSync(outPath, out.buffer);
+      console.log(
+        `Généré ${outPath} (${(out.buffer.length / 1024).toFixed(0)} Ko) · Quest −${d.tierSpent} · payant −${d.paidSpent} · Quest restant ${after.tier}`,
       );
       return;
     }

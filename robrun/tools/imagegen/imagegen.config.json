@@ -58,5 +58,20 @@
       "startSpentPollen": 1.6675,
       "note": "Limite indépendante : dépense cumulée mesurée − 1,6675 ne dépasse jamais 0,16875 (3 planches 2×2 à 4 MP au plus : 2 planches + 1 reprise)."
     }
+  },
+  "questBudget": {
+    "authorizedBy": "utilisateur, 2026-12-20 : essai ≤ 0,15 puis lots B–E ≤ 0,65 en plus, total ≤ 0,80 pollen, solde Quest (palier) exclusivement ; jamais le solde payant ; aucune recharge",
+    "maxSpendPollen": 0.8,
+    "stageMaxPollen": 0.15,
+    "autoTopUp": "jamais",
+    "exclusiveKeyConfirmed": false,
+    "note": "Passer exclusiveKeyConfirmed à true UNIQUEMENT quand la clé du secret réseau est une clé limitée au solde Quest (tableau de bord Pollinations). stageMaxPollen : 0,15 pour l'essai, puis 0,80 si l'essai est concluant et validé.",
+    "allowedModels": [
+      "black-forest-labs/flux.2-flex",
+      "black-forest-labs/flux.2-klein-4b",
+      "black-forest-labs/flux.1.1-pro",
+      "black-forest-labs/flux.1-kontext-pro",
+      "tongyi-mai/z-image-turbo"
+    ]
   }
 }
