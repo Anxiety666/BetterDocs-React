@@ -53,7 +53,6 @@ const scenes = JSON.parse(fs.readFileSync(path.join(here, 'prompts.json'), 'utf8
 const universes = JSON.parse(fs.readFileSync(path.join(here, 'universes.json'), 'utf8'));
 const budgetCfg = () => ({ ...cfg.budget, allowedModels: [...cfg.budget.allowedModels, ...(readState()?.extraModels ?? [])] });
 const [cmd = 'status', ...rest] = process.argv.slice(2);
-if (cmd.startsWith('quest-')) process.env.IMAGEGEN_QUEST = '1';
 const arg = (n, d) => (rest.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
 const flag = (n) => rest.includes(`--${n}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -102,7 +101,7 @@ async function main() {
       const b = await PROVIDERS.pollinations.balance();
       const spent = questSpent(readQuestLedger());
       console.log(
-        `Soldes : Quest (palier) ${b.tier} · payant ${b.paid} · dépensé Quest ${spent}/${cfg.questBudget.maxSpendPollen} · clé Quest seule confirmée : ${cfg.questBudget.exclusiveKeyConfirmed}`,
+        `Soldes : Quest (palier) ${b.tier} · payant ${b.paid} · dépensé Quest ${spent}/${cfg.questBudget.maxSpendPollen} · clé Quest seule (vérifiée en direct) : ${(await PROVIDERS.pollinations.keyInfo()).questPollenOnly}`,
       );
       for (const m of (await PROVIDERS.pollinations.catalog()).filter((x) => !x.community && !x.paid_only)) {
         let p = 'tarif variable';
@@ -127,10 +126,11 @@ async function main() {
       const qcfg = { ...cfg.questBudget, stageMaxPollen: Number(arg('stage-max', cfg.questBudget.stageMaxPollen)) };
       const prov = PROVIDERS.pollinations;
       const entry = (await prov.catalog()).find((x) => x.name === model);
+      const keyInfo = await prov.keyInfo();
       const before = await prov.balance();
       const rows = readQuestLedger();
       const learned = rows.filter((r) => r.model === model && r.mp === mp && r.tierSpent > 0).at(-1)?.tierSpent;
-      const plan = checkQuest({ qcfg, entry, model, before, spent: questSpent(rows), mp, learned });
+      const plan = checkQuest({ qcfg, keyInfo, entry, model, before, spent: questSpent(rows), mp, learned });
       console.log(
         `Quest OK : prix ${plan.price}, réserve ${plan.reserve}, plafond ${plan.cap} ; avant : Quest ${before.tier}, payant ${before.paid}`,
       );

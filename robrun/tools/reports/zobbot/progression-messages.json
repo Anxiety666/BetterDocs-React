@@ -1,0 +1,758 @@
+[
+  {
+    "kind": "command",
+    "automation": "niveau",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /niveau · nouvelle recrue",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 15493982,
+          "title": "🏆 Votre progression",
+          "description": "**Niveau 1** · Recrue\n▱▱▱▱▱▱▱▱▱▱ 0 / 5 pour le niveau 2\nExpérience **0** · Cette semaine **+0** · Trophées **0/17**\n\n**Prochaines récompenses**\n• **Niveau 2** — 0/5\n\n**Et ensuite ?** `/succes`, `/defis` ou `/objectifs` pour le détail.",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          },
+          "thumbnail": {
+            "url": "https://clan.example/icons/niveau-1-128.webp"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir PROGRESSION",
+              "url": "https://clan.example/progression"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Trophées",
+              "url": "https://clan.example/progression?vue=accomplissements"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Défis",
+              "url": "https://clan.example/progression?vue=defis"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "succes",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /succes · nouvelle recrue",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🏆 Accomplissements · 0/17",
+          "description": "> 💡 Les accomplissements secrets se révèlent quand vous les débloquez.",
+          "fields": [
+            {
+              "name": "Ancienneté · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Participation · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Opérations · 0/3",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Finances · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Contributions · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Académie · 0/4",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Connaissances · 0/2",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Coopération · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Progression personnelle · 0/2",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Événements spéciaux · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Galerie des trophées",
+              "url": "https://clan.example/progression?vue=accomplissements"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Titres",
+              "url": "https://clan.example/progression?vue=titres"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Vue d’ensemble",
+              "url": "https://clan.example/progression"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "defis",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /defis · nouvelle recrue",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "⚔️ Défis",
+          "description": "**Mois d’opérations** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/3 · +60 pts\n\n**Mois d’étude** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/3 · +80 pts\n\n**Un geste pour la banque** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +25 pts\n\n**Premier pas** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Cap sur le diplôme** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +100 pts\n\n**Dix opérations** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/10 · +150 pts\n\n**Sur le pont** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Une leçon par semaine** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Tête chercheuse** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/2 · +30 pts",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir les défis",
+              "url": "https://clan.example/progression?vue=defis"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "titres",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /titres · nouvelle recrue",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🏆 Titres honorifiques",
+          "description": "**Débloqués**\n• Nouvelle recrue\n\n**À débloquer**\n• Studieux — Terminer 5 modules d’Académie.\n• Stratège — Terminer un parcours d’Académie en entier.\n• Érudit — Réussir 10 quiz.\n• Toujours présent — Effectuer 15 opérations.\n• Pilier du clan — Passer 180 jours dans le clan.\n• Bâtisseur — Contribuer à 3 objectifs collectifs.\n• Bienfaiteur — Faire valider 30 contributions.\n• Vétéran — Atteindre le niveau 30.\n\n> 💡 Un titre est honorifique : il ne change ni grade, ni permissions, ni rôles Discord. L’équipement se fait sur le site.",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Équiper un titre",
+              "url": "https://clan.example/progression?vue=titres"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "objectifs",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /objectifs · nouvelle recrue",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "⚔️ Objectifs du clan",
+          "description": "Aucun objectif collectif pour le moment.",
+          "fields": [
+            {
+              "name": "Cinquante présences",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Peu commun",
+              "inline": true
+            },
+            {
+              "name": "Cent modules terminés",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Rare",
+              "inline": true
+            },
+            {
+              "name": "Quinze membres formés",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Rare",
+              "inline": true
+            },
+            {
+              "name": "Deux cent cinquante présences",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Épique",
+              "inline": true
+            },
+            {
+              "name": "Trente présences en départ collectif",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Épique",
+              "inline": true
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Voir les objectifs",
+              "url": "https://clan.example/progression?vue=objectifs"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "niveau",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /niveau · joueur confirmé",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 14918972,
+          "title": "🏆 Votre progression",
+          "description": "**Niveau 52** · Maître\n▰▰▱▱▱▱▱▱▱▱ 40 / 175 pour le niveau 53\nExpérience **5 200** · Cette semaine **+5 200** · Trophées **6/17**\n\n**Prochaines récompenses**\n• **Titre « Légende du clan »** — 52/75 (69 %)\n• **Niveau 53** — 40/175 (23 %)\n\n**Et ensuite ?** `/succes`, `/defis` ou `/objectifs` pour le détail.",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          },
+          "thumbnail": {
+            "url": "https://clan.example/icons/niveau-3-128.webp"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir PROGRESSION",
+              "url": "https://clan.example/progression"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Trophées",
+              "url": "https://clan.example/progression?vue=accomplissements"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Défis",
+              "url": "https://clan.example/progression?vue=defis"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "succes",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /succes · joueur confirmé",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🏆 Accomplissements · 6/17",
+          "description": "> 💡 Les accomplissements secrets se révèlent quand vous les débloquez.",
+          "fields": [
+            {
+              "name": "Ancienneté · 1/1",
+              "value": "• Fidèle au poste _(Commun)_ 1/5",
+              "inline": true
+            },
+            {
+              "name": "Participation · 1/1",
+              "value": "• Régulier _(Peu commun)_ 1/4",
+              "inline": true
+            },
+            {
+              "name": "Opérations · 1/3",
+              "value": "• Toujours présent _(Commun)_ 1/5",
+              "inline": true
+            },
+            {
+              "name": "Finances · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Contributions · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Académie · 2/4",
+              "value": "• Studieux _(Commun)_ 1/4\n• Diplômé _(Rare)_ 1/2",
+              "inline": true
+            },
+            {
+              "name": "Connaissances · 1/2",
+              "value": "• Érudit _(Commun)_ 1/4",
+              "inline": true
+            },
+            {
+              "name": "Coopération · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Progression personnelle · 0/2",
+              "value": "_Rien encore_",
+              "inline": true
+            },
+            {
+              "name": "Événements spéciaux · 0/1",
+              "value": "_Rien encore_",
+              "inline": true
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Galerie des trophées",
+              "url": "https://clan.example/progression?vue=accomplissements"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Titres",
+              "url": "https://clan.example/progression?vue=titres"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Vue d’ensemble",
+              "url": "https://clan.example/progression"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "defis",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /defis · joueur confirmé",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "⚔️ Défis",
+          "description": "**Mois d’opérations** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/3 · +60 pts\n\n**Mois d’étude** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/3 · +80 pts\n\n**Un geste pour la banque** · Mensuel\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +25 pts\n\n**Premier pas** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Cap sur le diplôme** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +100 pts\n\n**Dix opérations** · Permanent\n▱▱▱▱▱▱▱▱▱▱ 0/10 · +150 pts\n\n**Sur le pont** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Une leçon par semaine** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/1 · +20 pts\n\n**Tête chercheuse** · Hebdomadaire\n▱▱▱▱▱▱▱▱▱▱ 0/2 · +30 pts",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir les défis",
+              "url": "https://clan.example/progression?vue=defis"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "titres",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /titres · joueur confirmé",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🏆 Titres honorifiques",
+          "description": "**Débloqués**\n• Nouvelle recrue\n• Stratège\n• Vétéran\n• Maître tacticien\n\n**À débloquer**\n• Studieux — Terminer 5 modules d’Académie.\n• Érudit — Réussir 10 quiz.\n• Toujours présent — Effectuer 15 opérations.\n• Pilier du clan — Passer 180 jours dans le clan.\n• Bâtisseur — Contribuer à 3 objectifs collectifs.\n• Bienfaiteur — Faire valider 30 contributions.\n• Légende du clan — Atteindre le niveau 75.\n• Titre secret — Conditions cachées.\n\n> 💡 Un titre est honorifique : il ne change ni grade, ni permissions, ni rôles Discord. L’équipement se fait sur le site.",
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Équiper un titre",
+              "url": "https://clan.example/progression?vue=titres"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "objectifs",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Progression — /objectifs · joueur confirmé",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "⚔️ Objectifs du clan",
+          "description": "Aucun objectif collectif pour le moment.",
+          "fields": [
+            {
+              "name": "Cinquante présences",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Peu commun",
+              "inline": true
+            },
+            {
+              "name": "Cent modules terminés",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Rare",
+              "inline": true
+            },
+            {
+              "name": "Quinze membres formés",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Rare",
+              "inline": true
+            },
+            {
+              "name": "Deux cent cinquante présences",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Épique",
+              "inline": true
+            },
+            {
+              "name": "Trente présences en départ collectif",
+              "value": "▱▱▱▱▱▱▱▱▱▱ · Épique",
+              "inline": true
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Voir les objectifs",
+              "url": "https://clan.example/progression?vue=objectifs"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "profil",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Profil — /profil (fiche d’un autre membre) · joueur confirmé, vu par la direction",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 7041664,
+          "footer": {
+            "text": "EL ZOBIUM · argent virtuel du jeu"
+          },
+          "title": "💰 Profil financier — veteran",
+          "thumbnail": {
+            "url": "https://cdn.discordapp.com/embed/avatars/4.png"
+          },
+          "fields": [
+            {
+              "name": "Argent rapporté",
+              "value": "0 pièces\n0 transaction",
+              "inline": true
+            },
+            {
+              "name": "Argent dépensé",
+              "value": "0 pièces\n0 transaction",
+              "inline": true
+            },
+            {
+              "name": "Bénéfice net",
+              "value": "0 pièces",
+              "inline": true
+            },
+            {
+              "name": "Ratio de rentabilité",
+              "value": "non classé",
+              "inline": true
+            },
+            {
+              "name": "Statut",
+              "value": "Non classé",
+              "inline": true
+            }
+          ]
+        },
+        {
+          "color": 12597547,
+          "title": "🏆 Progression — veteran",
+          "description": "**Niveau 52** · Maître\n▰▰▱▱▱▱▱▱▱▱ 40 / 175 pour le niveau 53",
+          "fields": [
+            {
+              "name": "Derniers trophées",
+              "value": "• Fidèle au poste _(Commun)_\n• Régulier _(Peu commun)_\n• Toujours présent _(Commun)_",
+              "inline": false
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Annuaire des membres",
+              "url": "https://clan.example/membres"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "profil",
+    "group": "progression",
+    "groupLabel": "Progression",
+    "label": "Profil — /profil (fiche d’un autre membre) · sa propre fiche",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 7041664,
+          "footer": {
+            "text": "EL ZOBIUM · argent virtuel du jeu"
+          },
+          "title": "💰 Profil financier — veteran",
+          "thumbnail": {
+            "url": "https://cdn.discordapp.com/embed/avatars/4.png"
+          },
+          "fields": [
+            {
+              "name": "Argent rapporté",
+              "value": "0 pièces\n0 transaction",
+              "inline": true
+            },
+            {
+              "name": "Argent dépensé",
+              "value": "0 pièces\n0 transaction",
+              "inline": true
+            },
+            {
+              "name": "Bénéfice net",
+              "value": "0 pièces",
+              "inline": true
+            },
+            {
+              "name": "Ratio de rentabilité",
+              "value": "non classé",
+              "inline": true
+            },
+            {
+              "name": "Statut",
+              "value": "Non classé",
+              "inline": true
+            }
+          ]
+        },
+        {
+          "color": 12597547,
+          "title": "🏆 Progression — veteran",
+          "description": "**Niveau 52** · Maître\n▰▰▱▱▱▱▱▱▱▱ 40 / 175 pour le niveau 53",
+          "fields": [
+            {
+              "name": "Derniers trophées",
+              "value": "• Fidèle au poste _(Commun)_\n• Régulier _(Peu commun)_\n• Toujours présent _(Commun)_",
+              "inline": false
+            }
+          ],
+          "footer": {
+            "text": "PROGRESSION · mise à jour par le site"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir PROGRESSION",
+              "url": "https://clan.example/progression"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  }
+]

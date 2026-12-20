@@ -1,0 +1,311 @@
+[
+  {
+    "kind": "command",
+    "automation": "equipement",
+    "group": "assets",
+    "groupLabel": "Visuels du catalogue",
+    "label": "Sans image validée — /equipement",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "Équipement pour 50 000 $",
+          "description": "**principale** : [CB45 Mk1](https://clan.example/encyclopedie/cb45-mk1) — 8 000 $\n**secondaire** : Aucune arme documentée dans ce budget — prix non documenté\n**protection** : Protection : rien d’abordable dans ce budget — prix non documenté\n**sac** : Sac : rien d’abordable dans ce budget — prix non documenté\n**soin** : Soin : rien d’abordable dans ce budget — prix non documenté\n**outil** : Outil : rien d’abordable dans ce budget — prix non documenté\n**cles** : Clés et cartes du braquage visé — prix non documenté",
+          "fields": [
+            {
+              "name": "Total",
+              "value": "8 000 $",
+              "inline": true
+            },
+            {
+              "name": "Reste",
+              "value": "42 000 $",
+              "inline": true
+            }
+          ],
+          "footer": {
+            "text": "Estimations à partir des fiches publiées · hypothèses détaillées sur le site · EL ZOBIUM · argent virtuel du jeu"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir ZOBIUM STRATEGY",
+              "url": "https://clan.example/strategie?onglet=equipement"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "arme",
+    "group": "assets",
+    "groupLabel": "Visuels du catalogue",
+    "label": "Sans image validée — /arme",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🧠 Quelle arme avec 50 000 $ ? (1/2)",
+          "description": "**Avec 50 000 $, « CB45 Mk1 » donne le plus de dégâts soutenus et « CB45 Mk1 » le meilleur rapport dégâts/prix.**\n\n__Armes triées par dégâts soutenus__\n• **CB45 Mk1** — Prix 8 000 $ · Dégâts / tir 12 · Portée 25 · Dégâts/s 150\n• **RC 5.56 Mk1** — Prix 40 000 $ · Dégâts / tir 30 · Portée 60 · Dégâts/s 150",
+          "fields": [
+            {
+              "name": "Sources (encyclopédie)",
+              "value": "• CB45 Mk1 — Vérifié par plusieurs sources\n• RC 5.56 Mk1 — Vérifié par plusieurs sources"
+            }
+          ],
+          "footer": {
+            "text": "ZOBIUM INTELLIGENCE · assistant à règles (pas un modèle de langage) · Confiance élevée : données recoupées"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "◀ Précédent",
+              "custom_id": "zi:b4f8998bc5:prev",
+              "disabled": true
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Suivant ▶",
+              "custom_id": "zi:b4f8998bc5:next"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "Approfondir",
+              "custom_id": "zi:b4f8998bc5:deep"
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Voir la fiche complète",
+              "url": "https://clan.example/encyclopedie/cb45-mk1"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "ZOBIUM INTELLIGENCE (site)",
+              "url": "https://clan.example/zobium-intelligence"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Comparer sur ZOBIUM STRATEGY",
+              "url": "https://clan.example/strategie?onglet=armes"
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Et pour combattre à longue distance ?",
+              "custom_id": "zi:b4f8998bc5:f0"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Et pour le combat rapproché ?",
+              "custom_id": "zi:b4f8998bc5:f1"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Compare ces armes entre elles",
+              "custom_id": "zi:b4f8998bc5:f2"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "equipement",
+    "group": "assets",
+    "groupLabel": "Visuels du catalogue",
+    "label": "Image de TEST validée — /equipement",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "Équipement pour 50 000 $",
+          "description": "**principale** : [CB45 Mk1](https://clan.example/encyclopedie/cb45-mk1) — 8 000 $\n**secondaire** : Aucune arme documentée dans ce budget — prix non documenté\n**protection** : Protection : rien d’abordable dans ce budget — prix non documenté\n**sac** : Sac : rien d’abordable dans ce budget — prix non documenté\n**soin** : Soin : rien d’abordable dans ce budget — prix non documenté\n**outil** : Outil : rien d’abordable dans ce budget — prix non documenté\n**cles** : Clés et cartes du braquage visé — prix non documenté",
+          "fields": [
+            {
+              "name": "Total",
+              "value": "8 000 $",
+              "inline": true
+            },
+            {
+              "name": "Reste",
+              "value": "42 000 $",
+              "inline": true
+            }
+          ],
+          "thumbnail": {
+            "url": "https://clan.example/game-assets/items/test-cb45-mk1.webp"
+          },
+          "footer": {
+            "text": "Estimations à partir des fiches publiées · hypothèses détaillées sur le site · EL ZOBIUM · argent virtuel du jeu"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Ouvrir ZOBIUM STRATEGY",
+              "url": "https://clan.example/strategie?onglet=equipement"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  },
+  {
+    "kind": "command",
+    "automation": "arme",
+    "group": "assets",
+    "groupLabel": "Visuels du catalogue",
+    "label": "Image de TEST validée — /arme",
+    "style": "",
+    "styleLabel": "",
+    "recommended": false,
+    "body": {
+      "embeds": [
+        {
+          "color": 12597547,
+          "title": "🧠 Quelle arme avec 50 000 $ ? (1/2)",
+          "description": "**Avec 50 000 $, « CB45 Mk1 » donne le plus de dégâts soutenus et « CB45 Mk1 » le meilleur rapport dégâts/prix.**\n\n__Armes triées par dégâts soutenus__\n• **CB45 Mk1** — Prix 8 000 $ · Dégâts / tir 12 · Portée 25 · Dégâts/s 150\n• **RC 5.56 Mk1** — Prix 40 000 $ · Dégâts / tir 30 · Portée 60 · Dégâts/s 150",
+          "fields": [
+            {
+              "name": "Sources (encyclopédie)",
+              "value": "• CB45 Mk1 — Vérifié par plusieurs sources\n• RC 5.56 Mk1 — Vérifié par plusieurs sources"
+            }
+          ],
+          "footer": {
+            "text": "ZOBIUM INTELLIGENCE · assistant à règles (pas un modèle de langage) · Confiance élevée : données recoupées"
+          }
+        }
+      ],
+      "components": [
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "◀ Précédent",
+              "custom_id": "zi:085fa4683f:prev",
+              "disabled": true
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Suivant ▶",
+              "custom_id": "zi:085fa4683f:next"
+            },
+            {
+              "type": 2,
+              "style": 1,
+              "label": "Approfondir",
+              "custom_id": "zi:085fa4683f:deep"
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Voir la fiche complète",
+              "url": "https://clan.example/encyclopedie/cb45-mk1"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "ZOBIUM INTELLIGENCE (site)",
+              "url": "https://clan.example/zobium-intelligence"
+            },
+            {
+              "type": 2,
+              "style": 5,
+              "label": "Comparer sur ZOBIUM STRATEGY",
+              "url": "https://clan.example/strategie?onglet=armes"
+            }
+          ]
+        },
+        {
+          "type": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Et pour combattre à longue distance ?",
+              "custom_id": "zi:085fa4683f:f0"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Et pour le combat rapproché ?",
+              "custom_id": "zi:085fa4683f:f1"
+            },
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Compare ces armes entre elles",
+              "custom_id": "zi:085fa4683f:f2"
+            }
+          ]
+        }
+      ],
+      "allowed_mentions": {
+        "parse": []
+      }
+    }
+  }
+]

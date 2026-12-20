@@ -1,7 +1,7 @@
 // Mode « Quest » : dépense EXCLUSIVEMENT le palier gratuit/Quest (champ `tier` du solde), jamais le solde payant (`paid`).
 // Fonctions pures + journal séparé (depenses-quest.jsonl). Aucune génération ici : la CLI (`quest-one`) les appelle.
-// Règles : modèle absent de la liste Quest ou `paid_only` = refus ; tarif non forfaitaire = refus ; la clé doit être déclarée
-// « Quest seule » dans la configuration (sinon refus : l'ordre de consommation n'est pas documenté) ; solde payant relu
+// Règles : modèle absent de la liste Quest ou `paid_only` = refus ; tarif non forfaitaire = refus ; la clé injectée par le proxy doit être
+// vérifiée « Quest seulement » en direct (/account/key, jamais affichée) ; solde payant relu
 // avant et après chaque génération et arrêt immédiat à la moindre baisse ; plafonds : essai puis total.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,13 +35,11 @@ export function questPrice(entry, mp = 1) {
  * Lève une erreur (rien n'est dépensé) si l'appel ne peut pas être garanti Quest seul.
  * `learned` = coût mesuré précédemment pour ce modèle/taille (sinon réserve ×4 du tarif affiché).
  */
-export function checkQuest({ qcfg, entry, model, before, spent, mp, learned }) {
+export function checkQuest({ qcfg, keyInfo, entry, model, before, spent, mp, learned }) {
   if (!qcfg) throw new Error('configuration questBudget absente');
   if (qcfg.autoTopUp !== 'jamais') throw new Error('recharge automatique interdite');
-  if (qcfg.exclusiveKeyConfirmed !== true)
-    throw new Error(
-      'clé non déclarée « Quest seule » (questBudget.exclusiveKeyConfirmed) : l’ordre de consommation Quest/payant n’est pas documenté, aucun appel',
-    );
+  if (!keyInfo?.valid || keyInfo.questPollenOnly !== true)
+    throw new Error('la clé injectée n’est pas vérifiée « Quest seulement » (GET /account/key : questPollenOnly) — aucun appel');
   if (!qcfg.allowedModels.includes(model)) throw new Error(`${model} n'est pas dans la liste des modèles Quest autorisés`);
   if (entry?.paid_only) throw new Error(`${model} est réservé au solde PAYANT — refusé`);
   const price = questPrice(entry, mp);

@@ -1,0 +1,484 @@
+[
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "veteran",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "atelier",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "collection",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "exporter",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "ma-fiche",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "carte-png",
+  "status": 200
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "atelier",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "collection",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "exporter",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "ma-fiche",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "nouvelle-recrue",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-occasionnel",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "joueur-actif",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "veteran",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "specialiste-operations",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "atelier",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "collection",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "exporter",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "slug": "membre-legendaire",
+  "vue": "ma-fiche",
+  "dev": "p7",
+  "ok": true
+ },
+ {
+  "vue": "fiche-avec-finance",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "vue": "fiche-avec-finance",
+  "dev": "se",
+  "ok": true
+ },
+ {
+  "vue": "fiche-sans-finance",
+  "dev": "pc",
+  "ok": true
+ },
+ {
+  "vue": "fiche-sans-finance",
+  "dev": "se",
+  "ok": true
+ }
+]

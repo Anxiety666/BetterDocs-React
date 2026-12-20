@@ -1,0 +1,698 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bibliothèque graphique — phase 13.6.1</title>
+<style>
+:root{color-scheme:dark;--bg:#101114;--card:#181a1f;--line:#2a2d35;--txt:#e8e8ea;--dim:#a2a4ad;--ok:#7bd88f;--warn:#f0b35a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#101114ee;border-bottom:1px solid var(--line);padding:12px 20px;backdrop-filter:blur(6px)}
+h1{font-size:18px;margin:0 0 4px}h2{margin:32px 20px 8px}h3{margin:0;font-size:14px;word-break:break-all}
+.sub{color:var(--dim);font-size:12px}nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+button{background:#22252c;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:32px;cursor:pointer}button[aria-pressed=true]{background:#e8e8ea;color:#101114}
+main{padding:0 20px 60px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}.meta{margin:2px 0 8px;color:var(--dim);font-size:12px}
+.pair{display:flex;gap:8px}.bg{border-radius:8px;display:grid;place-items:center;padding:8px}.light{background:#eeeef2}.dark{background:#16171b}
+.ladder{display:flex;gap:6px;align-items:flex-end;margin:8px 0}.ladder .bg{padding:4px}
+dl{margin:8px 0 0;font-size:12px}dt{color:var(--dim);margin-top:6px}dd{margin:0}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.miss{border-style:dashed}.slot{width:128px;min-height:128px;border:2px dashed #555;background:repeating-linear-gradient(45deg,#1b1d22,#1b1d22 8px,#20232a 8px,#20232a 16px);color:var(--dim);text-align:center}
+.slot.reuse{border-color:#3b3e47}.slot small{display:block;font-size:10px;max-width:110px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.sum{display:flex;gap:12px;flex-wrap:wrap;margin:12px 20px}.sum div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.sum b{font-size:20px;display:block}
+.hide{display:none}
+</style></head><body>
+<header><h1>Bibliothèque graphique EL ZOBIUM — phase 13.6.1</h1><div class="sub">Illustrations originales générées par IA (jamais des images du jeu). Noms et marque provisoires. Hors ligne, rien n'est envoyé ni généré par cette page.</div>
+<nav aria-label="Filtres"><button type="button" data-f="Toutes" aria-pressed="true">Toutes</button><button type="button" data-f="ACADEMY" aria-pressed="false">ACADEMY</button><button type="button" data-f="Discord" aria-pressed="false">Discord</button><button type="button" data-f="COMMAND CENTER" aria-pressed="false">COMMAND CENTER</button><button type="button" data-f="Clan" aria-pressed="false">Clan</button><button type="button" data-f="Défis" aria-pressed="false">Défis</button><button type="button" data-f="Médailles" aria-pressed="false">Médailles</button><button type="button" data-f="Niveaux" aria-pressed="false">Niveaux</button><button type="button" data-f="Profil" aria-pressed="false">Profil</button><button type="button" data-f="Récompenses" aria-pressed="false">Récompenses</button><button type="button" data-f="Titres" aria-pressed="false">Titres</button><button type="button" data-f="Trophées" aria-pressed="false">Trophées</button><button type="button" data-f="Univers" aria-pressed="false">Univers</button><button type="button" data-f="États vides" aria-pressed="false">États vides</button><button type="button" data-f="Erreurs" aria-pressed="false">Erreurs</button><button type="button" data-f="Notifications" aria-pressed="false">Notifications</button><button type="button" data-f="Manquantes" aria-pressed="false">Manquantes</button><button type="button" id="need" aria-pressed="false">À améliorer seulement</button></nav></header>
+<main>
+<div class="sum"><div><b>54</b>ressources retenues</div><div><b>28</b>manquantes (lots B à E)</div><div><b>0</b>à retoucher</div><div><b>0,14625</b>pollen dépensés en 13.6.1 (plafond 0,16875)</div><div><b>1,81375 / 1,90</b>cumul mesuré</div></div>
+<h2>Ressources existantes et manquantes</h2>
+<div class="grid" id="grid">
+<article class="card" data-cat="ACADEMY" data-need="0" data-lot="13.4.2" id="academie-cible">
+<h3>academie-cible</h3><p class="meta">ACADEMY · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/academie-cible-256.webp" width="128" height="128" alt="academie-cible sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/academie-cible-256.webp" width="128" height="128" alt="academie-cible sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/academie-cible-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/academie-cible-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/academie-cible-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/academie-cible-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/academie-cible-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/academie-cible-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/academie-cible-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>academy-home.tsx, module-player.tsx<br><small>constantes : ACADEMY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche Q2:j041 · graine 8301<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 96ad7543e931…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0042 · encoches 0.0027 · remplissage 0.613</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="ACADEMY" data-need="0" data-lot="13.4.2" id="academie-diplome">
+<h3>academie-diplome</h3><p class="meta">ACADEMY · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/academie-diplome-256.webp" width="128" height="128" alt="academie-diplome sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/academie-diplome-256.webp" width="128" height="128" alt="academie-diplome sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/academie-diplome-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/academie-diplome-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/academie-diplome-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/academie-diplome-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/academie-diplome-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/academie-diplome-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/academie-diplome-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>academy-home.tsx, module-player.tsx, catalog.ts<br><small>constantes : ACADEMY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R3:j044 · graine 8502<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 93856d0fe067…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0065 · remplissage 0.231</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="ACADEMY" data-need="0" data-lot="13.4.2" id="academie-podium">
+<h3>academie-podium</h3><p class="meta">ACADEMY · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/academie-podium-256.webp" width="128" height="128" alt="academie-podium sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/academie-podium-256.webp" width="128" height="128" alt="academie-podium sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/academie-podium-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/academie-podium-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/academie-podium-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/academie-podium-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/academie-podium-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/academie-podium-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/academie-podium-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>academy-home.tsx, module-player.tsx<br><small>constantes : ACADEMY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R3:j044 · graine 8502<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 93856d0fe067…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0036 · remplissage 0.452</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Discord" data-need="0" data-lot="13.4.2" id="bot-embleme">
+<h3>bot-embleme</h3><p class="meta">Discord · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/bot-embleme-256.webp" width="128" height="128" alt="bot-embleme sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/bot-embleme-256.webp" width="128" height="128" alt="bot-embleme sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/bot-embleme-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/bot-embleme-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/bot-embleme-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/bot-embleme-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/bot-embleme-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/bot-embleme-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/bot-embleme-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>embeds.ts<br><small>constantes : BOT_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R4:j045 · graine 8510<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 e1a54762c6bf…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0028 · remplissage 0.592</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="COMMAND CENTER" data-need="0" data-lot="13.4.2" id="cc-escouades">
+<h3>cc-escouades</h3><p class="meta">COMMAND CENTER · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/cc-escouades-256.webp" width="128" height="128" alt="cc-escouades sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/cc-escouades-256.webp" width="128" height="128" alt="cc-escouades sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/cc-escouades-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/cc-escouades-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/cc-escouades-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/cc-escouades-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/cc-escouades-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/cc-escouades-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/cc-escouades-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>command-app.tsx<br><small>constantes : COMMAND_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P3:j030 · graine 8101<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 68fbea9192d1…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0019 · remplissage 0.415</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="COMMAND CENTER" data-need="0" data-lot="13.4.2" id="cc-missions">
+<h3>cc-missions</h3><p class="meta">COMMAND CENTER · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/cc-missions-256.webp" width="128" height="128" alt="cc-missions sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/cc-missions-256.webp" width="128" height="128" alt="cc-missions sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/cc-missions-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/cc-missions-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/cc-missions-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/cc-missions-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/cc-missions-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/cc-missions-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/cc-missions-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>command-app.tsx<br><small>constantes : COMMAND_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P3:j030 · graine 8101<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 68fbea9192d1…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0089 · remplissage 0.493</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="COMMAND CENTER" data-need="0" data-lot="13.4.2" id="cc-operations">
+<h3>cc-operations</h3><p class="meta">COMMAND CENTER · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/cc-operations-256.webp" width="128" height="128" alt="cc-operations sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/cc-operations-256.webp" width="128" height="128" alt="cc-operations sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/cc-operations-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/cc-operations-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/cc-operations-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/cc-operations-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/cc-operations-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/cc-operations-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/cc-operations-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>command-app.tsx, catalog.ts, icon-thumb.ts<br><small>constantes : COMMAND_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P3:j030 · graine 8101<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 68fbea9192d1…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0015 · remplissage 0.603</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="COMMAND CENTER" data-need="0" data-lot="13.4.2" id="cc-wipe">
+<h3>cc-wipe</h3><p class="meta">COMMAND CENTER · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/cc-wipe-256.webp" width="128" height="128" alt="cc-wipe sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/cc-wipe-256.webp" width="128" height="128" alt="cc-wipe sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/cc-wipe-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/cc-wipe-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/cc-wipe-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/cc-wipe-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/cc-wipe-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/cc-wipe-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/cc-wipe-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>command-app.tsx, icon-thumb.ts<br><small>constantes : COMMAND_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P4:j031 · graine 8102<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 acdac14e7838…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0 · remplissage 0.373 · <b>retouchée en 13.6.1</b> (pixelsEncochesComblees)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Clan" data-need="0" data-lot="13.4.2" id="clan-objectif">
+<h3>clan-objectif</h3><p class="meta">Clan · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/clan-objectif-256.webp" width="128" height="128" alt="clan-objectif sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/clan-objectif-256.webp" width="128" height="128" alt="clan-objectif sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/clan-objectif-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/clan-objectif-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/clan-objectif-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/clan-objectif-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/clan-objectif-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/clan-objectif-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/clan-objectif-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, catalog.ts<br><small>constantes : CLAN_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche Q2:j041 · graine 8301<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 96ad7543e931…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0002 · encoches 0 · remplissage 0.279 · <b>retouchée en 13.6.1</b> (pixelsEncochesComblees)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Clan" data-need="0" data-lot="13.4.2" id="clan-sac-butin">
+<h3>clan-sac-butin</h3><p class="meta">Clan · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/clan-sac-butin-256.webp" width="128" height="128" alt="clan-sac-butin sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/clan-sac-butin-256.webp" width="128" height="128" alt="clan-sac-butin sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/clan-sac-butin-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/clan-sac-butin-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/clan-sac-butin-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/clan-sac-butin-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/clan-sac-butin-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/clan-sac-butin-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/clan-sac-butin-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx<br><small>constantes : CLAN_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche Q2:j041 · graine 8301<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 96ad7543e931…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0004 · encoches 0.0082 · remplissage 0.4</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Clan" data-need="0" data-lot="13.4.2" id="clan-serie">
+<h3>clan-serie</h3><p class="meta">Clan · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/clan-serie-256.webp" width="128" height="128" alt="clan-serie sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/clan-serie-256.webp" width="128" height="128" alt="clan-serie sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/clan-serie-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/clan-serie-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/clan-serie-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/clan-serie-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/clan-serie-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/clan-serie-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/clan-serie-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx<br><small>constantes : CLAN_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche Q2:j041 · graine 8301<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 96ad7543e931…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0003 · encoches 0 · remplissage 0.492 · <b>retouchée en 13.6.1</b> (pixelsRoseRetires, pixelsEncochesComblees)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Défis" data-need="0" data-lot="13.4.2" id="defi-hebdo">
+<h3>defi-hebdo</h3><p class="meta">Défis · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/defi-hebdo-256.webp" width="128" height="128" alt="defi-hebdo sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/defi-hebdo-256.webp" width="128" height="128" alt="defi-hebdo sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/defi-hebdo-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/defi-hebdo-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/defi-hebdo-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/defi-hebdo-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/defi-hebdo-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/defi-hebdo-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/defi-hebdo-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, catalog.ts<br><small>constantes : CHALLENGE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R1:j042 · graine 8500<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 49ac582c788d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0034 · remplissage 0.56</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Défis" data-need="0" data-lot="13.4.2" id="defi-quotidien">
+<h3>defi-quotidien</h3><p class="meta">Défis · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/defi-quotidien-256.webp" width="128" height="128" alt="defi-quotidien sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/defi-quotidien-256.webp" width="128" height="128" alt="defi-quotidien sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/defi-quotidien-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/defi-quotidien-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/defi-quotidien-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/defi-quotidien-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/defi-quotidien-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/defi-quotidien-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/defi-quotidien-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx<br><small>constantes : CHALLENGE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P7:j034 · graine 8105<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 25c83dccf742…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0017 · remplissage 0.574</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Défis" data-need="0" data-lot="13.4.2" id="defi-saison">
+<h3>defi-saison</h3><p class="meta">Défis · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/defi-saison-256.webp" width="128" height="128" alt="defi-saison sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/defi-saison-256.webp" width="128" height="128" alt="defi-saison sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/defi-saison-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/defi-saison-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/defi-saison-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/defi-saison-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/defi-saison-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/defi-saison-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/defi-saison-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx<br><small>constantes : CHALLENGE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R1:j042 · graine 8500<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 49ac582c788d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0019 · remplissage 0.574</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Médailles" data-need="0" data-lot="13.4.2" id="medaille-commune">
+<h3>medaille-commune</h3><p class="meta">Médailles · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/medaille-commune-256.webp" width="128" height="128" alt="medaille-commune sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/medaille-commune-256.webp" width="128" height="128" alt="medaille-commune sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/medaille-commune-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/medaille-commune-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/medaille-commune-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/medaille-commune-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/medaille-commune-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/medaille-commune-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/medaille-commune-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, trophy-art.tsx<br><small>constantes : MEDAL_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P5:j032 · graine 8103<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 8965e9aa6aa4…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0058 · remplissage 0.302</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Médailles" data-need="0" data-lot="13.4.2" id="medaille-epique">
+<h3>medaille-epique</h3><p class="meta">Médailles · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/medaille-epique-256.webp" width="128" height="128" alt="medaille-epique sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/medaille-epique-256.webp" width="128" height="128" alt="medaille-epique sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/medaille-epique-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/medaille-epique-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/medaille-epique-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/medaille-epique-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/medaille-epique-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/medaille-epique-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/medaille-epique-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, trophy-art.tsx<br><small>constantes : MEDAL_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P6:j033 · graine 8104<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 f309e11f1efe…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0001 · encoches 0.0033 · remplissage 0.375</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Médailles" data-need="0" data-lot="13.4.2" id="medaille-legendaire">
+<h3>medaille-legendaire</h3><p class="meta">Médailles · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/medaille-legendaire-256.webp" width="128" height="128" alt="medaille-legendaire sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/medaille-legendaire-256.webp" width="128" height="128" alt="medaille-legendaire sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/medaille-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/medaille-legendaire-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/medaille-legendaire-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/medaille-legendaire-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/medaille-legendaire-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/medaille-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/medaille-legendaire-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, trophy-art.tsx<br><small>constantes : MEDAL_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche medaille-legendaire:j036 · graine 8251<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 9e6f3e701273…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0273 · encoches 0.002 · remplissage 0.367</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Médailles" data-need="0" data-lot="13.4.2" id="medaille-peu-commune">
+<h3>medaille-peu-commune</h3><p class="meta">Médailles · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/medaille-peu-commune-256.webp" width="128" height="128" alt="medaille-peu-commune sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/medaille-peu-commune-256.webp" width="128" height="128" alt="medaille-peu-commune sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/medaille-peu-commune-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/medaille-peu-commune-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/medaille-peu-commune-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/medaille-peu-commune-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/medaille-peu-commune-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/medaille-peu-commune-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/medaille-peu-commune-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, trophy-art.tsx<br><small>constantes : MEDAL_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P5:j032 · graine 8103<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 8965e9aa6aa4…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0044 · remplissage 0.464</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Médailles" data-need="0" data-lot="13.4.2" id="medaille-rare">
+<h3>medaille-rare</h3><p class="meta">Médailles · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/medaille-rare-256.webp" width="128" height="128" alt="medaille-rare sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/medaille-rare-256.webp" width="128" height="128" alt="medaille-rare sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/medaille-rare-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/medaille-rare-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/medaille-rare-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/medaille-rare-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/medaille-rare-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/medaille-rare-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/medaille-rare-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, trophy-art.tsx<br><small>constantes : MEDAL_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P5:j032 · graine 8103<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 8965e9aa6aa4…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0047 · remplissage 0.318</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Niveaux" data-need="0" data-lot="13.4.2" id="niveau-1">
+<h3>niveau-1</h3><p class="meta">Niveaux · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/niveau-1-256.webp" width="128" height="128" alt="niveau-1 sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/niveau-1-256.webp" width="128" height="128" alt="niveau-1 sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/niveau-1-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/niveau-1-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/niveau-1-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/niveau-1-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/niveau-1-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/niveau-1-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/niveau-1-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, page.tsx, atelier-app.tsx, curve.ts<br><small>constantes : LEVEL_EMBLEM_LABEL</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P4:j031 · graine 8102<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 acdac14e7838…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0049 · remplissage 0.449</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Niveaux" data-need="0" data-lot="13.4.2" id="niveau-2">
+<h3>niveau-2</h3><p class="meta">Niveaux · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/niveau-2-256.webp" width="128" height="128" alt="niveau-2 sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/niveau-2-256.webp" width="128" height="128" alt="niveau-2 sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/niveau-2-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/niveau-2-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/niveau-2-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/niveau-2-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/niveau-2-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/niveau-2-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/niveau-2-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, page.tsx, curve.ts<br><small>constantes : LEVEL_EMBLEM_LABEL</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P4:j031 · graine 8102<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 acdac14e7838…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0008 · remplissage 0.479</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Niveaux" data-need="0" data-lot="13.4.2" id="niveau-3">
+<h3>niveau-3</h3><p class="meta">Niveaux · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/niveau-3-256.webp" width="128" height="128" alt="niveau-3 sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/niveau-3-256.webp" width="128" height="128" alt="niveau-3 sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/niveau-3-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/niveau-3-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/niveau-3-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/niveau-3-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/niveau-3-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/niveau-3-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/niveau-3-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, page.tsx, curve.ts<br><small>constantes : LEVEL_EMBLEM_LABEL</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P4:j031 · graine 8102<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 acdac14e7838…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0047 · remplissage 0.445</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Niveaux" data-need="0" data-lot="13.4.2" id="niveau-4">
+<h3>niveau-4</h3><p class="meta">Niveaux · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/niveau-4-256.webp" width="128" height="128" alt="niveau-4 sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/niveau-4-256.webp" width="128" height="128" alt="niveau-4 sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/niveau-4-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/niveau-4-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/niveau-4-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/niveau-4-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/niveau-4-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/niveau-4-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/niveau-4-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, page.tsx, curve.ts<br><small>constantes : LEVEL_EMBLEM_LABEL</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P5:j032 · graine 8103<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 8965e9aa6aa4…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0024 · remplissage 0.487</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Niveaux" data-need="0" data-lot="13.4.2" id="niveau-5">
+<h3>niveau-5</h3><p class="meta">Niveaux · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/niveau-5-256.webp" width="128" height="128" alt="niveau-5 sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/niveau-5-256.webp" width="128" height="128" alt="niveau-5 sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/niveau-5-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/niveau-5-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/niveau-5-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/niveau-5-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/niveau-5-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/niveau-5-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/niveau-5-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, page.tsx, curve.ts<br><small>constantes : LEVEL_EMBLEM_LABEL</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche niveau-5:j035 · graine 8250<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 8fea28284a6d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0017 · remplissage 0.402 · <b>retouchée en 13.6.1</b> (pixelsFrangeCorriges)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Profil" data-need="0" data-lot="13.4.2" id="profil-cadre-legendaire">
+<h3>profil-cadre-legendaire</h3><p class="meta">Profil · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/profil-cadre-legendaire-256.webp" width="128" height="128" alt="profil-cadre-legendaire sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/profil-cadre-legendaire-256.webp" width="128" height="128" alt="profil-cadre-legendaire sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/profil-cadre-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/profil-cadre-legendaire-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/profil-cadre-legendaire-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/profil-cadre-legendaire-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/profil-cadre-legendaire-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/profil-cadre-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/profil-cadre-legendaire-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, catalog.ts<br><small>constantes : PROFILE_FRAME_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche profil-cadre-legendaire:j039 · graine 8254<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 b9f10f3a878d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0258 · encoches 0.0052 · remplissage 0.36</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Profil" data-need="0" data-lot="13.4.2" id="profil-cadre-vitrine">
+<h3>profil-cadre-vitrine</h3><p class="meta">Profil · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/profil-cadre-vitrine-256.webp" width="128" height="128" alt="profil-cadre-vitrine sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/profil-cadre-vitrine-256.webp" width="128" height="128" alt="profil-cadre-vitrine sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/profil-cadre-vitrine-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/profil-cadre-vitrine-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/profil-cadre-vitrine-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/profil-cadre-vitrine-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/profil-cadre-vitrine-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/profil-cadre-vitrine-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/profil-cadre-vitrine-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx, catalog.ts<br><small>constantes : PROFILE_FRAME_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R2:j043 · graine 8501<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 6c9593faa1cb…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0019 · remplissage 0.293</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Récompenses" data-need="0" data-lot="13.4.2" id="recompense-cle">
+<h3>recompense-cle</h3><p class="meta">Récompenses · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/recompense-cle-256.webp" width="128" height="128" alt="recompense-cle sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/recompense-cle-256.webp" width="128" height="128" alt="recompense-cle sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/recompense-cle-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/recompense-cle-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/recompense-cle-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/recompense-cle-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/recompense-cle-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/recompense-cle-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/recompense-cle-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx<br><small>constantes : REWARD_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R2:j043 · graine 8501<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 6c9593faa1cb…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0014 · encoches 0.0086 · remplissage 0.168</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Récompenses" data-need="0" data-lot="13.4.2" id="recompense-coffre">
+<h3>recompense-coffre</h3><p class="meta">Récompenses · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/recompense-coffre-256.webp" width="128" height="128" alt="recompense-coffre sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/recompense-coffre-256.webp" width="128" height="128" alt="recompense-coffre sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/recompense-coffre-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/recompense-coffre-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/recompense-coffre-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/recompense-coffre-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/recompense-coffre-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/recompense-coffre-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/recompense-coffre-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx<br><small>constantes : REWARD_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R2:j043 · graine 8501<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 6c9593faa1cb…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0001 · encoches 0.0012 · remplissage 0.452</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Récompenses" data-need="0" data-lot="13.4.2" id="recompense-jeton">
+<h3>recompense-jeton</h3><p class="meta">Récompenses · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/recompense-jeton-256.webp" width="128" height="128" alt="recompense-jeton sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/recompense-jeton-256.webp" width="128" height="128" alt="recompense-jeton sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/recompense-jeton-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/recompense-jeton-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/recompense-jeton-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/recompense-jeton-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/recompense-jeton-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/recompense-jeton-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/recompense-jeton-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx<br><small>constantes : REWARD_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R2:j043 · graine 8501<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 6c9593faa1cb…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.003 · remplissage 0.558</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Titres" data-need="0" data-lot="13.4.2" id="titre-commun">
+<h3>titre-commun</h3><p class="meta">Titres · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/titre-commun-256.webp" width="128" height="128" alt="titre-commun sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/titre-commun-256.webp" width="128" height="128" alt="titre-commun sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/titre-commun-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/titre-commun-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/titre-commun-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/titre-commun-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/titre-commun-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/titre-commun-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/titre-commun-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, progression-app.tsx<br><small>constantes : TITLE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P7:j034 · graine 8105<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 25c83dccf742…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0007 · remplissage 0.369</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Titres" data-need="0" data-lot="13.4.2" id="titre-legendaire">
+<h3>titre-legendaire</h3><p class="meta">Titres · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/titre-legendaire-256.webp" width="128" height="128" alt="titre-legendaire sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/titre-legendaire-256.webp" width="128" height="128" alt="titre-legendaire sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/titre-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/titre-legendaire-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/titre-legendaire-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/titre-legendaire-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/titre-legendaire-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/titre-legendaire-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/titre-legendaire-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, progression-app.tsx<br><small>constantes : TITLE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche titre-legendaire:j038 · graine 8253<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 2f8c2ace7f99…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0084 · encoches 0.0106 · remplissage 0.27</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Titres" data-need="0" data-lot="13.4.2" id="titre-rare">
+<h3>titre-rare</h3><p class="meta">Titres · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/titre-rare-256.webp" width="128" height="128" alt="titre-rare sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/titre-rare-256.webp" width="128" height="128" alt="titre-rare sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/titre-rare-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/titre-rare-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/titre-rare-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/titre-rare-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/titre-rare-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/titre-rare-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/titre-rare-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx, progression-app.tsx<br><small>constantes : TITLE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P7:j034 · graine 8105<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 25c83dccf742…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.002 · remplissage 0.406</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Trophées" data-need="0" data-lot="13.4.2" id="trophee-argent">
+<h3>trophee-argent</h3><p class="meta">Trophées · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/trophee-argent-256.webp" width="128" height="128" alt="trophee-argent sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/trophee-argent-256.webp" width="128" height="128" alt="trophee-argent sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/trophee-argent-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/trophee-argent-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/trophee-argent-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/trophee-argent-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/trophee-argent-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/trophee-argent-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/trophee-argent-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>catalog.ts, curve.ts</dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P6:j033 · graine 8104<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 f309e11f1efe…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0085 · remplissage 0.324</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Trophées" data-need="0" data-lot="13.4.2" id="trophee-bronze">
+<h3>trophee-bronze</h3><p class="meta">Trophées · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/trophee-bronze-256.webp" width="128" height="128" alt="trophee-bronze sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/trophee-bronze-256.webp" width="128" height="128" alt="trophee-bronze sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/trophee-bronze-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/trophee-bronze-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/trophee-bronze-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/trophee-bronze-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/trophee-bronze-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/trophee-bronze-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/trophee-bronze-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>curve.ts</dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P6:j033 · graine 8104<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 f309e11f1efe…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.008 · remplissage 0.361</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Trophées" data-need="0" data-lot="13.4.2" id="trophee-couronne">
+<h3>trophee-couronne</h3><p class="meta">Trophées · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/trophee-couronne-256.webp" width="128" height="128" alt="trophee-couronne sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/trophee-couronne-256.webp" width="128" height="128" alt="trophee-couronne sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/trophee-couronne-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/trophee-couronne-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/trophee-couronne-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/trophee-couronne-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/trophee-couronne-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/trophee-couronne-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/trophee-couronne-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>catalog.ts, curve.ts</dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche trophee-couronne:j037 · graine 8252<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 b3a6175985c9…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.007 · remplissage 0.399 · <b>retouchée en 13.6.1</b> (pixelsRoseRetires, pixelsRose2Retires)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Trophées" data-need="0" data-lot="13.4.2" id="trophee-or">
+<h3>trophee-or</h3><p class="meta">Trophées · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/trophee-or-256.webp" width="128" height="128" alt="trophee-or sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/trophee-or-256.webp" width="128" height="128" alt="trophee-or sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/trophee-or-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/trophee-or-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/trophee-or-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/trophee-or-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/trophee-or-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/trophee-or-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/trophee-or-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>catalog.ts, curve.ts</dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P6:j033 · graine 8104<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 f309e11f1efe…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0077 · remplissage 0.359</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-academy">
+<h3>univers-academy</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-academy-256.webp" width="128" height="128" alt="univers-academy sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-academy-256.webp" width="128" height="128" alt="univers-academy sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-academy-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-academy-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-academy-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-academy-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-academy-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-academy-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-academy-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche R1:j042 · graine 8500<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 49ac582c788d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0116 · remplissage 0.262</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-banque">
+<h3>univers-banque</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-banque-256.webp" width="128" height="128" alt="univers-banque sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-banque-256.webp" width="128" height="128" alt="univers-banque sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-banque-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-banque-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-banque-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-banque-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-banque-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-banque-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-banque-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx, icon-thumb.ts<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P2:j029 · graine 8100<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 baf66a42c9e3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0013 · remplissage 0.545</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-command-center">
+<h3>univers-command-center</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-command-center-256.webp" width="128" height="128" alt="univers-command-center sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-command-center-256.webp" width="128" height="128" alt="univers-command-center sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-command-center-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-command-center-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-command-center-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-command-center-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-command-center-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-command-center-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-command-center-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P2:j029 · graine 8100<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 baf66a42c9e3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0045 · remplissage 0.279</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-encyclopedie">
+<h3>univers-encyclopedie</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-encyclopedie-256.webp" width="128" height="128" alt="univers-encyclopedie sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-encyclopedie-256.webp" width="128" height="128" alt="univers-encyclopedie sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-encyclopedie-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-encyclopedie-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-encyclopedie-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-encyclopedie-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-encyclopedie-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-encyclopedie-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-encyclopedie-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P1:j028 · graine 8000<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1d52d789cf3f…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0008 · remplissage 0.586</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-intelligence">
+<h3>univers-intelligence</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-intelligence-256.webp" width="128" height="128" alt="univers-intelligence sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-intelligence-256.webp" width="128" height="128" alt="univers-intelligence sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-intelligence-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-intelligence-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-intelligence-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-intelligence-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-intelligence-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-intelligence-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-intelligence-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx, icon-thumb.ts<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P2:j029 · graine 8100<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 baf66a42c9e3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0001 · remplissage 0.248 · <b>retouchée en 13.6.1</b> (pixelsRoseRetires, coupeBasDepuis, pixelsRose2Retires, pixelsEncochesComblees)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-live">
+<h3>univers-live</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-live-256.webp" width="128" height="128" alt="univers-live sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-live-256.webp" width="128" height="128" alt="univers-live sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-live-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-live-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-live-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-live-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-live-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-live-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-live-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx, icon-thumb.ts<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P2:j029 · graine 8100<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 baf66a42c9e3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0112 · remplissage 0.385</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-progression">
+<h3>univers-progression</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-progression-256.webp" width="128" height="128" alt="univers-progression sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-progression-256.webp" width="128" height="128" alt="univers-progression sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-progression-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-progression-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-progression-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-progression-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-progression-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-progression-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-progression-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P3:j030 · graine 8101<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 68fbea9192d1…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0101 · remplissage 0.49</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-qg">
+<h3>univers-qg</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-qg-256.webp" width="128" height="128" alt="univers-qg sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-qg-256.webp" width="128" height="128" alt="univers-qg sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-qg-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-qg-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-qg-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-qg-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-qg-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-qg-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-qg-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx, icon-thumb.ts<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P1:j028 · graine 8000<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1d52d789cf3f…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0037 · remplissage 0.535</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Univers" data-need="0" data-lot="13.4.2" id="univers-strategy">
+<h3>univers-strategy</h3><p class="meta">Univers · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/univers-strategy-256.webp" width="128" height="128" alt="univers-strategy sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/univers-strategy-256.webp" width="128" height="128" alt="univers-strategy sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/univers-strategy-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/univers-strategy-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/univers-strategy-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/univers-strategy-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/univers-strategy-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/univers-strategy-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/univers-strategy-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>hero.tsx, dashboard-hq.tsx, command-app.tsx<br><small>constantes : UNIVERSE_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche P1:j028 · graine 8000<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1d52d789cf3f…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0003 · remplissage 0.582</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="États vides" data-need="0" data-lot="13.4.2" id="vide-coffre">
+<h3>vide-coffre</h3><p class="meta">États vides · Retenue (13.4.2)</p>
+<div class="pair"><div class="bg light"><img src="img/vide-coffre-256.webp" width="128" height="128" alt="vide-coffre sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/vide-coffre-256.webp" width="128" height="128" alt="vide-coffre sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/vide-coffre-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/vide-coffre-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/vide-coffre-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/vide-coffre-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/vide-coffre-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/vide-coffre-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/vide-coffre-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>states.tsx, quick-nav.tsx, page.tsx<br><small>constantes : EMPTY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche Q2:j041 · graine 8301<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 96ad7543e931…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0018 · encoches 0.0078 · remplissage 0.532</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01406 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Erreurs" data-need="0" data-lot="A" id="erreur-introuvable">
+<h3>erreur-introuvable</h3><p class="meta">Erreurs · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/erreur-introuvable-256.webp" width="128" height="128" alt="erreur-introuvable sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/erreur-introuvable-256.webp" width="128" height="128" alt="erreur-introuvable sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/erreur-introuvable-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/erreur-introuvable-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/erreur-introuvable-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/erreur-introuvable-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/erreur-introuvable-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/erreur-introuvable-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/erreur-introuvable-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>error.tsx, not-found.tsx, page.tsx, design.ts<br><small>constantes : ERROR_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A2b:j048 · graine 9010<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1f6b8da98df3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0065 · remplissage 0.512</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Erreurs" data-need="0" data-lot="A" id="erreur-serveur">
+<h3>erreur-serveur</h3><p class="meta">Erreurs · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/erreur-serveur-256.webp" width="128" height="128" alt="erreur-serveur sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/erreur-serveur-256.webp" width="128" height="128" alt="erreur-serveur sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/erreur-serveur-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/erreur-serveur-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/erreur-serveur-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/erreur-serveur-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/erreur-serveur-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/erreur-serveur-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/erreur-serveur-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>error.tsx, not-found.tsx, page.tsx, design.ts<br><small>constantes : ERROR_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A2b:j048 · graine 9010<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1f6b8da98df3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0 · remplissage 0.648</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Erreurs" data-need="0" data-lot="A" id="erreur-verrou">
+<h3>erreur-verrou</h3><p class="meta">Erreurs · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/erreur-verrou-256.webp" width="128" height="128" alt="erreur-verrou sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/erreur-verrou-256.webp" width="128" height="128" alt="erreur-verrou sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/erreur-verrou-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/erreur-verrou-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/erreur-verrou-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/erreur-verrou-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/erreur-verrou-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/erreur-verrou-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/erreur-verrou-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>error.tsx, not-found.tsx, page.tsx, design.ts<br><small>constantes : ERROR_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A2b:j048 · graine 9010<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1f6b8da98df3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0 · remplissage 0.599</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Notifications" data-need="0" data-lot="A" id="notif-cloche">
+<h3>notif-cloche</h3><p class="meta">Notifications · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/notif-cloche-256.webp" width="128" height="128" alt="notif-cloche sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/notif-cloche-256.webp" width="128" height="128" alt="notif-cloche sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/notif-cloche-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/notif-cloche-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/notif-cloche-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/notif-cloche-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/notif-cloche-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/notif-cloche-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/notif-cloche-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-admin.tsx, financial-notifications-admin.tsx, icon-thumb.ts<br><small>constantes : NOTIF_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A2b:j048 · graine 9010<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 1f6b8da98df3…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0041 · remplissage 0.506</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Récompenses" data-need="0" data-lot="A" id="recompense-caisse">
+<h3>recompense-caisse</h3><p class="meta">Récompenses · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/recompense-caisse-256.webp" width="128" height="128" alt="recompense-caisse sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/recompense-caisse-256.webp" width="128" height="128" alt="recompense-caisse sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/recompense-caisse-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/recompense-caisse-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/recompense-caisse-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/recompense-caisse-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/recompense-caisse-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/recompense-caisse-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/recompense-caisse-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>atelier-app.tsx<br><small>constantes : REWARD_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A1:j046 · graine 9000<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 05a542824269…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0007 · remplissage 0.438</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="Trophées" data-need="0" data-lot="A" id="trophee-saison">
+<h3>trophee-saison</h3><p class="meta">Trophées · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/trophee-saison-256.webp" width="128" height="128" alt="trophee-saison sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/trophee-saison-256.webp" width="128" height="128" alt="trophee-saison sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/trophee-saison-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/trophee-saison-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/trophee-saison-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/trophee-saison-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/trophee-saison-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/trophee-saison-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/trophee-saison-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>progression-app.tsx<br><small>constantes : SEASON_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A3:j049 · graine 9020<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 05e0d8b5e84d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0 · encoches 0.0144 · remplissage 0.33 · <b>retouchée en 13.6.1</b> (pixelsFrangeCorriges)</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="États vides" data-need="0" data-lot="A" id="vide-hors-ligne">
+<h3>vide-hors-ligne</h3><p class="meta">États vides · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/vide-hors-ligne-256.webp" width="128" height="128" alt="vide-hors-ligne sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/vide-hors-ligne-256.webp" width="128" height="128" alt="vide-hors-ligne sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/vide-hors-ligne-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/vide-hors-ligne-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/vide-hors-ligne-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/vide-hors-ligne-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/vide-hors-ligne-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/vide-hors-ligne-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/vide-hors-ligne-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>states.tsx, quick-nav.tsx, page.tsx<br><small>constantes : EMPTY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A3:j049 · graine 9020<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 05e0d8b5e84d…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0014 · encoches 0.0036 · remplissage 0.254</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card" data-cat="États vides" data-need="0" data-lot="A" id="vide-recherche">
+<h3>vide-recherche</h3><p class="meta">États vides · Retenue (lot A 13.6.1)</p>
+<div class="pair"><div class="bg light"><img src="img/vide-recherche-256.webp" width="128" height="128" alt="vide-recherche sur fond clair" loading="lazy"></div><div class="bg dark"><img src="img/vide-recherche-256.webp" width="128" height="128" alt="vide-recherche sur fond sombre" loading="lazy"></div></div>
+<div class="ladder"><span class="bg dark"><img src="img/vide-recherche-128.webp" width="16" height="16" alt=""></span><span class="bg dark"><img src="img/vide-recherche-128.webp" width="24" height="24" alt=""></span><span class="bg dark"><img src="img/vide-recherche-128.webp" width="32" height="32" alt=""></span><span class="bg dark"><img src="img/vide-recherche-128.webp" width="48" height="48" alt=""></span><span class="bg dark"><img src="img/vide-recherche-128.webp" width="64" height="64" alt=""></span><span class="bg light"><img src="img/vide-recherche-128.webp" width="16" height="16" alt=""></span><span class="bg light"><img src="img/vide-recherche-128.webp" width="32" height="32" alt=""></span></div>
+<dl><dt>Emplacements</dt><dd>states.tsx, quick-nav.tsx, page.tsx<br><small>constantes : EMPTY_ICON</small></dd>
+<dt>Provenance</dt><dd>flux.2-pro · planche A1:j046 · graine 9000<br><small>illustration originale générée par IA, jamais une image du jeu · sha256 05a542824269…</small></dd>
+<dt>Détourage</dt><dd class="ok">bonne · frange 0.0007 · encoches 0.0054 · remplissage 0.316</dd>
+<dt>Validation</dt><dd>retenue (relecture visuelle fond clair et sombre, 16→128 px)</dd>
+<dt>Coût de génération</dt><dd>≈ 0.01828 pollen (part de planche)</dd>
+<dt>À améliorer</dt><dd class="ok">rien à signaler</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-identite-atelier">
+<h3>identite-atelier</h3><p class="meta">Manquante · lot B · priorité P1 · identité</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/profil-cadre-vitrine-128.webp" width="96" height="96" alt="" ><small>en attendant : profil-cadre-vitrine</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Atelier d'identité (en-tête, raccourcis)</dd><dt>Sujet (prompt)</dt><dd><small>a workbench anvil holding a small steel banner and a paint brush</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-identite-collection">
+<h3>identite-collection</h3><p class="meta">Manquante · lot B · priorité P1 · identité</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/profil-cadre-vitrine-128.webp" width="96" height="96" alt="" ><small>en attendant : profil-cadre-vitrine</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Collection de cosmétiques</dd><dt>Sujet (prompt)</dt><dd><small>a glass-front steel display case holding three small medals</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-identite-carte">
+<h3>identite-carte</h3><p class="meta">Manquante · lot B · priorité P1 · identité</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/profil-cadre-vitrine-128.webp" width="96" height="96" alt="" ><small>en attendant : profil-cadre-vitrine</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Carte de joueur, export PNG, aperçu Discord</dd><dt>Sujet (prompt)</dt><dd><small>a dark steel player ID card with a bronze corner and a rank chevron, no text</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-identite-raccourcis">
+<h3>identite-raccourcis</h3><p class="meta">Manquante · lot B · priorité P1 · identité</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/profil-cadre-vitrine-128.webp" width="96" height="96" alt="" ><small>en attendant : profil-cadre-vitrine</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Raccourcis personnels, favoris, En partie</dd><dt>Sujet (prompt)</dt><dd><small>a steel pin board with three brass pins and a red-ribbon marker</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-pocket-minuteur">
+<h3>pocket-minuteur</h3><p class="meta">Manquante · lot B · priorité P1 · mode En partie</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-operations-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-operations</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Minuteurs du mode En partie</dd><dt>Sujet (prompt)</dt><dd><small>a rugged steel stopwatch with a red hand and a brass crown</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-pocket-aide-memoire">
+<h3>pocket-aide-memoire</h3><p class="meta">Manquante · lot B · priorité P1 · mode En partie</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-operations-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-operations</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Aide-mémoire du mode En partie</dd><dt>Sujet (prompt)</dt><dd><small>a steel clipboard with a paper checklist and a brass clip, no readable text</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-pocket-installer">
+<h3>pocket-installer</h3><p class="meta">Manquante · lot B · priorité P1 · mode En partie</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-operations-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-operations</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Installation de l'application (PWA), invite « Installer »</dd><dt>Sujet (prompt)</dt><dd><small>a rugged phone case holding a dark phone with a small amber arrow glowing, no text</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="B" id="m-notif-rappel">
+<h3>notif-rappel</h3><p class="meta">Manquante · lot B · priorité P1 · notifications</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/notif-cloche-128.webp" width="96" height="96" alt="" ><small>en attendant : notif-cloche</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Rappels d'opération, comptes à rebours</dd><dt>Sujet (prompt)</dt><dd><small>a steel wall clock with a red alarm hand and a brass rim</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-combat">
+<h3>mission-combat</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : combat</dd><dt>Sujet (prompt)</dt><dd><small>two crossed steel combat knives over a bronze plate</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-butin">
+<h3>mission-butin</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : butin / collecte</dd><dt>Sujet (prompt)</dt><dd><small>an open military duffel bag overflowing with brass and steel scrap</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-logistique">
+<h3>mission-logistique</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : logistique / ravitaillement</dd><dt>Sujet (prompt)</dt><dd><small>a stack of three steel ammunition boxes with a brass hand truck</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-escorte">
+<h3>mission-escorte</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : escorte / transport</dd><dt>Sujet (prompt)</dt><dd><small>a small armored truck seen from the front with amber headlights</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-reconnaissance">
+<h3>mission-reconnaissance</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : reconnaissance</dd><dt>Sujet (prompt)</dt><dd><small>a steel periscope with a brass eyepiece and a red lens flare</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-mission-construction">
+<h3>mission-construction</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-missions-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-missions</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Mission : construction</dd><dt>Sujet (prompt)</dt><dd><small>a steel claw hammer crossed with a brass wrench on a plate</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-banniere-escouade">
+<h3>banniere-escouade</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/cc-escouades-128.webp" width="96" height="96" alt="" ><small>en attendant : cc-escouades</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Bannière d'escouade (COMMAND CENTER, cartes)</dd><dt>Sujet (prompt)</dt><dd><small>a steel flagpole with a plain dark cloth banner, a bronze finial, a red stripe (the colour is tinted in code per squad)</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="C" id="m-notif-depart">
+<h3>notif-depart</h3><p class="meta">Manquante · lot C · priorité P2 · missions et escouades</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/notif-cloche-128.webp" width="96" height="96" alt="" ><small>en attendant : notif-cloche</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Départ collectif, annonces de départ</dd><dt>Sujet (prompt)</dt><dd><small>a dark steel signal flare launcher pointing up with a red flare trail</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-grade-eclaireur">
+<h3>grade-eclaireur</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-3-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-3</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Grade Éclaireur (niveaux 10-19)</dd><dt>Sujet (prompt)</dt><dd><small>a steel heraldic shield emblem with a single bronze chevron and a small star, relief engraved</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-grade-tacticien">
+<h3>grade-tacticien</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-3-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-3</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Grade Tacticien (niveaux 40-49)</dd><dt>Sujet (prompt)</dt><dd><small>a steel heraldic shield emblem with a silver chess knight silhouette and two chevrons</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-grade-champion">
+<h3>grade-champion</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-3-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-3</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Grade Champion (niveaux 60-74)</dd><dt>Sujet (prompt)</dt><dd><small>a steel heraldic shield emblem with a gold laurel wreath and three chevrons</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-grade-legende">
+<h3>grade-legende</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-3-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-3</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Grade Légende (niveaux 75-89)</dd><dt>Sujet (prompt)</dt><dd><small>a dark steel heraldic shield emblem with a gold winged crest and a red gem</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-anneau-niveau-acier">
+<h3>anneau-niveau-acier</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-1-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-1</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Cadre de niveau (centre vide : le numéro est écrit en code) — niveaux 1-29</dd><dt>Sujet (prompt)</dt><dd><small>a circular steel ring frame, empty centre, brushed steel with small rivets</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-anneau-niveau-bronze">
+<h3>anneau-niveau-bronze</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-1-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-1</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Cadre de niveau — niveaux 30-59</dd><dt>Sujet (prompt)</dt><dd><small>a circular bronze ring frame, empty centre, engraved edge</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-anneau-niveau-or">
+<h3>anneau-niveau-or</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-1-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-1</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Cadre de niveau — niveaux 60-89</dd><dt>Sujet (prompt)</dt><dd><small>a circular gold ring frame, empty centre, engraved laurel edge</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="D" id="m-anneau-niveau-mythe">
+<h3>anneau-niveau-mythe</h3><p class="meta">Manquante · lot D · priorité P3 · grades et niveaux</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/niveau-1-128.webp" width="96" height="96" alt="" ><small>en attendant : niveau-1</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Cadre de niveau — niveaux 90-100</dd><dt>Sujet (prompt)</dt><dd><small>a circular dark steel ring frame, empty centre, with red-glowing runic cuts and gold studs</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="E" id="m-saison-sceau">
+<h3>saison-sceau</h3><p class="meta">Manquante · lot E · priorité P4 · saisons et événements</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/trophee-saison-128.webp" width="96" height="96" alt="" ><small>en attendant : trophee-saison</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Récompense de saison : sceau</dd><dt>Sujet (prompt)</dt><dd><small>a round steel wax-seal style stamp with a bronze star, no text</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="E" id="m-saison-recompense">
+<h3>saison-recompense</h3><p class="meta">Manquante · lot E · priorité P4 · saisons et événements</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/trophee-saison-128.webp" width="96" height="96" alt="" ><small>en attendant : trophee-saison</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Récompense de saison : colis</dd><dt>Sujet (prompt)</dt><dd><small>a wrapped steel gift crate with a red ribbon and a brass tag</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="E" id="m-defi-evenement">
+<h3>defi-evenement</h3><p class="meta">Manquante · lot E · priorité P4 · saisons et événements</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/defi-saison-128.webp" width="96" height="96" alt="" ><small>en attendant : defi-saison</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Défis d'événement / de saison spéciale</dd><dt>Sujet (prompt)</dt><dd><small>a steel flag-and-torch crossed over a bronze plate</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+<article class="card miss" data-cat="Manquantes" data-lot="E" id="m-objectif-collectif-atteint">
+<h3>objectif-collectif-atteint</h3><p class="meta">Manquante · lot E · priorité P4 · saisons et événements</p>
+<div class="pair"><div class="bg slot"><span>à générer</span></div><div class="bg slot reuse"><img src="img/clan-objectif-128.webp" width="96" height="96" alt="" ><small>en attendant : clan-objectif</small></div></div>
+<dl><dt>Usage prévu</dt><dd>Objectif collectif atteint, célébration</dd><dt>Sujet (prompt)</dt><dd><small>a steel flag planted on a brass summit plate with a gold star</small></dd><dt>Coût prévisionnel</dt><dd>≈ 0.01406 pollen (planche 2×2 de 4 icônes à 0,05625)</dd><dt>Statut</dt><dd class="warn">préparée, jamais lancée : autorisation et recharge nécessaires</dd></dl></article>
+</div>
+<h2>Réutilisation avant génération</h2><div style="margin:0 20px"><table><tr><th>Élément</th><th>Décision</th><th>Identifiants</th></tr><tr><td>Les 100 niveaux</td><td>9 paliers → 5 écussons existants (niveau-1…5) + 4 grades nouveaux (lot D) + 4 anneaux ; le numéro 1-100 est écrit en code (texte), pas dans l'image</td><td><code>niveau-1…niveau-5, anneau-niveau-*, grade-*</code></td></tr>
+<tr><td>Médailles et trophées</td><td>existants : medaille-* (5), trophee-argent/bronze/or/couronne ; seul trophee-saison est à remplacer</td><td><code>MEDAL_ICON, TROPHY_ICON</code></td></tr>
+<tr><td>Titres et distinctions</td><td>plaques titre-commun/rare/legendaire existantes</td><td><code>TITLE_ICON</code></td></tr>
+<tr><td>Cadres de profil</td><td>profil-cadre-vitrine/legendaire existants ; 7 cadres cosmétiques rendus par CSS à partir de ces deux images (teinte)</td><td><code>PROFILE_FRAME_ICON</code></td></tr>
+<tr><td>Bannières de profil</td><td>8 bannières = fonds en code (dégradés neutres) : aucune image nécessaire</td><td><code>—</code></td></tr>
+<tr><td>Cartes de joueur</td><td>composées à partir des cadres, anneaux, médailles : aucune image supplémentaire hors identite-carte</td><td><code>cardsFor, card-image.ts</code></td></tr>
+<tr><td>Catégories de missions</td><td>cc-missions (générique) existe ; 6 icônes spécialisées proposées (lot C)</td><td><code>COMMAND_ICON</code></td></tr>
+<tr><td>Objectifs collectifs</td><td>clan-objectif, clan-sac-butin (intégrés en 13.6.1), clan-serie (prête, en attente de la métrique de série) + objectif-collectif-atteint (lot E)</td><td><code>CLAN_ICON</code></td></tr>
+<tr><td>Défis</td><td>defi-quotidien/hebdo/saison existants + defi-evenement (lot E)</td><td><code>CHALLENGE_ICON</code></td></tr>
+<tr><td>Notifications</td><td>bot-embleme + notif-cloche, notif-rappel, notif-depart (lots A, B, C) ; niveau/trophée réutilisent niveau-* et medaille-*</td><td><code>BOT_ICON</code></td></tr>
+<tr><td>Mode En partie</td><td>cc-operations, cc-wipe réutilisés ; 3 nouvelles (lot B) ; écran allumé = pictogramme interface existant</td><td><code>COMMAND_ICON</code></td></tr>
+<tr><td>États vides et erreurs</td><td>vide-coffre existant ; 2 remplacements + 3 erreurs (lot A)</td><td><code>EMPTY_ICON</code></td></tr>
+<tr><td>Fonctionnalités du bot</td><td>réutilisation des icônes d'univers existantes (univers-*), aucune génération : 6 catégories de commandes → univers-encyclopedie, -strategy, -intelligence, -command-center, -progression, -banque</td><td><code>UNIVERSE_ICON, iconThumb</code></td></tr></table></div>
+</main>
+<script>
+const cards=[...document.querySelectorAll('.card')];let cat='Toutes',need=false;
+function apply(){cards.forEach(c=>{const okCat=cat==='Toutes'||c.dataset.cat===cat;const okNeed=!need||c.dataset.need==='1';c.classList.toggle('hide',!(okCat&&okNeed))})}
+document.querySelectorAll('button[data-f]').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.f;document.querySelectorAll('button[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply()}));
+document.getElementById('need').addEventListener('click',e=>{need=!need;e.currentTarget.setAttribute('aria-pressed',String(need));apply()});
+</script></body></html>

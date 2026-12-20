@@ -64,8 +64,7 @@
     "maxSpendPollen": 0.8,
     "stageMaxPollen": 0.15,
     "autoTopUp": "jamais",
-    "exclusiveKeyConfirmed": false,
-    "note": "Passer exclusiveKeyConfirmed à true UNIQUEMENT quand la clé du secret réseau est une clé limitée au solde Quest (tableau de bord Pollinations). stageMaxPollen : 0,15 pour l'essai, puis 0,80 si l'essai est concluant et validé.",
+    "note": "La clé (secret réseau injecté par le proxy) est vérifiée en direct : GET /account/key doit répondre questPollenOnly=true, sinon aucun appel. stageMaxPollen : 0,15 pour l'essai, puis 0,80.",
     "allowedModels": [
       "black-forest-labs/flux.2-flex",
       "black-forest-labs/flux.2-klein-4b",

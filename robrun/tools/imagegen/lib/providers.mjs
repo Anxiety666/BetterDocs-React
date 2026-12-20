@@ -60,12 +60,7 @@ function classify(r, provider) {
   if (r.status !== 200) throw new Unavailable(`${provider}: HTTP ${r.status} ${text(r)}`);
 }
 
-// Mode Quest (IMAGEGEN_QUEST=1, posé par les commandes quest-*) : la clé « Quest seul » (POLLINATIONS_QUEST_KEY) remplace l'ancienne ;
-// sans elle, aucun appel de génération n'est autorisé (voir lib/quest.mjs). Les deux clés restent séparées.
-const bearer = (name) => {
-  const n = process.env.IMAGEGEN_QUEST === '1' && name === 'POLLINATIONS_API_KEY' ? 'POLLINATIONS_QUEST_KEY' : name;
-  return process.env[n] ? { Authorization: `Bearer ${process.env[n]}` } : {};
-};
+const bearer = (name) => (process.env[name] ? { Authorization: `Bearer ${process.env[name]}` } : {});
 
 export const PROVIDERS = {
   pollinations: {
@@ -85,6 +80,18 @@ export const PROVIDERS = {
       const r = curl('https://gen.pollinations.ai/image/models', { headers: bearer('POLLINATIONS_API_KEY'), timeout: 30 });
       classify(r, 'pollinations');
       return JSON.parse(r.buf.toString('utf8')).filter((m) => m.category === 'image' && (m.output_modalities ?? []).includes('image'));
+    },
+    /** Restrictions de la clé injectée par le proxy (jamais la clé elle-même) : `questPollenOnly` doit être vrai pour toute génération Quest. */
+    async keyInfo() {
+      const r = curl('https://gen.pollinations.ai/account/key', { headers: bearer('POLLINATIONS_API_KEY'), timeout: 30 });
+      classify(r, 'pollinations');
+      const j = JSON.parse(r.buf.toString('utf8'));
+      return {
+        valid: j.valid === true,
+        questPollenOnly: j.questPollenOnly === true,
+        pollenBudget: j.pollenBudget ?? null,
+        models: j.permissions?.models ?? null,
+      };
     },
     /** Solde : palier gratuit (tier) et solde payant (paid) séparés. */
     async balance() {

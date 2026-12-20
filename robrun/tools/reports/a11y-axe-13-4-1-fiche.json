@@ -1,0 +1,121 @@
+{
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "devices": [
+    "ordinateur",
+    "iPhone SE",
+    "Pixel 7"
+  ],
+  "base": "http://localhost:3000",
+  "generatedAt": "2026-12-18T23:43:01.026Z",
+  "results": [
+    {
+      "page": "fiche-arme",
+      "path": "/encyclopedie/rc-5-56-mk1",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 73,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2.flex > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "fiche-arme",
+      "path": "/encyclopedie/rc-5-56-mk1",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 51,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "fiche-arme",
+      "path": "/encyclopedie/rc-5-56-mk1",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 51,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3.flex > .leading-none.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    }
+  ],
+  "failures": []
+}

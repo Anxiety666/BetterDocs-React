@@ -1,0 +1,182 @@
+[
+  {
+    "dev": "pc",
+    "name": "centre",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "preparation",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "calendrier",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "disponibilites",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "escouades",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "missions",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "wipe",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "nouvelle",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "reglages",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "accueil",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "operations",
+    "ok": true
+  },
+  {
+    "dev": "pc",
+    "name": "operation",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "centre",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "preparation",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "calendrier",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "disponibilites",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "escouades",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "missions",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "wipe",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "nouvelle",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "reglages",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "accueil",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "operations",
+    "ok": true
+  },
+  {
+    "dev": "se",
+    "name": "operation",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "centre",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "preparation",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "calendrier",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "disponibilites",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "escouades",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "missions",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "wipe",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "nouvelle",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "reglages",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "accueil",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "operations",
+    "ok": true
+  },
+  {
+    "dev": "p7",
+    "name": "operation",
+    "ok": true
+  }
+]

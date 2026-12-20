@@ -1,0 +1,1141 @@
+{
+  "tags": [
+    "wcag2a",
+    "wcag2aa",
+    "wcag21a",
+    "wcag21aa",
+    "wcag22aa"
+  ],
+  "devices": [
+    "ordinateur",
+    "iPhone SE",
+    "Pixel 7"
+  ],
+  "base": "http://localhost:3000",
+  "generatedAt": "2026-12-18T16:24:23.938Z",
+  "results": [
+    {
+      "page": "commandement",
+      "path": "/commandement",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".inline-flex.gap-x-3.gap-y-1",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 92,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.\\!text-xs.mt-1\\.5",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "commandement-preparation",
+      "path": "/commandement?vue=preparation",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 91,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "commandement-calendrier",
+      "path": "/commandement?vue=calendrier",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 72,
+          "samples": [
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.\\!text-xs.mt-1\\.5",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "tags": [
+            "wcag21a",
+            "wcag253"
+          ],
+          "nodes": 2,
+          "samples": [
+            {
+              "target": "button[aria-label=\"Période précédente\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            },
+            {
+              "target": "button[aria-label=\"Période suivante\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "commandement-disponibilites",
+      "path": "/commandement?vue=disponibilites",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 86,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "commandement-escouades",
+      "path": "/commandement?vue=escouades",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 82,
+          "samples": [
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": "div:nth-child(1) > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "commandement-missions",
+      "path": "/commandement?vue=missions",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 47,
+          "samples": [
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".gap-2.justify-between > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "commandement-wipe",
+      "path": "/commandement?vue=wipe",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 76,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "commandement-nouvelle",
+      "path": "/commandement/nouvelle",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 44,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0 > .eyebrow.mt-1\\.5.\\!text-xs",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "admin-commandement",
+      "path": "/admin/commandement",
+      "device": "pc",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 90,
+          "samples": [
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".justify-between.gap-2 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .eyebrow.\\!text-xs.mt-1\\.5",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "commandement",
+      "path": "/commandement",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".inline-flex.gap-x-3.gap-y-1",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 69,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "commandement-preparation",
+      "path": "/commandement?vue=preparation",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 65,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "commandement-calendrier",
+      "path": "/commandement?vue=calendrier",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 46,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "tags": [
+            "wcag21a",
+            "wcag253"
+          ],
+          "nodes": 2,
+          "samples": [
+            {
+              "target": "button[aria-label=\"Période précédente\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            },
+            {
+              "target": "button[aria-label=\"Période suivante\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "commandement-disponibilites",
+      "path": "/commandement?vue=disponibilites",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 60,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "commandement-escouades",
+      "path": "/commandement?vue=escouades",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 56,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "commandement-missions",
+      "path": "/commandement?vue=missions",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 25,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "commandement-wipe",
+      "path": "/commandement?vue=wipe",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 50,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "commandement-nouvelle",
+      "path": "/commandement/nouvelle",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 18,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "admin-commandement",
+      "path": "/admin/commandement",
+      "device": "se",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 37,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "commandement",
+      "path": "/commandement",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".inline-flex.gap-x-3.gap-y-1",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 70,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "commandement-preparation",
+      "path": "/commandement?vue=preparation",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 65,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].font-display.text-xl > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "commandement-calendrier",
+      "path": "/commandement?vue=calendrier",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 46,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "help": "Elements must have their visible text as part of their accessible name",
+          "tags": [
+            "wcag21a",
+            "wcag253"
+          ],
+          "nodes": 2,
+          "samples": [
+            {
+              "target": "button[aria-label=\"Période précédente\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            },
+            {
+              "target": "button[aria-label=\"Période suivante\"]",
+              "summary": "  Unable to determine if the visible text is part of the accessible name"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "commandement-disponibilites",
+      "path": "/commandement?vue=disponibilites",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 60,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 30
+    },
+    {
+      "page": "commandement-escouades",
+      "path": "/commandement?vue=escouades",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 56,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 27
+    },
+    {
+      "page": "commandement-missions",
+      "path": "/commandement?vue=missions",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 25,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 29
+    },
+    {
+      "page": "commandement-wipe",
+      "path": "/commandement?vue=wipe",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "aria-prohibited-attr",
+          "impact": "serious",
+          "help": "Elements must only use permitted ARIA attributes",
+          "tags": [
+            "wcag2a",
+            "wcag412"
+          ],
+          "nodes": 1,
+          "samples": [
+            {
+              "target": ".gap-x-3",
+              "summary": "  aria-label attribute is not well supported on \"span\" elements with no valid role attribute."
+            }
+          ]
+        },
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 50,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    },
+    {
+      "page": "commandement-nouvelle",
+      "path": "/commandement/nouvelle",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 18,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0 > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined because it's partially obscured by another element"
+            }
+          ]
+        }
+      ],
+      "passes": 26
+    },
+    {
+      "page": "admin-commandement",
+      "path": "/admin/commandement",
+      "device": "p7",
+      "status": 200,
+      "violations": [],
+      "needsReview": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "help": "Elements must meet minimum color contrast ratio thresholds",
+          "tags": [
+            "wcag2aa",
+            "wcag143"
+          ],
+          "nodes": 37,
+          "samples": [
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".z-20 > .select-none.gap-3 > .leading-none.min-w-0.group-data-\\[collapsed\\=true\\]\\/shell\\:lg\\:sr-only > .tracking-\\[0\\.04em\\].text-xl.font-display > .text-signal",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            },
+            {
+              "target": ".min-h-14.gap-0\\.5[href$=\"tableau-de-bord\"]",
+              "summary": "  Element's background color could not be determined due to a background gradient"
+            }
+          ]
+        }
+      ],
+      "passes": 28
+    }
+  ],
+  "failures": []
+}

@@ -1,0 +1,599 @@
+{
+  "phase": "13.6.1",
+  "retenues": 54,
+  "refusees": [],
+  "rows": [
+    {
+      "id": "academie-cible",
+      "variantes": 7,
+      "ko512": 62,
+      "constantes": ["ACADEMY_ICON"],
+      "utiliseePar": ["apps/web/src/components/academy/academy-home.tsx", "apps/web/src/components/academy/module-player.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "academie-diplome",
+      "variantes": 7,
+      "ko512": 27,
+      "constantes": ["ACADEMY_ICON"],
+      "utiliseePar": ["apps/web/src/components/academy/academy-home.tsx", "apps/web/src/components/academy/module-player.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.418%", "objet trop petit dans le cadre (23%)"]
+    },
+    {
+      "id": "academie-podium",
+      "variantes": 7,
+      "ko512": 33,
+      "constantes": ["ACADEMY_ICON"],
+      "utiliseePar": ["apps/web/src/components/academy/academy-home.tsx", "apps/web/src/components/academy/module-player.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.316%"]
+    },
+    {
+      "id": "bot-embleme",
+      "variantes": 7,
+      "ko512": 59,
+      "constantes": ["BOT_ICON"],
+      "utiliseePar": [],
+      "referencesDirectes": ["apps/bot/src/commands/embeds.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 3.058%"]
+    },
+    {
+      "id": "cc-escouades",
+      "variantes": 7,
+      "ko512": 42,
+      "constantes": ["COMMAND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "cc-missions",
+      "variantes": 7,
+      "ko512": 46,
+      "constantes": ["COMMAND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 2.372%"]
+    },
+    {
+      "id": "cc-operations",
+      "variantes": 7,
+      "ko512": 52,
+      "constantes": ["COMMAND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "cc-wipe",
+      "variantes": 7,
+      "ko512": 37,
+      "constantes": ["COMMAND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
+      "referencesDirectes": ["apps/web/src/components/command/command-app.tsx", "packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 4.092%"]
+    },
+    {
+      "id": "clan-objectif",
+      "variantes": 7,
+      "ko512": 21,
+      "constantes": ["CLAN_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (27%)"]
+    },
+    {
+      "id": "clan-sac-butin",
+      "variantes": 7,
+      "ko512": 39,
+      "constantes": ["CLAN_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "clan-serie",
+      "variantes": 7,
+      "ko512": 43,
+      "constantes": ["CLAN_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "defi-hebdo",
+      "variantes": 7,
+      "ko512": 66,
+      "constantes": ["CHALLENGE_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "defi-quotidien",
+      "variantes": 7,
+      "ko512": 52,
+      "constantes": ["CHALLENGE_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "defi-saison",
+      "variantes": 7,
+      "ko512": 64,
+      "constantes": ["CHALLENGE_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "medaille-commune",
+      "variantes": 7,
+      "ko512": 35,
+      "constantes": ["MEDAL_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/trophy-art.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.803%"]
+    },
+    {
+      "id": "medaille-epique",
+      "variantes": 7,
+      "ko512": 51,
+      "constantes": ["MEDAL_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/trophy-art.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "medaille-legendaire",
+      "variantes": 7,
+      "ko512": 53,
+      "constantes": ["MEDAL_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/trophy-art.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "medaille-peu-commune",
+      "variantes": 7,
+      "ko512": 47,
+      "constantes": ["MEDAL_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/trophy-art.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "medaille-rare",
+      "variantes": 7,
+      "ko512": 34,
+      "constantes": ["MEDAL_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/trophy-art.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.305%"]
+    },
+    {
+      "id": "niveau-1",
+      "variantes": 7,
+      "ko512": 45,
+      "constantes": ["LEVEL_EMBLEM_LABEL"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx", "apps/web/src/app/(prive)/membres/[id]/page.tsx"],
+      "referencesDirectes": ["apps/web/src/components/identity/atelier-app.tsx", "packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.598%"]
+    },
+    {
+      "id": "niveau-2",
+      "variantes": 7,
+      "ko512": 51,
+      "constantes": ["LEVEL_EMBLEM_LABEL"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx", "apps/web/src/app/(prive)/membres/[id]/page.tsx"],
+      "referencesDirectes": ["packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "niveau-3",
+      "variantes": 7,
+      "ko512": 43,
+      "constantes": ["LEVEL_EMBLEM_LABEL"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx", "apps/web/src/app/(prive)/membres/[id]/page.tsx"],
+      "referencesDirectes": ["packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "niveau-4",
+      "variantes": 7,
+      "ko512": 53,
+      "constantes": ["LEVEL_EMBLEM_LABEL"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx", "apps/web/src/app/(prive)/membres/[id]/page.tsx"],
+      "referencesDirectes": ["packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "niveau-5",
+      "variantes": 7,
+      "ko512": 56,
+      "constantes": ["LEVEL_EMBLEM_LABEL"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx", "apps/web/src/app/(prive)/membres/[id]/page.tsx"],
+      "referencesDirectes": ["packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "profil-cadre-legendaire",
+      "variantes": 7,
+      "ko512": 64,
+      "constantes": ["PROFILE_FRAME_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "profil-cadre-vitrine",
+      "variantes": 7,
+      "ko512": 38,
+      "constantes": ["PROFILE_FRAME_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (29%)"]
+    },
+    {
+      "id": "recompense-cle",
+      "variantes": 7,
+      "ko512": 28,
+      "constantes": ["REWARD_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.979%", "objet trop petit dans le cadre (17%)"]
+    },
+    {
+      "id": "recompense-coffre",
+      "variantes": 7,
+      "ko512": 45,
+      "constantes": ["REWARD_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "recompense-jeton",
+      "variantes": 7,
+      "ko512": 60,
+      "constantes": ["REWARD_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "titre-commun",
+      "variantes": 7,
+      "ko512": 30,
+      "constantes": ["TITLE_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "titre-legendaire",
+      "variantes": 7,
+      "ko512": 30,
+      "constantes": ["TITLE_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.837%", "objet trop petit dans le cadre (27%)"]
+    },
+    {
+      "id": "titre-rare",
+      "variantes": 7,
+      "ko512": 24,
+      "constantes": ["TITLE_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx", "apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "trophee-argent",
+      "variantes": 7,
+      "ko512": 39,
+      "constantes": [],
+      "utiliseePar": [],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.093%"]
+    },
+    {
+      "id": "trophee-bronze",
+      "variantes": 7,
+      "ko512": 43,
+      "constantes": [],
+      "utiliseePar": [],
+      "referencesDirectes": ["packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "trophee-couronne",
+      "variantes": 7,
+      "ko512": 60,
+      "constantes": [],
+      "utiliseePar": [],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "trophee-or",
+      "variantes": 7,
+      "ko512": 43,
+      "constantes": [],
+      "utiliseePar": [],
+      "referencesDirectes": ["packages/core/src/identity/catalog.ts", "packages/core/src/progression/curve.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "univers-academy",
+      "variantes": 7,
+      "ko512": 32,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (26%)"]
+    },
+    {
+      "id": "univers-banque",
+      "variantes": 7,
+      "ko512": 40,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "univers-command-center",
+      "variantes": 7,
+      "ko512": 36,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (28%)"]
+    },
+    {
+      "id": "univers-encyclopedie",
+      "variantes": 7,
+      "ko512": 45,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "univers-intelligence",
+      "variantes": 7,
+      "ko512": 23,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.662%"]
+    },
+    {
+      "id": "univers-live",
+      "variantes": 7,
+      "ko512": 37,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.664%"]
+    },
+    {
+      "id": "univers-progression",
+      "variantes": 7,
+      "ko512": 55,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.758%"]
+    },
+    {
+      "id": "univers-qg",
+      "variantes": 7,
+      "ko512": 53,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "univers-strategy",
+      "variantes": 7,
+      "ko512": 59,
+      "constantes": ["UNIVERSE_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/hero.tsx",
+        "apps/web/src/components/dashboard-hq.tsx",
+        "apps/web/src/components/command/command-app.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "vide-coffre",
+      "variantes": 7,
+      "ko512": 43,
+      "constantes": ["EMPTY_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "erreur-introuvable",
+      "variantes": 7,
+      "ko512": 52,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.954%"]
+    },
+    {
+      "id": "erreur-serveur",
+      "variantes": 7,
+      "ko512": 49,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "erreur-verrou",
+      "variantes": 7,
+      "ko512": 45,
+      "constantes": ["ERROR_ICON"],
+      "utiliseePar": ["apps/web/src/app/error.tsx", "apps/web/src/app/not-found.tsx", "apps/web/src/app/acces-refuse/page.tsx"],
+      "referencesDirectes": ["apps/bot/src/commands/design.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.574%"]
+    },
+    {
+      "id": "notif-cloche",
+      "variantes": 7,
+      "ko512": 53,
+      "constantes": ["NOTIF_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/progression/progression-admin.tsx",
+        "apps/web/src/components/financial-notifications-admin.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "recompense-caisse",
+      "variantes": 7,
+      "ko512": 41,
+      "constantes": ["REWARD_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "trophee-saison",
+      "variantes": 7,
+      "ko512": 47,
+      "constantes": ["SEASON_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 6.231%"]
+    },
+    {
+      "id": "vide-hors-ligne",
+      "variantes": 7,
+      "ko512": 33,
+      "constantes": ["EMPTY_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (25%)"]
+    },
+    {
+      "id": "vide-recherche",
+      "variantes": 7,
+      "ko512": 32,
+      "constantes": ["EMPTY_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/ui/states.tsx",
+        "apps/web/src/components/quick-nav.tsx",
+        "apps/web/src/app/(prive)/encyclopedie/recherche/page.tsx"
+      ],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    }
+  ],
+  "constantesSansImporteur": ["BOT_ICON"]
+}

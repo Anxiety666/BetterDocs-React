@@ -1,0 +1,214 @@
+{
+  "phase": "13.6.1",
+  "lot": "A",
+  "retenues": {
+    "erreur-introuvable": {
+      "planche": "premium2-A2b-j048.jpg",
+      "promptId": "A2b:j048",
+      "job": "j048",
+      "modele": "flux.2-pro",
+      "graine": "9010",
+      "case": [0, 1],
+      "caseNom": "erreur-introuvable",
+      "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
+      "sha256Master": "eaef7b7f9e2728bc6bbac2e0ef3afb4dc8b07b05c5c696ac55f7047cf894a86a",
+      "qualiteAuto": {
+        "magentaResidue": 0.00954,
+        "fill": 0.512,
+        "contrast32": 39.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.512,
+        "issues": ["résidu de fond 0.954%"],
+        "ok": false
+      },
+      "retouche": {},
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "erreur-serveur": {
+      "planche": "premium2-A2b-j048.jpg",
+      "promptId": "A2b:j048",
+      "job": "j048",
+      "modele": "flux.2-pro",
+      "graine": "9010",
+      "case": [1, 0],
+      "caseNom": "erreur-serveur",
+      "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
+      "sha256Master": "b450ce23e9c1ffe9d1bb7e18b57d3dc8b707e9198a17ca639ba0652c27a1e25a",
+      "qualiteAuto": {
+        "magentaResidue": 0.00399,
+        "fill": 0.642,
+        "contrast32": 40.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.642,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "encochesCombleesPx": 3463
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "erreur-verrou": {
+      "planche": "premium2-A2b-j048.jpg",
+      "promptId": "A2b:j048",
+      "job": "j048",
+      "modele": "flux.2-pro",
+      "graine": "9010",
+      "case": [0, 0],
+      "caseNom": "erreur-verrou",
+      "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
+      "sha256Master": "181ba56a38d0c7f0aae728e81eead7bf701b5492a4f24c77a15d20af0cd55168",
+      "qualiteAuto": {
+        "magentaResidue": 0.01574,
+        "fill": 0.583,
+        "contrast32": 31.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.583,
+        "issues": ["résidu de fond 1.574%"],
+        "ok": false
+      },
+      "retouche": {
+        "encochesCombleesPx": 10891
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "notif-cloche": {
+      "planche": "premium2-A2b-j048.jpg",
+      "promptId": "A2b:j048",
+      "job": "j048",
+      "modele": "flux.2-pro",
+      "graine": "9010",
+      "case": [1, 1],
+      "caseNom": "notif-cloche",
+      "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
+      "sha256Master": "fea5ff4d7088aa044d8ee3de6de53e7f1c609e0876f74b27a13bb39a28b6df30",
+      "qualiteAuto": {
+        "magentaResidue": 0.00237,
+        "fill": 0.506,
+        "contrast32": 46.6,
+        "semiTransparent": 0.0,
+        "opaque": 0.506,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {},
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "recompense-caisse": {
+      "planche": "premium2-A1-j046.jpg",
+      "promptId": "A1:j046",
+      "job": "j046",
+      "modele": "flux.2-pro",
+      "graine": "9000",
+      "case": [0, 0],
+      "caseNom": "recompense-caisse",
+      "sha256Original": "05a54282426989566aafaea8e25e2d357ffcdd449a896c05e2e75daa50cd703b",
+      "sha256Master": "552f0437910e04cc907907585ddb81d3b1938811f8367078747bfbc89b143918",
+      "qualiteAuto": {
+        "magentaResidue": 0.00033,
+        "fill": 0.438,
+        "contrast32": 32.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.438,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {},
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "trophee-saison": {
+      "planche": "premium2-A3-j049.jpg",
+      "promptId": "A3:j049",
+      "job": "j049",
+      "modele": "flux.2-pro",
+      "graine": "9020",
+      "case": [1, 0],
+      "caseNom": "trophee-saison",
+      "sha256Original": "05e0d8b5e84dc914f376965fc2864340f4ab2b079d889b18ab0ef794c2a9337b",
+      "sha256Master": "d09b67d0d802d17adba61a2d77dc87f0684c520e2784f4cb1f33cfcb17a69d1d",
+      "qualiteAuto": {
+        "magentaResidue": 0.06231,
+        "fill": 0.33,
+        "contrast32": 50.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.33,
+        "issues": ["résidu de fond 6.231%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 23150
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "vide-hors-ligne": {
+      "planche": "premium2-A3-j049.jpg",
+      "promptId": "A3:j049",
+      "job": "j049",
+      "modele": "flux.2-pro",
+      "graine": "9020",
+      "case": [0, 0],
+      "caseNom": "vide-hors-ligne",
+      "sha256Original": "05e0d8b5e84dc914f376965fc2864340f4ab2b079d889b18ab0ef794c2a9337b",
+      "sha256Master": "55705fde031a50a2a02255a84c83a0035c4ce19ee5dc7c233f2381f832af8901",
+      "qualiteAuto": {
+        "magentaResidue": 0.0,
+        "fill": 0.254,
+        "contrast32": 40.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.254,
+        "issues": ["objet trop petit dans le cadre (25%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1180
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    },
+    "vide-recherche": {
+      "planche": "premium2-A1-j046.jpg",
+      "promptId": "A1:j046",
+      "job": "j046",
+      "modele": "flux.2-pro",
+      "graine": "9000",
+      "case": [0, 1],
+      "caseNom": "vide-recherche",
+      "sha256Original": "05a54282426989566aafaea8e25e2d357ffcdd449a896c05e2e75daa50cd703b",
+      "sha256Master": "f9a9cfab8ab78c93b5386b4433d799b2ef081471492e66a4bd981ace47189b17",
+      "qualiteAuto": {
+        "magentaResidue": 0.00327,
+        "fill": 0.316,
+        "contrast32": 46.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.316,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {},
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (FLUX.2 Pro via Pollinations), non issue du jeu"
+    }
+  },
+  "tailles": [32, 48, 64, 96, 128, 256, 512],
+  "cout": {
+    "planches": {
+      "A1": 0.05625,
+      "A2 (refusée, débit 0)": 0,
+      "A2b": 0.05625,
+      "A3 (2 MP)": 0.03375
+    },
+    "total": 0.14625,
+    "plafond": 0.16875
+  },
+  "abandonnees": [
+    "A1 bas-gauche et bas-droite (caisses à objectifs, pas une radio ni une coupe)",
+    "vide-hors-ligne-alt",
+    "trophee-saison-alt (variantes conservées dans l'original)"
+  ]
+}
