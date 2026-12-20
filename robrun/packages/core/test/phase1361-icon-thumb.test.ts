@@ -54,4 +54,8 @@ describe('vignettes Discord (13.6.1)', () => {
     const strip = (e: E) => ({ ...e, thumbnail: undefined, url: undefined, fields: undefined });
     expect(strip(e2)).toEqual(strip(e1));
   });
+  it('rappel et départ ont leur icône dédiée', () => {
+    expect(MESSAGE_ICON.reminder).toBe('notif-rappel');
+    expect(MESSAGE_ICON.departure).toBe('notif-depart');
+  });
 });

@@ -1,6 +1,6 @@
 # Étude des crédits Quest Pollinations — phase 13.6.1 (20/12/2026)
 
-> Lecture seule : **aucune génération, aucune dépense** n'a été faite pour cette étude. Sources : catalogue en direct
+> **Mise à jour 20/12/2026 (après essai)** : la nouvelle clé « Quest Balance Only » est installée comme secret réseau ; elle a été vérifiée en lecture seule (`GET /account/key` → `valid: true`, `questPollenOnly: true`, aucun plafond propre) et chaque génération a laissé le solde payant inchangé (0,18625). Résultats de l'essai : `docs/RAPPORT-QUEST-13-6-1.md`. Les sections 3 et 5 ci-dessous décrivent l'état AVANT l'essai (historique conservé). Sources : catalogue en direct
 > `gen.pollinations.ai/image/models` (relevé le 20/12/2026), `/account/balance`, documentation officielle lue par sous-agent.
 
 ## 1. Soldes relevés
@@ -52,5 +52,5 @@ Après création de la clé « Quest seule » : (1) `klein-4b` 1 planche 2×2 �
 
 - `tools/imagegen/lib/quest.mjs` : garde pure (clé Quest seule obligatoire, liste de modèles, refus `paid_only` et tarifs variables, plafond d'étape 0,15 puis 0,80, réserve, solde Quest suffisant) et `questDelta` (arrêt si le solde payant baisse).
 - CLI : `quest-plan` (lecture seule : soldes séparés, modèles compatibles) et `quest-one` (une génération, soldes avant/après, journal `depenses-quest.jsonl`, code de sortie 4 si le payant baisse).
-- `imagegen.config.json` : bloc `questBudget` (`exclusiveKeyConfirmed: false` par défaut → **tout appel est refusé tant que ce drapeau n'est pas passé à `true` après création de la clé Quest seule**), aucune recharge.
+- `imagegen.config.json` : bloc `questBudget` (plafond 0,80, étape 0,15, `autoTopUp: "jamais"`, modèles autorisés). **Le drapeau `exclusiveKeyConfirmed` a été supprimé** : l'exclusivité est désormais vérifiée EN DIRECT avant chaque appel (`keyInfo().questPollenOnly === true`), la clé n'est jamais lue (secret injecté par le proxy), aucune variable `POLLINATIONS_QUEST_KEY`.
 - Test : `packages/core/test/imagegen-quest.test.ts` (4 tests, aucun réseau).

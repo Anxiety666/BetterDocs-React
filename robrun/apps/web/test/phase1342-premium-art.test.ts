@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../src/lib/game-icons.manifest.json';
-import { referencedIconIds, levelIcon, LEVEL_EMBLEM_BY_BAND, MEDAL_ICON } from '../src/lib/premium-art';
+import { levelRingIcon, gradeIcon, referencedIconIds, levelIcon, LEVEL_EMBLEM_BY_BAND, MEDAL_ICON } from '../src/lib/premium-art';
 import { iconSrc, ICON_SIZES } from '../src/lib/game-icons';
 
 const ROOT = join(__dirname, '..', '..', '..');
@@ -69,5 +69,38 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
     for (const f of files) expect(f, f).toMatch(/^[a-z0-9-]+-(32|48|64|96|128|256|512)\.webp$/u);
     for (const id of manifest.available)
       for (const n of [32, 48, 64, 96, 128, 256, 512]) expect(files, `${id}-${n}`).toContain(`${id}-${n}.webp`);
+  });
+});
+
+describe('anneaux de niveau et grades (13.6.1)', () => {
+  it('choisit l’anneau par palier et n’invente aucun grade hors plage', () => {
+    expect([1, 29, 30, 59, 60, 89, 90, 100].map(levelRingIcon)).toEqual([
+      'anneau-niveau-acier',
+      'anneau-niveau-acier',
+      'anneau-niveau-bronze',
+      'anneau-niveau-bronze',
+      'anneau-niveau-or',
+      'anneau-niveau-or',
+      'anneau-niveau-mythe',
+      'anneau-niveau-mythe',
+    ]);
+    expect([5, 10, 19, 20, 39, 40, 49, 50, 60, 74, 75, 89, 90].map(gradeIcon)).toEqual([
+      null,
+      'grade-eclaireur',
+      'grade-eclaireur',
+      null,
+      null,
+      'grade-tacticien',
+      'grade-tacticien',
+      null,
+      'grade-champion',
+      'grade-champion',
+      'grade-legende',
+      'grade-legende',
+      null,
+    ]);
+  });
+  it('les icônes utilisées sont toutes au manifeste', () => {
+    for (const id of referencedIconIds()) expect(manifest.available, id).toContain(id);
   });
 });

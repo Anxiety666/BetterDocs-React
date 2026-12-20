@@ -1,5 +1,7 @@
 # Catalogue des prochaines générations — lots B à E (phase 13.6.1)
 
+> **Lots B à E : générés et intégrés le 20/12/2026 en z-image-turbo (Quest, 0,1365 pollen, 0 payant) — voir `docs/RAPPORT-QUEST-13-6-1.md`. Le tableau ci-dessous est l'estimation FLUX.2 Pro d'origine, conservée pour mémoire.**
+
 **Aucune de ces générations n'est lancée ni autorisée.** Les prompts et la file sont prêts (`tools/imagegen/premium-prompts-13-6-1.json`, `premium-queue-13-6-1.mjs`) ; rien ne part sans une nouvelle autorisation écrite de l'utilisateur ET une recharge (le solde payant de 0,18625 ne couvre pas tout, et le plafond cumulé de 1,90 laisse 0,08625).
 
 Coût mesuré : planche 2×2 à 4 MP = 0,05625 pollen (2 MP = 0,03375). Une planche refusée par la modération est facturée 0 (constaté en 13.6.1, A2) mais doit être reformulée.
