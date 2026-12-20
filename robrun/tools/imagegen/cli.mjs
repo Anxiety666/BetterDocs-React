@@ -53,6 +53,7 @@ const scenes = JSON.parse(fs.readFileSync(path.join(here, 'prompts.json'), 'utf8
 const universes = JSON.parse(fs.readFileSync(path.join(here, 'universes.json'), 'utf8'));
 const budgetCfg = () => ({ ...cfg.budget, allowedModels: [...cfg.budget.allowedModels, ...(readState()?.extraModels ?? [])] });
 const [cmd = 'status', ...rest] = process.argv.slice(2);
+if (cmd.startsWith('quest-')) process.env.IMAGEGEN_QUEST = '1';
 const arg = (n, d) => (rest.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
 const flag = (n) => rest.includes(`--${n}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

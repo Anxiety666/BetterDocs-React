@@ -60,7 +60,12 @@ function classify(r, provider) {
   if (r.status !== 200) throw new Unavailable(`${provider}: HTTP ${r.status} ${text(r)}`);
 }
 
-const bearer = (name) => (process.env[name] ? { Authorization: `Bearer ${process.env[name]}` } : {});
+// Mode Quest (IMAGEGEN_QUEST=1, posé par les commandes quest-*) : la clé « Quest seul » (POLLINATIONS_QUEST_KEY) remplace l'ancienne ;
+// sans elle, aucun appel de génération n'est autorisé (voir lib/quest.mjs). Les deux clés restent séparées.
+const bearer = (name) => {
+  const n = process.env.IMAGEGEN_QUEST === '1' && name === 'POLLINATIONS_API_KEY' ? 'POLLINATIONS_QUEST_KEY' : name;
+  return process.env[n] ? { Authorization: `Bearer ${process.env[n]}` } : {};
+};
 
 export const PROVIDERS = {
   pollinations: {
