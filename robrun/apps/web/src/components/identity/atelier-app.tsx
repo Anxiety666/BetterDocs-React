@@ -65,6 +65,7 @@ const toView = (i: CosmeticDto): CosmeticView => ({
   tint: i.tint,
   icon: i.icon,
   frameStyle: i.frameStyle,
+  hole: i.hole,
   scene: i.scene,
   position: i.position,
 });

@@ -209,7 +209,10 @@ export function EnPartie({
 
   return (
     <div className={`mx-auto grid max-w-3xl ${gap} pb-8`} data-reduce-motion={reduceMotion === true ? 'true' : undefined}>
-      <section aria-labelledby="ep-now" className="card flex flex-wrap items-center justify-between gap-3 p-4">
+      <section
+        aria-labelledby="ep-now"
+        className={`card pk-bg ${awake ? 'pk-nuit' : 'pk-cabine'} flex flex-wrap items-center justify-between gap-3 p-4`}
+      >
         <div>
           <h2 id="ep-now" className="eyebrow">
             Heure du clan (Paris)
@@ -389,7 +392,7 @@ export function EnPartie({
         </nav>
       )}
 
-      <section aria-labelledby="ep-install" className="card p-4">
+      <section aria-labelledby="ep-install" className="card pk-bg pk-installer p-4">
         <h2 id="ep-install" className="eyebrow flex items-center gap-2">
           <GameIcon id={POCKET_ICON.install} size={24} />
           Application

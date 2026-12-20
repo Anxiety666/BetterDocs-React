@@ -299,6 +299,8 @@ const squadSchema = z
     objective: z.string().max(400).optional(),
     specialties: z.array(z.string().max(40)).max(8).optional(),
     leaderUserId: z.string().regex(ID).nullable().optional(),
+    /** Bannière cosmétique : absente = inchangée, null = par défaut ; la valeur est revalidée par le cœur (catalogue fermé). */
+    bannerKey: z.string().max(40).nullable().optional(),
     expiresAtLocal: localDate.nullable().optional(),
     members: z
       .array(z.object({ userId: z.string().regex(ID), function: z.string().max(60).optional() }).strict())
@@ -350,6 +352,7 @@ export async function handleSquadSave(deps: Deps, req: Request, id: string | nul
     leaderUserId: d.leaderUserId ?? null,
     expiresAt,
     memberUserIds: d.members,
+    bannerKey: d.bannerKey,
   });
   return r.ok ? jsonResponse({ id: r.id }, id ? 200 : 201) : failure(r);
 }

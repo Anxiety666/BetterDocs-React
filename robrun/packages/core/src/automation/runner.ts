@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { AUTOMATION_GROUP_ICON, iconThumbnail } from '../discord/icon-thumb';
+import { AUTOMATION_GROUP_ICON, bannerImage, iconThumbnail, type DiscordBanner } from '../discord/icon-thumb';
 import type { PrismaClient } from '@robrun/db';
 import { loadChannelContext, type ChannelContext } from '../announcements/discord-sync';
 import { writeAudit } from '../audit';
@@ -43,6 +43,7 @@ export function withSiteButton(
   siteUrl: string | undefined,
   link: { path: string; label: string } | null,
   iconId?: string,
+  banner?: DiscordBanner,
 ): DiscordMessageBody {
   if (!siteUrl || !link || !/^https?:\/\//.test(siteUrl)) return body;
   const url = `${siteUrl.replace(/\/+$/, '')}${link.path}`;
@@ -51,9 +52,22 @@ export function withSiteButton(
   // Phase 13.6.1 : vignette d'icône d'univers (https seulement, jamais en mode anonymisé : ce chemin n'est pas pris alors).
   const thumb = iconId ? iconThumbnail(siteUrl, iconId) : null;
   const first = withButton.embeds[0] as Record<string, unknown> | undefined;
-  if (!thumb || !first || first.thumbnail) return withButton;
-  return { ...withButton, embeds: [{ ...first, thumbnail: thumb }, ...withButton.embeds.slice(1)] };
+  if (!first) return withButton;
+  // Phase 13.6.1 : bannière illustrée des rapports récurrents (https seulement ; jamais écrasée si l'embed a déjà une image).
+  const image = banner && !first.image ? bannerImage(siteUrl, banner) : null;
+  const addThumb = thumb && !first.thumbnail ? { thumbnail: thumb } : {};
+  if (!image && !Object.keys(addThumb).length) return withButton;
+  return { ...withButton, embeds: [{ ...first, ...addThumb, ...(image ? { image } : {}) }, ...withButton.embeds.slice(1)] };
 }
+
+/** Rapports récurrents qui reçoivent la bannière « rapport » (décoration seule, aucune donnée). */
+export const REPORT_BANNER_KEYS: ReadonlySet<string> = new Set([
+  'finance_weekly',
+  'staff_report',
+  'events_digest',
+  'events_attendance_summary',
+  'game_summary',
+]);
 
 const LOCK_MS = 120_000;
 const backoffMs = (attempts: number) => Math.min(30_000 * 2 ** Math.max(0, attempts - 1), 15 * 60_000);
@@ -267,7 +281,13 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
     const body =
       verdict.delivery === 'anonymous'
         ? marked
-        : withSiteButton(marked, env.siteUrl, presetLinkOf(row.automationKey), AUTOMATION_GROUP_ICON[def.group]);
+        : withSiteButton(
+            marked,
+            env.siteUrl,
+            presetLinkOf(row.automationKey),
+            AUTOMATION_GROUP_ICON[def.group],
+            REPORT_BANNER_KEYS.has(row.automationKey) ? 'rapport' : undefined,
+          );
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     step = 'adopt';
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));

@@ -20,4 +20,4 @@ Prochaines générations (non autorisées) : `docs/CATALOGUE-PROCHAINES-GENERATI
 
 ## Lots B à E — solde Quest (comptabilité séparée)
 
-Clé « Quest Balance Only » (vérifiée `questPollenOnly`). z-image-turbo : 20 générations, **0,1365 Quest** sur 0,80 autorisés ; **solde payant : 0 débité** (0,18625). Détails : `docs/RAPPORT-QUEST-13-6-1.md`. Cumul payant inchangé : 1,81375 / 1,90.
+Clé « Quest Balance Only » (vérifiée `questPollenOnly`). z-image-turbo : 19 générations facturées (20 lignes dont 1 échec à 0), **0,1365 Quest** sur 0,80 autorisés ; **solde payant : 0 débité** (0,18625). Détails : `docs/RAPPORT-QUEST-13-6-1.md`. Cumul payant inchangé : 1,81375 / 1,90.

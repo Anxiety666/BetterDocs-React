@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { GameIcon } from '../ui/game-icon';
-import { SQUAD_ICON } from '@/lib/premium-art';
+import { SQUAD_BANNERS, squadBannerIcon } from '@robrun/core/src/command/squad-banners';
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
@@ -19,6 +19,7 @@ interface Squad {
   active: boolean;
   expiresAt: string | null;
   leaderUserId: string | null;
+  bannerKey: string | null;
   members: { userId: string; name: string; function: string }[];
   operations: { upcoming: number; done: number };
 }
@@ -29,9 +30,19 @@ interface Draft {
   objective: string;
   specialties: string;
   leaderUserId: string | null;
+  bannerKey: string | null;
   members: { userId: string; name: string; function: string }[];
 }
-const EMPTY: Draft = { id: null, name: '', kind: 'PERMANENT', objective: '', specialties: '', leaderUserId: null, members: [] };
+const EMPTY: Draft = {
+  id: null,
+  name: '',
+  kind: 'PERMANENT',
+  objective: '',
+  specialties: '',
+  leaderUserId: null,
+  bannerKey: null,
+  members: [],
+};
 
 export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; canManage: boolean }) {
   const { data, error, loading, reload } = useGet<{ squads: Squad[]; cards?: CardMap }>('/api/command/squads');
@@ -53,6 +64,7 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
           .map((s) => s.trim())
           .filter(Boolean),
         leaderUserId: draft.leaderUserId,
+        bannerKey: draft.bannerKey,
         members: draft.members.map((m) => ({ userId: m.userId, function: m.function || undefined })),
       },
     });
@@ -144,6 +156,28 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
               />
             </label>
           </div>
+          <fieldset>
+            <legend className="text-xs text-dim">Bannière (décorative : aucun droit, aucun rôle)</legend>
+            <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Bannière de l’escouade">
+              {SQUAD_BANNERS.map((banner) => {
+                const on = draft.bannerKey === banner.key;
+                return (
+                  <button
+                    key={banner.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    aria-label={`${banner.label} — ${banner.hint}`}
+                    title={`${banner.label} — ${banner.hint}`}
+                    className={`squad-banner-pick${on ? ' squad-banner-pick-on' : ''}`}
+                    onClick={() => setDraft({ ...draft, bannerKey: on ? null : banner.key })}
+                  >
+                    <GameIcon id={banner.key} size={48} />
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
           <MemberPicker
             exclude={draft.members.map((m) => m.userId)}
             onPick={(m) => setDraft({ ...draft, members: [...draft.members, { userId: m.id, name: m.name, function: '' }] })}
@@ -211,7 +245,7 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
             <li key={s.id} className="cc-deck p-4">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="display flex items-center gap-2 text-lg">
-                  <GameIcon id={SQUAD_ICON} size={32} className="shrink-0" />
+                  <GameIcon id={squadBannerIcon(s.bannerKey)} size={44} className="squad-banner-card shrink-0" />
                   {s.name}
                 </h3>
                 <span className="cc-pill">{s.kind === 'PERMANENT' ? 'Permanente' : 'Temporaire'}</span>
@@ -256,6 +290,7 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
                         objective: s.objective,
                         specialties: s.specialties.join(', '),
                         leaderUserId: s.leaderUserId,
+                        bannerKey: s.bannerKey,
                         members: s.members,
                       })
                     }

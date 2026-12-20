@@ -1,0 +1,221 @@
+{
+  "phase": "13.6.1 catalogue complémentaire",
+  "scenes": {
+    "card-forge": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA1-s7.png",
+      "sha256Source": "6d164e90bb4668d712fcb94b19568b4f895701c8f11bbd5a1a17ac611ad8ce9c",
+      "usage": "Fond de carte « Forge »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-forge.webp", "card-forge-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "card-veille": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA2-s7.png",
+      "sha256Source": "2b56ccd0f8913068b3f4f76f04bd0199bf91647568e8a74ffad501bec29bb52c",
+      "usage": "Fond de carte « Veille radio »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-veille.webp", "card-veille-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "card-archives": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA3-s11.png",
+      "sha256Source": "c4b1538f80d64bcc064055d33fbbf93103196d9f7ac4cd4a1c2e4add447bee27",
+      "usage": "Fond de carte « Archives »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-archives.webp", "card-archives-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "card-convoi": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA4-s7.png",
+      "sha256Source": "c17fd02aa5c972e02a283fd8d4e26ed52b01a19c5f85cba910c6f36fb8526360",
+      "usage": "Fond de carte « Convoi »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-convoi.webp", "card-convoi-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "card-givre": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA5-s11.png",
+      "sha256Source": "39bd6205ef3a738ba1362168a790f16efb2cf869f71df4ec4b6fe2e42c23ec52",
+      "usage": "Fond de carte « Avant-poste gelé »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-givre.webp", "card-givre-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "card-legende": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/CA6-s7.png",
+      "sha256Source": "6e7302ac55f96b1e03f5127ef170b0d3b3d5299ce013809301b161c30574f377",
+      "usage": "Fond de carte « Légende »",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["card-legende.webp", "card-legende-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "command": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN1-s7.png",
+      "sha256Source": "95910e9ae2b28e6dc08139a17501e8b9d47807bbdca88710a43f235e179138ca",
+      "usage": "COMMAND CENTER",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["command.webp", "command-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "clan": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN2-s7.png",
+      "sha256Source": "528a5d3a08493ca2e573ae9467c77daa0fc567dea4bbce5856f60548bc918e17",
+      "usage": "Annuaire et clan",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["clan.webp", "clan-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "progress": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN3-s7.png",
+      "sha256Source": "eab2778edf86bbb4a9e9db53d9aa59de1ae1b1f8e81cd8fc22a76ddf7cbda0d4",
+      "usage": "PROGRESSION",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["progress.webp", "progress-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "identity": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN4-s7.png",
+      "sha256Source": "716f952630d763c8a9c3145d94b31ccc4578ab4f79a8fa428e07e1d286bab5bd",
+      "usage": "Atelier d’identité",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["identity.webp", "identity-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "pocket": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN5-s7.png",
+      "sha256Source": "15bccb7e93e60f7d9dc8ca1fc5ecd563e6c4ad5028cda0b6306882a26a2f6d4e",
+      "usage": "En partie",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["pocket.webp", "pocket-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "help": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN6-s11.png",
+      "sha256Source": "5e6fe5d6ffde6e2ade632be6b88f0f004e06115ee7838e29912a1c8e05ddd755",
+      "usage": "Aide",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["help.webp", "help-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "bank": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN7-s7.png",
+      "sha256Source": "9676f2c830501be709c45720c68ca70886f2a114bde7bbf4db1582cb5b327114",
+      "usage": "Banque du clan",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["bank.webp", "bank-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "seasons": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/UN8-s11.png",
+      "sha256Source": "2c47196e8b94891a09171f6179b928dcd27215a811605f707c5357e46226daa2",
+      "usage": "Saisons",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["seasons.webp", "seasons-tel.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "pocket-cabine": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/MO1-s7.png",
+      "sha256Source": "dd20907fa0feadd6279f0177968a4c45229857079c49ae545aab1671fde215ff",
+      "usage": "En partie : en-tête",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["pocket-cabine.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "pocket-couloir": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/MO2-s7.png",
+      "sha256Source": "ca431af710cbc56b6f0519dd19aa4f6352db6d1147c264a8d1f84c7fcca6d2fc",
+      "usage": "Feuille de menu mobile",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["pocket-couloir.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "pocket-installer": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/MO3-s7.png",
+      "sha256Source": "538840a33d98e3f06c41efa8e61f5515e7fe8c9c35c9248809d5a7ae37c4138f",
+      "usage": "Carte d’installation de l’application",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["pocket-installer.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "pocket-nuit": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/MO4-s7.png",
+      "sha256Source": "35866d54ac865a604eebc7c1f868e5b1ba0ccf3dfeb9185e7473f0a6aad9eed2",
+      "usage": "En partie : écran maintenu allumé (veille)",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["pocket-nuit.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-depart": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB1-s7.png",
+      "sha256Source": "e3269f5d4e3507255024e84a7fcc83dae1f778176971b5dc35be73f497f0ebe5",
+      "usage": "Embed de départ collectif",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-depart.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-operation": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB2-s7.png",
+      "sha256Source": "b5d677348e92492c9a76e80f2a7095afa4974eaad33ad30a769b964df9343541",
+      "usage": "Embed d’opération",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-operation.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-niveau": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB3-s7.png",
+      "sha256Source": "9fe0dbc2d0d243487b12f72a7d134f909df79b5684837504eac72a31d0135ebd",
+      "usage": "Embed de niveau atteint",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-niveau.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-saison": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB4-s7.png",
+      "sha256Source": "90964c2d6dbf96989f1fbabf1ded8635a3cd46f32530efae509ed7dc326cbafe",
+      "usage": "Embed de fin de saison",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-saison.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-rapport": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB5-s7.png",
+      "sha256Source": "83da3ee36a48597e759d483f99e98b75cbb731c5e31645d4782a83fbbec87abd",
+      "usage": "Embed de rapport hebdomadaire",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-rapport.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    },
+    "discord-accueil": {
+      "source": "assets/illustrations/imagegen/catalogue-13-6-1/DB6-s7.png",
+      "sha256Source": "c1159236beba00c26e8a77d326a2e0682906b5c27dede3cbe3ec384ffdea5b62",
+      "usage": "Embed d’accueil et d’aide",
+      "modele": "tongyi-mai/z-image-turbo (Pollinations, crédits Quest)",
+      "fichiers": ["discord-accueil.webp"],
+      "origine": "illustration originale générée par IA, non issue du jeu ; site privé seulement",
+      "revueHumaine": "retenue"
+    }
+  }
+}

@@ -20,6 +20,7 @@ import {
   type PlayerIdentity,
   type ProfileData,
   type Recorded,
+  bannerImage,
 } from '@robrun/core';
 
 /** Représentations JSON de l'API Discord (acceptées telles quelles par discord.js) : aucune dépendance au client pour les tester. */
@@ -413,6 +414,7 @@ export function helpEmbed(
         ]
       : [];
   const botThumb = iconThumb(siteUrl, 'bot-embleme');
+  const welcomeBanner = bannerImage(siteUrl, 'accueil');
   const hasStaff = !start && shown.some((x) => x.list.some(isStaffCommand));
   const embed: Embed = {
     ...base(COLOR.brand),
@@ -430,6 +432,7 @@ export function helpEmbed(
               (nav ? ' Choisissez une catégorie ci-dessous pour la voir en détail.' : ''),
     ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
     ...(botThumb ? { thumbnail: botThumb } : {}),
+    ...(start && welcomeBanner ? { image: welcomeBanner } : {}),
   };
   if (hasStaff && embed.description)
     embed.description += '\n🛡️ = commande réservée au staff. Choisissez une commande dans le menu pour voir sa fiche avec des exemples.';

@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { ALTERNATIVES, DIR, ORIGINALS, loadQueue, log, readHistory, saveQueue } from './lib/store.mjs';
 import { AuthRequired, OutOfCredits, PROVIDERS, RateLimit, Unavailable } from './lib/providers.mjs';
 import { inspect } from './lib/quality.mjs';
-import { checkQuest, questDelta, questLedger, questPrice, questSpent, readQuestLedger } from './lib/quest.mjs';
+import { checkQuest, questDelta, questLedger, questPrice, questSpent, readQuestLedger, reconcileQuest } from './lib/quest.mjs';
 import { checkBudget, learnCost, ledger, readLedger, readState, spentSoFar } from './lib/budget.mjs';
 import {
   CRITERIA,
@@ -114,6 +114,14 @@ async function main() {
       }
       return;
     }
+    case 'quest-reconcile': {
+      // Lecture seule : contrôle du journal Quest contre les soldes réels.
+      const live = await PROVIDERS.pollinations.balance();
+      const r = reconcileQuest(readQuestLedger(), live);
+      console.log(JSON.stringify({ ...r, soldeQuestReel: live.tier, soldePayantReel: live.paid }, null, 2));
+      if (!r.ok) process.exit(5);
+      return;
+    }
     case 'quest-one': {
       // Une seule génération, soldes relus avant ET après, arrêt si le solde payant baisse. Refus sans clé Quest seule déclarée.
       const model = arg('model', '');
@@ -130,7 +138,19 @@ async function main() {
       const before = await prov.balance();
       const rows = readQuestLedger();
       const learned = rows.filter((r) => r.model === model && r.mp === mp && r.tierSpent > 0).at(-1)?.tierSpent;
-      const plan = checkQuest({ qcfg, keyInfo, entry, model, before, spent: questSpent(rows), mp, learned });
+      const stage = arg('stage', '');
+      const stageSpent = questSpent(rows.filter((r) => r.stage === stage && stage));
+      const plan = checkQuest({
+        qcfg,
+        keyInfo,
+        entry,
+        model,
+        before,
+        spent: questSpent(rows),
+        stageSpent: stage ? stageSpent : undefined,
+        mp,
+        learned,
+      });
       console.log(
         `Quest OK : prix ${plan.price}, réserve ${plan.reserve}, plafond ${plan.cap} ; avant : Quest ${before.tier}, payant ${before.paid}`,
       );
@@ -158,6 +178,9 @@ async function main() {
         paidBefore: before.paid,
         paidAfter: after.paid,
         error: err?.name,
+        stage: arg('stage', '') || undefined,
+        label: arg('label', '') || undefined,
+        out: path.basename(outPath),
       });
       if (!d.ok) {
         console.error(`ALERTE : le solde PAYANT a baissé de ${d.paidSpent}. Arrêt immédiat, plus aucun appel.`);

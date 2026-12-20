@@ -43,6 +43,22 @@ const grep = (word, dirs) => {
 const DIRS = ['apps/web/src', 'apps/bot/src', 'packages/core/src'];
 const importers = {};
 for (const c of consts) importers[c.name] = grep(c.name, DIRS).filter((f) => !f.endsWith('premium-art.ts'));
+// Une constante peut n'être lue que par une fonction exportée du même fichier (ex. trophyHeroIcon) : ses importeurs comptent.
+for (const m of art.matchAll(/export function (\w+)[^{]*\{([\s\S]*?)\n\}/g)) {
+  for (const c of consts) {
+    if (new RegExp(`\\b${c.name}\\b`).test(m[2])) {
+      importers[c.name] = [...new Set([...importers[c.name], ...grep(m[1], DIRS).filter((f) => !f.endsWith('premium-art.ts'))])];
+    }
+  }
+}
+// Identifiants construits par gabarit dans le cœur (ex. `cadre-${key}`) : usage reconnu seulement si le gabarit existe réellement.
+const TEMPLATES = [{ prefix: 'cadre-', file: 'packages/core/src/identity/catalog.ts', pattern: '`cadre-${' }];
+for (const t of TEMPLATES) {
+  const src = fs.readFileSync(path.join(ROOT, t.file), 'utf8');
+  if (!src.includes(t.pattern)) continue;
+  for (const c of consts)
+    if (c.ids.every((id) => id.startsWith(t.prefix))) importers[c.name] = [...new Set([...importers[c.name], t.file])];
+}
 // références directes dans le cœur/bot (hors manifeste, hors catalogue central)
 const direct = (id) => grep(id, DIRS).filter((f) => !f.endsWith('premium-art.ts'));
 

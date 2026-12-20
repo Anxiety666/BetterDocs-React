@@ -49,14 +49,20 @@ export type HeaderVariantId = 'immersive' | 'compact' | 'editorial' | 'functiona
 export function headerVariantOf(href: string): HeaderVariantId {
   if (href.startsWith('/admin')) return 'functional';
   if (['/encyclopedie', '/renseignements'].includes(href)) return 'immersive';
-  if (['/annonces', '/aide'].includes(href)) return 'editorial';
+  if (href === '/annonces') return 'editorial';
   if (href === '/profil') return 'contextual';
   return 'compact';
 }
 
 /** Illustration d'ambiance d'une page à en-tête compact (ordinateur seulement) ; null = aucune (finances, administration…). */
-export function sceneOf(href: string): UniverseId | 'ops' | null {
+export type PhotoOnlyScene = 'identity' | 'pocket' | 'help' | 'bank';
+export function sceneOf(href: string): UniverseId | 'ops' | PhotoOnlyScene | null {
   if (href.startsWith('/operations')) return 'ops';
+  // Catalogue complémentaire 13.6.1 : pages qui n'avaient aucune illustration (atelier, En partie, aide, finances et banque).
+  if (href.startsWith('/profil/atelier')) return 'identity';
+  if (href.startsWith('/en-partie')) return 'pocket';
+  if (href.startsWith('/aide')) return 'help';
+  if (href.startsWith('/banque') || href.startsWith('/finances')) return 'bank';
   const u = universeOf(href);
   return u === 'command' || u === 'academy' || u === 'strategy' || u === 'live' || u === 'intel' || u === 'progress' ? u : null;
 }

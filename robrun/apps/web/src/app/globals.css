@@ -2030,6 +2030,26 @@ html {
   background: conic-gradient(from 200deg, #fff0b8, var(--idf), #a8741a, var(--idf), #fff0b8);
   box-shadow: 0 0 14px color-mix(in srgb, var(--idf) 45%, transparent);
 }
+/* Cadre à anneau illustré : l'avatar (cercle) est sous l'image, dont l'ouverture est transparente ; pas d'anneau CSS ni de halo. */
+.idf.idf-ring {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.idf-ring > .idf-ring-in {
+  border: 0;
+}
+.idf-ring-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.55));
+}
+.idf.idf-ring::after {
+  display: none;
+}
 .idf-badge {
   position: absolute;
   right: -22%;
@@ -2274,6 +2294,93 @@ html[data-motion='reduce'] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
+}
+
+/* Catalogue complémentaire 13.6.1 : bannières d'escouade, trophées illustrés, cadres et saisons. Animations légères (transform/opacity),
+   désactivées en mouvement réduit (système ou atelier). */
+.squad-banner-pick {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 4rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.03);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.squad-banner-pick:hover {
+  transform: translateY(-2px);
+  border-color: rgb(255 255 255 / 0.28);
+}
+.squad-banner-pick-on {
+  border-color: var(--u, #f2b84b);
+  background: color-mix(in srgb, var(--u, #f2b84b) 14%, transparent);
+}
+.squad-banner-card {
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 0.5));
+}
+.trophy-hero img {
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.6));
+  transition: transform 220ms ease;
+}
+.trophy-card:hover .trophy-hero img,
+li:hover > .trophy-hero img {
+  transform: translateY(-2px) scale(1.04);
+}
+.trophy-hero[data-locked='true'] img {
+  transform: none;
+}
+.season-crate {
+  transition: transform 220ms ease;
+}
+.season-card:hover .season-crate {
+  transform: translateY(-2px) rotate(-1.5deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .squad-banner-pick,
+  .trophy-hero img,
+  .season-crate {
+    transition: none;
+  }
+  .squad-banner-pick:hover,
+  .trophy-card:hover .trophy-hero img,
+  li:hover > .trophy-hero img,
+  .season-card:hover .season-crate {
+    transform: none;
+  }
+}
+html[data-motion='reduce'] :is(.squad-banner-pick, .trophy-hero img, .season-crate) {
+  transition: none;
+}
+html[data-motion='reduce'] :is(.squad-banner-pick:hover, .trophy-card:hover .trophy-hero img, .season-card:hover .season-crate) {
+  transform: none;
+}
+
+/* Fonds mobiles décoratifs (13.6.1) : téléphone seulement, voile sombre pour la lisibilité, chargés à l'affichage de l'élément. */
+@media (max-width: 767px) {
+  .pk-bg {
+    background-color: var(--panel, #14161a);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+  .pk-cabine {
+    background-image: linear-gradient(rgb(10 12 16 / 0.72), rgb(10 12 16 / 0.82)), url('/scenes/pocket-cabine.webp');
+  }
+  .pk-nuit {
+    background-image: linear-gradient(rgb(6 8 14 / 0.68), rgb(6 8 14 / 0.84)), url('/scenes/pocket-nuit.webp');
+  }
+  .pk-couloir {
+    background-image: linear-gradient(rgb(12 14 18 / 0.8), rgb(12 14 18 / 0.92) 55%), url('/scenes/pocket-couloir.webp');
+    background-size: cover;
+    background-position: top center;
+  }
+  .pk-installer {
+    background-image: linear-gradient(rgb(10 12 16 / 0.74), rgb(10 12 16 / 0.86)), url('/scenes/pocket-installer.webp');
+  }
 }
 
 /* Présentation « compacte » (atelier d'identité) : resserre aussi les tableaux, listes et tuiles des autres écrans. */

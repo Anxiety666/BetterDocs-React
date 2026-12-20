@@ -2,6 +2,7 @@ import type { PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import type { PermissionKey } from '../permissions';
 import { cleanText } from '../text';
+import { isSquadBannerKey } from './squad-banners';
 import { bestSlots, type BestSlot, type DeclaredSlot } from './templates';
 
 type Perms = ReadonlySet<PermissionKey>;
@@ -192,6 +193,8 @@ export interface SquadInput {
   leaderUserId?: string | null;
   expiresAt?: Date | null;
   memberUserIds?: { userId: string; function?: string }[];
+  /** Bannière cosmétique : `undefined` = inchangée, `null` = par défaut, sinon identifiant du catalogue (refusé s'il est inconnu). */
+  bannerKey?: string | null;
 }
 const canManageSquads = (p: Perms) => p.has('events.update');
 
@@ -202,6 +205,8 @@ export async function saveSquad(prisma: PrismaClient, actor: Who, id: string | n
   if (name.length < 2) return { ok: false, code: 'invalid', message: 'Le nom doit comporter au moins 2 caractères.' };
   const members = input.memberUserIds ?? [];
   if (new Set(members.map((m) => m.userId)).size !== members.length) return { ok: false, code: 'invalid' };
+  if (input.bannerKey !== undefined && input.bannerKey !== null && !isSquadBannerKey(input.bannerKey))
+    return { ok: false, code: 'invalid', message: 'Bannière inconnue.' };
   return prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'squads'}, 0))`;
     const settings = await tx.commandSettings.findUnique({ where: { id: 'command' } });
@@ -218,6 +223,7 @@ export async function saveSquad(prisma: PrismaClient, actor: Who, id: string | n
       specialties: [...new Set((input.specialties ?? []).map((s) => txt(s, 30)).filter(Boolean))].slice(0, 8),
       leaderUserId: input.leaderUserId ?? null,
       expiresAt: input.kind === 'TEMPORARY' ? (input.expiresAt ?? null) : null,
+      ...(input.bannerKey !== undefined ? { bannerKey: input.bannerKey } : {}),
     };
     let squadId = id;
     if (id) {
@@ -270,6 +276,8 @@ export interface SquadDto {
   active: boolean;
   expiresAt: Date | null;
   leaderUserId: string | null;
+  /** Bannière cosmétique valide, ou null (défaut). */
+  bannerKey: string | null;
   members: { userId: string; name: string; function: string }[];
   /** Opérations passées/à venir (nombre) — historique autorisé = opérations non annulées. */
   operations: { upcoming: number; done: number };
@@ -298,6 +306,7 @@ export async function listSquads(prisma: PrismaClient, viewer: Who, now: Date, i
       active: s.active,
       expiresAt: s.expiresAt,
       leaderUserId: s.leaderUserId,
+      bannerKey: isSquadBannerKey(s.bannerKey) ? s.bannerKey : null,
       members: s.members
         .filter((m) => m.user.inGuild)
         .map((m) => ({ userId: m.userId, name: m.user.globalName ?? m.user.username, function: m.function })),

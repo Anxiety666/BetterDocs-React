@@ -1,6 +1,6 @@
 # Audit du catalogue cosmétique (phase 13.5.1)
 
-Généré par `npx tsx scripts/identity-audit.ts`. 29 cosmétiques propres à l’identité + 12 titres.
+Généré par `npx tsx scripts/identity-audit.ts`. 43 cosmétiques propres à l’identité + 12 titres.
 
 ## Utilité par catégorie
 
@@ -24,6 +24,14 @@ Généré par `npx tsx scripts/identity-audit.ts`. 29 cosmétiques propres à l�
 | Cadre du diplômé (`frame:diplome`) | Cadres | RARE | Trophée « Diplômé » : 1 parcours d’Académie terminé en entier. | non |
 | Cadre de vétéran (`frame:veteran`) | Cadres | EPIC | Atteindre le niveau 30. | non |
 | Cadre couronné (`frame:couronne`) | Cadres | LEGENDARY | Atteindre le niveau 75. | non |
+| Cadre de ronces (`frame:ronce`) | Cadres | UNCOMMON | Atteindre le niveau 5. | non |
+| Cadre de sentinelle (`frame:sentinelle`) | Cadres | RARE | Opérations réellement effectuées : 10. | non |
+| Cadre de forge (`frame:forge`) | Cadres | RARE | Atteindre le niveau 20. | non |
+| Cadre du cartographe (`frame:cartographe`) | Cadres | RARE | Objectifs collectifs auxquels vous avez contribué : 3. | non |
+| Cadre de givre (`frame:givre`) | Cadres | EPIC | Saisons jouées : 1. | non |
+| Cadre de laurier (`frame:laurier`) | Cadres | EPIC | Trophée « Érudit » : 15 quiz réussis (70 % ou plus). | non |
+| Cadre du phare (`frame:phare`) | Cadres | EPIC | Atteindre le niveau 50. | non |
+| Cadre de l’aube (`frame:aube`) | Cadres | LEGENDARY | Atteindre le niveau 90. | non |
 | Quartier général (`banner:quartier-general`) | Bannières | COMMON | Disponible pour tous les membres. | non |
 | Bibliothèque (`banner:bibliotheque`) | Bannières | UNCOMMON | Modules d’Académie terminés : 1. | non |
 | Amphithéâtre (`banner:amphitheatre`) | Bannières | RARE | Trophée « Studieux » : 5 modules d’Académie terminés. | non |
@@ -32,6 +40,12 @@ Généré par `npx tsx scripts/identity-audit.ts`. 29 cosmétiques propres à l�
 | Poste de renseignement (`banner:poste-de-renseignement`) | Bannières | RARE | Trophée « Érudit » : 10 quiz réussis (70 % ou plus). | non |
 | Nuit du clan (`banner:nuit-du-clan`) | Bannières | EPIC | Atteindre le niveau 25. | non |
 | Aube légendaire (`banner:aube-legendaire`) | Bannières | LEGENDARY | Atteindre le niveau 75. | non |
+| Forge du clan (`banner:carte-forge`) | Bannières | RARE | Défis accomplis : 10. | non |
+| Veille radio (`banner:carte-veille`) | Bannières | UNCOMMON | Semaines actives : 8. | non |
+| Archives (`banner:carte-archives`) | Bannières | RARE | Modules d’Académie terminés : 10. | non |
+| Convoi (`banner:carte-convoi`) | Bannières | RARE | Départs collectifs effectués : 2. | non |
+| Avant-poste gelé (`banner:carte-givre`) | Bannières | EPIC | Saisons jouées : 2. | non |
+| Légende (`banner:carte-legende`) | Bannières | LEGENDARY | Atteindre le niveau 90. | non |
 | Braise (`accent:braise`) | Couleurs | COMMON | Disponible pour tous les membres. | non |
 | Ambre (`accent:ambre`) | Couleurs | COMMON | Disponible pour tous les membres. | non |
 | Sauge (`accent:sauge`) | Couleurs | COMMON | Disponible pour tous les membres. | non |

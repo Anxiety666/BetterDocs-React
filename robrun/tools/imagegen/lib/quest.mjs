@@ -35,7 +35,7 @@ export function questPrice(entry, mp = 1) {
  * Lève une erreur (rien n'est dépensé) si l'appel ne peut pas être garanti Quest seul.
  * `learned` = coût mesuré précédemment pour ce modèle/taille (sinon réserve ×4 du tarif affiché).
  */
-export function checkQuest({ qcfg, keyInfo, entry, model, before, spent, mp, learned }) {
+export function checkQuest({ qcfg, keyInfo, entry, model, before, spent, stageSpent, mp, learned }) {
   if (!qcfg) throw new Error('configuration questBudget absente');
   if (qcfg.autoTopUp !== 'jamais') throw new Error('recharge automatique interdite');
   if (!keyInfo?.valid || keyInfo.questPollenOnly !== true)
@@ -45,7 +45,12 @@ export function checkQuest({ qcfg, keyInfo, entry, model, before, spent, mp, lea
   const price = questPrice(entry, mp);
   const reserve = learned ? Number((learned * 1.25).toFixed(6)) : Number((price * 2).toFixed(6));
   const cap = Math.min(qcfg.maxSpendPollen, qcfg.stageMaxPollen ?? qcfg.maxSpendPollen);
-  if (spent + reserve > cap + EPS) throw new Error(`budget Quest : dépensé ${spent} + réserve ${reserve} > plafond ${cap}`);
+  // Plafond total (cumul de toutes les étapes) PUIS plafond de l'étape courante (dépense de l'étape seulement si `stageSpent` est fourni).
+  if (spent + reserve > qcfg.maxSpendPollen + EPS)
+    throw new Error(`budget Quest : dépensé ${spent} + réserve ${reserve} > plafond total ${qcfg.maxSpendPollen}`);
+  const stageUsed = stageSpent ?? spent;
+  if (stageUsed + reserve > (qcfg.stageMaxPollen ?? qcfg.maxSpendPollen) + EPS)
+    throw new Error(`budget Quest : dépensé ${stageUsed} + réserve ${reserve} > plafond ${cap}`);
   if ((before.tier ?? 0) < reserve) throw new Error(`solde Quest insuffisant (${before.tier} < ${reserve})`);
   return { price, reserve, cap };
 }
@@ -55,4 +60,34 @@ export function questDelta(before, after) {
   const tierSpent = Number((before.tier - after.tier).toFixed(6));
   const paidSpent = Number((before.paid - after.paid).toFixed(6));
   return { tierSpent, paidSpent, ok: paidSpent <= EPS };
+}
+
+/**
+ * Réconciliation du journal : chaîne des soldes continue, aucun doublon (même horodatage + même solde avant), somme = baisse du solde Quest,
+ * solde payant constant. Retourne des constats lisibles ; `ok` = aucun écart.
+ */
+export function reconcileQuest(rows, live) {
+  const issues = [];
+  const seen = new Set();
+  rows.forEach((r, i) => {
+    const key = `${r.at}|${r.tierBefore}`;
+    if (seen.has(key)) issues.push(`doublon ligne ${i + 1} (${r.at})`);
+    seen.add(key);
+    if (i > 0 && Math.abs(r.tierBefore - rows[i - 1].tierAfter) > 1e-6)
+      issues.push(`rupture de chaîne ligne ${i + 1} : solde avant ${r.tierBefore} ≠ solde après précédent ${rows[i - 1].tierAfter}`);
+    if (Math.abs(r.tierBefore - r.tierAfter - (r.tierSpent ?? 0)) > 1e-6)
+      issues.push(`ligne ${i + 1} : tierSpent incohérent avec les soldes`);
+    if ((r.paidSpent ?? 0) > 1e-9) issues.push(`ligne ${i + 1} : solde PAYANT débité (${r.paidSpent})`);
+  });
+  const spent = questSpent(rows);
+  const billed = rows.filter((r) => (r.tierSpent ?? 0) > 0).length;
+  const failed = rows.length - billed;
+  const first = rows[0];
+  const drop = first && live ? Number((first.tierBefore - live.tier).toFixed(6)) : null;
+  if (live && first && Math.abs(drop - spent) > 1e-6) issues.push(`écart avec le solde réel : journal ${spent} ≠ baisse constatée ${drop}`);
+  if (live && first && Math.abs(first.paidBefore - live.paid) > 1e-9)
+    issues.push(`solde payant modifié : ${first.paidBefore} → ${live.paid}`);
+  const byModel = {};
+  for (const r of rows) byModel[r.model] = Number(((byModel[r.model] ?? 0) + (r.tierSpent ?? 0)).toFixed(6));
+  return { ok: issues.length === 0, issues, rows: rows.length, billed, failed, spent, drop, byModel };
 }

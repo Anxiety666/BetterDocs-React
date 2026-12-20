@@ -338,6 +338,8 @@ export interface CosmeticDto {
   icon: string | null;
   tint: string;
   frameStyle: string | null;
+  /** Cadres à anneau illustré : ouverture centrale (fraction de la largeur). */
+  hole: number | null;
   scene: string | null;
   position: string | null;
   /** Chemin d'une page où progresser, si la mesure en possède un (jamais pour un secret). */
@@ -528,6 +530,7 @@ function toDto(e: Entry, st: UserState, full: boolean, equippedIds: Set<string>,
     icon: secretLocked ? null : (d.icon ?? null),
     tint: secretLocked ? NEUTRAL : d.tint,
     frameStyle: secretLocked ? null : (d.frameStyle ?? null),
+    hole: secretLocked ? null : (d.hole ?? null),
     scene: secretLocked ? null : (d.scene ?? null),
     position: d.position ?? null,
     hint: null,

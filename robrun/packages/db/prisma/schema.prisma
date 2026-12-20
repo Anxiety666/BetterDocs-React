@@ -2113,6 +2113,8 @@ model Squad {
   leaderUserId String?
   objective    String           @default("")
   specialties  String[]         @default([])
+  /// Bannière cosmétique (identifiant du catalogue `SQUAD_BANNER_KEYS`), validée côté serveur ; null = bannière par défaut.
+  bannerKey    String?
   active       Boolean          @default(true)
   expiresAt    DateTime?        @db.Timestamptz(3)
   createdBy    String

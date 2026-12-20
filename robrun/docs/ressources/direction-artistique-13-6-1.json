@@ -365,6 +365,446 @@
       "usage": "Objectif collectif atteint, célébration",
       "priorite": 4,
       "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-aube",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR2 · cadre-aube",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-cartographe",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR1 · cadre-cartographe",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-forge",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR1 · cadre-forge",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-givre",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR2 · cadre-givre",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-laurier",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR2 · cadre-laurier",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-phare",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR2 · cadre-phare",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-ronce",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR1 · cadre-ronce",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "cadre-sentinelle",
+      "lot": "catalogue",
+      "categorie": "cadres de profil",
+      "phase": "13.6.1",
+      "sujet": "FR1 · cadre-sentinelle",
+      "usage": "Cadre de profil équipable (atelier d’identité)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "caisse-automne",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE2 · caisse-automne",
+      "usage": "Caisse de récompense de saison",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "caisse-ete",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE2 · caisse-ete",
+      "usage": "Caisse de récompense de saison",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "caisse-hiver",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE2 · caisse-hiver",
+      "usage": "Caisse de récompense de saison",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "caisse-printemps",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE2 · caisse-printemps",
+      "usage": "Caisse de récompense de saison",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-academie",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME1 · distinction-academie",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-anciennete",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME3 · distinction-anciennete",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-clan",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME3 · distinction-clan",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-contribution",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME1 · distinction-contribution",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-cooperation",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME1 · distinction-cooperation",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-defis",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME2 · distinction-defis",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-operations",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME1 · distinction-operations",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-progression",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME2 · distinction-progression",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-regularite",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME2 · distinction-regularite",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-saisons",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME3 · distinction-saisons",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-savoir",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME2 · distinction-savoir",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "distinction-secrete",
+      "lot": "catalogue",
+      "categorie": "distinctions",
+      "phase": "13.6.1",
+      "sujet": "ME3 · distinction-secrete",
+      "usage": "Distinction de catégorie de trophées",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-acier",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB1 · escouade-acier",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-ambre",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB2 · escouade-ambre",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-azur",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB1 · escouade-azur",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-braise",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB1 · escouade-braise",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-lagon",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB2 · escouade-lagon",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-or-ancien",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB2 · escouade-or-ancien",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-orchidee",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB2 · escouade-orchidee",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "escouade-sauge",
+      "lot": "catalogue",
+      "categorie": "bannières d’escouade",
+      "phase": "13.6.1",
+      "sujet": "SB1 · escouade-sauge",
+      "usage": "Bannière d’escouade personnalisable (COMMAND CENTER)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "sceau-automne",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE1 · sceau-automne",
+      "usage": "Sceau de saison (onglet Saisons)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "sceau-ete",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE1 · sceau-ete",
+      "usage": "Sceau de saison (onglet Saisons)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "sceau-hiver",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE1 · sceau-hiver",
+      "usage": "Sceau de saison (onglet Saisons)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "sceau-printemps",
+      "lot": "catalogue",
+      "categorie": "saisons et événements",
+      "phase": "13.6.1",
+      "sujet": "SE1 · sceau-printemps",
+      "usage": "Sceau de saison (onglet Saisons)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-anciennete",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR1 · trophee-anciennete",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-ascension",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR2 · trophee-ascension",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-bibliothecaire",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR2 · trophee-bibliothecaire",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-bienfaiteur",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR1 · trophee-bienfaiteur",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-erudit",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR2 · trophee-erudit",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-etudiant",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR2 · trophee-etudiant",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-presence",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR3 · x-b",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
+    },
+    {
+      "id": "trophee-regulier",
+      "lot": "catalogue",
+      "categorie": "trophées",
+      "phase": "13.6.1",
+      "sujet": "TR1 · trophee-regulier",
+      "usage": "Trophée héros d’une lignée d’accomplissements (PROGRESSION)",
+      "priorite": 3,
+      "statut": "generee-integree"
     }
   ],
   "reutilisation": [

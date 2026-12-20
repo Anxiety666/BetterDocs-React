@@ -64,6 +64,18 @@ const hex = (n) =>
     .toString(16)
     .padStart(6, '0')}`;
 
+/** Bannière d'embed (`/scenes/discord-<nom>.webp`) lue sur le disque local ; sinon cadre de test. */
+const SCENE_DIR = path.resolve('../apps/web/public/scenes');
+function imageHtml(url) {
+  const m = /\/scenes\/(discord-[a-z0-9-]+)\.webp$/.exec(String(url));
+  const file = m ? path.join(SCENE_DIR, `${m[1]}.webp`) : null;
+  if (file && fs.existsSync(file)) {
+    const b64 = fs.readFileSync(file).toString('base64');
+    return `<img alt="" src="data:image/webp;base64,${b64}" style="width:100%;border-radius:4px;display:block">`;
+  }
+  return `<div style="width:100%;height:120px;border-radius:4px;background:#3a3d44;color:#b5bac1;font:11px sans-serif;display:grid;place-items:center">image (de TEST)</div>`;
+}
+
 function embedHtml(e) {
   const fields = (e.fields ?? [])
     .map(
@@ -77,6 +89,7 @@ function embedHtml(e) {
     ${e.title ? `<div class="etitle">${md(e.title)}</div>` : ''}
     ${e.description ? `<div class="edesc">${md(e.description)}</div>` : ''}
     ${fields ? `<div class="fields">${fields}</div>` : ''}
+    ${e.image?.url ? imageHtml(e.image.url) : ''}
     ${e.footer || e.timestamp ? `<div class="efoot">${esc(e.footer?.text ?? '')}${e.footer && e.timestamp ? ' • ' : ''}${e.timestamp ? 'Aujourd’hui à 19:30' : ''}</div>` : ''}
   </div>`;
 }
@@ -135,6 +148,8 @@ const groups = [
   ['progression', 'Progression et profil'],
   ['identity', 'Identité : accent, emblème, titre, classement, annonces'],
   ['command', 'COMMAND CENTER : annonces d’opération'],
+  ['departure', 'Départ collectif'],
+  ['reminder', 'Rappels privés'],
   ['assets', 'Visuels du catalogue (image de TEST)'],
 ];
 const jobs = [];

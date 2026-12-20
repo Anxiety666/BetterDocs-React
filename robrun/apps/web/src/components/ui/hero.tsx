@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { UNIVERSES, type UniverseId } from '@/lib/universe';
+import { UNIVERSES, type PhotoOnlyScene, type UniverseId } from '@/lib/universe';
 import { SceneArt, SCENE_NOTE, type SceneId } from './scenes';
 import { SCENE_PHOTOS } from '@/lib/scenes-manifest';
 import { UNIVERSE_ICON } from '@/lib/premium-art';
@@ -16,6 +16,12 @@ import { GameIcon } from './game-icon';
  */
 const SCENE_FOCUS: Readonly<Record<string, string>> = {
   login: '70% 50%',
+  command: '75% 55%',
+  progress: '78% 50%',
+  identity: '80% 50%',
+  pocket: '70% 55%',
+  help: '45% 55%',
+  bank: '80% 55%',
   home: '80% 40%',
   wiki: '78% 62%',
   academy: '82% 55%',
@@ -73,7 +79,7 @@ export function PageHero({
   back,
   scene,
 }: {
-  scene?: SceneId | null;
+  scene?: SceneId | PhotoOnlyScene | null;
   universe: UniverseId;
   eyebrow?: string;
   title: string;
@@ -222,7 +228,7 @@ export function PageHero({
       {scene && !photo && (
         <div className="scene-side relative hidden h-24 w-80 lg:block" style={{ color: 'var(--u)' }} aria-hidden="true">
           <svg viewBox="0 70 640 230" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full" focusable="false">
-            <SceneArt id={scene} />
+            <SceneArt id={scene as SceneId} />
           </svg>
         </div>
       )}

@@ -276,6 +276,31 @@ describe('escouades : organisation sans pouvoir', () => {
       await saveSquad(prisma, who(lead, LEAD), null, { name: 'Faucons', kind: 'TEMPORARY', leaderUserId: m.id, memberUserIds: [] }),
     ).toMatchObject({ ok: false, code: 'invalid' });
   });
+  it('bannière d’escouade : clé du catalogue seulement, inchangée si absente, retour au défaut avec null', async () => {
+    const lead = await mkUser(1);
+    const m = await mkUser(2);
+    const base = { name: 'Faucons', kind: 'PERMANENT' as const, leaderUserId: m.id, memberUserIds: [{ userId: m.id }] };
+    expect(await saveSquad(prisma, who(lead, LEAD), null, { ...base, bannerKey: 'escouade-pirate' })).toMatchObject({
+      ok: false,
+      code: 'invalid',
+    });
+    expect(await saveSquad(prisma, who(lead, LEAD), null, { ...base, bannerKey: '../../etc/passwd' })).toMatchObject({ ok: false });
+    const c = await saveSquad(prisma, who(lead, LEAD), null, { ...base, bannerKey: 'escouade-azur' });
+    expect(c.ok).toBe(true);
+    expect((await listSquads(prisma, who(m, MEMBER), NOW))[0]?.bannerKey).toBe('escouade-azur');
+    const id = (await prisma.squad.findFirstOrThrow()).id;
+    // clé absente = inchangée
+    expect((await saveSquad(prisma, who(lead, LEAD), id, { ...base, name: 'Faucons 2' })).ok).toBe(true);
+    expect((await listSquads(prisma, who(m, MEMBER), NOW))[0]?.bannerKey).toBe('escouade-azur');
+    // null = bannière par défaut
+    expect((await saveSquad(prisma, who(lead, LEAD), id, { ...base, bannerKey: null })).ok).toBe(true);
+    expect((await listSquads(prisma, who(m, MEMBER), NOW))[0]?.bannerKey).toBeNull();
+    // un membre sans droit d'écriture ne peut pas la changer
+    expect(await saveSquad(prisma, who(m, MEMBER), id, { ...base, bannerKey: 'escouade-ambre' })).toMatchObject({
+      ok: false,
+      code: 'forbidden',
+    });
+  });
 });
 
 describe('missions', () => {

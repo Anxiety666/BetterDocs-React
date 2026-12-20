@@ -11,6 +11,8 @@ export interface CosmeticView {
   tint: string;
   icon: string | null;
   frameStyle: string | null;
+  /** Cadres à anneau illustré : ouverture centrale (fraction de la largeur), sinon null. */
+  hole: number | null;
   scene: string | null;
   position: string | null;
 }
@@ -30,6 +32,7 @@ export const view = (id: string): CosmeticView => {
     tint: d.tint,
     icon: d.icon ?? null,
     frameStyle: d.frameStyle ?? null,
+    hole: d.hole ?? null,
     scene: d.scene ?? null,
     position: d.position ?? null,
   };

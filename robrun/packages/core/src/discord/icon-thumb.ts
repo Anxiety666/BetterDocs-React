@@ -15,6 +15,25 @@ export function iconThumbnail(siteUrl: string | null | undefined, iconId: string
   return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/icons/${iconId}-${size}.webp` };
 }
 
+/**
+ * Bannière illustrée d'un message (phase 13.6.1, catalogue complémentaire) : `/scenes/discord-<nom>.webp`, 1024×427, illustrations
+ * ORIGINALES. Mêmes garde-fous que les vignettes : https seulement, sans identifiants/requête/fragment, nom validé ; sinon AUCUNE
+ * image et le message reste identique à l'ancien.
+ */
+export const DISCORD_BANNERS = ['depart', 'operation', 'niveau', 'saison', 'rapport', 'accueil'] as const;
+export type DiscordBanner = (typeof DISCORD_BANNERS)[number];
+export function bannerImage(siteUrl: string | null | undefined, name: DiscordBanner): { url: string } | null {
+  if (!siteUrl || !(DISCORD_BANNERS as readonly string[]).includes(name)) return null;
+  let base: URL;
+  try {
+    base = new URL(siteUrl);
+  } catch {
+    return null;
+  }
+  if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
+  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/scenes/discord-${name}.webp` };
+}
+
 /** Icône d'un groupe d'automatisations (réutilise les icônes d'univers existantes : aucune génération). */
 export const AUTOMATION_GROUP_ICON: Record<'finance' | 'members' | 'events' | 'game' | 'tech', string> = {
   finance: 'univers-banque',

@@ -19,8 +19,14 @@ import {
   GOAL_REACHED_ICON,
   LEVEL_EMBLEM_LABEL,
   PROFILE_FRAME_ICON,
+  DISTINCTION_BY_CATEGORY,
+  DISTINCTION_CHALLENGE_ICON,
+  distinctionIcon,
+  SEASON_CRATE_ICON,
   SEASON_EXTRA_ICON,
   SEASON_ICON,
+  SEASON_SEAL_ICON,
+  seasonTheme,
   TITLE_ICON,
   gradeIcon,
   levelIcon,
@@ -433,7 +439,10 @@ function ChallengeCard({ c }: { c: Challenge }) {
         <div className="flex items-center gap-2">
           <GameIcon id={challengeIcon(c.periodLabel)} size={32} className="challenge-icon" />
           <span className="chip chip-u">{c.periodLabel}</span>
-          <span className="font-medium">{c.title}</span>
+          <span className="inline-flex items-center gap-1.5 font-medium">
+            <GameIcon id={DISTINCTION_CHALLENGE_ICON} size={20} />
+            {c.title}
+          </span>
         </div>
         <span className="text-sm text-dim" data-volatile>
           {c.state === 'DONE' ? 'Accompli' : c.state === 'UPCOMING' ? 'Bientôt' : left}
@@ -739,6 +748,9 @@ function Trophies({
             onClick={() => setCat(c)}
             style={cat === c ? { background: 'var(--u-soft)', color: 'var(--u)' } : undefined}
           >
+            {c !== 'Tous' && DISTINCTION_BY_CATEGORY[c] && (
+              <GameIcon id={DISTINCTION_BY_CATEGORY[c]} size={20} className="mr-1.5 inline-block align-middle" />
+            )}
             {c}
           </button>
         ))}
@@ -769,7 +781,10 @@ function Trophies({
                 />
                 <div className="min-w-0 flex-1 space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-medium leading-snug">{t.name}</h3>
+                    <h3 className="flex items-center gap-1.5 font-medium leading-snug">
+                      {t.secret && <GameIcon id={distinctionIcon(t.category, true)} size={18} />}
+                      {t.name}
+                    </h3>
                     {!t.locked && <RarityChip rarity={rarity} />}
                   </div>
                   <p className="text-sm text-dim">{t.description}</p>
@@ -1116,45 +1131,57 @@ function Seasons({ csrf }: { csrf: string }) {
         <Empty>Aucune saison pour l’instant.</Empty>
       ) : (
         <ul className="grid gap-3 lg:grid-cols-2">
-          {d.seasons.map((s) => (
-            <li key={s.id} className="season-card" data-state={s.status}>
-              <div className="season-num" aria-hidden="true">
-                <GameIcon id={s.status === 'ACTIVE' ? SEASON_ICON : SEASON_EXTRA_ICON.seal} size={32} />
-                <span>Saison</span>
-                <strong>{s.number}</strong>
-              </div>
-              <div className="min-w-0 flex-1 space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-medium">{s.name}</h3>
-                  <span className="chip">{s.status === 'ACTIVE' ? 'En cours' : 'Terminée'}</span>
+          {d.seasons.map((s) => {
+            const theme = seasonTheme(new Date(s.startsAt));
+            return (
+              <li key={s.id} className="season-card" data-state={s.status}>
+                <div className="season-num" aria-hidden="true">
+                  <GameIcon id={s.status === 'ACTIVE' ? SEASON_ICON : SEASON_EXTRA_ICON.seal} size={32} />
+                  <span>Saison</span>
+                  <strong>{s.number}</strong>
                 </div>
-                <p className="text-xs text-dim">
-                  {formatDate(s.startsAt)}
-                  {s.endsAt ? ` → ${formatDate(s.endsAt)}` : ' → sans date de fin'}
-                </p>
-                {s.status === 'ACTIVE' && (
-                  <p className="text-sm text-dim">Le classement « Saison » de l’onglet Classements suit cette saison en direct.</p>
-                )}
-                {s.mine && (
-                  <p className="text-sm">
-                    Votre résultat : <strong>n° {s.mine.rank}</strong>, {s.mine.xp.toLocaleString('fr-FR')} points.
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="flex items-center gap-2 font-medium">
+                      <GameIcon id={SEASON_SEAL_ICON[theme]} size={36} className="shrink-0" />
+                      {s.name}
+                    </h3>
+                    <span className="chip">{s.status === 'ACTIVE' ? 'En cours' : 'Terminée'}</span>
+                  </div>
+                  <p className="text-xs text-dim">
+                    {formatDate(s.startsAt)}
+                    {s.endsAt ? ` → ${formatDate(s.endsAt)}` : ' → sans date de fin'}
                   </p>
-                )}
-                {s.podium.length > 0 && (
-                  <ol className="space-y-1 text-sm text-dim">
-                    {s.podium.map((p) => (
-                      <li key={p.rank + p.name} className="flex items-center gap-2">
-                        <CardAvatar card={cardOf(d.cards, p.userId)} name={p.name} size={28} />
-                        <span>
-                          {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </div>
-            </li>
-          ))}
+                  {s.status === 'ACTIVE' && (
+                    <p className="text-sm text-dim">Le classement « Saison » de l’onglet Classements suit cette saison en direct.</p>
+                  )}
+                  {s.mine && (
+                    <p className="text-sm">
+                      Votre résultat : <strong>n° {s.mine.rank}</strong>, {s.mine.xp.toLocaleString('fr-FR')} points.
+                    </p>
+                  )}
+                  {s.podium.length > 0 && (
+                    <ol className="space-y-1 text-sm text-dim">
+                      {s.podium.map((p) => (
+                        <li key={p.rank + p.name} className="flex items-center gap-2">
+                          <CardAvatar card={cardOf(d.cards, p.userId)} name={p.name} size={28} />
+                          <span>
+                            {p.rank}. {p.name} — {p.xp.toLocaleString('fr-FR')}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </div>
+                {/* Caisse de la saison : récompense de fin de saison selon le trimestre de début (décorative, le texte porte l'information). */}
+                <GameIcon
+                  id={SEASON_CRATE_ICON[theme]}
+                  size={56}
+                  className={`season-crate shrink-0 self-center${s.status === 'ACTIVE' ? ' opacity-60' : ''}`}
+                />
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

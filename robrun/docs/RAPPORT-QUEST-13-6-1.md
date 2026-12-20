@@ -2,7 +2,7 @@
 
 ## Clé et garde-fous
 - Clé « Quest Balance Only » fournie par l'utilisateur comme secret réseau `gen.pollinations.ai` ; jamais lue ni affichée. `GET /account/key` : `valid`, `questPollenOnly: true`.
-- Chaque `quest-one` relit la clé et les soldes avant/après ; code de sortie 4 si le solde payant baisse. Journal : `assets/illustrations/imagegen/depenses-quest.jsonl` (20 lignes, `paidSpent: 0` partout).
+- Chaque `quest-one` relit la clé et les soldes avant/après ; code de sortie 4 si le solde payant baisse. Journal : `assets/illustrations/imagegen/depenses-quest.jsonl` (20 lignes = 19 générations facturées + 1 échec à 0, `paidSpent: 0` partout).
 
 ## Comparaison (≤ 0,15 autorisé) — planche B1 (2×2), même graine
 | Modèle | Coût | Résultat |

@@ -893,6 +893,1120 @@
       },
       "revueHumaine": "retenue",
       "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-aube": {
+      "planche": "FR2-s7.png",
+      "promptId": "FR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "cadre-aube",
+      "sha256Original": "183ad015c20a055fa5cbb2fd598a6227b093ecbbaff64ca02b1b16f9e41a867b",
+      "sha256Master": "e2aca0d88fb7710e7d72524279a2b7c79bbeb4d96463bca5e802259a99e5e47f",
+      "qualiteAuto": {
+        "magentaResidue": 0.0,
+        "fill": 0.303,
+        "contrast32": 66.6,
+        "semiTransparent": 0.0,
+        "opaque": 0.303,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1841,
+        "trouCentral": 0.56
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-cartographe": {
+      "planche": "FR1-s7.png",
+      "promptId": "FR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "cadre-cartographe",
+      "sha256Original": "38600d3191e87f51a6b5e4841aff475c28fdb49f09fb10fdd362043291d81eb0",
+      "sha256Master": "e014542e664156065e83e3279d5df253420c95e25a27ac705566fc4e04fd7eae",
+      "qualiteAuto": {
+        "magentaResidue": 0.0,
+        "fill": 0.216,
+        "contrast32": 47.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.216,
+        "issues": ["objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 2551,
+        "trouCentral": 0.435
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-forge": {
+      "planche": "FR1-s7.png",
+      "promptId": "FR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "cadre-forge",
+      "sha256Original": "38600d3191e87f51a6b5e4841aff475c28fdb49f09fb10fdd362043291d81eb0",
+      "sha256Master": "2e568140cb5eb4b00edbeb5aa7d06bb26105b4af8257a18c6e2438d16c05f8c7",
+      "qualiteAuto": {
+        "magentaResidue": 0.00062,
+        "fill": 0.298,
+        "contrast32": 46.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.298,
+        "issues": ["objet trop petit dans le cadre (30%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 7165,
+        "trouCentral": 0.601
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-givre": {
+      "planche": "FR2-s7.png",
+      "promptId": "FR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "cadre-givre",
+      "sha256Original": "183ad015c20a055fa5cbb2fd598a6227b093ecbbaff64ca02b1b16f9e41a867b",
+      "sha256Master": "9579d208bb2921496f946ee1873407f24b116e132cd7745694a7f76b9dd026b9",
+      "qualiteAuto": {
+        "magentaResidue": 0.00303,
+        "fill": 0.291,
+        "contrast32": 53.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.291,
+        "issues": ["objet trop petit dans le cadre (29%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 17224,
+        "trouCentral": 0.579
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-laurier": {
+      "planche": "FR2-s7.png",
+      "promptId": "FR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "cadre-laurier",
+      "sha256Original": "183ad015c20a055fa5cbb2fd598a6227b093ecbbaff64ca02b1b16f9e41a867b",
+      "sha256Master": "a3b68b7dbd9290b1105724072e4870d46891932f197bcba72a2ea0327b90fb8e",
+      "qualiteAuto": {
+        "magentaResidue": 0.01419,
+        "fill": 0.278,
+        "contrast32": 43.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.278,
+        "issues": ["résidu de fond 1.419%", "objet trop petit dans le cadre (28%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6226,
+        "trouCentral": 0.544
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-phare": {
+      "planche": "FR2-s7.png",
+      "promptId": "FR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "cadre-phare",
+      "sha256Original": "183ad015c20a055fa5cbb2fd598a6227b093ecbbaff64ca02b1b16f9e41a867b",
+      "sha256Master": "9e51930d9a651ddd6db33ff04e6257a4a118075f32c23e044519b321c7652505",
+      "qualiteAuto": {
+        "magentaResidue": 0.00017,
+        "fill": 0.288,
+        "contrast32": 35.6,
+        "semiTransparent": 0.0,
+        "opaque": 0.288,
+        "issues": ["objet trop petit dans le cadre (29%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6311,
+        "trouCentral": 0.536
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-ronce": {
+      "planche": "FR1-s7.png",
+      "promptId": "FR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "cadre-ronce",
+      "sha256Original": "38600d3191e87f51a6b5e4841aff475c28fdb49f09fb10fdd362043291d81eb0",
+      "sha256Master": "d09fa4fe3b25e2d92813f2effde019b24ecc00a11c5c9fc4de123ecfca45deeb",
+      "qualiteAuto": {
+        "magentaResidue": 0.01044,
+        "fill": 0.239,
+        "contrast32": 25.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.239,
+        "issues": ["résidu de fond 1.044%", "objet trop petit dans le cadre (24%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 9291,
+        "trouCentral": 0.576
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "cadre-sentinelle": {
+      "planche": "FR1-s7.png",
+      "promptId": "FR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "cadre-sentinelle",
+      "sha256Original": "38600d3191e87f51a6b5e4841aff475c28fdb49f09fb10fdd362043291d81eb0",
+      "sha256Master": "3b49424fe5e6c48f96ad3b904a87b908f2cb20519c67ec6c48ffbf0d5dc750c0",
+      "qualiteAuto": {
+        "magentaResidue": 0.0032,
+        "fill": 0.303,
+        "contrast32": 51.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.303,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 14569,
+        "trouCentral": 0.595
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "caisse-automne": {
+      "planche": "SE2-s7.png",
+      "promptId": "SE2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "caisse-automne",
+      "sha256Original": "ced659f8235927fbeb2761e145601a563300b3378e52a479561cc92dd8c05ebe",
+      "sha256Master": "63c3f1268666cb528bfb7a6232ad5812ffbc05b0fb826a6bcfe3e9b30964c25a",
+      "qualiteAuto": {
+        "magentaResidue": 0.0,
+        "fill": 0.571,
+        "contrast32": 42.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.571,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1688
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "caisse-ete": {
+      "planche": "SE2-s7.png",
+      "promptId": "SE2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "caisse-ete",
+      "sha256Original": "ced659f8235927fbeb2761e145601a563300b3378e52a479561cc92dd8c05ebe",
+      "sha256Master": "a48c50dae9acebb380ad96f0bb7e91cefe28b9fff514b711dbde5bbe93ace7a6",
+      "qualiteAuto": {
+        "magentaResidue": 0.0,
+        "fill": 0.566,
+        "contrast32": 50.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.566,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 614
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "caisse-hiver": {
+      "planche": "SE2-s7.png",
+      "promptId": "SE2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "caisse-hiver",
+      "sha256Original": "ced659f8235927fbeb2761e145601a563300b3378e52a479561cc92dd8c05ebe",
+      "sha256Master": "b37181d332231f3b5d57d0cd07ad805895a82bdd74b7a0b45ef90b0bbe82cd93",
+      "qualiteAuto": {
+        "magentaResidue": 0.00211,
+        "fill": 0.556,
+        "contrast32": 50.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.556,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 49173
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "caisse-printemps": {
+      "planche": "SE2-s7.png",
+      "promptId": "SE2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "caisse-printemps",
+      "sha256Original": "ced659f8235927fbeb2761e145601a563300b3378e52a479561cc92dd8c05ebe",
+      "sha256Master": "5f00a2797bcf061913c9f84c82b62e4b33c290b3e623262f62a577068969be60",
+      "qualiteAuto": {
+        "magentaResidue": 0.00031,
+        "fill": 0.574,
+        "contrast32": 45.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.574,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1046
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-academie": {
+      "planche": "ME1-s7.png",
+      "promptId": "ME1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "distinction-academie",
+      "sha256Original": "b53c40a55adaa8548d1560c71e4afa8544128f385657524fb57cba688b643ac1",
+      "sha256Master": "c566329b07d6dc13382775c7da8040f0a7c518e0a26e3a08a50fdfe9439045de",
+      "qualiteAuto": {
+        "magentaResidue": 0.00372,
+        "fill": 0.332,
+        "contrast32": 35.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.332,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3075
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-anciennete": {
+      "planche": "ME3-s7.png",
+      "promptId": "ME3",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "distinction-anciennete",
+      "sha256Original": "78c513ffe05dc0a595c191e6f7f551573674654b7940efd6bac0c1c1d3a90990",
+      "sha256Master": "4373f56c28276b69f56766bd4b60957a0b220d2e9b1111b21c794528d9672e8e",
+      "qualiteAuto": {
+        "magentaResidue": 0.00167,
+        "fill": 0.333,
+        "contrast32": 39.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.333,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 4186
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-clan": {
+      "planche": "ME3-s7.png",
+      "promptId": "ME3",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "distinction-clan",
+      "sha256Original": "78c513ffe05dc0a595c191e6f7f551573674654b7940efd6bac0c1c1d3a90990",
+      "sha256Master": "8d13c09e430ad3d0a396567de3066c8a19854b5e15f3dcc2881d7b434ed15445",
+      "qualiteAuto": {
+        "magentaResidue": 0.00195,
+        "fill": 0.336,
+        "contrast32": 34.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.336,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6682
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-contribution": {
+      "planche": "ME1-s7.png",
+      "promptId": "ME1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "distinction-contribution",
+      "sha256Original": "b53c40a55adaa8548d1560c71e4afa8544128f385657524fb57cba688b643ac1",
+      "sha256Master": "91a8f3a093aa1db5867823b5d88ec998f8f0ad60ff0204609584a709e3f13aa4",
+      "qualiteAuto": {
+        "magentaResidue": 0.00392,
+        "fill": 0.331,
+        "contrast32": 30.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.331,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 2959
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-cooperation": {
+      "planche": "ME1-s7.png",
+      "promptId": "ME1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "distinction-cooperation",
+      "sha256Original": "b53c40a55adaa8548d1560c71e4afa8544128f385657524fb57cba688b643ac1",
+      "sha256Master": "40038e126a1170e6382442349e681559125a624dc19415b3aaf616912244859c",
+      "qualiteAuto": {
+        "magentaResidue": 0.00305,
+        "fill": 0.331,
+        "contrast32": 33.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.331,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3145
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-defis": {
+      "planche": "ME2-s7.png",
+      "promptId": "ME2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "distinction-defis",
+      "sha256Original": "b291169830c36855cc532affb64cb62f12f54d433ce3fdf58c0f6ac4d04daccf",
+      "sha256Master": "5b9eddbcd413bec395dcda681fe0cae32f7b8afab30d90576e1082c24460eb36",
+      "qualiteAuto": {
+        "magentaResidue": 0.00451,
+        "fill": 0.326,
+        "contrast32": 39.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.326,
+        "issues": ["résidu de fond 0.451%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 9038
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-operations": {
+      "planche": "ME1-s7.png",
+      "promptId": "ME1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "distinction-operations",
+      "sha256Original": "b53c40a55adaa8548d1560c71e4afa8544128f385657524fb57cba688b643ac1",
+      "sha256Master": "278440aa72b446267afecbb2d1a4b90df84f14d16816bf13c60cb8a44af8165e",
+      "qualiteAuto": {
+        "magentaResidue": 0.00322,
+        "fill": 0.331,
+        "contrast32": 37.4,
+        "semiTransparent": 0.0,
+        "opaque": 0.331,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3113
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-progression": {
+      "planche": "ME2-s7.png",
+      "promptId": "ME2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "distinction-progression",
+      "sha256Original": "b291169830c36855cc532affb64cb62f12f54d433ce3fdf58c0f6ac4d04daccf",
+      "sha256Master": "c8f254fcc517f3c3f30e8d584de3913a827d0fcef2e6ef2d11a3752dfb87f0dc",
+      "qualiteAuto": {
+        "magentaResidue": 0.00466,
+        "fill": 0.325,
+        "contrast32": 40.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.325,
+        "issues": ["résidu de fond 0.466%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6812
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-regularite": {
+      "planche": "ME2-s7.png",
+      "promptId": "ME2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "distinction-regularite",
+      "sha256Original": "b291169830c36855cc532affb64cb62f12f54d433ce3fdf58c0f6ac4d04daccf",
+      "sha256Master": "d67f8467f7dab5dd93c398dd08a887678884d11b9548e6167d08e9bd5e7c16e3",
+      "qualiteAuto": {
+        "magentaResidue": 0.00393,
+        "fill": 0.324,
+        "contrast32": 39.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.324,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 7730
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-saisons": {
+      "planche": "ME3-s7.png",
+      "promptId": "ME3",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "distinction-saisons",
+      "sha256Original": "78c513ffe05dc0a595c191e6f7f551573674654b7940efd6bac0c1c1d3a90990",
+      "sha256Master": "f84b63aa7d3db0c8d59ab4de52d4215fb9dcad2c62fd000d59f2966a746f62f1",
+      "qualiteAuto": {
+        "magentaResidue": 0.00202,
+        "fill": 0.339,
+        "contrast32": 42.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.339,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3968
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-savoir": {
+      "planche": "ME2-s7.png",
+      "promptId": "ME2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "distinction-savoir",
+      "sha256Original": "b291169830c36855cc532affb64cb62f12f54d433ce3fdf58c0f6ac4d04daccf",
+      "sha256Master": "67a66226f66c7159511f2b21e5350a4de76e4c3baedd3c535ff083ca5c7a651d",
+      "qualiteAuto": {
+        "magentaResidue": 0.00478,
+        "fill": 0.326,
+        "contrast32": 37.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.326,
+        "issues": ["résidu de fond 0.478%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6884
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "distinction-secrete": {
+      "planche": "ME3-s7.png",
+      "promptId": "ME3",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "distinction-secrete",
+      "sha256Original": "78c513ffe05dc0a595c191e6f7f551573674654b7940efd6bac0c1c1d3a90990",
+      "sha256Master": "f0bc4376d57328a44e9e0140c61afdb0a1ab1425b71b50185d46cfecb2f51c68",
+      "qualiteAuto": {
+        "magentaResidue": 0.00313,
+        "fill": 0.334,
+        "contrast32": 38.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.334,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3956
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-acier": {
+      "planche": "SB1-s7.png",
+      "promptId": "SB1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "escouade-acier",
+      "sha256Original": "4d54c50e6d533b59ff7a07bb284985d9f769a43af86f742ef9c50d691d1d6730",
+      "sha256Master": "e23939840a6a32f3c207b68a40b52b0967fd315798708fccb60287bb878cbe4e",
+      "qualiteAuto": {
+        "magentaResidue": 0.01281,
+        "fill": 0.188,
+        "contrast32": 39.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.188,
+        "issues": ["résidu de fond 1.281%", "objet trop petit dans le cadre (19%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 4554
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-ambre": {
+      "planche": "SB2-s7.png",
+      "promptId": "SB2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "escouade-ambre",
+      "sha256Original": "bc05dfb185e32e8a0abedc996221d9a8b114b53b374ad755b58cff596ae699c1",
+      "sha256Master": "fe5c710fabd92ef6541bd522cf3e22528d95d050d74a5e2490d733314d250b5c",
+      "qualiteAuto": {
+        "magentaResidue": 5e-5,
+        "fill": 0.297,
+        "contrast32": 34.6,
+        "semiTransparent": 0.0,
+        "opaque": 0.297,
+        "issues": ["objet trop petit dans le cadre (30%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 4461
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-azur": {
+      "planche": "SB1-s7.png",
+      "promptId": "SB1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "escouade-azur",
+      "sha256Original": "4d54c50e6d533b59ff7a07bb284985d9f769a43af86f742ef9c50d691d1d6730",
+      "sha256Master": "c3769a1c0be73301a11d19e4224201c72c3e8f519e06e8468ef0b385d21f0b00",
+      "qualiteAuto": {
+        "magentaResidue": 0.01473,
+        "fill": 0.189,
+        "contrast32": 35.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.189,
+        "issues": ["résidu de fond 1.473%", "objet trop petit dans le cadre (19%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 4840
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-braise": {
+      "planche": "SB1-s7.png",
+      "promptId": "SB1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "escouade-braise",
+      "sha256Original": "4d54c50e6d533b59ff7a07bb284985d9f769a43af86f742ef9c50d691d1d6730",
+      "sha256Master": "ac8937bd84542a6b28cd4f7e0a4a5fa28b4136e6c50578cd36289c4ea53cd8e2",
+      "qualiteAuto": {
+        "magentaResidue": 0.01507,
+        "fill": 0.221,
+        "contrast32": 28.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.221,
+        "issues": ["résidu de fond 1.507%", "objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 2914
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-lagon": {
+      "planche": "SB2-s7.png",
+      "promptId": "SB2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "escouade-lagon",
+      "sha256Original": "bc05dfb185e32e8a0abedc996221d9a8b114b53b374ad755b58cff596ae699c1",
+      "sha256Master": "f940a84277440a80c3b16c311607063b85db32ff745e4dc443475a3e4134f95d",
+      "qualiteAuto": {
+        "magentaResidue": 0.00314,
+        "fill": 0.298,
+        "contrast32": 44.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.298,
+        "issues": ["objet trop petit dans le cadre (30%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 2952
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-or-ancien": {
+      "planche": "SB2-s7.png",
+      "promptId": "SB2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "escouade-or-ancien",
+      "sha256Original": "bc05dfb185e32e8a0abedc996221d9a8b114b53b374ad755b58cff596ae699c1",
+      "sha256Master": "9ec42e5cb2114efb437b0e68530c06ecc6f502c90ef004c93eeeba43f6ef77ae",
+      "qualiteAuto": {
+        "magentaResidue": 0.00976,
+        "fill": 0.301,
+        "contrast32": 50.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.301,
+        "issues": ["résidu de fond 0.976%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3253
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-orchidee": {
+      "planche": "SB2-s7.png",
+      "promptId": "SB2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "escouade-orchidee",
+      "sha256Original": "bc05dfb185e32e8a0abedc996221d9a8b114b53b374ad755b58cff596ae699c1",
+      "sha256Master": "27b073c1dbacc317d2195651c1e0ae8cdea59514aa6dfa314f751a95705a9085",
+      "qualiteAuto": {
+        "magentaResidue": 0.28829,
+        "fill": 0.219,
+        "contrast32": 41.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.219,
+        "issues": ["résidu de fond 28.829%", "objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "retouche": {},
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "escouade-sauge": {
+      "planche": "SB1-s7.png",
+      "promptId": "SB1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "escouade-sauge",
+      "sha256Original": "4d54c50e6d533b59ff7a07bb284985d9f769a43af86f742ef9c50d691d1d6730",
+      "sha256Master": "63d06b517ec1edcce7274c346adceb0118daa9c6d7b13504f6350082c6e88db2",
+      "qualiteAuto": {
+        "magentaResidue": 0.01541,
+        "fill": 0.22,
+        "contrast32": 26.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.22,
+        "issues": ["résidu de fond 1.541%", "objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 4380
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "sceau-automne": {
+      "planche": "SE1-s7.png",
+      "promptId": "SE1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "sceau-automne",
+      "sha256Original": "964ff45fb03acbe1a6365a3f36e7a94904254453184ae883a050bdf3be82bc26",
+      "sha256Master": "3dbed2ac0ff8d2047509aadb74b4205d7af18d289506950a302807206a9fbb86",
+      "qualiteAuto": {
+        "magentaResidue": 0.00299,
+        "fill": 0.456,
+        "contrast32": 44.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.456,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1289
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "sceau-ete": {
+      "planche": "SE1-s7.png",
+      "promptId": "SE1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "sceau-ete",
+      "sha256Original": "964ff45fb03acbe1a6365a3f36e7a94904254453184ae883a050bdf3be82bc26",
+      "sha256Master": "fd5ae6ee45870d0cf81ad49499da2c614b9b336850e878e4bdbf639c3255e202",
+      "qualiteAuto": {
+        "magentaResidue": 0.00199,
+        "fill": 0.455,
+        "contrast32": 56.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.455,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1090
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "sceau-hiver": {
+      "planche": "SE1-s7.png",
+      "promptId": "SE1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "sceau-hiver",
+      "sha256Original": "964ff45fb03acbe1a6365a3f36e7a94904254453184ae883a050bdf3be82bc26",
+      "sha256Master": "cfe7ac5527f37d0c09679546411ad5045bb08866838e58775afab8417b381128",
+      "qualiteAuto": {
+        "magentaResidue": 0.00404,
+        "fill": 0.446,
+        "contrast32": 56.6,
+        "semiTransparent": 0.0,
+        "opaque": 0.446,
+        "issues": ["résidu de fond 0.404%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 14966
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "sceau-printemps": {
+      "planche": "SE1-s7.png",
+      "promptId": "SE1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "sceau-printemps",
+      "sha256Original": "964ff45fb03acbe1a6365a3f36e7a94904254453184ae883a050bdf3be82bc26",
+      "sha256Master": "b6e7c73d1c09b7f7fb2de306aec84b95ddb637a30516d41c6754368a8788c678",
+      "qualiteAuto": {
+        "magentaResidue": 0.00237,
+        "fill": 0.451,
+        "contrast32": 40.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.451,
+        "issues": [],
+        "ok": true
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 1436
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-anciennete": {
+      "planche": "TR1-s11.png",
+      "promptId": "TR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "11",
+      "case": [0, 0],
+      "caseNom": "trophee-anciennete",
+      "sha256Original": "bf500121bce9d1e31fb4c7323289396374bf9d42d7c93d1711ad4a6c7c186957",
+      "sha256Master": "63915ea88f19d491c89f539829f6d27fd9ff763eddf1b8d25d1c5a1f020cf0d1",
+      "qualiteAuto": {
+        "magentaResidue": 0.06169,
+        "fill": 0.237,
+        "contrast32": 47.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.237,
+        "issues": ["résidu de fond 6.169%", "objet trop petit dans le cadre (24%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 28139,
+        "taches-roses-retirees": 119
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-ascension": {
+      "planche": "TR2-s7.png",
+      "promptId": "TR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 0],
+      "caseNom": "trophee-ascension",
+      "sha256Original": "6dea15bc4f02863d154c9ce64636ca8f0a0d001b6af10760f0051d05e86e18f7",
+      "sha256Master": "520569eda4144db7543a7f0e9121bc367142adcd12a1f75bbc3479ff94df7988",
+      "qualiteAuto": {
+        "magentaResidue": 0.0099,
+        "fill": 0.323,
+        "contrast32": 50.5,
+        "semiTransparent": 0.0,
+        "opaque": 0.323,
+        "issues": ["résidu de fond 0.990%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 7868,
+        "taches-roses-retirees": 171
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-bibliothecaire": {
+      "planche": "TR2-s7.png",
+      "promptId": "TR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 1],
+      "caseNom": "trophee-bibliothecaire",
+      "sha256Original": "6dea15bc4f02863d154c9ce64636ca8f0a0d001b6af10760f0051d05e86e18f7",
+      "sha256Master": "7e47704825b9bdd065acbfc40a87a94317462b2c243a015ce675e9adf8845415",
+      "qualiteAuto": {
+        "magentaResidue": 0.02469,
+        "fill": 0.18,
+        "contrast32": 33.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.18,
+        "issues": ["résidu de fond 2.469%", "objet trop petit dans le cadre (18%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 7802,
+        "taches-roses-retirees": 105
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-bienfaiteur": {
+      "planche": "TR1-s11.png",
+      "promptId": "TR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "11",
+      "case": [1, 1],
+      "caseNom": "trophee-bienfaiteur",
+      "sha256Original": "bf500121bce9d1e31fb4c7323289396374bf9d42d7c93d1711ad4a6c7c186957",
+      "sha256Master": "37affa326cf7e05f1f7ccc96e99c8e17c09c235c0effbf12652e98978a215c0f",
+      "qualiteAuto": {
+        "magentaResidue": 0.03612,
+        "fill": 0.252,
+        "contrast32": 50.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.252,
+        "issues": ["résidu de fond 3.612%", "objet trop petit dans le cadre (25%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 6353,
+        "taches-roses-retirees": 1890
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-erudit": {
+      "planche": "TR2-s7.png",
+      "promptId": "TR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [1, 0],
+      "caseNom": "trophee-erudit",
+      "sha256Original": "6dea15bc4f02863d154c9ce64636ca8f0a0d001b6af10760f0051d05e86e18f7",
+      "sha256Master": "117fede73fb6f8c5555074758b8965b029ea3601ea76dc27c8ab8618dfffa987",
+      "qualiteAuto": {
+        "magentaResidue": 0.06616,
+        "fill": 0.231,
+        "contrast32": 55.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.231,
+        "issues": ["résidu de fond 6.616%", "objet trop petit dans le cadre (23%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 12454,
+        "taches-roses-retirees": 8632
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-etudiant": {
+      "planche": "TR2-s7.png",
+      "promptId": "TR2",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "trophee-etudiant",
+      "sha256Original": "6dea15bc4f02863d154c9ce64636ca8f0a0d001b6af10760f0051d05e86e18f7",
+      "sha256Master": "2495bf27c819bf6ee798fbd4b45fc74f4cffc6709c7aa00f714322ffb92970df",
+      "qualiteAuto": {
+        "magentaResidue": 0.02867,
+        "fill": 0.327,
+        "contrast32": 68.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.327,
+        "issues": ["résidu de fond 2.867%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 7624,
+        "taches-roses-retirees": 0
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-presence": {
+      "planche": "TR3-s7.png",
+      "promptId": "TR3",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "7",
+      "case": [0, 1],
+      "caseNom": "x-b",
+      "sha256Original": "51634b0190308d1ba4ce728e06caa3b7d182ae103759a2b79cdc909985512f73",
+      "sha256Master": "4169624a4ba59d5c3911fbae241941b375ddac471703eb87427e92b46301674b",
+      "qualiteAuto": {
+        "magentaResidue": 0.01778,
+        "fill": 0.401,
+        "contrast32": 45.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.401,
+        "issues": ["résidu de fond 1.778%"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 9222,
+        "taches-roses-retirees": 265
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
+    },
+    "trophee-regulier": {
+      "planche": "TR1-s11.png",
+      "promptId": "TR1",
+      "job": "quest-catalogue",
+      "modele": "tongyi-mai/z-image-turbo",
+      "graine": "11",
+      "case": [0, 1],
+      "caseNom": "trophee-regulier",
+      "sha256Original": "bf500121bce9d1e31fb4c7323289396374bf9d42d7c93d1711ad4a6c7c186957",
+      "sha256Master": "6f4a00d27190fc1791467df02d7f24bd8c79f89dd2c370439e6f1db1c4d262a0",
+      "qualiteAuto": {
+        "magentaResidue": 0.05887,
+        "fill": 0.176,
+        "contrast32": 61.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.176,
+        "issues": ["résidu de fond 5.887%", "objet trop petit dans le cadre (18%)"],
+        "ok": false
+      },
+      "retouche": {
+        "pixelsMagentaCorriges": 3820,
+        "taches-roses-retirees": 3094
+      },
+      "revueHumaine": "retenue",
+      "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
     }
   },
   "tailles": [32, 48, 64, 96, 128, 256, 512],
@@ -923,5 +2037,68 @@
     },
     "soldePayantConsomme": 0,
     "choix": "meilleure case par icône parmi 2 graines, relue visuellement"
+  },
+  "catalogue": {
+    "modele": "tongyi-mai/z-image-turbo",
+    "resolutionPlanche": 1536,
+    "graines": [7, 11],
+    "objets": [
+      "cadre-aube",
+      "cadre-cartographe",
+      "cadre-forge",
+      "cadre-givre",
+      "cadre-laurier",
+      "cadre-phare",
+      "cadre-ronce",
+      "cadre-sentinelle",
+      "caisse-automne",
+      "caisse-ete",
+      "caisse-hiver",
+      "caisse-printemps",
+      "distinction-academie",
+      "distinction-anciennete",
+      "distinction-clan",
+      "distinction-contribution",
+      "distinction-cooperation",
+      "distinction-defis",
+      "distinction-operations",
+      "distinction-progression",
+      "distinction-regularite",
+      "distinction-saisons",
+      "distinction-savoir",
+      "distinction-secrete",
+      "escouade-acier",
+      "escouade-ambre",
+      "escouade-azur",
+      "escouade-braise",
+      "escouade-lagon",
+      "escouade-or-ancien",
+      "escouade-orchidee",
+      "escouade-sauge",
+      "sceau-automne",
+      "sceau-ete",
+      "sceau-hiver",
+      "sceau-printemps",
+      "trophee-anciennete",
+      "trophee-ascension",
+      "trophee-bibliothecaire",
+      "trophee-bienfaiteur",
+      "trophee-erudit",
+      "trophee-etudiant",
+      "trophee-presence",
+      "trophee-regulier"
+    ],
+    "trouCentralCadres": {
+      "cadre-aube": 0.56,
+      "cadre-cartographe": 0.435,
+      "cadre-forge": 0.601,
+      "cadre-givre": 0.579,
+      "cadre-laurier": 0.544,
+      "cadre-phare": 0.536,
+      "cadre-ronce": 0.576,
+      "cadre-sentinelle": 0.595
+    },
+    "soldePayantConsomme": 0,
+    "choix": "meilleure case par objet parmi les planches générées, relue visuellement ; refus : planches Discord à marges blanches, arc à la place de la cible, panneau « HELP desk » (voir rejets/)"
   }
 }

@@ -23,10 +23,30 @@ export function FramedAvatar({
   className?: string;
 }) {
   const w = size >= 64 ? 4 : 3;
+  // Cadre à anneau illustré (13.6.1) : l'image détourée entoure l'avatar, dimensionnée d'après l'ouverture mesurée. Trop petit (< 40 px), le
+  // détail n'est plus lisible : on retombe sur le contour CSS teinté (même teinte, même encombrement qu'un cadre simple).
+  if (frame.frameStyle === 'ring' && frame.icon && frame.hole && size >= 40) {
+    const outer = Math.round(size / frame.hole);
+    const pad = Math.round((outer - size) / 2);
+    return (
+      <span
+        className={`idf idf-ring ${className}`}
+        data-style="ring"
+        data-rarity={frame.rarity}
+        data-frame={frame.id}
+        style={{ ['--idf' as string]: frame.tint, padding: pad }}
+      >
+        <span className="idf-in idf-ring-in">
+          <MemberAvatar src={src} size={size} name={name} />
+        </span>
+        <GameIcon id={frame.icon} size={outer} className="idf-ring-art" />
+      </span>
+    );
+  }
   return (
     <span
       className={`idf ${className}`}
-      data-style={frame.frameStyle ?? 'plain'}
+      data-style={frame.frameStyle === 'ring' ? 'plain' : (frame.frameStyle ?? 'plain')}
       data-rarity={frame.rarity}
       data-frame={frame.id}
       style={{ ['--idf' as string]: frame.tint, ['--idf-w' as string]: `${w}px` }}

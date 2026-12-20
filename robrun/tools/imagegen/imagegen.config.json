@@ -60,9 +60,15 @@
     }
   },
   "questBudget": {
-    "authorizedBy": "utilisateur, 2026-12-20 : essai ≤ 0,15 puis lots B–E ≤ 0,65 en plus, total ≤ 0,80 pollen, solde Quest (palier) exclusivement ; jamais le solde payant ; aucune recharge",
-    "maxSpendPollen": 0.8,
-    "stageMaxPollen": 0.15,
+    "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge",
+    "maxSpendPollen": 0.5165,
+    "stageMaxPollen": 0.38,
+    "stages": {
+      "catalogue-13-6-1": {
+        "authorizedPollen": 0.38,
+        "authorizedBy": "utilisateur, 2026-12-20 : catalogue complémentaire 68 ressources, z-image-turbo, 0,38 Quest supplémentaires reprises comprises, aucun solde payant"
+      }
+    },
     "autoTopUp": "jamais",
     "note": "La clé (secret réseau injecté par le proxy) est vérifiée en direct : GET /account/key doit répondre questPollenOnly=true, sinon aucun appel. stageMaxPollen : 0,15 pour l'essai, puis 0,80.",
     "allowedModels": [

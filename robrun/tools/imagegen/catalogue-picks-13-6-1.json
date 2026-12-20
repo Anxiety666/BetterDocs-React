@@ -1,0 +1,22 @@
+{
+  "_commentaire": "id final -> [planche-graine, nom de case]. Cases dans l'ordre haut-gauche, haut-droite, bas-gauche, bas-droite. Choix faits après relecture visuelle des planches.",
+  "sansDespill": ["escouade-orchidee"],
+  "planches": {
+    "SB1-s7": ["escouade-braise", "escouade-acier", "escouade-sauge", "escouade-azur"],
+    "SB2-s7": ["escouade-ambre", "escouade-orchidee", "escouade-lagon", "escouade-or-ancien"],
+    "TR1-s11": ["trophee-anciennete", "trophee-regulier", "x-arc", "trophee-bienfaiteur"],
+    "TR2-s7": ["trophee-ascension", "trophee-etudiant", "trophee-erudit", "trophee-bibliothecaire"],
+    "SE1-s7": ["sceau-hiver", "sceau-printemps", "sceau-ete", "sceau-automne"],
+    "SE2-s7": ["caisse-hiver", "caisse-printemps", "caisse-ete", "caisse-automne"],
+    "ME1-s7": ["distinction-operations", "distinction-academie", "distinction-contribution", "distinction-cooperation"],
+    "ME2-s7": ["distinction-progression", "distinction-regularite", "distinction-savoir", "distinction-defis"],
+    "ME3-s7": ["distinction-saisons", "distinction-anciennete", "distinction-secrete", "distinction-clan"],
+    "FR1-s7": ["cadre-ronce", "cadre-forge", "cadre-cartographe", "cadre-sentinelle"],
+    "FR2-s7": ["cadre-givre", "cadre-laurier", "cadre-phare", "cadre-aube"]
+  },
+  "tr3": {
+    "planche": "TR3-s7",
+    "cases": ["x-a", "x-b", "x-c", "x-d"],
+    "retenue": ["trophee-presence", "x-b"]
+  }
+}

@@ -1,5 +1,6 @@
 import { LEVEL_EMBLEM_BY_BAND, TROPHY_ICON_BY_RARITY, levelEmblemId } from '@robrun/core/src/progression/curve';
 import { IDENTITY_ICON_IDS } from '@robrun/core/src/identity/catalog';
+import { SQUAD_BANNER_KEYS } from '@robrun/core/src/command/squad-banners';
 import type { UniverseId } from './universe';
 
 /**
@@ -92,6 +93,80 @@ export const OPERATION_KIND_ICON: Record<string, string> = {
   wipe_prep: 'mission-logistique',
 };
 export const SQUAD_ICON = 'banniere-escouade';
+
+/**
+ * Catalogue complémentaire 13.6.1 (crédits Quest) : bannières d'escouade, trophées de vitrine, sceaux et caisses de saison,
+ * distinctions et cadres de profil. Illustrations ORIGINALES générées par IA, jamais des images du jeu.
+ */
+export const SQUAD_BANNER_ICONS: readonly string[] = SQUAD_BANNER_KEYS;
+
+/** Trophée illustré par ligne de trophées (clé du moteur) ; les autres lignes gardent la coupe par rareté. */
+export const TROPHY_HERO_ICON: Record<string, string> = {
+  anciennete: 'trophee-anciennete',
+  regulier: 'trophee-regulier',
+  presence: 'trophee-presence',
+  bienfaiteur: 'trophee-bienfaiteur',
+  ascension: 'trophee-ascension',
+  etudiant: 'trophee-etudiant',
+  erudit: 'trophee-erudit',
+  'secret-bibliothecaire': 'trophee-bibliothecaire',
+};
+export function trophyHeroIcon(trophyKey: string): string | null {
+  return TROPHY_HERO_ICON[trophyKey] ?? null;
+}
+
+/** Distinction (médaille de catégorie) : une par catégorie de trophées + secrète + défis. */
+export const DISTINCTION_BY_CATEGORY: Record<string, string> = {
+  Ancienneté: 'distinction-anciennete',
+  Participation: 'distinction-regularite',
+  Opérations: 'distinction-operations',
+  Finances: 'distinction-contribution',
+  Contributions: 'distinction-contribution',
+  Académie: 'distinction-academie',
+  Connaissances: 'distinction-savoir',
+  Coopération: 'distinction-cooperation',
+  'Objectifs collectifs': 'distinction-clan',
+  'Événements spéciaux': 'distinction-saisons',
+  'Progression personnelle': 'distinction-progression',
+};
+export const DISTINCTION_SECRET_ICON = 'distinction-secrete';
+export const DISTINCTION_CHALLENGE_ICON = 'distinction-defis';
+export function distinctionIcon(category: string, secret = false): string {
+  if (secret) return DISTINCTION_SECRET_ICON;
+  return DISTINCTION_BY_CATEGORY[category] ?? 'distinction-progression';
+}
+
+/** Thème de saison déduit du mois de début (heure UTC) : hiver déc.-févr., printemps mars-mai, été juin-août, automne sept.-nov. */
+export type SeasonTheme = 'hiver' | 'printemps' | 'ete' | 'automne';
+export function seasonTheme(startsAt: Date): SeasonTheme {
+  const m = startsAt.getUTCMonth();
+  return m === 11 || m <= 1 ? 'hiver' : m <= 4 ? 'printemps' : m <= 7 ? 'ete' : 'automne';
+}
+export const SEASON_SEAL_ICON: Record<SeasonTheme, string> = {
+  hiver: 'sceau-hiver',
+  printemps: 'sceau-printemps',
+  ete: 'sceau-ete',
+  automne: 'sceau-automne',
+};
+export const SEASON_CRATE_ICON: Record<SeasonTheme, string> = {
+  hiver: 'caisse-hiver',
+  printemps: 'caisse-printemps',
+  ete: 'caisse-ete',
+  automne: 'caisse-automne',
+};
+export const SEASON_THEME_LABEL: Record<SeasonTheme, string> = { hiver: 'Hiver', printemps: 'Printemps', ete: 'Été', automne: 'Automne' };
+
+/** Cadres de profil illustrés (anneaux détourés : le trou central reste transparent, l'avatar se place dedans). */
+export const RING_FRAME_IDS = [
+  'cadre-ronce',
+  'cadre-forge',
+  'cadre-cartographe',
+  'cadre-sentinelle',
+  'cadre-givre',
+  'cadre-laurier',
+  'cadre-phare',
+  'cadre-aube',
+] as const;
 export const SEASON_EXTRA_ICON = { seal: 'saison-sceau', reward: 'saison-recompense', event: 'defi-evenement' } as const;
 export const GOAL_REACHED_ICON = 'objectif-collectif-atteint';
 /** Cadres de niveau (centre vide : le numéro est écrit en code) : acier 1-29, bronze 30-59, or 60-89, mythe 90-100. */
@@ -163,6 +238,14 @@ export function referencedIconIds(): string[] {
     ...Object.values(POCKET_ICON),
     ...Object.values(OPERATION_KIND_ICON),
     SQUAD_ICON,
+    ...SQUAD_BANNER_ICONS,
+    ...Object.values(TROPHY_HERO_ICON),
+    ...Object.values(DISTINCTION_BY_CATEGORY),
+    DISTINCTION_SECRET_ICON,
+    DISTINCTION_CHALLENGE_ICON,
+    ...Object.values(SEASON_SEAL_ICON),
+    ...Object.values(SEASON_CRATE_ICON),
+    ...RING_FRAME_IDS,
     ...Object.values(SEASON_EXTRA_ICON),
     GOAL_REACHED_ICON,
     ...LEVEL_RING_ICON,

@@ -91,7 +91,7 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
             aria-modal="true"
             aria-label="Menu"
             tabIndex={-1}
-            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-t-3xl bg-panel p-5 pb-28 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.9)] outline-none"
+            className="absolute inset-x-0 bottom-0 max-h-[88dvh] overflow-y-auto overscroll-contain pk-bg pk-couloir rounded-t-3xl bg-panel p-5 pb-28 shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.9)] outline-none"
           >
             <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15" aria-hidden="true" />
             {children}

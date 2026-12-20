@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@robrun/db';
 import { DiscordApiError, type DiscordClient } from '../discord/client';
 import { escapeMarkdown } from '../events/embed';
+import { bannerImage } from '../discord/icon-thumb';
 import type { Logger } from '../logger';
 import { TROPHY_BY_KEY, describeTier, trophyFinancial, type Rarity } from './catalog';
 import { TROPHY_ICON_BY_RARITY, levelBand, levelEmblemId, levelOf } from './curve';
@@ -101,6 +102,7 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
           title: `⬆️ Niveau ${level}`,
           description: `**${name}** passe au niveau **${level}** (${escapeMarkdown(levelBand(level).name)}).`,
           ...(thumbnail ? { thumbnail } : {}),
+          ...(bannerImage(siteUrl, 'niveau') ? { image: bannerImage(siteUrl, 'niveau') } : {}),
           footer,
         },
       ],

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import manifest from '@/lib/progression-art.manifest.json';
 import { iconSrc } from '@/lib/game-icons';
-import { MEDAL_ICON } from '@/lib/premium-art';
+import { MEDAL_ICON, trophyHeroIcon } from '@/lib/premium-art';
 
 /**
  * Médailles de trophées : ORIGINALES, dessinées en vectoriel (métal à reflets, biseau, liseré de rareté). Ce sont des visuels PROVISOIRES neutres :
@@ -85,11 +85,13 @@ export function TrophyArt({
   }
   const st = RARITY_STYLE[r];
   // Médaille raster premium (phase 13.4.2) : la matière monte avec la rareté. Un accomplissement secret verrouillé garde la silhouette vectorielle « ? ».
-  const medal = locked && rarity === null ? null : iconSrc(MEDAL_ICON[r], size * 2);
+  // Phase 13.6.1 : huit lignes de trophées ont leur objet illustré (sablier, coupe, cible…) ; verrouillé = atténué avec cadenas (aperçu de récompense).
+  const hero = artKey && !(locked && rarity === null) ? trophyHeroIcon(artKey) : null;
+  const medal = locked && rarity === null ? null : iconSrc(hero ?? MEDAL_ICON[r], size * 2);
   if (medal)
     return (
       <span
-        className="medal-art trophy-art shrink-0"
+        className={`${hero ? 'trophy-hero ' : ''}medal-art trophy-art shrink-0`}
         data-rarity={r}
         data-locked={locked ? 'true' : undefined}
         style={{ width: size, height: size, ['--c' as string]: st.glow }}

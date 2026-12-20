@@ -1,0 +1,354 @@
+{
+  "phase": "13.6.1 — catalogue complémentaire (étape Quest « catalogue-13-6-1 », plafond 0,38 supplémentaire)",
+  "modele": "tongyi-mai/z-image-turbo",
+  "styles": {
+    "icone": "Photorealistic 3D rendered game asset, dark blackened steel and worked metal with bronze, silver or gold accents, red and amber rim lighting, controlled studio lighting, deep relief and depth, tactical post-apocalyptic military style, no text, no letters, no logo, no watermark, uniform flat solid vivid magenta background (RGB 255, 0, 255), no gradient, no floor, no cast shadow on the background, each object fully inside its cell with generous margin",
+    "grille": "A 2x2 grid of 4 separate objects on one image, each alone in its own equal cell, no overlap, no frame, no grid lines, same lighting and same scale in every cell.",
+    "scene": "Cinematic photographic scene of a fortified industrial-military complex retaken by a clan at night, worn steel, concrete, patinated wood and brass, one warm amber lamp visible in the frame, one second coloured light, deep blacks slightly lifted, calm dark empty space on the left third of the image for text, no person in the foreground, no text, no letters, no logo, no watermark, filmic grain, shallow depth of field",
+    "banniere": "Cinematic wide panoramic photograph, full-bleed image with no white areas and no borders, fortified industrial-military complex retaken by a clan at night, worn steel, concrete, patinated wood and brass, one warm amber lamp visible in the frame, one second coloured light, deep blacks slightly lifted, no person, absolutely no text, no letters, no sign, no logo, no watermark, filmic grain"
+  },
+  "jobs": [
+    {
+      "id": "SB1",
+      "famille": "bannieres-escouade",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "top-left: a vertical hanging war banner of crimson cloth on a steel pole with a bronze finial, a stylised flame-and-chevron emblem embroidered in bronze thread; top-right: a vertical hanging banner of riveted steel-grey cloth with two bold silver chevron bars; bottom-left: a vertical hanging banner of olive-green cloth with a compass-star emblem in cream thread; bottom-right: a vertical hanging banner of deep blue cloth with a lighthouse-beam emblem in silver thread. All banners have frayed bottom edges and a steel pole with bronze ends"
+    },
+    {
+      "id": "SB2",
+      "famille": "bannieres-escouade",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "top-left: a vertical hanging banner of ochre-amber cloth with a rising sun over a hill emblem in dark thread; top-right: a vertical hanging banner of violet cloth with a crescent moon emblem in silver thread; bottom-left: a vertical hanging banner of teal cloth with three wave chevrons in cream thread; bottom-right: a vertical hanging banner of black cloth with thick gold trim and a gold five-pointed star emblem. All banners have frayed bottom edges and a steel pole with bronze ends"
+    },
+    {
+      "id": "TR1",
+      "famille": "trophees-legendaires",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "legendary gold-and-steel trophies on small dark steel plinths, each with a distinct silhouette. top-left: a massive brass hourglass trophy with golden sand, in a steel frame; top-right: a gold flame brazier trophy with a burning amber flame on a steel stand; bottom-left: a large archery target trophy in gold and steel with three arrows planted in the centre; bottom-right: an ornate gold supply crate chalice trophy overflowing with gold ingots"
+    },
+    {
+      "id": "TR2",
+      "famille": "trophees-legendaires",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "legendary gold-and-steel trophies on small dark steel plinths, each with a distinct silhouette. top-left: a gold mountain peak sculpture with a small flag at the summit; top-right: a gold open book on a steel lectern with a glowing page edge; bottom-left: a gold scroll and a lit lantern trophy bound together with a bronze band; bottom-right: an ornate antique gold library key crossed with a quill on a dark steel plinth"
+    },
+    {
+      "id": "SE1",
+      "famille": "recompenses-saisonnieres",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four round metal season seal medallions, each with a deep relief emblem and a short ribbon, no text. top-left: frost-silver seal with a snowflake-like crystal motif and pale blue light; top-right: moss-green bronze seal with a sprouting leaf motif; bottom-left: brass-gold seal with a blazing sun motif and warm light; bottom-right: copper seal with a falling-leaf motif and orange light"
+    },
+    {
+      "id": "SE2",
+      "famille": "recompenses-saisonnieres",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four sealed steel supply reward crates with a lid and a ribbon, no text, same shape, each tinted by a season. top-left: frost-silver crate with pale blue glowing seams; top-right: moss-green crate with green glowing seams; bottom-left: brass-gold crate with amber glowing seams; bottom-right: copper crate with orange glowing seams"
+    },
+    {
+      "id": "ME1",
+      "famille": "medailles-distinctions",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four round metal distinction medals with a short ribbon each, deep relief, no text, a single clear emblem on each. top-left: crossed chevrons over a target (operations); top-right: a laurel wreath around an open book (academy); bottom-left: a hand-held supply crate with a plus sign relief (contribution); bottom-right: two interlocked rings (cooperation)"
+    },
+    {
+      "id": "ME2",
+      "famille": "medailles-distinctions",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four round metal distinction medals with a short ribbon each, deep relief, no text, a single clear emblem on each. top-left: an upward arrow climbing a peak (personal progression); top-right: a flame inside a calendar-less circle (regularity); bottom-left: a scroll with a small lantern (knowledge); bottom-right: a lightning bolt over a shield-less circle (challenges)"
+    },
+    {
+      "id": "ME3",
+      "famille": "medailles-distinctions",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four round metal distinction medals with a short ribbon each, deep relief, no text, a single clear emblem on each. top-left: a circular arrow cycle around a star (seasons and special events); top-right: an hourglass in a circle (tenure and seniority); bottom-left: a dark medal with a keyhole and a question-mark-free mysterious sigil, black and gold (secret distinction); bottom-right: a ring of small linked figures silhouettes around a flag (clan collective goal)"
+    },
+    {
+      "id": "FR1",
+      "famille": "cadres-profil",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four circular avatar frames: each is an ornamental ring, the centre of each ring is empty and filled with flat solid magenta (255,0,255) exactly like the background, ring thickness about one fifth of its diameter, front view, perfectly circular, centred in its cell. top-left: a ring of coiled barbed wire on dark steel; top-right: a ring of forged iron with glowing ember cracks; bottom-left: a bronze compass-rose ring with cardinal points; bottom-right: a ring of riveted steel plates with small amber indicator lights"
+    },
+    {
+      "id": "FR2",
+      "famille": "cadres-profil",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four circular avatar frames: each is an ornamental ring, the centre of each ring is empty and filled with flat solid magenta (255,0,255) exactly like the background, ring thickness about one fifth of its diameter, front view, perfectly circular, centred in its cell. top-left: a ring of frosted steel covered with ice crystals; top-right: a brass laurel wreath ring; bottom-left: a ring of signal lantern lenses in amber and red set in dark steel; bottom-right: a polished gold ring with radiating sun rays"
+    },
+    {
+      "id": "CA1",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "the interior of a blacksmith forge workshop at night, a glowing amber furnace on the right, anvil and hanging tools, orange sparks, wide background for a player card"
+    },
+    {
+      "id": "CA2",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "a radio relay platform on a rooftop at blue hour, antenna mast and equipment racks on the right with turquoise status lights, wide background for a player card"
+    },
+    {
+      "id": "CA3",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "a vaulted archive hall with tall shelves of documents and a gold-lit reading desk on the right, warm golden dust in the light, wide background for a player card"
+    },
+    {
+      "id": "CA4",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "an armoured convoy of three trucks lined up at dawn in a vehicle depot, red tail lights, pale orange horizon on the right, wide background for a player card"
+    },
+    {
+      "id": "CA5",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "a snowbound fortified outpost wall with floodlights in falling snow, cold blue-white light on the right, wide background for a player card"
+    },
+    {
+      "id": "CA6",
+      "famille": "cartes-premium",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "a grand hall with a golden sunrise streaming through high industrial windows onto a long steel table with a single gold trophy on the right, legendary atmosphere, wide background for a player card"
+    },
+    {
+      "id": "UN1",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "COMMAND CENTER: a vehicle depot at 4 AM, a convoy of armoured trucks lined up before departure on the right, red tail lights as the second light, a whiteboard-free wall with hanging maps"
+    },
+    {
+      "id": "UN2",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "the clan hall: a hangar canteen in the evening, a wood stove glowing on the right, jackets hanging on hooks, long wooden tables, violet dusk light through windows as the second light"
+    },
+    {
+      "id": "UN3",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "PROGRESSION: a long concrete staircase rising through the complex at dawn toward a lit door, golden light at the top on the right, banners hanging on the walls, warm gold as the second light"
+    },
+    {
+      "id": "UN4",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "IDENTITY atelier: a dressing room with steel lockers, a sewing and engraving workbench on the right with frames, banners and badges laid out, a hanging lamp, rose-violet light as the second light"
+    },
+    {
+      "id": "UN5",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "EN PARTIE pocket: the cab of an armoured truck at night seen from the passenger seat, a handheld radio and a lit timer on the dashboard on the right, dashboard lights as the second light"
+    },
+    {
+      "id": "UN6",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "a lit entrance hatch of a concrete building with a small welcome counter, a white first-aid box, a thermos and a lantern on the counter on the right, softer lighter amber atmosphere, plain blank walls, nothing written anywhere, no sign, no signage, no lettering"
+    },
+    {
+      "id": "UN7",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "the clan bank storeroom: a wire cage of steel crates and an old brass balance scale on the right, muted violet light, symmetrical calm composition"
+    },
+    {
+      "id": "UN8",
+      "famille": "univers",
+      "w": 1536,
+      "h": 1024,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "SEASONS hall: a trophy hall with empty and filled steel display plinths along a corridor, a gold spotlight on a single plinth on the right, cool teal light as the second light"
+    },
+    {
+      "id": "DB1",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 640,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "departure: a signal flare lighting a convoy of trucks at dawn on a long road, red flare light",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "DB2",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 864,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "operation briefing: a lit tactical table with maps and small markers seen from the side",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "DB3",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 864,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "level up: a golden light shining down a staircase of steel steps",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "DB4",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 864,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "season end: a row of gold and steel trophies on plinths in a dim hall",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "DB5",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 640,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "weekly report: a radio mast with turquoise lights above the clan compound at dusk",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "DB6",
+      "famille": "embeds-discord",
+      "w": 1536,
+      "h": 864,
+      "seeds": [7, 11],
+      "style": "banniere",
+      "sujet": "welcome and help: a signal lantern with an amber lens on a workbench next to a map and a thermos",
+      "recadrage": "1536x640"
+    },
+    {
+      "id": "MO1",
+      "famille": "fonds-mobiles",
+      "w": 864,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "vertical background for a phone screen: the inside of an armoured truck cab at night looking forward through the windscreen at a dark road, dashboard glow at the bottom, calm dark upper two thirds"
+    },
+    {
+      "id": "MO2",
+      "famille": "fonds-mobiles",
+      "w": 864,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "vertical background for a phone menu sheet: a steel corridor of the complex with warm lamps receding into darkness, calm dark upper half"
+    },
+    {
+      "id": "MO3",
+      "famille": "fonds-mobiles",
+      "w": 864,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "vertical background for an install card: a handheld radio and a lantern on a steel table seen from above-front, amber light, calm dark upper half"
+    },
+    {
+      "id": "MO4",
+      "famille": "fonds-mobiles",
+      "w": 864,
+      "h": 1536,
+      "seeds": [7, 11],
+      "style": "scene",
+      "sujet": "vertical night-mode background: a rooftop at night under a dark sky with a distant radio mast and faint turquoise lights, very dark and low contrast, calm upper two thirds"
+    },
+    {
+      "id": "TR3",
+      "famille": "trophees-legendaires",
+      "w": 1536,
+      "h": 1536,
+      "seeds": [7],
+      "style": "icone",
+      "grille": true,
+      "sujet": "four legendary gold-and-steel archery target trophies on small dark steel plinths, each a round target board with concentric rings seen from the front slightly angled, with three arrows planted in the centre, distinct silhouettes: top-left a gold target board on a steel tripod; top-right a gold target board mounted on a dark steel plinth with a laurel; bottom-left a steel target with gold rings in a standing frame; bottom-right a round gold target shield with arrows on a plinth"
+    }
+  ]
+}

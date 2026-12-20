@@ -66,7 +66,9 @@ export interface CosmeticDef {
   /** Icône premium (identifiant du manifeste), facultative. */
   icon?: string;
   /** Cadres : forme et teinte du contour. */
-  frameStyle?: 'plain' | 'double' | 'notched' | 'crown';
+  frameStyle?: 'plain' | 'double' | 'notched' | 'crown' | 'ring';
+  /** Cadres à anneau illustré : diamètre de l'ouverture centrale, en fraction de la largeur de l'image (l'avatar s'y place). */
+  hole?: number;
   /** Bannières : illustration de scène (fichier de `public/scenes`, sans extension) et positionnement. */
   scene?: string;
   position?: string;
@@ -140,6 +142,95 @@ export const FRAMES: readonly CosmeticDef[] = [
     icon: 'profil-cadre-legendaire',
     tint: '#f2c75c',
   },
+  // Cadres à anneau illustré (13.6.1) : l'image détourée entoure l'avatar, qui se place dans son ouverture (`hole` = diamètre de l'ouverture
+  // en fraction de la largeur de l'image, mesuré au détourage). `tint` reste le repli (listes minuscules, image indisponible).
+  ...(
+    [
+      [
+        'ronce',
+        'Cadre de ronces',
+        'Un fil barbelé sombre, pour ceux qui tiennent leur position.',
+        'UNCOMMON',
+        { kind: 'level', level: 5 },
+        0.576,
+        '#8d95a3',
+      ],
+      [
+        'sentinelle',
+        'Cadre de sentinelle',
+        'Le hublot d’acier de celles et ceux qui montent la garde : dix opérations effectuées.',
+        'RARE',
+        { kind: 'metric', metric: 'events_attended', at: 10 },
+        0.595,
+        '#b4becb',
+      ],
+      [
+        'forge',
+        'Cadre de forge',
+        'Un anneau chauffé à blanc, pour les membres de niveau 20.',
+        'RARE',
+        { kind: 'level', level: 20 },
+        0.601,
+        '#e0703a',
+      ],
+      [
+        'cartographe',
+        'Cadre du cartographe',
+        'Une rose des vents : trois objectifs collectifs auxquels vous avez contribué.',
+        'RARE',
+        { kind: 'metric', metric: 'goals_helped', at: 3 },
+        0.435,
+        '#c9a45a',
+      ],
+      [
+        'givre',
+        'Cadre de givre',
+        'Un anneau de glace pour votre première saison jouée.',
+        'EPIC',
+        { kind: 'metric', metric: 'seasons_played', at: 1 },
+        0.579,
+        '#9fd4f2',
+      ],
+      [
+        'laurier',
+        'Cadre de laurier',
+        'La couronne de l’érudit : quinze quiz réussis.',
+        'EPIC',
+        { kind: 'trophy', key: 'erudit', tier: 3 },
+        0.544,
+        '#d2a94a',
+      ],
+      [
+        'phare',
+        'Cadre du phare',
+        'Des balises allumées autour de votre avatar : niveau 50.',
+        'EPIC',
+        { kind: 'level', level: 50 },
+        0.536,
+        '#f0a640',
+      ],
+      [
+        'aube',
+        'Cadre de l’aube',
+        'L’anneau d’or des légendes du clan : niveau 90.',
+        'LEGENDARY',
+        { kind: 'level', level: 90 },
+        0.56,
+        '#f2c75c',
+      ],
+    ] as const
+  ).map(([key, label, description, rarity, condition, hole, tint]): CosmeticDef => ({
+    id: id('frame', key),
+    kind: 'frame',
+    label,
+    description,
+    rarity,
+    condition,
+    frameStyle: 'ring',
+    icon: `cadre-${key}`,
+    hole,
+    tint,
+  })),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------- bannières
@@ -233,6 +324,62 @@ export const BANNERS: readonly CosmeticDef[] = [
     position: '50% 20%',
     tint: '#f2c75c',
   },
+  // Fonds de carte illustrés (13.6.1) : six scènes dédiées (`public/scenes/card-*.webp`, variante téléphone `-tel`).
+  ...(
+    [
+      [
+        'forge',
+        'Forge du clan',
+        'Un atelier en pleine chauffe : dix défis accomplis.',
+        'RARE',
+        { kind: 'metric', metric: 'challenges_completed', at: 10 },
+        '#e0703a',
+      ],
+      [
+        'veille',
+        'Veille radio',
+        'Une table de radio dans la nuit : huit semaines actives.',
+        'UNCOMMON',
+        { kind: 'metric', metric: 'weeks_active', at: 8 },
+        '#62aee6',
+      ],
+      [
+        'archives',
+        'Archives',
+        'Des rayonnages à perte de vue : dix modules d’Académie terminés.',
+        'RARE',
+        { kind: 'metric', metric: 'academy_modules', at: 10 },
+        '#c9a45a',
+      ],
+      [
+        'convoi',
+        'Convoi',
+        'Un convoi sur la route : deux départs collectifs effectués.',
+        'RARE',
+        { kind: 'metric', metric: 'departures_attended', at: 2 },
+        '#e3a53c',
+      ],
+      [
+        'givre',
+        'Avant-poste gelé',
+        'Un campement sous la neige : deux saisons jouées.',
+        'EPIC',
+        { kind: 'metric', metric: 'seasons_played', at: 2 },
+        '#9fd4f2',
+      ],
+      ['legende', 'Légende', 'La plus belle scène de la collection : niveau 90.', 'LEGENDARY', { kind: 'level', level: 90 }, '#f2c75c'],
+    ] as const
+  ).map(([key, label, description, rarity, condition, tint]): CosmeticDef => ({
+    id: id('banner', `carte-${key}`),
+    kind: 'banner',
+    label,
+    description,
+    rarity,
+    condition,
+    scene: `card-${key}`,
+    position: '50% 50%',
+    tint,
+  })),
 ];
 
 // ------------------------------------------------------------------------------------------------------------------ couleurs

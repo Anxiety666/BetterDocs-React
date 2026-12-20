@@ -11,6 +11,8 @@ import {
   PRESET_STYLE_LABELS,
   applyCustomization,
   buildEventMessage,
+  buildReminderMessage,
+  buildWipeMessage,
   buildCustomSample,
   buildPreset,
   presetLinkOf,
@@ -229,6 +231,83 @@ messages.push(
     buildEventMessage({ ...opBase, phase: 'cancelled', plan: plan('CANCELLED', { hasBriefing: false }) }),
   ),
   commandOp('op-plain', 'Annonce sans plan (inchangée depuis la phase 7)', buildEventMessage(opBase)),
+);
+
+// Rappels privés (13.6.1) et départ collectif (12.3) : VRAIS constructeurs `buildReminderMessage` / `buildWipeMessage`, valeurs fictives.
+const wipeBase = {
+  id: 'cdemodepart00000000000a',
+  startsAt: new Date('2027-01-17T20:00:00.000Z'),
+  serverName: 'EU-Alpha 12',
+  region: 'EU' as const,
+  message: 'Rendez-vous au point de ralliement, équipement léger.',
+  organizerName: 'Léa',
+  phase: 'upcoming' as const,
+  counts: { present: 8, maybe: 2, absent: 1 },
+  siteName: 'ROB RUN',
+  primaryColor: '#c0392b',
+  siteUrl: SITE,
+  mentionRoleId: ROLE_PREVIEW,
+  firstPublication: true,
+};
+const extra = (key: string, group: string, groupLabel: string, label: string, body: unknown) => ({
+  kind: 'command',
+  automation: key,
+  group,
+  groupLabel,
+  label,
+  style: '',
+  styleLabel: '',
+  recommended: false,
+  body,
+});
+messages.push(
+  extra(
+    'depart-annonce',
+    'departure',
+    'Départ collectif',
+    'Annonce du départ (première publication, rôle notifié)',
+    buildWipeMessage(wipeBase as never),
+  ),
+  extra(
+    'depart-modifie',
+    'departure',
+    'Départ collectif',
+    'Annonce mise à jour (serveur à déterminer)',
+    buildWipeMessage({ ...wipeBase, serverName: null, firstPublication: false, counts: { present: 10, maybe: 1, absent: 1 } } as never),
+  ),
+  extra(
+    'depart-annule',
+    'departure',
+    'Départ collectif',
+    'Départ annulé',
+    buildWipeMessage({ ...wipeBase, phase: 'cancelled', firstPublication: false } as never),
+  ),
+  extra(
+    'rappel-defaut',
+    'reminder',
+    'Rappel privé',
+    'Rappel de connexion (texte par défaut)',
+    buildReminderMessage({
+      name: 'Maxime',
+      siteName: 'ROB RUN',
+      siteUrl: SITE,
+      custom: null,
+      footerNumber: 'demo-0001',
+    } as never),
+  ),
+  extra(
+    'rappel-perso',
+    'reminder',
+    'Rappel privé',
+    'Rappel de connexion (texte personnalisé)',
+    buildReminderMessage({
+      name: 'Maxime',
+      siteName: 'ROB RUN',
+      siteUrl: SITE,
+      custom: 'Salut {pseudo}, le clan prépare le prochain départ : passe confirmer ta présence.',
+      footerNumber: 'demo-0002',
+    } as never),
+  ),
 );
 
 const out = path.resolve(process.env['ZOBBOT_OUT'] ?? 'tools/reports/zobbot');
