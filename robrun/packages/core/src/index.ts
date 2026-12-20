@@ -49,3 +49,4 @@ export * from './progression/engine';
 export * from './progression/catalog';
 export * as progression from './progression/all';
 export * as identity from './identity/all';
+export * from './push/policy';

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { InstallApp } from '../pwa-register';
+import { QuickNavButton } from '@/components/quick-nav';
 import { GameIcon } from '../ui/game-icon';
 import { POCKET_ICON } from '@/lib/premium-art';
 
@@ -153,6 +154,7 @@ export function EnPartie({
   const [timers, setTimers] = useLocal<Timer[]>(key(userId, 'timers'), [], isTimers);
   const [notes, setNotes] = useLocal<Note[]>(key(userId, 'notes'), [], isNotes);
   const [draft, setDraft] = useState('');
+  const [custom, setCustom] = useState('');
   const [awake, setAwake] = useState(false);
   const lock = useRef<{ release: () => Promise<void> } | null>(null);
   const alerted = useRef(new Set<string>());
@@ -194,6 +196,9 @@ export function EnPartie({
   }, [awake, wakeOk]);
 
   const addTimer = (minutes: number) => setTimers(withTimer(timers, minutes));
+  const customMinutes = /^\d{1,3}$/.test(custom.trim()) ? Number(custom.trim()) : 0;
+  const customOk = customMinutes >= 1 && customMinutes <= 600;
+  const doneCount = notes.filter((n) => n.done).length;
   const addNote = () => {
     const text = draft.trim().slice(0, 120);
     if (!text || notes.length >= MAX_NOTES) return;
@@ -283,6 +288,32 @@ export function EnPartie({
             </button>
           ))}
         </div>
+        <form
+          className="mt-2 flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!customOk) return;
+            addTimer(customMinutes);
+            setCustom('');
+          }}
+        >
+          <label className="sr-only" htmlFor="ep-custom">
+            Durée personnalisée en minutes
+          </label>
+          <input
+            id="ep-custom"
+            className="input min-h-12 flex-1"
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={3}
+            value={custom}
+            onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))}
+            placeholder="Autre durée (1 à 600 min)"
+          />
+          <button type="submit" className="btn min-h-12" disabled={!customOk}>
+            Lancer
+          </button>
+        </form>
         {timers.length > 0 && (
           <ul className="mt-3 space-y-2">
             {timers.map((t) => {
@@ -363,9 +394,39 @@ export function EnPartie({
             ))}
           </ul>
         )}
+        {notes.length > 0 && (
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-dim" aria-live="polite">
+              {doneCount} sur {notes.length} cochée{doneCount > 1 ? 's' : ''}
+            </span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn min-h-11"
+                disabled={doneCount === 0}
+                onClick={() => setNotes(notes.map((x) => ({ ...x, done: false })))}
+              >
+                Tout décocher
+              </button>
+              <button
+                type="button"
+                className="btn min-h-11"
+                disabled={doneCount === 0}
+                onClick={() => setNotes(notes.filter((x) => !x.done))}
+              >
+                Effacer les cochées
+              </button>
+            </div>
+          </div>
+        )}
         <p className="mt-2 text-xs text-muted">
           Écrit seulement sur cet appareil ; effacé à la déconnexion. Ne notez ni mot de passe ni donnée privée.
         </p>
+      </section>
+
+      <section aria-label="Recherche universelle" className="grid gap-1">
+        <QuickNavButton />
+        <p className="text-xs text-muted">Pages, fiches de l’encyclopédie, opérations et membres, selon vos droits.</p>
       </section>
 
       {canAsk && (
