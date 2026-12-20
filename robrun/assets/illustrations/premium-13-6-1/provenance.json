@@ -8,10 +8,7 @@
       "job": "j048",
       "modele": "flux.2-pro",
       "graine": "9010",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "erreur-introuvable",
       "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
       "sha256Master": "eaef7b7f9e2728bc6bbac2e0ef3afb4dc8b07b05c5c696ac55f7047cf894a86a",
@@ -21,9 +18,7 @@
         "contrast32": 39.5,
         "semiTransparent": 0.0,
         "opaque": 0.512,
-        "issues": [
-          "résidu de fond 0.954%"
-        ],
+        "issues": ["résidu de fond 0.954%"],
         "ok": false
       },
       "retouche": {},
@@ -36,10 +31,7 @@
       "job": "j048",
       "modele": "flux.2-pro",
       "graine": "9010",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "erreur-serveur",
       "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
       "sha256Master": "b450ce23e9c1ffe9d1bb7e18b57d3dc8b707e9198a17ca639ba0652c27a1e25a",
@@ -64,10 +56,7 @@
       "job": "j048",
       "modele": "flux.2-pro",
       "graine": "9010",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "erreur-verrou",
       "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
       "sha256Master": "181ba56a38d0c7f0aae728e81eead7bf701b5492a4f24c77a15d20af0cd55168",
@@ -77,9 +66,7 @@
         "contrast32": 31.7,
         "semiTransparent": 0.0,
         "opaque": 0.583,
-        "issues": [
-          "résidu de fond 1.574%"
-        ],
+        "issues": ["résidu de fond 1.574%"],
         "ok": false
       },
       "retouche": {
@@ -94,10 +81,7 @@
       "job": "j048",
       "modele": "flux.2-pro",
       "graine": "9010",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "notif-cloche",
       "sha256Original": "1f6b8da98df385f7721013e4279298613ad7ad65d6016b38acef76de5764339f",
       "sha256Master": "fea5ff4d7088aa044d8ee3de6de53e7f1c609e0876f74b27a13bb39a28b6df30",
@@ -120,10 +104,7 @@
       "job": "j046",
       "modele": "flux.2-pro",
       "graine": "9000",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "recompense-caisse",
       "sha256Original": "05a54282426989566aafaea8e25e2d357ffcdd449a896c05e2e75daa50cd703b",
       "sha256Master": "552f0437910e04cc907907585ddb81d3b1938811f8367078747bfbc89b143918",
@@ -146,10 +127,7 @@
       "job": "j049",
       "modele": "flux.2-pro",
       "graine": "9020",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "trophee-saison",
       "sha256Original": "05e0d8b5e84dc914f376965fc2864340f4ab2b079d889b18ab0ef794c2a9337b",
       "sha256Master": "d09b67d0d802d17adba61a2d77dc87f0684c520e2784f4cb1f33cfcb17a69d1d",
@@ -159,9 +137,7 @@
         "contrast32": 50.2,
         "semiTransparent": 0.0,
         "opaque": 0.33,
-        "issues": [
-          "résidu de fond 6.231%"
-        ],
+        "issues": ["résidu de fond 6.231%"],
         "ok": false
       },
       "retouche": {
@@ -176,10 +152,7 @@
       "job": "j049",
       "modele": "flux.2-pro",
       "graine": "9020",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "vide-hors-ligne",
       "sha256Original": "05e0d8b5e84dc914f376965fc2864340f4ab2b079d889b18ab0ef794c2a9337b",
       "sha256Master": "55705fde031a50a2a02255a84c83a0035c4ce19ee5dc7c233f2381f832af8901",
@@ -189,9 +162,7 @@
         "contrast32": 40.2,
         "semiTransparent": 0.0,
         "opaque": 0.254,
-        "issues": [
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "retouche": {
@@ -206,10 +177,7 @@
       "job": "j046",
       "modele": "flux.2-pro",
       "graine": "9000",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "vide-recherche",
       "sha256Original": "05a54282426989566aafaea8e25e2d357ffcdd449a896c05e2e75daa50cd703b",
       "sha256Master": "f9a9cfab8ab78c93b5386b4433d799b2ef081471492e66a4bd981ace47189b17",
@@ -232,10 +200,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "anneau-niveau-acier",
       "sha256Original": "5381d5716a5e4ab6838c7d77188fe652db959cec44c2633305fa1e9a02efd7cd",
       "sha256Master": "3b0660ff8c5f1ba7a8c35e35d31687bf9952397657967225d1ef39d489583ee4",
@@ -260,10 +225,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "anneau-niveau-bronze",
       "sha256Original": "5381d5716a5e4ab6838c7d77188fe652db959cec44c2633305fa1e9a02efd7cd",
       "sha256Master": "03dd8c4658eca818815ba79af6cad6cf20ec689e3fc9e77ef68784dd3be17915",
@@ -288,10 +250,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "anneau-niveau-mythe",
       "sha256Original": "5381d5716a5e4ab6838c7d77188fe652db959cec44c2633305fa1e9a02efd7cd",
       "sha256Master": "1705c8ac02ed02f5168c6832a7e2e809b7eb1ce8292899ae5ec798a2c0884682",
@@ -316,10 +275,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "anneau-niveau-or",
       "sha256Original": "5381d5716a5e4ab6838c7d77188fe652db959cec44c2633305fa1e9a02efd7cd",
       "sha256Master": "65860aa3f1ed75bebb3f6d755d0ef16ac09cd80e53ec3fd22ca1d4d93bef4e84",
@@ -344,10 +300,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "banniere-escouade",
       "sha256Original": "e29d28a2a9b24b5cf069b300c331445908257bbbfc53dc7e4b8d9258c635b4be",
       "sha256Master": "57a1d21d562161f39cb5a2f42e7da5812058cf1c9a1908c4ae4adeda52b12e78",
@@ -357,9 +310,7 @@
         "contrast32": 25.2,
         "semiTransparent": 0.0,
         "opaque": 0.227,
-        "issues": [
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "retouche": {
@@ -374,10 +325,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "defi-evenement",
       "sha256Original": "0d0fd1658ed1f9e9447f95e5763d0535d33aef00e22ef127e6753e07db494c5c",
       "sha256Master": "9aadbb20da1418e38c3a5f4217e37df332c57182d750d1e69e07d6716d0abb55",
@@ -402,10 +350,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "grade-champion",
       "sha256Original": "ec05d8ffe60f71288b05b74ee0cae255d6710db9d622c79ddaeda28470060cd2",
       "sha256Master": "267ce98a65993a2ed5dbecd904bc7fbdf182c08dc6468d3b896ddb9332534de3",
@@ -430,10 +375,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "grade-eclaireur",
       "sha256Original": "e33f4ede508ff969fbada0d9a75015e218a4087aff33d698a4136cccc7505890",
       "sha256Master": "db2194d59b3ee9f5037be7f841e503fcade72d99b89c71ad5237e601dc1f03e7",
@@ -458,10 +400,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "grade-legende",
       "sha256Original": "ec05d8ffe60f71288b05b74ee0cae255d6710db9d622c79ddaeda28470060cd2",
       "sha256Master": "ad9425d1010181206d369322f9c103a3565e773252a4991707037a4cf691992e",
@@ -486,15 +425,12 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "grade-tacticien",
       "sha256Original": "ec05d8ffe60f71288b05b74ee0cae255d6710db9d622c79ddaeda28470060cd2",
       "sha256Master": "1843b054cfe2bda3523f12c9e726251977009e2c696e652282f444277c5ae7d0",
       "qualiteAuto": {
-        "magentaResidue": 3e-05,
+        "magentaResidue": 3e-5,
         "fill": 0.49,
         "contrast32": 56.4,
         "semiTransparent": 0.0,
@@ -514,10 +450,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "identite-atelier",
       "sha256Original": "e0ad2951c583798d736249b0cbfa9d9ba13aa32d1ad985bf25c8e975c1ef7f9a",
       "sha256Master": "5acbcd679de545a055709d53de7606d9632b2643fc6bfd08c670f430a2cdede5",
@@ -527,9 +460,7 @@
         "contrast32": 40.6,
         "semiTransparent": 0.0,
         "opaque": 0.244,
-        "issues": [
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "retouche": {
@@ -544,10 +475,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "identite-carte",
       "sha256Original": "e0ad2951c583798d736249b0cbfa9d9ba13aa32d1ad985bf25c8e975c1ef7f9a",
       "sha256Master": "32f0f7553b0e296d91fd2dabafa0ff3673037f7b2f6b2bfabab3774d30048954",
@@ -572,10 +500,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "identite-collection",
       "sha256Original": "8b62c73d113c194a9bad19c7f1f25a1133f6351ab314db653ec150ba960de40c",
       "sha256Master": "d2d6eb5bbec3908297293e0b92c6152e09b60e2603f886f076f60fe4f9012f06",
@@ -585,10 +510,7 @@
         "contrast32": 40.3,
         "semiTransparent": 0.0,
         "opaque": 0.557,
-        "issues": [
-          "résidu de fond 1.320%",
-          "maître 511 px < 512 px"
-        ],
+        "issues": ["résidu de fond 1.320%", "maître 511 px < 512 px"],
         "ok": false
       },
       "retouche": {
@@ -603,10 +525,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "identite-raccourcis",
       "sha256Original": "8b62c73d113c194a9bad19c7f1f25a1133f6351ab314db653ec150ba960de40c",
       "sha256Master": "63784e15a43d5725cd29082dfafcc4f689c578f515e71a60fbaeaf2d60c92695",
@@ -616,9 +535,7 @@
         "contrast32": 48.6,
         "semiTransparent": 0.0,
         "opaque": 0.549,
-        "issues": [
-          "maître 470 px < 512 px"
-        ],
+        "issues": ["maître 470 px < 512 px"],
         "ok": false
       },
       "retouche": {
@@ -633,10 +550,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "mission-butin",
       "sha256Original": "c21961565e5f17ccd2a4b09d65e77282e3b53a4da4e6aed877121f5c858919fa",
       "sha256Master": "687f8c38ea64e33b90cd58ebdb0b9914038ec11334872c018864ab11c04c1ff2",
@@ -646,9 +560,7 @@
         "contrast32": 46.5,
         "semiTransparent": 0.0,
         "opaque": 0.553,
-        "issues": [
-          "résidu de fond 3.071%"
-        ],
+        "issues": ["résidu de fond 3.071%"],
         "ok": false
       },
       "retouche": {
@@ -663,10 +575,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "mission-combat",
       "sha256Original": "308c46e5227c06794f8c4721519af8f76850bef72b412990166c6cc740f8ba20",
       "sha256Master": "d5fa51ae2684f8c12c0adede7df0961990139c352e48e76aac2abab044165c57",
@@ -691,10 +600,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "mission-construction",
       "sha256Original": "277c10cd76037ace09d59ebe3c5980fcb981c39da3567a81be6312d0399c2e47",
       "sha256Master": "d6265bf3a3b66ef9eed96d92e40f4e89ba63539ad6e28ebe7cb0cce4c4f6b627",
@@ -704,9 +610,7 @@
         "contrast32": 57.1,
         "semiTransparent": 0.0,
         "opaque": 0.277,
-        "issues": [
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "retouche": {
@@ -721,10 +625,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "mission-escorte",
       "sha256Original": "c21961565e5f17ccd2a4b09d65e77282e3b53a4da4e6aed877121f5c858919fa",
       "sha256Master": "e0c9360a85bbe0a80d09babeff241bbde340085c460071fde3cc4e8613cb6270",
@@ -734,9 +635,7 @@
         "contrast32": 37.8,
         "semiTransparent": 0.0,
         "opaque": 0.471,
-        "issues": [
-          "résidu de fond 1.190%"
-        ],
+        "issues": ["résidu de fond 1.190%"],
         "ok": false
       },
       "retouche": {
@@ -751,10 +650,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "mission-logistique",
       "sha256Original": "c21961565e5f17ccd2a4b09d65e77282e3b53a4da4e6aed877121f5c858919fa",
       "sha256Master": "7eee6c480da2d605b1c21ddffc4e5150bd331b3e8eeaa5097b47ea5f2821fad3",
@@ -764,9 +660,7 @@
         "contrast32": 41.8,
         "semiTransparent": 0.0,
         "opaque": 0.499,
-        "issues": [
-          "résidu de fond 2.813%"
-        ],
+        "issues": ["résidu de fond 2.813%"],
         "ok": false
       },
       "retouche": {
@@ -781,10 +675,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "mission-reconnaissance",
       "sha256Original": "e29d28a2a9b24b5cf069b300c331445908257bbbfc53dc7e4b8d9258c635b4be",
       "sha256Master": "3191f1680c3a3cbc0507de5d84097d07544d15746d7a683438913a5dd97b4f13",
@@ -794,9 +685,7 @@
         "contrast32": 51.1,
         "semiTransparent": 0.0,
         "opaque": 0.348,
-        "issues": [
-          "résidu de fond 1.924%"
-        ],
+        "issues": ["résidu de fond 1.924%"],
         "ok": false
       },
       "retouche": {
@@ -811,10 +700,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "notif-depart",
       "sha256Original": "e29d28a2a9b24b5cf069b300c331445908257bbbfc53dc7e4b8d9258c635b4be",
       "sha256Master": "7d4116024230d69fee3ed7203622da0a9e55a9b662cbc1d2800dcc37f46c35ec",
@@ -824,10 +710,7 @@
         "contrast32": 44.5,
         "semiTransparent": 0.0,
         "opaque": 0.134,
-        "issues": [
-          "résidu de fond 0.484%",
-          "objet trop petit dans le cadre (13%)"
-        ],
+        "issues": ["résidu de fond 0.484%", "objet trop petit dans le cadre (13%)"],
         "ok": false
       },
       "retouche": {
@@ -842,10 +725,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "notif-rappel",
       "sha256Original": "774ebe1a13e3f04c57a75b8eea2d10ea5d2cf9d5a70fc810854ad96f406dc7b4",
       "sha256Master": "5731749e5ef63a08ab61b1650c35d4aa6e92c94b4923a2e10113866014170f67",
@@ -855,9 +735,7 @@
         "contrast32": 53.8,
         "semiTransparent": 0.0,
         "opaque": 0.532,
-        "issues": [
-          "résidu de fond 0.771%"
-        ],
+        "issues": ["résidu de fond 0.771%"],
         "ok": false
       },
       "retouche": {
@@ -872,22 +750,17 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        1,
-        1
-      ],
+      "case": [1, 1],
       "caseNom": "objectif-collectif-atteint",
       "sha256Original": "f90726096ae035e1cb224094cba76b3eeb7fe94cdeb80f7916136898da17c2ef",
       "sha256Master": "e3d1f0c8e13e131962f3ff132060e2802a16830c1468fab74846ce7df2a9b09e",
       "qualiteAuto": {
-        "magentaResidue": 2e-05,
+        "magentaResidue": 2e-5,
         "fill": 0.256,
         "contrast32": 54.9,
         "semiTransparent": 0.0,
         "opaque": 0.256,
-        "issues": [
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "retouche": {
@@ -902,10 +775,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "pocket-aide-memoire",
       "sha256Original": "774ebe1a13e3f04c57a75b8eea2d10ea5d2cf9d5a70fc810854ad96f406dc7b4",
       "sha256Master": "f2af0abd884ee51b3226f88ba800ba096e15197ea39e9032b12eb4260c76ba05",
@@ -930,10 +800,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "11",
-      "case": [
-        1,
-        0
-      ],
+      "case": [1, 0],
       "caseNom": "pocket-installer",
       "sha256Original": "774ebe1a13e3f04c57a75b8eea2d10ea5d2cf9d5a70fc810854ad96f406dc7b4",
       "sha256Master": "7bf42710b2ee60e434f03033c331ca57b8f7edd2b1edd77be5296f5da39e920e",
@@ -943,9 +810,7 @@
         "contrast32": 44.4,
         "semiTransparent": 0.0,
         "opaque": 0.42,
-        "issues": [
-          "résidu de fond 0.477%"
-        ],
+        "issues": ["résidu de fond 0.477%"],
         "ok": false
       },
       "retouche": {
@@ -960,10 +825,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "pocket-minuteur",
       "sha256Original": "867c2922a1bfa077b33c3e648d6fa43cc89af00c8292d1d48b7cbb4a4b25193f",
       "sha256Master": "d4213c98b606bcc7f772720daf70f98c08c34674530ca885e1bf90eb0896d69b",
@@ -973,9 +835,7 @@
         "contrast32": 41.0,
         "semiTransparent": 0.0,
         "opaque": 0.42,
-        "issues": [
-          "résidu de fond 1.896%"
-        ],
+        "issues": ["résidu de fond 1.896%"],
         "ok": false
       },
       "retouche": {
@@ -990,10 +850,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        1
-      ],
+      "case": [0, 1],
       "caseNom": "saison-recompense",
       "sha256Original": "0d0fd1658ed1f9e9447f95e5763d0535d33aef00e22ef127e6753e07db494c5c",
       "sha256Master": "bb176c081a1218c1e1e6ed0d1ef469914954c20633ce008fdc787304c4247668",
@@ -1003,9 +860,7 @@
         "contrast32": 38.2,
         "semiTransparent": 0.0,
         "opaque": 0.597,
-        "issues": [
-          "résidu de fond 1.869%"
-        ],
+        "issues": ["résidu de fond 1.869%"],
         "ok": false
       },
       "retouche": {
@@ -1020,10 +875,7 @@
       "job": "quest",
       "modele": "tongyi-mai/z-image-turbo",
       "graine": "7",
-      "case": [
-        0,
-        0
-      ],
+      "case": [0, 0],
       "caseNom": "saison-sceau",
       "sha256Original": "0d0fd1658ed1f9e9447f95e5763d0535d33aef00e22ef127e6753e07db494c5c",
       "sha256Master": "34c5cc695c408e632d678cf9416768a97beb7a5672a448111fc253976b0b1559",
@@ -1033,9 +885,7 @@
         "contrast32": 47.5,
         "semiTransparent": 0.0,
         "opaque": 0.297,
-        "issues": [
-          "objet trop petit dans le cadre (30%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (30%)"],
         "ok": false
       },
       "retouche": {
@@ -1045,15 +895,7 @@
       "origine": "illustration originale générée par IA (z-image-turbo via Pollinations, crédits Quest), non issue du jeu"
     }
   },
-  "tailles": [
-    32,
-    48,
-    64,
-    96,
-    128,
-    256,
-    512
-  ],
+  "tailles": [32, 48, 64, 96, 128, 256, 512],
   "cout": {
     "planches": {
       "A1": 0.05625,
@@ -1072,10 +914,7 @@
   "lotsBE": {
     "modele": "tongyi-mai/z-image-turbo",
     "resolutionPlanche": 1536,
-    "graines": [
-      7,
-      11
-    ],
+    "graines": [7, 11],
     "coutQuestPollen": {
       "essaiComparatif": 0.0845,
       "planchesLots": 0.052,
