@@ -10,12 +10,16 @@ import { member } from './phase2-helpers';
 const R_BASE = '736000000000000001';
 const R_WIKI = '736000000000000002';
 const R_MEMBERS = '736000000000000003';
+const R_PROFILE = '736000000000000004';
+const R_FINANCE = '736000000000000005';
 
 describe('GET /api/search', () => {
   let env: Env;
   let base: LoginResult;
   let wiki: LoginResult;
   let members: LoginResult;
+  let profile: LoginResult;
+  let finance: LoginResult;
   const search = (s: LoginResult | null, q: string) =>
     handleSearch(env.deps, request(`/api/search?q=${encodeURIComponent(q)}`, s ? { cookie: s.cookie! } : {}));
   const json = async (r: Response) => (await r.json()) as { results: { type: string; title: string; href: string }[] };
@@ -34,6 +38,8 @@ describe('GET /api/search', () => {
       [R_BASE, ['dashboard.view']],
       [R_WIKI, ['dashboard.view', 'wiki.view', 'wiki.edit', 'wiki.manage']],
       [R_MEMBERS, ['dashboard.view', 'members.view']],
+      [R_PROFILE, ['dashboard.view', 'profile.view']],
+      [R_FINANCE, ['dashboard.view', 'profile.view', 'contributions.view']],
     ] as const) {
       env.fake.addRole(id, `Rôle ${id.slice(-2)}`, 20);
       await p.discordRole.create({ data: { id, name: `Rôle ${id.slice(-2)}`, position: 20 } });
@@ -42,6 +48,8 @@ describe('GET /api/search', () => {
     base = (await member(env, 'basique-zz', [R_BASE])).session;
     wiki = (await member(env, 'lecteur-zz', [R_WIKI])).session;
     members = (await member(env, 'annuaire-zz', [R_MEMBERS])).session;
+    profile = (await member(env, 'profil-zz', [R_PROFILE])).session;
+    finance = (await member(env, 'finance-zz', [R_FINANCE])).session;
     await handleWikiAdminPut(
       env.deps,
       request('/api/admin/wiki/entries/fusil-zebre', {
@@ -86,5 +94,25 @@ describe('GET /api/search', () => {
   it('refuse un paramètre inconnu', async () => {
     const r = await handleSearch(env.deps, request('/api/search?q=ab&x=1', { cookie: wiki.cookie! }));
     expect(r.status).toBe(400);
+  });
+
+  it('accomplissements et cosmétiques : catalogue seulement avec profile.view, jamais de secret, jamais d’élément dérivé de l’expérience complète sans droit financier', async () => {
+    const titles = async (s: LoginResult, q: string) =>
+      (await json(await search(s, q))).results.filter((r) => r.type === 'trophy' || r.type === 'cosmetic').map((r) => r.title);
+    // sans profile.view : rien
+    expect(await titles(base, 'cadre')).toEqual([]);
+    expect(await titles(base, 'régulier')).toEqual([]);
+    // profile.view : cadre disponible pour tous visible ; cadre de niveau (dérivé de l'expérience complète) caché
+    expect(await titles(profile, 'cadre de recrue')).toContain('Cadre de recrue');
+    expect(await titles(profile, 'cadre couronné')).toEqual([]);
+    expect(await titles(profile, 'régulier')).toEqual([]);
+    // + contributions.view : les éléments dérivés du niveau/expérience apparaissent
+    expect(await titles(finance, 'cadre couronné')).toContain('Cadre couronné');
+    expect(await titles(finance, 'régulier')).toContain('Régulier');
+    // secrets : jamais, quel que soit le droit
+    for (const s of [profile, finance]) {
+      const all = (await json(await search(s, 'bibliothécaire'))).results;
+      expect(all.filter((r) => r.type === 'trophy' || r.type === 'cosmetic')).toEqual([]);
+    }
   });
 });
