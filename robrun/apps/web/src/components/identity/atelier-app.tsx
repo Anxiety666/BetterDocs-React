@@ -15,7 +15,7 @@ import {
   type IdentityPrefs,
 } from '@robrun/core/src/identity/catalog';
 import { api } from '@/lib/client-api';
-import { LEVEL_EMBLEM_BY_BAND, MEDAL_ICON, REWARD_ICON, TITLE_ICON, TROPHY_ICON } from '@/lib/premium-art';
+import { IDENTITY_TAB_ICON, LEVEL_EMBLEM_BY_BAND, MEDAL_ICON, REWARD_ICON, TITLE_ICON, TROPHY_ICON } from '@/lib/premium-art';
 import { UNIVERSES, type UniverseId } from '@/lib/universe';
 import { useFeedback } from '../feedback';
 import { GameIcon } from '../ui/game-icon';
@@ -291,6 +291,7 @@ export function AtelierApp({
                   onClick={() => setTab(t.id)}
                   className="prog-tab"
                 >
+                  <GameIcon id={IDENTITY_TAB_ICON[t.id]} size={20} className="mr-1.5 inline-block align-text-bottom" />
                   {t.label}
                 </button>
               ))}

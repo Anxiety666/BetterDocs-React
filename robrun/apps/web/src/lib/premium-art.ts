@@ -71,8 +71,52 @@ export const EMPTY_ICON = { search: 'vide-recherche', chest: 'vide-coffre', offl
 /** Pages d'erreur : verrou (403), boussole brisée (404), groupe électrogène (500 / indisponibilité). */
 export const ERROR_ICON = { forbidden: 'erreur-verrou', notFound: 'erreur-introuvable', server: 'erreur-serveur' } as const;
 
-/** Notifications (cloche) ; les rappels et départs sont étudiés dans les lots B et C (non générés). */
-export const NOTIF_ICON = { bell: 'notif-cloche' } as const;
+/** Notifications : cloche, rappel d'opération (horloge), départ collectif (fusée éclairante). */
+export const NOTIF_ICON = { bell: 'notif-cloche', reminder: 'notif-rappel', departure: 'notif-depart' } as const;
+
+/** Phase 13.6.1 (lots B à E) : identité, mode En partie, missions, escouades, cadres de niveau, grades, saisons et événements. */
+export const IDENTITY_TAB_ICON = {
+  apparence: 'identite-atelier',
+  collection: 'identite-collection',
+  export: 'identite-carte',
+  preferences: 'identite-raccourcis',
+} as const;
+export const POCKET_ICON = { timer: 'pocket-minuteur', notes: 'pocket-aide-memoire', install: 'pocket-installer' } as const;
+/** Icône d'une opération selon le modèle choisi à la création ; absent = pas d'icône (modèles sans illustration). */
+export const OPERATION_KIND_ICON: Record<string, string> = {
+  heist: 'mission-combat',
+  gathering: 'mission-butin',
+  base: 'mission-construction',
+  transport: 'mission-escorte',
+  exploration: 'mission-reconnaissance',
+  wipe_prep: 'mission-logistique',
+};
+export const SQUAD_ICON = 'banniere-escouade';
+export const SEASON_EXTRA_ICON = { seal: 'saison-sceau', reward: 'saison-recompense', event: 'defi-evenement' } as const;
+export const GOAL_REACHED_ICON = 'objectif-collectif-atteint';
+/** Cadres de niveau (centre vide : le numéro est écrit en code) : acier 1-29, bronze 30-59, or 60-89, mythe 90-100. */
+export const LEVEL_RING_ICON = ['anneau-niveau-acier', 'anneau-niveau-bronze', 'anneau-niveau-or', 'anneau-niveau-mythe'] as const;
+export function levelRingIcon(level: number): string {
+  return LEVEL_RING_ICON[level >= 90 ? 3 : level >= 60 ? 2 : level >= 30 ? 1 : 0];
+}
+/** Grades cosmétiques : Éclaireur 10-19, Tacticien 40-49, Champion 60-74, Légende 75-89 (aucun grade hors de ces plages). */
+export const GRADE_ICON = {
+  eclaireur: 'grade-eclaireur',
+  tacticien: 'grade-tacticien',
+  champion: 'grade-champion',
+  legende: 'grade-legende',
+} as const;
+export function gradeIcon(level: number): string | null {
+  return level >= 75 && level <= 89
+    ? GRADE_ICON.legende
+    : level >= 60 && level <= 74
+      ? GRADE_ICON.champion
+      : level >= 40 && level <= 49
+        ? GRADE_ICON.tacticien
+        : level >= 10 && level <= 19
+          ? GRADE_ICON.eclaireur
+          : null;
+}
 
 /** Coupe des saisons (classement à part), distincte des trophées par rareté. */
 export const SEASON_ICON = 'trophee-saison';
@@ -115,5 +159,13 @@ export function referencedIconIds(): string[] {
     ...Object.values(CLAN_ICON),
     BOT_ICON,
     ...IDENTITY_ICON_IDS,
+    ...Object.values(IDENTITY_TAB_ICON),
+    ...Object.values(POCKET_ICON),
+    ...Object.values(OPERATION_KIND_ICON),
+    SQUAD_ICON,
+    ...Object.values(SEASON_EXTRA_ICON),
+    GOAL_REACHED_ICON,
+    ...LEVEL_RING_ICON,
+    ...Object.values(GRADE_ICON),
   ];
 }

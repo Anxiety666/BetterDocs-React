@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { GameIcon } from '../ui/game-icon';
+import { OPERATION_KIND_ICON } from '@/lib/premium-art';
 import type { CardMap } from '@robrun/core/src/identity/view';
 import { CardAvatar, cardOf } from '../identity/card-bits';
 import { useState } from 'react';
@@ -120,7 +122,10 @@ export function OperationPlan({
       <header className="cc-deck p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="space-y-2">
-            <p className="cc-label">{plan ? kindLabel(plan.kind) : 'Opération'}</p>
+            <p className="cc-label flex items-center gap-2">
+              {plan && OPERATION_KIND_ICON[plan.kind] && <GameIcon id={OPERATION_KIND_ICON[plan.kind]!} size={28} />}
+              {plan ? kindLabel(plan.kind) : 'Opération'}
+            </p>
             <h2 className="display text-2xl sm:text-4xl">{e.title}</h2>
             <p className="text-sm text-dim">
               {fmtDay(e.startsAt)} à {fmtTime(e.startsAt)}

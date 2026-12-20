@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { GameIcon } from '../ui/game-icon';
+import { SQUAD_ICON } from '@/lib/premium-art';
 import { api } from '@/lib/client-api';
 import { useFeedback } from '../feedback';
 import { Empty, ErrorBox, Loading } from '../ui/states';
@@ -208,7 +210,10 @@ export function CommandSquads({ csrfToken, canManage }: { csrfToken: string; can
           {data.squads.map((s) => (
             <li key={s.id} className="cc-deck p-4">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="display text-lg">{s.name}</h3>
+                <h3 className="display flex items-center gap-2 text-lg">
+                  <GameIcon id={SQUAD_ICON} size={32} className="shrink-0" />
+                  {s.name}
+                </h3>
                 <span className="cc-pill">{s.kind === 'PERMANENT' ? 'Permanente' : 'Temporaire'}</span>
               </div>
               {s.objective && <p className="mt-1 text-sm text-dim">{s.objective}</p>}

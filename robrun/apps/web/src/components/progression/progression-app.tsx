@@ -13,7 +13,18 @@ import { RARITY_STYLE, TrophyArt, type RarityId } from './trophy-art';
 import { GameIcon } from '@/components/ui/game-icon';
 import type { CardMap } from '@robrun/core/src/identity/view';
 import { CardAvatar, LevelTag, cardOf } from '@/components/identity/card-bits';
-import { CHALLENGE_ICON, CLAN_ICON, LEVEL_EMBLEM_LABEL, PROFILE_FRAME_ICON, SEASON_ICON, TITLE_ICON, levelIcon } from '@/lib/premium-art';
+import {
+  CHALLENGE_ICON,
+  CLAN_ICON,
+  GOAL_REACHED_ICON,
+  LEVEL_EMBLEM_LABEL,
+  PROFILE_FRAME_ICON,
+  SEASON_EXTRA_ICON,
+  SEASON_ICON,
+  TITLE_ICON,
+  gradeIcon,
+  levelIcon,
+} from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
 interface LevelProgress {
@@ -258,6 +269,7 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
             <span className="stat-num block text-5xl" id="prog-level">
               {lp.level}
             </span>
+            {gradeIcon(lp.level) && <GameIcon id={gradeIcon(lp.level)!} size={28} className="mx-auto mt-1" />}
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-3" style={{ minWidth: '14rem' }}>
@@ -443,7 +455,7 @@ function GoalCard({ g, cards }: { g: Goal; cards?: CardMap }) {
     <li className="card space-y-3 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-start gap-3">
-          <GameIcon id={g.financial ? CLAN_ICON.loot : CLAN_ICON.goal} size={40} className="shrink-0" />
+          <GameIcon id={g.completedAt ? GOAL_REACHED_ICON : g.financial ? CLAN_ICON.loot : CLAN_ICON.goal} size={40} className="shrink-0" />
           <div>
             <h3 className="font-medium">{g.title}</h3>
             {g.description && <p className="text-sm text-dim">{g.description}</p>}
@@ -1107,7 +1119,7 @@ function Seasons({ csrf }: { csrf: string }) {
           {d.seasons.map((s) => (
             <li key={s.id} className="season-card" data-state={s.status}>
               <div className="season-num" aria-hidden="true">
-                <GameIcon id={SEASON_ICON} size={32} />
+                <GameIcon id={s.status === 'ACTIVE' ? SEASON_ICON : SEASON_EXTRA_ICON.seal} size={32} />
                 <span>Saison</span>
                 <strong>{s.number}</strong>
               </div>

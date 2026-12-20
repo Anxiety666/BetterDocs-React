@@ -27,8 +27,8 @@ export const AUTOMATION_GROUP_ICON: Record<'finance' | 'members' | 'events' | 'g
 /** Vignettes des autres messages du cœur. */
 export const MESSAGE_ICON = {
   event: 'cc-operations',
-  departure: 'cc-wipe',
+  departure: 'notif-depart',
   financeNotification: 'univers-banque',
   announcement: 'notif-cloche',
-  reminder: 'notif-cloche',
+  reminder: 'notif-rappel',
 } as const;

@@ -58,7 +58,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
   });
 
   it('une icône absente du manifeste ne rend rien (jamais d’image cassée)', () => {
-    expect(iconSrc('mission-combat', 48)).toBeNull(); // lot C : préparé, jamais généré
+    expect(iconSrc('icone-inexistante', 48)).toBeNull();
     expect(iconSrc('../etc/passwd', 48)).toBeNull();
     expect(iconSrc('univers-qg', 20)).toBe('/icons/univers-qg-32.webp');
   });

@@ -1,6 +1,6 @@
 {
   "phase": "13.6.1",
-  "retenues": 54,
+  "retenues": 82,
   "refusees": [],
   "rows": [
     {
@@ -79,7 +79,7 @@
       "ko512": 37,
       "constantes": ["COMMAND_ICON"],
       "utiliseePar": ["apps/web/src/components/command/command-app.tsx"],
-      "referencesDirectes": ["apps/web/src/components/command/command-app.tsx", "packages/core/src/discord/icon-thumb.ts"],
+      "referencesDirectes": ["apps/web/src/components/command/command-app.tsx"],
       "statut": "utilisée",
       "qualiteAuto": ["résidu de fond 4.092%"]
     },
@@ -593,6 +593,292 @@
       "referencesDirectes": [],
       "statut": "utilisée",
       "qualiteAuto": []
+    },
+    {
+      "id": "anneau-niveau-acier",
+      "variantes": 7,
+      "ko512": 28,
+      "constantes": ["LEVEL_RING_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "anneau-niveau-bronze",
+      "variantes": 7,
+      "ko512": 29,
+      "constantes": ["LEVEL_RING_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "anneau-niveau-mythe",
+      "variantes": 7,
+      "ko512": 32,
+      "constantes": ["LEVEL_RING_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "anneau-niveau-or",
+      "variantes": 7,
+      "ko512": 35,
+      "constantes": ["LEVEL_RING_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "banniere-escouade",
+      "variantes": 7,
+      "ko512": 14,
+      "constantes": ["SQUAD_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/command-squads.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (23%)"]
+    },
+    {
+      "id": "defi-evenement",
+      "variantes": 7,
+      "ko512": 32,
+      "constantes": ["SEASON_EXTRA_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "grade-champion",
+      "variantes": 7,
+      "ko512": 31,
+      "constantes": ["GRADE_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "grade-eclaireur",
+      "variantes": 7,
+      "ko512": 27,
+      "constantes": ["GRADE_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "grade-legende",
+      "variantes": 7,
+      "ko512": 31,
+      "constantes": ["GRADE_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "grade-tacticien",
+      "variantes": 7,
+      "ko512": 28,
+      "constantes": ["GRADE_ICON"],
+      "utiliseePar": ["apps/web/src/components/ui/level-ring.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "identite-atelier",
+      "variantes": 7,
+      "ko512": 22,
+      "constantes": ["IDENTITY_TAB_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (24%)"]
+    },
+    {
+      "id": "identite-carte",
+      "variantes": 7,
+      "ko512": 23,
+      "constantes": ["IDENTITY_TAB_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "identite-collection",
+      "variantes": 7,
+      "ko512": 31,
+      "constantes": ["IDENTITY_TAB_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.320%", "maître 511 px < 512 px"]
+    },
+    {
+      "id": "identite-raccourcis",
+      "variantes": 7,
+      "ko512": 22,
+      "constantes": ["IDENTITY_TAB_ICON"],
+      "utiliseePar": ["apps/web/src/components/identity/atelier-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["maître 470 px < 512 px"]
+    },
+    {
+      "id": "mission-butin",
+      "variantes": 7,
+      "ko512": 36,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 3.071%"]
+    },
+    {
+      "id": "mission-combat",
+      "variantes": 7,
+      "ko512": 40,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "mission-construction",
+      "variantes": 7,
+      "ko512": 34,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (28%)"]
+    },
+    {
+      "id": "mission-escorte",
+      "variantes": 7,
+      "ko512": 33,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.190%"]
+    },
+    {
+      "id": "mission-logistique",
+      "variantes": 7,
+      "ko512": 35,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 2.813%"]
+    },
+    {
+      "id": "mission-reconnaissance",
+      "variantes": 7,
+      "ko512": 29,
+      "constantes": ["OPERATION_KIND_ICON"],
+      "utiliseePar": ["apps/web/src/components/command/operation-plan.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.924%"]
+    },
+    {
+      "id": "notif-depart",
+      "variantes": 7,
+      "ko512": 15,
+      "constantes": ["NOTIF_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/progression/progression-admin.tsx",
+        "apps/web/src/components/financial-notifications-admin.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.484%", "objet trop petit dans le cadre (13%)"]
+    },
+    {
+      "id": "notif-rappel",
+      "variantes": 7,
+      "ko512": 33,
+      "constantes": ["NOTIF_ICON"],
+      "utiliseePar": [
+        "apps/web/src/components/progression/progression-admin.tsx",
+        "apps/web/src/components/financial-notifications-admin.tsx"
+      ],
+      "referencesDirectes": ["packages/core/src/discord/icon-thumb.ts"],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.771%"]
+    },
+    {
+      "id": "objectif-collectif-atteint",
+      "variantes": 7,
+      "ko512": 21,
+      "constantes": ["GOAL_REACHED_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (26%)"]
+    },
+    {
+      "id": "pocket-aide-memoire",
+      "variantes": 7,
+      "ko512": 18,
+      "constantes": ["POCKET_ICON"],
+      "utiliseePar": ["apps/web/src/components/pocket/en-partie.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": []
+    },
+    {
+      "id": "pocket-installer",
+      "variantes": 7,
+      "ko512": 17,
+      "constantes": ["POCKET_ICON"],
+      "utiliseePar": ["apps/web/src/components/pocket/en-partie.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 0.477%"]
+    },
+    {
+      "id": "pocket-minuteur",
+      "variantes": 7,
+      "ko512": 37,
+      "constantes": ["POCKET_ICON"],
+      "utiliseePar": ["apps/web/src/components/pocket/en-partie.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.896%"]
+    },
+    {
+      "id": "saison-recompense",
+      "variantes": 7,
+      "ko512": 30,
+      "constantes": ["SEASON_EXTRA_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["résidu de fond 1.869%"]
+    },
+    {
+      "id": "saison-sceau",
+      "variantes": 7,
+      "ko512": 22,
+      "constantes": ["SEASON_EXTRA_ICON"],
+      "utiliseePar": ["apps/web/src/components/progression/progression-app.tsx"],
+      "referencesDirectes": [],
+      "statut": "utilisée",
+      "qualiteAuto": ["objet trop petit dans le cadre (30%)"]
     }
   ],
   "constantesSansImporteur": ["BOT_ICON"]

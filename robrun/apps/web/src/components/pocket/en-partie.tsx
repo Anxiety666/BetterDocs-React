@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { InstallApp } from '../pwa-register';
+import { GameIcon } from '../ui/game-icon';
+import { POCKET_ICON } from '@/lib/premium-art';
 
 export interface PocketLink {
   href: string;
@@ -267,7 +269,8 @@ export function EnPartie({
       )}
 
       <section aria-labelledby="ep-timers" className="card p-4">
-        <h2 id="ep-timers" className="eyebrow">
+        <h2 id="ep-timers" className="eyebrow flex items-center gap-2">
+          <GameIcon id={POCKET_ICON.timer} size={24} />
           Minuteurs
         </h2>
         <div className="mt-3 grid grid-cols-4 gap-2">
@@ -306,7 +309,8 @@ export function EnPartie({
       </section>
 
       <section aria-labelledby="ep-notes" className="card p-4">
-        <h2 id="ep-notes" className="eyebrow">
+        <h2 id="ep-notes" className="eyebrow flex items-center gap-2">
+          <GameIcon id={POCKET_ICON.notes} size={24} />
           Aide-mémoire
         </h2>
         <form
@@ -386,7 +390,8 @@ export function EnPartie({
       )}
 
       <section aria-labelledby="ep-install" className="card p-4">
-        <h2 id="ep-install" className="eyebrow">
+        <h2 id="ep-install" className="eyebrow flex items-center gap-2">
+          <GameIcon id={POCKET_ICON.install} size={24} />
           Application
         </h2>
         <div className="mt-2">

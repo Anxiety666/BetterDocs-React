@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { Appearance, CosmeticView } from '@robrun/core/src/identity/service';
 import { GameIcon } from '@/components/ui/game-icon';
+import { LevelRing } from '@/components/ui/level-ring';
 import { MemberAvatar } from '@/components/member-avatar';
 import { RARITY_STYLE } from '@/components/progression/trophy-art';
 
@@ -103,7 +104,13 @@ export function PlayerCard({
         {data.emblemId && (
           <GameIcon id={data.emblemId} size={variant === 'row' ? 20 : 26} label={data.band ? `Écusson ${data.band}` : undefined} />
         )}
-        Niv. <strong>{data.level}</strong>
+        {variant === 'row' ? (
+          <>
+            Niv. <strong>{data.level}</strong>
+          </>
+        ) : (
+          <LevelRing level={data.level} size={variant === 'full' ? 56 : 44} showGrade={variant === 'full'} />
+        )}
         {variant !== 'row' && data.band ? <span className="text-muted">· {data.band}</span> : null}
       </span>
     ) : null;

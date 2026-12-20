@@ -19,7 +19,13 @@ const p0 = J('assets/illustrations/premium-13-4-2/provenance.json');
 const p1 = J('assets/illustrations/premium-13-6-1/provenance.json');
 const retouches = J('assets/illustrations/premium-13-6-1/retouches-anciennes.json').icones;
 const prov = { ...p0.retenues, ...p1.retenues };
-const lotA = new Set(Object.keys(p1.retenues));
+const questIds = new Set(
+  Object.entries(p1.retenues)
+    .filter(([, v]) => v.job === 'quest')
+    .map(([k]) => k),
+);
+const lotA = new Set(Object.keys(p1.retenues).filter((k) => !questIds.has(k)));
+const retainedNew = new Set(Object.keys(p1.retenues));
 const catOf = (id) =>
   ({
     univers: 'Univers',
@@ -39,7 +45,7 @@ const catOf = (id) =>
     bot: 'Discord',
   })[id.split('-')[0]] ?? 'Divers';
 const COST_SHEET = 0.05625; // planche 2×2 à 4 MP (mesuré) ; 4 icônes par planche
-const costOf = (id) => (lotA.has(id) ? 0.14625 / 8 : COST_SHEET / 4);
+const costOf = (id) => (questIds.has(id) ? 0.1365 / 28 : lotA.has(id) ? 0.14625 / 8 : COST_SHEET / 4);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (id, s) => `${STANDALONE ? 'img' : '../../apps/web/public/icons'}/${id}-${s}.webp`;
 if (STANDALONE) {
@@ -77,9 +83,13 @@ const cards = audit.rows
     const pv = prov[r.id] ?? {};
     const ret = retouches[r.id];
     const needs = (q.defauts?.length ?? 0) > 0 || (r.variantes ?? 0) < 7;
-    const status = lotA.has(r.id) ? 'Retenue (lot A 13.6.1)' : 'Retenue (13.4.2)';
+    const status = questIds.has(r.id)
+      ? 'Retenue (lots B à E, crédits Quest)'
+      : lotA.has(r.id)
+        ? 'Retenue (lot A 13.6.1)'
+        : 'Retenue (13.4.2)';
     const places = [...new Set([...(r.utiliseePar ?? []), ...(r.referencesDirectes ?? [])].map((f) => f.split('/').pop()))];
-    return `<article class="card" data-cat="${esc(catOf(r.id))}" data-need="${needs ? 1 : 0}" data-lot="${lotA.has(r.id) ? 'A' : '13.4.2'}" id="${r.id}">
+    return `<article class="card" data-cat="${esc(catOf(r.id))}" data-need="${needs ? 1 : 0}" data-lot="${questIds.has(r.id) ? 'B-E' : lotA.has(r.id) ? 'A' : '13.4.2'}" id="${r.id}">
 <h3>${esc(r.id)}</h3><p class="meta">${esc(catOf(r.id))} · ${esc(status)}</p>
 <div class="pair"><div class="bg light"><img src="${img(r.id, STANDALONE ? 256 : 256)}" width="128" height="128" alt="${esc(r.id)} sur fond clair" loading="lazy"></div><div class="bg dark"><img src="${img(r.id, 256)}" width="128" height="128" alt="${esc(r.id)} sur fond sombre" loading="lazy"></div></div>
 <div class="ladder">${[16, 24, 32, 48, 64].map((s) => `<span class="bg dark"><img src="${img(r.id, 128)}" width="${s}" height="${s}" alt=""></span>`).join('')}${[16, 32].map((s) => `<span class="bg light"><img src="${img(r.id, 128)}" width="${s}" height="${s}" alt=""></span>`).join('')}</div>
@@ -93,7 +103,7 @@ const cards = audit.rows
   .join('\n');
 
 const missing = dir.icones
-  .filter((i) => !lotA.has(i.id) && !(i.phase ?? '').includes('remplacement'))
+  .filter((i) => !retainedNew.has(i.id) && !(i.phase ?? '').includes('remplacement'))
   .map(
     (i) => `<article class="card miss" data-cat="Manquantes" data-lot="${i.lot}" id="m-${i.id}">
 <h3>${esc(i.id)}</h3><p class="meta">Manquante · lot ${i.lot} · priorité P${i.priorite} · ${esc(i.categorie)}</p>
@@ -129,7 +139,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{border:1px solid 
 <header><h1>Bibliothèque graphique EL ZOBIUM — phase 13.6.1</h1><div class="sub">Illustrations originales générées par IA (jamais des images du jeu). Noms et marque provisoires. Hors ligne, rien n'est envoyé ni généré par cette page.</div>
 <nav aria-label="Filtres">${cats.map((c, i) => `<button type="button" data-f="${esc(c)}" aria-pressed="${i === 0}">${esc(c)}</button>`).join('')}<button type="button" id="need" aria-pressed="false">À améliorer seulement</button></nav></header>
 <main>
-<div class="sum"><div><b>${audit.rows.length}</b>ressources retenues</div><div><b>${dir.icones.filter((i) => !lotA.has(i.id) && !(i.phase ?? '').includes('remplacement')).length}</b>manquantes (lots B à E)</div><div><b>${nNeed}</b>à retoucher</div><div><b>0,14625</b>pollen dépensés en 13.6.1 (plafond 0,16875)</div><div><b>1,81375 / 1,90</b>cumul mesuré</div></div>
+<div class="sum"><div><b>${audit.rows.length}</b>ressources retenues</div><div><b>${dir.icones.filter((i) => !retainedNew.has(i.id) && !(i.phase ?? '').includes('remplacement')).length}</b>manquantes</div><div><b>${nNeed}</b>à retoucher</div><div><b>0,14625</b>pollen payant (lot A, plafond 0,16875) + <b>0,1365</b>pollen Quest (lots B à E)</div><div><b>1,81375 / 1,90</b>cumul payant mesuré</div></div>
 <h2>Ressources existantes et manquantes</h2>
 <div class="grid" id="grid">
 ${cards}
@@ -146,5 +156,5 @@ document.getElementById('need').addEventListener('click',e=>{need=!need;e.curren
 fs.mkdirSync(OUT, { recursive: true });
 fs.writeFileSync(path.join(OUT, 'index.html'), html);
 console.log(
-  `bibliothèque : ${audit.rows.length} ressources, ${dir.icones.length - 8 - 0} manquantes → ${path.relative(ROOT, OUT)}/index.html`,
+  `bibliothèque : ${audit.rows.length} ressources, ${dir.icones.filter((i) => !retainedNew.has(i.id)).length} manquantes → ${path.relative(ROOT, OUT)}/index.html`,
 );
