@@ -54,3 +54,21 @@
 - Motif : Procédure conforme : base neuve + progression:demo une seule fois (empreinte de0ef344db9f8c57 réenregistrée) ; le re-semis sur la même base donnait un autre état (XP de rattrapage)
 - Images modifiées : iphone-se/progression-historique.png, pc/progression-accomplissements.png, pc/progression-historique.png, pc/progression.png, pixel-7/progression-historique.png
 - Empreinte des données : e3dba226b3a16ab6
+
+## v10 — 2026-12-23
+- Pages : academy, banque, classement, connexion, fiche-guide
+- Motif : Revue relue (13.6.1) : entrée « En partie » du menu latéral (13.6), scènes d'en-tête et visuels de profil (13.4.2 à 13.6.1), mention de provenance des illustrations, badges ACADEMY ; interface voulue, données identiques
+- Images modifiées : iphone-se/banque.png, pc/academy.png, pc/banque.png, pc/classement.png, pc/connexion.png, pc/fiche-guide.png, pixel-7/academy.png, pixel-7/banque.png, pixel-7/connexion.png
+- Empreinte des données : e3dba226b3a16ab6
+
+## v11 — 2026-12-23
+- Pages : finances, live, membres, operations, profil-membre
+- Motif : Revue relue (13.6.1) : entrée « En partie » du menu latéral (13.6), scènes d'en-tête et visuels de profil (13.4.2 à 13.6.1), mention de provenance des illustrations ; interface voulue, données identiques
+- Images modifiées : iphone-se/finances.png, iphone-se/profil-membre.png, pc/finances.png, pc/live.png, pc/membres.png, pc/operations.png, pc/profil-membre.png, pixel-7/finances.png, pixel-7/profil-membre.png
+- Empreinte des données : e3dba226b3a16ab6
+
+## v12 — 2026-12-23
+- Pages : strategy, encyclopedie
+- Motif : Revue relue (13.6.1) : entrée « En partie » du menu latéral (13.6) et visuels d'en-tête ; interface voulue, données identiques
+- Images modifiées : iphone-se/encyclopedie.png, pc/strategy.png
+- Empreinte des données : e3dba226b3a16ab6
