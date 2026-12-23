@@ -1,0 +1,256 @@
+{
+  "phase": "13.7",
+  "regle": "Créations ORIGINALES, jamais présentées comme des images du jeu. Chaque ressource a un sujet propre (silhouette, matière, accessoire) : aucune recoloration d'un même modèle.",
+  "formats": {
+    "icone": { "mp": 1.05, "usage": "icône détourée 1024×1024, WebP 32→512" },
+    "carte": { "mp": 1.57, "usage": "vignette de catégorie 1536×1024" },
+    "banniere": { "mp": 1.57, "usage": "bannière Discord / site 1536×1024" },
+    "scene": { "mp": 2.36, "usage": "fond ou scène 1536×1536" }
+  },
+  "groupes": [
+    {
+      "id": "automation",
+      "nom": "SMART AUTOMATION",
+      "format": "icone",
+      "lieu": "centre d'automatisation, assistant « Configuration recommandée », modèles",
+      "items": [
+        "assistant-configuration",
+        "modele-sobre",
+        "modele-tactique",
+        "modele-festif",
+        "modele-minimal",
+        "modele-rapport",
+        "regle-planifiee",
+        "regle-declencheur",
+        "salon-cible",
+        "apercu-test",
+        "execution-manuelle",
+        "historique-execution"
+      ]
+    },
+    {
+      "id": "encyclopedie",
+      "nom": "Catégories de l'encyclopédie",
+      "format": "carte",
+      "lieu": "en-têtes de catégorie (inventaire), recherche, accueil encyclopédie",
+      "items": [
+        "cat-armes",
+        "cat-munitions",
+        "cat-protections",
+        "cat-vetements",
+        "cat-sacs",
+        "cat-consommables",
+        "cat-medical",
+        "cat-cles-outils",
+        "cat-ressources",
+        "cat-collection",
+        "cat-vehicules",
+        "cat-pieces-vehicule",
+        "cat-construction"
+      ]
+    },
+    {
+      "id": "gestion-clan",
+      "nom": "Outils de gestion du clan",
+      "format": "icone",
+      "lieu": "COMMAND CENTER, annuaire, rôles, rappels",
+      "items": [
+        "outil-calendrier",
+        "outil-composition",
+        "outil-disponibilites",
+        "outil-briefing",
+        "outil-preparation",
+        "outil-journal",
+        "outil-annonces",
+        "outil-annuaire",
+        "outil-roles",
+        "outil-rappels"
+      ]
+    },
+    {
+      "id": "trophees",
+      "nom": "Récompenses et trophées",
+      "format": "icone",
+      "lieu": "PROGRESSION, vitrine, carte de joueur, Discord",
+      "items": [
+        "trophee-combat",
+        "trophee-butin",
+        "trophee-logistique",
+        "trophee-exploration",
+        "trophee-commandement",
+        "trophee-endurance",
+        "trophee-precision",
+        "trophee-entraide",
+        "trophee-discretion",
+        "trophee-collection",
+        "medaille-honneur",
+        "ruban-serie"
+      ]
+    },
+    {
+      "id": "niveaux",
+      "nom": "100 niveaux de progression",
+      "format": "icone",
+      "lieu": "écusson de niveau (tous les 5 niveaux), jalons 25/50/75/100",
+      "items": [
+        "ecusson-05",
+        "ecusson-10",
+        "ecusson-15",
+        "ecusson-20",
+        "ecusson-25",
+        "ecusson-30",
+        "ecusson-35",
+        "ecusson-40",
+        "ecusson-45",
+        "ecusson-50",
+        "ecusson-55",
+        "ecusson-60",
+        "ecusson-65",
+        "ecusson-70",
+        "ecusson-75",
+        "ecusson-80",
+        "ecusson-85",
+        "ecusson-90",
+        "ecusson-95",
+        "ecusson-100",
+        "jalon-25",
+        "jalon-50",
+        "jalon-75",
+        "jalon-100",
+        "jalon-prestige"
+      ]
+    },
+    {
+      "id": "grades",
+      "nom": "Grades et distinctions",
+      "format": "icone",
+      "lieu": "plages de grade encore vides (20-39, 50-59, 90-100) et distinctions",
+      "items": [
+        "grade-sentinelle",
+        "grade-vanguard",
+        "grade-strategiste",
+        "grade-maitre",
+        "grade-sommet",
+        "grade-fondateur",
+        "distinction-mentor",
+        "distinction-bras-droit",
+        "distinction-ancien",
+        "distinction-recrue-etoile",
+        "distinction-saison",
+        "distinction-mecene"
+      ]
+    },
+    {
+      "id": "cadres",
+      "nom": "Cadres de profil",
+      "format": "icone",
+      "lieu": "anneaux autour de l'avatar (trou central dégagé)",
+      "items": [
+        "cadre-forge",
+        "cadre-givre",
+        "cadre-braise",
+        "cadre-circuit",
+        "cadre-lierre",
+        "cadre-obsidienne",
+        "cadre-aurore",
+        "cadre-rouille",
+        "cadre-cristal",
+        "cadre-couronne-or"
+      ]
+    },
+    {
+      "id": "escouades",
+      "nom": "Bannières d'escouade",
+      "format": "icone",
+      "lieu": "COMMAND CENTER (8 existantes)",
+      "items": [
+        "banniere-loup",
+        "banniere-aigle",
+        "banniere-serpent",
+        "banniere-tour",
+        "banniere-ancre",
+        "banniere-eclair",
+        "banniere-faucille",
+        "banniere-boussole"
+      ]
+    },
+    {
+      "id": "saisons",
+      "nom": "Événements saisonniers",
+      "format": "scene",
+      "lieu": "saisons de PROGRESSION, annonces",
+      "items": [
+        "saison-hiver-sceau",
+        "saison-hiver-fond",
+        "saison-printemps-sceau",
+        "saison-printemps-fond",
+        "saison-ete-sceau",
+        "saison-ete-fond",
+        "saison-automne-sceau",
+        "saison-automne-fond"
+      ]
+    },
+    {
+      "id": "mobile",
+      "nom": "Fonctionnalités mobiles",
+      "format": "icone",
+      "lieu": "En partie, PWA, hors connexion",
+      "items": [
+        "mobile-installer",
+        "mobile-hors-ligne",
+        "mobile-minuteur-libre",
+        "mobile-liste-courses",
+        "mobile-ecran-allume",
+        "mobile-recherche",
+        "mobile-partage",
+        "mobile-raccourci"
+      ]
+    },
+    {
+      "id": "notifications",
+      "nom": "Notifications",
+      "format": "icone",
+      "lieu": "centre de notifications, Discord (vignettes)",
+      "items": [
+        "notif-niveau",
+        "notif-trophee",
+        "notif-operation",
+        "notif-depart",
+        "notif-rapport",
+        "notif-objectif",
+        "notif-saison",
+        "notif-annonce",
+        "notif-alerte",
+        "notif-bienvenue"
+      ]
+    },
+    {
+      "id": "discord",
+      "nom": "Discord premium",
+      "format": "banniere",
+      "lieu": "messages d'El Zobbot : classements, récompenses, accueil, rapports, carte de profil",
+      "items": [
+        "disc-classement",
+        "disc-recompense",
+        "disc-accueil",
+        "disc-rapport-hebdo",
+        "disc-rapport-mensuel",
+        "disc-carte-profil",
+        "disc-objectif-atteint",
+        "disc-saison-ouverte",
+        "disc-saison-close",
+        "disc-aide"
+      ]
+    }
+  ],
+  "comparaison": {
+    "sujets": ["ecusson-50", "cadre-forge", "trophee-commandement", "cat-armes", "disc-recompense", "banniere-loup"],
+    "modeles": [
+      "tongyi-mai/z-image-turbo",
+      "black-forest-labs/flux.2-klein-4b",
+      "black-forest-labs/flux.1.1-pro",
+      "black-forest-labs/flux.2-flex"
+    ],
+    "regle": "même prompt, même graine quand possible ; choix à l'œil (netteté de la silhouette, matière, lisibilité à 32 px) ; le modèle le moins cher qui suffit est retenu"
+  }
+}

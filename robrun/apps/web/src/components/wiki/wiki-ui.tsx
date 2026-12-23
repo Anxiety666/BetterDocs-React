@@ -96,7 +96,7 @@ const RARITY_COLOR: Record<Reliability, string> = {
   OUTDATED: '#ec6b5e',
 };
 /** Rareté LUE dans le résumé de la fiche (« rareté épique »), jamais déduite : absente = pas de couleur de rareté. */
-const RARITIES: [string, string][] = [
+export const RARITIES: [string, string][] = [
   ['mythique', '#e0529c'],
   ['légendaire', '#e3a53c'],
   ['épique', '#a794ee'],

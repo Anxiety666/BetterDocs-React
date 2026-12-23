@@ -157,7 +157,7 @@ export function profileEmbed(data: ProfileData): Embed {
   };
 }
 
-export function financesEmbed(data: ClanFinanceDashboard): Embed {
+export function financesEmbed(data: ClanFinanceDashboard, siteUrl?: string | null): Embed {
   const s = data.summary;
   const fields: NonNullable<Embed['fields']> = [
     {
@@ -202,8 +202,10 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
         : net < 0n
           ? callout('warning', '**Période déficitaire** : le clan a plus dépensé que rapporté.')
           : callout('help', '**Période à l’équilibre.**');
+  const balanceThumb = iconThumb(siteUrl, 'distinction-contribution');
   return {
     ...base(COLOR.brand),
+    ...(balanceThumb ? { thumbnail: balanceThumb } : {}),
     title: headline('finance', `Bilan financier du clan — ${periodLabel(data.period.kind).toLowerCase()}`),
     description: [
       verdict,
@@ -220,7 +222,7 @@ export function financesEmbed(data: ClanFinanceDashboard): Embed {
 /** Niveau et titre PUBLICS d'un joueur (13.5.1), joints au classement financier par identifiant de membre ; absents si l'identité n'est pas visible. */
 export type LeaderboardTags = ReadonlyMap<string, { level: number; title: string | null }>;
 
-export function leaderboardEmbed(data: FinanceLeaderboardPage, tags?: LeaderboardTags): Embed {
+export function leaderboardEmbed(data: FinanceLeaderboardPage, tags?: LeaderboardTags, siteUrl?: string | null): Embed {
   const lines = data.entries.map((e) => {
     const detail =
       data.sort === 'net'
@@ -236,8 +238,10 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage, tags?: Leaderboar
     const who = tag && tag.level > 0 ? ` · Niv. ${tag.level}${tag.title ? ` · ${plain(tag.title)}` : ''}` : '';
     return `**${e.rank}.** ${medal(e.rank)}${plain(e.displayName)}${who} — **${detail}**\n↳ rapporté ${formatAmountText(e.earned)} · dépensé ${formatAmountText(e.spent)}`;
   });
+  const rankThumb = iconThumb(siteUrl, 'trophee-or');
   return {
     ...base(COLOR.brand),
+    ...(rankThumb ? { thumbnail: rankThumb } : {}),
     title: headline('ranking', `Classement — ${sortLabel(data.sort).toLowerCase()}`),
     description: lines.length > 0 ? lines.join('\n') : 'Aucun joueur classé sur cette période.',
     fields: [
@@ -624,7 +628,7 @@ const treasuryCancelId = (pendingId: string) => `${TREASURY_CONFIRM_PREFIX}:no:$
 const BANK_NOTE =
   'Solde **calculé par le site** à partir de la caisse déclarée et des opérations saisies : ce n’est pas le solde lu dans ROB RUN (le jeu n’est pas interrogé).';
 
-export function bankEmbed(s: TreasurySummary, periodKind: string): Embed {
+export function bankEmbed(s: TreasurySummary, periodKind: string, siteUrl?: string | null): Embed {
   if (!s.initialized || s.balance === null || !s.initialization) {
     return {
       ...base(COLOR.warning),
@@ -675,7 +679,14 @@ export function bankEmbed(s: TreasurySummary, periodKind: string): Embed {
       inline: false,
     });
   }
-  return { ...base(COLOR.brand), title: `🏦 Banque du clan — ${periodLabel(periodKind).toLowerCase()}`, description: BANK_NOTE, fields };
+  const bankThumb = iconThumb(siteUrl, 'univers-banque');
+  return {
+    ...base(COLOR.brand),
+    ...(bankThumb ? { thumbnail: bankThumb } : {}),
+    title: `🏦 Banque du clan — ${periodLabel(periodKind).toLowerCase()}`,
+    description: BANK_NOTE,
+    fields,
+  };
 }
 
 const treasuryVerb = (k: 'INCOME' | 'EXPENSE') => (k === 'INCOME' ? 'recette collective' : 'dépense collective');

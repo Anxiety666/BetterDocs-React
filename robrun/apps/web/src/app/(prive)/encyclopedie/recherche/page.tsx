@@ -18,7 +18,17 @@ import {
 import { AppShell } from '@/components/app-shell';
 import { WikiSearchBox } from '@/components/wiki/wiki-client';
 import { InventoryGrid, type InvEntry } from '@/components/wiki/inventory-grid';
-import { EntryCard, EntryCompact, EntryRow, FamilyCard, WikiNav, familyOf, parseFacts, type CardEntry } from '@/components/wiki/wiki-ui';
+import {
+  EntryCard,
+  EntryCompact,
+  EntryRow,
+  FamilyCard,
+  WikiNav,
+  familyOf,
+  parseFacts,
+  RARITIES,
+  type CardEntry,
+} from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
 
@@ -54,6 +64,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
   const cat = /^[a-z0-9-]{1,40}$/.test(one(sp.cat) ?? '') ? one(sp.cat) : undefined;
   const lvl = (DIFFICULTIES as readonly string[]).includes(one(sp.niveau) ?? '') ? (one(sp.niveau) as Difficulty) : undefined;
   const fiab = (RELIABILITIES as readonly string[]).includes(one(sp.fiab) ?? '') ? (one(sp.fiab) as Reliability) : undefined;
+  const rar = RARITIES.some(([l]) => l === one(sp.rar)) ? one(sp.rar) : undefined;
   const requestedSort = SORTS.find(([k]) => k === one(sp.tri))?.[0];
   const sort: Sort = requestedSort ?? (q ? 'pertinence' : 'nom');
   const viewParam = one(sp.vue);
@@ -70,6 +81,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
       category: cat,
       difficulty: lvl,
       reliability: fiab,
+      rarity: rar,
       limit: pageSize + 1,
       offset: (pg - 1) * pageSize,
     }),
@@ -110,6 +122,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
       cat,
       niveau: lvl,
       fiab,
+      rar,
       tri: requestedSort,
       vue: viewParam,
       grp: one(sp.grp) === 'non' ? 'non' : undefined,
@@ -140,6 +153,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
     ...(cat ? [{ label: catLabel(cat), href: link({ cat: undefined }) }] : []),
     ...(lvl ? [{ label: DIFFICULTY_LABELS_FR[lvl], href: link({ niveau: undefined }) }] : []),
     ...(fiab ? [{ label: RELIABILITY_LABELS_FR[fiab], href: link({ fiab: undefined }) }] : []),
+    ...(rar ? [{ label: `Rareté : ${rar}`, href: link({ rar: undefined }) }] : []),
   ];
   // Regroupement VISUEL des variantes (même nom de base + suffixe Mk) : aucune donnée fusionnée, chaque fiche reste liée.
   const cards: { key: string; entry: CardEntry; variants?: CardEntry[] }[] = [];
@@ -185,7 +199,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
     : [];
   const title = type ? `${KIND_LABELS_FR[type]}s` : q ? `Résultats pour « ${q} »` : 'Toutes les fiches';
   const strat = type ? STRATEGY_TAB[type] : undefined;
-  const filtersOpen = lvl !== undefined || fiab !== undefined;
+  const filtersOpen = lvl !== undefined || fiab !== undefined || rar !== undefined;
   return (
     <AppShell
       ctx={ctx}
@@ -277,6 +291,13 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
                 {RELIABILITIES.map((r) => chip(RELIABILITY_LABELS_FR[r], link({ fiab: r }), fiab === r))}
               </ul>
             </div>
+            <div>
+              <p className="text-xs text-muted">Rareté</p>
+              <ul className="mt-1.5 flex flex-wrap gap-2">
+                {chip('Toutes', link({ rar: undefined }), !rar)}
+                {RARITIES.map(([l]) => chip(l, link({ rar: l }), rar === l))}
+              </ul>
+            </div>
           </div>
         </details>
 
@@ -304,7 +325,9 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
         )}
 
         <details className="card hidden px-4 py-1 sm:block" open={filtersOpen}>
-          <summary className="py-3 cursor-pointer select-none text-sm font-medium lg:py-1">Plus de filtres : niveau et fiabilité</summary>
+          <summary className="py-3 cursor-pointer select-none text-sm font-medium lg:py-1">
+            Plus de filtres : niveau, fiabilité et rareté
+          </summary>
           <div className="mt-3 space-y-4">
             <div>
               <p className="text-xs text-muted">Niveau</p>
@@ -318,6 +341,13 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
               <ul className="mt-2 flex flex-wrap gap-2">
                 {chip('Toutes', link({ fiab: undefined }), !fiab)}
                 {RELIABILITIES.map((r) => chip(RELIABILITY_LABELS_FR[r], link({ fiab: r }), fiab === r))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs text-muted">Rareté</p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {chip('Toutes', link({ rar: undefined }), !rar)}
+                {RARITIES.map(([l]) => chip(l, link({ rar: l }), rar === l))}
               </ul>
             </div>
           </div>

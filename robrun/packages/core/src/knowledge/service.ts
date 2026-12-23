@@ -336,8 +336,14 @@ function revisionSnapshot(e: Awaited<ReturnType<Db['knowledgeEntry']['findUnique
 }
 
 // ------------------------------------------------------------------------------------------------------------ recherche
+/** Raretés lisibles dans le résumé d'une fiche (« rareté épique ») ; liste fermée, jamais déduite. */
+export const KNOWLEDGE_RARITIES = ['commun', 'peu commun', 'rare', 'épique', 'légendaire', 'mythique'] as const;
+export type KnowledgeRarity = (typeof KNOWLEDGE_RARITIES)[number];
+
 export interface SearchFilters {
   kinds?: KnowledgeKind[];
+  /** Filtre sur la rareté écrite dans le résumé (liste fermée `KNOWLEDGE_RARITIES`) ; valeur inconnue = ignorée. */
+  rarity?: string;
   category?: string;
   difficulty?: Difficulty;
   reliability?: Reliability;
@@ -367,6 +373,7 @@ export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters
   const limit = Math.min(Math.max(f.limit ?? 20, 1), 200);
   const offset = Math.min(Math.max(Math.trunc(f.offset ?? 0), 0), 5000);
   const kinds = f.kinds?.length ? f.kinds : null;
+  const rarityLike = (KNOWLEDGE_RARITIES as readonly string[]).includes(f.rarity ?? '') ? `%rareté ${f.rarity}%` : null;
   if (!name) {
     return db.$queryRaw<SearchHit[]>(Prisma.sql`
       SELECT id, slug, kind, category, "nameEn", "nameFr", summary, reliability, difficulty, 0::float AS score
@@ -375,6 +382,7 @@ export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters
         AND (${f.category ?? null}::text IS NULL OR category = ${f.category ?? null})
         AND (${f.difficulty ?? null}::text IS NULL OR difficulty = ${f.difficulty ?? null})
         AND (${f.reliability ?? null}::text IS NULL OR reliability = ${f.reliability ?? null})
+        AND (${rarityLike}::text IS NULL OR summary ILIKE ${rarityLike})
       ORDER BY "nameEn", slug LIMIT ${limit} OFFSET ${offset}`);
   }
   const tsq = expanded.map((w) => `${w}:*`).join(' | ') || `${name.replace(/ /g, '')}:*`;
@@ -391,6 +399,7 @@ export async function searchKnowledge(db: Db, rawQuery: string, f: SearchFilters
       AND (${f.category ?? null}::text IS NULL OR e.category = ${f.category ?? null})
       AND (${f.difficulty ?? null}::text IS NULL OR e.difficulty = ${f.difficulty ?? null})
       AND (${f.reliability ?? null}::text IS NULL OR e.reliability = ${f.reliability ?? null})
+      AND (${rarityLike}::text IS NULL OR e.summary ILIKE ${rarityLike})
       AND (e."nameSearch" LIKE '%' || q.name || '%'
         OR word_similarity(q.name, e."nameSearch") > 0.55
         OR similarity(e."nameSearch", q.name) > 0.3

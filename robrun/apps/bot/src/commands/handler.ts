@@ -199,12 +199,15 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
               actor,
               data.entries.map((e) => e.memberId),
             ),
+            env.siteUrl,
           ),
         ),
       );
     }
     case 'finances':
-      return send(one(financesEmbed(await financesData(env, actor, { period: pick(i.option.string('periode'), PERIODS, 'all') }))));
+      return send(
+        one(financesEmbed(await financesData(env, actor, { period: pick(i.option.string('periode'), PERIODS, 'all') }), env.siteUrl)),
+      );
     case 'historique': {
       const target = i.option.user('joueur');
       if (!target || target.bot) return i.editReply(one(errorEmbed('Indiquez un joueur du serveur.', 'Joueur introuvable')));
@@ -224,7 +227,7 @@ async function runCommand(env: CommandEnv, i: CommandInteractionLike): Promise<v
     }
     case 'banque': {
       const periodKind = pick(i.option.string('periode'), PERIODS, 'all');
-      return send(one(bankEmbed(await bankData(env, { period: periodKind }), periodKind)));
+      return send(one(bankEmbed(await bankData(env, { period: periodKind }), periodKind, env.siteUrl)));
     }
     case 'recette':
     case 'decaissement': {
