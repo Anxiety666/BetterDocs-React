@@ -67,7 +67,7 @@ const hex = (n) =>
 /** Bannière d'embed (`/scenes/discord-<nom>.webp`) lue sur le disque local ; sinon cadre de test. */
 const SCENE_DIR = path.resolve('../apps/web/public/scenes');
 function imageHtml(url) {
-  const m = /\/scenes\/(discord-[a-z0-9-]+)\.webp$/.exec(String(url));
+  const m = /\/scenes\/((?:discord|disc)-[a-z0-9-]+)\.webp$/.exec(String(url));
   const file = m ? path.join(SCENE_DIR, `${m[1]}.webp`) : null;
   if (file && fs.existsSync(file)) {
     const b64 = fs.readFileSync(file).toString('base64');

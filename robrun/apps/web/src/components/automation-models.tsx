@@ -1,5 +1,7 @@
 'use client';
 
+import { GameIcon } from './ui/game-icon';
+import { MESSAGE_STYLE_ICON } from '@/lib/premium-art';
 import { useState } from 'react';
 import { DiscordText } from './discord-text';
 
@@ -74,9 +76,15 @@ export function ModelPicker({
           </select>
         </div>
       </div>
-      <div className="rounded border-l-4 bg-panel-2 p-3 text-sm" style={{ borderColor: `#${view.color.toString(16).padStart(6, '0')}` }}>
-        <p className="font-medium">{view.title}</p>
-        <DiscordText text={view.body} className="mt-1 text-dim" />
+      <div
+        className="flex gap-3 rounded border-l-4 bg-panel-2 p-3 text-sm"
+        style={{ borderColor: `#${view.color.toString(16).padStart(6, '0')}` }}
+      >
+        {MESSAGE_STYLE_ICON[style] && <GameIcon id={MESSAGE_STYLE_ICON[style]!} size={40} className="shrink-0" />}
+        <div className="min-w-0">
+          <p className="font-medium">{view.title}</p>
+          <DiscordText text={view.body} className="mt-1 text-dim" />
+        </div>
       </div>
       {item.advice.thresholds && <p className="text-xs text-dim">Seuils conseillés : {item.advice.thresholds}</p>}
       <p className="text-xs text-dim">Mention : {item.advice.mention}</p>

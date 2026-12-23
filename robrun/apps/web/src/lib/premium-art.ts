@@ -308,3 +308,30 @@ export const NOTIFICATION_CATEGORY_ICON = {
   AUTOMATION: 'notif-rapport',
   ANNOUNCEMENTS: 'notif-annonce',
 } as const;
+
+/** 13.7 — scène (bandeau) par sous-catégorie d'objets de l'encyclopédie ; absente = aucun bandeau. */
+export const CATEGORY_SCENE: Record<string, string> = {
+  weapons: 'cat-armes',
+  'ammo-grenades': 'cat-munitions',
+  'armor-bags': 'cat-protections',
+  medicine: 'cat-medical',
+  'keys-tools': 'cat-cles-outils',
+  drugs: 'cat-consommables',
+  valuables: 'cat-collection',
+  vehicles: 'cat-vehicules',
+  'car-upgrades': 'cat-pieces-vehicule',
+  base: 'cat-construction',
+};
+/** Scènes de catégorie sans sous-catégorie du catalogue actuel : ressources, sacs, vêtements (réservées aux types correspondants). */
+export const TYPE_SCENE: Record<string, string> = { RESOURCE: 'cat-ressources', BAG: 'cat-sacs', CLOTHING: 'cat-vetements' };
+
+/** 13.7 — icône d'un style de message d'automatisation (modèles recommandés). */
+export const MESSAGE_STYLE_ICON: Record<string, string> = {
+  professional: 'modele-rapport',
+  detailed: 'modele-tactique',
+  concise: 'modele-minimal',
+  urgent: 'notif-alerte',
+  community: 'modele-festif',
+};
+/** 13.7 — icônes SMART AUTOMATION de l'éditeur : déclencheurs, destinations et outils du catalogue contrôlé. */
+export const AUTOMATION_RULE_ICON = { event: 'regle-declencheur', schedule: 'regle-planifiee', channel: 'salon-cible' } as const;

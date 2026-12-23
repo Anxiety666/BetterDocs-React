@@ -242,6 +242,7 @@ export function leaderboardEmbed(data: FinanceLeaderboardPage, tags?: Leaderboar
   return {
     ...base(COLOR.brand),
     ...(rankThumb ? { thumbnail: rankThumb } : {}),
+    ...(bannerImage(siteUrl, 'classement') ? { image: bannerImage(siteUrl, 'classement')! } : {}),
     title: headline('ranking', `Classement — ${sortLabel(data.sort).toLowerCase()}`),
     description: lines.length > 0 ? lines.join('\n') : 'Aucun joueur classé sur cette période.',
     fields: [
@@ -437,6 +438,7 @@ export function helpEmbed(
     ...(fields.length > 0 || hiddenField.length > 0 ? { fields: [...fields, ...hiddenField] } : {}),
     ...(botThumb ? { thumbnail: botThumb } : {}),
     ...(start && welcomeBanner ? { image: welcomeBanner } : {}),
+    ...(!start && !focus && bannerImage(siteUrl, 'aide') ? { image: bannerImage(siteUrl, 'aide')! } : {}),
   };
   if (hasStaff && embed.description)
     embed.description += '\n🛡️ = commande réservée au staff. Choisissez une commande dans le menu pour voir sa fiche avec des exemples.';

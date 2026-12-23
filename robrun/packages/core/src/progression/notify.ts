@@ -4,7 +4,7 @@ import { escapeMarkdown } from '../events/embed';
 import { bannerImage } from '../discord/icon-thumb';
 import type { Logger } from '../logger';
 import { TROPHY_BY_KEY, describeTier, trophyFinancial, type Rarity } from './catalog';
-import { TROPHY_ICON_BY_RARITY, levelBand, levelEmblemId, levelOf } from './curve';
+import { TROPHY_ICON_BY_RARITY, levelBand, levelCrestId, levelOf } from './curve';
 import { appearancesFor } from '../identity/service';
 import { loadConfig } from './engine';
 import { isFinancialClanMetric } from './goals';
@@ -94,7 +94,7 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
       n.userId,
     );
     const accent = /^#([0-9a-f]{6})$/iu.exec(look?.accent.tint ?? '')?.[1];
-    const thumbnail = noticeThumb(siteUrl, levelEmblemId(levelBand(level).index));
+    const thumbnail = noticeThumb(siteUrl, levelCrestId(level));
     return {
       embeds: [
         {
@@ -124,6 +124,7 @@ export async function buildNotice(prisma: PrismaClient, n: Notice, siteUrl: stri
           ...(noticeThumb(siteUrl, TROPHY_ICON_BY_RARITY[t.rarity])
             ? { thumbnail: noticeThumb(siteUrl, TROPHY_ICON_BY_RARITY[t.rarity]) }
             : {}),
+          ...(bannerImage(siteUrl, 'recompense') ? { image: bannerImage(siteUrl, 'recompense') } : {}),
           footer,
         },
       ],

@@ -1,5 +1,6 @@
 'use client';
 
+import { GameIcon } from './ui/game-icon';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { DiscordText } from './discord-text';
@@ -246,11 +247,14 @@ export function AutomationWizard({
   return (
     <section className="card space-y-5 p-4 md:p-5" aria-label="Configuration recommandée">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="eyebrow">Configuration recommandée</p>
-          <h2 className="text-lg font-medium">
-            Étape {step + 1} sur {STEPS.length} · {STEPS[step]}
-          </h2>
+        <div className="flex items-center gap-3">
+          <GameIcon id="assistant-configuration" size={48} />
+          <div>
+            <p className="eyebrow">Configuration recommandée</p>
+            <h2 className="text-lg font-medium">
+              Étape {step + 1} sur {STEPS.length} · {STEPS[step]}
+            </h2>
+          </div>
         </div>
         <button type="button" className="btn !py-1" onClick={onClose}>
           Fermer

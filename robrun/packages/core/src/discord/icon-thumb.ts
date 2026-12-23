@@ -20,7 +20,36 @@ export function iconThumbnail(siteUrl: string | null | undefined, iconId: string
  * ORIGINALES. Mêmes garde-fous que les vignettes : https seulement, sans identifiants/requête/fragment, nom validé ; sinon AUCUNE
  * image et le message reste identique à l'ancien.
  */
-export const DISCORD_BANNERS = ['depart', 'operation', 'niveau', 'saison', 'rapport', 'accueil'] as const;
+export const DISCORD_BANNERS = [
+  'depart',
+  'operation',
+  'niveau',
+  'saison',
+  'rapport',
+  'accueil',
+  // Phase 13.7 : fichiers `/scenes/disc-<nom>.webp`.
+  'aide',
+  'carte-profil',
+  'classement',
+  'objectif-atteint',
+  'rapport-hebdo',
+  'rapport-mensuel',
+  'recompense',
+  'saison-close',
+  'saison-ouverte',
+] as const;
+/** Bannières de la phase 13.7 : préfixe de fichier `disc-` (les six historiques gardent `discord-`). */
+const BANNERS_137: ReadonlySet<string> = new Set([
+  'aide',
+  'carte-profil',
+  'classement',
+  'objectif-atteint',
+  'rapport-hebdo',
+  'rapport-mensuel',
+  'recompense',
+  'saison-close',
+  'saison-ouverte',
+]);
 export type DiscordBanner = (typeof DISCORD_BANNERS)[number];
 export function bannerImage(siteUrl: string | null | undefined, name: DiscordBanner): { url: string } | null {
   if (!siteUrl || !(DISCORD_BANNERS as readonly string[]).includes(name)) return null;
@@ -31,7 +60,7 @@ export function bannerImage(siteUrl: string | null | undefined, name: DiscordBan
     return null;
   }
   if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash) return null;
-  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/scenes/discord-${name}.webp` };
+  return { url: `${base.origin}${base.pathname.replace(/\/+$/u, '')}/scenes/${BANNERS_137.has(name) ? 'disc' : 'discord'}-${name}.webp` };
 }
 
 /** Icône d'un groupe d'automatisations (réutilise les icônes d'univers existantes : aucune génération). */

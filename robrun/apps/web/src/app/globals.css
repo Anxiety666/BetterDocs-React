@@ -1755,7 +1755,18 @@ html {
   padding: 1rem;
   border-radius: 1rem;
   border: 1px solid var(--color-line);
-  background: var(--color-panel);
+  background-color: var(--color-panel);
+  /* 13.7 : décor de saison (illustration originale) sous un voile épais : le texte garde son contraste. */
+  background-image:
+    linear-gradient(
+      90deg,
+      var(--color-panel) 0%,
+      color-mix(in srgb, var(--color-panel) 88%, transparent) 55%,
+      color-mix(in srgb, var(--color-panel) 70%, transparent) 100%
+    ),
+    var(--season-scene, none);
+  background-size: cover;
+  background-position: right center;
 }
 .season-card[data-state='ACTIVE'] {
   border-color: color-mix(in srgb, var(--u) 55%, transparent);
@@ -2452,6 +2463,33 @@ html[data-density='compact'] .xp-walk {
 }
 html[data-density='compact'] main .sec-title {
   font-size: 1rem;
+}
+
+/* Phase 13.7 : bandeau d'illustration (catégories d'encyclopédie, saisons). Image décorative (le texte porte l'information), voile pour le contraste. */
+.scene-band {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 7rem;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 0.875rem;
+  background-color: var(--color-panel);
+  background-image: linear-gradient(0deg, rgb(8 8 10 / 0.82) 0%, rgb(8 8 10 / 0.35) 60%, rgb(8 8 10 / 0.1) 100%), var(--scene);
+  background-size: cover;
+  background-position: center;
+  padding: 1rem 1.25rem;
+}
+@media (min-width: 640px) {
+  .scene-band {
+    min-height: 9rem;
+  }
+}
+.scene-band-title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
 @media (pointer: coarse) {

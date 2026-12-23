@@ -11,6 +11,7 @@ import { ModelPicker, type ModelItem, type ModelStyle } from './automation-model
 import { AutomationWizard } from './automation-wizard';
 import { SettingHelp } from './ui/setting';
 import { ErrorBox, Loading } from './ui/states';
+import { GameIcon } from './ui/game-icon';
 
 type ParamValue = string | number | boolean;
 interface ParamSpec {
@@ -646,7 +647,7 @@ function AutomationCard({
               }
               onClick={() => setConfirmRun(true)}
             >
-              <Icon name="bolt" className="size-4" /> Exécuter maintenant
+              <GameIcon id="execution-manuelle" size={20} /> Exécuter maintenant
             </button>
           )}
           <button
@@ -656,7 +657,7 @@ function AutomationCard({
             title="Montre ce qui se passerait : prochaines occurrences, doublons évités, place dans le salon. Rien n’est envoyé."
             onClick={() => (sim ? setSim(null) : void simulate())}
           >
-            <Icon name="flask" className="size-4" /> {sim ? 'Masquer la simulation' : 'Simuler'}
+            <GameIcon id="apercu-test" size={20} /> {sim ? 'Masquer la simulation' : 'Simuler'}
           </button>
           <button type="button" className={act} title="Affiche le rendu du message ; rien n’est envoyé." onClick={() => void showPreview()}>
             <Icon name="eye" className="size-4" /> Prévisualiser
@@ -682,7 +683,7 @@ function AutomationCard({
             <Icon name="cog" className="size-4" /> Configurer
           </button>
           <button type="button" className={act} aria-expanded={showHistory} onClick={() => setShowHistory((v) => !v)}>
-            <Icon name="history" className="size-4" /> Historique
+            <GameIcon id="historique-execution" size={20} /> Historique
           </button>
           {can && card.lastError && (
             <button
@@ -1720,7 +1721,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
             Préparez toutes les automatisations en quelques étapes : salon, rôles, modèles et horaires recommandés.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => setWizard((w) => !w)} aria-expanded={wizard}>
-            Configuration recommandée
+            <GameIcon id="assistant-configuration" size={20} /> Configuration recommandée
           </button>
         </div>
       )}

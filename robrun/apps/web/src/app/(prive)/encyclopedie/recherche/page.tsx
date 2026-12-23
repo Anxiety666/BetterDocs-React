@@ -31,6 +31,8 @@ import {
 } from '@/components/wiki/wiki-ui';
 import { getDeps } from '@/server/deps';
 import { requireRoute } from '@/server/page-guard';
+import { SceneBand } from '@/components/ui/scene-band';
+import { CATEGORY_SCENE } from '@/lib/premium-art';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Recherche — Encyclopédie ROB RUN' };
@@ -212,6 +214,8 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
       <div className="space-y-5">
         <WikiNav active={type} />
         <WikiSearchBox initial={q} />
+
+        {cat && CATEGORY_SCENE[cat] && <SceneBand scene={CATEGORY_SCENE[cat]!} title={catLabel(cat)} />}
 
         {cats.length > 1 && (
           <nav aria-label="Sous-catégories">

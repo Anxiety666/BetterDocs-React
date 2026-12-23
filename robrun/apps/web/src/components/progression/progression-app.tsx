@@ -22,6 +22,7 @@ import {
   DISTINCTION_CHALLENGE_ICON,
   distinctionIcon,
   SEASON_CRATE_ICON,
+  SEASON_SCENE,
   SEASON_EXTRA_ICON,
   SEASON_ICON,
   SEASON_SEAL_ICON,
@@ -1143,7 +1144,12 @@ function Seasons({ csrf }: { csrf: string }) {
           {d.seasons.map((s) => {
             const theme = seasonTheme(new Date(s.startsAt));
             return (
-              <li key={s.id} className="season-card" data-state={s.status}>
+              <li
+                key={s.id}
+                className="season-card"
+                data-state={s.status}
+                style={{ ['--season-scene' as string]: `url(/scenes/${SEASON_SCENE[theme]}.webp)` }}
+              >
                 <div className="season-num" aria-hidden="true">
                   <GameIcon id={s.status === 'ACTIVE' ? SEASON_ICON : SEASON_EXTRA_ICON.seal} size={32} />
                   <span>Saison</span>

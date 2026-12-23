@@ -1,4 +1,14 @@
-import { identity, levelEmblemId, levelProgress, progression, type CommandActor, type CommandEnv, type CommandName } from '@robrun/core';
+import {
+  identity,
+  bannerImage,
+  levelCrestId,
+  levelEmblemId,
+  levelProgress,
+  progression,
+  type CommandActor,
+  type CommandEnv,
+  type CommandName,
+} from '@robrun/core';
 import { COLOR, errorEmbed, plain, reply, type ActionRow, type Embed } from './embeds';
 import { callout, headline, iconThumb, inlineStats, meter, nextStep, siteButton } from './design';
 import type { CommandInteractionLike } from './handler';
@@ -108,7 +118,7 @@ export async function runProgressionCommandInteraction(
         .filter(Boolean)
         .join('\n\n'),
       footer,
-      ...(thumbOf(env.siteUrl, levelEmblemId(o.band.index)) ?? {}),
+      ...(thumbOf(env.siteUrl, levelCrestId(o.level.level)) ?? {}),
     };
     return i.editReply(
       reply(
@@ -295,6 +305,8 @@ export async function progressionProfileEmbed(env: CommandEnv, actor: CommandAct
     title: headline('ranking', `Progression — ${name}`),
     description: lines.join('\n'),
     fields,
+    ...(thumbOf(env.siteUrl, levelCrestId(card.level)) ?? {}),
+    ...(bannerImage(env.siteUrl, 'carte-profil') ? { image: bannerImage(env.siteUrl, 'carte-profil')! } : {}),
     footer: { text: PROGRESSION_FOOTER },
   };
 }
