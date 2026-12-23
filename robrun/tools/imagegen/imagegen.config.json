@@ -60,13 +60,25 @@
     }
   },
   "questBudget": {
-    "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge",
-    "maxSpendPollen": 0.5165,
-    "stageMaxPollen": 0.38,
+    "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge | 2026-12-23 phase 13.7 : enveloppe 2,75 Quest (comparatif 0,40 + production 1,75 + reprises 0,60), cumul 3,1185 = 0,3685 + 2,75 ; jamais le solde payant ; aucune recharge",
+    "maxSpendPollen": 3.1185,
+    "stageMaxPollen": 0.4,
     "stages": {
       "catalogue-13-6-1": {
         "authorizedPollen": 0.38,
         "authorizedBy": "utilisateur, 2026-12-20 : catalogue complémentaire 68 ressources, z-image-turbo, 0,38 Quest supplémentaires reprises comprises, aucun solde payant"
+      },
+      "compare-13-7": {
+        "authorizedPollen": 0.4,
+        "authorizedBy": "utilisateur, 2026-12-23 : comparatif ciblé 0,40 maximum"
+      },
+      "prod-13-7": {
+        "authorizedPollen": 1.75,
+        "authorizedBy": "utilisateur, 2026-12-23 : production 138 créations 1,75 maximum"
+      },
+      "reprises-13-7": {
+        "authorizedPollen": 0.6,
+        "authorizedBy": "utilisateur, 2026-12-23 : reprises artistiques 0,60 maximum"
       }
     },
     "autoTopUp": "jamais",

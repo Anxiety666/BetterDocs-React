@@ -1,0 +1,834 @@
+{
+  "modele": "black-forest-labs/flux.2-klein-4b",
+  "modeleScene": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "assistant-configuration",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a brass-and-steel wizard console: a small control box with a glowing amber guide lens on top and three engraved selector knobs"
+    },
+    {
+      "id": "modele-sobre",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a plain riveted steel template plate with a single thin engraved line and one small white lamp"
+    },
+    {
+      "id": "modele-tactique",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a steel tactical map clipboard with a folded grid map, a brass compass and a red pin"
+    },
+    {
+      "id": "modele-festif",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a brass fanfare horn wrapped with a strip of small coloured steel pennants and tiny lamps"
+    },
+    {
+      "id": "modele-minimal",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a single smooth dark steel disc on a small stand with one centered amber dot"
+    },
+    {
+      "id": "modele-rapport",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a steel report binder with a brass spine, a ribbon bookmark and a small bar-chart plate on the cover"
+    },
+    {
+      "id": "regle-planifiee",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a brass clockwork gear assembly with a small steel lever and a green indicator lamp"
+    },
+    {
+      "id": "regle-declencheur",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a heavy steel trigger relay switch with a red guarded toggle cover and coiled copper wire"
+    },
+    {
+      "id": "salon-cible",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a steel radio dish antenna aimed at a small round target plate with concentric rings"
+    },
+    {
+      "id": "apercu-test",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a steel magnifying inspection lens on a stand over a small blank paper card, dummy test stamp, no text"
+    },
+    {
+      "id": "execution-manuelle",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a big round red push-button on a riveted steel panel with a protective hinged ring"
+    },
+    {
+      "id": "historique-execution",
+      "groupe": "automation",
+      "format": "icone",
+      "sujet": "a steel ledger drum: a rolling paper tape reel with punched holes inside a brass frame"
+    },
+    {
+      "id": "cat-armes",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a wall rack of worn rifles and pistols silhouettes in a dim armoury, brass shell casings on a steel bench"
+    },
+    {
+      "id": "cat-munitions",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "stacked ammunition crates and rows of brass cartridges and grenades on a concrete floor"
+    },
+    {
+      "id": "cat-protections",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a steel body-armour vest and a helmet on a mannequin stand in a workshop, scratched plates"
+    },
+    {
+      "id": "cat-vetements",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "hanging tactical jackets, boots and gloves on a steel rail in a locker room"
+    },
+    {
+      "id": "cat-sacs",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a pile of rugged canvas backpacks and duffel bags with buckles on a warehouse shelf"
+    },
+    {
+      "id": "cat-consommables",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a steel shelf with canned food, water bottles and syringes in a dim shelter"
+    },
+    {
+      "id": "cat-medical",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a field medical station: steel case open with bandages, ampoules and a lamp"
+    },
+    {
+      "id": "cat-cles-outils",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a workbench with heavy keys on a ring, wrenches, a crowbar and a lockpick set"
+    },
+    {
+      "id": "cat-ressources",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "sorted piles of scrap metal, wooden planks, wires and circuit boards in a depot"
+    },
+    {
+      "id": "cat-collection",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a glass display cabinet of rare curios, coins, medals and strange trinkets under a warm lamp"
+    },
+    {
+      "id": "cat-vehicules",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "a rugged armoured jeep in a garage bay with open hood and hanging tools"
+    },
+    {
+      "id": "cat-pieces-vehicule",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "engine parts, tyres, a steel gearbox and a turbo on a garage floor"
+    },
+    {
+      "id": "cat-construction",
+      "groupe": "encyclopedie",
+      "format": "carte",
+      "sujet": "half-built reinforced steel walls and scaffolding with a crane in a fortified yard"
+    },
+    {
+      "id": "outil-calendrier",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a steel desk calendar block with brass binding rings and a red date marker pin"
+    },
+    {
+      "id": "outil-composition",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a tabletop squad roster board with a steel frame and slotted brass name plates"
+    },
+    {
+      "id": "outil-disponibilites",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a steel hourglass with brass caps and a row of small green lamps beneath"
+    },
+    {
+      "id": "outil-briefing",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a steel briefing easel board with a rolled map and a laser pointer"
+    },
+    {
+      "id": "outil-preparation",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "an open steel equipment case with foam cut-outs holding a flashlight, a radio and a flask"
+    },
+    {
+      "id": "outil-journal",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a bronze-bound captain log book with a fountain pen and a candle-like amber lamp"
+    },
+    {
+      "id": "outil-annonces",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a brass megaphone with a steel horn and a small amber lamp"
+    },
+    {
+      "id": "outil-annuaire",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a steel rotary card file box with index tabs, brass crank and tiny stamped cards"
+    },
+    {
+      "id": "outil-roles",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a set of three steel badges of different shapes on a brass pin bar"
+    },
+    {
+      "id": "outil-rappels",
+      "groupe": "gestion-clan",
+      "format": "icone",
+      "sujet": "a brass wind-up alarm bell clock with two bells and a hammer"
+    },
+    {
+      "id": "trophee-combat",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a trophy cup made from two crossed steel blades over a bronze chalice"
+    },
+    {
+      "id": "trophee-butin",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "an overflowing bronze treasure chest trophy with gold coins and gems on a steel plinth"
+    },
+    {
+      "id": "trophee-logistique",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a trophy shaped like a steel forklift pallet stack crowned with a brass crate"
+    },
+    {
+      "id": "trophee-exploration",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a bronze trophy globe on a steel tripod with a compass rose ring"
+    },
+    {
+      "id": "trophee-commandement",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a bronze and steel chess-king-like tower on a riveted base with a small amber lantern at the top"
+    },
+    {
+      "id": "trophee-endurance",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a bronze trophy of a clenched steel gauntlet fist rising from a stone base"
+    },
+    {
+      "id": "trophee-precision",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a bronze trophy shaped like a sniper scope with concentric ring reticle on a steel stand"
+    },
+    {
+      "id": "trophee-entraide",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a trophy of two bronze hands clasping a steel ring, on a riveted base"
+    },
+    {
+      "id": "trophee-discretion",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a trophy of a black steel hooded mask with one amber eye slit on a bronze stand"
+    },
+    {
+      "id": "trophee-collection",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a glass dome trophy holding a few tiny bronze curios on a steel base"
+    },
+    {
+      "id": "medaille-honneur",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a large round medal: bronze disc with a steel laurel border, a star in the middle, a short red-and-black ribbon"
+    },
+    {
+      "id": "ruban-serie",
+      "groupe": "trophees",
+      "format": "icone",
+      "sujet": "a long twisted ribbon streak trophy of red cloth with brass counters and a steel clasp"
+    },
+    {
+      "id": "ecusson-5",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: small round buckler shield of raw dark iron, centered emblem of a single rivet star, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-10",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: small round buckler shield of raw dark iron, centered emblem of two crossed small chevrons, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-15",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: small round buckler shield of raw dark iron, centered emblem of three chevrons, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-20",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: small round buckler shield of raw dark iron, centered emblem of a small flame, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-25",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: kite shield of oxidised bronze, centered emblem of a bronze laurel wreath, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-30",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: kite shield of oxidised bronze, centered emblem of crossed swords behind a star, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-35",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: kite shield of oxidised bronze, centered emblem of an eagle head, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-40",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: kite shield of oxidised bronze, centered emblem of a lantern, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-45",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: kite shield of oxidised bronze, centered emblem of a castle tower, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-50",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: heater shield with winged sides of polished silver steel, centered emblem of a silver star inside a laurel wreath and a chevron band, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-55",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: heater shield with winged sides of polished silver steel, centered emblem of a wolf head, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-60",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: heater shield with winged sides of polished silver steel, centered emblem of a compass rose, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-65",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: heater shield with winged sides of polished silver steel, centered emblem of a lighthouse beam, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-70",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: heater shield with winged sides of polished silver steel, centered emblem of a phoenix, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-75",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a golden sun with rays, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-80",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a golden crown over crossed swords, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-85",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a dragon curled around a star, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-90",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a winged lantern, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-95",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a radiant sunburst with obsidian rays, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "ecusson-100",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a heraldic level crest: tall ornate shield with a crown top of gold and obsidian, centered emblem of a golden crown above a glowing amber lantern star and wings, the number of plates and rivets grows with rank"
+    },
+    {
+      "id": "jalon-25",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a bronze milestone medal-plaque on a steel stand with a large engraved quarter-circle arc"
+    },
+    {
+      "id": "jalon-50",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a silver milestone obelisk with a half-circle arc ring and a star"
+    },
+    {
+      "id": "jalon-75",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a golden milestone pillar with three-quarter arc ring and small crown"
+    },
+    {
+      "id": "jalon-100",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a monumental golden milestone monolith with a full ring halo and a flame at the top"
+    },
+    {
+      "id": "jalon-prestige",
+      "groupe": "niveaux",
+      "format": "icone",
+      "sujet": "a black obsidian and gold prestige monolith crowned with a floating amber star ring"
+    },
+    {
+      "id": "grade-sentinelle",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a steel watchtower badge with a single eye lens"
+    },
+    {
+      "id": "grade-vanguard",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a bronze arrowhead spearpoint emblem with two wings"
+    },
+    {
+      "id": "grade-strategiste",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a steel chess knight head badge with a gold map rim"
+    },
+    {
+      "id": "grade-maitre",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a silver hammer and anvil badge with a laurel"
+    },
+    {
+      "id": "grade-sommet",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a steel mountain peak badge with a golden sun at the summit"
+    },
+    {
+      "id": "grade-fondateur",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a gold and black keystone arch badge with a lantern"
+    },
+    {
+      "id": "distinction-mentor",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a brass lantern passed between two steel hands badge"
+    },
+    {
+      "id": "distinction-bras-droit",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a steel gauntlet arm bracer plaque with a bronze star"
+    },
+    {
+      "id": "distinction-ancien",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a weathered bronze hourglass badge with cracked stone frame"
+    },
+    {
+      "id": "distinction-recrue-etoile",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a small steel star pin with a green ribbon"
+    },
+    {
+      "id": "distinction-saison",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a round steel seasonal seal with four small gemmed quarters"
+    },
+    {
+      "id": "distinction-mecene",
+      "groupe": "grades",
+      "format": "icone",
+      "sujet": "a gold coin-shaped emblem with a steel hand giving a spark"
+    },
+    {
+      "id": "cadre-forge",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular profile frame ring with an empty round hole in the centre, forged blackened steel with glowing orange forge-metal inlays and rivets"
+    },
+    {
+      "id": "cadre-givre",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, ice-blue frosted steel with crystalline icicles and white frost"
+    },
+    {
+      "id": "cadre-braise",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, charred black metal cracked with glowing red embers"
+    },
+    {
+      "id": "cadre-circuit",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, dark green circuit-board plates with gold traces and tiny cyan lamps"
+    },
+    {
+      "id": "cadre-lierre",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, aged bronze entwined with ivy leaves and small berries"
+    },
+    {
+      "id": "cadre-obsidienne",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, polished black obsidian shards with thin violet edge glow"
+    },
+    {
+      "id": "cadre-aurore",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, brushed steel with a soft gradient of teal and pink aurora light inlays"
+    },
+    {
+      "id": "cadre-rouille",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, heavily rusted riveted iron plates with bolts and chains"
+    },
+    {
+      "id": "cadre-cristal",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, faceted clear crystal prisms set in silver"
+    },
+    {
+      "id": "cadre-couronne-or",
+      "groupe": "cadres",
+      "format": "icone",
+      "sujet": "a circular ring frame with an empty round hole in the centre, gold ring with a small crown on top and jewelled studs"
+    },
+    {
+      "id": "banniere-loup",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of grey cloth with a howling wolf head emblem in white thread on a steel pole"
+    },
+    {
+      "id": "banniere-aigle",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of deep blue cloth with a spread-wing eagle emblem in gold thread on a bronze pole"
+    },
+    {
+      "id": "banniere-serpent",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of green cloth with a coiled serpent emblem in black and gold thread"
+    },
+    {
+      "id": "banniere-tour",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of stone-grey cloth with a castle tower emblem in silver thread"
+    },
+    {
+      "id": "banniere-ancre",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of navy cloth with an anchor and chain emblem in cream thread"
+    },
+    {
+      "id": "banniere-eclair",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of black cloth with a yellow lightning bolt emblem"
+    },
+    {
+      "id": "banniere-faucille",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of ochre cloth with a crossed sickle and wheat emblem in brown thread"
+    },
+    {
+      "id": "banniere-boussole",
+      "groupe": "escouades",
+      "format": "icone",
+      "sujet": "a vertical hanging banner of olive cloth with a compass-star emblem in cream thread"
+    },
+    {
+      "id": "saison-hiver-sceau",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a large steel wax-seal medallion with frost crystals and a snowflake, snow on its rim"
+    },
+    {
+      "id": "saison-hiver-fond",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a snowy fortified industrial yard at dusk, blue light and one amber lamp"
+    },
+    {
+      "id": "saison-printemps-sceau",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a large bronze seal medallion with budding branches and pink blossoms"
+    },
+    {
+      "id": "saison-printemps-fond",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a fortified industrial yard in spring rain, green weeds through concrete, one amber lamp"
+    },
+    {
+      "id": "saison-ete-sceau",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a large brass seal medallion with a blazing sun and wheat ears"
+    },
+    {
+      "id": "saison-ete-fond",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a fortified industrial yard under a hot orange sunset, heat haze, one amber lamp"
+    },
+    {
+      "id": "saison-automne-sceau",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a large copper seal medallion with maple leaves and acorns"
+    },
+    {
+      "id": "saison-automne-fond",
+      "groupe": "saisons",
+      "format": "scene",
+      "sujet": "a fortified industrial yard covered in red and gold leaves at twilight, one amber lamp"
+    },
+    {
+      "id": "mobile-installer",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone silhouette with a glowing downward arrow plate"
+    },
+    {
+      "id": "mobile-hors-ligne",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone with a crossed-out Wi-Fi arc plate and a small amber lamp"
+    },
+    {
+      "id": "mobile-minuteur-libre",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel kitchen-style dial timer with a brass knob and red hand"
+    },
+    {
+      "id": "mobile-liste-courses",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel clipboard with a paper checklist, brass clip and a pencil"
+    },
+    {
+      "id": "mobile-ecran-allume",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone with a bright sun-shaped lamp above its screen"
+    },
+    {
+      "id": "mobile-recherche",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone with a brass magnifying lens overlapping it"
+    },
+    {
+      "id": "mobile-partage",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone with a curved brass arrow leaving it"
+    },
+    {
+      "id": "mobile-raccourci",
+      "groupe": "mobile",
+      "format": "icone",
+      "sujet": "a steel smartphone with a small lightning-shaped brass key attached"
+    },
+    {
+      "id": "notif-niveau",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a small golden up-arrow chevron plate"
+    },
+    {
+      "id": "notif-trophee",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a tiny bronze cup hanging as its clapper"
+    },
+    {
+      "id": "notif-operation",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a miniature crossed-swords emblem on its face"
+    },
+    {
+      "id": "notif-depart",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell shaped like a rocket nose with an amber flame"
+    },
+    {
+      "id": "notif-rapport",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a rolled paper scroll attached to its handle"
+    },
+    {
+      "id": "notif-objectif",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a small round target plate on its face"
+    },
+    {
+      "id": "notif-saison",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell wrapped by a small four-leaf seasonal wreath"
+    },
+    {
+      "id": "notif-annonce",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a small brass megaphone horn attached"
+    },
+    {
+      "id": "notif-alerte",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a red warning lamp on top"
+    },
+    {
+      "id": "notif-bienvenue",
+      "groupe": "notifications",
+      "format": "icone",
+      "sujet": "a steel bell with a small green sprout and an open-door plate"
+    },
+    {
+      "id": "disc-classement",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a dramatic podium of three steel pedestals under a spotlight in a dark hangar"
+    },
+    {
+      "id": "disc-recompense",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "an open armoured chest releasing amber light and gold sparks, dark vault"
+    },
+    {
+      "id": "disc-accueil",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a heavy steel gate opening onto a warm amber-lit courtyard, welcoming"
+    },
+    {
+      "id": "disc-rapport-hebdo",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a long steel table with maps, a lantern and a single clipboard under a lamp"
+    },
+    {
+      "id": "disc-rapport-mensuel",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a war-room wall of pinned maps and red string under hanging bulbs"
+    },
+    {
+      "id": "disc-carte-profil",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a steel and brass dossier desk with a blank id card and a lamp"
+    },
+    {
+      "id": "disc-objectif-atteint",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a hoisted flag on a steel rooftop at sunrise, amber light"
+    },
+    {
+      "id": "disc-saison-ouverte",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "rolling shutters lifting on a bright industrial market hall at dawn"
+    },
+    {
+      "id": "disc-saison-close",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "rolling shutters closing on an industrial market hall at dusk, lamps off"
+    },
+    {
+      "id": "disc-aide",
+      "groupe": "discord",
+      "format": "banniere",
+      "sujet": "a lone amber lantern on a steel workbench next to rolled blueprints"
+    }
+  ]
+}
