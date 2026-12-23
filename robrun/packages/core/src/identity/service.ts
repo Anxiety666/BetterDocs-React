@@ -9,6 +9,7 @@
  *    (sans le droit financier, tout ce qui se déduit de l'expérience complète ou des contributions retombe sur la valeur par défaut).
  */
 import type { PrismaClient } from '@robrun/db';
+import { createHash } from 'node:crypto';
 import { writeAudit } from '../audit';
 import {
   METRICS,
@@ -65,6 +66,11 @@ import { avatarUrl } from '../discord/snowflake';
 
 const SHOWCASE_MAX = 6;
 const NEUTRAL = '#8a8a92';
+
+/** Identifiant opaque et stable (aucun contenu déductible) d'une récompense secrète encore verrouillée. */
+function opaqueSecretId(id: string): string {
+  return `secret:${createHash('sha256').update(id).digest('hex').slice(0, 12)}`;
+}
 
 export class IdentityError extends ProgressionError {}
 const conflict = (): IdentityError =>
@@ -514,7 +520,8 @@ function toDto(e: Entry, st: UserState, full: boolean, equippedIds: Set<string>,
   const retired = off.has(d.id);
   void hint;
   return {
-    id: d.id,
+    // Une récompense secrète verrouillée n'expose pas son identifiant technique (`trophy:<clé>` révélerait son contenu).
+    id: secretLocked ? opaqueSecretId(d.id) : d.id,
     kind: d.kind,
     label: secretLocked ? 'Récompense secrète' : d.label,
     description: secretLocked ? 'Les conditions sont cachées. À vous de les découvrir.' : description,

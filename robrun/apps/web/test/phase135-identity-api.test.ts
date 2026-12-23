@@ -166,4 +166,23 @@ describe('administration des cosmétiques', () => {
     expect(b.catalogue.some((c) => c.secret)).toBe(true);
     expect(b.hiddenSecrets).toBe(0);
   });
+
+  it('13.7 : une récompense secrète verrouillée n\u2019expose aucun identifiant technique révélateur', async () => {
+    const viewer = await member(env, 'viewer7', [R_VIEW]);
+    const res = await handleIdentityGet(env.deps, R('/api/identity', viewer.session));
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    const locked: { id: string; label: string }[] = [];
+    const walk = (v: unknown) => {
+      if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === 'object') {
+        const o = v as Record<string, unknown>;
+        if (o.label === 'Récompense secrète' && typeof o.id === 'string') locked.push(o as { id: string; label: string });
+        Object.values(o).forEach(walk);
+      }
+    };
+    walk(body);
+    expect(locked.length).toBeGreaterThan(0);
+    for (const it of locked) expect(it.id).toMatch(/^secret:[0-9a-f]{12}$/);
+  });
 });
