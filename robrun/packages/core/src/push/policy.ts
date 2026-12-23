@@ -6,7 +6,7 @@
 
 /** Interrupteur : seulement la valeur exacte `on` active ; tout le reste (absent, vide, `true`, `1`) = désactivé. */
 export function isWebPushEnabled(env: Readonly<Record<string, string | undefined>>): boolean {
-  return env['WEB_PUSH'] === 'on';
+  return env.WEB_PUSH === 'on';
 }
 
 /** Services de remise reconnus (aucun accès réseau n'est ouvert par ce dépôt : l'ouverture exige l'accord de l'utilisateur). */

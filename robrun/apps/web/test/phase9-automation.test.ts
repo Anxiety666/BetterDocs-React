@@ -484,7 +484,11 @@ describe('9 — rappels d’objectif : confidentialité, mentions, un rappel par
     await process_(at);
     const msgs = env.fake.messagesIn(TARGET_CH);
     expect(msgs).toHaveLength(1);
-    const m = msgs[0] as unknown as { content?: string; allowed_mentions?: { parse: string[]; roles: string[]; users?: string[] } };
+    const m = msgs[0] as unknown as {
+      content?: string;
+      embeds?: unknown;
+      allowed_mentions?: { parse: string[]; roles: string[]; users?: string[] };
+    };
     expect(m.content).toContain(`<@${PLAYER}>`);
     expect(m.content).not.toContain(PLAYER2);
     expect(m.allowed_mentions).toMatchObject({ parse: [], roles: [], users: [PLAYER] });
