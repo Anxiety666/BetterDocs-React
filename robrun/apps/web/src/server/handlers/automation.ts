@@ -39,6 +39,7 @@ import {
   saveAutomationConfig,
   saveGoal,
   sendAutomationTest,
+  simulateAutomation,
   type AutomationDef,
 } from '@robrun/core';
 import { z } from 'zod';
@@ -278,6 +279,14 @@ async function verifyTarget(
     );
   }
   return apiError(409, 'salon_refuse', `${AUTOMATION_ERROR_LABELS[verdict.code]}.`);
+}
+
+/** GET — simulateur (13.7) : prochaines occurrences, doublons évités, place restante dans le salon. Lecture seule, rien n'est envoyé. */
+export async function handleSimulateAutomation(deps: Deps, req: Request, key: string): Promise<Response> {
+  const g = await guardApi(deps, req, { required: VIEW, userLimit: { name: 'automation-simulate', limit: 60, windowMs: 60_000 } });
+  if (!g.ok) return g.response;
+  const sim = KEY.test(key) ? await simulateAutomation(deps.prisma, key, new Date()) : null;
+  return sim ? jsonResponse(sim) : unknownAutomation();
 }
 
 /** GET — aperçu du message : exemple aux valeurs fictives (jamais de donnée réelle). */

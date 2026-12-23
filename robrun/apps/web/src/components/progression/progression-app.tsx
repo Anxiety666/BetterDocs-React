@@ -1245,9 +1245,10 @@ export function ProgressionApp({ initial, csrfToken, initialTab }: { initial: Ov
   return (
     <div className="space-y-6" data-u="progress">
       {celebrate && anim && (
-        <div className="level-celebrate tile" role="status" aria-live="polite">
+        <div className="level-celebrate reward-reveal tile" role="status" aria-live="polite">
+          <span className="level-up-ring" aria-hidden="true" />
           <p className="text-sm text-dim">Montée de niveau</p>
-          <p className="stat-num text-3xl">
+          <p className="level-up-num stat-num text-3xl">
             Niveau {celebrate.toLevel} <span className="text-base font-normal text-dim">(depuis le niveau {celebrate.fromLevel})</span>
           </p>
           <button type="button" className="btn-quiet w-fit text-sm" onClick={() => setCelebrate(null)}>

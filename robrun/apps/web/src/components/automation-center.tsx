@@ -214,6 +214,46 @@ const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const fromHex = (h: string) => parseInt(h.slice(1), 16);
 const DEFAULT_COLOR = 0xc0392b;
 
+type Simulation = {
+  verdict: 'ready' | 'blocked' | 'disabled';
+  checks: { code: string; ok: boolean; label: string }[];
+  channelUsage: { sentLastHour: number; limit: number };
+  occurrences: { at: string; runKey: string; outcome: 'planned' | 'filtered' | 'already'; existingStatus: string | null }[];
+};
+const VERDICT_TEXT: Record<Simulation['verdict'], string> = {
+  ready: 'Prête : la prochaine occurrence serait envoyée.',
+  blocked: 'Bloquée : corrigez le point en défaut ci-dessous.',
+  disabled: 'Désactivée : rien ne serait envoyé tant qu’elle n’est pas activée.',
+};
+const OUTCOME_TEXT: Record<Simulation['occurrences'][number]['outcome'], string> = {
+  planned: 'serait envoyée',
+  filtered: 'écartée (jours ou plage horaire)',
+  already: 'déjà traitée : aucun doublon',
+};
+function SimulationPanel({ sim }: { sim: Simulation }) {
+  const fmt = (iso: string) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Paris' });
+  return (
+    <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Simulation">
+      <p className="font-medium">{VERDICT_TEXT[sim.verdict]}</p>
+      <ul className="space-y-1">
+        {sim.checks.map((c) => (
+          <li key={c.code} className={c.ok ? 'text-dim' : 'text-danger'}>
+            {c.ok ? 'OK' : 'À corriger'} · {c.label}
+          </li>
+        ))}
+      </ul>
+      <ol className="space-y-1 text-dim">
+        {sim.occurrences.map((o) => (
+          <li key={o.runKey}>
+            {fmt(o.at)} · {OUTCOME_TEXT[o.outcome]}
+          </li>
+        ))}
+      </ol>
+      <p className="text-xs text-dim">Simulation en lecture seule : aucun message n’est envoyé et rien n’est enregistré.</p>
+    </div>
+  );
+}
+
 /** Dernier résultat de « Exécuter maintenant » par automatisation : conservé quand la liste se recharge après l'exécution. */
 const lastRunResults = new Map<string, { ok: boolean; text: string }>();
 
@@ -291,6 +331,8 @@ function AutomationCard({
   };
   const runningRef = useRef(false);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // Simulateur (13.7) : lecture seule, aucune écriture ni envoi.
+  const [sim, setSim] = useState<Simulation | null>(null);
   // Confirmation UNIQUE de l'envoi complet vers un salon non réservé, demandée à l'enregistrement.
   const [pendingConfirm, setConfirmFull] = useState<{ preview: Preview; sig: string } | null>(null);
   const can = snap.canManage;
@@ -405,6 +447,13 @@ function AutomationCard({
     if (r.ok) {
       setPreview(r.data);
     } else fb.error(r.message);
+  }
+  async function simulate() {
+    setBusy(true);
+    const r = await api<Simulation>(`/api/admin/automation/${card.key}/simulate`, csrfToken);
+    setBusy(false);
+    if (r.ok) setSim(r.data);
+    else fb.error(r.message);
   }
   async function test() {
     setBusy(true);
@@ -600,6 +649,15 @@ function AutomationCard({
               <Icon name="bolt" className="size-4" /> Exécuter maintenant
             </button>
           )}
+          <button
+            type="button"
+            className={act}
+            disabled={busy}
+            title="Montre ce qui se passerait : prochaines occurrences, doublons évités, place dans le salon. Rien n’est envoyé."
+            onClick={() => (sim ? setSim(null) : void simulate())}
+          >
+            <Icon name="flask" className="size-4" /> {sim ? 'Masquer la simulation' : 'Simuler'}
+          </button>
           <button type="button" className={act} title="Affiche le rendu du message ; rien n’est envoyé." onClick={() => void showPreview()}>
             <Icon name="eye" className="size-4" /> Prévisualiser
           </button>
@@ -643,6 +701,7 @@ function AutomationCard({
             </a>
           )}
         </div>
+        {sim && <SimulationPanel sim={sim} />}
         {preview && (
           <div className="space-y-2 rounded-md border border-line bg-raised p-3 text-sm" aria-label="Aperçu du message">
             <div className="space-y-1 border-l-4 pl-3" style={{ borderColor: toHex(preview.color) }}>
