@@ -300,7 +300,12 @@ const squadSchema = z
     specialties: z.array(z.string().max(40)).max(8).optional(),
     leaderUserId: z.string().regex(ID).nullable().optional(),
     /** Bannière cosmétique : absente = inchangée, null = par défaut ; la valeur est revalidée par le cœur (catalogue fermé). */
-    bannerKey: z.string().max(40).nullable().optional(),
+    bannerKey: z
+      .string()
+      .max(40)
+      .regex(/^[a-z0-9][a-z0-9-]*$/)
+      .nullable()
+      .optional(),
     expiresAtLocal: localDate.nullable().optional(),
     members: z
       .array(z.object({ userId: z.string().regex(ID), function: z.string().max(60).optional() }).strict())

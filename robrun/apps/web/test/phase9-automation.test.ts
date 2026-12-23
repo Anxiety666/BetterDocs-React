@@ -488,7 +488,8 @@ describe('9 — rappels d’objectif : confidentialité, mentions, un rappel par
     expect(m.content).toContain(`<@${PLAYER}>`);
     expect(m.content).not.toContain(PLAYER2);
     expect(m.allowed_mentions).toMatchObject({ parse: [], roles: [], users: [PLAYER] });
-    expect(JSON.stringify(msgs[0])).not.toContain('100');
+    // Contenu visible seulement : le nonce hexadécimal peut contenir « 100 » par hasard.
+    expect(JSON.stringify({ c: m.content, e: m.embeds, a: m.allowed_mentions })).not.toContain('100');
     const cfg = (await listAutomationConfigs(db())).find((c) => c.key === 'goals_reminders')!;
     const again = await BUILDERS.goals_reminders!({ db: bot(), now: at, occurrence: occ, cfg, siteName: 'x' });
     expect(again).toEqual({ kind: 'skip', code: 'nothing_to_report' });
