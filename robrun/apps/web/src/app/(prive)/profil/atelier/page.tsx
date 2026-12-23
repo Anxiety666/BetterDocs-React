@@ -1,4 +1,4 @@
-import { avatarUrl, identity, levelBand, levelEmblemId, progression } from '@robrun/core';
+import { avatarUrl, identity, levelCrestId, progression } from '@robrun/core';
 import { AppShell } from '@/components/app-shell';
 import { AtelierApp } from '@/components/identity/atelier-app';
 import { visibleRoutes } from '@/lib/routes';
@@ -40,7 +40,7 @@ export default async function AtelierPage({ searchParams }: { searchParams: Prom
             avatarUrl: avatarUrl(ctx.user.discordId, ctx.user.avatar, 256),
             level: overview.level.level,
             band: overview.band.name,
-            emblemId: levelEmblemId(levelBand(overview.level.level).index),
+            emblemId: levelCrestId(overview.level.level),
             ratio: overview.level.ratio,
           }}
           pages={pages}

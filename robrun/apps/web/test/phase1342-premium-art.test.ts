@@ -16,8 +16,13 @@ interface Prov {
 const prov1342 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-4-2/provenance.json'), 'utf8')) as Prov;
 // 13.6.1 (lot A) : les 4 icônes refusées en 13.4.2 ont été régénérées et retenues ; la provenance des deux phases s'additionne.
 const prov1361 = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-6-1/provenance.json'), 'utf8')) as Prov;
+// 13.7 : 105 icônes retenues après relecture (les scènes y figurent aussi, avec type 'scene', et ne sont pas des icônes du manifeste).
+const prov137raw = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-7/provenance.json'), 'utf8')) as {
+  retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+};
+const prov137 = Object.fromEntries(Object.entries(prov137raw.retenues).filter(([, e]) => e.type === 'icone'));
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues },
+  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137 },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -26,7 +31,7 @@ const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/directio
 
 describe('catalogue graphique centralisé (13.4.2)', () => {
   it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
-    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id));
+    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137)));
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
       expect(manifest.available, `${id} non retenu`).toContain(id);
@@ -44,7 +49,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
       expect(iconSrc(id, 64)).toBeNull();
     }
     expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(
-      catalogue.icones.length + Object.keys(prov1361.retenues).length - 4,
+      catalogue.icones.length + Object.keys(prov1361.retenues).length + Object.keys(prov137).length - 4,
     );
   });
 

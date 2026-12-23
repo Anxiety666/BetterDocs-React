@@ -97,6 +97,21 @@ export const LEVEL_EMBLEM_BY_BAND = [
   'niveau-4',
   'niveau-5',
 ] as const;
+/**
+ * Identité visuelle des 100 niveaux (phase 13.7) : un écusson tous les 5 niveaux (`ecusson-5` … `ecusson-100`, du blindage nu aux ailes puis à la
+ * couronne) et un jalon monumental aux niveaux 25, 50, 75 et 100. Cosmétique pur : aucun droit, aucune règle d'attribution.
+ */
+export const LEVEL_CREST_STEP = 5;
+export const levelCrestId = (level: number): string => {
+  const lv = Math.max(1, Math.min(100, Math.floor(Number.isFinite(level) ? level : 1)));
+  return `ecusson-${Math.ceil(lv / LEVEL_CREST_STEP) * LEVEL_CREST_STEP}`;
+};
+export const LEVEL_MILESTONES = [25, 50, 75, 100] as const;
+/** Jalon monumental atteint (le plus élevé ≤ niveau), ou `null` avant le niveau 25. */
+export const levelMilestoneId = (level: number): string | null => {
+  const m = [...LEVEL_MILESTONES].reverse().find((x) => level >= x);
+  return m ? `jalon-${m}` : null;
+};
 /** Coupe d'un trophée selon la rareté (site, carte exportée et Discord partagent cette table). */
 export const TROPHY_ICON_BY_RARITY = {
   COMMON: 'trophee-bronze',

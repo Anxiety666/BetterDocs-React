@@ -1,4 +1,10 @@
-import { LEVEL_EMBLEM_BY_BAND, TROPHY_ICON_BY_RARITY, levelEmblemId } from '@robrun/core/src/progression/curve';
+import {
+  LEVEL_EMBLEM_BY_BAND,
+  TROPHY_ICON_BY_RARITY,
+  levelCrestId,
+  levelEmblemId,
+  levelMilestoneId,
+} from '@robrun/core/src/progression/curve';
 import { IDENTITY_ICON_IDS } from '@robrun/core/src/identity/catalog';
 import { SQUAD_BANNER_KEYS } from '@robrun/core/src/command/squad-banners';
 import type { UniverseId } from './universe';
@@ -56,6 +62,8 @@ export const LEVEL_EMBLEM_LABEL: Record<string, string> = {
   'niveau-5': 'Légendaire',
 };
 export const levelIcon = levelEmblemId;
+/** 13.7 : écusson (tous les 5 niveaux) et jalon monumental (25/50/75/100) des 100 niveaux. */
+export { levelCrestId, levelMilestoneId };
 
 /** Coupe de la vitrine / des saisons selon la rareté. */
 export const TROPHY_ICON: Record<Rarity, string> = TROPHY_ICON_BY_RARITY;
@@ -110,6 +118,15 @@ export const TROPHY_HERO_ICON: Record<string, string> = {
   etudiant: 'trophee-etudiant',
   erudit: 'trophee-erudit',
   'secret-bibliothecaire': 'trophee-bibliothecaire',
+  // 13.7 : lignes qui n'avaient que la coupe par rareté.
+  diplome: 'trophee-commandement',
+  'esprit-equipe': 'trophee-entraide',
+  'depart-groupe': 'trophee-logistique',
+  'sans-faute': 'trophee-precision',
+  'releve-defis': 'trophee-endurance',
+  contributeur: 'trophee-butin',
+  'secret-semaine-de-feu': 'trophee-combat',
+  'secret-demarrage': 'trophee-discretion',
 };
 export function trophyHeroIcon(trophyKey: string): string | null {
   return TROPHY_HERO_ICON[trophyKey] ?? null;
@@ -147,6 +164,19 @@ export const SEASON_SEAL_ICON: Record<SeasonTheme, string> = {
   printemps: 'sceau-printemps',
   ete: 'sceau-ete',
   automne: 'sceau-automne',
+};
+/** 13.7 — sceau métal de saison et décor (scène) par thème. */
+export const SEASON_EMBLEM_ICON: Record<SeasonTheme, string> = {
+  hiver: 'saison-hiver-sceau',
+  printemps: 'saison-printemps-sceau',
+  ete: 'saison-ete-sceau',
+  automne: 'saison-automne-sceau',
+};
+export const SEASON_SCENE: Record<SeasonTheme, string> = {
+  hiver: 'saison-hiver-fond',
+  printemps: 'saison-printemps-fond',
+  ete: 'saison-ete-fond',
+  automne: 'saison-automne-fond',
 };
 export const SEASON_CRATE_ICON: Record<SeasonTheme, string> = {
   hiver: 'caisse-hiver',
@@ -191,6 +221,22 @@ export function gradeIcon(level: number): string | null {
         : level >= 10 && level <= 19
           ? GRADE_ICON.eclaireur
           : null;
+}
+
+/**
+ * 13.7 — grades complémentaires : les paliers sans grade en 13.6.1 reçoivent le leur (Combattant 20-29 sentinelle, Vétéran 30-39 avant-garde
+ * puis stratège, Maître 50-59, Mythe 90-99 sommet, niveau 100 fondateur). Les plages historiques de `gradeIcon` ne changent pas.
+ */
+export function levelGradeIcon(level: number): string | null {
+  const old = gradeIcon(level);
+  if (old) return old;
+  if (level >= 100) return 'grade-fondateur';
+  if (level >= 90) return 'grade-sommet';
+  if (level >= 50 && level <= 59) return 'grade-maitre';
+  if (level >= 35 && level <= 39) return 'grade-strategiste';
+  if (level >= 30 && level <= 34) return 'grade-vanguard';
+  if (level >= 20 && level <= 29) return 'grade-sentinelle';
+  return null;
 }
 
 /** Coupe des saisons (classement à part), distincte des trophées par rareté. */
@@ -252,3 +298,13 @@ export function referencedIconIds(): string[] {
     ...Object.values(GRADE_ICON),
   ];
 }
+
+/** 13.7 — icône de cloche par catégorie du centre de notifications (illustrations originales). */
+export const NOTIFICATION_CATEGORY_ICON = {
+  SYSTEM: 'notif-alerte',
+  EVENTS: 'notif-operation',
+  PROGRESSION: 'notif-niveau',
+  REMINDERS: 'notif-rappel',
+  AUTOMATION: 'notif-rapport',
+  ANNOUNCEMENTS: 'notif-annonce',
+} as const;

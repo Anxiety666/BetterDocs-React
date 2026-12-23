@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
 import { Icon } from './icons';
+import { GameIcon } from './ui/game-icon';
+import { NOTIFICATION_CATEGORY_ICON } from '@/lib/premium-art';
 import { Empty } from './ui/states';
 
 type Category = 'SYSTEM' | 'EVENTS' | 'PROGRESSION' | 'REMINDERS' | 'AUTOMATION' | 'ANNOUNCEMENTS';
@@ -142,6 +144,7 @@ export function NotificationsCenter({ csrfToken }: { csrfToken: string }) {
         <ul className="space-y-2" aria-label="Notifications">
           {list.items.map((n) => (
             <li key={n.id} className={`tile flex flex-wrap items-start gap-3 ${n.read ? 'opacity-70' : ''}`} data-unread={!n.read}>
+              <GameIcon id={NOTIFICATION_CATEGORY_ICON[n.category]} size={32} className="shrink-0" />
               <span
                 className={`mt-1.5 size-2 shrink-0 rounded-full ${n.read ? 'bg-line-strong' : n.priority === 'HIGH' ? 'bg-signal' : 'bg-gold'}`}
                 aria-hidden="true"

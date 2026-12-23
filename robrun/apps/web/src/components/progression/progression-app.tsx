@@ -17,7 +17,6 @@ import {
   CHALLENGE_ICON,
   CLAN_ICON,
   GOAL_REACHED_ICON,
-  LEVEL_EMBLEM_LABEL,
   PROFILE_FRAME_ICON,
   DISTINCTION_BY_CATEGORY,
   DISTINCTION_CHALLENGE_ICON,
@@ -28,8 +27,10 @@ import {
   SEASON_SEAL_ICON,
   seasonTheme,
   TITLE_ICON,
-  gradeIcon,
+  levelGradeIcon,
   levelIcon,
+  levelCrestId,
+  levelMilestoneId,
 } from '@/lib/premium-art';
 
 /* ------------------------------------------------------------------------------------------------ types (miroir des DTO du cœur) */
@@ -265,17 +266,25 @@ function LevelHero({ o, celebrate, csrf, onChange }: { o: Overview; celebrate: b
       <div className="prog-card-body">
         <div className="level-orb level-orb-lg" style={{ ['--p' as string]: Math.round(lp.ratio * 100) }}>
           <GameIcon
-            id={levelIcon(o.band.index)}
+            id={levelCrestId(o.level.level)}
             size={56}
             className="level-emblem"
-            label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(o.band.index)] ?? ''}`.trim()}
+            label={`Écusson du niveau ${o.level.level}, grade ${o.band.name}`}
           />
           <div className="text-center leading-none">
             <span className="block text-xs text-dim">Niveau</span>
             <span className="stat-num block text-5xl" id="prog-level">
               {lp.level}
             </span>
-            {gradeIcon(lp.level) && <GameIcon id={gradeIcon(lp.level)!} size={28} className="mx-auto mt-1" />}
+            {levelGradeIcon(lp.level) && <GameIcon id={levelGradeIcon(lp.level)!} size={28} className="mx-auto mt-1" />}
+            {levelMilestoneId(lp.level) && (
+              <GameIcon
+                id={levelMilestoneId(lp.level)!}
+                size={28}
+                className="mx-auto mt-1"
+                label={`Jalon du niveau ${levelMilestoneId(lp.level)!.slice(6)}`}
+              />
+            )}
           </div>
         </div>
         <div className="min-w-0 flex-1 space-y-3" style={{ minWidth: '14rem' }}>

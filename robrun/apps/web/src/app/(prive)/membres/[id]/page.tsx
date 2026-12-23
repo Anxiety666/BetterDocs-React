@@ -5,7 +5,7 @@ import { PlayerCard } from '@/components/identity/player-card';
 import { RARITY_STYLE, TrophyArt } from '@/components/progression/trophy-art';
 import { AppShell } from '@/components/app-shell';
 import { GameIcon } from '@/components/ui/game-icon';
-import { LEVEL_EMBLEM_LABEL, levelIcon } from '@/lib/premium-art';
+import { levelCrestId } from '@/lib/premium-art';
 import { ContributionsPanel } from '@/components/contributions-panel';
 import { RoleChip } from '@/components/role-chip';
 import { formatDate } from '@/lib/format';
@@ -96,7 +96,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
               appearance,
               level: card?.level ?? null,
               band: card?.band ?? null,
-              emblemId: card ? levelIcon(levelBand(card.level).index) : null,
+              emblemId: card ? levelCrestId(card.level) : null,
               title: card?.title ?? null,
               ratio: card?.ratio ?? null,
               bio: appearance.bio || null,
@@ -176,10 +176,10 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                     <span className="stat-num block text-4xl">{card.level}</span>
                   </div>
                   <GameIcon
-                    id={levelIcon(levelBand(card.level).index)}
+                    id={levelCrestId(card.level)}
                     size={56}
                     className="level-emblem"
-                    label={`Écusson ${LEVEL_EMBLEM_LABEL[levelIcon(levelBand(card.level).index)] ?? ''}`.trim()}
+                    label={`Écusson du niveau ${card.level}, grade ${levelBand(card.level).name}`}
                   />
                 </div>
                 <div className="min-w-0 flex-1 space-y-2" style={{ minWidth: '12rem' }}>
