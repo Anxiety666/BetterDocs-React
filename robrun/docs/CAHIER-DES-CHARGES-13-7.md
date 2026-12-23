@@ -1,37 +1,335 @@
-# Cahier des charges 13.7 — SMART AUTOMATION (reconstitution)
+# PHASE 13.7 — SMART AUTOMATION & PREMIUM GRAPHICS
 
-> **Statut du document.** Le texte original du cahier des charges SMART AUTOMATION n'a pu être retrouvé : une recherche exhaustive du transcript de cette session (tous les messages utilisateur) ne le contient pas. Il a sans doute été rédigé dans une autre conversation. Ce document est donc une **reconstitution** : il reprend à la lettre la liste donnée par l'utilisateur le 23/12/2026 et la complète avec le moteur existant (phases 9 à 12.6). **Dès que le texte d'origine est fourni, il remplace ce fichier ; toute exigence qui s'en écarte est corrigée.**
+> Cahier des charges officiel fourni par l'utilisateur le 23/12/2026 ; il remplace la reconstitution précédente. Texte enregistré intégralement.
 
-## Périmètre fourni (liste de l'utilisateur)
-1. Éditeur visuel d'automatisations.
-2. Déclencheurs, conditions et actions.
-3. Centre de notifications.
-4. Atelier de messages Discord.
-5. Simulateur.
-6. Historique des exécutions.
-7. Prévention du spam et des doublons.
-8. Sécurité et permissions.
+Enregistre-le intégralement dans le dépôt et reprends les travaux depuis le dernier commit disponible.
 
-## Existant à réutiliser (ne rien refaire)
-- Moteur `packages/core/src/automation` : 26 automatisations par clé (`constants.ts`), modèles de style (`presets.ts`), variables sûres (`template.ts`), exécuteur idempotent (`runner.ts`, `runKey`, nonce, repère de pied), anti-spam 10 messages/salon/heure, confidentialité du salon (`audience.ts`, `waivers.ts`), « Exécuter maintenant », diagnostic Discord.
-- Interface : tableau de bord, catégories, assistant « Configuration recommandée », sélecteur de modèle, aperçu et test fictifs.
-- Centre de notifications existant : rappels privés (`reminders`), notifications financières, de progression, de départ.
+Conserve tous les développements déjà réalisés et poursuis les générations en cours dans le budget autorisé.
 
-## Exigences par module
-**A. Éditeur visuel.** Vue « Quand → Si → Alors » en trois colonnes de cartes (pas de code) ; chaque carte s'ouvre en panneau ; ajout depuis un catalogue fermé ; enregistrement = route d'écriture existante (`PUT /api/admin/automation/{clé}`) ; rien n'est activé par l'éditeur seul.
-**B. Déclencheurs.** Catalogue fermé : planning (quotidien, hebdomadaire, intervalle — déjà existants), événement du clan (opération publiée, départ planifié, niveau atteint, trophée), donnée de jeu (ouverture de région, actualité). Aucun déclencheur libre.
-**C. Conditions.** Catalogue fermé et déterministe : plage horaire, jours, seuil d'effectif, présence d'un rôle ; aucune condition ne lit un montant ni une donnée privée.
-**D. Actions.** Publier un message dans un salon choisi, avec mention explicite d'un rôle choisi ; aucune action de modération, de Wipe, de rôle, de retrait ni de sanction (règle de la phase 9 inchangée).
-**E. Centre de notifications.** Page unique listant, par univers, ce que le membre reçoit, avec réglages et désactivation ; les canaux Web Push restent désactivés (architecture seulement).
-**F. Atelier de messages Discord.** Édition du titre, texte (variables sûres), couleur, vignette et bannière du catalogue d'art, aperçu **construit par les vrais constructeurs** ; rien n'est envoyé à Discord.
-**G. Simulateur.** Exécution à blanc sur valeurs fictives : montre message, salon cible, mentions et pourquoi une exécution serait refusée (plafond, doublon, confidentialité).
-**H. Historique.** Journal des exécutions (réussie, manquée, refusée, erreur Discord classée), filtrable, rétention 90 jours, sans contenu financier ni identifiant Discord.
-**I. Spam et doublons.** Clé d'exécution unique, nonce ≤ 25 caractères, repère de pied, plafond 10 messages/salon/heure, marques d'éléments déjà annoncés (`AutomationItemMark`), jamais de rattrapage avant l'activation.
-**J. Sécurité et permissions.** Aucune permission nouvelle (catalogue = 45) : `automation.view`, `automation.manage`, `automation.advanced` (sensibles, jamais accordées automatiquement) ; contrôle serveur partout (`guardApi`, `requirePage`) ; écriture en CSRF + origine + débit ; audit transactionnel sans contenu ; confidentialité du salon revérifiée à chaque envoi ; faux Discord uniquement en test.
+## 1. Corrections héritées de la phase 13.6.1
 
-## Plan de livraison 13.7 (avancement tenu dans le rapport)
-Chaque module est livré avec tests, puis réintégré dans l'interface existante. Les modules E, G et H réutilisent d'abord ce qui existe (aperçu fictif, historique d'exécution, centre de rappels) avant tout ajout.
+- Masquer les identifiants techniques des récompenses secrètes verrouillées lorsqu'ils révèlent leur contenu.
+- Ajouter une contrainte PostgreSQL sur "Squad.bannerKey".
+- Vérifier la confidentialité financière des profils, cosmétiques, classements et messages.
+- Corriger les tests instables sans affaiblir leurs assertions.
 
-## Questions ouvertes (à confirmer avec le texte d'origine)
-- Les conditions et déclencheurs supplémentaires voulus au-delà du catalogue ci-dessus.
-- Le périmètre exact du « centre de notifications » (membre ou administrateur).
+## 2. SMART AUTOMATION — Centre d'automatisation
+
+Améliore le moteur existant et ses 26 automatisations préconfigurées.
+
+Ne crée pas de deuxième moteur concurrent.
+
+Permets de personnaliser :
+
+- Nom et description.
+- Déclencheur.
+- Conditions.
+- Actions.
+- Fréquence.
+- Horaires.
+- Destinataires.
+- Salon Discord.
+- Modèle de message.
+- Horaires silencieux.
+- Priorité.
+- Nombre maximal d'exécutions.
+- Activation et désactivation.
+
+Ajoute la duplication, l'archivage, la restauration et l'import/export des configurations, sans secrets.
+
+## 3. Éditeur visuel d'automatisations
+
+Développe une véritable interface interactive.
+
+Elle doit permettre de construire une règle selon cette structure :
+
+- QUAND : déclencheur.
+- SI : conditions.
+- ALORS : actions.
+- APERÇU : résultat attendu.
+
+Prévois :
+
+- Mode guidé pour les débutants.
+- Mode avancé.
+- Conditions combinées ET/OU.
+- Validation immédiate.
+- Explications en français.
+- Aperçu avant sauvegarde.
+- Détection des configurations incompatibles.
+- Modèles réutilisables.
+
+Utilise exclusivement des déclencheurs, conditions et actions issus d'un catalogue contrôlé.
+
+Aucune exécution de code arbitraire.
+
+## 4. Automatisations communautaires
+
+Développe ou améliore les automatisations pour :
+
+- Accueil des nouveaux membres.
+- Récapitulatifs quotidiens et hebdomadaires.
+- Rappels d'événements communautaires.
+- Disponibilités des membres.
+- Suggestions de créneaux.
+- Anniversaires d'ancienneté.
+- Objectifs collectifs.
+- Défis.
+- Accomplissements.
+- Progression.
+- Récompenses saisonnières.
+- Actualités validées du jeu.
+- Rapports administratifs.
+- Échéances et rappels personnels.
+
+Les nouvelles automatisations doivent rester désactivées par défaut.
+
+Aucune modification automatique des finances, rôles ou permissions.
+
+## 5. Centre de notifications unifié
+
+Crée un véritable espace de notifications sur le site.
+
+Fonctionnalités :
+
+- Notifications lues et non lues.
+- Historique.
+- Filtres par catégorie.
+- Priorités.
+- Préférences individuelles.
+- Horaires silencieux.
+- Regroupement des notifications similaires.
+- Liens vers les contenus concernés.
+- Marquage individuel ou global comme lu.
+- Prévention des doublons.
+- Badges de notifications dans la navigation.
+
+Prépare la compatibilité avec Discord et l'architecture Web Push existante.
+
+Aucun envoi réel sans autorisation.
+
+## 6. Atelier de messages Discord
+
+Développe un éditeur visuel permettant de personnaliser :
+
+- Titre.
+- Description.
+- Couleur.
+- Champs.
+- Vignette.
+- Bannière.
+- Pied de page.
+- Boutons autorisés.
+- Variables dynamiques validées.
+
+Ajoute :
+
+- Aperçu en direct.
+- Vérification des limites Discord.
+- Détection des variables inconnues.
+- Modèles professionnels, détaillés et synthétiques.
+- Duplication et restauration des modèles.
+- Simulation avec données fictives.
+- Aperçus ordinateur et téléphone.
+
+Utilise les vrais constructeurs de messages dans les aperçus.
+
+Protège les mentions collectives et les données personnelles ou financières.
+
+## 7. Assistant de configuration intelligente
+
+Améliore l'assistant de configuration recommandée.
+
+Il doit proposer des configurations selon :
+
+- Taille du clan.
+- Fonctionnalités disponibles.
+- Préférences administratives.
+- Fréquence des événements communautaires.
+- Préférences de notification.
+
+Les recommandations doivent être explicables, modifiables et soumises à confirmation.
+
+Privilégie un moteur déterministe gratuit.
+
+Aucun LLM payant ni dépendance obligatoire à un service externe.
+
+## 8. Simulateur et historique
+
+Conserve le simulateur déjà développé et améliore-le.
+
+Il doit afficher :
+
+- Déclencheur évalué.
+- Conditions satisfaites ou non.
+- Actions prévues.
+- Destinataires autorisés.
+- Message produit.
+- Prochaines occurrences.
+- Limites de fréquence.
+- Doublons évités.
+- Raisons d'un refus.
+
+Ajoute un historique détaillé des exécutions, réussites, erreurs et déclenchements ignorés.
+
+Une simulation ne doit jamais provoquer une action réelle.
+
+## 9. Fiabilité et sécurité
+
+Garantis :
+
+- Idempotence.
+- Protection contre les exécutions concurrentes.
+- Prévention du spam.
+- Limitation de débit.
+- Respect des permissions au moment de l'exécution.
+- Confidentialité des informations financières.
+- Validation des destinations.
+- Journalisation administrative.
+- Arrêt automatique après erreurs répétées.
+- Reprise contrôlée après interruption.
+- Désactivation immédiate possible.
+
+Teste les interruptions, redémarrages et indisponibilités externes.
+
+## 10. GRAPHISME — Chantier permanent
+
+Poursuis les 138 créations déjà autorisées.
+
+Budget maximal de la phase : 2,75 pollen Quest, comparatif et reprises compris.
+
+Aucune consommation du solde payant.
+
+Utilise les résultats du comparatif pour sélectionner le modèle selon chaque type de ressource.
+
+Produis et intègre notamment :
+
+- Identité SMART AUTOMATION.
+- Illustration principale de l'univers.
+- Icônes de déclencheurs, conditions et actions.
+- Icônes de notifications et rappels.
+- Statuts d'exécution.
+- Historique et simulation.
+- Rapports illustrés.
+- Écussons et jalons des 100 niveaux.
+- Grades et distinctions.
+- Trophées et médailles.
+- Récompenses saisonnières.
+- Catégories de l'encyclopédie.
+- Bannières d'escouade.
+- Cadres de profils.
+- Cartes de joueurs.
+- Bannières Discord.
+- États vides et erreurs.
+- Illustrations mobiles.
+
+Je veux des ressources raster originales, détaillées, cohérentes et réellement intégrées.
+
+Préserve les SVG utiles aux graphiques, diagrammes et commandes d'interface.
+
+Ne remplace pas inutilement les créations déjà réussies.
+
+## 11. Animations premium
+
+Enrichis les animations existantes lorsque cela apporte une valeur réelle :
+
+- Montée de niveau.
+- Déblocage de trophée.
+- Obtention d'une récompense.
+- Distinction légendaire.
+- Équipement d'un cosmétique.
+
+Privilégie les transformations et effets CSS légers sur les images raster existantes.
+
+Respecte les préférences de réduction des animations et les performances mobiles.
+
+## 12. ROB RUN ASSETS — Priorité permanente
+
+Maintiens le catalogue des 495 objets et la galerie de suivi.
+
+Poursuis la recherche de nouvelles ressources authentiques dont l'utilisation est autorisée.
+
+Cela concerne les images d'inventaire, les variantes, les équipements, les vêtements, les accessoires et les modèles 3D disponibles légalement.
+
+Préserve le pipeline d'import, la validation des associations et la gestion des provenances.
+
+Les 493 associations en attente et les deux ambiguïtés doivent rester clairement identifiées.
+
+N'invente pas de ressources authentiques et ne génère pas de fausses versions des objets du jeu.
+
+Prépare les démarches d'autorisation auprès des ayants droit par leurs canaux officiels.
+
+## 13. Ergonomie générale
+
+Utilise frontend-design, ui-ux-pro-max et unslop si disponibles.
+
+Vérifie particulièrement :
+
+- Centre d'automatisation.
+- Éditeur visuel.
+- Notifications.
+- Atelier Discord.
+- Encyclopédie.
+- Inventaires.
+- Progression.
+- Profils.
+- Collection.
+- Compagnon mobile.
+
+Interface française, claire, moderne et cohérente.
+
+Chaque fonctionnalité doit disposer d'un véritable emplacement dans la navigation, d'états d'erreur compréhensibles et d'une présentation mobile adaptée.
+
+## 14. Validation complète
+
+- Tests unitaires et d'intégration.
+- Tests des permissions.
+- Tests sous rôles PostgreSQL restreints.
+- Tests de concurrence.
+- Tests de simulation sans envoi.
+- Suite complète.
+- Revue de sécurité indépendante.
+- Build de production.
+- ESLint, TypeScript et Prettier.
+- Audit npm.
+- axe-core.
+- Accessibilité manuelle.
+- Lighthouse en production locale.
+- Captures PC, iPhone SE et Pixel 7.
+- Régressions visuelles.
+- CI GitHub verte sur le commit final.
+
+Vérifie artistiquement les ressources et leurs emplacements réels.
+
+Ne déclare pas une fonctionnalité livrée uniquement parce que son architecture ou sa documentation existe.
+
+## 15. Livrables
+
+Produis "EL-ZOBIUM-SMART-AUTOMATION-13-7.zip" avec :
+
+- Rapport fonctionnel.
+- Rapport de sécurité.
+- Résultats des tests.
+- Captures avant/après.
+- Galerie graphique exhaustive.
+- Galerie Discord.
+- Exemples de configurations.
+- Démonstrations du simulateur.
+- Catalogue des ressources graphiques.
+- Provenance des créations.
+- Bilan exact des dépenses.
+- Limites restantes.
+
+Mets à jour "CLAUDE.md" et la feuille de route.
+
+## 16. Autonomie et restrictions
+
+Ne recommence pas les développements ou générations déjà réussis.
+
+Ne t'arrête pas pour demander une nouvelle validation concernant les exigences explicitement autorisées dans ce cahier des charges.
+
+Continue jusqu'à la livraison complète.
+
+Aucun dépassement du budget, aucune recharge automatique, aucun appel LLM payant, aucun déploiement, aucun renommage, aucune action sur le vrai Discord et aucune modification du client ROB RUN.
+
+Ne commence pas la phase 13.8 sans mon accord.
