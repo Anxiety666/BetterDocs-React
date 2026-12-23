@@ -31,6 +31,7 @@ export interface RouteDef {
     | 'cog'
     | 'bot'
     | 'calendar'
+    | 'bell'
     | 'info';
 }
 
@@ -50,6 +51,7 @@ export const NAV_GROUPS: readonly { id: RouteDef['group']; title: string; admin?
 const NAV_RANK = [
   '/tableau-de-bord',
   '/annonces',
+  '/notifications',
   '/commandement',
   '/operations',
   '/membres',
@@ -86,6 +88,15 @@ export const ROUTES = [
     section: 'general',
     group: 'home',
     icon: 'dashboard',
+  },
+  {
+    href: '/notifications',
+    label: 'Notifications',
+    description: 'Vos notifications du site : non lues, historique, filtres par catégorie, préférences et horaires silencieux.',
+    requires: ['dashboard.view'],
+    section: 'general',
+    group: 'home',
+    icon: 'bell',
   },
   {
     href: '/en-partie',

@@ -47,9 +47,11 @@ model User {
   availability      MemberAvailability[]
   gear              MemberGear[]
   squadMemberships  SquadMember[]
+  identity          IdentityProfile?
+  notifications     UserNotification[]
+  notificationPrefs NotificationPrefs?
 
   @@index([inGuild])
-  identity          IdentityProfile?
 }
 
 /// Session web. Seul le HMAC du jeton est stocké : une fuite de la base ne permet pas de rejouer une session.
@@ -2196,13 +2198,49 @@ model MissionHistory {
 
 /// Réglages du centre de commandement (ligne unique) : limites de participation et règles d'inscription proposées par défaut.
 model CommandSettings {
-  id                 String   @id @default("command")
-  defaultCapacity    Int?
-  maxOpenSignups     Int      @default(8)
-  recurrenceMaxCount Int      @default(12)
-  squadMaxMembers    Int      @default(12)
+  id                     String   @id @default("command")
+  defaultCapacity        Int?
+  maxOpenSignups         Int      @default(8)
+  recurrenceMaxCount     Int      @default(12)
+  squadMaxMembers        Int      @default(12)
   /// Rappels proposés par défaut à la création d'une opération (minutes avant le début). Vide = aucun rappel (valeur par défaut).
-  defaultReminderOffsets Int[] @default([])
-  updatedBy          String?
-  updatedAt          DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  defaultReminderOffsets Int[]    @default([])
+  updatedBy              String?
+  updatedAt              DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Phase 13.7 — notification du site pour un membre (jamais de donnée financière dans le texte). `dedupeKey` unique par membre = aucun doublon ;
+/// `groupKey` regroupe les notifications similaires non lues (compteur `count`).
+model UserNotification {
+  id        String    @id @default(cuid())
+  userId    String
+  /// SYSTEM | EVENTS | PROGRESSION | REMINDERS | AUTOMATION | ANNOUNCEMENTS
+  category  String
+  /// LOW | NORMAL | HIGH
+  priority  String    @default("NORMAL")
+  title     String
+  body      String    @default("")
+  /// Chemin interne du site (commence par « / »), jamais une URL externe.
+  href      String?
+  dedupeKey String
+  groupKey  String?
+  count     Int       @default(1)
+  readAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([userId, groupKey])
+}
+
+/// Préférences de notification d'un membre : catégories coupées et horaires silencieux (heure du clan, HH:MM).
+model NotificationPrefs {
+  userId          String   @id
+  mutedCategories String[] @default([])
+  quietStart      String?
+  quietEnd        String?
+  updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

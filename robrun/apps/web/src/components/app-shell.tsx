@@ -18,6 +18,7 @@ import { getDeps } from '@/server/deps';
 import { loadPublicSettings } from '@/server/site';
 import { PrefsSeed } from './identity/prefs-seed';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
+import { NavBadge } from './nav-badge';
 import { QuickNavButton, QuickNavDialog, QuickNavIconButton, type QuickNavItem } from './quick-nav';
 
 function LogoutForm({ csrf }: { csrf: string }) {
@@ -54,6 +55,7 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
                     <Icon name={r.icon} className="size-[18px]" />
                   </span>
                   <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
+                  {r.href === '/notifications' && <NavBadge />}
                 </Link>
               </li>
             );

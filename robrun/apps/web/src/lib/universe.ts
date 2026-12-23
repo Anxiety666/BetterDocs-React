@@ -61,6 +61,7 @@ export function sceneOf(href: string): UniverseId | 'ops' | PhotoOnlyScene | nul
   // Catalogue complémentaire 13.6.1 : pages qui n'avaient aucune illustration (atelier, En partie, aide, finances et banque).
   if (href.startsWith('/profil/atelier')) return 'identity';
   if (href.startsWith('/en-partie')) return 'pocket';
+  if (href.startsWith('/notifications')) return 'pocket';
   if (href.startsWith('/aide')) return 'help';
   if (href.startsWith('/banque') || href.startsWith('/finances')) return 'bank';
   const u = universeOf(href);

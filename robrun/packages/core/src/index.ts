@@ -33,6 +33,7 @@ export * from './sessions';
 export * from './corrections';
 export * from './finance-notifications';
 export * from './automation';
+export * as notifications from './notifications';
 export * from './reminders';
 export * from './intel';
 export * from './knowledge';
