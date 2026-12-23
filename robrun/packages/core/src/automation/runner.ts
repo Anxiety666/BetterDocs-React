@@ -10,6 +10,7 @@ import { resolveAutomationTarget } from './audience';
 import { applyCustomization, buildCustomSample, occurrenceAllowed } from './customize';
 import { configHashOf, hashOfConfig } from './waivers';
 import { getAutomationConfig, listAutomationConfigs, type AutomationConfigView } from './config';
+import { evaluateConditions, getSmart, inQuietHours, isRunnable, listSmart, quietEndsAt, recordRunOutcome } from './smart';
 import {
   AUTOMATIONS,
   getAutomation,
@@ -60,6 +61,17 @@ export function withSiteButton(
   return { ...withButton, embeds: [{ ...first, ...addThumb, ...(image ? { image } : {}) }, ...withButton.embeds.slice(1)] };
 }
 
+/** 13.7 : rapports de cadence mensuelle (bannière « rapport mensuel »), les autres reçoivent la bannière hebdomadaire. */
+export const MONTHLY_REPORT_KEYS: ReadonlySet<string> = new Set(['staff_report']);
+
+/** 13.7 : bannière d'une automatisation (décoration seule) ; `undefined` = aucune. */
+export function bannerForAutomation(key: string): DiscordBanner | undefined {
+  if (key === 'goals_report') return 'objectif-atteint';
+  if (key === 'top_contributors') return 'classement';
+  if (!REPORT_BANNER_KEYS.has(key)) return undefined;
+  return MONTHLY_REPORT_KEYS.has(key) ? 'rapport-mensuel' : 'rapport-hebdo';
+}
+
 /** Rapports récurrents qui reçoivent la bannière « rapport » (décoration seule, aucune donnée). */
 export const REPORT_BANNER_KEYS: ReadonlySet<string> = new Set([
   'finance_weekly',
@@ -87,10 +99,14 @@ async function siteName(prisma: PrismaClient): Promise<string> {
 export async function planAutomationRuns(env: AutomationEnv): Promise<{ planned: number }> {
   const now = env.now();
   const configs = await listAutomationConfigs(env.prisma);
+  const smartByKey = await listSmart(env.prisma);
   let planned = 0;
   for (const cfg of configs) {
     const def = getAutomation(cfg.key);
     if (!def || !cfg.enabled || !cfg.channelId || !cfg.enabledSince) continue;
+    // SMART : archivée ou arrêtée automatiquement après des échecs répétés = rien n'est planifié (reprise manuelle requise).
+    const smartCfg = smartByKey.get(cfg.key);
+    if (smartCfg && !isRunnable(smartCfg)) continue;
     const occurrence = latestOccurrence(def.schedule, cfg.params, now);
     if (!occurrence || occurrence.getTime() < cfg.enabledSince.getTime()) continue;
     // Jours et plage horaire choisis (heure de Paris) : hors plage, aucune exécution n'est créée.
@@ -167,7 +183,16 @@ async function finish(
       details: code ? { code } : {},
     });
   });
+  // SMART : compteur d'échecs consécutifs des exécutions PLANIFIÉES (un envoi réussi le remet à zéro ; au seuil, arrêt automatique).
+  if (row.kind === 'SCHEDULED' && (status === 'SENT' || (status === 'FAILED' && !NOT_A_FAILURE.has(code ?? '')))) {
+    const stopped = await recordRunOutcome(env.prisma, row.automationKey, status === 'SENT', code, now).catch(() => false);
+    if (stopped)
+      env.logger?.warn('Automatisation arrêtée automatiquement après des échecs répétés', { automation: row.automationKey, code });
+  }
 }
+
+/** Codes d'échec qui ne comptent pas comme une panne de l'automatisation (limitation volontaire ou état attendu). */
+const NOT_A_FAILURE: ReadonlySet<string> = new Set(['rate_limited', 'disabled', 'nothing_to_report', 'conditions_not_met']);
 
 async function transient(env: AutomationEnv, row: Row) {
   const next = row.attempts + 1;
@@ -235,6 +260,26 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
   // Désactivée entre-temps, ou salon retiré : rien n'est envoyé. Une exécution MANUELLE se fait même programmation désactivée.
   if (!cfg.enabled && !manual) return finish(env, row, 'SKIPPED', 'disabled');
   if (!cfg.channelId) return finish(env, row, 'FAILED', 'not_configured');
+  // SMART : archivage, arrêt automatique, nombre maximal d'envois, conditions avant lecture et heures silencieuses (exécution planifiée seulement).
+  const smart = (await getSmart(env.prisma, row.automationKey)) ?? undefined;
+  if (smart && !manual) {
+    if (smart.archivedAt) return finish(env, row, 'SKIPPED', 'archived');
+    if (smart.autoStoppedAt) return finish(env, row, 'SKIPPED', 'auto_stopped');
+    if (smart.maxRuns !== null) {
+      const sent = await env.prisma.automationRun.count({ where: { automationKey: row.automationKey, kind: 'SCHEDULED', status: 'SENT' } });
+      if (sent >= smart.maxRuns) return finish(env, row, 'SKIPPED', 'max_runs');
+    }
+    const cond = evaluateConditions(smart.conditionMode, smart.conditions, { at: row.scheduledFor });
+    if (!cond.met) return finish(env, row, 'SKIPPED', 'conditions_not_met');
+    if (inQuietHours(smart, env.now())) {
+      // Heures silencieuses : l'envoi est repoussé à leur fin, sans consommer d'essai.
+      await env.prisma.automationRun.update({
+        where: { id: row.id },
+        data: { lockedUntil: null, lastError: null, nextAttemptAt: quietEndsAt(smart, env.now()) },
+      });
+      return;
+    }
+  }
   let step: DiagStep = 'context';
   try {
     const c = await getCtx();
@@ -269,6 +314,12 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       manual,
     });
     if (built.kind === 'skip') return await finish(env, row, 'SKIPPED', built.code);
+    // SMART : conditions évaluées APRÈS la lecture des données (nombre d'éléments à signaler).
+    if (smart && !manual && smart.conditions.some((c) => c.kind === 'min_items')) {
+      const n = Number(built.summary.count);
+      if (Number.isFinite(n) && !evaluateConditions(smart.conditionMode, smart.conditions, { at: row.scheduledFor, count: n }).met)
+        return await finish(env, row, 'SKIPPED', 'conditions_not_met');
+    }
     const site = await siteName(env.prisma);
     const custom = applyCustomization(
       built.body,
@@ -286,7 +337,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
             env.siteUrl,
             presetLinkOf(row.automationKey),
             AUTOMATION_GROUP_ICON[def.group],
-            REPORT_BANNER_KEYS.has(row.automationKey) ? 'rapport' : undefined,
+            bannerForAutomation(row.automationKey),
           );
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     step = 'adopt';

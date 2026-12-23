@@ -15,3 +15,4 @@ export * from './diagnostic';
 export * from './health';
 export * from './presets';
 export * from './simulate';
+export * from './smart';

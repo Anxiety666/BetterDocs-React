@@ -1044,6 +1044,29 @@ model AutomationConfig {
   updatedAt      DateTime  @updatedAt @db.Timestamptz(3)
 }
 
+/// Phase 13.7 — SMART AUTOMATION : réglages étendus d'une automatisation existante (table annexe ; aucun second moteur).
+model AutomationSmart {
+  key                 String    @id
+  displayName         String?
+  description         String?
+  /// LOW | NORMAL | HIGH : HIGH ignore les heures silencieuses.
+  priority            String    @default("NORMAL")
+  maxRuns             Int?
+  quietStart          String?
+  quietEnd            String?
+  /// AND | OR : combinaison des conditions du catalogue contrôlé.
+  conditionMode       String    @default("AND")
+  conditions          Json      @default("[]")
+  /// Atelier de message : champs, vignette, bannière, pied, bouton (listes fermées).
+  workshop            Json      @default("{}")
+  archivedAt          DateTime? @db.Timestamptz(3)
+  consecutiveFailures Int       @default(0)
+  autoStoppedAt       DateTime? @db.Timestamptz(3)
+  autoStopReason      String?
+  updatedBy           String?
+  updatedAt           DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
 /// Dérogation de diffusion : autorise UNE automatisation sensible à publier dans un salon qui ne respecte pas la règle de confidentialité.
 /// Accordée par un seul administrateur après aperçu du contenu et des destinataires, sans échéance, révocable à tout moment. L'empreinte `configHash`
 /// lie la dérogation au salon, au mode et au contenu : toute modification la rend caduque.

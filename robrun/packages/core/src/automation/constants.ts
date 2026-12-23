@@ -596,6 +596,10 @@ export const AUTOMATION_ERRORS = [
   'nothing_to_report',
   'no_session',
   'rate_limited',
+  'archived',
+  'auto_stopped',
+  'conditions_not_met',
+  'max_runs',
   'unknown',
 ] as const;
 export type AutomationError = (typeof AUTOMATION_ERRORS)[number];
@@ -614,6 +618,10 @@ export const AUTOMATION_ERROR_LABELS: Record<AutomationError, string> = {
   nothing_to_report: 'Rien à signaler',
   no_session: 'Aucune session de jeu active',
   rate_limited: 'Trop de messages récents dans ce salon : envoi différé',
+  archived: 'Automatisation archivée : rien n’est envoyé',
+  auto_stopped: 'Automatisation arrêtée automatiquement après des échecs répétés : reprise manuelle nécessaire',
+  conditions_not_met: 'Conditions non remplies : rien n’est envoyé',
+  max_runs: 'Nombre maximal d’envois atteint',
   unknown: 'Erreur inattendue',
 };
 
