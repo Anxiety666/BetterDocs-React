@@ -448,3 +448,7 @@ désactivé (incompatibilités de typage Prisma/DOM, 17 erreurs hors de notre co
 - **Recherche universelle** étendue (`handlers/search.ts`) : Académie (`wiki.view`), accomplissements et cosmétiques (`profile.view`) ; exclut secrets, trophées financiers ; éléments dérivés de l'expérience complète et cosmétiques conditionnels réservés à `contributions.view`.
 - **En partie** : minuteur personnalisé (1–600 min), « Tout décocher » / « Effacer les cochées », tout en `localStorage`. **Web Push** : architecture seulement (`push/policy.ts`, `docs/ARCHITECTURE-WEB-PUSH-13-6-1.md`), désactivé (`WEB_PUSH=on` exact), aucun événement `push` dans le service worker.
 - Vérifications finales : `docs/RAPPORT-QUEST-13-6-1.md`. Fiabilité des tests : lancer la suite complète avec `npx vitest run --maxWorkers=4` (le défaut de 25 workers sur 4 CPU provoque des timeouts de 10 s).
+
+## Piste graphique permanente (règle de processus, 23/12/2026)
+- Le graphisme avance **en parallèle** de chaque phase, jamais repoussé à la suivante : inventaire des ressources visuelles en début de phase, production et intégration avant la validation, section « Graphisme » dans chaque rapport, `icons-audit` + bibliothèque graphique à jour. Une phase n'est « terminée » qu'avec son graphique intégré et relu. Détail : `docs/PISTE-GRAPHIQUE-PERMANENTE.md`.
+- Les règles de dépense restent inchangées : liste, modèle, coût avec reprises et plafond soumis AVANT toute génération ; ressources réelles ROB RUN (495 objets) = chantier distinct, jamais d'image du jeu sans autorisation écrite.
