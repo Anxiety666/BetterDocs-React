@@ -20,11 +20,12 @@ export function NavBadge() {
     };
     void poll();
     const t = setInterval(() => void poll(), 90_000);
-    window.addEventListener(NOTIF_CHANGED, poll);
+    const onChange = () => void poll();
+    window.addEventListener(NOTIF_CHANGED, onChange);
     return () => {
       alive = false;
       clearInterval(t);
-      window.removeEventListener(NOTIF_CHANGED, poll);
+      window.removeEventListener(NOTIF_CHANGED, onChange);
     };
   }, []);
   if (n <= 0) return null;

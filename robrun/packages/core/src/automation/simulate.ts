@@ -3,13 +3,19 @@ import { MAX_MENTIONS, MAX_MESSAGES_PER_CHANNEL_PER_HOUR, getAutomation } from '
 import { getAutomationConfig } from './config';
 import { occurrenceAllowed } from './customize';
 import { nextOccurrence, runKeyFor } from './schedule';
+import { detectIssues, explainRule, getSmart, type ConfigIssue, type RuleExplanation } from './smart';
+import { explainStopReason, upcomingRuns, type UpcomingRun } from './smart-ops';
 
 /**
  * SIMULATEUR (13.7) — répond, sans rien envoyer ni écrire, à « que se passerait-il ? » pour une automatisation avec ses réglages enregistrés :
  * prochaines occurrences, celles écartées (jours / plage horaire), risque de doublon, place restante dans le salon (anti-spam) et
  * contrôles de configuration. Lecture seule : aucune donnée de membre, aucun montant, aucun appel à Discord.
  */
-export type SimulationCheck = { code: string; ok: boolean; label: string };
+export interface SimulationCheck {
+  code: string;
+  ok: boolean;
+  label: string;
+}
 export interface SimulatedOccurrence {
   at: string;
   runKey: string;
@@ -25,6 +31,12 @@ export interface AutomationSimulation {
   verdict: 'ready' | 'blocked' | 'disabled';
   channelUsage: { sentLastHour: number; limit: number };
   occurrences: SimulatedOccurrence[];
+  /** SMART (13.7) : phrase QUAND / SI / ALORS, incompatibilités, prochaines exécutions telles que le moteur les traiterait. */
+  rule: RuleExplanation;
+  issues: ConfigIssue[];
+  upcoming: UpcomingRun[];
+  autoStop: { at: string; code: string; label: string; advice: string; failures: number } | null;
+  archived: boolean;
 }
 
 const HORIZON = 8;
@@ -49,7 +61,8 @@ export async function simulateAutomation(db: Db, automationKey: string, now: Dat
     });
   }
 
-  const mentions = (cfg?.mentionRoleIds.length ?? 0) + (def.roles ? (cfg?.roleIds.length ?? 0) : 0);
+  const smart = await getSmart(db, automationKey);
+  const mentions = (cfg?.mentionRoleIds.length ?? 0) + (def.roles !== 'none' ? (cfg?.roleIds.length ?? 0) : 0);
   const checks: SimulationCheck[] = [
     {
       code: 'enabled',
@@ -78,7 +91,7 @@ export async function simulateAutomation(db: Db, automationKey: string, now: Dat
   const rows: { at: Date; allowed: boolean }[] = [];
   let from = now;
   for (let i = 0; i < 60 && rows.length < HORIZON; i++) {
-    const at = nextOccurrence(def.schedule, params as never, from);
+    const at = nextOccurrence(def.schedule, params, from);
     if (!at) break;
     rows.push({ at, allowed: cfg ? occurrenceAllowed(cfg, at) : true });
     from = at;
@@ -94,6 +107,25 @@ export async function simulateAutomation(db: Db, automationKey: string, now: Dat
     return { at: r.at.toISOString(), runKey, existingStatus, outcome: existingStatus ? 'already' : r.allowed ? 'planned' : 'filtered' };
   });
 
+  if (smart?.archivedAt) checks.push({ code: 'archived', ok: false, label: 'Automatisation archivée : rien ne serait envoyé' });
+  if (smart?.autoStoppedAt)
+    checks.push({
+      code: 'auto_stopped',
+      ok: false,
+      label: 'Arrêtée automatiquement après des échecs répétés : reprise manuelle nécessaire',
+    });
+  if (smart && smart.conditions.length > 0)
+    checks.push({
+      code: 'conditions',
+      ok: true,
+      label: `${smart.conditions.length} condition(s) combinées en ${smart.conditionMode === 'AND' ? 'ET' : 'OU'}`,
+    });
+  const ruleCfg = {
+    params: params as Record<string, string | number | boolean>,
+    days: cfg?.days ?? [],
+    windowStart: cfg?.windowStart ?? null,
+    windowEnd: cfg?.windowEnd ?? null,
+  };
   const blocking = checks.filter((check) => !check.ok && check.code !== 'enabled');
   return {
     key: automationKey,
@@ -103,5 +135,12 @@ export async function simulateAutomation(db: Db, automationKey: string, now: Dat
     verdict: !enabled ? 'disabled' : blocking.length > 0 ? 'blocked' : 'ready',
     channelUsage: { sentLastHour, limit: MAX_MESSAGES_PER_CHANNEL_PER_HOUR },
     occurrences,
+    rule: explainRule(def, ruleCfg, smart!),
+    issues: detectIssues(def, ruleCfg, smart!),
+    upcoming: cfg && smart ? upcomingRuns(def, cfg, smart, now) : [],
+    autoStop: smart?.autoStoppedAt
+      ? { at: smart.autoStoppedAt.toISOString(), ...explainStopReason(smart.autoStopReason), failures: smart.consecutiveFailures }
+      : null,
+    archived: (smart?.archivedAt ?? null) !== null,
   };
 }

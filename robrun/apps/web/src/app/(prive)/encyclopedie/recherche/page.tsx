@@ -215,7 +215,7 @@ export default async function WikiSearch({ searchParams }: { searchParams: Param
         <WikiNav active={type} />
         <WikiSearchBox initial={q} />
 
-        {cat && CATEGORY_SCENE[cat] && <SceneBand scene={CATEGORY_SCENE[cat]!} title={catLabel(cat)} />}
+        {cat && CATEGORY_SCENE[cat] && <SceneBand scene={CATEGORY_SCENE[cat]} title={catLabel(cat)} />}
 
         {cats.length > 1 && (
           <nav aria-label="Sous-catégories">

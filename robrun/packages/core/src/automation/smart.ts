@@ -4,6 +4,7 @@ import { toParisLocal } from '../events/time';
 import { zonedParts, CLAN_TIMEZONE } from '../contributions/period';
 import { AUTOMATIONS, WEEKDAY_LABELS, getAutomation, type AutomationDef } from './constants';
 import { parseTime } from './schedule';
+import { EMPTY_WORKSHOP, parseWorkshop, type Workshop } from './workshop';
 
 /**
  * SMART AUTOMATION (phase 13.7) — réglages étendus des automatisations EXISTANTES (aucun second moteur) : nom et description, priorité,
@@ -55,6 +56,7 @@ export interface SmartView {
   quietEnd: string | null;
   conditionMode: 'AND' | 'OR';
   conditions: Condition[];
+  workshop: Workshop;
   archivedAt: Date | null;
   consecutiveFailures: number;
   autoStoppedAt: Date | null;
@@ -71,6 +73,7 @@ export const DEFAULT_SMART: Omit<SmartView, 'key'> = {
   quietEnd: null,
   conditionMode: 'AND',
   conditions: [],
+  workshop: EMPTY_WORKSHOP,
   archivedAt: null,
   consecutiveFailures: 0,
   autoStoppedAt: null,
@@ -100,7 +103,7 @@ export function parseConditions(input: unknown): { ok: true; conditions: Conditi
         new Set(days).size !== days.length
       )
         return { ok: false, index: i };
-      out.push({ kind: 'weekday', days: [...(days as number[])].sort() });
+      out.push({ kind: 'weekday', days: [...days].sort() });
     } else if (c.kind === 'hour_between') {
       if (
         typeof c.from !== 'string' ||
@@ -224,12 +227,12 @@ export interface RuleExplanation {
   notes: string[];
 }
 
-type CfgLike = {
+interface CfgLike {
   params: Record<string, string | number | boolean>;
   days: readonly number[];
   windowStart: string | null;
   windowEnd: string | null;
-};
+}
 type SmartLike = Pick<SmartView, 'conditionMode' | 'conditions' | 'quietStart' | 'quietEnd' | 'priority' | 'maxRuns'>;
 
 const SCHEDULE_TEXT: Record<AutomationDef['schedule'], string> = {
@@ -354,6 +357,10 @@ function toView(key: string, row: Row | null): SmartView {
     quietEnd: row.quietEnd,
     conditionMode: row.conditionMode === 'OR' ? 'OR' : 'AND',
     conditions: parsed.ok ? parsed.conditions : [],
+    workshop: (() => {
+      const w = parseWorkshop(row.workshop);
+      return w.ok ? w.workshop : EMPTY_WORKSHOP;
+    })(),
     archivedAt: row.archivedAt,
     consecutiveFailures: row.consecutiveFailures,
     autoStoppedAt: row.autoStoppedAt,
@@ -388,6 +395,7 @@ export interface SmartPatch {
   quietEnd?: string | null | undefined;
   conditionMode?: 'AND' | 'OR' | undefined;
   conditions?: unknown;
+  workshop?: unknown;
 }
 
 // eslint-disable-next-line no-control-regex -- nettoyage volontaire des caractères de contrôle et invisibles
@@ -400,11 +408,16 @@ export type SmartResult =
 
 /** Valide un patch (sans écrire). */
 export function validateSmartPatch(patch: SmartPatch): { ok: true } | { ok: false; field: string } {
-  if (patch.displayName != null && (cleanText(patch.displayName).length < 1 || patch.displayName.length > 80))
+  if (
+    patch.displayName !== undefined &&
+    patch.displayName !== null &&
+    (cleanText(patch.displayName).length < 1 || patch.displayName.length > 80)
+  )
     return { ok: false, field: 'displayName' };
-  if (patch.description != null && patch.description.length > 300) return { ok: false, field: 'description' };
+  if (patch.description !== undefined && patch.description !== null && patch.description.length > 300)
+    return { ok: false, field: 'description' };
   if (patch.priority !== undefined && !(PRIORITIES as readonly string[]).includes(patch.priority)) return { ok: false, field: 'priority' };
-  if (patch.maxRuns != null && !isInt(patch.maxRuns, 1, 100000)) return { ok: false, field: 'maxRuns' };
+  if (patch.maxRuns !== undefined && patch.maxRuns !== null && !isInt(patch.maxRuns, 1, 100000)) return { ok: false, field: 'maxRuns' };
   const qs = patch.quietStart;
   const qe = patch.quietEnd;
   if (qs !== undefined || qe !== undefined) {
@@ -412,13 +425,21 @@ export function validateSmartPatch(patch: SmartPatch): { ok: true } | { ok: fals
     const bothSet = typeof qs === 'string' && typeof qe === 'string' && parseTime(qs) !== null && parseTime(qe) !== null && qs !== qe;
     if (!bothNull && !bothSet) return { ok: false, field: 'quietStart' };
   }
-  if (patch.conditionMode !== undefined && patch.conditionMode !== 'AND' && patch.conditionMode !== 'OR')
+  if (patch.conditionMode !== undefined && !(['AND', 'OR'] as string[]).includes(patch.conditionMode))
     return { ok: false, field: 'conditionMode' };
   if (patch.conditions !== undefined && !parseConditions(patch.conditions).ok) return { ok: false, field: 'conditions' };
+  if (patch.workshop !== undefined) {
+    const w = parseWorkshop(patch.workshop);
+    if (!w.ok) return { ok: false, field: `workshop.${w.field}` };
+  }
   return { ok: true };
 }
 
-type Actor = { discordId: string; username: string; ip?: string | null };
+interface Actor {
+  discordId: string;
+  username: string;
+  ip?: string | null;
+}
 
 /**
  * Enregistre les réglages étendus d'une automatisation. Une configuration qui ne pourrait jamais s'exécuter (erreur d'incompatibilité) est refusée ;
@@ -451,11 +472,17 @@ export async function saveSmart(
       quietEnd: patch.quietEnd === undefined ? cur.quietEnd : patch.quietEnd,
       conditionMode: patch.conditionMode ?? cur.conditionMode,
       conditions,
+      workshop: patch.workshop === undefined ? cur.workshop : (parseWorkshop(patch.workshop) as { ok: true; workshop: Workshop }).workshop,
     };
     if (next.displayName === '') next.displayName = null;
     const issues = detectIssues(def, cfgForChecks, next);
     if (issues.some((i) => i.level === 'error')) return { ok: false as const, code: 'invalid' as const, field: 'conditions', issues };
-    const data = { ...next, conditions: next.conditions as unknown as Prisma.InputJsonValue, updatedBy: actor.discordId };
+    const data = {
+      ...next,
+      conditions: next.conditions as unknown as Prisma.InputJsonValue,
+      workshop: next.workshop as unknown as Prisma.InputJsonValue,
+      updatedBy: actor.discordId,
+    };
     const row = await tx.automationSmart.upsert({ where: { key }, create: { key, ...data }, update: data });
     const changed = (Object.keys(next) as (keyof typeof next)[]).filter((f) => JSON.stringify(next[f]) !== JSON.stringify(cur[f]));
     await writeAudit(tx, {
@@ -528,10 +555,10 @@ export async function resumeAutomation(
       actorName: actor.username,
       targetType: 'automation',
       targetId: key,
-      details: { wasStopped: cur?.autoStoppedAt != null },
+      details: { wasStopped: (cur?.autoStoppedAt ?? null) !== null },
       ip: actor.ip ?? null,
     });
-    return cur?.autoStoppedAt != null;
+    return (cur?.autoStoppedAt ?? null) !== null;
   });
   return { ok: true, wasStopped: stopped };
 }
@@ -583,6 +610,7 @@ export interface AutomationExport {
     quietEnd: string | null;
     conditionMode: 'AND' | 'OR';
     conditions: Condition[];
+    workshop: Workshop;
   };
 }
 
@@ -624,6 +652,7 @@ export function buildExport(
       quietEnd: smart.quietEnd,
       conditionMode: smart.conditionMode,
       conditions: smart.conditions,
+      workshop: smart.workshop,
     },
   };
 }
@@ -659,11 +688,14 @@ export function parseExport(input: unknown): { ok: true; data: AutomationExport 
     quietEnd: (smart.quietEnd ?? null) as string | null,
     conditionMode: smart.conditionMode as 'AND' | 'OR',
     conditions: smart.conditions,
+    workshop: smart.workshop,
   };
   const v = validateSmartPatch(sp);
   if (!v.ok) return { ok: false, field: `smart.${v.field}` };
   const conds = parseConditions(smart.conditions);
   if (!conds.ok) return { ok: false, field: 'smart.conditions' };
+  const ws = parseWorkshop(smart.workshop);
+  if (!ws.ok) return { ok: false, field: `smart.workshop.${ws.field}` };
   return {
     ok: true,
     data: {
@@ -686,6 +718,7 @@ export function parseExport(input: unknown): { ok: true; data: AutomationExport 
         quietEnd: sp.quietEnd ?? null,
         conditionMode: sp.conditionMode!,
         conditions: conds.conditions,
+        workshop: ws.workshop,
       },
     },
   };

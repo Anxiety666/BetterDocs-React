@@ -35,7 +35,7 @@ export class NotificationError extends Error {
   }
 }
 
-export type NotifyInput = {
+export interface NotifyInput {
   userId: string;
   category: NotificationCategory;
   priority?: NotificationPriority;
@@ -46,8 +46,11 @@ export type NotifyInput = {
   dedupeKey: string;
   /** Notifications similaires NON LUES : regroupées en une seule ligne avec un compteur. */
   groupKey?: string | null;
-};
-export type NotifyResult = { status: 'created' | 'grouped' | 'duplicate' | 'muted'; id?: string };
+}
+export interface NotifyResult {
+  status: 'created' | 'grouped' | 'duplicate' | 'muted';
+  id?: string;
+}
 
 export function isCategory(v: unknown): v is NotificationCategory {
   return typeof v === 'string' && (NOTIFICATION_CATEGORIES as readonly string[]).includes(v);
@@ -59,7 +62,7 @@ export function isPriority(v: unknown): v is NotificationPriority {
 /** Texte brut : caractères de contrôle, invisibles et de direction retirés, espaces normalisés. */
 export function cleanText(v: string, max: number): string {
   return v
-    .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ')
+    .replace(/[\p{Cc}\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, max);
@@ -80,8 +83,9 @@ export async function notify(db: PrismaClient, input: NotifyInput): Promise<Noti
   const body = cleanText(input.body ?? '', 400);
   const dedupeKey = cleanText(input.dedupeKey, 120);
   if (!dedupeKey) throw new NotificationError('invalid', 'Clé de doublon obligatoire.');
-  if (input.href != null && safeHref(input.href) === null) throw new NotificationError('invalid', 'Lien interne invalide.');
-  const href = input.href == null ? null : safeHref(input.href);
+  if (input.href !== undefined && input.href !== null && safeHref(input.href) === null)
+    throw new NotificationError('invalid', 'Lien interne invalide.');
+  const href = input.href === undefined || input.href === null ? null : safeHref(input.href);
   const groupKey = input.groupKey ? cleanText(input.groupKey, 120) : null;
 
   const prefs = await db.notificationPrefs.findUnique({ where: { userId: input.userId } });
@@ -117,7 +121,7 @@ export async function notify(db: PrismaClient, input: NotifyInput): Promise<Noti
   }
 }
 
-export type NotificationDto = {
+export interface NotificationDto {
   id: string;
   category: NotificationCategory;
   categoryLabel: string;
@@ -129,13 +133,13 @@ export type NotificationDto = {
   read: boolean;
   createdAt: string;
   updatedAt: string;
-};
-export type NotificationList = {
+}
+export interface NotificationList {
   items: NotificationDto[];
   unread: number;
   byCategory: Record<NotificationCategory, number>;
   nextCursor: string | null;
-};
+}
 
 export async function listNotifications(
   db: PrismaClient,
@@ -161,7 +165,7 @@ export async function listNotifications(
     items: page.map((r) => ({
       id: r.id,
       category: r.category as NotificationCategory,
-      categoryLabel: CATEGORY_LABELS[r.category as NotificationCategory] ?? r.category,
+      categoryLabel: CATEGORY_LABELS[r.category as NotificationCategory],
       priority: r.priority as NotificationPriority,
       title: r.title,
       body: r.body,
@@ -201,7 +205,11 @@ export async function removeNotification(db: PrismaClient, userId: string, id: s
   if (r.count === 0) throw new NotificationError('not_found', 'Notification introuvable.');
 }
 
-export type NotificationPrefsDto = { mutedCategories: NotificationCategory[]; quietStart: string | null; quietEnd: string | null };
+export interface NotificationPrefsDto {
+  mutedCategories: NotificationCategory[];
+  quietStart: string | null;
+  quietEnd: string | null;
+}
 
 export async function getPrefs(db: PrismaClient, userId: string): Promise<NotificationPrefsDto> {
   const p = await db.notificationPrefs.findUnique({ where: { userId } });
@@ -217,8 +225,8 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 export async function savePrefs(db: PrismaClient, userId: string, input: NotificationPrefsDto): Promise<NotificationPrefsDto> {
   const muted = [...new Set(input.mutedCategories)];
   if (!muted.every(isCategory)) throw new NotificationError('invalid', 'Catégorie inconnue.');
-  const qs = input.quietStart || null;
-  const qe = input.quietEnd || null;
+  const qs = input.quietStart ?? null;
+  const qe = input.quietEnd ?? null;
   if ((qs === null) !== (qe === null)) throw new NotificationError('invalid', 'Indiquez le début ET la fin des horaires silencieux.');
   if ((qs && !HHMM.test(qs)) || (qe && !HHMM.test(qe))) throw new NotificationError('invalid', 'Heure invalide (HH:MM).');
   await db.notificationPrefs.upsert({

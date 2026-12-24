@@ -215,12 +215,12 @@ const toHex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
 const fromHex = (h: string) => parseInt(h.slice(1), 16);
 const DEFAULT_COLOR = 0xc0392b;
 
-type Simulation = {
+interface Simulation {
   verdict: 'ready' | 'blocked' | 'disabled';
   checks: { code: string; ok: boolean; label: string }[];
   channelUsage: { sentLastHour: number; limit: number };
   occurrences: { at: string; runKey: string; outcome: 'planned' | 'filtered' | 'already'; existingStatus: string | null }[];
-};
+}
 const VERDICT_TEXT: Record<Simulation['verdict'], string> = {
   ready: 'Prête : la prochaine occurrence serait envoyée.',
   blocked: 'Bloquée : corrigez le point en défaut ci-dessous.',

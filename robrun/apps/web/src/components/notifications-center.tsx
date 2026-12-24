@@ -10,7 +10,7 @@ import { NOTIFICATION_CATEGORY_ICON } from '@/lib/premium-art';
 import { Empty } from './ui/states';
 
 type Category = 'SYSTEM' | 'EVENTS' | 'PROGRESSION' | 'REMINDERS' | 'AUTOMATION' | 'ANNOUNCEMENTS';
-type Item = {
+interface Item {
   id: string;
   category: Category;
   categoryLabel: string;
@@ -21,9 +21,18 @@ type Item = {
   count: number;
   read: boolean;
   updatedAt: string;
-};
-type List = { items: Item[]; unread: number; byCategory: Record<Category, number>; nextCursor: string | null };
-type Prefs = { mutedCategories: Category[]; quietStart: string | null; quietEnd: string | null };
+}
+interface List {
+  items: Item[];
+  unread: number;
+  byCategory: Record<Category, number>;
+  nextCursor: string | null;
+}
+interface Prefs {
+  mutedCategories: Category[];
+  quietStart: string | null;
+  quietEnd: string | null;
+}
 
 const LABELS: Record<Category, string> = {
   SYSTEM: 'Système',
@@ -63,6 +72,7 @@ export function NotificationsCenter({ csrfToken }: { csrfToken: string }) {
     [cat, unreadOnly, csrfToken, fb],
   );
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
   useEffect(() => {

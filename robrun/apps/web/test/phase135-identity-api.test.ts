@@ -171,7 +171,7 @@ describe('administration des cosmétiques', () => {
     const viewer = await member(env, 'viewer7', [R_VIEW]);
     const res = await handleIdentityGet(env.deps, R('/api/identity', viewer.session));
     expect(res.status).toBe(200);
-    const body = await res.json();
+    const body = (await res.json()) as unknown;
     const locked: { id: string; label: string }[] = [];
     const walk = (v: unknown) => {
       if (Array.isArray(v)) v.forEach(walk);

@@ -389,6 +389,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/automatisation/studio',
+    label: 'Atelier SMART',
+    description:
+      'Supervision des automatisations, conditions ET/OU, simulation, historique expliqué, atelier de messages Discord avec aperçu, import et export.',
+    requires: ['admin.access', 'automation.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Atelier SMART',
+    icon: 'cog',
+  },
+  {
     href: '/admin/rappels',
     label: 'Rappels privés aux membres',
     description:

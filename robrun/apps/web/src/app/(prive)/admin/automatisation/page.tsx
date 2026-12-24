@@ -1,6 +1,7 @@
 import { AppShell } from '@/components/app-shell';
 import { AdminGuide } from '@/components/ui/admin-guide';
 import { AutomationCenter } from '@/components/automation-center';
+import Link from 'next/link';
 import { requireRoute } from '@/server/page-guard';
 
 export const dynamic = 'force-dynamic';
@@ -20,6 +21,13 @@ export default async function AutomationPage() {
         effect="Une automatisation activée publie sur Discord selon son programme ; le bouton « Tester » envoie des valeurs fictives, « Exécuter maintenant » envoie les vraies données."
         safety="Tout est désactivé par défaut ; aucune automatisation n’agit sur l’argent, les rôles ou les sanctions ; le contenu sensible dans un salon non réservé exige une autorisation explicite."
       />
+      <p className="mb-3 text-sm text-dim">
+        Conditions ET/OU, simulation, historique expliqué et atelier de messages :{' '}
+        <Link href="/admin/automatisation/studio" className="underline">
+          ouvrir l’Atelier SMART
+        </Link>
+        .
+      </p>
       <AutomationCenter csrfToken={ctx.csrfToken} />
     </AppShell>
   );

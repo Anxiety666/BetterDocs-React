@@ -80,7 +80,7 @@ export function ModelPicker({
         className="flex gap-3 rounded border-l-4 bg-panel-2 p-3 text-sm"
         style={{ borderColor: `#${view.color.toString(16).padStart(6, '0')}` }}
       >
-        {MESSAGE_STYLE_ICON[style] && <GameIcon id={MESSAGE_STYLE_ICON[style]!} size={40} className="shrink-0" />}
+        {MESSAGE_STYLE_ICON[style] && <GameIcon id={MESSAGE_STYLE_ICON[style]} size={40} className="shrink-0" />}
         <div className="min-w-0">
           <p className="font-medium">{view.title}</p>
           <DiscordText text={view.body} className="mt-1 text-dim" />

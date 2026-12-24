@@ -19,7 +19,12 @@ export interface Customization {
 const NEUTRAL_TEXT =
   'Une information est disponible pour cette automatisation. Le détail n’est pas publié dans ce salon : consultez le site.';
 
-function variables(def: AutomationDef, siteName: string, now: Date, count: string): Partial<Record<TemplateVariable, string>> {
+export function templateVariables(
+  def: AutomationDef,
+  siteName: string,
+  now: Date,
+  count: string,
+): Partial<Record<TemplateVariable, string>> {
   const date = new Intl.DateTimeFormat('fr-FR', { timeZone: CLAN_TIMEZONE, dateStyle: 'full' }).format(now);
   const heure = new Intl.DateTimeFormat('fr-FR', { timeZone: CLAN_TIMEZONE, hour: '2-digit', minute: '2-digit' }).format(now);
   return { site: siteName, automatisation: def.label, date, heure, nombre: count };
@@ -47,7 +52,7 @@ export function applyCustomization(
   opts: { mentions: boolean },
 ): DiscordMessageBody {
   const [first, ...rest] = body.embeds as Record<string, unknown>[];
-  const vars = variables(def, ctx.siteName, ctx.now, typeof ctx.count === 'number' ? String(ctx.count) : '');
+  const vars = templateVariables(def, ctx.siteName, ctx.now, typeof ctx.count === 'number' ? String(ctx.count) : '');
   const embed: Record<string, unknown> = { ...first };
   const anonymous = c.delivery === 'anonymous';
   if (anonymous) {

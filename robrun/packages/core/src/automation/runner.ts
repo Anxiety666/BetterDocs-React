@@ -10,6 +10,7 @@ import { resolveAutomationTarget } from './audience';
 import { applyCustomization, buildCustomSample, occurrenceAllowed } from './customize';
 import { configHashOf, hashOfConfig } from './waivers';
 import { getAutomationConfig, listAutomationConfigs, type AutomationConfigView } from './config';
+import { applyWorkshopText, applyWorkshopVisuals } from './workshop';
 import { evaluateConditions, getSmart, inQuietHours, isRunnable, listSmart, quietEndsAt, recordRunOutcome } from './smart';
 import {
   AUTOMATIONS,
@@ -328,8 +329,13 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
       { siteName: site, now: env.now(), count: built.summary.count },
       { mentions: true },
     );
-    const marked = withMarker(custom, row.nonce.slice(0, 12));
-    const body =
+    // Atelier Discord (13.7) : champs et clôture ajoutés au texte ; jamais en mode anonymisé (aucune donnée ni décoration en plus).
+    const worked =
+      smart && verdict.delivery !== 'anonymous'
+        ? applyWorkshopText(custom, smart.workshop, def, { siteName: site, now: env.now(), count: built.summary.count })
+        : custom;
+    const marked = withMarker(worked, row.nonce.slice(0, 12));
+    let body =
       verdict.delivery === 'anonymous'
         ? marked
         : withSiteButton(
@@ -339,6 +345,7 @@ async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<Ch
             AUTOMATION_GROUP_ICON[def.group],
             bannerForAutomation(row.automationKey),
           );
+    if (smart && verdict.delivery !== 'anonymous') body = applyWorkshopVisuals(body, smart.workshop, env.siteUrl);
     // Reprise sûre : un envoi précédent abouti mais non enregistré (coupure) est reconnu à son repère et adopté, pas republié.
     step = 'adopt';
     const already = await findAlreadyPublished(env, cfg.channelId, c.botId, row.nonce.slice(0, 12));

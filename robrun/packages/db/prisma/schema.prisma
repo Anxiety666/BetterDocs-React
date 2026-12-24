@@ -1067,6 +1067,15 @@ model AutomationSmart {
   updatedAt           DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
 }
 
+/// Phase 13.7 — modèles de message de l'atelier Discord (contenu validé, sans salon ni secret).
+model AutomationWorkshopTemplate {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  workshop  Json     @default("{}")
+  createdBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
 /// Dérogation de diffusion : autorise UNE automatisation sensible à publier dans un salon qui ne respecte pas la règle de confidentialité.
 /// Accordée par un seul administrateur après aperçu du contenu et des destinataires, sans échéance, révocable à tout moment. L'empreinte `configHash`
 /// lie la dérogation au salon, au mode et au contenu : toute modification la rend caduque.

@@ -170,7 +170,12 @@ export async function listAutomationRuns(
     ...(p.status ? { status: p.status } : {}),
     ...(p.includeQuiet
       ? {}
-      : { NOT: { status: 'SKIPPED', lastError: { in: ['nothing_to_report', 'no_session'] satisfies AutomationError[] } } }),
+      : {
+          NOT: {
+            status: 'SKIPPED',
+            lastError: { in: ['nothing_to_report', 'no_session', 'conditions_not_met'] satisfies AutomationError[] },
+          },
+        }),
   };
   const [rows, total] = await Promise.all([
     prisma.automationRun.findMany({
