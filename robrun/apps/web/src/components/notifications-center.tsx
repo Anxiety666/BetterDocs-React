@@ -96,7 +96,7 @@ export function NotificationsCenter({ csrfToken }: { csrfToken: string }) {
     fb.success('Préférences enregistrées.');
   }
 
-  const act1 = 'btn-quiet text-sm';
+  const act1 = 'btn-quiet inline-flex items-center gap-1.5 whitespace-nowrap text-sm';
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Filtres">
