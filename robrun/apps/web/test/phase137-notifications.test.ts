@@ -31,8 +31,18 @@ const Rq = (path: string, s: LoginResult | null, method = 'GET', body?: unknown,
 /** `member()` renvoie l'identifiant Discord ; les notifications sont liées à `User.id`. */
 const uid = async (m: { id: string }) => (await db().user.findUniqueOrThrow({ where: { discordId: m.id }, select: { id: true } })).id;
 
-interface Item { id: string; read: boolean; count: number; title: string; category: string }
-interface List { items: Item[]; unread: number; byCategory: Record<string, number> }
+interface Item {
+  id: string;
+  read: boolean;
+  count: number;
+  title: string;
+  category: string;
+}
+interface List {
+  items: Item[];
+  unread: number;
+  byCategory: Record<string, number>;
+}
 const base = { category: 'EVENTS' as const, title: 'Une opération s’ouvre', href: '/commandement', dedupeKey: 'k1' };
 
 describe('accès', () => {
