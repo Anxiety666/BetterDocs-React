@@ -272,6 +272,33 @@ describe('13.7 — moteur : archivage, arrêt, conditions, heures silencieuses, 
     await processAutomationRuns(botEnv(at));
     expect(env.fake.messagesIn(FIN_CH)).toHaveLength(1);
   });
+  it('atelier : champs, clôture et bouton arrivent dans le message réellement envoyé', async () => {
+    const at = await arm();
+    await saveSmart(
+      env.deps.prisma,
+      ACTOR,
+      'finance_daily',
+      {
+        workshop: {
+          banner: null,
+          thumbnail: null,
+          fields: [{ name: 'Astuce', value: 'Pensez à {site}', inline: false }],
+          buttons: [{ label: 'Tableau de bord', path: '/tableau-de-bord' }],
+          closing: 'Bonne soirée',
+        },
+      },
+      CFG,
+    );
+    await planAutomationRuns({ ...botEnv(at), siteUrl: 'https://site.example' });
+    await processAutomationRuns({ ...botEnv(at), siteUrl: 'https://site.example' });
+    const msgs = env.fake.messagesIn(FIN_CH);
+    expect(msgs).toHaveLength(1);
+    const text = JSON.stringify(msgs[0]);
+    expect(text).toContain('Astuce');
+    expect(text).toContain('Bonne soirée');
+    expect(text).toContain('https://site.example/tableau-de-bord');
+    expect(text).not.toContain('{site}');
+  });
   it('plafond d’envois : le suivant est ignoré (max_runs)', async () => {
     const at = await arm();
     await saveSmart(env.deps.prisma, ACTOR, 'finance_daily', { maxRuns: 1 }, CFG);

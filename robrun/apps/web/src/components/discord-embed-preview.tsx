@@ -81,9 +81,9 @@ export function DiscordEmbedPreview({
                   )}
                 </div>
                 {embed.fields && embed.fields.length > 0 && (
-                  <div className={phone ? 'grid gap-2' : 'grid grid-cols-3 gap-2'}>
+                  <div className={phone ? 'grid gap-2' : 'grid gap-2 sm:grid-cols-3'}>
                     {embed.fields.map((f, i) => (
-                      <div key={i} className={f.inline || phone ? '' : 'col-span-3'}>
+                      <div key={i} className={f.inline || phone ? '' : 'sm:col-span-3'}>
                         <p className="text-xs font-semibold text-white">{f.name}</p>
                         <DiscordText text={f.value} className="break-words text-sm" />
                       </div>

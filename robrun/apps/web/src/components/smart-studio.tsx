@@ -1236,9 +1236,9 @@ function WorkshopTab({
             ))}
             {overview.templates.length === 0 && <li className="text-sm text-dim">Aucun modèle pour l’instant.</li>}
           </ul>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <input
-              className="input flex-1"
+              className="input min-w-40 flex-1"
               placeholder="Nom du modèle"
               aria-label="Nom du modèle"
               maxLength={60}
