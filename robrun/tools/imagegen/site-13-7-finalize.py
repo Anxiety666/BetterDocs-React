@@ -19,7 +19,7 @@ SCENES = os.path.join(root, 'apps/web/public/scenes')
 SIZES = [32, 48, 64, 96, 128, 256, 512]
 REJECT = set()
 EXISTING = set()
-SEED = 's51'
+SEED = os.environ.get('FINALIZE_SEED', 's51')
 
 spec = importlib.util.spec_from_file_location('pp', os.path.join(here, 'premium-process.py'))
 pp = importlib.util.module_from_spec(spec)
@@ -59,6 +59,9 @@ sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 for d in ('masters', 'originaux', 'controle', 'scenes'):
     os.makedirs(os.path.join(M, d), exist_ok=True)
 ids = sorted(f[: -len(f'-{SEED}.png')] for f in os.listdir(SRC) if f.endswith(f'-{SEED}.png'))
+ONLY = [x for x in os.environ.get('FINALIZE_ONLY', '').split(',') if x]  # lot complémentaire : ne traite que ces identifiants et FUSIONNE la provenance
+if ONLY:
+    ids = [i for i in ids if i in ONLY]
 prov, holes, failed, scenes_out = {}, {}, [], {}
 for ident in ids:
     if ident in REJECT or ident in EXISTING:
@@ -115,6 +118,10 @@ P = {
     'retenues': prov,
     'echecDetourage': failed,
 }
+if ONLY:
+    old = json.load(open(os.path.join(M, 'provenance.json')))
+    old['retenues'].update(prov)
+    P = old
 json.dump(P, open(os.path.join(M, 'provenance.json'), 'w'), ensure_ascii=False, indent=2)
 mf = os.path.join(root, 'apps/web/src/lib/game-icons.manifest.json')
 m = json.load(open(mf))

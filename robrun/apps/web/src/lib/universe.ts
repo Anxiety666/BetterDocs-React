@@ -55,9 +55,26 @@ export function headerVariantOf(href: string): HeaderVariantId {
 }
 
 /** Illustration d'ambiance d'une page à en-tête compact (ordinateur seulement) ; null = aucune (finances, administration…). */
-export type PhotoOnlyScene = 'identity' | 'pocket' | 'help' | 'bank';
+export type PhotoOnlyScene =
+  | 'identity'
+  | 'pocket'
+  | 'help'
+  | 'bank'
+  | 'fond-atelier-automation'
+  | 'fond-quartier-general'
+  | 'fond-commandement-nuit'
+  | 'fond-live-alerte'
+  | 'fond-progression-active';
 export function sceneOf(href: string): UniverseId | 'ops' | PhotoOnlyScene | null {
   if (href.startsWith('/operations')) return 'ops';
+  // Administration (13.7) : fonds originaux par domaine ; le reste de l'administration garde le fond du quartier général.
+  if (href.startsWith('/admin/automatisation') || href.startsWith('/admin/rappels')) return 'fond-atelier-automation';
+  if (href.startsWith('/admin/commandement') || href.startsWith('/admin/operations') || href.startsWith('/admin/depart-collectif'))
+    return 'fond-commandement-nuit';
+  if (href.startsWith('/admin/veille') || href.startsWith('/admin/sante') || href.startsWith('/admin/bot')) return 'fond-live-alerte';
+  if (href.startsWith('/admin/progression') || href.startsWith('/admin/identite') || href.startsWith('/admin/academie'))
+    return 'fond-progression-active';
+  if (href.startsWith('/admin')) return 'fond-quartier-general';
   // Catalogue complémentaire 13.6.1 : pages qui n'avaient aucune illustration (atelier, En partie, aide, finances et banque).
   if (href.startsWith('/profil/atelier')) return 'identity';
   if (href.startsWith('/en-partie')) return 'pocket';

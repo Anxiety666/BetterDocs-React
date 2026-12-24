@@ -111,10 +111,50 @@ export const GLYPH_ART: Partial<Record<GlyphKind, readonly string[]>> = {
   cabinet: ['objet-meuble'],
   workbench: ['objet-etabli'],
   padlock: ['objet-cadenas'],
+  house: ['objet-entrepot'],
 };
+
+/**
+ * Affinage par identifiant de fiche (phase 13.7) : une illustration plus précise que celle de la classe quand le nom le permet.
+ * Toujours générique (jamais l'image de l'objet) ; première règle qui correspond à la classe ET à l'identifiant.
+ */
+const SLUG_ART: readonly (readonly [GlyphKind, RegExp, string])[] = [
+  ['house', /fence|barbed/, 'objet-cloture'],
+  ['house', /title|deed|eviction|wallet/, 'objet-titre-foncier'],
+  ['house', /laborator|grow-room|contraband/, 'objet-laboratoire'],
+  ['trophy', /painting|picture/, 'objet-tableau'],
+  ['trophy', /statue|figure|totem|maiden|pitcher/, 'objet-statuette'],
+  ['trophy', /card|deck|disc/, 'objet-cartes'],
+  ['trophy', /comic|magazine/, 'objet-bande-dessinee'],
+  ['cog', /turbo|ecu|intercooler|rotor|steering|engine|spark|compressor/, 'objet-piece-moteur'],
+  ['cog', /dice|freshener|perfume|keychain|bobblehead|plush|stereo|dashcam|emblem|headlight/, 'objet-accessoire-auto'],
+  ['kit', /binocular|rangefinder|thermal|compass|sensor|gyroscope|chronograph|ballistic|drone/, 'objet-optique'],
+  ['kit', /stove|flashlight|multitool|carabiner|ration/, 'objet-camping'],
+  ['kit', /gun-|gunpowder|cleaning|grease/, 'objet-entretien-arme'],
+  ['crate', /perfume|lighter|toaster|hairdryer|condom/, 'objet-produit-conso'],
+  ['crate', /gift|parcel|matryoshka|case|box/, 'objet-cadeau'],
+  ['phone', /laptop|graphics-card|station/, 'objet-ordinateur'],
+  ['phone', /console/, 'objet-console'],
+  ['phone', /headphone/, 'objet-casque-audio'],
+  ['phone', /camera/, 'objet-appareil-photo'],
+  ['jewel', /watch/, 'objet-montre'],
+  ['jewel', /case|ring|necklace|earring|egg/, 'objet-gemme'],
+  ['jewel', /bar/, 'objet-lingot'],
+  ['workbench', /reactor|freezer|converter|evaporator|engine|pump|fan|lift|cutter|grow|lab/, 'objet-machine-labo'],
+  ['cabinet', /safe/, 'objet-coffre-fort'],
+  ['medical', /vial|ampule|medication|microscope|loupes|monitor|glucometer|thermometer|ophthalmoscope/, 'objet-flacon'],
+  ['padlock', /fuse|alarm|jammer|decoder/, 'objet-circuit'],
+  ['padlock', /wire/, 'objet-barbele'],
+  ['bottle', /cigar/, 'objet-cigares'],
+  ['drug', /brick|package|powder|leaves/, 'objet-sachet'],
+  ['key', /card|access|pass/, 'objet-carte-acces'],
+];
 
 /** Identifiant de l'illustration d'une classe (style stable selon `seed`), ou `null` : on garde alors la silhouette au trait. */
 export function glyphArtId(kind: GlyphKind, seed?: string | null): string | null {
+  const slug = (seed ?? '').toLowerCase();
+  const refined = SLUG_ART.find(([k, re]) => k === kind && re.test(slug));
+  if (refined) return refined[2];
   const list = GLYPH_ART[kind];
   if (!list?.length) return null;
   let h = 0;

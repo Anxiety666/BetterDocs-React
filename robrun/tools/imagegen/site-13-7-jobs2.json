@@ -1,0 +1,185 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-cloture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chain-link and wooden-post perimeter fence section with barbed wire on top, weathered galvanized steel"
+    },
+    {
+      "id": "objet-entrepot",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small industrial warehouse building in three-quarter view, corrugated metal walls, roller door, flat roof with vents"
+    },
+    {
+      "id": "objet-titre-foncier",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic land deed document with a red wax seal, brass stamp and a rolled map, aged paper, leather folder"
+    },
+    {
+      "id": "objet-laboratoire",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic improvised chemical lab bench with glass flasks, a small reactor drum and tubing, stainless steel and brass"
+    },
+    {
+      "id": "objet-tableau",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic framed oil painting leaning slightly, ornate gilded wooden frame, abstract landscape on canvas"
+    },
+    {
+      "id": "objet-statuette",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small carved stone and gold-leaf figurine on a wooden base, collectible statuette, fine detail"
+    },
+    {
+      "id": "objet-cartes",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic fan of collectible playing cards with a tuck box deck, worn edges, ornate card backs"
+    },
+    {
+      "id": "objet-bande-dessinee",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic stack of comic books and a glossy magazine, colorful covers without any readable text, slightly curled corners"
+    },
+    {
+      "id": "objet-piece-moteur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car turbocharger with an intercooler pipe, machined aluminum and polished steel, heat-tinted metal"
+    },
+    {
+      "id": "objet-accessoire-auto",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car accessory set: fuzzy dice, a pine tree air freshener and a small keychain, hanging on a rear-view mirror"
+    },
+    {
+      "id": "objet-optique",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of tactical binoculars with a laser rangefinder, matte black body, rubber grips, lens glints"
+    },
+    {
+      "id": "objet-camping",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic camping stove with a steel flashlight and a folding multitool, olive drab metal, field gear"
+    },
+    {
+      "id": "objet-entretien-arme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gun cleaning kit in an open canvas roll: rod, brushes, small oil bottle and a jar of grease"
+    },
+    {
+      "id": "objet-produit-conso",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic set of everyday consumer goods: a perfume bottle, a chrome lighter and a small toaster, glossy plastic and metal"
+    },
+    {
+      "id": "objet-cadeau",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gift box with ribbon next to a cardboard parcel with packing tape, slightly worn"
+    },
+    {
+      "id": "objet-ordinateur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic modern laptop open at an angle with a graphics card beside it, brushed aluminum, dark screen"
+    },
+    {
+      "id": "objet-console",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic game console with a controller and a VR headset, matte plastic and soft glowing indicator"
+    },
+    {
+      "id": "objet-casque-audio",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of over-ear studio headphones with a boom microphone, leather cushions, brushed metal headband"
+    },
+    {
+      "id": "objet-appareil-photo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic mirrorless camera with a large lens and a small action camera, black body, glass reflections"
+    },
+    {
+      "id": "objet-montre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic luxury wristwatch with a steel bracelet, domed sapphire glass, subtle blue dial, no readable branding"
+    },
+    {
+      "id": "objet-gemme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cut gemstone set: a diamond and a ruby in an open velvet jewel case, brilliant facets"
+    },
+    {
+      "id": "objet-lingot",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic stack of gold bars with a small velvet pouch, stamped but unreadable marks, warm reflections"
+    },
+    {
+      "id": "objet-machine-labo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial chemical reactor with pressure gauges, pipes and a freezer door, brushed stainless steel"
+    },
+    {
+      "id": "objet-coffre-fort",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy steel safe with a combination dial and handle, slightly open door revealing a dark interior"
+    },
+    {
+      "id": "objet-flacon",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medical vial rack with an ampule, a dropper bottle and a small microscope, glass and brass"
+    },
+    {
+      "id": "objet-circuit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic security module: a circuit board with a fuse, a signal decoder and a small alarm siren"
+    },
+    {
+      "id": "objet-barbele",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic coil of barbed wire with metal posts, rusted steel, sharp highlights"
+    },
+    {
+      "id": "objet-cigares",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic box of cigars with a few cigarettes and a gold lighter, polished wood and paper bands without text"
+    },
+    {
+      "id": "objet-sachet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic set of small evidence-style sachets and a brick-shaped package wrapped in plastic, neutral unlabeled"
+    },
+    {
+      "id": "objet-carte-acces",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic security access card on a lanyard with a magnetic stripe and a brass key tag, scratched plastic"
+    }
+  ]
+}

@@ -1173,6 +1173,606 @@
       "ilotsSupprimes": 44,
       "pixelsMagentaCorriges": 32138,
       "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-accessoire-auto": {
+      "sha256Original": "b3c9b0c8da36f14d4ae87bf8dcbf5f87cf62f9ce70bc9320c2f2763ae4d8456b",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "d2b93681d41c5e0417c0902fc657236d02988a0e64e3dc2c234f87931829b8f2",
+      "qualiteAuto": {
+        "magentaResidue": 0.04725,
+        "fill": 0.247,
+        "contrast32": 38.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.247,
+        "issues": ["résidu de fond 4.725%", "objet trop petit dans le cadre (25%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 29,
+      "pixelsMagentaCorriges": 6685,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-appareil-photo": {
+      "sha256Original": "711af72b707aa18ddbfa08d2f504dd052ad8b811c327258fa23ae6624ed14e1d",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "2b232da02e3c386a979efd593c4fd7a9863973a20f1185a2e3e02f4fee5a2f78",
+      "qualiteAuto": {
+        "magentaResidue": 0.09193,
+        "fill": 0.218,
+        "contrast32": 33.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.218,
+        "issues": ["résidu de fond 9.193%", "objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 44,
+      "pixelsMagentaCorriges": 13390,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-bande-dessinee": {
+      "sha256Original": "ca022b7f6ce62ffecca3dc4855d8832eac006dd27db143d337212961d1d47c42",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "0b009f1f800164054a9d85a0b7d7b4ae614a9ff4192bcaa8764201672c2868ec",
+      "qualiteAuto": {
+        "magentaResidue": 0.09662,
+        "fill": 0.279,
+        "contrast32": 36.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.279,
+        "issues": ["résidu de fond 9.662%", "objet trop petit dans le cadre (28%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 35,
+      "pixelsMagentaCorriges": 50030,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-barbele": {
+      "sha256Original": "2842443ca97473e690ab16a9f10f1e32d7efc718d5e7a6275b0a451aecb7a52d",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "77d7fbe2a7e27f7910d6afc30f543f2740bdd5dbedb0fec8c3872713e33e6cd6",
+      "qualiteAuto": {
+        "magentaResidue": 0.28104,
+        "fill": 0.167,
+        "contrast32": 30.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.167,
+        "issues": ["résidu de fond 28.104%", "objet trop petit dans le cadre (17%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 80,
+      "pixelsMagentaCorriges": 54274,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-cadeau": {
+      "sha256Original": "845ccf36a30e7c558f4149df7e1bb3361263be0f9638ce4afec53fa70125e75c",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "e6788f3eefb222e7d20b84cc32a4d04c1ecab4b806437dd0852bd78823d2b143",
+      "qualiteAuto": {
+        "magentaResidue": 0.08412,
+        "fill": 0.206,
+        "contrast32": 49.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.206,
+        "issues": ["résidu de fond 8.412%", "objet trop petit dans le cadre (21%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 21,
+      "pixelsMagentaCorriges": 29436,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-camping": {
+      "sha256Original": "2f5f44409d062fde679c9567617b524de4f0c30e97969e89e4833ef2a2061407",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "bd0ac62bb55f570b6f3a226ce56f00bcacee19f36e93c95afd88332d2dd653d9",
+      "qualiteAuto": {
+        "magentaResidue": 0.04011,
+        "fill": 0.209,
+        "contrast32": 47.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.209,
+        "issues": ["résidu de fond 4.011%", "objet trop petit dans le cadre (21%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 8,
+      "pixelsMagentaCorriges": 10518,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-carte-acces": {
+      "sha256Original": "844e1f8dc1916c55cb6be31a2dcb0537c6bfec30e26bd6530619e46a35eef17f",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "9f404cc75ea4f6b5ad36cf2426c01b88ec79a1700a2d5ebb20b4007a8e8b33d1",
+      "qualiteAuto": {
+        "magentaResidue": 0.06475,
+        "fill": 0.161,
+        "contrast32": 45.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.161,
+        "issues": ["résidu de fond 6.475%", "objet trop petit dans le cadre (16%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 2,
+      "pixelsMagentaCorriges": 32003,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-cartes": {
+      "sha256Original": "ae2753ffe9f84036a23d6f7e2b759680ce3cbaa130e20813130364b434456058",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "a01180642fdb1181b0ee2f2fde4beb660d10c3827885d44c37c372879599d440",
+      "qualiteAuto": {
+        "magentaResidue": 0.22087,
+        "fill": 0.207,
+        "contrast32": 45.4,
+        "semiTransparent": 0.0,
+        "opaque": 0.207,
+        "issues": ["résidu de fond 22.087%", "objet trop petit dans le cadre (21%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 75,
+      "pixelsMagentaCorriges": 43123,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-casque-audio": {
+      "sha256Original": "dce7bce996149a7f590bb7c8a3b7d461790480f68283fbc42a0456452d16695c",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "8f4e7cdbf3c7e1c7899066076592c54809ea423f7e5c69315c138667d385ba0a",
+      "qualiteAuto": {
+        "magentaResidue": 0.05944,
+        "fill": 0.231,
+        "contrast32": 47.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.231,
+        "issues": ["résidu de fond 5.944%", "objet trop petit dans le cadre (23%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 108,
+      "pixelsMagentaCorriges": 12062,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-cigares": {
+      "sha256Original": "e98d92c2c526894947dd4e20b1d8856842fc469f387e3cceb85dc202eea2cf94",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "99a605fc6deecf94e92a91a02065b5b7fc0339afdd6c4dd764841e3bad1a0840",
+      "qualiteAuto": {
+        "magentaResidue": 0.00615,
+        "fill": 0.296,
+        "contrast32": 35.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.296,
+        "issues": ["résidu de fond 0.615%", "objet trop petit dans le cadre (30%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 67,
+      "pixelsMagentaCorriges": 2611,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-circuit": {
+      "sha256Original": "3c36106f0d8678846616b146f4ed2c1ad44081e11ff0431db2ac03b57037f8c5",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "2706837cccf4ca8d852574a95d245cd9f62dd92bdb449fe44f233f90392485e6",
+      "qualiteAuto": {
+        "magentaResidue": 0.07962,
+        "fill": 0.346,
+        "contrast32": 36.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.346,
+        "issues": ["résidu de fond 7.962%"],
+        "ok": false
+      },
+      "ilotsSupprimes": 17,
+      "pixelsMagentaCorriges": 31717,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-cloture": {
+      "sha256Original": "0afcc981e1f7a32d0dc41e23b4dd391a8cc325c4a80f9f17493f42acb6c19047",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "5e3e04923b938d16464756811e602aebb9f9ada6b451bb28ea92a4bceea311c0",
+      "qualiteAuto": {
+        "magentaResidue": 0.0457,
+        "fill": 0.118,
+        "contrast32": 15.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.118,
+        "issues": ["résidu de fond 4.570%", "objet trop petit dans le cadre (12%)", "contraste interne faible à 32 px (15)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 996,
+      "pixelsMagentaCorriges": 16316,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-coffre-fort": {
+      "sha256Original": "d44721743e6bc6f40fb6cc698e44c83fddd294ea80b3fa8966257c40d37d980c",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "d2a0149a28d1fda5d7ad0787ea441c59ddbebf331c2d27feffc15ae2dfac83d1",
+      "qualiteAuto": {
+        "magentaResidue": 0.10587,
+        "fill": 0.453,
+        "contrast32": 45.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.453,
+        "issues": ["résidu de fond 10.587%"],
+        "ok": false
+      },
+      "ilotsSupprimes": 39,
+      "pixelsMagentaCorriges": 55892,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-console": {
+      "sha256Original": "34bf9497cc64b99159c666f8ee507fb03a974f02dd1f06c58e3a24d51b60d7c1",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "1f43647c39f37428202d9c72b584f7da84593f77be439f464c8882aeae709a7c",
+      "qualiteAuto": {
+        "magentaResidue": 0.07657,
+        "fill": 0.191,
+        "contrast32": 37.7,
+        "semiTransparent": 0.0,
+        "opaque": 0.191,
+        "issues": ["résidu de fond 7.657%", "objet trop petit dans le cadre (19%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 25,
+      "pixelsMagentaCorriges": 17055,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-entrepot": {
+      "sha256Original": "45fff53953efe975d7edfb8448b0ddee89444a9c127a8cc055abd75f4e4047f1",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "76d64c82cf2393db06f4037b0ed62a0e604cdcfc462b6472a3af1bb274fd799a",
+      "qualiteAuto": {
+        "magentaResidue": 0.06398,
+        "fill": 0.251,
+        "contrast32": 23.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.251,
+        "issues": ["résidu de fond 6.398%", "objet trop petit dans le cadre (25%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 51,
+      "pixelsMagentaCorriges": 21190,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-entretien-arme": {
+      "sha256Original": "231519d7df30d1025662bfdcf8e6b3fb4778e9d9d04ce365727d86324cd09d76",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "03cf03110cffe5c4b7d1e9129106c7339d0e92ddba98920d1c232cd028c184b5",
+      "qualiteAuto": {
+        "magentaResidue": 0.00777,
+        "fill": 0.326,
+        "contrast32": 34.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.326,
+        "issues": ["résidu de fond 0.777%"],
+        "ok": false
+      },
+      "ilotsSupprimes": 0,
+      "pixelsMagentaCorriges": 4988,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-flacon": {
+      "sha256Original": "887044b7699c6e318dfba4eb48706d7b92853d87a2dc2ba40c688f5ae73550a3",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "c3c5dc3692a9cb0a6a8f758ac47b63f2f8868467d35715c30a1a8f593b95b7ab",
+      "qualiteAuto": {
+        "magentaResidue": 0.12452,
+        "fill": 0.126,
+        "contrast32": 30.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.126,
+        "issues": ["résidu de fond 12.452%", "objet trop petit dans le cadre (13%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 57,
+      "pixelsMagentaCorriges": 18041,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-gemme": {
+      "sha256Original": "d8666f4cbb454ac185725cf96fcbd36ba50a361ce9679f497cdc02c20070f073",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "2f77ea6a886ca949e4496ed4ca4a03a1145de9db1832b91e8f6f3b33252a7bba",
+      "qualiteAuto": {
+        "magentaResidue": 0.155,
+        "fill": 0.227,
+        "contrast32": 45.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.227,
+        "issues": ["résidu de fond 15.500%", "objet trop petit dans le cadre (23%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 96,
+      "pixelsMagentaCorriges": 16705,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-laboratoire": {
+      "sha256Original": "5e83f61d2e0d08c9583a1c4c904df455ec34a8969c481b49d70e5a29a1b8844e",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "68326717a3c8a576ff0e35b53431aceedfa2e0015aa9e0f0110bcd91dc82bdbc",
+      "qualiteAuto": {
+        "magentaResidue": 0.08701,
+        "fill": 0.259,
+        "contrast32": 33.3,
+        "semiTransparent": 0.0,
+        "opaque": 0.259,
+        "issues": ["résidu de fond 8.701%", "objet trop petit dans le cadre (26%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 24,
+      "pixelsMagentaCorriges": 25671,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-lingot": {
+      "sha256Original": "6ed70acf267e0e876e4c9b8520db9fa66c2d00f4a01114c97c21af35ce4dcd7e",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "f2cb19633b4310fdf0e840e1de2dda9212b58bf875d0eb30e0ccc4c505a7ea6d",
+      "qualiteAuto": {
+        "magentaResidue": 0.00017,
+        "fill": 0.294,
+        "contrast32": 47.4,
+        "semiTransparent": 0.0,
+        "opaque": 0.294,
+        "issues": ["objet trop petit dans le cadre (29%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 7,
+      "pixelsMagentaCorriges": 123,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-machine-labo": {
+      "sha256Original": "a66ec65d2a84cebb4493d06a8b32d8718c293382cdd99dd0a5f37336e204ef97",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "c82dd55bfc072c05afe45df0324e6bd7a97823a7b955d7f4b80bed16e1fd1c78",
+      "qualiteAuto": {
+        "magentaResidue": 0.06539,
+        "fill": 0.197,
+        "contrast32": 45.4,
+        "semiTransparent": 0.0,
+        "opaque": 0.197,
+        "issues": ["résidu de fond 6.539%", "objet trop petit dans le cadre (20%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 56,
+      "pixelsMagentaCorriges": 35108,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-montre": {
+      "sha256Original": "82896f3adddd316575f3f481d8bc753d07fe953f7d9b9cebe4c6c3cdd4f0ada7",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "4130356fa1c58de1e43b78b332bfc759b7b5df91bf1ab20c592f6b96c6b8965b",
+      "qualiteAuto": {
+        "magentaResidue": 0.15511,
+        "fill": 0.244,
+        "contrast32": 38.9,
+        "semiTransparent": 0.0,
+        "opaque": 0.244,
+        "issues": ["résidu de fond 15.511%", "objet trop petit dans le cadre (24%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 44,
+      "pixelsMagentaCorriges": 13431,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-optique": {
+      "sha256Original": "4baeb04bbacdac5baf7d6ed6964a45cfaa4097d8838fdad03b3356f23a55e55e",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "f4fe5ba4c40cbe443b31e86ba66865822fb367b976066b7415fff97fe031f0e2",
+      "qualiteAuto": {
+        "magentaResidue": 0.07505,
+        "fill": 0.224,
+        "contrast32": 31.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.224,
+        "issues": ["résidu de fond 7.505%", "objet trop petit dans le cadre (22%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 30,
+      "pixelsMagentaCorriges": 14490,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-ordinateur": {
+      "sha256Original": "bdafed2ec910216cd8c41b41974f71e5b8261cab214485b63f8943b20d312151",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "ed21b4de68d8a8157ffb1d3f3a37fd4a25cf4b65397afb41b039a5c5a10ff501",
+      "qualiteAuto": {
+        "magentaResidue": 0.0326,
+        "fill": 0.29,
+        "contrast32": 41.2,
+        "semiTransparent": 0.0,
+        "opaque": 0.29,
+        "issues": ["résidu de fond 3.260%", "objet trop petit dans le cadre (29%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 12,
+      "pixelsMagentaCorriges": 32223,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-piece-moteur": {
+      "sha256Original": "622920ca54ad6f9a6e2af8a3c78017d02aa5c8e476b448912af44c4c8fd89659",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "bc50c6bfd8a408a7b16b559c79dbc4777c18e39b367e7b56791b57a8725f2aa1",
+      "qualiteAuto": {
+        "magentaResidue": 0.06559,
+        "fill": 0.256,
+        "contrast32": 58.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.256,
+        "issues": ["résidu de fond 6.559%", "objet trop petit dans le cadre (26%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 63,
+      "pixelsMagentaCorriges": 19053,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-produit-conso": {
+      "sha256Original": "94038a509b70b9037c5c838f22ad064344e2d917255d24e80602ab8462574b51",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "f8ca61ae29c36ca5b32d2ed316976cba5e5daad3c601c2dfa3e5a0f0117581d1",
+      "qualiteAuto": {
+        "magentaResidue": 0.07577,
+        "fill": 0.195,
+        "contrast32": 45.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.195,
+        "issues": ["résidu de fond 7.577%", "objet trop petit dans le cadre (20%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 31,
+      "pixelsMagentaCorriges": 14441,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-sachet": {
+      "sha256Original": "8c0c819937afcd11f4a0b392b771469dd52b826978fc7c89ba698f9ddb5c130a",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "7481bb94e3866cf1e08a1bf56ed5eee1f968dcbc103870dfb5a5b8e16636521f",
+      "qualiteAuto": {
+        "magentaResidue": 0.09106,
+        "fill": 0.164,
+        "contrast32": 50.8,
+        "semiTransparent": 0.0,
+        "opaque": 0.164,
+        "issues": ["résidu de fond 9.106%", "objet trop petit dans le cadre (16%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 23,
+      "pixelsMagentaCorriges": 23533,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-statuette": {
+      "sha256Original": "9026c7130974340b2e5a29de43582b6b198105d73ae854c6e4454429300f40e7",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "5fa4ba7b83783d90a6bc8901d60c2d03132237ed3a198847664687f8da76174e",
+      "qualiteAuto": {
+        "magentaResidue": 0.17672,
+        "fill": 0.21,
+        "contrast32": 35.0,
+        "semiTransparent": 0.0,
+        "opaque": 0.21,
+        "issues": ["résidu de fond 17.672%", "objet trop petit dans le cadre (21%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 20,
+      "pixelsMagentaCorriges": 31737,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-tableau": {
+      "sha256Original": "1de9cca3e4be69b5a8c9049781393b620518c7ec8089f465b1f6a86024ab2ccd",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "9c5ef357a6b4b19ef9ee3529d9577d306556f4de96a342685f7a93cf0e194975",
+      "qualiteAuto": {
+        "magentaResidue": 0.00955,
+        "fill": 0.524,
+        "contrast32": 41.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.524,
+        "issues": ["résidu de fond 0.955%"],
+        "ok": false
+      },
+      "ilotsSupprimes": 7,
+      "pixelsMagentaCorriges": 11387,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    },
+    "objet-titre-foncier": {
+      "sha256Original": "218e84da60060995469215c9866ce633e01a0f15656ad2843ae74c205d2f2264",
+      "seed": 51,
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "118f4d5b205e6abf89b30cdd53ec036aa0b1c6cc983bf995a7fab401c98afa4e",
+      "qualiteAuto": {
+        "magentaResidue": 0.00376,
+        "fill": 0.175,
+        "contrast32": 62.1,
+        "semiTransparent": 0.0,
+        "opaque": 0.175,
+        "issues": ["objet trop petit dans le cadre (18%)"],
+        "ok": false
+      },
+      "ilotsSupprimes": 5,
+      "pixelsMagentaCorriges": 2055,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
     }
   },
   "echecDetourage": []

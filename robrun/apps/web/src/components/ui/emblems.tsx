@@ -3,6 +3,8 @@
  * glossaire, lieu). Dessins au trait, sans reprise d'image du jeu ni d'une source tierce : ce sont des illustrations génériques d'une
  * catégorie, jamais des captures ou visuels officiels de ROB RUN. Purement décoratifs (aria-hidden), moins de 2 Ko chacun.
  */
+import { iconSrc } from '@/lib/game-icons';
+
 export type EmblemKind = 'key' | 'vault' | 'armor' | 'item' | 'guide' | 'mechanic' | 'tip' | 'glossary' | 'location';
 
 const E: Record<EmblemKind, React.ReactNode> = {
@@ -90,7 +92,37 @@ export const emblemKindOf = (kind: string): EmblemKind =>
     }) as Record<string, EmblemKind | undefined>
   )[kind] ?? 'item';
 
+/**
+ * Illustration RASTER originale (phase 13.7) de chaque famille : objets détourés (classes génériques) ou petites scènes ; le dessin au
+ * trait d'origine ne sert plus que de repli si le fichier manque au manifeste. Jamais une image du jeu.
+ */
+const EMBLEM_ART: Record<EmblemKind, { icon: string } | { scene: string }> = {
+  key: { icon: 'objet-cle' },
+  vault: { icon: 'objet-caisse' },
+  armor: { icon: 'objet-armure' },
+  item: { icon: 'objet-sac' },
+  guide: { scene: 'cat-guides' },
+  mechanic: { scene: 'cat-mecaniques' },
+  tip: { scene: 'cat-astuces' },
+  glossary: { scene: 'cat-glossaire' },
+  location: { scene: 'cat-braquages' },
+};
+
 export function Emblem({ kind, className = '' }: { kind: EmblemKind; className?: string }) {
+  const art = EMBLEM_ART[kind];
+  if ('scene' in art) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- illustration statique locale décorative
+      <img src={`/scenes/${art.scene}.webp`} alt="" aria-hidden="true" loading="lazy" className={`${className} rounded-md object-cover`} />
+    );
+  }
+  const src = iconSrc(art.icon, 256);
+  if (src) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- icône statique locale décorative
+      <img src={src} alt="" aria-hidden="true" loading="lazy" className={`${className} object-contain`} />
+    );
+  }
   return (
     <svg
       viewBox="0 0 120 64"

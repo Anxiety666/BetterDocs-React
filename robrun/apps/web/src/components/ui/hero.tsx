@@ -166,10 +166,18 @@ export function PageHero({
         {actions}
       </header>
     );
-  if (variant === 'functional')
+  if (variant === 'functional') {
+    // Administration : bandeau illustré discret quand une scène existe (fonds originaux 13.7), sinon l'en-tête texte d'origine.
+    const fphoto = scene ? SCENE_PHOTOS[scene] : undefined;
     return (
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-white/5 pb-5">
-        <div className="min-w-0">
+      <header
+        className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-2${fphoto ? ' hero min-h-28 px-4 py-4 sm:min-h-40 sm:px-8 sm:py-6' : ' border-b border-white/5 pb-5'}`}
+      >
+        {fphoto && scene && <ScenePhoto name={scene} />}
+        {fphoto && icon && (
+          <GameIcon id={icon} size={88} className="pointer-events-none absolute bottom-4 right-8 z-10 hidden drop-shadow-2xl lg:block" />
+        )}
+        <div className="relative min-w-0">
           <p className="text-xs font-medium text-muted">{eyebrow ?? u.label}</p>
           <h1 className="display mt-1 text-balance text-2xl sm:text-3xl">{title}</h1>
           {/* Téléphone : pas de second dépliant ici, le bandeau d'aide (AdminGuide) explique déjà la page. */}
@@ -178,6 +186,7 @@ export function PageHero({
         {actions}
       </header>
     );
+  }
   if (variant === 'contextual')
     return (
       <header>

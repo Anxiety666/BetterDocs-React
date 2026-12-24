@@ -1,0 +1,17 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-accessoire-auto",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of fuzzy dice and a pine tree air freshener, glossy red dice with white pips, standing on the ground, centered, no car"
+    },
+    {
+      "id": "objet-casque-audio",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of over-ear studio headphones standing upright on a stand, black leather cushions, brushed steel headband, centered, whole object visible"
+    }
+  ]
+}
