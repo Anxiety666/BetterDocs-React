@@ -56,6 +56,7 @@ export const PAGES = [
   ['proprio', '/admin/commandement', 'admin-commandement'],
   ['proprio', '/admin', 'admin'],
   ['proprio', '/admin/automatisation', 'admin-automatisation'],
+  ['proprio', '/admin/automatisation/studio', 'admin-automatisation-studio'],
   ['proprio', '/admin/rappels', 'admin-rappels'],
   ['proprio', '/admin/configuration', 'admin-configuration'],
   ['proprio', '/admin/sante', 'admin-sante'],

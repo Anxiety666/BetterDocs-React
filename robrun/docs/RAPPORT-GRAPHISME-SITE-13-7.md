@@ -41,3 +41,12 @@ Inchangé : aucune image du jeu sans autorisation écrite de l'éditeur ; les 49
 - Les illustrations de classe d'armes évoquent des silhouettes classiques (fusil à crosse bois, etc.) : ce sont des types génériques, pas des modèles du jeu. Le troisième style de fusil à pompe (semi-automatique) a été retiré de la rotation : il ressemblait à un fusil d'assaut.
 - Non câblés : emblèmes POCKET/SMART AUTOMATION, six fonds de page, états de chargement animés.
 - Les silhouettes au trait restent dans `glyphs.tsx` (repli), conformément à `docs/AUDIT-SVG-DECORATIFS-13-7.md`.
+
+## Suite : fonds, bandeaux d'administration, emblèmes raster, couverture des objets
+
+- **Bandeaux d'administration** : la variante `functional` de `PageHero` accepte une photo de scène (`sceneOf` : `fond-atelier-automation`, `fond-quartier-general`, `fond-commandement-nuit`, `fond-live-alerte`, `fond-progression-active`). L'écran de chargement des pages privées utilise `fond-chargement`.
+- **`Emblem` (accueil, encyclopédie)** : rendu raster (icônes `objet-*`, scènes `cat-*`), l'ancien trait SVG reste le repli.
+- **Couverture visuelle des 495 objets** (`scripts/visual-coverage-13-7.ts`, `docs/COUVERTURE-VISUELLE-13-7.md`) : avant ce lot 471/495 (95,2 %, les 24 « structures » restaient en silhouette) ; après : **495/495 (100 %) par illustration ORIGINALE de classe**, **0/495 (0 %) par image authentique du jeu** (aucune autorisation écrite). Les deux taux restent distincts partout.
+- **Affinage par identifiant** (`SLUG_ART` dans `glyph-kind.ts`) : 30 sous-classes (montres, ordinateurs, flacons, coffres-forts…) pour réduire la répétition ; toujours génériques, jamais l'image d'un objet précis.
+- **Détourage** : `tools/imagegen/site-13-7-despill.py` retire les traînées de clé magenta ; appliqué aux 30 nouveaux masters et à `emb-quartier-general` ; refusé sur les autres emblèmes (il retirait des zones violettes légitimes : masters restaurés depuis git).
+- **Défauts corrigés lors de l'audit navigateur (PC, iPhone SE, Pixel 7)** : en-têtes d'administration sans image, boutons « Tout marquer comme lu » / « Préférences » empilés et tronqués, frange magenta de la tour du quartier général, carte « Longhorn Van » en trait. Le calcul du solde de la Banque s'affiche bien après chargement (la capture précédente était trop rapide).
