@@ -8,6 +8,7 @@ import {
   handleNotificationsList,
   handleNotificationsRead,
 } from '@/server/handlers/notifications';
+import { testPrisma } from '../../../test-support/db';
 import { call, json, member, R, request, setupPhase2, type Env, type LoginResult } from './phase2-helpers';
 
 /** 13.7 — centre de notifications : isolement par membre, doublons, regroupement, préférences, horaires silencieux, aucun envoi externe. */
@@ -17,7 +18,8 @@ const db = () => env.deps.prisma;
 beforeEach(async () => {
   resetLocalRateLimits();
   env = await setupPhase2();
-  await db().$executeRawUnsafe('TRUNCATE "UserNotification","NotificationPrefs","RateLimitBucket" CASCADE');
+  // Remise à zéro : TRUNCATE n'est pas accordé au rôle restreint de l'application (CI), on passe par le propriétaire de test.
+  await testPrisma().$executeRawUnsafe('TRUNCATE "UserNotification","NotificationPrefs","RateLimitBucket" CASCADE');
 });
 
 const Rq = (path: string, s: LoginResult | null, method = 'GET', body?: unknown, extra: Parameters<typeof request>[1] = {}) =>
