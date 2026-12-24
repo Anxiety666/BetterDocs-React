@@ -54,7 +54,7 @@ describe('embeds réels', () => {
     for (const name of ['niveau', 'aide']) {
       const last = (await slash(c, name, p.id)).edits.at(-1)!;
       const thumb = (last.embeds as { thumbnail?: { url: string } }[])[0]?.thumbnail?.url;
-      expect(thumb, `/${name}`).toMatch(/^https:\/\/clan\.example\/icons\/(niveau-[1-5]|bot-embleme)-128\.webp$/u);
+      expect(thumb, `/${name}`).toMatch(/^https:\/\/clan\.example\/icons\/(niveau-[1-5]|ecusson-\d+|bot-embleme)-128\.webp$/u);
     }
   });
 

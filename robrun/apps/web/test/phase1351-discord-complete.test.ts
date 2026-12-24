@@ -107,7 +107,7 @@ describe('commandes de progression : identité visible, limites respectées', ()
       checkDiscordLimits(last);
       if (name !== 'objectifs') expect(last.embeds![0]!.color, name).toBe(tint);
       if (name !== 'objectifs')
-        expect(last.embeds![0]!.thumbnail?.url, name).toMatch(/^https:\/\/clan\.example\/icons\/niveau-\d-128\.webp$/);
+        expect(last.embeds![0]!.thumbnail?.url, name).toMatch(/^https:\/\/clan\.example\/icons\/(?:niveau-\d|ecusson-\d+)-128\.webp$/);
       if (name === 'niveau' || name === 'titres') {
         const labels = last.components!.flatMap((r) => r.components.map((b) => b.label));
         expect(labels).toContain(name === 'niveau' ? 'Ma collection' : 'Atelier');
@@ -171,7 +171,7 @@ describe('annonces de progression enrichies', () => {
     expect(built).not.toBeNull();
     {
       const e = built!.embeds[0] as { thumbnail?: { url: string }; color: number };
-      expect(e.thumbnail?.url).toMatch(/\/icons\/niveau-\d-128\.webp$/);
+      expect(e.thumbnail?.url).toMatch(/\/icons\/(?:niveau-\d|ecusson-\d+)-128\.webp$/);
       expect(typeof e.color).toBe('number');
     }
     gallery.push(

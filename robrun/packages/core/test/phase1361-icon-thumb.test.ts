@@ -82,7 +82,9 @@ describe('bannières Discord (13.6.1, catalogue complémentaire)', () => {
   });
   it('chaque bannière annoncée existe réellement dans les scènes publiques', () => {
     for (const name of DISCORD_BANNERS) {
-      expect(() => readFileSync(join(ROOT, 'apps/web/public/scenes', `discord-${name}.webp`)), name).not.toThrow();
+      // Le fichier visé est celui de l'URL réellement construite (préfixe `disc-` pour les bannières de la phase 13.7, `discord-` pour les six historiques).
+      const file = new URL(bannerImage('https://exemple.test', name)!.url).pathname.split('/').pop()!;
+      expect(() => readFileSync(join(ROOT, 'apps/web/public/scenes', file)), name).not.toThrow();
     }
   });
   it('un site en http laisse départ et opération strictement sans image', () => {

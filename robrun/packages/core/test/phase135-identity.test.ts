@@ -57,16 +57,16 @@ describe('collection : déblocages dérivés, rétroactifs, sans écriture d’e
 
   it('une récompense secrète verrouillée ne révèle ni son nom, ni sa condition, ni sa progression', async () => {
     const u = await member('curieux');
-    const s = item(await catalogue(u.id), 'special:bibliothecaire');
-    expect(s.locked).toBe(true);
-    expect(s.label).toBe('Récompense secrète');
-    expect(s.condition).toBeNull();
-    expect(s.progress).toBeNull();
-    expect(s.icon).toBeNull();
-    expect(JSON.stringify(s)).not.toMatch(/ibliothécaire|parcours/);
-    const t = item(await catalogue(u.id), 'trophy:secret-demarrage');
-    expect(t.label).toBe('Récompense secrète');
-    expect(t.condition).toBeNull();
+    // 13.7 §1 : l'identifiant d'une récompense secrète verrouillée est opaque (il ne révèle plus sa clé) : on les repère par leur étiquette neutre.
+    const secrets = (await catalogue(u.id)).items.filter((i) => i.label === 'Récompense secrète');
+    expect(secrets.length).toBeGreaterThanOrEqual(2);
+    for (const s of secrets) {
+      expect(s.locked).toBe(true);
+      expect(s.condition).toBeNull();
+      expect(s.progress).toBeNull();
+      expect(s.icon).toBeNull();
+      expect(JSON.stringify(s)).not.toMatch(/ibliothécaire|parcours|bibliothecaire|demarrage|semaine-de-feu/);
+    }
   });
 
   it('un membre sans droit financier ne voit aucun élément financier dans sa collection', async () => {

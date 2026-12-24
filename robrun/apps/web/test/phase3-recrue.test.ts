@@ -127,7 +127,13 @@ describe('rôle Recrue — identifiant, permissions et lecture seule stricte', (
     const pages = visibleRoutes(new Set(FINANCE_READER_PERMISSIONS)).map((r) => r.href);
     // '/aide' (phase 7.1) est ouverte à tout membre connecté et ne donne aucun droit.
     // '/en-partie' (phase 13.6) n'exige que `dashboard.view` : outils locaux (minuteurs, heure du clan), aucun droit ni donnée privée.
-    expect(pages.filter((p) => p !== '/aide' && p !== '/en-partie')).toEqual(['/tableau-de-bord', '/membres', '/classement', '/finances']);
+    // '/notifications' (centre de notifications personnel) n'exige aussi que `dashboard.view` : aucun droit ni donnée d'autrui.
+    expect(pages.filter((p) => p !== '/aide' && p !== '/en-partie' && p !== '/notifications')).toEqual([
+      '/tableau-de-bord',
+      '/membres',
+      '/classement',
+      '/finances',
+    ]);
     expect(pages).toContain('/aide');
   });
 });
