@@ -154,7 +154,7 @@ async function finish(
   extra: { messageId?: string; summary?: Record<string, string | number | boolean>; marks?: string[]; incidentIds?: string[] } = {},
 ) {
   const now = env.now();
-  await env.prisma.$transaction(async (tx) => {
+  const closed = await env.prisma.$transaction(async (tx) => {
     // Conditionné à l'état « en attente » : une exécution déjà terminée n'est jamais écrasée.
     const updated = await tx.automationRun.updateMany({
       where: { id: row.id, status: 'PENDING' },
@@ -166,7 +166,7 @@ async function finish(
         ...(status === 'SENT' ? { sentAt: now, messageId: extra.messageId ?? null } : {}),
       },
     });
-    if (updated.count !== 1) return;
+    if (updated.count !== 1) return false;
     if (status === 'SENT') {
       if (extra.marks?.length)
         await tx.automationItemMark.createMany({
@@ -183,9 +183,10 @@ async function finish(
       targetId: row.automationKey,
       details: code ? { code } : {},
     });
+    return true;
   });
   // SMART : compteur d'échecs consécutifs des exécutions PLANIFIÉES (un envoi réussi le remet à zéro ; au seuil, arrêt automatique).
-  if (row.kind === 'SCHEDULED' && (status === 'SENT' || (status === 'FAILED' && !NOT_A_FAILURE.has(code ?? '')))) {
+  if (closed && row.kind === 'SCHEDULED' && (status === 'SENT' || (status === 'FAILED' && !NOT_A_FAILURE.has(code ?? '')))) {
     const stopped = await recordRunOutcome(env.prisma, row.automationKey, status === 'SENT', code, now).catch(() => false);
     if (stopped)
       env.logger?.warn('Automatisation arrêtée automatiquement après des échecs répétés', { automation: row.automationKey, code });

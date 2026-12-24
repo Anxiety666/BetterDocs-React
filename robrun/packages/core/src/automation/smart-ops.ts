@@ -17,7 +17,7 @@ import {
   type ConfigIssue,
   type SmartView,
 } from './smart';
-import type { WorkshopTemplateView } from './workshop';
+import { isWorkshopEmpty, parseWorkshop, type WorkshopTemplateView } from './workshop';
 
 /** Conseil concret pour chaque cause d'échec (affiché sur l'arrêt automatique et dans l'historique). */
 export const ERROR_ADVICE: Record<string, string> = {
@@ -188,13 +188,20 @@ export async function importConfiguration(
   const cfgCheck = { params: data.params, days: data.days, windowStart: data.windowStart, windowEnd: data.windowEnd };
   const issues = detectIssues(def, cfgCheck, data.smart);
   if (issues.some((i) => i.level === 'error')) return { ok: false, code: 'invalid', issues };
+  // Tout ce que `PUT` réserve à `automation.advanced` : si le fichier diffère de l'état courant sur un champ avancé, ou apporte un atelier.
+  const current = await getAutomationConfig(prisma, automation);
+  if (!current) return { ok: false, code: 'unknown_automation' };
+  const sameDays = (a: number[], b: number[]) => a.length === b.length && a.every((d, i) => d === b[i]);
+  const w = parseWorkshop((data.smart as { workshop?: unknown }).workshop);
   const touchesAdvanced =
-    data.title !== null ||
-    data.body !== null ||
-    data.color !== null ||
-    data.delivery !== 'full' ||
-    data.days.length > 0 ||
-    data.windowStart !== null;
+    data.title !== current.title ||
+    data.body !== current.body ||
+    data.color !== current.color ||
+    data.delivery !== current.delivery ||
+    !sameDays(data.days, current.days) ||
+    data.windowStart !== current.windowStart ||
+    data.windowEnd !== current.windowEnd ||
+    (w.ok && !isWorkshopEmpty(w.workshop));
   if (touchesAdvanced && !canAdvanced) return { ok: false, code: 'advanced_required' };
   const saved = await saveAutomationConfig(
     prisma,
@@ -234,7 +241,8 @@ export async function duplicatePresentation(
   const to = await getAutomationConfig(prisma, toKey);
   const fromSmart = await getSmart(prisma, fromKey);
   if (!from || !to || !fromSmart || fromKey === toKey) return { ok: false, code: 'unknown_automation' };
-  if ((from.title !== null || from.body !== null || from.color !== null) && !canAdvanced) return { ok: false, code: 'advanced_required' };
+  if ((from.title !== null || from.body !== null || from.color !== null || !isWorkshopEmpty(fromSmart.workshop)) && !canAdvanced)
+    return { ok: false, code: 'advanced_required' };
   const r = await saveAutomationConfig(prisma, actor, toKey, { title: from.title, body: from.body, color: from.color }, now);
   if (!r.ok) return { ok: false, code: r.code, ...('field' in r && r.field ? { field: r.field } : {}) };
   const s = await saveSmart(

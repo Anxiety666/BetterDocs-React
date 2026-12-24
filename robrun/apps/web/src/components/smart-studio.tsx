@@ -589,10 +589,13 @@ function When({
 }) {
   return (
     <div className="space-y-4">
-      <p className="rounded-md bg-white/5 p-3 text-sm">
-        <strong>QUAND :</strong> {detail.rule.when || 'selon la programmation de l’automatisation'}.{' '}
-        <span className="text-dim">
-          Jours, plage horaire et salon se règlent dans le centre d’automatisation ; ici, le nom, la priorité et les garde-fous.
+      <p className="flex items-start gap-2 rounded-md bg-white/5 p-3 text-sm">
+        <GameIcon id="regle-planifiee" size={24} />
+        <span>
+          <strong>QUAND :</strong> {detail.rule.when || 'selon la programmation de l’automatisation'}.{' '}
+          <span className="text-dim">
+            Jours, plage horaire et salon se règlent dans le centre d’automatisation ; ici, le nom, la priorité et les garde-fous.
+          </span>
         </span>
       </p>
       <div className="grid gap-3 md:grid-cols-2">
@@ -1224,7 +1227,7 @@ function WorkshopTab({
           <ul className="space-y-1" aria-label="Modèles">
             {overview.templates.map((t) => (
               <li key={t.id} className="flex items-center gap-2 text-sm">
-                <GameIcon id="modele-sobre" size={20} />
+                <GameIcon id="modele-minimal" size={20} />
                 <span className="min-w-0 flex-1 truncate">{t.name}</span>
                 <button type="button" className="btn-quiet" disabled={!canAdvanced} onClick={() => applyTemplate(t.id)}>
                   Charger

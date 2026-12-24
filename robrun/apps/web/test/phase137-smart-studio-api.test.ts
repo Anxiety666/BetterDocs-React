@@ -124,8 +124,21 @@ describe('13.7 — Atelier SMART : actions, import, modèles, aperçu', () => {
   });
   it('import : fichier invalide 422, valide appliqué sans activer ni choisir de salon', async () => {
     expect((await act(manager, { action: 'import', data: { n: 1 } })).status).toBe(422);
+    const seed = {
+      banner: null,
+      thumbnail: null,
+      fields: [{ name: 'Astuce', value: 'Pensez à {site}', inline: false }],
+      buttons: [],
+      closing: 'Bon jeu',
+    };
+    expect((await put(advanced, { workshop: seed })).status).toBe(200);
     const exp = (await (await handleSmartGet(env.deps, request(base, o(manager)), KEY)).json()) as { export: unknown };
-    expect((await act(manager, { action: 'import', data: exp.export })).status).toBe(200);
+    // L'atelier dans le fichier exige automation.advanced (comme le PUT) ; un fichier « neutre » reste permis au gestionnaire.
+    expect((await act(manager, { action: 'import', data: exp.export })).status).toBe(403);
+    const neutral = JSON.parse(JSON.stringify(exp.export)) as { smart: { workshop?: unknown } };
+    neutral.smart.workshop = { banner: null, thumbnail: null, fields: [], buttons: [], closing: null };
+    expect((await act(manager, { action: 'import', data: neutral })).status).toBe(200);
+    expect((await act(advanced, { action: 'import', data: exp.export })).status).toBe(200);
     const cfg = await db().automationConfig.findUnique({ where: { key: KEY } });
     expect(cfg?.enabled ?? false).toBe(false);
     expect(cfg?.channelId ?? null).toBeNull();
