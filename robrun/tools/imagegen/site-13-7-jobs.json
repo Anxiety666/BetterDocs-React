@@ -1,383 +1,383 @@
 {
- "model": "tongyi-mai/z-image-turbo",
- "jobs": [
-  {
-   "id": "arme-fusil-standard",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic full-size automatic rifle in side profile, matte black polymer body, steel barrel, wooden-brown foregrip, short rail with a small red-dot sight, slightly diagonal pose"
-  },
-  {
-   "id": "arme-fusil-bullpup",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic bullpup-layout automatic rifle in side profile, magazine behind the grip, olive-drab polymer body, brushed steel parts, compact short body"
-  },
-  {
-   "id": "arme-fusil-mitrailleuse",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic belt-fed light machine gun in side profile, heavy perforated barrel shroud, bipod folded forward, ammunition belt hanging, dark steel and olive polymer"
-  },
-  {
-   "id": "arme-fusil-carabine",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic short carbine rifle in side profile, slim handguard, folding stock, tan cerakote finish and black steel, small iron sights"
-  },
-  {
-   "id": "arme-pm-compact",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic compact submachine gun in side profile, boxy receiver, long straight magazine, black steel with worn edges, short barrel"
-  },
-  {
-   "id": "arme-pm-pdw",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic personal defense weapon in side profile, futuristic smooth ergonomic body, translucent magazine on top, dark grey polymer with orange accent"
-  },
-  {
-   "id": "arme-pm-lourd",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic heavy-calibre submachine gun in side profile, wooden stock and handguard, blued steel, round drum magazine"
-  },
-  {
-   "id": "arme-pm-crosse",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic submachine gun with extended stock in side profile, black steel, perforated cooling sleeve, curved magazine"
-  },
-  {
-   "id": "arme-pompe-classique",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic pump-action shotgun in side profile, walnut wood stock and fore-end, blued steel barrel, tube magazine under the barrel"
-  },
-  {
-   "id": "arme-pompe-tactique",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic tactical shotgun in side profile, matte black synthetic stock, short barrel with heat shield, side shell holder with red shells"
-  },
-  {
-   "id": "arme-pompe-semi",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic semi-automatic combat shotgun in side profile, black and gunmetal, extended magazine tube, pistol grip, rail on top"
-  },
-  {
-   "id": "arme-pistolet-compact",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic compact semi-automatic pistol in side profile, stainless slide, black grip with texture, small sights"
-  },
-  {
-   "id": "arme-pistolet-lourd",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic heavy large-frame revolver in side profile, long barrel, polished steel with walnut grip, six-chamber cylinder"
-  },
-  {
-   "id": "arme-pistolet-service",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic full-size service pistol in side profile, black polymer frame, dark steel slide, rail under the barrel with small light"
-  },
-  {
-   "id": "arme-tireur-culasse",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic bolt-action marksman rifle in side profile, long barrel, scope mounted on top, wooden stock with leather cheek rest, bipod"
-  },
-  {
-   "id": "arme-grenade",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic hand grenade with a pin and safety lever, olive-green textured steel body, worn paint, brass fuse top"
-  },
-  {
-   "id": "arme-munitions",
-   "groupe": "weapons",
-   "format": "icone",
-   "sujet": "a generic open olive-drab metal ammunition box with stacked brass cartridges inside and a loose cartridge in front"
-  },
-  {
-   "id": "objet-voiture",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic rugged sedan car, three-quarter view, scratched dark metallic paint, reinforced bumper, chunky tyres"
-  },
-  {
-   "id": "objet-pickup",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic rugged pickup truck, three-quarter view, faded olive paint, roof rack, cargo bed with jerrycan"
-  },
-  {
-   "id": "objet-camion",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic heavy cargo truck, three-quarter view, rusty steel cab, canvas-covered cargo bed"
-  },
-  {
-   "id": "objet-helicoptere",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic light transport helicopter, three-quarter view, dark grey fuselage with orange stripe, main rotor and tail rotor"
-  },
-  {
-   "id": "objet-armure",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic body armor plate carrier vest in front view, dark green fabric, straps, front plate pocket, pouches"
-  },
-  {
-   "id": "objet-casque",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic ballistic helmet in three-quarter view, matte dark olive shell, chin strap, mounting rails"
-  },
-  {
-   "id": "objet-sac",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic large tactical backpack in three-quarter view, canvas and leather, buckles, side pockets, rolled mat on top"
-  },
-  {
-   "id": "objet-medical",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic first aid kit: a red-cross-free dark case, open, with bandages, an injector pen and a pill bottle"
-  },
-  {
-   "id": "objet-cle",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic heavy brass key with an engraved bow and a numbered steel tag, hanging on a small ring"
-  },
-  {
-   "id": "objet-outil",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic worn steel multitool set: a wrench crossed with a hammer, rubber grip handles"
-  },
-  {
-   "id": "objet-cargaison",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic sealed cargo manifest folder with a metal clip, tied with string, beside a small stamped metal plate"
-  },
-  {
-   "id": "objet-preuve",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic sealed evidence bag with a numbered tag, containing a small unlabeled flash drive and a keycard"
-  },
-  {
-   "id": "objet-trophee",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic bronze and silver collector trophy cup on a small black marble plinth"
-  },
-  {
-   "id": "objet-bouteille",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic dark glass bottle with a cork stopper and a blank paper label, amber liquid inside"
-  },
-  {
-   "id": "objet-piece-vehicule",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic car engine part: a steel and brass turbocharger with cooling fins"
-  },
-  {
-   "id": "objet-drogue",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic sealed pharmacy pouch of white pills and a small glass vial, blank labels"
-  },
-  {
-   "id": "objet-liasse",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic bundle of banknotes bound by a paper band, blank plain notes with no printed designs, beside a gold coin"
-  },
-  {
-   "id": "objet-jeton",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic stack of casino chips in dark red, black and gold, with a plain engraved rim"
-  },
-  {
-   "id": "objet-electronique",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic rugged field phone with a thick antenna and a cracked screen glow, beside a circuit board"
-  },
-  {
-   "id": "objet-bijou",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic gold necklace with a large cut red gemstone pendant on a small black velvet pad"
-  },
-  {
-   "id": "objet-caisse",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic wooden supply crate with iron corner plates and a rope handle, lid slightly open"
-  },
-  {
-   "id": "objet-equipement",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic field gear roll: belt, canteen, small pouch and a flashlight arranged together"
-  },
-  {
-   "id": "objet-meuble",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic metal filing cabinet with two drawers, worn dark green paint, brass handles and a small padlock"
-  },
-  {
-   "id": "objet-etabli",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic heavy wooden workbench with a vise, hanging tools and a lamp"
-  },
-  {
-   "id": "objet-cadenas",
-   "groupe": "objets",
-   "format": "icone",
-   "sujet": "a generic massive brass padlock with a reinforced steel shackle, scratched and heavy"
-  },
-  {
-   "id": "emb-academy",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for a training academy: dark steel shield with a verdigris-green enamel field, an open brass-bound book with engraved pages crowned by a small laurel wreath, riveted rim, subtle scratches"
-  },
-  {
-   "id": "emb-strategy",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for a strategy centre: dark steel shield with a deep blue enamel field, a brass tactical chess knight over a folded map grid, riveted silver rim"
-  },
-  {
-   "id": "emb-intelligence",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for an intelligence service: dark steel shield with a violet enamel field, a large brass eye with an engraved iris above two small antenna lines, riveted rim"
-  },
-  {
-   "id": "emb-live",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for a live monitoring desk: dark steel shield with a teal enamel field, a brass broadcast beacon with three engraved signal arcs, a small amber lamp, riveted rim"
-  },
-  {
-   "id": "emb-command",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for a command centre: heavy blackened steel shield with a crimson enamel field, a brass eight-pointed command star over two signal pennants, riveted gold rim"
-  },
-  {
-   "id": "emb-progression",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for a progression track: dark steel shield with an amber enamel field, a brass ascending staircase leading to a laurel crown, riveted bronze rim"
-  },
-  {
-   "id": "emb-pocket",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic emblem for a pocket companion: a small dark leather and steel pocket watch with a brass compass dial, riveted case, short chain"
-  },
-  {
-   "id": "emb-automation",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "an emblem for an automation workshop: a large brass cogwheel set into a dark steel ring, a small glowing amber lens at the centre, fine engraved circuit-like lines on the teeth, oil-darkened metal"
-  },
-  {
-   "id": "emb-encyclopedie",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic shield emblem for an encyclopedia: dark steel shield with an ochre enamel field, a brass-bound thick tome with a bookmark ribbon and a small lantern above, riveted rim"
-  },
-  {
-   "id": "emb-quartier-general",
-   "groupe": "univers",
-   "format": "icone",
-   "sujet": "a heraldic emblem for a headquarters: a brass and dark steel fortress gate tower with a banner and a lit window, set in a riveted round plate"
-  },
-  {
-   "id": "cat-braquages",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a vault door room: heavy steel vault door ajar with warm light inside, scattered tools on a table, dim industrial lamp"
-  },
-  {
-   "id": "cat-guides",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a worn wooden desk with an open field manual, a brass lamp, folded maps and a mug, concrete bunker wall"
-  },
-  {
-   "id": "cat-mecaniques",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a workshop wall of gears, valves and pipes with a gauge glowing amber, steel catwalk, steam"
-  },
-  {
-   "id": "cat-astuces",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a tactical bulletin board in a bunker with pinned notes, string and a hanging bulb, brass desk lamp"
-  },
-  {
-   "id": "cat-glossaire",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a library cabinet with many small drawers and brass labels, an old lamp and a thick dictionary on the counter"
-  },
-  {
-   "id": "fond-chargement",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a dim industrial hangar seen through fog, a single lamp swinging slowly, a long calm dark area on the left side"
-  },
-  {
-   "id": "fond-progression-active",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a stone and steel staircase rising to a lit platform with banners, warm light from above, calm dark left side"
-  },
-  {
-   "id": "fond-commandement-nuit",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a night command room with a big glowing map table, red and amber lights, empty seats, calm dark left side"
-  },
-  {
-   "id": "fond-live-alerte",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a monitoring wall of dark screens with one amber alert glowing, cables, cold teal ambience, calm dark left side"
-  },
-  {
-   "id": "fond-atelier-automation",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "an automation workshop with conveyor rails, brass relay boxes and small indicator lamps in a row, calm dark left side"
-  },
-  {
-   "id": "fond-quartier-general",
-   "groupe": "scenes",
-   "format": "carte",
-   "sujet": "a fortified courtyard at dusk with a command building, lanterns and sandbags, calm dark left side"
-  }
- ]
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "arme-fusil-standard",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic full-size automatic rifle in side profile, matte black polymer body, steel barrel, wooden-brown foregrip, short rail with a small red-dot sight, slightly diagonal pose"
+    },
+    {
+      "id": "arme-fusil-bullpup",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic bullpup-layout automatic rifle in side profile, magazine behind the grip, olive-drab polymer body, brushed steel parts, compact short body"
+    },
+    {
+      "id": "arme-fusil-mitrailleuse",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic belt-fed light machine gun in side profile, heavy perforated barrel shroud, bipod folded forward, ammunition belt hanging, dark steel and olive polymer"
+    },
+    {
+      "id": "arme-fusil-carabine",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic short carbine rifle in side profile, slim handguard, folding stock, tan cerakote finish and black steel, small iron sights"
+    },
+    {
+      "id": "arme-pm-compact",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic compact submachine gun in side profile, boxy receiver, long straight magazine, black steel with worn edges, short barrel"
+    },
+    {
+      "id": "arme-pm-pdw",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic personal defense weapon in side profile, futuristic smooth ergonomic body, translucent magazine on top, dark grey polymer with orange accent"
+    },
+    {
+      "id": "arme-pm-lourd",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic heavy-calibre submachine gun in side profile, wooden stock and handguard, blued steel, round drum magazine"
+    },
+    {
+      "id": "arme-pm-crosse",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic submachine gun with extended stock in side profile, black steel, perforated cooling sleeve, curved magazine"
+    },
+    {
+      "id": "arme-pompe-classique",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic pump-action shotgun in side profile, walnut wood stock and fore-end, blued steel barrel, tube magazine under the barrel"
+    },
+    {
+      "id": "arme-pompe-tactique",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic tactical shotgun in side profile, matte black synthetic stock, short barrel with heat shield, side shell holder with red shells"
+    },
+    {
+      "id": "arme-pompe-semi",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic semi-automatic combat shotgun in side profile, black and gunmetal, extended magazine tube, pistol grip, rail on top"
+    },
+    {
+      "id": "arme-pistolet-compact",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic compact semi-automatic pistol in side profile, stainless slide, black grip with texture, small sights"
+    },
+    {
+      "id": "arme-pistolet-lourd",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic heavy large-frame revolver in side profile, long barrel, polished steel with walnut grip, six-chamber cylinder"
+    },
+    {
+      "id": "arme-pistolet-service",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic full-size service pistol in side profile, black polymer frame, dark steel slide, rail under the barrel with small light"
+    },
+    {
+      "id": "arme-tireur-culasse",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic bolt-action marksman rifle in side profile, long barrel, scope mounted on top, wooden stock with leather cheek rest, bipod"
+    },
+    {
+      "id": "arme-grenade",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic hand grenade with a pin and safety lever, olive-green textured steel body, worn paint, brass fuse top"
+    },
+    {
+      "id": "arme-munitions",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic open olive-drab metal ammunition box with stacked brass cartridges inside and a loose cartridge in front"
+    },
+    {
+      "id": "objet-voiture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged sedan car, three-quarter view, scratched dark metallic paint, reinforced bumper, chunky tyres"
+    },
+    {
+      "id": "objet-pickup",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged pickup truck, three-quarter view, faded olive paint, roof rack, cargo bed with jerrycan"
+    },
+    {
+      "id": "objet-camion",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy cargo truck, three-quarter view, rusty steel cab, canvas-covered cargo bed"
+    },
+    {
+      "id": "objet-helicoptere",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic light transport helicopter, three-quarter view, dark grey fuselage with orange stripe, main rotor and tail rotor"
+    },
+    {
+      "id": "objet-armure",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic body armor plate carrier vest in front view, dark green fabric, straps, front plate pocket, pouches"
+    },
+    {
+      "id": "objet-casque",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic ballistic helmet in three-quarter view, matte dark olive shell, chin strap, mounting rails"
+    },
+    {
+      "id": "objet-sac",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic large tactical backpack in three-quarter view, canvas and leather, buckles, side pockets, rolled mat on top"
+    },
+    {
+      "id": "objet-medical",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic first aid kit: a red-cross-free dark case, open, with bandages, an injector pen and a pill bottle"
+    },
+    {
+      "id": "objet-cle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy brass key with an engraved bow and a numbered steel tag, hanging on a small ring"
+    },
+    {
+      "id": "objet-outil",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic worn steel multitool set: a wrench crossed with a hammer, rubber grip handles"
+    },
+    {
+      "id": "objet-cargaison",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sealed cargo manifest folder with a metal clip, tied with string, beside a small stamped metal plate"
+    },
+    {
+      "id": "objet-preuve",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sealed evidence bag with a numbered tag, containing a small unlabeled flash drive and a keycard"
+    },
+    {
+      "id": "objet-trophee",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bronze and silver collector trophy cup on a small black marble plinth"
+    },
+    {
+      "id": "objet-bouteille",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic dark glass bottle with a cork stopper and a blank paper label, amber liquid inside"
+    },
+    {
+      "id": "objet-piece-vehicule",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car engine part: a steel and brass turbocharger with cooling fins"
+    },
+    {
+      "id": "objet-drogue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sealed pharmacy pouch of white pills and a small glass vial, blank labels"
+    },
+    {
+      "id": "objet-liasse",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bundle of banknotes bound by a paper band, blank plain notes with no printed designs, beside a gold coin"
+    },
+    {
+      "id": "objet-jeton",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic stack of casino chips in dark red, black and gold, with a plain engraved rim"
+    },
+    {
+      "id": "objet-electronique",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged field phone with a thick antenna and a cracked screen glow, beside a circuit board"
+    },
+    {
+      "id": "objet-bijou",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold necklace with a large cut red gemstone pendant on a small black velvet pad"
+    },
+    {
+      "id": "objet-caisse",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wooden supply crate with iron corner plates and a rope handle, lid slightly open"
+    },
+    {
+      "id": "objet-equipement",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic field gear roll: belt, canteen, small pouch and a flashlight arranged together"
+    },
+    {
+      "id": "objet-meuble",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic metal filing cabinet with two drawers, worn dark green paint, brass handles and a small padlock"
+    },
+    {
+      "id": "objet-etabli",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy wooden workbench with a vise, hanging tools and a lamp"
+    },
+    {
+      "id": "objet-cadenas",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic massive brass padlock with a reinforced steel shackle, scratched and heavy"
+    },
+    {
+      "id": "emb-academy",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for a training academy: dark steel shield with a verdigris-green enamel field, an open brass-bound book with engraved pages crowned by a small laurel wreath, riveted rim, subtle scratches"
+    },
+    {
+      "id": "emb-strategy",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for a strategy centre: dark steel shield with a deep blue enamel field, a brass tactical chess knight over a folded map grid, riveted silver rim"
+    },
+    {
+      "id": "emb-intelligence",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for an intelligence service: dark steel shield with a violet enamel field, a large brass eye with an engraved iris above two small antenna lines, riveted rim"
+    },
+    {
+      "id": "emb-live",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for a live monitoring desk: dark steel shield with a teal enamel field, a brass broadcast beacon with three engraved signal arcs, a small amber lamp, riveted rim"
+    },
+    {
+      "id": "emb-command",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for a command centre: heavy blackened steel shield with a crimson enamel field, a brass eight-pointed command star over two signal pennants, riveted gold rim"
+    },
+    {
+      "id": "emb-progression",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for a progression track: dark steel shield with an amber enamel field, a brass ascending staircase leading to a laurel crown, riveted bronze rim"
+    },
+    {
+      "id": "emb-pocket",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic emblem for a pocket companion: a small dark leather and steel pocket watch with a brass compass dial, riveted case, short chain"
+    },
+    {
+      "id": "emb-automation",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "an emblem for an automation workshop: a large brass cogwheel set into a dark steel ring, a small glowing amber lens at the centre, fine engraved circuit-like lines on the teeth, oil-darkened metal"
+    },
+    {
+      "id": "emb-encyclopedie",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic shield emblem for an encyclopedia: dark steel shield with an ochre enamel field, a brass-bound thick tome with a bookmark ribbon and a small lantern above, riveted rim"
+    },
+    {
+      "id": "emb-quartier-general",
+      "groupe": "univers",
+      "format": "icone",
+      "sujet": "a heraldic emblem for a headquarters: a brass and dark steel fortress gate tower with a banner and a lit window, set in a riveted round plate"
+    },
+    {
+      "id": "cat-braquages",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a vault door room: heavy steel vault door ajar with warm light inside, scattered tools on a table, dim industrial lamp"
+    },
+    {
+      "id": "cat-guides",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a worn wooden desk with an open field manual, a brass lamp, folded maps and a mug, concrete bunker wall"
+    },
+    {
+      "id": "cat-mecaniques",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a workshop wall of gears, valves and pipes with a gauge glowing amber, steel catwalk, steam"
+    },
+    {
+      "id": "cat-astuces",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a tactical bulletin board in a bunker with pinned notes, string and a hanging bulb, brass desk lamp"
+    },
+    {
+      "id": "cat-glossaire",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a library cabinet with many small drawers and brass labels, an old lamp and a thick dictionary on the counter"
+    },
+    {
+      "id": "fond-chargement",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a dim industrial hangar seen through fog, a single lamp swinging slowly, a long calm dark area on the left side"
+    },
+    {
+      "id": "fond-progression-active",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a stone and steel staircase rising to a lit platform with banners, warm light from above, calm dark left side"
+    },
+    {
+      "id": "fond-commandement-nuit",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a night command room with a big glowing map table, red and amber lights, empty seats, calm dark left side"
+    },
+    {
+      "id": "fond-live-alerte",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a monitoring wall of dark screens with one amber alert glowing, cables, cold teal ambience, calm dark left side"
+    },
+    {
+      "id": "fond-atelier-automation",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "an automation workshop with conveyor rails, brass relay boxes and small indicator lamps in a row, calm dark left side"
+    },
+    {
+      "id": "fond-quartier-general",
+      "groupe": "scenes",
+      "format": "carte",
+      "sujet": "a fortified courtyard at dusk with a command building, lanterns and sandbags, calm dark left side"
+    }
+  ]
 }
