@@ -14,6 +14,7 @@ export default async function AutomationPage() {
       ctx={ctx}
       current="/admin/automatisation"
       title="Centre d’automatisation"
+      pageIcon="emb-automation"
       subtitle="Rapports, rappels et alertes publiés par le bot. Tout est désactivé par défaut ; rien n’agit sur l’argent, les rôles ou les sanctions."
     >
       <AdminGuide

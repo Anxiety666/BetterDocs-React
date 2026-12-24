@@ -21,8 +21,13 @@ const prov137raw = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/prem
   retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
 };
 const prov137 = Object.fromEntries(Object.entries(prov137raw.retenues).filter(([, e]) => e.type === 'icone'));
+// 13.7 (site) : classes d'armes/objets, emblèmes d'univers (créations originales, graine 51) ; les scènes ne sont pas des icônes du manifeste.
+const provSiteRaw = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-site-13-7/provenance.json'), 'utf8')) as {
+  retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+};
+const provSite = Object.fromEntries(Object.entries(provSiteRaw.retenues).filter(([, e]) => e.type === 'icone'));
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137 },
+  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -31,7 +36,7 @@ const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/directio
 
 describe('catalogue graphique centralisé (13.4.2)', () => {
   it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
-    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137)));
+    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137), Object.keys(provSite)));
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
       expect(manifest.available, `${id} non retenu`).toContain(id);
@@ -49,7 +54,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
       expect(iconSrc(id, 64)).toBeNull();
     }
     expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(
-      catalogue.icones.length + Object.keys(prov1361.retenues).length + Object.keys(prov137).length - 4,
+      catalogue.icones.length + Object.keys(prov1361.retenues).length + Object.keys(prov137).length + Object.keys(provSite).length - 4,
     );
   });
 

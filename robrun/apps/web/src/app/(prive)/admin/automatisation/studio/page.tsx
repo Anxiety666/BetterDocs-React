@@ -13,6 +13,7 @@ export default async function SmartStudioPage() {
       ctx={ctx}
       current="/admin/automatisation/studio"
       title="Atelier SMART"
+      pageIcon="emb-automation"
       subtitle="Supervisez vos automatisations, réglez leurs conditions et composez leurs messages Discord avec un aperçu immédiat."
     >
       <AdminGuide

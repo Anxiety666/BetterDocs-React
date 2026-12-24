@@ -1,6 +1,11 @@
 {
   "_note": "Outil de développement uniquement (jamais importé par le site ni le bot). Aucune clé ici : voir docs/GUIDE-GENERATION-IMAGES.md.",
-  "providerOrder": ["huggingface", "comfyui", "pollinations", "gemini"],
+  "providerOrder": [
+    "huggingface",
+    "comfyui",
+    "pollinations",
+    "gemini"
+  ],
   "maxAttempts": 4,
   "maxRateLimitStrikes": 3,
   "rateLimitPauseMinutes": 20,
@@ -16,7 +21,10 @@
       "paid": false,
       "minIntervalSec": 50,
       "defaultModel": "black-forest-labs/flux.1-schnell",
-      "hosts": ["gen.pollinations.ai", "image.pollinations.ai"],
+      "hosts": [
+        "gen.pollinations.ai",
+        "image.pollinations.ai"
+      ],
       "disabled": true,
       "disabledReason": "Désactivé sur décision de l'utilisateur : quota gratuit partagé refusé systématiquement (402 FREE_LIMIT). Réactiver seulement après décision explicite (gratuit ou payant)."
     },
@@ -24,19 +32,25 @@
       "paid": false,
       "minIntervalSec": 20,
       "defaultModel": "black-forest-labs/FLUX.1-schnell",
-      "hosts": ["router.huggingface.co"]
+      "hosts": [
+        "router.huggingface.co"
+      ]
     },
     "comfyui": {
       "paid": false,
       "minIntervalSec": 5,
       "defaultModel": "workflow-defaut",
-      "hosts": ["127.0.0.1:8188"]
+      "hosts": [
+        "127.0.0.1:8188"
+      ]
     },
     "gemini": {
       "paid": true,
       "minIntervalSec": 10,
       "defaultModel": "gemini-2.5-flash-image",
-      "hosts": ["generativelanguage.googleapis.com"]
+      "hosts": [
+        "generativelanguage.googleapis.com"
+      ]
     }
   },
   "budget": {
@@ -60,9 +74,9 @@
     }
   },
   "questBudget": {
-    "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge | 2026-12-23 phase 13.7 : enveloppe 2,75 Quest (comparatif 0,40 + production 1,75 + reprises 0,60), cumul 3,1185 = 0,3685 + 2,75 ; jamais le solde payant ; aucune recharge",
+    "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge | 2026-12-23 phase 13.7 : enveloppe 2,75 Quest (comparatif 0,40 + production 1,75 + reprises 0,60), cumul 3,1185 = 0,3685 + 2,75 ; jamais le solde payant ; aucune recharge | 2026-12-24 : étape site-13-7 ≤ 1,50 Quest (cumul prévu ≤ 2,8525, sous le plafond global 3,1185)",
     "maxSpendPollen": 3.1185,
-    "stageMaxPollen": 0.4,
+    "stageMaxPollen": 0.5,
     "stages": {
       "catalogue-13-6-1": {
         "authorizedPollen": 0.38,
@@ -79,6 +93,10 @@
       "reprises-13-7": {
         "authorizedPollen": 0.6,
         "authorizedBy": "utilisateur, 2026-12-23 : reprises artistiques 0,60 maximum"
+      },
+      "site-13-7": {
+        "authorizedPollen": 1.5,
+        "authorizedBy": "utilisateur, 2026-12-24 : 62 ressources graphiques du site (classes d'armes et d'objets, emblèmes des univers, scènes), plafond supplémentaire 1,50 Quest, dans le plafond global de phase ; comparatif de modèles sur échantillon d'emblèmes inclus ; solde Quest exclusivement ; aucun prélèvement payant ; aucune recharge"
       }
     },
     "autoTopUp": "jamais",

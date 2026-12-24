@@ -19,15 +19,15 @@ export type Rarity = 'COMMON' | 'UNCOMMON' | 'RARE' | 'EPIC' | 'LEGENDARY';
 
 /** Icône d'univers (en-tête de page, cartes de l'accueil). `null` = aucune (administration : surface sobre). */
 export const UNIVERSE_ICON: Record<UniverseId, string | null> = {
-  home: 'univers-qg',
-  wiki: 'univers-encyclopedie',
-  strategy: 'univers-strategy',
-  academy: 'univers-academy',
-  intel: 'univers-intelligence',
-  live: 'univers-live',
-  command: 'univers-command-center',
+  home: 'emb-quartier-general',
+  wiki: 'emb-encyclopedie',
+  strategy: 'emb-strategy',
+  academy: 'emb-academy',
+  intel: 'emb-intelligence',
+  live: 'emb-live',
+  command: 'emb-command',
   clan: 'univers-banque',
-  progress: 'univers-progression',
+  progress: 'emb-progression',
   admin: null,
 };
 

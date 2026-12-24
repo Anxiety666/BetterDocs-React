@@ -43,6 +43,11 @@ const TILE_SCENE: Record<string, string | undefined> = {
   ARMOR: 'cat-protections',
   KEY: 'cat-cles-outils',
   ITEM: 'cat-collection',
+  HEIST: 'cat-braquages',
+  GUIDE: 'cat-guides',
+  MECHANIC: 'cat-mecaniques',
+  TIP: 'cat-astuces',
+  GLOSSARY: 'cat-glossaire',
 };
 const FEATURED = new Set<KnowledgeKind>(['WEAPON', 'HEIST', 'VEHICLE', 'GUIDE']);
 

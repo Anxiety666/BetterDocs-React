@@ -56,6 +56,7 @@ export default async function PocketPage() {
       ctx={ctx}
       current="/en-partie"
       title="En partie"
+      pageIcon="emb-pocket"
       subtitle="Tout ce qu’il faut sous le pouce pendant que vous jouez : rien n’est envoyé au jeu."
     >
       <EnPartie

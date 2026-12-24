@@ -38,7 +38,7 @@ export function GameItemVisual({
   label?: string;
 }) {
   const src = useGameImage(slug);
-  if (!src) return <Glyph kind={kind} className={className} />;
+  if (!src) return <Glyph kind={kind} seed={slug} className={className} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- fichier local pré-optimisé du catalogue central (jamais d'URL externe)
     <img

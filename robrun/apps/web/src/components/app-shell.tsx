@@ -186,6 +186,7 @@ export async function AppShell({
   current,
   title,
   subtitle,
+  pageIcon,
   hero,
   variant,
   back,
@@ -196,6 +197,8 @@ export async function AppShell({
   current: string;
   title: string;
   subtitle?: string;
+  /** Emblème d'en-tête propre à la page (sinon celui de l'univers). */
+  pageIcon?: string | null;
   /** Remplace le bandeau standard (accueil du joueur). */
   hero?: ReactNode;
   /** Composition de l'en-tête ; par défaut selon la nature de la page (`headerVariantOf`). */
@@ -315,6 +318,7 @@ export async function AppShell({
                 eyebrow={eyebrow ?? (ctx.isOwner && universe === 'admin' ? `${UNIVERSES.admin.label} · principal` : undefined)}
                 title={title}
                 subtitle={subtitle}
+                icon={pageIcon}
                 variant={variant ?? headerVariantOf(current)}
                 back={back}
                 scene={sceneOf(current)}

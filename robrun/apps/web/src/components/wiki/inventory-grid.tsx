@@ -93,7 +93,7 @@ export function InventoryGrid({ entries, label }: { entries: InvEntry[]; label: 
                   <GameItemVisual
                     slug={e.slug}
                     kind={glyphKindOf(`${e.kind} ${e.subtype ?? ''}`)}
-                    className="mt-3 h-10 w-full px-1 opacity-90"
+                    className="mt-2 h-14 w-full px-1"
                     imgClassName="object-contain"
                   />
                   <span className="line-clamp-2 w-full text-[11px] leading-tight">{e.name}</span>

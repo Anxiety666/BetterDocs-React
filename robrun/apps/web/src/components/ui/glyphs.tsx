@@ -3,7 +3,8 @@
  * Elles représentent une CLASSE d'objet (pistolet, fusil d'assaut…), jamais un modèle précis : ce sont des illustrations
  * génériques, à ne jamais présenter comme des captures ou des visuels officiels de ROB RUN. Purement décoratives (aria-hidden).
  */
-import { glyphKindOf, type GlyphKind } from '@/lib/glyph-kind';
+import { glyphArtId, glyphKindOf, type GlyphKind } from '@/lib/glyph-kind';
+import { iconSrc } from '@/lib/game-icons';
 
 export { glyphKindOf, type GlyphKind };
 
@@ -243,7 +244,14 @@ const P: Record<GlyphKind, React.ReactNode> = {
   ),
 };
 
-export function Glyph({ kind, className = '' }: { kind: GlyphKind; className?: string }) {
+export function Glyph({ kind, className = '', seed }: { kind: GlyphKind; className?: string; seed?: string | null }) {
+  const art = glyphArtId(kind, seed);
+  const src = art ? iconSrc(art, 256) : null;
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- illustration locale pré-dimensionnée (jamais d'URL externe)
+      <img src={src} alt="" aria-hidden="true" loading="lazy" decoding="async" className={`${className} object-contain`} />
+    );
   return (
     <svg
       viewBox="0 0 120 48"
@@ -265,7 +273,7 @@ export function Glyph({ kind, className = '' }: { kind: GlyphKind; className?: s
 export function GlyphNote() {
   return (
     <p className="text-xs text-muted">
-      Silhouettes et emblèmes : illustrations originales d’une classe d’arme, de véhicule ou d’une catégorie, pas des images du jeu.
+      Illustrations originales et génériques d’une classe d’arme, de véhicule ou d’objet (temporaires) : ce ne sont pas des images du jeu.
     </p>
   );
 }

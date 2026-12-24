@@ -75,3 +75,49 @@ function classify(raw: string | null | undefined): GlyphKind {
   if (/(car|voiture|vehicle|véhicule)/.test(t)) return 'car';
   return 'generic';
 }
+
+/**
+ * Illustrations raster ORIGINALES de CLASSE (phase 13.7, générées par IA, génériques et temporaires) : jamais l'image d'un objet précis.
+ * Plusieurs styles par classe pour éviter la répétition ; le style est choisi de façon stable par `seed` (identifiant de la fiche).
+ */
+export const GLYPH_ART: Partial<Record<GlyphKind, readonly string[]>> = {
+  pistol: ['arme-pistolet-compact', 'arme-pistolet-lourd', 'arme-pistolet-service'],
+  smg: ['arme-pm-compact', 'arme-pm-pdw', 'arme-pm-lourd', 'arme-pm-crosse'],
+  rifle: ['arme-fusil-standard', 'arme-fusil-bullpup', 'arme-fusil-mitrailleuse', 'arme-fusil-carabine'],
+  shotgun: ['arme-pompe-classique', 'arme-pompe-tactique'],
+  sniper: ['arme-tireur-culasse'],
+  grenade: ['arme-grenade'],
+  ammo: ['arme-munitions'],
+  car: ['objet-voiture', 'objet-pickup', 'objet-camion'],
+  helicopter: ['objet-helicoptere'],
+  armor: ['objet-armure'],
+  helmet: ['objet-casque'],
+  bag: ['objet-sac'],
+  medical: ['objet-medical'],
+  key: ['objet-cle'],
+  tool: ['objet-outil'],
+  cargo: ['objet-cargaison'],
+  evidence: ['objet-preuve'],
+  trophy: ['objet-trophee'],
+  bottle: ['objet-bouteille'],
+  cog: ['objet-piece-vehicule'],
+  drug: ['objet-drogue'],
+  cash: ['objet-liasse'],
+  chip: ['objet-jeton'],
+  phone: ['objet-electronique'],
+  jewel: ['objet-bijou'],
+  crate: ['objet-caisse'],
+  kit: ['objet-equipement'],
+  cabinet: ['objet-meuble'],
+  workbench: ['objet-etabli'],
+  padlock: ['objet-cadenas'],
+};
+
+/** Identifiant de l'illustration d'une classe (style stable selon `seed`), ou `null` : on garde alors la silhouette au trait. */
+export function glyphArtId(kind: GlyphKind, seed?: string | null): string | null {
+  const list = GLYPH_ART[kind];
+  if (!list?.length) return null;
+  let h = 0;
+  for (const c of (seed ?? '').toLowerCase().replace(/-mk\d+$/, '')) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return list[h % list.length] ?? null;
+}

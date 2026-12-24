@@ -78,8 +78,11 @@ export function PageHero({
   variant = 'compact',
   back,
   scene,
+  icon: iconOverride,
 }: {
   scene?: SceneId | PhotoOnlyScene | null;
+  /** Emblème propre à la page (sinon celui de l'univers) : `null` = aucun. */
+  icon?: string | null;
   universe: UniverseId;
   eyebrow?: string;
   title: string;
@@ -89,7 +92,7 @@ export function PageHero({
   back?: { href: string; label: string };
 }) {
   const u = UNIVERSES[universe];
-  const icon = UNIVERSE_ICON[universe];
+  const icon = iconOverride === undefined ? UNIVERSE_ICON[universe] : iconOverride;
   const chip = (
     <p className="chip chip-u">
       {icon && <GameIcon id={icon} size={20} className="chip-icon" />}
@@ -102,6 +105,9 @@ export function PageHero({
     return (
       <header className="hero flex min-h-40 flex-col justify-end px-4 py-5 sm:min-h-64 sm:px-8 sm:py-9">
         <ScenePhoto name={universe} />
+        {icon && (
+          <GameIcon id={icon} size={112} className="pointer-events-none absolute bottom-5 right-8 z-10 hidden drop-shadow-2xl md:block" />
+        )}
         <div className="min-w-0 max-w-2xl">
           {chip}
           <h1 className="display mt-2 text-balance text-3xl sm:mt-3 sm:text-5xl">{title}</h1>
@@ -207,6 +213,9 @@ export function PageHero({
       className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3${photo ? ' hero min-h-24 px-4 py-3 sm:min-h-48 sm:px-8 sm:py-8' : ''}`}
     >
       {photo && scene && <ScenePhoto name={scene} />}
+      {photo && icon && (
+        <GameIcon id={icon} size={96} className="pointer-events-none absolute bottom-5 right-8 z-10 hidden drop-shadow-2xl lg:block" />
+      )}
       <div className="min-w-0">
         <div className="hidden sm:block">{chip}</div>
         <h1 className="display text-balance text-2xl sm:mt-2 sm:text-4xl">{title}</h1>
