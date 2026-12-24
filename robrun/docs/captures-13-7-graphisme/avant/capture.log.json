@@ -1,0 +1,86 @@
+[
+  {
+    "device": "pc",
+    "page": "accueil",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/accueil-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "encyclopedie",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/encyclopedie-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "encyclopedie-armes",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/encyclopedie-armes-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "academy",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/academy-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "fiche-arme",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/fiche-arme-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "live",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/live-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "strategy",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/strategy-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "en-partie",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/en-partie-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "classement",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/classement-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "progression",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/progression-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "erreur-404",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/erreur-404-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "commandement",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/commandement-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "recherche-vide",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/recherche-vide-pc.png"
+  },
+  {
+    "device": "pc",
+    "page": "finances",
+    "ok": true,
+    "file": "../docs/captures-13-7-graphisme/avant/finances-pc.png"
+  }
+]

@@ -3,7 +3,7 @@ import { ITEM_CATEGORY_LABELS_FR, dailyDiscoveries, knowledgeFacets, type Knowle
 import { AppShell } from '@/components/app-shell';
 import type { IconName } from '@/components/icons';
 import { Emblem, emblemKindOf } from '@/components/ui/emblems';
-import { Glyph, GlyphNote } from '@/components/ui/glyphs';
+import { GlyphNote } from '@/components/ui/glyphs';
 import type { UniverseId } from '@/lib/universe';
 import { MyShortcuts, WikiSearchBox } from '@/components/wiki/wiki-client';
 import { WikiNav } from '@/components/wiki/wiki-ui';
@@ -35,6 +35,14 @@ const KIND_FR_HUB: Partial<Record<string, string>> = {
   MECHANIC: 'Mécanique',
   KEY: 'Clé',
   TIP: 'Astuce',
+};
+/** Scène par catégorie (images originales de `public/scenes/`, catalogue `lib/premium-art.ts`). */
+const TILE_SCENE: Record<string, string | undefined> = {
+  WEAPON: 'cat-armes',
+  VEHICLE: 'cat-vehicules',
+  ARMOR: 'cat-protections',
+  KEY: 'cat-cles-outils',
+  ITEM: 'cat-collection',
 };
 const FEATURED = new Set<KnowledgeKind>(['WEAPON', 'HEIST', 'VEHICLE', 'GUIDE']);
 
@@ -164,14 +172,34 @@ export default async function WikiHome() {
                   const big = FEATURED.has(t.kind);
                   return (
                     <li key={t.kind} data-u={LOOK[t.kind].u} className={big ? 'lg:row-span-1' : undefined}>
-                      <Link href={`/encyclopedie/recherche?type=${t.kind}`} className={`tile h-full ${big ? 'min-h-44' : 'min-h-32'}`}>
+                      <Link
+                        href={`/encyclopedie/recherche?type=${t.kind}`}
+                        className={`tile group relative isolate h-full overflow-hidden ${big ? 'min-h-44' : 'min-h-32'}`}
+                      >
+                        {TILE_SCENE[t.kind] ? (
+                          <>
+                            {/* Scène originale générée par IA (jamais une image du jeu) : voir la note sous la grille. */}
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={`/scenes/${TILE_SCENE[t.kind]}.webp`}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="absolute inset-0 -z-10 h-full w-full object-cover opacity-70 transition-[transform,opacity] duration-300 group-hover:scale-105"
+                            />
+                            <span
+                              aria-hidden="true"
+                              className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/10"
+                            />
+                          </>
+                        ) : null}
                         <span className="flex items-start justify-between">
-                          {t.kind === 'WEAPON' || t.kind === 'VEHICLE' ? (
-                            <Glyph kind={t.kind === 'WEAPON' ? 'rifle' : 'car'} className="h-9 w-20 u-text opacity-80" />
+                          {TILE_SCENE[t.kind] ? (
+                            <span aria-hidden="true" />
                           ) : (
                             <Emblem kind={emblemKindOf(t.kind)} className="h-9 w-[4.5rem] u-text opacity-80" />
                           )}
-                          <span className="stat-num u-text">{count(t.kind).toLocaleString('fr-FR')}</span>
+                          <span className="stat-num u-text drop-shadow">{count(t.kind).toLocaleString('fr-FR')}</span>
                         </span>
                         <span className="display mt-auto text-lg">{t.label}</span>
                         <span className="line-clamp-2 text-xs text-dim">{t.text}</span>
