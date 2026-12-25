@@ -17,3 +17,7 @@
 
 ## Limites
 Aucune validation avec un vrai Discord. Le pied de page des messages reste le repère anti-doublon : un pied personnalisé n'est pas proposé (remplacé par la phrase de clôture).
+
+## Revue de sécurité indépendante (25/12/2026) — corrections
+
+Trois failles confirmées, corrigées : (1) `docker/postgres-init/01-app-role.sh` réaffirme désormais les droits de `AutomationSmart` (bot : SELECT + écriture des seuls compteurs, par colonne) et de `AutomationWorkshopTemplate` (aucun droit pour le bot), car `railway/migrate.sh` rejoue ce script après les migrations et les avait élargis ; (2) `updatedBy` (identifiant Discord du dernier modificateur) n'est plus renvoyé par `GET /api/admin/automation/{clé}/smart` ; (3) `duplicate` exige `automation.advanced` aussi quand la cible porte des réglages avancés qui seraient effacés. Restent des recommandations non traitées : import/duplication en deux transactions, `delivery` absent d'un import = `full`, `maxRuns` compté sur la fenêtre de rétention, `quietEndsAt` par pas d'une minute, caractères invisibles dans les valeurs d'atelier, vue SMART qui écrit des notifications, `resume` qui désactive toujours la programmation.

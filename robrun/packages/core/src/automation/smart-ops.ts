@@ -241,8 +241,12 @@ export async function duplicatePresentation(
   const to = await getAutomationConfig(prisma, toKey);
   const fromSmart = await getSmart(prisma, fromKey);
   if (!from || !to || !fromSmart || fromKey === toKey) return { ok: false, code: 'unknown_automation' };
-  if ((from.title !== null || from.body !== null || from.color !== null || !isWorkshopEmpty(fromSmart.workshop)) && !canAdvanced)
-    return { ok: false, code: 'advanced_required' };
+  const toSmart = await getSmart(prisma, toKey);
+  const sourceAdvanced = from.title !== null || from.body !== null || from.color !== null || !isWorkshopEmpty(fromSmart.workshop);
+  // La cible est écrasée : si elle porte des réglages avancés, les effacer exige aussi `automation.advanced`.
+  const targetAdvanced =
+    to.title !== null || to.body !== null || to.color !== null || (toSmart ? !isWorkshopEmpty(toSmart.workshop) : false);
+  if ((sourceAdvanced || targetAdvanced) && !canAdvanced) return { ok: false, code: 'advanced_required' };
   const r = await saveAutomationConfig(prisma, actor, toKey, { title: from.title, body: from.body, color: from.color }, now);
   if (!r.ok) return { ok: false, code: r.code, ...('field' in r && r.field ? { field: r.field } : {}) };
   const s = await saveSmart(

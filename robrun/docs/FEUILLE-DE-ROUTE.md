@@ -40,3 +40,8 @@ Coûts mesurés par image : flux.2-pro 0,03375 · gpt-image-2 0,05 · seedream-5
 
 ### Garde-fous
 Aucune génération sans autorisation ; aucun texte/nom/logo ; originaux jamais écrasés ; licences à confirmer comme pour les illustrations (`docs/LICENCES-ILLUSTRATIONS-12-9-4.md`).
+
+
+## Phase 13.7 — clôture (25/12/2026)
+
+SMART AUTOMATION et atelier Discord livrés ; piste graphique : 102 illustrations d'objets distinctes, bibliothèque graphique complète, audit des animations. Reste hors périmètre : images authentiques de ROB RUN (autorisation écrite requise, `docs/DEMANDES-AUTORISATION-13-7-A-TRANSMETTRE.md`, jamais envoyée), correction des limites SMART listées dans `CLAUDE.md`. La phase 13.8 n'est pas commencée.

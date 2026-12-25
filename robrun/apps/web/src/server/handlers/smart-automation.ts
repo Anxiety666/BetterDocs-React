@@ -132,7 +132,7 @@ export async function handleSmartGet(deps: Deps, req: Request, automation: strin
     key: automation,
     label: def.label,
     smart: {
-      ...smart,
+      ...omitUpdatedBy(smart),
       archivedAt: smart.archivedAt?.toISOString() ?? null,
       autoStoppedAt: smart.autoStoppedAt?.toISOString() ?? null,
     },
@@ -371,4 +371,11 @@ export async function handleWorkshopTemplateDelete(deps: Deps, req: Request, id:
   return (await deleteWorkshopTemplate(deps.prisma, actorOf(g), id))
     ? jsonResponse({ ok: true })
     : apiError(404, 'introuvable', 'Modèle introuvable.');
+}
+
+/** L'identifiant Discord du dernier modificateur n'est jamais renvoyé (l'interface ne l'utilise pas). */
+function omitUpdatedBy<T extends { updatedBy?: unknown }>(smart: T): Omit<T, 'updatedBy'> {
+  const { updatedBy: _omitted, ...safe } = smart;
+  void _omitted;
+  return safe;
 }

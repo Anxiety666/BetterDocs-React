@@ -190,7 +190,10 @@ SELECT format('REVOKE ALL ON TABLE public.%I FROM %I; GRANT %s ON TABLE public.%
     ('OperationLoadoutItem', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
     -- Rejeu sur installation existante : droits déjà fixés par leurs migrations, réaffirmés ici pour que le bot ne reçoive jamais l'octroi général (mémoire Discord de l'assistant : lecture seule ; catalogue des ressources : lecture seule)
     ('AssistantDiscordMemory', 'SELECT, INSERT, UPDATE, DELETE', 'SELECT'),
-    ('GameAsset', 'SELECT, INSERT, UPDATE', 'SELECT')
+    ('GameAsset', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    -- Phase 13.7 : SMART AUTOMATION (jamais de DELETE ; le bot lit les réglages et n'écrit que les compteurs d'échecs : droits par colonne plus bas) et modèles d'atelier (site seulement)
+    ('AutomationSmart', 'SELECT, INSERT, UPDATE', 'SELECT'),
+    ('AutomationWorkshopTemplate', 'SELECT, INSERT, UPDATE, DELETE', '')
   ) AS t(name, app, bot)
   WHERE to_regclass(format('public.%I', t.name)) IS NOT NULL \gexec
 \if :is_bot
@@ -200,6 +203,9 @@ SELECT format('GRANT UPDATE ("status", "attempts", "messageId", "sentAt", "failu
 -- Phase 13.5.1 : le bot ne lit QUE les colonnes d'apparence d'IdentityProfile (jamais la présentation, les préférences ni la version).
 SELECT format('REVOKE ALL ON TABLE public."IdentityProfile" FROM %I; GRANT SELECT ("userId", "bannerKey", "frameKey", "accentKey") ON TABLE public."IdentityProfile" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."IdentityProfile"') IS NOT NULL \gexec
+-- Phase 13.7 : le bot n'écrit QUE les compteurs d'échecs et l'arrêt automatique de SMART AUTOMATION (colonnes précises).
+SELECT format('GRANT INSERT ("key", "consecutiveFailures", "autoStoppedAt", "autoStopReason", "updatedAt") ON TABLE public."AutomationSmart" TO %I; GRANT UPDATE ("consecutiveFailures", "autoStoppedAt", "autoStopReason", "updatedAt") ON TABLE public."AutomationSmart" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."AutomationSmart"') IS NOT NULL \gexec
 \endif
 -- Phase 12.1 : assistant ZOBIUM INTELLIGENCE. Conversations privées côté site ; le bot n'a AUCUN droit sur ces tables (son contexte reste en mémoire) ; réglages et journal : voir plus haut (phase 12.4).
 SELECT format('REVOKE ALL ON TABLE public.%I FROM %I', t.name, :'app_role')
