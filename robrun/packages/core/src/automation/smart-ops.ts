@@ -1,6 +1,6 @@
-import type { PrismaClient } from '@robrun/db';
+import type { Db, PrismaClient } from '@robrun/db';
 import { AUTOMATION_ERROR_LABELS, AUTOMATIONS, getAutomation, type AutomationDef } from './constants';
-import { getAutomationConfig, saveAutomationConfig, type AutomationConfigView } from './config';
+import { getAutomationConfig, inTransaction, saveAutomationConfig, type AutomationConfigView } from './config';
 import { occurrenceAllowed } from './customize';
 import { nextOccurrence } from './schedule';
 import {
@@ -175,8 +175,33 @@ export type TransferResult = { ok: true; issues: ConfigIssue[] } | { ok: false; 
  * Importe une configuration EXPORTÉE : applique réglages, conditions et atelier. Jamais d'activation, de salon ni de rôle (absents du format) ;
  * une configuration qui ne pourrait jamais s'exécuter est refusée AVANT toute écriture.
  */
+/** Abandon volontaire d'une transaction d'import/duplication : porte le résultat à renvoyer (aucune écriture ne subsiste). */
+class TransferAbort extends Error {
+  constructor(readonly result: TransferResult) {
+    super('transfer_abort');
+  }
+}
+
+async function runTransfer(prisma: Db, work: (tx: Db) => Promise<TransferResult>): Promise<TransferResult> {
+  try {
+    return await inTransaction(prisma, async (tx) => {
+      const r = await work(tx);
+      if (!r.ok) throw new TransferAbort(r);
+      return r;
+    });
+  } catch (e) {
+    if (e instanceof TransferAbort) return e.result;
+    throw e;
+  }
+}
+
+/**
+ * Importe une configuration EXPORTÉE : applique réglages, conditions et atelier. Jamais d'activation, de salon ni de rôle (absents du format) ;
+ * une configuration qui ne pourrait jamais s'exécuter est refusée AVANT toute écriture. Réglages ET réglages étendus sont écrits dans UNE
+ * seule transaction (tout ou rien) ; les contrôles de droit se font sous le verrou de l'automatisation, sur l'état réellement courant.
+ */
 export async function importConfiguration(
-  prisma: PrismaClient,
+  prisma: Db,
   actor: Actor,
   automation: string,
   data: AutomationExport,
@@ -188,41 +213,44 @@ export async function importConfiguration(
   const cfgCheck = { params: data.params, days: data.days, windowStart: data.windowStart, windowEnd: data.windowEnd };
   const issues = detectIssues(def, cfgCheck, data.smart);
   if (issues.some((i) => i.level === 'error')) return { ok: false, code: 'invalid', issues };
-  // Tout ce que `PUT` réserve à `automation.advanced` : si le fichier diffère de l'état courant sur un champ avancé, ou apporte un atelier.
-  const current = await getAutomationConfig(prisma, automation);
-  if (!current) return { ok: false, code: 'unknown_automation' };
-  const sameDays = (a: number[], b: number[]) => a.length === b.length && a.every((d, i) => d === b[i]);
-  const w = parseWorkshop((data.smart as { workshop?: unknown }).workshop);
-  const touchesAdvanced =
-    data.title !== current.title ||
-    data.body !== current.body ||
-    data.color !== current.color ||
-    data.delivery !== current.delivery ||
-    !sameDays(data.days, current.days) ||
-    data.windowStart !== current.windowStart ||
-    data.windowEnd !== current.windowEnd ||
-    (w.ok && !isWorkshopEmpty(w.workshop));
-  if (touchesAdvanced && !canAdvanced) return { ok: false, code: 'advanced_required' };
-  const saved = await saveAutomationConfig(
-    prisma,
-    actor,
-    automation,
-    {
-      params: data.params,
-      title: data.title,
-      body: data.body,
-      color: data.color,
-      delivery: data.delivery,
-      days: data.days,
-      windowStart: data.windowStart,
-      windowEnd: data.windowEnd,
-    },
-    now,
-  );
-  if (!saved.ok) return { ok: false, code: saved.code, ...('field' in saved && saved.field ? { field: saved.field } : {}) };
-  const s = await saveSmart(prisma, actor, automation, data.smart, cfgCheck);
-  if (!s.ok) return { ok: false, code: s.code, ...(s.field ? { field: s.field } : {}), ...(s.issues ? { issues: s.issues } : {}) };
-  return { ok: true, issues: s.issues };
+  return runTransfer(prisma, async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation:' + automation}, 0))`;
+    // Tout ce que `PUT` réserve à `automation.advanced` : si le fichier diffère de l'état courant sur un champ avancé, ou apporte un atelier.
+    const current = await getAutomationConfig(tx, automation);
+    if (!current) return { ok: false, code: 'unknown_automation' };
+    const sameDays = (a: number[], b: number[]) => a.length === b.length && a.every((d, i) => d === b[i]);
+    const w = parseWorkshop((data.smart as { workshop?: unknown }).workshop);
+    const touchesAdvanced =
+      data.title !== current.title ||
+      data.body !== current.body ||
+      data.color !== current.color ||
+      data.delivery !== current.delivery ||
+      !sameDays(data.days, current.days) ||
+      data.windowStart !== current.windowStart ||
+      data.windowEnd !== current.windowEnd ||
+      (w.ok && !isWorkshopEmpty(w.workshop));
+    if (touchesAdvanced && !canAdvanced) return { ok: false, code: 'advanced_required' };
+    const saved = await saveAutomationConfig(
+      tx,
+      actor,
+      automation,
+      {
+        params: data.params,
+        title: data.title,
+        body: data.body,
+        color: data.color,
+        delivery: data.delivery,
+        days: data.days,
+        windowStart: data.windowStart,
+        windowEnd: data.windowEnd,
+      },
+      now,
+    );
+    if (!saved.ok) return { ok: false, code: saved.code, ...('field' in saved && saved.field ? { field: saved.field } : {}) };
+    const s = await saveSmart(tx, actor, automation, data.smart, cfgCheck);
+    if (!s.ok) return { ok: false, code: s.code, ...(s.field ? { field: s.field } : {}), ...(s.issues ? { issues: s.issues } : {}) };
+    return { ok: true, issues: s.issues };
+  });
 }
 
 /**
@@ -230,41 +258,46 @@ export async function importConfiguration(
  * paramètres de programmation, le salon, les rôles ni l'état d'activation de la cible.
  */
 export async function duplicatePresentation(
-  prisma: PrismaClient,
+  prisma: Db,
   actor: Actor,
   fromKey: string,
   toKey: string,
   now: Date,
   canAdvanced: boolean,
 ): Promise<TransferResult> {
-  const from = await getAutomationConfig(prisma, fromKey);
-  const to = await getAutomationConfig(prisma, toKey);
-  const fromSmart = await getSmart(prisma, fromKey);
-  if (!from || !to || !fromSmart || fromKey === toKey) return { ok: false, code: 'unknown_automation' };
-  const toSmart = await getSmart(prisma, toKey);
-  const sourceAdvanced = from.title !== null || from.body !== null || from.color !== null || !isWorkshopEmpty(fromSmart.workshop);
-  // La cible est écrasée : si elle porte des réglages avancés, les effacer exige aussi `automation.advanced`.
-  const targetAdvanced =
-    to.title !== null || to.body !== null || to.color !== null || (toSmart ? !isWorkshopEmpty(toSmart.workshop) : false);
-  if ((sourceAdvanced || targetAdvanced) && !canAdvanced) return { ok: false, code: 'advanced_required' };
-  const r = await saveAutomationConfig(prisma, actor, toKey, { title: from.title, body: from.body, color: from.color }, now);
-  if (!r.ok) return { ok: false, code: r.code, ...('field' in r && r.field ? { field: r.field } : {}) };
-  const s = await saveSmart(
-    prisma,
-    actor,
-    toKey,
-    {
-      priority: fromSmart.priority,
-      quietStart: fromSmart.quietStart,
-      quietEnd: fromSmart.quietEnd,
-      conditionMode: fromSmart.conditionMode,
-      conditions: fromSmart.conditions,
-      workshop: fromSmart.workshop,
-    },
-    r.config,
-  );
-  if (!s.ok) return { ok: false, code: s.code, ...(s.field ? { field: s.field } : {}), ...(s.issues ? { issues: s.issues } : {}) };
-  return { ok: true, issues: s.issues };
+  if (fromKey === toKey) return { ok: false, code: 'unknown_automation' };
+  // Source lue, cible lue et écrite dans UNE transaction, sous le verrou de la cible : jamais de duplication à moitié appliquée.
+  return runTransfer(prisma, async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation:' + toKey}, 0))`;
+    const from = await getAutomationConfig(tx, fromKey);
+    const to = await getAutomationConfig(tx, toKey);
+    const fromSmart = await getSmart(tx, fromKey);
+    if (!from || !to || !fromSmart) return { ok: false, code: 'unknown_automation' };
+    const toSmart = await getSmart(tx, toKey);
+    const sourceAdvanced = from.title !== null || from.body !== null || from.color !== null || !isWorkshopEmpty(fromSmart.workshop);
+    // La cible est écrasée : si elle porte des réglages avancés, les effacer exige aussi `automation.advanced`.
+    const targetAdvanced =
+      to.title !== null || to.body !== null || to.color !== null || (toSmart ? !isWorkshopEmpty(toSmart.workshop) : false);
+    if ((sourceAdvanced || targetAdvanced) && !canAdvanced) return { ok: false, code: 'advanced_required' };
+    const r = await saveAutomationConfig(tx, actor, toKey, { title: from.title, body: from.body, color: from.color }, now);
+    if (!r.ok) return { ok: false, code: r.code, ...('field' in r && r.field ? { field: r.field } : {}) };
+    const s = await saveSmart(
+      tx,
+      actor,
+      toKey,
+      {
+        priority: fromSmart.priority,
+        quietStart: fromSmart.quietStart,
+        quietEnd: fromSmart.quietEnd,
+        conditionMode: fromSmart.conditionMode,
+        conditions: fromSmart.conditions,
+        workshop: fromSmart.workshop,
+      },
+      r.config,
+    );
+    if (!s.ok) return { ok: false, code: s.code, ...(s.field ? { field: s.field } : {}), ...(s.issues ? { issues: s.issues } : {}) };
+    return { ok: true, issues: s.issues };
+  });
 }
 
 /** Applique un modèle enregistré à une automatisation (atelier seulement). */

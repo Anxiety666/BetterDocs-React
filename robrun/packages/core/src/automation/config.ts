@@ -1,4 +1,4 @@
-import type { Db, Prisma, PrismaClient } from '@robrun/db';
+import type { Db, Prisma } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { isSnowflake } from '../discord/snowflake';
 import { AUTOMATIONS, getAutomation, type AutomationDef, type ParamSpec } from './constants';
@@ -104,6 +104,15 @@ function view(automationKey: string, def: AutomationDef, row: Row): AutomationCo
   };
 }
 
+/**
+ * Exécute `fn` dans une transaction. Si `db` est DÉJÀ une transaction (appelant qui regroupe plusieurs écritures : import, duplication),
+ * `fn` s'y joint : tout réussit ou tout est annulé. Les verrous advisory de transaction sont ré-entrants dans la même session.
+ */
+export function inTransaction<T>(db: Db, fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+  if ('$transaction' in db) return db.$transaction(fn);
+  return fn(db);
+}
+
 export async function getAutomationConfig(db: Db, automationKey: string): Promise<AutomationConfigView | null> {
   const def = getAutomation(automationKey);
   if (!def) return null;
@@ -203,7 +212,7 @@ export type SaveConfigResult =
  * La confidentialité du salon est vérifiée par l'appelant (Discord) ET de nouveau à chaque envoi.
  */
 export async function saveAutomationConfig(
-  prisma: PrismaClient,
+  prisma: Db,
   actor: { discordId: string; username: string; ip?: string | null },
   automationKey: string,
   patch: ConfigPatch,
@@ -225,7 +234,7 @@ export async function saveAutomationConfig(
   }
   const adv = validateAdvanced(def, patch);
   if (!adv.ok) return { ok: false, code: 'invalid_advanced', field: adv.field };
-  return prisma.$transaction(async (tx) => {
+  return inTransaction(prisma, async (tx) => {
     // Une automatisation à la fois : deux enregistrements simultanés se suivent (pas de doublon de dérogation).
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation:' + automationKey}, 0))`;
     const current = view(automationKey, def, await tx.automationConfig.findUnique({ where: { key: automationKey } }));

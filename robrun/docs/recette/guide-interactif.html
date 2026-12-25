@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide de recette EL ZOBIUM</title>
+<style>
+:root{color-scheme:dark;--bg:#14151a;--card:#1d1f27;--line:#2c2f3a;--tx:#e9eaf0;--mut:#a3a7b5;--ac:#e0b45a;--ok:#4cc38a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 20px}
+h1{font-size:20px;margin:0 0 6px}main{max-width:980px;margin:0 auto;padding:16px 20px 80px}
+h2{font-size:18px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}input[type=search],select,button,textarea{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+button{cursor:pointer;min-height:44px}a{color:var(--ac)}
+.t{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}.t.done{border-color:var(--ok)}
+.t label{display:flex;gap:10px;align-items:flex-start;font-weight:600;cursor:pointer}.t input[type=checkbox]{width:22px;height:22px;margin-top:2px;flex:none}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 0 32px}.t ol{margin:8px 0 8px 52px;padding:0}.exp{margin:6px 0 0 32px;color:var(--mut)}.exp b{color:var(--tx)}
+textarea{width:calc(100% - 32px);margin:8px 0 0 32px;min-height:38px}
+.st{display:inline-flex;gap:4px;margin:6px 0 0 32px}.st button{min-height:36px;padding:2px 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+@media(max-width:600px){.t ol{margin-left:30px}textarea,.meta,.exp,.st{margin-left:0;width:100%}}
+</style></head><body>
+<header><h1>Guide de recette EL ZOBIUM</h1>
+<div class="bar"><i id="bar"></i></div><div id="count" class="meta" style="margin:4px 0 0"></div>
+<div class="tools"><input type="search" id="q" placeholder="Filtrer (page, rôle, mot-clé)" aria-label="Filtrer"><select id="f" aria-label="Afficher"><option value="all">Tous</option><option value="todo">À faire</option><option value="ko">Échecs</option><option value="done">Faits</option></select>
+<button id="exp">Exporter mes résultats</button><button id="rst">Tout réinitialiser</button></div></header>
+<main>
+<p>Site de démonstration : <a href="http://localhost:3000/connexion">http://localhost:3000</a> (lancez d’abord <code>recette.cmd</code>, option 1). Vos coches et notes sont enregistrées <b>dans ce navigateur seulement</b>.
+Rien ici n’envoie quoi que ce soit à Discord : le mode démonstration utilise un faux Discord.</p>
+<h2>Identités de test</h2>
+<p>Sur la page de connexion, choisissez l’identité indiquée à côté de chaque test.</p>
+<table><tr><th>Clé</th><th>Nom</th><th>Rôle</th><th>Sert à</th></tr>
+<tr><td><code>proprio</code></td><td>Le Patron</td><td>Administrateur principal</td><td>Tout voir et tout configurer (équivaut au propriétaire du site).</td></tr>
+<tr><td><code>admin</code></td><td>Vipère</td><td>Chef de bande</td><td>Administrateur du serveur avec permissions de rôle (pas administrateur principal).</td></tr>
+<tr><td><code>fondateur</code></td><td>Aigle</td><td>Fondateur</td><td>Rôle le plus haut : toutes les permissions du catalogue.</td></tr>
+<tr><td><code>officier</code></td><td>Aquila</td><td>Officier</td><td>Gestion du clan : finances, membres, opérations.</td></tr>
+<tr><td><code>capitaine</code></td><td>Corbeau</td><td>Capitaine</td><td>Contributions et classement ; premier capitaine.</td></tr>
+<tr><td><code>capitaine2</code></td><td>Milan</td><td>Capitaine</td><td>Second capitaine (vérifier qu’il ne voit pas les saisies de l’autre).</td></tr>
+<tr><td><code>lieutenant</code></td><td>Faucon</td><td>Lieutenant</td><td>Intermédiaire : opérations et membres.</td></tr>
+<tr><td><code>membre</code></td><td>Ombre</td><td>Équipier</td><td>Membre ordinaire : le point de vue du plus grand nombre.</td></tr>
+<tr><td><code>recrue</code></td><td>Pousse</td><td>Recrue</td><td>Lecture seule des finances, jamais la banque.</td></tr>
+<tr><td><code>recruecapitaine</code></td><td>Hybride</td><td>Recrue + Capitaine</td><td>Cumul de rôles : les droits s’additionnent.</td></tr>
+<tr><td><code>auditeur</code></td><td>(Comptable)</td><td>Comptable</td><td>Lecture des finances sans autre privilège (si présent à la connexion).</td></tr>
+<tr><td><code>sansrole</code></td><td>Curieux</td><td>Sans rôle</td><td>Membre du serveur sans rôle : doit être refusé presque partout.</td></tr>
+<tr><td><code>exterieur</code></td><td>Passant</td><td>Hors serveur</td><td>Absent du serveur : la connexion doit être refusée.</td></tr></table>
+<section data-sec><h2>Accès et connexion</h2>
+<div class="t" data-id="acces-01"><label><input type="checkbox"><span>Connexion d’un membre</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/connexion" target="_blank" rel="noopener">ouvrir /connexion</a></div>
+<ol><li>Cliquer « Se connecter avec Discord »</li><li>Choisir « Ombre » sur la page du faux Discord</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Arrivée sur le tableau de bord ; nom et rôle visibles dans le menu ; aucune page d’administration dans le menu.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="acces-02"><label><input type="checkbox"><span>Refus d’un compte hors serveur</span></label>
+<div class="meta">Identité : <b>Passant</b> (<code>exterieur</code>, Hors serveur) · <a href="http://localhost:3000/connexion" target="_blank" rel="noopener">ouvrir /connexion</a></div>
+<ol><li>Se connecter en tant que « Passant »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Message d’accès refusé clair, aucune session ouverte.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="acces-03"><label><input type="checkbox"><span>Compte sans rôle</span></label>
+<div class="meta">Identité : <b>Curieux</b> (<code>sansrole</code>, Sans rôle) · <a href="http://localhost:3000/connexion" target="_blank" rel="noopener">ouvrir /connexion</a></div>
+<ol><li>Se connecter en tant que « Curieux »</li><li>Essayer d’ouvrir /finances et /admin dans la barre d’adresse</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Accès refusé (page « Accès refusé »), jamais un contenu partiel.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="acces-04"><label><input type="checkbox"><span>Déconnexion</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/tableau-de-bord" target="_blank" rel="noopener">ouvrir /tableau-de-bord</a></div>
+<ol><li>Cliquer « Se déconnecter »</li><li>Revenir en arrière dans le navigateur</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Retour à la page de connexion ; le retour arrière ne ré-affiche aucune donnée privée.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="acces-05"><label><input type="checkbox"><span>Pages légales publiques</span></label>
+<div class="meta">Identité : (non connecté) · <a href="http://localhost:3000/conditions-utilisation" target="_blank" rel="noopener">ouvrir /conditions-utilisation</a></div>
+<ol><li>Ouvrir /conditions-utilisation puis /confidentialite sans être connecté</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Les deux pages s’affichent ; aucune autre page privée n’est accessible sans connexion.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Accueil et navigation</h2>
+<div class="t" data-id="accueil-01"><label><input type="checkbox"><span>Quartier général</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/tableau-de-bord" target="_blank" rel="noopener">ouvrir /tableau-de-bord</a></div>
+<ol><li>Observer l’accueil</li><li>Parcourir « Les univers »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Données fictives cohérentes, aucun encart vide ni message d’erreur ; les univers mènent à de vraies pages.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="accueil-02"><label><input type="checkbox"><span>Recherche rapide (Ctrl+K)</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/tableau-de-bord" target="_blank" rel="noopener">ouvrir /tableau-de-bord</a></div>
+<ol><li>Appuyer sur Ctrl+K</li><li>Taper « arme » puis « opération »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Seules des pages et fiches autorisées sont proposées ; Entrée ouvre le résultat.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="accueil-03"><label><input type="checkbox"><span>Téléphone</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/tableau-de-bord" target="_blank" rel="noopener">ouvrir /tableau-de-bord</a></div>
+<ol><li>Réduire la fenêtre à 390 px de large (ou F12 → mode appareil)</li><li>Utiliser la barre du bas et la feuille « Menu »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Aucun défilement horizontal ; boutons faciles à toucher ; le menu se ferme avec Échap.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Encyclopédie et STRATEGY</h2>
+<div class="t" data-id="wiki-01"><label><input type="checkbox"><span>Parcourir l’encyclopédie</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/encyclopedie" target="_blank" rel="noopener">ouvrir /encyclopedie</a></div>
+<ol><li>Ouvrir une catégorie (armes)</li><li>Changer de vue (grille, liste)</li><li>Ouvrir une fiche puis revenir</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Les fiches s’ouvrent ; le retour conserve les filtres ; les illustrations sont génériques (jamais présentées comme des images du jeu).</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="wiki-02"><label><input type="checkbox"><span>Bibliothèque graphique</span></label>
+<div class="meta">Identité : (hors site)</div>
+<ol><li>Ouvrir docs/bibliotheque-graphique-13-7/index.html (recette.cmd, option « Bibliothèque graphique »)</li><li>Chercher une ressource, filtrer par famille</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Les 425 ressources se parcourent sans serveur ; chaque image affiche sa provenance ; les manquantes sont signalées.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="wiki-03"><label><input type="checkbox"><span>Comparer deux armes</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/strategie?onglet=armes" target="_blank" rel="noopener">ouvrir /strategie?onglet=armes</a></div>
+<ol><li>Choisir deux armes</li><li>Copier le lien de comparaison et l’ouvrir dans un autre onglet</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le lien rouvre la même comparaison ; données absentes affichées « n.d. », jamais inventées.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="wiki-04"><label><input type="checkbox"><span>ZOBIUM INTELLIGENCE</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/zobium-intelligence" target="_blank" rel="noopener">ouvrir /zobium-intelligence</a></div>
+<ol><li>Poser « Comment gagner de l’argent au début ? »</li><li>Poser une question hors sujet</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Réponse sourcée, ou « pas de réponse fiable » ; jamais présenté comme un modèle de langage ; aucun appel externe.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="wiki-05"><label><input type="checkbox"><span>Académie</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/academie" target="_blank" rel="noopener">ouvrir /academie</a></div>
+<ol><li>Ouvrir un parcours</li><li>Passer un quiz</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Réponses corrigées avec explication seulement après validation ; aucun rôle Discord attribué.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Finances</h2>
+<div class="t" data-id="fin-01"><label><input type="checkbox"><span>Saisir un don (capitaine)</span></label>
+<div class="meta">Identité : <b>Corbeau</b> (<code>capitaine</code>, Capitaine) · <a href="http://localhost:3000/finances" target="_blank" rel="noopener">ouvrir /finances</a></div>
+<ol><li>Saisir une contribution fictive</li><li>Recharger la page</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Montant exact, historique ajouté, rien d’éditable après coup (correction = nouvelle écriture motivée).</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="fin-02"><label><input type="checkbox"><span>Cloisonnement des finances</span></label>
+<div class="meta">Identité : <b>Milan</b> (<code>capitaine2</code>, Capitaine) · <a href="http://localhost:3000/finances" target="_blank" rel="noopener">ouvrir /finances</a></div>
+<ol><li>Se connecter avec le second capitaine</li><li>Chercher les saisies du premier</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Selon les droits : jamais d’accès aux données qu’il n’a pas le droit de voir.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="fin-03"><label><input type="checkbox"><span>Recrue : lecture seule</span></label>
+<div class="meta">Identité : <b>Pousse</b> (<code>recrue</code>, Recrue) · <a href="http://localhost:3000/finances" target="_blank" rel="noopener">ouvrir /finances</a></div>
+<ol><li>Ouvrir /finances puis /banque</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Lecture seule des finances ; /banque refusée ; aucun bouton d’écriture.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="fin-04"><label><input type="checkbox"><span>Banque et solde dérivé</span></label>
+<div class="meta">Identité : <b>Aquila</b> (<code>officier</code>, Officier) · <a href="http://localhost:3000/banque" target="_blank" rel="noopener">ouvrir /banque</a></div>
+<ol><li>Observer le solde</li><li>Lire la mention « calcul, pas le solde réel du jeu »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le solde est un calcul ; la mention est visible ; aucune écriture sans motif.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="fin-05"><label><input type="checkbox"><span>Corrections avec aperçu</span></label>
+<div class="meta">Identité : <b>Aquila</b> (<code>officier</code>, Officier) · <a href="http://localhost:3000/corrections" target="_blank" rel="noopener">ouvrir /corrections</a></div>
+<ol><li>Préparer une correction avec un motif</li><li>Lire l’aperçu avant de confirmer (ne pas confirmer si vous voulez garder la démo intacte)</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Aperçu sans écriture ; motif obligatoire ; confirmation distincte.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Opérations et COMMAND CENTER</h2>
+<div class="t" data-id="ops-01"><label><input type="checkbox"><span>Calendrier et opération du soir</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/commandement" target="_blank" rel="noopener">ouvrir /commandement</a></div>
+<ol><li>Ouvrir l’opération « ce soir »</li><li>Répondre « Présent » puis « Absent »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> La réponse est enregistrée ; la composition se met à jour ; le compte à rebours est cohérent.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="ops-02"><label><input type="checkbox"><span>Créer une opération guidée</span></label>
+<div class="meta">Identité : <b>Faucon</b> (<code>lieutenant</code>, Lieutenant) · <a href="http://localhost:3000/commandement/nouvelle" target="_blank" rel="noopener">ouvrir /commandement/nouvelle</a></div>
+<ol><li>Suivre les étapes</li><li>Laisser « Publier sur Discord » décoché</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Brouillon enregistrable ; rien n’est publié ; opération invisible aux autres tant que brouillon (404 pour eux).</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="ops-03"><label><input type="checkbox"><span>Départ collectif</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/depart-collectif" target="_blank" rel="noopener">ouvrir /admin/depart-collectif</a></div>
+<ol><li>Observer le départ planifié</li><li>Ne PAS annoncer (rien ne doit partir)</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Planification seulement : aucun Wipe financier, aucune modification de rôle.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="ops-04"><label><input type="checkbox"><span>Mode En partie</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/en-partie" target="_blank" rel="noopener">ouvrir /en-partie</a></div>
+<ol><li>Lancer un minuteur de 1 minute</li><li>Recharger la page</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le minuteur survit au rechargement (stocké dans le navigateur seulement).</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>PROGRESSION et identité</h2>
+<div class="t" data-id="prog-01"><label><input type="checkbox"><span>Progression d’un membre</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/progression" target="_blank" rel="noopener">ouvrir /progression</a></div>
+<ol><li>Parcourir les onglets</li><li>Ouvrir un trophée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Niveau, titres, défis cohérents ; un trophée secret ne révèle ni nom ni condition.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="prog-02"><label><input type="checkbox"><span>Atelier d’identité</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/profil/atelier" target="_blank" rel="noopener">ouvrir /profil/atelier</a></div>
+<ol><li>Équiper un cadre débloqué</li><li>Essayer d’équiper un élément verrouillé</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le débloqué s’équipe ; le verrouillé est refusé ; aucune permission n’est liée.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="prog-03"><label><input type="checkbox"><span>Fiche de joueur publique</span></label>
+<div class="meta">Identité : <b>Ombre</b> (<code>membre</code>, Équipier) · <a href="http://localhost:3000/membres" target="_blank" rel="noopener">ouvrir /membres</a></div>
+<ol><li>Ouvrir la fiche d’un autre membre</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Aucune donnée financière ; devise et niveau selon les règles de visibilité.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Administration</h2>
+<div class="t" data-id="adm-01"><label><input type="checkbox"><span>Permissions par rôle</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/permissions" target="_blank" rel="noopener">ouvrir /admin/permissions</a></div>
+<ol><li>Ouvrir un rôle</li><li>Observer l’aperçu des droits ajoutés</li></ol>
+<div class="exp"><b>Résultat attendu :</b> On ne peut accorder que ce qu’on détient ; un rôle égal ou supérieur est non modifiable.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="adm-02"><label><input type="checkbox"><span>Santé du système</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/sante" target="_blank" rel="noopener">ouvrir /admin/sante</a></div>
+<ol><li>Lire chaque indicateur</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Chaque problème = explication + solution ; aucun secret affiché.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="adm-03"><label><input type="checkbox"><span>Marque provisoire</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/configuration" target="_blank" rel="noopener">ouvrir /admin/configuration</a></div>
+<ol><li>Repérer la section « Marque »</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Noms provisoires : ne rien changer pendant la recette.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="adm-04"><label><input type="checkbox"><span>Sauvegardes (lecture)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/sante" target="_blank" rel="noopener">ouvrir /admin/sante</a></div>
+<ol><li>Lire l’état des sauvegardes</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Historique lisible ; jamais de restauration vers la production.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Automatisations</h2>
+<div class="t" data-id="auto-00"><label><input type="checkbox"><span>Studio SMART AUTOMATION</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation/studio" target="_blank" rel="noopener">ouvrir /admin/automatisation/studio</a></div>
+<ol><li>Ouvrir une automatisation</li><li>Construire un message dans l’atelier</li><li>Lire l’aperçu Discord</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Aperçu fictif, rien d’envoyé ; arrêt automatique après 5 échecs documenté ; l’atelier est inactif en mode anonymisé.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-01"><label><input type="checkbox"><span>Import / duplication atomiques</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation/studio" target="_blank" rel="noopener">ouvrir /admin/automatisation/studio</a></div>
+<ol><li>Exporter une configuration</li><li>Importer un fichier volontairement invalide</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Échec propre : aucune modification partielle (ni réglage ni audit).</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Bot El Zobbot (serveur Discord de TEST)</h2>
+<div class="t" data-id="bot-01"><label><input type="checkbox"><span>Signal de vie</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/bot" target="_blank" rel="noopener">ouvrir /admin/bot</a></div>
+<ol><li>Démarrer en mode « test » (option 4)</li><li>Ouvrir /admin/bot</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le bot apparaît « en ligne » avec sa version ; en démonstration il est volontairement absent.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="bot-02"><label><input type="checkbox"><span>Commandes /aide et /profil</span></label>
+<div class="meta">Identité : (Discord de test)</div>
+<ol><li>Dans le serveur de TEST, taper /aide puis /profil</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Réponses privées (éphémères) ; /aide limitée aux commandes autorisées par vos rôles.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="bot-03"><label><input type="checkbox"><span>Écriture avec confirmation</span></label>
+<div class="meta">Identité : (Discord de test)</div>
+<ol><li>Lancer une commande d’écriture avec un montant fictif</li><li>Lire l’aperçu avant de confirmer</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Aperçu → bouton de confirmation → résultat ; double clic = une seule écriture.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="bot-04"><label><input type="checkbox"><span>Retrait de rôle en cours de session</span></label>
+<div class="meta">Identité : (Discord de test)</div>
+<ol><li>Retirer un rôle à votre compte de test dans Discord</li><li>Recharger une page autorisée par ce rôle sur le site</li></ol>
+<div class="exp"><b>Résultat attendu :</b> En moins d’une minute (10 s pour les droits sensibles) l’accès est retiré.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Chaque page du site</h2>
+<div class="t" data-id="page-tableau-de-bord"><label><input type="checkbox"><span>Tableau de bord (/tableau-de-bord)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/tableau-de-bord" target="_blank" rel="noopener">ouvrir /tableau-de-bord</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : dashboard.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Vue d'ensemble de votre espace privé.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-notifications"><label><input type="checkbox"><span>Notifications (/notifications)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/notifications" target="_blank" rel="noopener">ouvrir /notifications</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : dashboard.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Vos notifications du site : non lues, historique, filtres par catégorie, préférences et horaires silencieux.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-en-partie"><label><input type="checkbox"><span>En partie (/en-partie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/en-partie" target="_blank" rel="noopener">ouvrir /en-partie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : dashboard.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Écran de poche pour jouer : prochaine opération, chronomètres, aide-mémoire et accès rapides, sur un seul écran.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-membres"><label><input type="checkbox"><span>Membres (/membres)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/membres" target="_blank" rel="noopener">ouvrir /membres</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : members.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Annuaire des membres du serveur : rôles, pseudos, statut.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-classement"><label><input type="checkbox"><span>Classement de rentabilité (/classement)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/classement" target="_blank" rel="noopener">ouvrir /classement</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : contributions.leaderboard.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Classement des joueurs par rentabilité (rapporté ÷ dépensé), bénéfice net, argent rapporté ou dépensé, sur la période choisie.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-finances"><label><input type="checkbox"><span>Finances du clan (/finances)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/finances" target="_blank" rel="noopener">ouvrir /finances</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : contributions.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Bilan financier du clan : argent rapporté, argent dépensé, ratio global, meilleurs contributeurs.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-banque"><label><input type="checkbox"><span>Banque du clan (/banque)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/banque" target="_blank" rel="noopener">ouvrir /banque</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : treasury.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Trésorerie du clan : solde calculé, solde initial déclaré, recettes, dépenses, évolution, répartition par catégorie et historique.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-corrections"><label><input type="checkbox"><span>Corrections financières (/corrections)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/corrections" target="_blank" rel="noopener">ouvrir /corrections</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : l’une de : corrections.view, corrections.apply</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Ajouter, retirer, corriger, annuler ou refaire une écriture financière, avec aperçu, motif et historique.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-sessions"><label><input type="checkbox"><span>Sessions de jeu (/sessions)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/sessions" target="_blank" rel="noopener">ouvrir /sessions</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : sessions.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Sessions de jeu successives du clan (un serveur = une session) : archives en lecture seule, statistiques et comparaison.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-annonces"><label><input type="checkbox"><span>Annonces (/annonces)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/annonces" target="_blank" rel="noopener">ouvrir /annonces</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : announcements.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Annonces internes qui vous concernent.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-commandement"><label><input type="checkbox"><span>COMMAND CENTER (/commandement)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/commandement" target="_blank" rel="noopener">ouvrir /commandement</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : events.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le centre de commandement du clan : opérations à venir et état de préparation, calendrier, disponibilités déclarées, escouades, missions et préparation du Wipe. Une escouade ou une mission ne donne jamais de droit ni de rôle Discord.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-operations"><label><input type="checkbox"><span>Opérations (/operations)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/operations" target="_blank" rel="noopener">ouvrir /operations</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : events.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Calendrier des opérations du clan : s’inscrire, voir les participants, consulter l’historique.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-zobium-intelligence"><label><input type="checkbox"><span>ZOBIUM INTELLIGENCE (/zobium-intelligence)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/zobium-intelligence" target="_blank" rel="noopener">ouvrir /zobium-intelligence</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> L’assistant du clan : posez vos questions sur ROB RUN en français, il croise les fiches de l’encyclopédie, calcule (armes, véhicules, braquages) et cite ses sources. Assistant à règles, sans modèle de langage.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-strategie"><label><input type="checkbox"><span>ZOBIUM STRATEGY (/strategie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/strategie" target="_blank" rel="noopener">ouvrir /strategie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Centre de stratégie : comparateur d’armes et de véhicules, rentabilité, planificateur de braquage, équipement, progression et début de Wipe. Calculs exacts à partir des fiches publiées, hypothèses affichées, aucune donnée inventée.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-progression"><label><input type="checkbox"><span>PROGRESSION (/progression)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/progression" target="_blank" rel="noopener">ouvrir /progression</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : profile.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Votre niveau, vos trophées, vos titres, vos défis et les objectifs du clan. Une progression qui récompense ce que vous faites réellement : aucun rôle Discord ni droit n’est jamais attribué.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-academie"><label><input type="checkbox"><span>ZOBIUM ACADEMY (/academie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/academie" target="_blank" rel="noopener">ouvrir /academie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Cinq parcours pour progresser dans ROB RUN, de la recrue au commandement : modules courts, objectifs, astuces, listes de contrôle et quiz corrigés. Suivi facultatif, aucun rôle Discord attribué.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-encyclopedie"><label><input type="checkbox"><span>Encyclopédie ROB RUN (/encyclopedie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/encyclopedie" target="_blank" rel="noopener">ouvrir /encyclopedie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Objets, clés, armes, braquages et guides du jeu, avec sources, date de vérification et niveau de fiabilité. Recherche tolérante aux fautes, favoris et consultation confortable sur téléphone.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-live"><label><input type="checkbox"><span>ZOBIUM LIVE (/live)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/live" target="_blank" rel="noopener">ouvrir /live</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : intel.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le jeu en direct : à la une, ouvertures de serveurs avec compte à rebours, mises à jour, actualités et fiches publiées, avec leurs sources et dates de vérification.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-renseignements"><label><input type="checkbox"><span>Renseignements (/renseignements)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/renseignements" target="_blank" rel="noopener">ouvrir /renseignements</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : intel.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Le jeu en un coup d’œil : joueurs connectés, serveurs, serveur du clan, Wipe estimé, actualités et fiches du jeu (données publiques MetaForge et Steam).. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-aide"><label><input type="checkbox"><span>Aide et guide (/aide)</span></label>
+<div class="meta">Identité : tout membre · <a href="http://localhost:3000/aide" target="_blank" rel="noopener">ouvrir /aide</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : aucune permission particulière</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Comprendre le site : à quoi sert chaque page, les mots employés, les questions fréquentes.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-profil"><label><input type="checkbox"><span>Mon profil (/profil)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/profil" target="_blank" rel="noopener">ouvrir /profil</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : profile.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Votre identité Discord, vos rôles et vos accès.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-profil-atelier"><label><input type="checkbox"><span>Atelier d’identité (/profil/atelier)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/profil/atelier" target="_blank" rel="noopener">ouvrir /profil/atelier</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : profile.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Personnalisez votre carte de joueur : bannière, cadre, couleur, titre, vitrine et préférences. Parcourez votre collection de cosmétiques. Aucun changement n’est enregistré avant votre validation.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin"><label><input type="checkbox"><span>Administration (/admin)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin" target="_blank" rel="noopener">ouvrir /admin</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Espace réservé aux administrateurs.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-permissions"><label><input type="checkbox"><span>Permissions (/admin/permissions)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/permissions" target="_blank" rel="noopener">ouvrir /admin/permissions</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, permissions.manage</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Associer des permissions aux rôles Discord.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-operations"><label><input type="checkbox"><span>Gestion des opérations (/admin/operations)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/operations" target="_blank" rel="noopener">ouvrir /admin/operations</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, l’une de : events.create, events.update, events.manage</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Créer, modifier et annuler les opérations du clan, marquer les présences, régler Discord.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-commandement"><label><input type="checkbox"><span>Réglages du COMMAND CENTER (/admin/commandement)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/commandement" target="_blank" rel="noopener">ouvrir /admin/commandement</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, events.manage</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Places par défaut, nombre d’opérations aux inscriptions ouvertes, longueur des séries et taille des escouades. Ne donne aucun droit et ne touche à aucune donnée existante.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-depart-collectif"><label><input type="checkbox"><span>Départ collectif du clan (/admin/depart-collectif)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/depart-collectif" target="_blank" rel="noopener">ouvrir /admin/depart-collectif</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, departures.plan</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Planifier le prochain départ du clan (date, heure, serveur), suivre les réponses, régler le salon Discord et les rappels. Ne lance aucun Wipe et ne touche pas aux finances.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-annonces"><label><input type="checkbox"><span>Gestion des annonces (/admin/annonces)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/annonces" target="_blank" rel="noopener">ouvrir /admin/annonces</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, l’une de : announcements.create, announcements.update, announcements.archive</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Créer, modifier, programmer et archiver les annonces.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-configuration"><label><input type="checkbox"><span>Configuration du site (/admin/configuration)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/configuration" target="_blank" rel="noopener">ouvrir /admin/configuration</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, settings.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Nom, logo, couleur principale, message d'accueil.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-automatisation"><label><input type="checkbox"><span>Centre d’automatisation (/admin/automatisation)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, automation.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Bilans, rapports, rappels et alertes automatiques sur Discord : activation, horaires, seuils, salons, test et historique.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-automatisation-studio"><label><input type="checkbox"><span>Atelier SMART (/admin/automatisation/studio)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/automatisation/studio" target="_blank" rel="noopener">ouvrir /admin/automatisation/studio</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, automation.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Supervision des automatisations, conditions ET/OU, simulation, historique expliqué, atelier de messages Discord avec aperçu, import et export.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-rappels"><label><input type="checkbox"><span>Rappels privés aux membres (/admin/rappels)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/rappels" target="_blank" rel="noopener">ouvrir /admin/rappels</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, reminders.manage, members.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Inviter par message privé les membres qui n’ont jamais utilisé le site : sélection, aperçu, envoi, rappels automatiques et historique.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-encyclopedie"><label><input type="checkbox"><span>Gestion de l’encyclopédie (/admin/encyclopedie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/encyclopedie" target="_blank" rel="noopener">ouvrir /admin/encyclopedie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.edit</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Rédiger, corriger, publier et archiver les fiches de l’encyclopédie ; consulter l’historique des modifications et relancer l’import des données du jeu.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-progression"><label><input type="checkbox"><span>Gestion de la progression (/admin/progression)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/progression" target="_blank" rel="noopener">ouvrir /admin/progression</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : settings.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Règles d’expérience, défis, objectifs collectifs, saisons, reprise historique, corrections motivées et détection d’abus. Tout est désactivé par défaut ; aucun rôle Discord n’est jamais modifié.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-identite"><label><input type="checkbox"><span>Gestion de l’identité (/admin/identite)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/identite" target="_blank" rel="noopener">ouvrir /admin/identite</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : settings.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Catalogue des cosmétiques (cadres, bannières, couleurs, titres), conditions de déblocage, éléments retirés, usage anonymisé et incohérences. Un cosmétique ne donne jamais de permission ni de rôle Discord.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-academie"><label><input type="checkbox"><span>Gestion de l’académie (/admin/academie)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/academie" target="_blank" rel="noopener">ouvrir /admin/academie</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.edit</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Créer et corriger les modules des cinq parcours, relire les propositions des membres (astuces, corrections, questions) et publier. Les brouillons ne sont visibles que du staff.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-veille"><label><input type="checkbox"><span>Veille des données du jeu (/admin/veille)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/veille" target="_blank" rel="noopener">ouvrir /admin/veille</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.edit</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> ZOBIUM LIVE : rafraîchir les données MetaForge de façon contrôlée, comparer l’ancien et le nouveau, valider chaque nouveauté et revérifier les fiches douteuses. Rien n’est publié sans validation.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-ressources"><label><input type="checkbox"><span>Ressources du jeu (/admin/ressources)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/ressources" target="_blank" rel="noopener">ouvrir /admin/ressources</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : wiki.edit</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Catalogue central des objets du jeu : combien ont une image autorisée, associations incertaines, licences à vérifier. Proposer, valider ou rejeter une image ; rien n’est téléchargé ni affiché sans licence décrite.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-wipe"><label><input type="checkbox"><span>Wipe (changement de serveur) (/admin/wipe)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/wipe" target="_blank" rel="noopener">ouvrir /admin/wipe</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, sessions.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Clôturer la session de jeu et repartir de zéro : administrateurs principaux, validation par un second administrateur.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-confidentialite"><label><input type="checkbox"><span>Confidentialité et RGPD (/admin/confidentialite)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/confidentialite" target="_blank" rel="noopener">ouvrir /admin/confidentialite</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, privacy.manage</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Demandes des personnes, échéances légales, simulations d’effacement, conservation et purges.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-bot"><label><input type="checkbox"><span>Bot et synchronisation (/admin/bot)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/bot" target="_blank" rel="noopener">ouvrir /admin/bot</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, bot.status.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> État du bot Discord et de la dernière synchronisation.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-sante"><label><input type="checkbox"><span>Centre de supervision (/admin/sante)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/sante" target="_blank" rel="noopener">ouvrir /admin/sante</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, bot.status.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Santé du site, du bot, de la base et des sauvegardes, avec les actions recommandées.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="page-admin-audit"><label><input type="checkbox"><span>Journal d'audit (/admin/audit)</span></label>
+<div class="meta">Identité : un rôle autorisé · <a href="http://localhost:3000/admin/audit" target="_blank" rel="noopener">ouvrir /admin/audit</a></div>
+<ol><li>Ouvrir la page avec un rôle qui détient : admin.access, audit.view</li><li>Parcourir la page, tester un bouton ou un filtre</li><li>Avec un rôle SANS ce droit : la page doit être refusée</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Historique des modifications de permissions.. Pas de texte coupé, pas d’erreur, version téléphone lisible.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+<section data-sec><h2>Les 26 automatisations</h2>
+<div class="t" data-id="auto-finance_daily"><label><input type="checkbox"><span>Bilan financier quotidien (finance_daily)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : contributions.history.view, treasury.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Chaque jour : ce qui a été rapporté, dépensé et le solde de la banque, pour la session de jeu active.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-finance_weekly"><label><input type="checkbox"><span>Rapport financier hebdomadaire (finance_weekly)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : contributions.history.view, treasury.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Chaque semaine : bilan des 7 derniers jours, comparé aux 7 jours précédents, session de jeu active.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-treasury_trend"><label><input type="checkbox"><span>Évolution de la trésorerie (treasury_trend)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : treasury.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Solde de la banque au début et à la fin de la période, variation et jours les plus marquants (session active).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-top_contributors"><label><input type="checkbox"><span>Classement des meilleures contributions (top_contributors)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : contributions.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Les membres qui ont le plus rapporté au clan sur la période choisie (session de jeu active).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-goals_report"><label><input type="checkbox"><span>Suivi des objectifs de contribution (goals_report)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : contributions.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Avancement de l’objectif collectif et de l’objectif de chaque rôle (les objectifs se définissent plus bas).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-goals_reminders"><label><input type="checkbox"><span>Rappels d’objectif aux membres (goals_reminders)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : rôles choisis (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Mentionne les membres des rôles concernés qui n’ont pas atteint leur objectif. Aucun montant individuel n’est publié ; le salon doit être réservé aux rôles concernés.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-finance_alerts"><label><input type="checkbox"><span>Alertes de retrait important ou inhabituel (finance_alerts)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : contributions.history.view, treasury.history.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Signale un retrait (dépense pour un joueur ou de la banque) au-dessus d’un seuil, ou très supérieur à la moyenne. Ne bloque ni n’annule rien.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-members_never_logged"><label><input type="checkbox"><span>Membres qui n’ont jamais utilisé le site (members_never_logged)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : members.details.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Liste, pour le staff, des membres du serveur qui ne se sont jamais connectés au site après un délai d’accueil.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-recruits_followup"><label><input type="checkbox"><span>Suivi des recrues et évaluation (recruits_followup)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : members.details.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Rappelle au staff, une seule fois par recrue, qu’une recrue a atteint l’ancienneté d’évaluation. Aucune promotion automatique.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-members_inactivity"><label><input type="checkbox"><span>Inactivité constatée sur la plateforme (members_inactivity)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : members.details.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Membres sans connexion au SITE depuis un délai donné. Ce n’est pas l’activité en jeu, que la plateforme ne connaît pas.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-staff_report"><label><input type="checkbox"><span>Rapport périodique de l’état-major (staff_report)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : members.details.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Synthèse hebdomadaire en nombres : effectif, recrues à évaluer, membres jamais connectés, inactifs, prochaines opérations.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-events_digest"><label><input type="checkbox"><span>Récapitulatif des prochaines opérations (events_digest)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : events.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Liste des opérations à venir (date, places, réponses) sur la période choisie.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-events_signup_reminder"><label><input type="checkbox"><span>Rappel d’inscription aux opérations (events_signup_reminder)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : rôles choisis (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Mentionne, une seule fois par opération, les membres des rôles choisis qui n’ont pas encore répondu. Complète les rappels aux inscrits de la phase 7 sans les remplacer.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-events_low_participation"><label><input type="checkbox"><span>Opérations proches avec trop peu de participants (events_low_participation)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : events.update (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Prévient le staff, une seule fois par opération, quand le nombre de présents annoncés est insuffisant à l’approche du début.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-events_attendance_summary"><label><input type="checkbox"><span>Bilan des participations (events_attendance_summary)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : events.update (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Après validation des présences par un organisateur : nombre de présents et d’absents sans prévenir, une seule fois par opération.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_server_opened"><label><input type="checkbox"><span>Nouveau serveur ouvert (game_server_opened)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Données publiques du jeu : tout salon convient</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Annonce les serveurs de jeu qui viennent d’ouvrir (liste publique MetaForge), une seule fois par serveur.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_opening_soon"><label><input type="checkbox"><span>Ouverture de serveur imminente (game_opening_soon)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Données publiques du jeu : tout salon convient</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Prévient quelques minutes avant l’ouverture PLANIFIÉE d’un serveur (horaire publié par MetaForge pour la région). Aucune heure n’est inventée : sans horaire publié, rien n’est annoncé. L’annonce des serveurs déjà ouverts reste une autre automatisation.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_wipe_estimate"><label><input type="checkbox"><span>Alerte avant le Wipe estimé (game_wipe_estimate)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : intel.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Prévient avant la fin PROBABLE du serveur du clan. C’est une estimation (durée de vie observée des serveurs déjà fermés), pas une date annoncée.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_clan_server_closed"><label><input type="checkbox"><span>Fermeture du serveur du clan (game_clan_server_closed)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : intel.manage (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Prévient les responsables quand le serveur actuel du clan est constaté fermé. Aucun Wipe ni remise à zéro financière n’est lancé : c’est une décision humaine.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_news"><label><input type="checkbox"><span>Nouvelles mises à jour du jeu (game_news)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Données publiques du jeu : tout salon convient</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Publie les nouvelles actualités et notes de mise à jour Steam du jeu, avec le lien vers la publication originale.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_summary"><label><input type="checkbox"><span>Récapitulatif de l’état du jeu (game_summary)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Données publiques du jeu : tout salon convient</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Chaque jour : joueurs connectés sur Steam, tendance sur 24 h, serveurs ouverts et serveur du clan.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_daily_tip"><label><input type="checkbox"><span>Astuce ROB RUN du jour (game_daily_tip)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Données publiques du jeu : tout salon convient</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Publie une astuce de l’encyclopédie (sourcée, jamais inventée) à l’heure choisie, sans répéter la même avant d’avoir fait le tour. Données publiques du jeu uniquement.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-game_providers"><label><input type="checkbox"><span>Fournisseurs de données indisponibles (game_providers)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : bot.status.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Signale quand MetaForge ou Steam ne répondent plus depuis un certain temps (les informations affichées deviennent périmées).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-tech_bot"><label><input type="checkbox"><span>Alertes de déconnexion du bot (tech_bot)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : bot.status.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Signale une passerelle Discord coupée, et un redémarrage ou une interruption du bot constatés a posteriori (un bot arrêté ne peut pas s’alerter lui-même).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-tech_sync"><label><input type="checkbox"><span>Alertes d’échec de synchronisation Discord (tech_sync)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : bot.status.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Signale une synchronisation des rôles et des membres qui échoue depuis un certain temps.. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div>
+<div class="t" data-id="auto-tech_finance_failures"><label><input type="checkbox"><span>Alertes de notifications financières en échec (tech_finance_failures)</span></label>
+<div class="meta">Identité : <b>Le Patron</b> (<code>proprio</code>, Administrateur principal) · <a href="http://localhost:3000/admin/automatisation" target="_blank" rel="noopener">ouvrir /admin/automatisation</a></div>
+<ol><li>Ouvrir la carte, lire « À quoi ça sert »</li><li>Régler le salon (faux Discord) puis cliquer « Tester » : valeurs fictives, rien d’envoyé en vrai</li><li>Salon réservé aux rôles ayant : settings.view (sinon avertissement)</li><li>Test RÉEL (serveur de test seulement) : « Exécuter maintenant » demande une confirmation avant tout envoi</li></ol>
+<div class="exp"><b>Résultat attendu :</b> Signale des notifications financières non publiées (les opérations, elles, restent enregistrées).. Désactivée par défaut ; aucun envoi sans activation explicite.</div>
+<div class="st"><button type="button" data-ko>Échec</button></div>
+<textarea placeholder="Notes (ce que vous avez vu)" aria-label="Notes"></textarea></div></section>
+</main>
+<script>
+const K='elzobium.recette.v1';let S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch{}
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const cards=[...document.querySelectorAll('.t')];
+function paint(){let d=0,k=0;for(const c of cards){const s=S[c.dataset.id]||{};c.querySelector('input').checked=!!s.done;c.classList.toggle('done',!!s.done);c.querySelector('textarea').value=s.note||'';c.querySelector('[data-ko]').textContent=s.ko?'Échec noté (annuler)':'Échec';if(s.done)d++;if(s.ko)k++}
+document.getElementById('bar').style.width=(100*d/cards.length)+'%';document.getElementById('count').textContent=d+' / '+cards.length+' faits · '+k+' échec(s) noté(s)';filter()}
+function filter(){const q=document.getElementById('q').value.toLowerCase(),f=document.getElementById('f').value;for(const c of cards){const s=S[c.dataset.id]||{};let v=c.textContent.toLowerCase().includes(q);if(f==='todo')v=v&&!s.done;if(f==='done')v=v&&!!s.done;if(f==='ko')v=v&&!!s.ko;c.hidden=!v}
+for(const sec of document.querySelectorAll('[data-sec]'))sec.hidden=![...sec.querySelectorAll('.t')].some(c=>!c.hidden)}
+for(const c of cards){const id=c.dataset.id;const u=(p)=>{S[id]=Object.assign(S[id]||{},p);save();paint()};
+c.querySelector('input').addEventListener('change',e=>u({done:e.target.checked}));
+c.querySelector('textarea').addEventListener('change',e=>u({note:e.target.value}));
+c.querySelector('[data-ko]').addEventListener('click',()=>u({ko:!(S[id]||{}).ko}))}
+document.getElementById('q').addEventListener('input',filter);document.getElementById('f').addEventListener('change',filter);
+document.getElementById('rst').addEventListener('click',()=>{if(confirm('Effacer toutes vos coches et notes ?')){S={};save();paint()}});
+document.getElementById('exp').addEventListener('click',()=>{const rows=cards.map(c=>{const s=S[c.dataset.id]||{};return (s.done?'[x] ':s.ko?'[ECHEC] ':'[ ] ')+c.querySelector('label span').textContent+(s.note?'\n    note : '+s.note:'')}).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows],{type:'text/plain'}));a.download='resultats-recette.txt';a.click()});
+paint();
+</script></body></html>

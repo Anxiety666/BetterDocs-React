@@ -88,7 +88,7 @@ export default tseslint.config(
 
   // Scripts en ligne de commande (diagnostic) : la sortie console EST leur interface.
   {
-    files: ['scripts/**/*.ts', 'packages/core/src/doctor/**/*.ts', 'railway/**/*.mjs'],
+    files: ['scripts/**/*.ts', 'scripts/**/*.mjs', 'packages/core/src/doctor/**/*.ts', 'railway/**/*.mjs'],
     rules: { 'no-console': 'off' },
   },
 

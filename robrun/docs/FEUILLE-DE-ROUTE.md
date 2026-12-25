@@ -45,3 +45,7 @@ Aucune génération sans autorisation ; aucun texte/nom/logo ; originaux jamais 
 ## Phase 13.7 — clôture (25/12/2026)
 
 SMART AUTOMATION et atelier Discord livrés ; piste graphique : 102 illustrations d'objets distinctes, bibliothèque graphique complète, audit des animations. Reste hors périmètre : images authentiques de ROB RUN (autorisation écrite requise, `docs/DEMANDES-AUTORISATION-13-7-A-TRANSMETTRE.md`, jamais envoyée), correction des limites SMART listées dans `CLAUDE.md`. La phase 13.8 n'est pas commencée.
+
+## Recette générale (25/12/2026)
+
+Phase 13.8 **non commencée**. Préparée pour que vous testiez vous-même : `recette.cmd` (démonstration fictive ou serveur Discord de TEST), guide interactif (104 tests), bibliothèque graphique (425 ressources), matrice de permissions mesurée en direct (9 identités × 43 pages, 0 écart), outil d'envoi réel avec confirmations, Lighthouse de production locale (`docs/PERFORMANCE-RECETTE.md`), atomicité de l'import/duplication SMART corrigée, checklist avant déploiement. Voir `docs/GUIDE-RECETTE.md`. Prochaine étape : vos retours de recette, puis décision sur le nom/logo, les images du jeu et le déploiement.

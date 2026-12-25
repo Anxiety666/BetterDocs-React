@@ -4,6 +4,8 @@ Ce guide est la version **Windows, de bout en bout** : installation des outils, 
 première connexion. Pour les explications détaillées (permissions, hiérarchie, tests de révocation), voir
 [`GUIDE-INSTALLATION.md`](./GUIDE-INSTALLATION.md) (§10 et §11).
 
+> **Pour seulement DÉCOUVRIR et TESTER le projet** (sans créer d'application Discord ni de fichier d'environnement), utilisez la recette : double-clic sur `recette.cmd`, option 1 — voir [`GUIDE-RECETTE.md`](./GUIDE-RECETTE.md). Le présent guide sert à l'installation réelle (production).
+
 > **Règle d'or : ne communiquez jamais un jeton, un secret ou un mot de passe à qui que ce soit, y compris à un assistant IA.**
 > Vous les copiez du portail Discord **directement** dans votre fichier `.env`, sur votre ordinateur. Pour demander de l'aide,
 > copiez la sortie de `npm run doctor` : elle ne contient jamais de secret.

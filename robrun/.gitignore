@@ -35,3 +35,6 @@ storage/
 assets/illustrations/premium-13-4-2/masters/
 assets/illustrations/premium-13-4-2/controle/
 assets/illustrations/premium-13-4-2/originaux/
+
+# Journaux et PID de la recette locale (jamais commités)
+recette-logs/

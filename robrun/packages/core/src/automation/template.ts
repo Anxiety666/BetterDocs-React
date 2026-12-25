@@ -37,11 +37,12 @@ export function checkTemplate(text: string): TemplateCheck {
 export function neutralize(text: string): string {
   return (
     text
+      // Caractères invisibles et de direction retirés AVANT l'ajout du caractère de largeur nulle après « @ ».
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, '')
       .replace(/[<>]/g, '')
       // Pas de lien masqué « [texte](adresse) » dans un message automatique : les crochets sont affichés tels quels.
       .replace(/[[\]]/g, (c) => `\\${c}`)
       .replace(/@/g, '@​')
-      .replace(/‮|‭|⁦|⁧|⁨|⁩/g, '')
   );
 }
 

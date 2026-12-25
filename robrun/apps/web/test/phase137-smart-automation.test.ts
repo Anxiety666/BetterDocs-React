@@ -3,12 +3,15 @@ import {
   AUTO_STOP_AFTER,
   buildExport,
   detectIssues,
+  duplicatePresentation,
   evaluateConditions,
   getAutomation,
   getSmart,
+  importConfiguration,
   inQuietHours,
   initializeTreasury,
   latestOccurrence,
+  neutralize,
   parseConditions,
   parseExport,
   planAutomationRuns,
@@ -164,6 +167,56 @@ describe('13.7 — enregistrement, archivage, export sans secret', () => {
     expect(parseExport({ ...exp, channelId: FIN_CH })).toMatchObject({ ok: false, field: 'channelId' });
     expect(parseExport({ ...exp, automation: 'rm -rf' }).ok).toBe(false);
     expect(parseExport({ ...exp, smart: { ...exp.smart, conditions: [{ kind: 'x' }] } }).ok).toBe(false);
+  });
+  it('import et duplication sont atomiques : un échec tardif n’écrit rien (ni réglage, ni audit)', async () => {
+    expect((await put('finance_daily', { enabled: true, channelId: FIN_CH })).status).toBe(200);
+    const cfg = {
+      params: { time: '21:00' },
+      title: null,
+      body: null,
+      color: null,
+      delivery: 'full' as const,
+      days: [],
+      windowStart: null,
+      windowEnd: null,
+    };
+    const exp = buildExport('finance_daily', cfg, (await getSmart(db(), 'finance_daily'))!);
+    const auditsBefore = await db().auditLog.count({ where: { action: { in: ['automation.config', 'automation.smart'] } } });
+    // Réglages valides (titre modifié) mais réglages étendus invalides : l'ancienne version écrivait déjà le titre avant d'échouer.
+    const bad = { ...exp, title: 'Titre importé', smart: { ...exp.smart, priority: 'urgentissime' } } as unknown as typeof exp;
+    const r = await importConfiguration(env.deps.prisma, ACTOR, 'finance_daily', bad, env.deps.now(), true);
+    expect(r.ok).toBe(false);
+    expect((await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_daily' } })).title).toBeNull();
+    expect(await db().auditLog.count({ where: { action: { in: ['automation.config', 'automation.smart'] } } })).toBe(auditsBefore);
+    // Duplication : la cible n'est jamais modifiée à moitié (échec simulé par une source inconnue côté réglages étendus).
+    const ok = await importConfiguration(env.deps.prisma, ACTOR, 'finance_daily', { ...exp, title: 'Bon titre' }, env.deps.now(), true);
+    expect(ok.ok).toBe(true);
+    expect((await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_daily' } })).title).toBe('Bon titre');
+    const dup = await duplicatePresentation(env.deps.prisma, ACTOR, 'finance_daily', 'finance_weekly', env.deps.now(), true);
+    expect(dup.ok).toBe(true);
+    expect((await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_weekly' } })).title).toBe('Bon titre');
+    expect((await db().automationConfig.findUniqueOrThrow({ where: { key: 'finance_weekly' } })).channelId).toBeNull();
+  });
+  it('revue de sécurité : caractères invisibles retirés, mention neutralisée, import sans mode de diffusion = anonymisé', async () => {
+    const dirty = 'a\u202Eb\u200Bc\u2066d\uFEFF @everyone';
+    const clean = neutralize(dirty);
+    expect(clean).not.toMatch(/[\u202E\u2066\uFEFF]/);
+    expect(clean).toContain('@\u200Beveryone');
+    const cfg = {
+      params: { time: '21:00' },
+      title: null,
+      body: null,
+      color: null,
+      delivery: 'full' as const,
+      days: [],
+      windowStart: null,
+      windowEnd: null,
+    };
+    const exp = buildExport('finance_daily', cfg, (await getSmart(db(), 'finance_daily'))!);
+    const { delivery: _drop, ...noDelivery } = exp;
+    void _drop;
+    const parsed = parseExport(noDelivery);
+    expect(parsed.ok && parsed.data.delivery).toBe('anonymous');
   });
   it('archiver désactive ; restaurer ne réactive pas', async () => {
     expect((await put('finance_daily', { enabled: true, channelId: FIN_CH })).status).toBe(200);

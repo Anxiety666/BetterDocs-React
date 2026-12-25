@@ -1,0 +1,18 @@
+# RECETTE : base PostgreSQL JETABLE, séparée de celle du développement (autre projet Docker, autre volume, autre port).
+#   docker compose -f docker-compose.recette.yml up -d     (fait par « recette.cmd », option 1 ou 4)
+# Elle ne sert qu'à la démonstration (données FICTIVES) et au serveur Discord de TEST : ne jamais y mettre de données réelles.
+# Publiée sur la boucle locale (127.0.0.1) seulement ; le mot de passe n'est pas un secret (base de recette locale).
+name: robrun-recette
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: robrun
+      POSTGRES_PASSWORD: recette_locale_seulement
+      POSTGRES_DB: postgres
+    ports:
+      - '127.0.0.1:5442:5432'
+    volumes:
+      - pgdata-recette:/var/lib/postgresql/data
+volumes:
+  pgdata-recette:

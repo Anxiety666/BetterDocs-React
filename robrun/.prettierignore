@@ -10,3 +10,6 @@ packages/db/prisma/migrations
 # Rapports et sorties générés par les outils (tools/)
 tools/reports
 tools/node_modules
+
+# Guide de recette généré par scripts/recette-guide.ts
+docs/recette/guide-interactif.html

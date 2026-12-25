@@ -3,6 +3,7 @@ import { writeAudit } from '../audit';
 import { toParisLocal } from '../events/time';
 import { zonedParts, CLAN_TIMEZONE } from '../contributions/period';
 import { AUTOMATIONS, WEEKDAY_LABELS, getAutomation, type AutomationDef } from './constants';
+import { inTransaction } from './config';
 import { parseTime } from './schedule';
 import { EMPTY_WORKSHOP, parseWorkshop, type Workshop } from './workshop';
 
@@ -445,18 +446,12 @@ interface Actor {
  * Enregistre les réglages étendus d'une automatisation. Une configuration qui ne pourrait jamais s'exécuter (erreur d'incompatibilité) est refusée ;
  * les avertissements sont renvoyés. Audit : noms de champs seulement.
  */
-export async function saveSmart(
-  prisma: PrismaClient,
-  actor: Actor,
-  key: string,
-  patch: SmartPatch,
-  cfgForChecks: CfgLike,
-): Promise<SmartResult> {
+export async function saveSmart(prisma: Db, actor: Actor, key: string, patch: SmartPatch, cfgForChecks: CfgLike): Promise<SmartResult> {
   const def = getAutomation(key);
   if (!def) return { ok: false, code: 'unknown_automation' };
   const valid = validateSmartPatch(patch);
   if (!valid.ok) return { ok: false, code: 'invalid', field: valid.field };
-  return prisma.$transaction(async (tx) => {
+  return inTransaction(prisma, async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${'automation:' + key}, 0))`;
     const cur = toView(key, await tx.automationSmart.findUnique({ where: { key } }));
     const conditions =
@@ -705,7 +700,8 @@ export function parseExport(input: unknown): { ok: true; data: AutomationExport 
       title: (o.title ?? null) as string | null,
       body: (o.body ?? null) as string | null,
       color: (o.color ?? null) as number | null,
-      delivery: o.delivery === 'anonymous' ? 'anonymous' : 'full',
+      // Échec sûr : un fichier sans mode de diffusion valide est importé en mode anonymisé (jamais en envoi complet par défaut).
+      delivery: o.delivery === 'full' ? 'full' : 'anonymous',
       days: Array.isArray(o.days) ? (o.days as number[]) : [],
       windowStart: (o.windowStart ?? null) as string | null,
       windowEnd: (o.windowEnd ?? null) as string | null,
