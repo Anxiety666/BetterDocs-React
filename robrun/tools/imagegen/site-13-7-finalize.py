@@ -12,8 +12,9 @@ from PIL import Image
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.abspath(os.path.join(here, '..', '..'))
-SRC = os.path.join(root, 'assets/illustrations/imagegen/site-13-7/lot')
-M = os.path.join(root, 'assets/illustrations/premium-site-13-7')
+SRC = os.environ.get('FINALIZE_SRC') or os.path.join(root, 'assets/illustrations/imagegen/site-13-7/lot')
+M = os.environ.get('FINALIZE_OUT') or os.path.join(root, 'assets/illustrations/premium-site-13-7')
+PHASE = os.environ.get('FINALIZE_PHASE', '13.7 (site)')
 ICONS = os.path.join(root, 'apps/web/public/icons')
 SCENES = os.path.join(root, 'apps/web/public/scenes')
 SIZES = [32, 48, 64, 96, 128, 256, 512]
@@ -71,7 +72,7 @@ for ident in ids:
     if not os.path.exists(kept):
         shutil.copy2(path, kept)
     img = Image.open(path).convert('RGB')
-    entry = {'sha256Original': sha(path), 'seed': 51, 'taille': list(img.size), 'revueHumaine': 'retenue'}
+    entry = {'sha256Original': sha(path), 'seed': SEED, 'taille': list(img.size), 'revueHumaine': 'retenue'}
     if is_scene(ident):
         w = 1280
         im = img.resize((w, round(img.height * w / img.width)), Image.LANCZOS)
@@ -109,7 +110,7 @@ for ident in ids:
     prov[ident] = entry
 
 P = {
-    'phase': '13.7 (site)',
+    'phase': PHASE,
     'modeles': {'objets': 'tongyi-mai/z-image-turbo (1024×1024, clé magenta)', 'scenes': 'tongyi-mai/z-image-turbo (1280×864)'},
     'comparatif': 'docs/COMPARATIF-EMBLEMES-13-7.md',
     'ecartees': {'outil-journal': 'pseudo-texte sur la couverture (graine 31 et reprise 32)', 'modele-sobre': 'plaque presque vide',

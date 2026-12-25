@@ -1,0 +1,436 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "arme-rc-5-56-mk1",
+      "groupe": "armurerie",
+      "famille": "rc-5-56",
+      "mk": 1,
+      "seed": 5101,
+      "format": "icone",
+      "sujet": "a generic modern AR-style carbine rifle in side profile pointing right, collapsible stock, picatinny rail, short barrel with muzzle brake, straight 30-round magazine, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-rc-5-56-mk2",
+      "groupe": "armurerie",
+      "famille": "rc-5-56",
+      "mk": 2,
+      "seed": 5101,
+      "format": "icone",
+      "sujet": "a generic modern AR-style carbine rifle in side profile pointing right, collapsible stock, picatinny rail, short barrel with muzzle brake, straight 30-round magazine, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-rc-5-56-mk3",
+      "groupe": "armurerie",
+      "famille": "rc-5-56",
+      "mk": 3,
+      "seed": 5101,
+      "format": "icone",
+      "sujet": "a generic modern AR-style carbine rifle in side profile pointing right, collapsible stock, picatinny rail, short barrel with muzzle brake, straight 30-round magazine, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-drm-14-mk1",
+      "groupe": "armurerie",
+      "famille": "drm-14",
+      "mk": 1,
+      "seed": 5202,
+      "format": "icone",
+      "sujet": "a generic classic battle rifle in side profile pointing right, full walnut wooden stock with no pistol grip, wooden handguard, long slim barrel, short straight box magazine, simple iron sights, no rail, no scope, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-drm-14-mk2",
+      "groupe": "armurerie",
+      "famille": "drm-14",
+      "mk": 2,
+      "seed": 5202,
+      "format": "icone",
+      "sujet": "a generic classic battle rifle in side profile pointing right, full walnut wooden stock with no pistol grip, wooden handguard, long slim barrel, short straight box magazine, simple iron sights, no rail, no scope, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-drm-14-mk3",
+      "groupe": "armurerie",
+      "famille": "drm-14",
+      "mk": 3,
+      "seed": 5202,
+      "format": "icone",
+      "sujet": "a generic classic battle rifle in side profile pointing right, full walnut wooden stock with no pistol grip, wooden handguard, long slim barrel, short straight box magazine, simple iron sights, no rail, no scope, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-star-h-mk1",
+      "groupe": "armurerie",
+      "famille": "star-h",
+      "mk": 1,
+      "seed": 5203,
+      "format": "icone",
+      "sujet": "a generic bullpup assault rifle in side profile pointing right, FAMAS-like shape: the whole mechanism sits in the stock behind the pistol grip, the magazine is inserted behind the trigger group, the long barrel extends far in front of the grip, a carry handle with an optic on top, there is no stock behind the shoulder, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-star-h-mk2",
+      "groupe": "armurerie",
+      "famille": "star-h",
+      "mk": 2,
+      "seed": 5203,
+      "format": "icone",
+      "sujet": "a generic bullpup assault rifle in side profile pointing right, FAMAS-like shape: the whole mechanism sits in the stock behind the pistol grip, the magazine is inserted behind the trigger group, the long barrel extends far in front of the grip, a carry handle with an optic on top, there is no stock behind the shoulder, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-star-h-mk3",
+      "groupe": "armurerie",
+      "famille": "star-h",
+      "mk": 3,
+      "seed": 5203,
+      "format": "icone",
+      "sujet": "a generic bullpup assault rifle in side profile pointing right, FAMAS-like shape: the whole mechanism sits in the stock behind the pistol grip, the magazine is inserted behind the trigger group, the long barrel extends far in front of the grip, a carry handle with an optic on top, there is no stock behind the shoulder, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "id": "arme-sr-reaper-mk1",
+      "groupe": "armurerie",
+      "famille": "sr-reaper",
+      "mk": 1,
+      "seed": 5204,
+      "format": "icone",
+      "sujet": "a generic bolt-action sniper rifle in side profile pointing right, very long heavy barrel with muzzle brake, large scope, wooden thumbhole stock, bipod, no pistol grip, no detachable AR magazine, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-sr-reaper-mk2",
+      "groupe": "armurerie",
+      "famille": "sr-reaper",
+      "mk": 2,
+      "seed": 5204,
+      "format": "icone",
+      "sujet": "a generic bolt-action sniper rifle in side profile pointing right, very long heavy barrel with muzzle brake, large scope, wooden thumbhole stock, bipod, no pistol grip, no detachable AR magazine, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-sr-reaper-mk3",
+      "groupe": "armurerie",
+      "famille": "sr-reaper",
+      "mk": 3,
+      "seed": 5204,
+      "format": "icone",
+      "sujet": "a generic bolt-action sniper rifle in side profile pointing right, very long heavy barrel with muzzle brake, large scope, wooden thumbhole stock, bipod, no pistol grip, no detachable AR magazine, elite premium finish: deep black body with lavish gold-plated receiver, handguard and plates, fine engraved ornament, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-kl-545-mk1",
+      "groupe": "armurerie",
+      "famille": "kl-545",
+      "mk": 1,
+      "seed": 5105,
+      "format": "icone",
+      "sujet": "a generic full-size automatic rifle in side profile pointing right, curved banana magazine, long handguard, fixed stock, short rail, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-kl-545-mk2",
+      "groupe": "armurerie",
+      "famille": "kl-545",
+      "mk": 2,
+      "seed": 5105,
+      "format": "icone",
+      "sujet": "a generic full-size automatic rifle in side profile pointing right, curved banana magazine, long handguard, fixed stock, short rail, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-kl-545-mk3",
+      "groupe": "armurerie",
+      "famille": "kl-545",
+      "mk": 3,
+      "seed": 5105,
+      "format": "icone",
+      "sujet": "a generic full-size automatic rifle in side profile pointing right, curved banana magazine, long handguard, fixed stock, short rail, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-lm-249-mk2",
+      "groupe": "armurerie",
+      "famille": "lm-249",
+      "mk": 2,
+      "seed": 5106,
+      "format": "icone",
+      "sujet": "a generic belt-fed light machine gun in side profile pointing right, heavy perforated barrel shroud, bipod folded forward, ammunition belt hanging from a box, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-cb45-mk1",
+      "groupe": "armurerie",
+      "famille": "cb45",
+      "mk": 1,
+      "seed": 5107,
+      "format": "icone",
+      "sujet": "a generic compact submachine gun made of stamped sheet metal in side profile pointing right, thin tubular wire stock folded, straight stick magazine under the receiver, short barrel with a perforated shroud, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-cb45-mk2",
+      "groupe": "armurerie",
+      "famille": "cb45",
+      "mk": 2,
+      "seed": 5107,
+      "format": "icone",
+      "sujet": "a generic compact submachine gun made of stamped sheet metal in side profile pointing right, thin tubular wire stock folded, straight stick magazine under the receiver, short barrel with a perforated shroud, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-cb45-mk3",
+      "groupe": "armurerie",
+      "famille": "cb45",
+      "mk": 3,
+      "seed": 5107,
+      "format": "icone",
+      "sujet": "a generic compact submachine gun made of stamped sheet metal in side profile pointing right, thin tubular wire stock folded, straight stick magazine under the receiver, short barrel with a perforated shroud, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-jp-7-mk1",
+      "groupe": "armurerie",
+      "famille": "jp-7",
+      "mk": 1,
+      "seed": 5108,
+      "format": "icone",
+      "sujet": "a generic machine pistol held like a pistol in side profile pointing right, boxy frame, long straight magazine, no shoulder stock at all, short slide, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-jp-7-mk2",
+      "groupe": "armurerie",
+      "famille": "jp-7",
+      "mk": 2,
+      "seed": 5108,
+      "format": "icone",
+      "sujet": "a generic machine pistol held like a pistol in side profile pointing right, boxy frame, long straight magazine, no shoulder stock at all, short slide, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-jp-7-mk3",
+      "groupe": "armurerie",
+      "famille": "jp-7",
+      "mk": 3,
+      "seed": 5108,
+      "format": "icone",
+      "sujet": "a generic machine pistol held like a pistol in side profile pointing right, boxy frame, long straight magazine, no shoulder stock at all, short slide, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-mc-10-mk1",
+      "groupe": "armurerie",
+      "famille": "mc-10",
+      "mk": 1,
+      "seed": 5209,
+      "format": "icone",
+      "sujet": "a generic micro submachine gun, extremely small, almost pistol sized, boxy body, with a very long cylindrical suppressor attached, small grip, short magazine in the grip, no stock at all, no wooden parts, tiny object, side profile pointing right, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-mc-10-mk2",
+      "groupe": "armurerie",
+      "famille": "mc-10",
+      "mk": 2,
+      "seed": 5209,
+      "format": "icone",
+      "sujet": "a generic micro submachine gun, extremely small, almost pistol sized, boxy body, with a very long cylindrical suppressor attached, small grip, short magazine in the grip, no stock at all, no wooden parts, tiny object, side profile pointing right, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-mc-10-mk3",
+      "groupe": "armurerie",
+      "famille": "mc-10",
+      "mk": 3,
+      "seed": 5209,
+      "format": "icone",
+      "sujet": "a generic micro submachine gun, extremely small, almost pistol sized, boxy body, with a very long cylindrical suppressor attached, small grip, short magazine in the grip, no stock at all, no wooden parts, tiny object, side profile pointing right, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-pdw90-mk1",
+      "groupe": "armurerie",
+      "famille": "pdw90",
+      "mk": 1,
+      "seed": 5210,
+      "format": "icone",
+      "sujet": "a generic futuristic personal defense weapon in side profile pointing right, smooth rounded oval body, a translucent magazine lying flat on top of the body, ergonomic thumbhole grip, very compact, science-fiction look, no AR parts, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-pdw90-mk2",
+      "groupe": "armurerie",
+      "famille": "pdw90",
+      "mk": 2,
+      "seed": 5210,
+      "format": "icone",
+      "sujet": "a generic futuristic personal defense weapon in side profile pointing right, smooth rounded oval body, a translucent magazine lying flat on top of the body, ergonomic thumbhole grip, very compact, science-fiction look, no AR parts, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-pdw90-mk3",
+      "groupe": "armurerie",
+      "famille": "pdw90",
+      "mk": 3,
+      "seed": 5210,
+      "format": "icone",
+      "sujet": "a generic futuristic personal defense weapon in side profile pointing right, smooth rounded oval body, a translucent magazine lying flat on top of the body, ergonomic thumbhole grip, very compact, science-fiction look, no AR parts, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-ap-scalar-mk1",
+      "groupe": "armurerie",
+      "famille": "ap-scalar",
+      "mk": 1,
+      "seed": 5211,
+      "format": "icone",
+      "sujet": "a generic modern pistol-calibre carbine in side profile pointing right, boxy slab-sided receiver, short barrel inside a slender round shroud, long straight stick magazine, thin skeletal stock folded to the side, flat top rail with a holographic sight, not an AR rifle, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, standard magazine, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-ap-scalar-mk2",
+      "groupe": "armurerie",
+      "famille": "ap-scalar",
+      "mk": 2,
+      "seed": 5211,
+      "format": "icone",
+      "sujet": "a generic modern pistol-calibre carbine in side profile pointing right, boxy slab-sided receiver, short barrel inside a slender round shroud, long straight stick magazine, thin skeletal stock folded to the side, flat top rail with a holographic sight, not an AR rifle, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-ap-scalar-mk3",
+      "groupe": "armurerie",
+      "famille": "ap-scalar",
+      "mk": 3,
+      "seed": 5211,
+      "format": "icone",
+      "sujet": "a generic modern pistol-calibre carbine in side profile pointing right, boxy slab-sided receiver, short barrel inside a slender round shroud, long straight stick magazine, thin skeletal stock folded to the side, flat top rail with a holographic sight, not an AR rifle, elite premium finish: deep black body with lavish gold-plated receiver, handguard and magazine plates, fine engraved ornament, extended magazine, compensator and optic, polished highlights, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "id": "arme-harris-500-mk1",
+      "groupe": "armurerie",
+      "famille": "harris-500",
+      "mk": 1,
+      "seed": 5212,
+      "format": "icone",
+      "sujet": "a generic classic pump-action hunting shotgun in side profile pointing right, walnut wood stock and wooden pump forend, long blued steel barrel, tube magazine under the barrel, absolutely no box magazine, no pistol grip, no rail, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-harris-500-mk2",
+      "groupe": "armurerie",
+      "famille": "harris-500",
+      "mk": 2,
+      "seed": 5212,
+      "format": "icone",
+      "sujet": "a generic classic pump-action hunting shotgun in side profile pointing right, walnut wood stock and wooden pump forend, long blued steel barrel, tube magazine under the barrel, absolutely no box magazine, no pistol grip, no rail, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-harris-500-mk3",
+      "groupe": "armurerie",
+      "famille": "harris-500",
+      "mk": 3,
+      "seed": 5212,
+      "format": "icone",
+      "sujet": "a generic classic pump-action hunting shotgun in side profile pointing right, walnut wood stock and wooden pump forend, long blued steel barrel, tube magazine under the barrel, absolutely no box magazine, no pistol grip, no rail, elite premium finish: deep black body with lavish gold-plated receiver, handguard and plates, fine engraved ornament, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-tag-12k-mk1",
+      "groupe": "armurerie",
+      "famille": "tag-12k",
+      "mk": 1,
+      "seed": 5213,
+      "format": "icone",
+      "sujet": "a generic pump-action combat shotgun with a short barrel in side profile pointing right, thick sliding pump forend, tubular magazine under the barrel, pistol-grip synthetic stock, absolutely no box magazine, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-tag-12k-mk2",
+      "groupe": "armurerie",
+      "famille": "tag-12k",
+      "mk": 2,
+      "seed": 5213,
+      "format": "icone",
+      "sujet": "a generic pump-action combat shotgun with a short barrel in side profile pointing right, thick sliding pump forend, tubular magazine under the barrel, pistol-grip synthetic stock, absolutely no box magazine, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-tag-12k-mk3",
+      "groupe": "armurerie",
+      "famille": "tag-12k",
+      "mk": 3,
+      "seed": 5213,
+      "format": "icone",
+      "sujet": "a generic pump-action combat shotgun with a short barrel in side profile pointing right, thick sliding pump forend, tubular magazine under the barrel, pistol-grip synthetic stock, absolutely no box magazine, elite premium finish: deep black body with lavish gold-plated receiver, handguard and plates, fine engraved ornament, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-ordr-12-mk1",
+      "groupe": "armurerie",
+      "famille": "ordr-12",
+      "mk": 1,
+      "seed": 5214,
+      "format": "icone",
+      "sujet": "a generic double-barrel break-action shotgun in side profile pointing right, two thick side-by-side barrels, engraved steel receiver, curved polished walnut stock, brass bead sight, absolutely no magazine, no pistol grip, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-ordr-12-mk2",
+      "groupe": "armurerie",
+      "famille": "ordr-12",
+      "mk": 2,
+      "seed": 5214,
+      "format": "icone",
+      "sujet": "a generic double-barrel break-action shotgun in side profile pointing right, two thick side-by-side barrels, engraved steel receiver, curved polished walnut stock, brass bead sight, absolutely no magazine, no pistol grip, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-ordr-12-mk3",
+      "groupe": "armurerie",
+      "famille": "ordr-12",
+      "mk": 3,
+      "seed": 5214,
+      "format": "icone",
+      "sujet": "a generic double-barrel break-action shotgun in side profile pointing right, two thick side-by-side barrels, engraved steel receiver, curved polished walnut stock, brass bead sight, absolutely no magazine, no pistol grip, elite premium finish: deep black body with lavish gold-plated receiver, handguard and plates, fine engraved ornament, compensator and optic, polished highlights, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-dp-9-mk1",
+      "groupe": "armurerie",
+      "famille": "dp-9",
+      "mk": 1,
+      "seed": 5115,
+      "format": "icone",
+      "sujet": "a generic full-size service pistol in side profile pointing right, slide, rail under the barrel, textured grip, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-dp-9-mk2",
+      "groupe": "armurerie",
+      "famille": "dp-9",
+      "mk": 2,
+      "seed": 5115,
+      "format": "icone",
+      "sujet": "a generic full-size service pistol in side profile pointing right, slide, rail under the barrel, textured grip, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-lbr-44-mk1",
+      "groupe": "armurerie",
+      "famille": "lbr-44",
+      "mk": 1,
+      "seed": 5216,
+      "format": "icone",
+      "sujet": "a generic subcompact semi-automatic pistol in side profile pointing right, very short slide and short stubby grip, small and chunky, no rail, no light, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "model": "black-forest-labs/flux.2-klein-4b",
+      "id": "arme-lbr-44-mk2",
+      "groupe": "armurerie",
+      "famille": "lbr-44",
+      "mk": 2,
+      "seed": 5216,
+      "format": "icone",
+      "sujet": "a generic subcompact semi-automatic pistol in side profile pointing right, very short slide and short stubby grip, small and chunky, no rail, no light, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible, highly detailed worn metal textures, micro scratches, crisp engraved markings, premium collectible game asset render"
+    },
+    {
+      "id": "arme-vulture-50-mk1",
+      "groupe": "armurerie",
+      "famille": "vulture-50",
+      "mk": 1,
+      "seed": 5117,
+      "format": "icone",
+      "sujet": "a generic heavy large-frame revolver in side profile pointing right, long barrel, six-chamber cylinder, big grip, standard issue finish: plain matte gunmetal grey and black, clean utilitarian look, no decoration, one single weapon, whole weapon fully visible"
+    },
+    {
+      "id": "arme-vulture-50-mk2",
+      "groupe": "armurerie",
+      "famille": "vulture-50",
+      "mk": 2,
+      "seed": 5117,
+      "format": "icone",
+      "sujet": "a generic heavy large-frame revolver in side profile pointing right, long barrel, six-chamber cylinder, big grip, upgraded finish: olive-drab green and brushed steel with brass-coloured accents, small added optic or grip upgrade, fine engraved lines, one single weapon, whole weapon fully visible"
+    }
+  ]
+}

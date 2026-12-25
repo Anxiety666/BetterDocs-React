@@ -1,0 +1,461 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-armure-moyenne",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medium plate carrier vest in olive-drab fabric with two front magazine pouches, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-armure-assaut",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a tactical plate carrier vest with ammo pouches and shoulder straps, tan and black, displayed alone on its own as an equipment piece, no person, no mannequin, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-armure-lourde",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy bulletproof vest with thick ceramic plates, neck collar and groin protector, dark grey, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-armure-bastion",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic elite fortress-grade body armor torso with layered steel plates and gold trim, heavy and imposing, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-armure-chien",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical armor vest made for a dog, olive green with straps and a small handle on the back, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-equipement-guerre-electronique",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic portable electronic warfare backpack unit, rugged case with two antennas and a small display panel, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-pieces-arme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pile of firearm spare parts: a barrel, a bolt carrier, springs and screws on a small metal tray, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cric",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hydraulic car jack, red and steel, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-pieces-voiture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic open cardboard crate with car spare parts: a piston, a filter and a belt, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-emblem-voiture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a chrome round car hood ornament badge on a small base, plain smooth emblem with a simple star shape, no letters, no writing, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-phare-voiture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic round chrome car headlight with glass lens, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-des-retroviseur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of white fuzzy dice hanging on a cord, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sapin-parfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic green tree-shaped car air freshener hanging on a string, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-porte-cles-course",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic racing keychain with a small chrome car-wheel charm and a key ring, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-bobblehead-chien",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bobblehead figurine of a bulldog with a big head on a spring, dashboard toy, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-dashcam",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic compact dashboard camera with a suction mount and a small screen, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-autoradio",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car stereo head unit with knobs and a small display, chrome and black, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-flacon-vaccin",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small glass vial with a rubber stopper filled with a pale blue liquid, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-flacon-complements",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic amber glass pill bottle with a white cap, filled with capsules, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-flacon-liquide",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic round glass flask with a cork, filled with a green liquid, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-ampoule",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sealed glass ampoule with golden liquid, two ampoules lying side by side, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-plaquette-pilules",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic blister pack of pills, silver foil with white tablets, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-seringue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic auto-injector pen, white and red, with a cap, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-microscope",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic laboratory microscope, metal and black, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-glucometre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld blood glucose meter with a small screen and a test strip, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-tensiometre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic blood pressure monitor with a cuff and a digital display, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-thermometre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic digital medical thermometer, slim white and blue, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sacoche-noire",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic black tactical belt pouch with a zip and two straps, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sac-sport-bleu",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic blue duffel sports bag with a shoulder strap, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sac-sport-rouge",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic red and black gym bag with side pockets, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-coupe-verre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic glass cutter tool with a wooden handle and a small cutting wheel, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-insigne-sergent",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic police sergeant shield badge, silver, without any letters or numbers, with two stripes engraved, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-insigne-lieutenant",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic silver shield badge with a gold double bar and a single star, plain blank engraving, no letters, no words, no writing, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-insigne-capitaine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic police captain shield badge, gold, without letters, with two bars and a star engraved, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cles-coffre-depot",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bunch of small deposit-box keys on a ring with numbered-free flat tags, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-bague-solitaire",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold ring with a single large cut diamond, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-bague-emeraude",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic silver ring with an emerald stone and small diamonds around it, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-collier-perles",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pearl necklace lying in a loop, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-collier-diamants",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold chain necklace with a teardrop diamond pendant, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-boucles-perles",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a pair of small gold stud earrings each holding a dark grey pearl, the two earrings side by side, matte finish, no reflections on the floor, one single object group, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-boucles-or",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of large gold hoop earrings, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-montre-or",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic luxury gold wrist watch with a leather strap, blank dial without numbers, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-montre-sport",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sports chronograph steel wrist watch with a black rubber strap, blank dial, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-montre-acier",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic classic steel dress watch with a metal bracelet, blank dial, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-gemme-emeraude",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cut emerald gemstone in an open velvet jewelry case, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-gemme-rubis",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cut ruby gemstone in an open velvet jewelry case, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cle-coffre-laiton",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy brass safe key with a round bow, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cle-coffre-noire",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic modern black steel safe key with a deep serrated blade, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cle-coffre-argent",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic silver cylinder safe key with a plastic head, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cle-chambre-etiquette",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a ring with a blank rectangular plastic tag, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cle-chambre-ancienne",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic old iron skeleton key with an ornate bow, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-carte-acces-bleue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic blue plastic access keycard with a magnetic stripe and a small chip, no text, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-carte-acces-rouge",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic red security keycard with a chip and a stripe, no text, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-carte-acces-doree",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic matte brushed bronze-gold access card with a small chip and a plain surface, no reflection on the floor, absolutely no text, no letters, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-fusible",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic fuse module, ceramic body with metal caps, on a small circuit board, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-alarme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wall-mounted alarm siren box with a red light on top, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-brouilleur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic portable signal jammer, black box with three antennas and small LEDs, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-decodeur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic code decoder device with a keypad and a small screen, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-reacteur-chimique",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small chemical reactor, stainless steel tank with valves and pipes, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-table-culture",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic indoor grow table with green plants under a purple grow lamp, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-pont-elevateur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic two-post car lift, steel, raised, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-balance-labo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic precision laboratory scale with a glass cover, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-calculateur-boite",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic ECU engine control module, black metal box with a connector, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-turbo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car turbocharger, polished metal snail housing, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-disque-frein",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic drilled car brake disc rotor with a red caliper, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-volant",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic leather sports steering wheel, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-bougies",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic set of four spark plugs, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-jumelles",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of tactical binoculars, black rubber body, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-imageur-thermique",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld thermal imaging camera with a small screen, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-boussole",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic military compass in a metal case, open lid, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-multi-outil",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic folding multitool pliers, stainless steel, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-rechaud",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small portable camping gas stove with a pot, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-lampe-torche",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy tactical flashlight, black aluminium, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-mousqueton",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic steel carabiner clip set, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-graisse-arme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tube and tin of gun grease with a brush, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-kit-poudre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gunpowder kit: a small powder scale, a funnel and a metal canister, one single object, whole object fully visible, centered"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 const manifest = J('apps/web/src/lib/game-icons.manifest.json');
 const usage = J('docs/ressources/usage-illustrations-13-7.json', { usage: {}, total: 0, withArt: 0, authentic: 0 });
-const provFiles = ['premium-13-4-2', 'premium-13-6-1', 'premium-13-7', 'premium-site-13-7'].map((d) => ({
+const provFiles = ['premium-13-4-2', 'premium-13-6-1', 'premium-13-7', 'premium-site-13-7', 'premium-graphics-13-7-1'].map((d) => ({
   d,
   p: J(`assets/illustrations/${d}/provenance.json`, {}),
 }));

@@ -49,3 +49,7 @@ SMART AUTOMATION et atelier Discord livrés ; piste graphique : 102 illustration
 ## Recette générale (25/12/2026)
 
 Phase 13.8 **non commencée**. Préparée pour que vous testiez vous-même : `recette.cmd` (démonstration fictive ou serveur Discord de TEST), guide interactif (104 tests), bibliothèque graphique (425 ressources), matrice de permissions mesurée en direct (9 identités × 43 pages, 0 écart), outil d'envoi réel avec confirmations, Lighthouse de production locale (`docs/PERFORMANCE-RECETTE.md`), atomicité de l'import/duplication SMART corrigée, checklist avant déploiement. Voir `docs/GUIDE-RECETTE.md`. Prochaine étape : vos retours de recette, puis décision sur le nom/logo, les images du jeu et le déploiement.
+
+## Phase 13.7.1 — graphisme et armurerie (25/12/2026)
+
+46 armes illustrées (Mk1/Mk2/Mk3), 200 illustrations distinctes pour 495 objets, audit graphique des icônes, galeries avant/après. Suite chiffrée (non engagée) : `docs/RAPPORT-DEPENSES-13-7-1.md`. Phase 13.8 non commencée.

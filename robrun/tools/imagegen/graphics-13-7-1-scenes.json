@@ -1,0 +1,19 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "admin",
+      "format": "scene",
+      "w": 1536,
+      "h": 1024,
+      "sujet": "the administration office of a fortified clan headquarters: a heavy steel desk with ledgers, a brass desk lamp, a wall of numbered key hooks and locked steel cabinets, a rotating chair, seen from across the room, calm dark empty space on the left side"
+    },
+    {
+      "id": "ops",
+      "format": "scene",
+      "w": 1536,
+      "h": 1024,
+      "sujet": "an operations planning room of an industrial-military complex: a large table with a printed paper map, small coloured markers, a field radio and a hanging amber lamp over it, steel shelves in the background, calm dark empty space on the left side"
+    }
+  ]
+}

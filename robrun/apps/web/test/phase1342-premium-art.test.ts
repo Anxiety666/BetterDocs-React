@@ -26,8 +26,19 @@ const provSiteRaw = JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/pre
   retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
 };
 const provSite = Object.fromEntries(Object.entries(provSiteRaw.retenues).filter(([, e]) => e.type === 'icone'));
+// 13.7.1 : armes (46) et objets (76) ; `objet-autoradio` remplace la version de 13.7 (même identifiant, nouvelle empreinte : on garde la plus récente).
+const provG = Object.fromEntries(
+  Object.entries(
+    (
+      JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-graphics-13-7-1/provenance.json'), 'utf8')) as {
+        retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+      }
+    ).retenues,
+  ).filter(([, e]) => e.type === 'icone'),
+);
+const provGNew = Object.keys(provG).filter((id) => !(id in provSite) && !(id in prov137));
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite },
+  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -36,7 +47,9 @@ const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/directio
 
 describe('catalogue graphique centralisé (13.4.2)', () => {
   it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
-    const ids = new Set([...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137), Object.keys(provSite)));
+    const ids = new Set(
+      [...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137), Object.keys(provSite), Object.keys(provG)),
+    );
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
       expect(manifest.available, `${id} non retenu`).toContain(id);
@@ -54,7 +67,12 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
       expect(iconSrc(id, 64)).toBeNull();
     }
     expect(manifest.available.length + Object.keys(provenance.refusees).length).toBe(
-      catalogue.icones.length + Object.keys(prov1361.retenues).length + Object.keys(prov137).length + Object.keys(provSite).length - 4,
+      catalogue.icones.length +
+        Object.keys(prov1361.retenues).length +
+        Object.keys(prov137).length +
+        Object.keys(provSite).length +
+        provGNew.length -
+        4,
     );
   });
 

@@ -4,7 +4,7 @@ Local, sans réseau ni dépense."""
 import os
 from PIL import Image
 root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-M = os.path.join(root, 'assets/illustrations/premium-site-13-7/masters')
+M = os.environ.get('MASTERS') or os.path.join(root, 'assets/illustrations/premium-site-13-7/masters')
 ICONS = os.path.join(root, 'apps/web/public/icons')
 SIZES = [32, 48, 64, 96, 128, 256, 512]
 n = 0

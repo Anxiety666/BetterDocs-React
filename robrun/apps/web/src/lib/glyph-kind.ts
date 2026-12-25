@@ -206,18 +206,130 @@ const SLUG_ART: readonly (readonly [GlyphKind, RegExp, string])[] = [
   ['key', /card|access|pass/, 'objet-carte-acces'],
 ];
 
+/**
+ * Armurerie (phase 13.7.1) : UNE illustration originale par arme (46), même silhouette pour les niveaux d'une famille mais finition propre à chaque niveau
+ * (Mk1 acier et noir mat, Mk2 vert olive et laiton, Mk3 noir et or gravé). Identifiants `arme-<famille>-mk<n>` ; toujours génériques, jamais des images du jeu.
+ */
+export const ARMORY_FAMILIES: Readonly<Record<string, readonly number[]>> = {
+  'rc-5-56': [1, 2, 3],
+  'drm-14': [1, 2, 3],
+  'star-h': [1, 2, 3],
+  'sr-reaper': [1, 2, 3],
+  'kl-545': [1, 2, 3],
+  'lm-249': [2],
+  cb45: [1, 2, 3],
+  'jp-7': [1, 2, 3],
+  'mc-10': [1, 2, 3],
+  pdw90: [1, 2, 3],
+  'ap-scalar': [1, 2, 3],
+  'harris-500': [1, 2, 3],
+  'tag-12k': [1, 2, 3],
+  'ordr-12': [1, 2, 3],
+  'dp-9': [1, 2],
+  'lbr-44': [1, 2],
+  'vulture-50': [1, 2],
+};
+export const ARMORY_ART: readonly string[] = Object.entries(ARMORY_FAMILIES).flatMap(([f, mks]) => mks.map((m) => `arme-${f}-mk${m}`));
+const ARMORY_SET = new Set(ARMORY_ART);
+
+/**
+ * Objets (phase 13.7.1) : illustrations propres aux objets que la classe confondait (une armure légère et une armure de bastion, un vaccin et un microscope…).
+ * Première règle qui correspond à la classe ET à l'identifiant ; une liste = petite série numérotée, variante choisie de façon stable. Toujours génériques.
+ */
+export const SLUG_ART_131: readonly (readonly [GlyphKind, RegExp, string | readonly string[]])[] = [
+  ['armor', /^medium-body-armor/, 'objet-armure-moyenne'],
+  ['armor', /^assault-body-armor/, 'objet-armure-assaut'],
+  ['armor', /^heavy-body-armor/, 'objet-armure-lourde'],
+  ['armor', /^bastion-body-armor/, 'objet-armure-bastion'],
+  ['kit', /^k9-body-armor/, 'objet-armure-chien'],
+  ['kit', /^portable-ew-system/, 'objet-equipement-guerre-electronique'],
+  ['kit', /^weapon-parts/, 'objet-pieces-arme'],
+  ['cog', /^jack$/, 'objet-cric'],
+  ['cog', /^car-parts$/, 'objet-pieces-voiture'],
+  ['cog', /royal-motors-emblem/, 'objet-emblem-voiture'],
+  ['cog', /car-headlight/, 'objet-phare-voiture'],
+  ['cog', /hanging-dice/, 'objet-des-retroviseur'],
+  ['cog', /air-freshener|car-perfume/, 'objet-sapin-parfume'],
+  ['cog', /racer-keychain/, 'objet-porte-cles-course'],
+  ['cog', /bobblehead|plush-car-charm/, 'objet-bobblehead-chien'],
+  ['cog', /dashcam/, 'objet-dashcam'],
+  ['cog', /car-stereo/, 'objet-autoradio'],
+  ['medical', /vial-with-vaccine|vial-with-rare-medicine/, 'objet-flacon-vaccin'],
+  ['medical', /^medications|vial-with-supplements/, 'objet-flacon-complements'],
+  ['medical', /vial-with-liquid|vial-with-illegal-drug/, 'objet-flacon-liquide'],
+  ['medical', /ampule/, 'objet-ampoule'],
+  ['medical', /painkillers/, 'objet-plaquette-pilules'],
+  ['medical', /injector/, 'objet-seringue'],
+  ['medical', /microscope/, 'objet-microscope'],
+  ['medical', /glucometer/, 'objet-glucometre'],
+  ['medical', /blood-pressure/, 'objet-tensiometre'],
+  ['medical', /thermometer/, 'objet-thermometre'],
+  ['bag', /versatile-pouch-[34]/, 'objet-sacoche-noire'],
+  ['bag', /sports-bag-2/, 'objet-sac-sport-bleu'],
+  ['bag', /sports-bag-3/, 'objet-sac-sport-rouge'],
+  ['tool', /glass-cutter/, 'objet-coupe-verre'],
+  ['tool', /sergeants-badge/, 'objet-insigne-sergent'],
+  ['tool', /lieutenants-badge/, 'objet-insigne-lieutenant'],
+  ['tool', /captains-badge/, 'objet-insigne-capitaine'],
+  ['tool', /deposit-box-keys/, 'objet-cles-coffre-depot'],
+  ['jewel', /(alon-gia|amina|sugi)-ring/, 'objet-bague-solitaire'],
+  ['jewel', /(guddi|maffi)-ring/, 'objet-bague-emeraude'],
+  ['jewel', /(alon-gia|guddi|maffi)-necklace/, 'objet-collier-perles'],
+  ['jewel', /(refier|chipardi)-necklace/, 'objet-collier-diamants'],
+  ['jewel', /(amina|guddi|sugi)-earrings/, 'objet-boucles-perles'],
+  ['jewel', /(maffi|chipardi)-earrings/, 'objet-boucles-or'],
+  ['jewel', /(pegiuet|consteran)-watch/, 'objet-montre-or'],
+  ['jewel', /(pardin|nurdan)-watch/, 'objet-montre-sport'],
+  ['jewel', /polex-watch/, 'objet-montre-acier'],
+  ['jewel', /emerald-in-case/, 'objet-gemme-emeraude'],
+  ['jewel', /ruby-in-case/, 'objet-gemme-rubis'],
+  ['key', /^safe-key-/, ['objet-cle-coffre', 'objet-cle-coffre-laiton', 'objet-cle-coffre-noire', 'objet-cle-coffre-argent']],
+  ['key', /^room-key-/, ['objet-cle', 'objet-cle-chambre-etiquette', 'objet-cle-chambre-ancienne']],
+  ['key', /^keycard-/, ['objet-carte-acces', 'objet-carte-acces-bleue', 'objet-carte-acces-rouge', 'objet-carte-acces-doree']],
+  ['padlock', /electronic-fuse/, 'objet-fusible'],
+  ['padlock', /alarm-system/, 'objet-alarme'],
+  ['padlock', /jammer/, 'objet-brouilleur'],
+  ['padlock', /decoder/, 'objet-decodeur'],
+  ['workbench', /chemical-reactor/, 'objet-reacteur-chimique'],
+  ['workbench', /grow-table/, 'objet-table-culture'],
+  ['workbench', /car-lift/, 'objet-pont-elevateur'],
+  ['workbench', /laboratory-scales/, 'objet-balance-labo'],
+  ['cog', /^(improved-|high-performance-)?ecu$/, 'objet-calculateur-boite'],
+  ['cog', /turbo-kit/, 'objet-turbo'],
+  ['cog', /brake-rotor|racing-rotor/, 'objet-disque-frein'],
+  ['cog', /steering-wheel/, 'objet-volant'],
+  ['cog', /spark-plugs/, 'objet-bougies'],
+  ['kit', /binoculars/, 'objet-jumelles'],
+  ['kit', /thermal-imager/, 'objet-imageur-thermique'],
+  ['kit', /modern-compass/, 'objet-boussole'],
+  ['kit', /multitool/, 'objet-multi-outil'],
+  ['kit', /stove/, 'objet-rechaud'],
+  ['kit', /powerful-flashlight/, 'objet-lampe-torche'],
+  ['kit', /carabiner/, 'objet-mousqueton'],
+  ['kit', /gun-grease/, 'objet-graisse-arme'],
+  ['kit', /gunpowder-kit/, 'objet-kit-poudre'],
+];
+
+/** Choix stable (FNV-1a + mélange) d'un élément de liste selon l'identifiant de la fiche, suffixe de niveau ignoré. */
+function pickStable<T>(list: readonly T[], slug: string): T | null {
+  let h = 2166136261;
+  for (const c of slug.replace(/-mk\d+$/, '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  h = (h ^ (h >>> 15)) >>> 0;
+  h = Math.imul(h, 2246822519) >>> 0;
+  h = (h ^ (h >>> 13)) >>> 0;
+  return list[h % list.length] ?? null;
+}
+
 /** Identifiant de l'illustration d'une classe (style stable selon `seed`), ou `null` : on garde alors la silhouette au trait. */
 export function glyphArtId(kind: GlyphKind, seed?: string | null): string | null {
   const slug = (seed ?? '').toLowerCase();
+  const weapon = `arme-${slug}`;
+  if (ARMORY_SET.has(weapon)) return weapon;
+  const fine = SLUG_ART_131.find(([k, re]) => k === kind && re.test(slug));
+  if (fine) return typeof fine[2] === 'string' ? fine[2] : pickStable(fine[2], slug);
   const refined = SLUG_ART.find(([k, re]) => k === kind && re.test(slug));
   if (refined) return refined[2];
   const list = GLYPH_ART[kind];
   if (!list?.length) return null;
-  // FNV-1a puis mélange final : répartition régulière même avec 2 ou 3 variantes (l'ancien hash faisait choisir presque toujours la même).
-  let h = 2166136261;
-  for (const c of slug.replace(/-mk\d+$/, '')) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  h ^= h >>> 15;
-  h = Math.imul(h, 2246822519) >>> 0;
-  h ^= h >>> 13;
-  return list[h % list.length] ?? null;
+  return pickStable(list, slug);
 }

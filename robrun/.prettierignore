@@ -13,3 +13,7 @@ tools/node_modules
 
 # Guide de recette généré par scripts/recette-guide.ts
 docs/recette/guide-interactif.html
+
+# Galeries générées (phase 13.7.1)
+docs/galerie-armurerie-13-7-1/index.html
+docs/inventaire-objets-13-7-1/index.html

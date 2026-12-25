@@ -52,9 +52,9 @@ async function main(): Promise<void> {
   const pct = (a: number, b: number) => (b ? `${((100 * a) / b).toFixed(1)} %` : 'n.d.');
 
   const lines = [
-    '# Couverture visuelle du catalogue (phase 13.7)',
+    '# Couverture visuelle du catalogue (phases 13.7 et 13.7.1)',
     '',
-    `Objets du catalogue lus : **${total}** (armes, objets, protections, véhicules, clés).`,
+    `Objets du catalogue lus : **${total}** (armes, objets, protections, véhicules, clés) ; **${used.size} illustrations distinctes** utilisées (plus grand groupe partageant la même image : ${Math.max(0, ...used.values())} objets).`,
     '',
     '| Type de visuel | Objets couverts | Taux |',
     '| --- | ---: | ---: |',

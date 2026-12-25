@@ -24,15 +24,19 @@ const FAMILIES: readonly (readonly [Parameters<typeof glyphArtId>[0], string])[]
 ];
 
 describe('variété des illustrations génériques (13.7)', () => {
-  it('chacune des 17 familles d’armes a sa propre illustration, identique pour tous ses niveaux', () => {
-    const ids = FAMILIES.map(([k, f]) => glyphArtId(k, `${f}-mk1`));
+  it('chacune des 17 familles d’armes a sa propre silhouette ; depuis 13.7.1 chaque niveau a en plus sa propre finition', () => {
+    const ids = FAMILIES.map(([k, f]) => glyphArtId(k, `${f}-mk${f === 'lm-249' ? 2 : 1}`));
     expect(new Set(ids).size).toBe(FAMILIES.length);
-    for (const [k, f] of FAMILIES) expect(glyphArtId(k, `${f}-mk3`)).toBe(glyphArtId(k, `${f}-mk1`));
+    for (const [k, f] of FAMILIES) {
+      if (f === 'lm-249') continue;
+      expect(glyphArtId(k, `${f}-mk3`) ?? glyphArtId(k, `${f}-mk2`)).not.toBe(glyphArtId(k, `${f}-mk1`));
+      expect(glyphArtId(k, `${f}-mk1`)).toBe(`arme-${f}-mk1`);
+    }
   });
 
   it('toute illustration choisie figure au manifeste (sinon la silhouette au trait reste affichée)', () => {
     const available = new Set((manifest as { available: string[] }).available);
-    for (const [k, f] of FAMILIES) expect(available.has(glyphArtId(k, `${f}-mk1`) ?? '')).toBe(true);
+    for (const [k, f] of FAMILIES) expect(available.has(glyphArtId(k, `${f}-mk${f === 'lm-249' ? 2 : 1}`) ?? '')).toBe(true);
     for (const list of Object.values(GLYPH_ART)) for (const id of list) expect(available.has(id)).toBe(true);
   });
 
