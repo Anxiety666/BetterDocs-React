@@ -18,7 +18,7 @@ async function main(): Promise<void> {
     where: { kind: { in: ['WEAPON', 'ITEM', 'ARMOR', 'VEHICLE', 'KEY'] } },
     select: { slug: true, kind: true, category: true, data: true, nameEn: true },
   });
-  const authentic = await db.gameAsset.count({ where: { status: 'VALIDATED', licenseStatus: 'VERIFIED' } }).catch(() => 0);
+  const authentic = await db.gameAsset.count({ where: { imageStatus: 'VALIDATED', licenseStatus: 'VERIFIED' } }).catch(() => 0);
 
   interface Row {
     kind: string;
