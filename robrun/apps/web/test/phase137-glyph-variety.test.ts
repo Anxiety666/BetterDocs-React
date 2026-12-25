@@ -3,7 +3,7 @@ import { GLYPH_ART, glyphArtId } from '../src/lib/glyph-kind';
 import manifest from '../src/lib/game-icons.manifest.json';
 
 /** 13.7 — variété des illustrations génériques : une silhouette par famille d'arme, jamais confondue avec une image du jeu. */
-const FAMILIES: ReadonlyArray<readonly [Parameters<typeof glyphArtId>[0], string]> = [
+const FAMILIES: readonly (readonly [Parameters<typeof glyphArtId>[0], string])[] = [
   ['rifle', 'rc-5-56'],
   ['rifle', 'drm-14'],
   ['rifle', 'star-h'],
@@ -33,7 +33,7 @@ describe('variété des illustrations génériques (13.7)', () => {
   it('toute illustration choisie figure au manifeste (sinon la silhouette au trait reste affichée)', () => {
     const available = new Set((manifest as { available: string[] }).available);
     for (const [k, f] of FAMILIES) expect(available.has(glyphArtId(k, `${f}-mk1`) ?? '')).toBe(true);
-    for (const list of Object.values(GLYPH_ART)) for (const id of list ?? []) expect(available.has(id)).toBe(true);
+    for (const list of Object.values(GLYPH_ART)) for (const id of list) expect(available.has(id)).toBe(true);
   });
 
   it('les variantes d’une classe sont réparties (pas toujours la même)', () => {

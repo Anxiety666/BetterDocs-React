@@ -16,10 +16,7 @@
     "arme-fusil-bullpup": {
       "sha256Original": "a4d850339b669d86ceb1195b80090c7b794337975d3214c3438ab4edec1cafa6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9d9236b05bbd61216f9b24b6878de93a3df8d0c6dd32fe090c51b44816edb42a",
@@ -29,10 +26,7 @@
         "contrast32": 28.1,
         "semiTransparent": 0.0,
         "opaque": 0.083,
-        "issues": [
-          "résidu de fond 1.318%",
-          "objet trop petit dans le cadre (8%)"
-        ],
+        "issues": ["résidu de fond 1.318%", "objet trop petit dans le cadre (8%)"],
         "ok": false
       },
       "ilotsSupprimes": 35,
@@ -42,10 +36,7 @@
     "arme-fusil-carabine": {
       "sha256Original": "951a09c94cb3e6974e147a142692d47deb3be3083817b86855b8c14b9aa9d287",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "b4bfc408afc0dec21d6f024e0b11666577d2230e493a0a9f5ff343c51f1e3107",
@@ -55,10 +46,7 @@
         "contrast32": 28.8,
         "semiTransparent": 0.0,
         "opaque": 0.078,
-        "issues": [
-          "résidu de fond 0.644%",
-          "objet trop petit dans le cadre (8%)"
-        ],
+        "issues": ["résidu de fond 0.644%", "objet trop petit dans le cadre (8%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -68,10 +56,7 @@
     "arme-fusil-mitrailleuse": {
       "sha256Original": "f1152e12462461df454b3fe071d5aa0c1f065dc56f661839d14e4d0052a53686",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "6065b2ad0842d2ff8f052446508c37d1b6e7a29e331d30b2220047bf62e134e7",
@@ -81,10 +66,7 @@
         "contrast32": 28.8,
         "semiTransparent": 0.0,
         "opaque": 0.085,
-        "issues": [
-          "résidu de fond 7.217%",
-          "objet trop petit dans le cadre (8%)"
-        ],
+        "issues": ["résidu de fond 7.217%", "objet trop petit dans le cadre (8%)"],
         "ok": false
       },
       "ilotsSupprimes": 44,
@@ -94,10 +76,7 @@
     "arme-fusil-standard": {
       "sha256Original": "31a646d851b1bacc05933dbcf34b55dba3c214273553322386d59d52d1f00eb0",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "74be74c9ce2c38de3bcfe1224705b8f7f46448d635fb330edfa1f2a05c86a070",
@@ -107,10 +86,7 @@
         "contrast32": 24.3,
         "semiTransparent": 0.0,
         "opaque": 0.082,
-        "issues": [
-          "résidu de fond 2.205%",
-          "objet trop petit dans le cadre (8%)"
-        ],
+        "issues": ["résidu de fond 2.205%", "objet trop petit dans le cadre (8%)"],
         "ok": false
       },
       "ilotsSupprimes": 8,
@@ -120,10 +96,7 @@
     "arme-grenade": {
       "sha256Original": "babae3f26b4863e9a0638b8a3fec935f388da27a8bd27648f17682ad79d5fcce",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "89961fd9610034ea6da08b4e30e81113a509843611725bcc282eca507837a0ec",
@@ -133,10 +106,7 @@
         "contrast32": 41.1,
         "semiTransparent": 0.0,
         "opaque": 0.243,
-        "issues": [
-          "résidu de fond 5.641%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 5.641%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 67,
@@ -146,10 +116,7 @@
     "arme-munitions": {
       "sha256Original": "53681f6e2c089d80dd5d1999de32dfe74c10ba658679e7b7508c66720bd1ae8f",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7a636ee121f5759b69ef97bacd6d9c1e7fed101db11abcf057244dde616cd85a",
@@ -159,9 +126,7 @@
         "contrast32": 31.4,
         "semiTransparent": 0.0,
         "opaque": 0.458,
-        "issues": [
-          "résidu de fond 5.742%"
-        ],
+        "issues": ["résidu de fond 5.742%"],
         "ok": false
       },
       "ilotsSupprimes": 3,
@@ -171,10 +136,7 @@
     "arme-pistolet-compact": {
       "sha256Original": "58cc59168ff17cc583cc5e5ab968cc284ca749d4df84292dbdb10b14b9e4dd9c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5cae88d554acb3f06e29993a5c1f2485e267537907ceff106ba18f02ca25a94c",
@@ -184,10 +146,7 @@
         "contrast32": 43.0,
         "semiTransparent": 0.0,
         "opaque": 0.197,
-        "issues": [
-          "résidu de fond 5.311%",
-          "objet trop petit dans le cadre (20%)"
-        ],
+        "issues": ["résidu de fond 5.311%", "objet trop petit dans le cadre (20%)"],
         "ok": false
       },
       "ilotsSupprimes": 10,
@@ -197,10 +156,7 @@
     "arme-pistolet-lourd": {
       "sha256Original": "d7353f7c1f2a2e5f779cd57099fb392956b971891d92080f3b56bd35d82bd93c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "6f8e9e3093af147721f2d4fbeb9d0c3151fe43bd3464f363d1382b536350181c",
@@ -210,10 +166,7 @@
         "contrast32": 44.3,
         "semiTransparent": 0.0,
         "opaque": 0.116,
-        "issues": [
-          "résidu de fond 1.901%",
-          "objet trop petit dans le cadre (12%)"
-        ],
+        "issues": ["résidu de fond 1.901%", "objet trop petit dans le cadre (12%)"],
         "ok": false
       },
       "ilotsSupprimes": 3,
@@ -223,10 +176,7 @@
     "arme-pistolet-service": {
       "sha256Original": "1712309e65a8f62337e305f3bb86adb41725ec7864e7e9a39da3c015816410e6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0a047d32f6b9143ea05b9afa29edc8906c98b3d8b286d62e21bd10c6b815147f",
@@ -236,10 +186,7 @@
         "contrast32": 30.7,
         "semiTransparent": 0.0,
         "opaque": 0.272,
-        "issues": [
-          "résidu de fond 1.445%",
-          "objet trop petit dans le cadre (27%)"
-        ],
+        "issues": ["résidu de fond 1.445%", "objet trop petit dans le cadre (27%)"],
         "ok": false
       },
       "ilotsSupprimes": 5,
@@ -249,10 +196,7 @@
     "arme-pm-compact": {
       "sha256Original": "0c3fb7c23e0353d21d888ceca24cfc3261eb1b398356831a0ffa4fd5200f5d59",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "a7cde4f3a5b3af30a072f478fde8af2f1bcccc870faf86c9ea32457c811e11f9",
@@ -262,10 +206,7 @@
         "contrast32": 29.4,
         "semiTransparent": 0.0,
         "opaque": 0.099,
-        "issues": [
-          "résidu de fond 2.772%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 2.772%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 21,
@@ -275,10 +216,7 @@
     "arme-pm-crosse": {
       "sha256Original": "edc3148cfd75719097dbc46819ba3a40d0cd3f3ffe214640f3d36895ef9713be",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "19851a634fa5eb6965873dd5c66b20027dc872eb054ab25fd3a9a7829584ac2a",
@@ -288,10 +226,7 @@
         "contrast32": 24.3,
         "semiTransparent": 0.0,
         "opaque": 0.099,
-        "issues": [
-          "résidu de fond 8.101%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 8.101%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 22,
@@ -301,10 +236,7 @@
     "arme-pm-lourd": {
       "sha256Original": "5fe6431ebd2b5018e21c940bdcce8069076b13441248a9c348c15a06ce8524de",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "3a4a970fedcf2e4dc9f4b8f55d7e2166b34cd2e8edaeae64216856746a4fca28",
@@ -314,10 +246,7 @@
         "contrast32": 30.0,
         "semiTransparent": 0.0,
         "opaque": 0.092,
-        "issues": [
-          "résidu de fond 1.231%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 1.231%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 6,
@@ -327,10 +256,7 @@
     "arme-pm-pdw": {
       "sha256Original": "3ccdf08d218b7a60e3081a1adf574ed9d11554a538c07a002be4d83f870441a5",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0a4a88300fe802f623aca6dd38d30878d64f6243c84bfbd06fdae1eb6f73f26d",
@@ -340,10 +266,7 @@
         "contrast32": 30.3,
         "semiTransparent": 0.0,
         "opaque": 0.112,
-        "issues": [
-          "résidu de fond 5.043%",
-          "objet trop petit dans le cadre (11%)"
-        ],
+        "issues": ["résidu de fond 5.043%", "objet trop petit dans le cadre (11%)"],
         "ok": false
       },
       "ilotsSupprimes": 38,
@@ -353,10 +276,7 @@
     "arme-pompe-classique": {
       "sha256Original": "bb5226b556d4b298c922467aab75924b7f5db1517ff5ba493b276e80ef7877ba",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d89cfdf006e19fd70b0ff654a28a1995f695dedca48ea79c6c7a10ebea816271",
@@ -366,10 +286,7 @@
         "contrast32": 31.4,
         "semiTransparent": 0.0,
         "opaque": 0.057,
-        "issues": [
-          "résidu de fond 0.870%",
-          "objet trop petit dans le cadre (6%)"
-        ],
+        "issues": ["résidu de fond 0.870%", "objet trop petit dans le cadre (6%)"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -379,10 +296,7 @@
     "arme-pompe-semi": {
       "sha256Original": "b1a0ccb3bc15e173256d8ac49bdece7708c6e60c3383414ef7232b1dac419ed1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "94d34119a88414666599184ccbf626d0623e5a2002c85c61a05fe2b53bcf10e2",
@@ -392,10 +306,7 @@
         "contrast32": 29.0,
         "semiTransparent": 0.0,
         "opaque": 0.073,
-        "issues": [
-          "résidu de fond 1.628%",
-          "objet trop petit dans le cadre (7%)"
-        ],
+        "issues": ["résidu de fond 1.628%", "objet trop petit dans le cadre (7%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -405,10 +316,7 @@
     "arme-pompe-tactique": {
       "sha256Original": "ae1f860a1d1ad7277f04512178e8d6b70862ba16672a901a31ad46d5b1e0e698",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "81d65d79a9517975714d592267022e0e8984c47be1626691718951c27644b7b1",
@@ -418,10 +326,7 @@
         "contrast32": 25.8,
         "semiTransparent": 0.0,
         "opaque": 0.062,
-        "issues": [
-          "résidu de fond 1.615%",
-          "objet trop petit dans le cadre (6%)"
-        ],
+        "issues": ["résidu de fond 1.615%", "objet trop petit dans le cadre (6%)"],
         "ok": false
       },
       "ilotsSupprimes": 2,
@@ -431,10 +336,7 @@
     "arme-tireur-culasse": {
       "sha256Original": "da43a04863ce83ddd231954dd2cb142f3d3bc671d0d2af1878543b68b92bcc06",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7f5980bfc3a0c3c781ad30cfd20ca3e07d0c8836db5c98989d1671fbbcbd27b5",
@@ -444,10 +346,7 @@
         "contrast32": 31.0,
         "semiTransparent": 0.0,
         "opaque": 0.071,
-        "issues": [
-          "résidu de fond 5.643%",
-          "objet trop petit dans le cadre (7%)"
-        ],
+        "issues": ["résidu de fond 5.643%", "objet trop petit dans le cadre (7%)"],
         "ok": false
       },
       "ilotsSupprimes": 27,
@@ -457,10 +356,7 @@
     "cat-astuces": {
       "sha256Original": "428418ff7763bf4751b6c4682ee80544a4445fbecae0297f9724399a2b88d045",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/cat-astuces.webp",
@@ -471,10 +367,7 @@
     "cat-braquages": {
       "sha256Original": "e9a444363766522c036e280e9409d4c5ed6980b385dc2b175d1599b01a049e67",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/cat-braquages.webp",
@@ -485,10 +378,7 @@
     "cat-glossaire": {
       "sha256Original": "9debe387529bcb86d459061dc9e6eb55f893e18d82047dac2950797e0f883b83",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/cat-glossaire.webp",
@@ -499,10 +389,7 @@
     "cat-guides": {
       "sha256Original": "f09ca290b1cbb1f93b08cb8d02fbdc209192bc04635d4788ea745d49f33e1955",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/cat-guides.webp",
@@ -513,10 +400,7 @@
     "cat-mecaniques": {
       "sha256Original": "a6ca0c4cd0ab5efb1a4923bb4f29fae5b0f5f47ee367ecc6a3c6c49c7da3a96b",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/cat-mecaniques.webp",
@@ -527,10 +411,7 @@
     "emb-academy": {
       "sha256Original": "c5ee5f73ed7ae64324cbdd1c9acead3d302836081765bcb4caec2d68a23aa107",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "216974f2f737574e8f820ca97dca59f8ecf21c319217886abcdc86232dffcbd4",
@@ -540,9 +421,7 @@
         "contrast32": 43.8,
         "semiTransparent": 0.0,
         "opaque": 0.447,
-        "issues": [
-          "résidu de fond 2.852%"
-        ],
+        "issues": ["résidu de fond 2.852%"],
         "ok": false
       },
       "ilotsSupprimes": 17,
@@ -552,10 +431,7 @@
     "emb-automation": {
       "sha256Original": "d17b4f0756292b8e37c67b1baa83dc7a78bc59f001e872f81f8c16f0aa25d83a",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8a171966ae7dc183a239de66491370c853707a51312404095d01ef32bae4c4e8",
@@ -565,9 +441,7 @@
         "contrast32": 48.2,
         "semiTransparent": 0.0,
         "opaque": 0.391,
-        "issues": [
-          "résidu de fond 2.328%"
-        ],
+        "issues": ["résidu de fond 2.328%"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -577,10 +451,7 @@
     "emb-command": {
       "sha256Original": "1421c5b9615e6ec103707b68b149a1b0e9ae2e9dac2541504f736e5630f0df63",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "bcd625119387ce2a0e82d260e24d2fe6700f116e97d488d05f9aac0653b15cac",
@@ -590,9 +461,7 @@
         "contrast32": 47.5,
         "semiTransparent": 0.0,
         "opaque": 0.453,
-        "issues": [
-          "résidu de fond 1.773%"
-        ],
+        "issues": ["résidu de fond 1.773%"],
         "ok": false
       },
       "ilotsSupprimes": 8,
@@ -602,10 +471,7 @@
     "emb-encyclopedie": {
       "sha256Original": "1839343964875b40df6cad4050277cce4ad28c59b61f9c31e60c5fc531f8ecc0",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "33337bf42296072b042fe5e74e9637e1b827062fdc877877da457fdf01c7e4d2",
@@ -615,9 +481,7 @@
         "contrast32": 45.3,
         "semiTransparent": 0.0,
         "opaque": 0.42,
-        "issues": [
-          "résidu de fond 2.822%"
-        ],
+        "issues": ["résidu de fond 2.822%"],
         "ok": false
       },
       "ilotsSupprimes": 14,
@@ -627,10 +491,7 @@
     "emb-intelligence": {
       "sha256Original": "a730e171edbb636dbd1e4582dca386c87c5ab6200ff9f17ff7eceadc35ed2382",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "e61de3c900a27943334eb87d46358a32483bb99dcbc6ad5d85e628a05165cec8",
@@ -640,10 +501,7 @@
         "contrast32": 43.2,
         "semiTransparent": 0.0,
         "opaque": 0.264,
-        "issues": [
-          "résidu de fond 13.525%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 13.525%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 75,
@@ -653,10 +511,7 @@
     "emb-live": {
       "sha256Original": "eab704ea2b23f258c25bb7e6ea26c94587effd2ddd8182e077c153c88bb96df6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "944d75a52e5510ac744d04f96766c8de0ee124adfaee96fe3e331b3612ae7211",
@@ -666,9 +521,7 @@
         "contrast32": 42.3,
         "semiTransparent": 0.0,
         "opaque": 0.374,
-        "issues": [
-          "résidu de fond 2.526%"
-        ],
+        "issues": ["résidu de fond 2.526%"],
         "ok": false
       },
       "ilotsSupprimes": 13,
@@ -678,10 +531,7 @@
     "emb-pocket": {
       "sha256Original": "a1a87ee82c15bba2b8953f2ee445c23fea30cc718eb504f66c483c21d487f7a9",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2d186dc0b5f9d446def909f262612e328de7fca41a60cb26fa3fb56ea8ee245d",
@@ -691,10 +541,7 @@
         "contrast32": 52.4,
         "semiTransparent": 0.0,
         "opaque": 0.27,
-        "issues": [
-          "résidu de fond 5.309%",
-          "objet trop petit dans le cadre (27%)"
-        ],
+        "issues": ["résidu de fond 5.309%", "objet trop petit dans le cadre (27%)"],
         "ok": false
       },
       "ilotsSupprimes": 27,
@@ -704,10 +551,7 @@
     "emb-progression": {
       "sha256Original": "baf357192d855f5d3cef7d1750b261442158b6e3ed18dccfc77f1e4738e037c3",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7a5349b9a42f9811936c6a3e6176d628be344d52ee2cef046e7e5661c5114cb6",
@@ -717,9 +561,7 @@
         "contrast32": 41.7,
         "semiTransparent": 0.0,
         "opaque": 0.456,
-        "issues": [
-          "résidu de fond 2.448%"
-        ],
+        "issues": ["résidu de fond 2.448%"],
         "ok": false
       },
       "ilotsSupprimes": 19,
@@ -729,10 +571,7 @@
     "emb-quartier-general": {
       "sha256Original": "5c39fdd5f95e8e426d6923cb0e5d7f01d44e9347912be1adb5d0a8571da67ae1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "29e6d7f04cfe06b6dd17c3d94e18d7253c45c968c1cdbce3576dc361c8eed48d",
@@ -742,10 +581,7 @@
         "contrast32": 43.8,
         "semiTransparent": 0.0,
         "opaque": 0.248,
-        "issues": [
-          "résidu de fond 12.991%",
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["résidu de fond 12.991%", "objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "ilotsSupprimes": 63,
@@ -755,10 +591,7 @@
     "emb-strategy": {
       "sha256Original": "eb277369b45f9f72e40d8c017d3f1aa9cccf91156789b7c77b504e582dad3605",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "6bf9fc4ee4248c86fdcb9d905ba5cc31543887540f8695c12a922f6ebe3ba316",
@@ -768,9 +601,7 @@
         "contrast32": 43.5,
         "semiTransparent": 0.0,
         "opaque": 0.415,
-        "issues": [
-          "résidu de fond 4.257%"
-        ],
+        "issues": ["résidu de fond 4.257%"],
         "ok": false
       },
       "ilotsSupprimes": 22,
@@ -780,10 +611,7 @@
     "fond-atelier-automation": {
       "sha256Original": "04cada5facc46df5ca3084a1bc4434621cbb6cfd20b95da83ba7a7092d35300a",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-atelier-automation.webp",
@@ -794,10 +622,7 @@
     "fond-chargement": {
       "sha256Original": "6d1ccfd5e81db7e13571cf48da567279f2f10d75fdb8889910597636a79293b4",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-chargement.webp",
@@ -808,10 +633,7 @@
     "fond-commandement-nuit": {
       "sha256Original": "e9a42fc3bbf3dd7bd3cd0050cf370bcde587f768eb2557cbe917030ad1e333ee",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-commandement-nuit.webp",
@@ -822,10 +644,7 @@
     "fond-live-alerte": {
       "sha256Original": "63f98a81ba2460ea4c13421d76d7169fad988ffe9a20333e43deccf9556aa9ac",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-live-alerte.webp",
@@ -836,10 +655,7 @@
     "fond-progression-active": {
       "sha256Original": "57f08e4aaaeb441acf48a3dd58bd740bd6e91b87787a877d627a4d46b34477f2",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-progression-active.webp",
@@ -850,10 +666,7 @@
     "fond-quartier-general": {
       "sha256Original": "12957a8e79266973ea942858bbe5ed6c7dde6552c91cda37d935e6a1a7e5ac6c",
       "seed": 51,
-      "taille": [
-        1280,
-        864
-      ],
+      "taille": [1280, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-quartier-general.webp",
@@ -864,10 +677,7 @@
     "objet-armure": {
       "sha256Original": "71887f76d35f11600223b23cdf0ab68cc46bacae470ef4b9f4a3ca68b553d198",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "385e85edf81b688d609ad6d9af1ff47092895b01bcf54f390b390c999f65c28b",
@@ -877,9 +687,7 @@
         "contrast32": 36.2,
         "semiTransparent": 0.0,
         "opaque": 0.501,
-        "issues": [
-          "résidu de fond 1.272%"
-        ],
+        "issues": ["résidu de fond 1.272%"],
         "ok": false
       },
       "ilotsSupprimes": 29,
@@ -889,10 +697,7 @@
     "objet-bijou": {
       "sha256Original": "b896c0e5833e2a440a8d275d63b2bcbb8253b6b069f5d93c59d94752239581d1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d5c95863ee0aafbf5e3fd33cc6c40411f80b2ba0e3cce86d5992b6cb3d4536b5",
@@ -902,9 +707,7 @@
         "contrast32": 34.5,
         "semiTransparent": 0.0,
         "opaque": 0.508,
-        "issues": [
-          "résidu de fond 8.847%"
-        ],
+        "issues": ["résidu de fond 8.847%"],
         "ok": false
       },
       "ilotsSupprimes": 45,
@@ -914,10 +717,7 @@
     "objet-bouteille": {
       "sha256Original": "bb9a2a1d7454615c0faeb369bd8b92a7825ff21f6a5e0a0400d6b0bfdf76cc57",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "336e5662eda0e4c5eeaae277edacd6204ad628851bb296e3a57c1d2785c282ea",
@@ -927,10 +727,7 @@
         "contrast32": 47.4,
         "semiTransparent": 0.0,
         "opaque": 0.186,
-        "issues": [
-          "résidu de fond 8.503%",
-          "objet trop petit dans le cadre (19%)"
-        ],
+        "issues": ["résidu de fond 8.503%", "objet trop petit dans le cadre (19%)"],
         "ok": false
       },
       "ilotsSupprimes": 5,
@@ -940,10 +737,7 @@
     "objet-cadenas": {
       "sha256Original": "49613a1b85f6a0f8f48917a7be16eed5feea7d80b1e1f8af85aedd83e3525324",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7a9a5a93027e1adf467c22f574aa1985e85accd63d58ea8988db76ae99608506",
@@ -953,10 +747,7 @@
         "contrast32": 44.3,
         "semiTransparent": 0.0,
         "opaque": 0.299,
-        "issues": [
-          "résidu de fond 1.711%",
-          "objet trop petit dans le cadre (30%)"
-        ],
+        "issues": ["résidu de fond 1.711%", "objet trop petit dans le cadre (30%)"],
         "ok": false
       },
       "ilotsSupprimes": 6,
@@ -966,10 +757,7 @@
     "objet-caisse": {
       "sha256Original": "8b04228671a85516dc4ce5c7a24693518808f3a1835ca83e9358b83771a4ef93",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "740bb9a6555f8ff5277a8ea22b4d64ad1aa6d5a4b23703db94c86818a6eb2371",
@@ -979,10 +767,7 @@
         "contrast32": 35.8,
         "semiTransparent": 0.0,
         "opaque": 0.293,
-        "issues": [
-          "résidu de fond 8.742%",
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["résidu de fond 8.742%", "objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 36,
@@ -992,10 +777,7 @@
     "objet-camion": {
       "sha256Original": "9abb78d73df31c3ad01dbe084c1588657b31046aae8b45d75131edae00b41db7",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9e014b79e3226b54d37d9f80b64ac5e88ac1fe2307553e159bc9f7ae534c4f6f",
@@ -1005,9 +787,7 @@
         "contrast32": 36.0,
         "semiTransparent": 0.0,
         "opaque": 0.355,
-        "issues": [
-          "résidu de fond 1.583%"
-        ],
+        "issues": ["résidu de fond 1.583%"],
         "ok": false
       },
       "ilotsSupprimes": 11,
@@ -1017,10 +797,7 @@
     "objet-cargaison": {
       "sha256Original": "26bec03abcd5e8f9c1d3448ac9febcabc375b01bc5cab4b9aea41011309c6d07",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "b8b0b15456bf73524af07aeeed82b837470f70e3d9277abd18b8c2aeeae95cb5",
@@ -1030,10 +807,7 @@
         "contrast32": 33.0,
         "semiTransparent": 0.0,
         "opaque": 0.275,
-        "issues": [
-          "résidu de fond 4.694%",
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["résidu de fond 4.694%", "objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "ilotsSupprimes": 38,
@@ -1043,10 +817,7 @@
     "objet-casque": {
       "sha256Original": "4e414c8b1aea8656d64292f9fa2c39002d574673ce4cd20f53f8d5e30a154218",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "946a6c6f12b77946013ca8f7b40e45ac48cc8b2537caec804d7a3bba5b224fbf",
@@ -1056,9 +827,7 @@
         "contrast32": 46.7,
         "semiTransparent": 0.0,
         "opaque": 0.412,
-        "issues": [
-          "résidu de fond 4.458%"
-        ],
+        "issues": ["résidu de fond 4.458%"],
         "ok": false
       },
       "ilotsSupprimes": 13,
@@ -1068,10 +837,7 @@
     "objet-cle": {
       "sha256Original": "71908a4b9cb14becb68e9b14d29b19c4c52a7c20806f59ade823368a5523091e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f658bbf04ddd61c124d5cabba5750aeda34ebb332058ce828e092aca81e29efe",
@@ -1081,10 +847,7 @@
         "contrast32": 28.2,
         "semiTransparent": 0.0,
         "opaque": 0.092,
-        "issues": [
-          "résidu de fond 9.578%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 9.578%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 33,
@@ -1094,10 +857,7 @@
     "objet-drogue": {
       "sha256Original": "43525565a10edd891d49fdc14834db61840e3f3ccaefe045cf4dacddf63450fc",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ee2dee3d91ccd5c6c08706e9326f1096fb516c940ad3d7c42baf6c21fa10fedc",
@@ -1107,9 +867,7 @@
         "contrast32": 51.3,
         "semiTransparent": 0.0,
         "opaque": 0.376,
-        "issues": [
-          "résidu de fond 7.128%"
-        ],
+        "issues": ["résidu de fond 7.128%"],
         "ok": false
       },
       "ilotsSupprimes": 35,
@@ -1119,10 +877,7 @@
     "objet-electronique": {
       "sha256Original": "535c260b7ca200a253def6c85102154756fd35ca1ffa39fdf70b7f6af92c651b",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9b7be2914d3fe9901a6dc3753d53a5cc310174423b6e25f10881fa086f87db8d",
@@ -1132,10 +887,7 @@
         "contrast32": 50.6,
         "semiTransparent": 0.0,
         "opaque": 0.118,
-        "issues": [
-          "résidu de fond 6.976%",
-          "objet trop petit dans le cadre (12%)"
-        ],
+        "issues": ["résidu de fond 6.976%", "objet trop petit dans le cadre (12%)"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -1145,10 +897,7 @@
     "objet-equipement": {
       "sha256Original": "eaa4bbdf04e2b35689876803237320a0ba2919a991f30360ac5af5c9f2f0605e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c4681921035123465141c338f7f120f4150737976309a57f933ac72cbdff9111",
@@ -1158,10 +907,7 @@
         "contrast32": 45.0,
         "semiTransparent": 0.0,
         "opaque": 0.244,
-        "issues": [
-          "résidu de fond 2.660%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 2.660%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 37,
@@ -1171,10 +917,7 @@
     "objet-etabli": {
       "sha256Original": "b0d9bb8675d8240f0a318ef4195b2b8c3de5779cce8477ed4b6589ee78ec5f15",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c26b60515472b8e12085cb0ed24a247eac6e47eb69b73a403e80780ece957e2b",
@@ -1184,10 +927,7 @@
         "contrast32": 51.6,
         "semiTransparent": 0.0,
         "opaque": 0.187,
-        "issues": [
-          "résidu de fond 8.186%",
-          "objet trop petit dans le cadre (19%)"
-        ],
+        "issues": ["résidu de fond 8.186%", "objet trop petit dans le cadre (19%)"],
         "ok": false
       },
       "ilotsSupprimes": 31,
@@ -1197,10 +937,7 @@
     "objet-helicoptere": {
       "sha256Original": "efeb765a850708c626cc74e2382e79a68f3d1f09e6c99930dc941e125fa26d62",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d317b3fc74d5f1058a98b33a62b7c0fb3f3f875e5801fc81a4cdf914f8a5022d",
@@ -1210,10 +947,7 @@
         "contrast32": 40.1,
         "semiTransparent": 0.0,
         "opaque": 0.117,
-        "issues": [
-          "résidu de fond 6.042%",
-          "objet trop petit dans le cadre (12%)"
-        ],
+        "issues": ["résidu de fond 6.042%", "objet trop petit dans le cadre (12%)"],
         "ok": false
       },
       "ilotsSupprimes": 58,
@@ -1223,10 +957,7 @@
     "objet-jeton": {
       "sha256Original": "d9e2afaeaa2eda643677ebb92d02e6b90c058bd3300eb019185626e8f131451a",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "de7598c7c9e690af956e7d5ce067ba605ae12c25b2c03df1cb5c1a24e44fe317",
@@ -1236,10 +967,7 @@
         "contrast32": 34.0,
         "semiTransparent": 0.0,
         "opaque": 0.279,
-        "issues": [
-          "résidu de fond 10.121%",
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["résidu de fond 10.121%", "objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "ilotsSupprimes": 14,
@@ -1249,10 +977,7 @@
     "objet-liasse": {
       "sha256Original": "ecbb762660a85ff361b329154e044cd2108fa6e61948c6a153b44f6fdcce1ad7",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5554acb0b3decdd9293797f79c61f8d8db23b829eaa1e14b0f1ec4cc06599b9f",
@@ -1262,10 +987,7 @@
         "contrast32": 68.2,
         "semiTransparent": 0.0,
         "opaque": 0.202,
-        "issues": [
-          "résidu de fond 3.907%",
-          "objet trop petit dans le cadre (20%)"
-        ],
+        "issues": ["résidu de fond 3.907%", "objet trop petit dans le cadre (20%)"],
         "ok": false
       },
       "ilotsSupprimes": 49,
@@ -1275,10 +997,7 @@
     "objet-medical": {
       "sha256Original": "e1e0ea842a93ce7e1b1624199680b85061ecb613b2eb67698d0703502ae109f9",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c9523a9ab53bd036652857babeec0a018c5d5516b8377f691870bdba2a3ad7e0",
@@ -1288,9 +1007,7 @@
         "contrast32": 40.1,
         "semiTransparent": 0.0,
         "opaque": 0.335,
-        "issues": [
-          "résidu de fond 6.277%"
-        ],
+        "issues": ["résidu de fond 6.277%"],
         "ok": false
       },
       "ilotsSupprimes": 27,
@@ -1300,10 +1017,7 @@
     "objet-meuble": {
       "sha256Original": "229ec18aa3bb8beec54ba0a92479f2a76aa99ad8a57a4912bb13fcb99edc55e7",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "3e2f4c1d8e7ce6bf47b7297392f4571bde536e0a29f1c9041ad5fcb5f90f0465",
@@ -1313,9 +1027,7 @@
         "contrast32": 32.1,
         "semiTransparent": 0.0,
         "opaque": 0.386,
-        "issues": [
-          "résidu de fond 0.858%"
-        ],
+        "issues": ["résidu de fond 0.858%"],
         "ok": false
       },
       "ilotsSupprimes": 3,
@@ -1325,10 +1037,7 @@
     "objet-outil": {
       "sha256Original": "88a0f579b637d2310824bea9bcc4b1702d69011cc4279e0dce878e8fdb85f20c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "e91049d0171adede267ddde60e82a6877b771bf283ac88fb3284b9a2bd27d1d5",
@@ -1338,10 +1047,7 @@
         "contrast32": 30.2,
         "semiTransparent": 0.0,
         "opaque": 0.161,
-        "issues": [
-          "résidu de fond 23.602%",
-          "objet trop petit dans le cadre (16%)"
-        ],
+        "issues": ["résidu de fond 23.602%", "objet trop petit dans le cadre (16%)"],
         "ok": false
       },
       "ilotsSupprimes": 26,
@@ -1351,10 +1057,7 @@
     "objet-pickup": {
       "sha256Original": "3683b3ac03397d60a45e2634f38d138d34d686149d8ced863c36d2919f4cb823",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "b119b11bb5bff08eb427e076831709864090471c249ab9e410e81fc68e2068a6",
@@ -1364,10 +1067,7 @@
         "contrast32": 39.4,
         "semiTransparent": 0.0,
         "opaque": 0.229,
-        "issues": [
-          "résidu de fond 4.425%",
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["résidu de fond 4.425%", "objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "ilotsSupprimes": 30,
@@ -1377,10 +1077,7 @@
     "objet-piece-vehicule": {
       "sha256Original": "4c9fbf7a1f2b12e1d228727d80416c04f7c4c706d30f8781dbb0c66b5b57eff8",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "400cfeb600dbecd32f5a2a8cad2d901a9b1616155a07b793f9d88587f12252bd",
@@ -1390,9 +1087,7 @@
         "contrast32": 52.9,
         "semiTransparent": 0.0,
         "opaque": 0.304,
-        "issues": [
-          "résidu de fond 4.524%"
-        ],
+        "issues": ["résidu de fond 4.524%"],
         "ok": false
       },
       "ilotsSupprimes": 17,
@@ -1402,10 +1097,7 @@
     "objet-preuve": {
       "sha256Original": "b99bd71e3f7b575361b1c0b4249bb2a4f5281f37d46938a1b5d8ccf4c517e32c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8e5f47ebd83b3a1e69f18ff293ebc977ab8087dea763967d0afe33a4b81eb22f",
@@ -1415,9 +1107,7 @@
         "contrast32": 40.0,
         "semiTransparent": 0.0,
         "opaque": 0.315,
-        "issues": [
-          "résidu de fond 5.504%"
-        ],
+        "issues": ["résidu de fond 5.504%"],
         "ok": false
       },
       "ilotsSupprimes": 30,
@@ -1427,10 +1117,7 @@
     "objet-sac": {
       "sha256Original": "ef0c11398bb78b3caa7065248dc3f3b230cf676e25e036296ae1866977493b04",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8cdf849d2b3b39f610eca32f7b0f242b098f0f32e0aec101106b6924ab2ea3bc",
@@ -1440,9 +1127,7 @@
         "contrast32": 44.8,
         "semiTransparent": 0.0,
         "opaque": 0.44,
-        "issues": [
-          "résidu de fond 4.032%"
-        ],
+        "issues": ["résidu de fond 4.032%"],
         "ok": false
       },
       "ilotsSupprimes": 10,
@@ -1452,10 +1137,7 @@
     "objet-trophee": {
       "sha256Original": "3119a3fb3da04fb2e1ea536e086279704614c373bc5a02be3b241ad67a1cece9",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "fd534eecd39f6c8b3464d9a02a52eeb4d13c51ffff79cd501cfbabaf31ca76bd",
@@ -1465,10 +1147,7 @@
         "contrast32": 43.7,
         "semiTransparent": 0.0,
         "opaque": 0.239,
-        "issues": [
-          "résidu de fond 5.991%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 5.991%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 4,
@@ -1478,10 +1157,7 @@
     "objet-voiture": {
       "sha256Original": "d32179e13e08381fb9ed554e528ce3625c6c7e123f1fead054f83b12fff594b2",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "55b81b491b9b60794a9aceaab34a696f86e4a40a4329ac1a95fd5acba5860c7f",
@@ -1491,10 +1167,7 @@
         "contrast32": 41.6,
         "semiTransparent": 0.0,
         "opaque": 0.177,
-        "issues": [
-          "résidu de fond 10.725%",
-          "objet trop petit dans le cadre (18%)"
-        ],
+        "issues": ["résidu de fond 10.725%", "objet trop petit dans le cadre (18%)"],
         "ok": false
       },
       "ilotsSupprimes": 44,
@@ -1504,10 +1177,7 @@
     "objet-accessoire-auto": {
       "sha256Original": "b3c9b0c8da36f14d4ae87bf8dcbf5f87cf62f9ce70bc9320c2f2763ae4d8456b",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d2b93681d41c5e0417c0902fc657236d02988a0e64e3dc2c234f87931829b8f2",
@@ -1517,10 +1187,7 @@
         "contrast32": 38.8,
         "semiTransparent": 0.0,
         "opaque": 0.247,
-        "issues": [
-          "résidu de fond 4.725%",
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["résidu de fond 4.725%", "objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "ilotsSupprimes": 29,
@@ -1530,10 +1197,7 @@
     "objet-appareil-photo": {
       "sha256Original": "711af72b707aa18ddbfa08d2f504dd052ad8b811c327258fa23ae6624ed14e1d",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2b232da02e3c386a979efd593c4fd7a9863973a20f1185a2e3e02f4fee5a2f78",
@@ -1543,10 +1207,7 @@
         "contrast32": 33.1,
         "semiTransparent": 0.0,
         "opaque": 0.218,
-        "issues": [
-          "résidu de fond 9.193%",
-          "objet trop petit dans le cadre (22%)"
-        ],
+        "issues": ["résidu de fond 9.193%", "objet trop petit dans le cadre (22%)"],
         "ok": false
       },
       "ilotsSupprimes": 44,
@@ -1556,10 +1217,7 @@
     "objet-bande-dessinee": {
       "sha256Original": "ca022b7f6ce62ffecca3dc4855d8832eac006dd27db143d337212961d1d47c42",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0b009f1f800164054a9d85a0b7d7b4ae614a9ff4192bcaa8764201672c2868ec",
@@ -1569,10 +1227,7 @@
         "contrast32": 36.7,
         "semiTransparent": 0.0,
         "opaque": 0.279,
-        "issues": [
-          "résidu de fond 9.662%",
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["résidu de fond 9.662%", "objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "ilotsSupprimes": 35,
@@ -1582,10 +1237,7 @@
     "objet-barbele": {
       "sha256Original": "2842443ca97473e690ab16a9f10f1e32d7efc718d5e7a6275b0a451aecb7a52d",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "77d7fbe2a7e27f7910d6afc30f543f2740bdd5dbedb0fec8c3872713e33e6cd6",
@@ -1595,10 +1247,7 @@
         "contrast32": 30.0,
         "semiTransparent": 0.0,
         "opaque": 0.167,
-        "issues": [
-          "résidu de fond 28.104%",
-          "objet trop petit dans le cadre (17%)"
-        ],
+        "issues": ["résidu de fond 28.104%", "objet trop petit dans le cadre (17%)"],
         "ok": false
       },
       "ilotsSupprimes": 80,
@@ -1608,10 +1257,7 @@
     "objet-cadeau": {
       "sha256Original": "845ccf36a30e7c558f4149df7e1bb3361263be0f9638ce4afec53fa70125e75c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "e6788f3eefb222e7d20b84cc32a4d04c1ecab4b806437dd0852bd78823d2b143",
@@ -1621,10 +1267,7 @@
         "contrast32": 49.3,
         "semiTransparent": 0.0,
         "opaque": 0.206,
-        "issues": [
-          "résidu de fond 8.412%",
-          "objet trop petit dans le cadre (21%)"
-        ],
+        "issues": ["résidu de fond 8.412%", "objet trop petit dans le cadre (21%)"],
         "ok": false
       },
       "ilotsSupprimes": 21,
@@ -1634,10 +1277,7 @@
     "objet-camping": {
       "sha256Original": "2f5f44409d062fde679c9567617b524de4f0c30e97969e89e4833ef2a2061407",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "bd0ac62bb55f570b6f3a226ce56f00bcacee19f36e93c95afd88332d2dd653d9",
@@ -1647,10 +1287,7 @@
         "contrast32": 47.9,
         "semiTransparent": 0.0,
         "opaque": 0.209,
-        "issues": [
-          "résidu de fond 4.011%",
-          "objet trop petit dans le cadre (21%)"
-        ],
+        "issues": ["résidu de fond 4.011%", "objet trop petit dans le cadre (21%)"],
         "ok": false
       },
       "ilotsSupprimes": 8,
@@ -1660,10 +1297,7 @@
     "objet-carte-acces": {
       "sha256Original": "844e1f8dc1916c55cb6be31a2dcb0537c6bfec30e26bd6530619e46a35eef17f",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9f404cc75ea4f6b5ad36cf2426c01b88ec79a1700a2d5ebb20b4007a8e8b33d1",
@@ -1673,10 +1307,7 @@
         "contrast32": 45.9,
         "semiTransparent": 0.0,
         "opaque": 0.161,
-        "issues": [
-          "résidu de fond 6.475%",
-          "objet trop petit dans le cadre (16%)"
-        ],
+        "issues": ["résidu de fond 6.475%", "objet trop petit dans le cadre (16%)"],
         "ok": false
       },
       "ilotsSupprimes": 2,
@@ -1686,10 +1317,7 @@
     "objet-cartes": {
       "sha256Original": "ae2753ffe9f84036a23d6f7e2b759680ce3cbaa130e20813130364b434456058",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "a01180642fdb1181b0ee2f2fde4beb660d10c3827885d44c37c372879599d440",
@@ -1699,10 +1327,7 @@
         "contrast32": 45.4,
         "semiTransparent": 0.0,
         "opaque": 0.207,
-        "issues": [
-          "résidu de fond 22.087%",
-          "objet trop petit dans le cadre (21%)"
-        ],
+        "issues": ["résidu de fond 22.087%", "objet trop petit dans le cadre (21%)"],
         "ok": false
       },
       "ilotsSupprimes": 75,
@@ -1712,10 +1337,7 @@
     "objet-casque-audio": {
       "sha256Original": "dce7bce996149a7f590bb7c8a3b7d461790480f68283fbc42a0456452d16695c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8f4e7cdbf3c7e1c7899066076592c54809ea423f7e5c69315c138667d385ba0a",
@@ -1725,10 +1347,7 @@
         "contrast32": 47.1,
         "semiTransparent": 0.0,
         "opaque": 0.231,
-        "issues": [
-          "résidu de fond 5.944%",
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["résidu de fond 5.944%", "objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "ilotsSupprimes": 108,
@@ -1738,10 +1357,7 @@
     "objet-cigares": {
       "sha256Original": "e98d92c2c526894947dd4e20b1d8856842fc469f387e3cceb85dc202eea2cf94",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "99a605fc6deecf94e92a91a02065b5b7fc0339afdd6c4dd764841e3bad1a0840",
@@ -1751,10 +1367,7 @@
         "contrast32": 35.8,
         "semiTransparent": 0.0,
         "opaque": 0.296,
-        "issues": [
-          "résidu de fond 0.615%",
-          "objet trop petit dans le cadre (30%)"
-        ],
+        "issues": ["résidu de fond 0.615%", "objet trop petit dans le cadre (30%)"],
         "ok": false
       },
       "ilotsSupprimes": 67,
@@ -1764,10 +1377,7 @@
     "objet-circuit": {
       "sha256Original": "3c36106f0d8678846616b146f4ed2c1ad44081e11ff0431db2ac03b57037f8c5",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2706837cccf4ca8d852574a95d245cd9f62dd92bdb449fe44f233f90392485e6",
@@ -1777,9 +1387,7 @@
         "contrast32": 36.9,
         "semiTransparent": 0.0,
         "opaque": 0.346,
-        "issues": [
-          "résidu de fond 7.962%"
-        ],
+        "issues": ["résidu de fond 7.962%"],
         "ok": false
       },
       "ilotsSupprimes": 17,
@@ -1789,10 +1397,7 @@
     "objet-cloture": {
       "sha256Original": "0afcc981e1f7a32d0dc41e23b4dd391a8cc325c4a80f9f17493f42acb6c19047",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5e3e04923b938d16464756811e602aebb9f9ada6b451bb28ea92a4bceea311c0",
@@ -1802,11 +1407,7 @@
         "contrast32": 15.3,
         "semiTransparent": 0.0,
         "opaque": 0.118,
-        "issues": [
-          "résidu de fond 4.570%",
-          "objet trop petit dans le cadre (12%)",
-          "contraste interne faible à 32 px (15)"
-        ],
+        "issues": ["résidu de fond 4.570%", "objet trop petit dans le cadre (12%)", "contraste interne faible à 32 px (15)"],
         "ok": false
       },
       "ilotsSupprimes": 996,
@@ -1816,10 +1417,7 @@
     "objet-coffre-fort": {
       "sha256Original": "d44721743e6bc6f40fb6cc698e44c83fddd294ea80b3fa8966257c40d37d980c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d2a0149a28d1fda5d7ad0787ea441c59ddbebf331c2d27feffc15ae2dfac83d1",
@@ -1829,9 +1427,7 @@
         "contrast32": 45.1,
         "semiTransparent": 0.0,
         "opaque": 0.453,
-        "issues": [
-          "résidu de fond 10.587%"
-        ],
+        "issues": ["résidu de fond 10.587%"],
         "ok": false
       },
       "ilotsSupprimes": 39,
@@ -1841,10 +1437,7 @@
     "objet-console": {
       "sha256Original": "34bf9497cc64b99159c666f8ee507fb03a974f02dd1f06c58e3a24d51b60d7c1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "1f43647c39f37428202d9c72b584f7da84593f77be439f464c8882aeae709a7c",
@@ -1854,10 +1447,7 @@
         "contrast32": 37.7,
         "semiTransparent": 0.0,
         "opaque": 0.191,
-        "issues": [
-          "résidu de fond 7.657%",
-          "objet trop petit dans le cadre (19%)"
-        ],
+        "issues": ["résidu de fond 7.657%", "objet trop petit dans le cadre (19%)"],
         "ok": false
       },
       "ilotsSupprimes": 25,
@@ -1867,10 +1457,7 @@
     "objet-entrepot": {
       "sha256Original": "45fff53953efe975d7edfb8448b0ddee89444a9c127a8cc055abd75f4e4047f1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "76d64c82cf2393db06f4037b0ed62a0e604cdcfc462b6472a3af1bb274fd799a",
@@ -1880,10 +1467,7 @@
         "contrast32": 23.2,
         "semiTransparent": 0.0,
         "opaque": 0.251,
-        "issues": [
-          "résidu de fond 6.398%",
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["résidu de fond 6.398%", "objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "ilotsSupprimes": 51,
@@ -1893,10 +1477,7 @@
     "objet-entretien-arme": {
       "sha256Original": "231519d7df30d1025662bfdcf8e6b3fb4778e9d9d04ce365727d86324cd09d76",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "03cf03110cffe5c4b7d1e9129106c7339d0e92ddba98920d1c232cd028c184b5",
@@ -1906,9 +1487,7 @@
         "contrast32": 34.1,
         "semiTransparent": 0.0,
         "opaque": 0.326,
-        "issues": [
-          "résidu de fond 0.777%"
-        ],
+        "issues": ["résidu de fond 0.777%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1918,10 +1497,7 @@
     "objet-flacon": {
       "sha256Original": "887044b7699c6e318dfba4eb48706d7b92853d87a2dc2ba40c688f5ae73550a3",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c3c5dc3692a9cb0a6a8f758ac47b63f2f8868467d35715c30a1a8f593b95b7ab",
@@ -1931,10 +1507,7 @@
         "contrast32": 30.9,
         "semiTransparent": 0.0,
         "opaque": 0.126,
-        "issues": [
-          "résidu de fond 12.452%",
-          "objet trop petit dans le cadre (13%)"
-        ],
+        "issues": ["résidu de fond 12.452%", "objet trop petit dans le cadre (13%)"],
         "ok": false
       },
       "ilotsSupprimes": 57,
@@ -1944,10 +1517,7 @@
     "objet-gemme": {
       "sha256Original": "d8666f4cbb454ac185725cf96fcbd36ba50a361ce9679f497cdc02c20070f073",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2f77ea6a886ca949e4496ed4ca4a03a1145de9db1832b91e8f6f3b33252a7bba",
@@ -1957,10 +1527,7 @@
         "contrast32": 45.0,
         "semiTransparent": 0.0,
         "opaque": 0.227,
-        "issues": [
-          "résidu de fond 15.500%",
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["résidu de fond 15.500%", "objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "ilotsSupprimes": 96,
@@ -1970,10 +1537,7 @@
     "objet-laboratoire": {
       "sha256Original": "5e83f61d2e0d08c9583a1c4c904df455ec34a8969c481b49d70e5a29a1b8844e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "68326717a3c8a576ff0e35b53431aceedfa2e0015aa9e0f0110bcd91dc82bdbc",
@@ -1983,10 +1547,7 @@
         "contrast32": 33.3,
         "semiTransparent": 0.0,
         "opaque": 0.259,
-        "issues": [
-          "résidu de fond 8.701%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 8.701%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 24,
@@ -1996,10 +1557,7 @@
     "objet-lingot": {
       "sha256Original": "6ed70acf267e0e876e4c9b8520db9fa66c2d00f4a01114c97c21af35ce4dcd7e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f2cb19633b4310fdf0e840e1de2dda9212b58bf875d0eb30e0ccc4c505a7ea6d",
@@ -2009,9 +1567,7 @@
         "contrast32": 47.4,
         "semiTransparent": 0.0,
         "opaque": 0.294,
-        "issues": [
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -2021,10 +1577,7 @@
     "objet-machine-labo": {
       "sha256Original": "a66ec65d2a84cebb4493d06a8b32d8718c293382cdd99dd0a5f37336e204ef97",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c82dd55bfc072c05afe45df0324e6bd7a97823a7b955d7f4b80bed16e1fd1c78",
@@ -2034,10 +1587,7 @@
         "contrast32": 45.4,
         "semiTransparent": 0.0,
         "opaque": 0.197,
-        "issues": [
-          "résidu de fond 6.539%",
-          "objet trop petit dans le cadre (20%)"
-        ],
+        "issues": ["résidu de fond 6.539%", "objet trop petit dans le cadre (20%)"],
         "ok": false
       },
       "ilotsSupprimes": 56,
@@ -2047,10 +1597,7 @@
     "objet-montre": {
       "sha256Original": "82896f3adddd316575f3f481d8bc753d07fe953f7d9b9cebe4c6c3cdd4f0ada7",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4130356fa1c58de1e43b78b332bfc759b7b5df91bf1ab20c592f6b96c6b8965b",
@@ -2060,10 +1607,7 @@
         "contrast32": 38.9,
         "semiTransparent": 0.0,
         "opaque": 0.244,
-        "issues": [
-          "résidu de fond 15.511%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 15.511%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 44,
@@ -2073,10 +1617,7 @@
     "objet-optique": {
       "sha256Original": "4baeb04bbacdac5baf7d6ed6964a45cfaa4097d8838fdad03b3356f23a55e55e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f4fe5ba4c40cbe443b31e86ba66865822fb367b976066b7415fff97fe031f0e2",
@@ -2086,10 +1627,7 @@
         "contrast32": 31.1,
         "semiTransparent": 0.0,
         "opaque": 0.224,
-        "issues": [
-          "résidu de fond 7.505%",
-          "objet trop petit dans le cadre (22%)"
-        ],
+        "issues": ["résidu de fond 7.505%", "objet trop petit dans le cadre (22%)"],
         "ok": false
       },
       "ilotsSupprimes": 30,
@@ -2099,10 +1637,7 @@
     "objet-ordinateur": {
       "sha256Original": "bdafed2ec910216cd8c41b41974f71e5b8261cab214485b63f8943b20d312151",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ed21b4de68d8a8157ffb1d3f3a37fd4a25cf4b65397afb41b039a5c5a10ff501",
@@ -2112,10 +1647,7 @@
         "contrast32": 41.2,
         "semiTransparent": 0.0,
         "opaque": 0.29,
-        "issues": [
-          "résidu de fond 3.260%",
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["résidu de fond 3.260%", "objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 12,
@@ -2125,10 +1657,7 @@
     "objet-piece-moteur": {
       "sha256Original": "622920ca54ad6f9a6e2af8a3c78017d02aa5c8e476b448912af44c4c8fd89659",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "bc50c6bfd8a408a7b16b559c79dbc4777c18e39b367e7b56791b57a8725f2aa1",
@@ -2138,10 +1667,7 @@
         "contrast32": 58.0,
         "semiTransparent": 0.0,
         "opaque": 0.256,
-        "issues": [
-          "résidu de fond 6.559%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 6.559%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 63,
@@ -2151,10 +1677,7 @@
     "objet-produit-conso": {
       "sha256Original": "94038a509b70b9037c5c838f22ad064344e2d917255d24e80602ab8462574b51",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f8ca61ae29c36ca5b32d2ed316976cba5e5daad3c601c2dfa3e5a0f0117581d1",
@@ -2164,10 +1687,7 @@
         "contrast32": 45.8,
         "semiTransparent": 0.0,
         "opaque": 0.195,
-        "issues": [
-          "résidu de fond 7.577%",
-          "objet trop petit dans le cadre (20%)"
-        ],
+        "issues": ["résidu de fond 7.577%", "objet trop petit dans le cadre (20%)"],
         "ok": false
       },
       "ilotsSupprimes": 31,
@@ -2177,10 +1697,7 @@
     "objet-sachet": {
       "sha256Original": "8c0c819937afcd11f4a0b392b771469dd52b826978fc7c89ba698f9ddb5c130a",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7481bb94e3866cf1e08a1bf56ed5eee1f968dcbc103870dfb5a5b8e16636521f",
@@ -2190,10 +1707,7 @@
         "contrast32": 50.8,
         "semiTransparent": 0.0,
         "opaque": 0.164,
-        "issues": [
-          "résidu de fond 9.106%",
-          "objet trop petit dans le cadre (16%)"
-        ],
+        "issues": ["résidu de fond 9.106%", "objet trop petit dans le cadre (16%)"],
         "ok": false
       },
       "ilotsSupprimes": 23,
@@ -2203,10 +1717,7 @@
     "objet-statuette": {
       "sha256Original": "9026c7130974340b2e5a29de43582b6b198105d73ae854c6e4454429300f40e7",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5fa4ba7b83783d90a6bc8901d60c2d03132237ed3a198847664687f8da76174e",
@@ -2216,10 +1727,7 @@
         "contrast32": 35.0,
         "semiTransparent": 0.0,
         "opaque": 0.21,
-        "issues": [
-          "résidu de fond 17.672%",
-          "objet trop petit dans le cadre (21%)"
-        ],
+        "issues": ["résidu de fond 17.672%", "objet trop petit dans le cadre (21%)"],
         "ok": false
       },
       "ilotsSupprimes": 20,
@@ -2229,10 +1737,7 @@
     "objet-tableau": {
       "sha256Original": "1de9cca3e4be69b5a8c9049781393b620518c7ec8089f465b1f6a86024ab2ccd",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9c5ef357a6b4b19ef9ee3529d9577d306556f4de96a342685f7a93cf0e194975",
@@ -2242,9 +1747,7 @@
         "contrast32": 41.1,
         "semiTransparent": 0.0,
         "opaque": 0.524,
-        "issues": [
-          "résidu de fond 0.955%"
-        ],
+        "issues": ["résidu de fond 0.955%"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -2254,10 +1757,7 @@
     "objet-titre-foncier": {
       "sha256Original": "218e84da60060995469215c9866ce633e01a0f15656ad2843ae74c205d2f2264",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "118f4d5b205e6abf89b30cdd53ec036aa0b1c6cc983bf995a7fab401c98afa4e",
@@ -2267,9 +1767,7 @@
         "contrast32": 62.1,
         "semiTransparent": 0.0,
         "opaque": 0.175,
-        "issues": [
-          "objet trop petit dans le cadre (18%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (18%)"],
         "ok": false
       },
       "ilotsSupprimes": 5,
@@ -2279,10 +1777,7 @@
     "arme-fusil-ar": {
       "sha256Original": "015edb673109b85b52b026207584bbfe236d54ad45745f1f118eade7610f6002",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "1ec72fabdaa29c867b204ae0626eb11ab86e8d347ff49165e7a3ab3597d1181e",
@@ -2292,10 +1787,7 @@
         "contrast32": 21.2,
         "semiTransparent": 0.0,
         "opaque": 0.084,
-        "issues": [
-          "résidu de fond 0.713%",
-          "objet trop petit dans le cadre (8%)"
-        ],
+        "issues": ["résidu de fond 0.713%", "objet trop petit dans le cadre (8%)"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -2305,10 +1797,7 @@
     "arme-fusil-combat": {
       "sha256Original": "22c843092d307f37ba0c37700d6434b9284fac29e65c6eec4445398203d10965",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "7efc7d506d1620bd98e2bbd292fb5ba216813d4769d583dc6422aaa090a8c28f",
@@ -2318,10 +1807,7 @@
         "contrast32": 37.2,
         "semiTransparent": 0.0,
         "opaque": 0.087,
-        "issues": [
-          "résidu de fond 2.305%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 2.305%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 14,
@@ -2331,10 +1817,7 @@
     "arme-fusil-tireur": {
       "sha256Original": "cad70870d59ee9a4664dc23e6496b0d3746e089f111f98caa2ce40640c04d4a6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4ac2524bad3f8dbea3c6567310414a9ac6c2507ca07ba22ba56631f5dac1f6c1",
@@ -2344,10 +1827,7 @@
         "contrast32": 28.8,
         "semiTransparent": 0.0,
         "opaque": 0.119,
-        "issues": [
-          "résidu de fond 25.795%",
-          "objet trop petit dans le cadre (12%)"
-        ],
+        "issues": ["résidu de fond 25.795%", "objet trop petit dans le cadre (12%)"],
         "ok": false
       },
       "ilotsSupprimes": 35,
@@ -2357,10 +1837,7 @@
     "arme-pm-boitier": {
       "sha256Original": "c21f92203d0db36af3754bd3ad83e974c33cfafbe55ed55f5a60c4fbfd3b583f",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0cf21244068c0e8cfa7a931b331cf528fb11756cad8b0341a147c03920a1941c",
@@ -2370,10 +1847,7 @@
         "contrast32": 30.8,
         "semiTransparent": 0.0,
         "opaque": 0.097,
-        "issues": [
-          "résidu de fond 0.515%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 0.515%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -2383,10 +1857,7 @@
     "arme-pm-bullpup": {
       "sha256Original": "0cae12d1feca19ae9b1e43ced5b82a556bbb30b264a56acfd2f5ce7acbab41e6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4e038b5d26f0da0292129bfacfda9b53036607458c69a7ed06bacb489ed099f5",
@@ -2396,10 +1867,7 @@
         "contrast32": 26.8,
         "semiTransparent": 0.0,
         "opaque": 0.095,
-        "issues": [
-          "résidu de fond 0.641%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 0.641%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -2409,10 +1877,7 @@
     "arme-pm-machine-pistol": {
       "sha256Original": "341d1749a23b3ee18af8bde19deb1bb9e99b0c02c66eab649901959b2ec54761",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "58e6594a1c871de32198f4a643dbf51a3d739a2f05d46b6126f8477b2497b196",
@@ -2422,10 +1887,7 @@
         "contrast32": 36.2,
         "semiTransparent": 0.0,
         "opaque": 0.184,
-        "issues": [
-          "résidu de fond 5.182%",
-          "objet trop petit dans le cadre (18%)"
-        ],
+        "issues": ["résidu de fond 5.182%", "objet trop petit dans le cadre (18%)"],
         "ok": false
       },
       "ilotsSupprimes": 21,
@@ -2435,10 +1897,7 @@
     "arme-pm-minuscule": {
       "sha256Original": "42d4dd53c43aa2023b4527f6cfc32b03eb12985eb72462395d56cf4e591454e1",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "db6faaa070e40ad1805969afe3b650cc7829703135ae0e588ed300140755ea15",
@@ -2448,10 +1907,7 @@
         "contrast32": 27.8,
         "semiTransparent": 0.0,
         "opaque": 0.094,
-        "issues": [
-          "résidu de fond 0.756%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 0.756%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 7,
@@ -2461,10 +1917,7 @@
     "arme-pm-moderne": {
       "sha256Original": "5d09eeb45422ccf12df8119770dc9e9f5684f62160386b33292cdd5108c9db94",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "08877b65346581a8860f3b86d9e7ef7add03240149afaa508df31165df9be983",
@@ -2474,10 +1927,7 @@
         "contrast32": 27.6,
         "semiTransparent": 0.0,
         "opaque": 0.095,
-        "issues": [
-          "résidu de fond 1.596%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 1.596%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 13,
@@ -2487,10 +1937,7 @@
     "arme-pompe-combat": {
       "sha256Original": "ac2192c9e4189f26e914f54653812e360922a46ba28ef9176e935b76da8ae102",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "a8b2940a1dcd5e3ceacfe77a4349b6b512e67dd7d3bb3f57256174645fa9a8a3",
@@ -2500,10 +1947,7 @@
         "contrast32": 24.1,
         "semiTransparent": 0.0,
         "opaque": 0.068,
-        "issues": [
-          "résidu de fond 1.178%",
-          "objet trop petit dans le cadre (7%)"
-        ],
+        "issues": ["résidu de fond 1.178%", "objet trop petit dans le cadre (7%)"],
         "ok": false
       },
       "ilotsSupprimes": 3,
@@ -2513,10 +1957,7 @@
     "arme-pompe-double": {
       "sha256Original": "dc8d525b5790c74d775c1803dbf01e5036951fb410fc180f789a31405547664b",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0fea3c80b2041f398eceb7d130a8301222cb3a8ceb764d287711edbc5a68807e",
@@ -2526,9 +1967,7 @@
         "contrast32": 31.8,
         "semiTransparent": 0.0,
         "opaque": 0.059,
-        "issues": [
-          "objet trop petit dans le cadre (6%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (6%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -2538,10 +1977,7 @@
     "objet-autoradio": {
       "sha256Original": "2f4f71bf786bb65b1e824f3de9a4e2d18c74e9674eae1b39d5aee1eb9c5e1e05",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "aec84f0abd63ba62ac858f2aaf2544f8aefac170148d95207afd453c90c97579",
@@ -2551,10 +1987,7 @@
         "contrast32": 33.7,
         "semiTransparent": 0.0,
         "opaque": 0.163,
-        "issues": [
-          "résidu de fond 20.041%",
-          "objet trop petit dans le cadre (16%)"
-        ],
+        "issues": ["résidu de fond 20.041%", "objet trop petit dans le cadre (16%)"],
         "ok": false
       },
       "ilotsSupprimes": 31,
@@ -2564,10 +1997,7 @@
     "objet-badge-id": {
       "sha256Original": "355029625150a4ecfef0236d4942c9479c080da83d0985b66e61a92282314b90",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "97c9f431502014af3f1411940a64613fe1b02bec1710af0201c8171ce1200c54",
@@ -2577,10 +2007,7 @@
         "contrast32": 41.8,
         "semiTransparent": 0.0,
         "opaque": 0.19,
-        "issues": [
-          "résidu de fond 4.895%",
-          "objet trop petit dans le cadre (19%)"
-        ],
+        "issues": ["résidu de fond 4.895%", "objet trop petit dans le cadre (19%)"],
         "ok": false
       },
       "ilotsSupprimes": 10,
@@ -2590,10 +2017,7 @@
     "objet-bague": {
       "sha256Original": "efbdb468f610be06e47fb61a10c51c9cc5f07d9c7a3007ac1d71788dd16d6462",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "24ea67c86169abfc1d7558b397567ff02ae41777c9d635fc663dbd153da45da7",
@@ -2603,10 +2027,7 @@
         "contrast32": 47.8,
         "semiTransparent": 0.0,
         "opaque": 0.167,
-        "issues": [
-          "résidu de fond 9.703%",
-          "objet trop petit dans le cadre (17%)"
-        ],
+        "issues": ["résidu de fond 9.703%", "objet trop petit dans le cadre (17%)"],
         "ok": false
       },
       "ilotsSupprimes": 110,
@@ -2616,10 +2037,7 @@
     "objet-berline-luxe": {
       "sha256Original": "906b965c281823c0f617ce656aa0aab424687e190870b61a5f06b322e78f9c92",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "574f551c2053cc2aa3d22e4f532b22873fcb6860b29c0e5c09a0ceac26f0e846",
@@ -2629,10 +2047,7 @@
         "contrast32": 37.6,
         "semiTransparent": 0.0,
         "opaque": 0.129,
-        "issues": [
-          "résidu de fond 16.059%",
-          "objet trop petit dans le cadre (13%)"
-        ],
+        "issues": ["résidu de fond 16.059%", "objet trop petit dans le cadre (13%)"],
         "ok": false
       },
       "ilotsSupprimes": 52,
@@ -2642,10 +2057,7 @@
     "objet-boucles": {
       "sha256Original": "904ec82faa0f4c97df9fe95c0c24fa12029964f413cfe4567d932fad7f6dc04d",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "3e8f8daebfd5875d10ae8bf9f113ac63a90152a3cdb5e7b8af798cfd6491d9d8",
@@ -2655,10 +2067,7 @@
         "contrast32": 26.8,
         "semiTransparent": 0.0,
         "opaque": 0.173,
-        "issues": [
-          "résidu de fond 37.572%",
-          "objet trop petit dans le cadre (17%)"
-        ],
+        "issues": ["résidu de fond 37.572%", "objet trop petit dans le cadre (17%)"],
         "ok": false
       },
       "ilotsSupprimes": 25,
@@ -2668,10 +2077,7 @@
     "objet-briquet": {
       "sha256Original": "8b67298ae6cebe766f4ebda5266a0e4f0e41c62d2413f68c7fcb910703483909",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "aa9207a2a4789c179507ac1d7333a6a914524051d06dc7dc5af0ac540123982a",
@@ -2681,9 +2087,7 @@
         "contrast32": 40.4,
         "semiTransparent": 0.0,
         "opaque": 0.358,
-        "issues": [
-          "résidu de fond 1.013%"
-        ],
+        "issues": ["résidu de fond 1.013%"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -2693,10 +2097,7 @@
     "objet-cle-coffre": {
       "sha256Original": "407c1d08030eb3f0bf311bd679c3d0fdd9d00a3964445e1f3ffbcfb0657c26ea",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "cb23517bb36830961e2cff748c98f245ba2efd59aa2bd7a2cffe59bf6fd3f9a7",
@@ -2706,10 +2107,7 @@
         "contrast32": 28.0,
         "semiTransparent": 0.0,
         "opaque": 0.095,
-        "issues": [
-          "résidu de fond 3.697%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 3.697%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 19,
@@ -2719,10 +2117,7 @@
     "objet-cle-yacht": {
       "sha256Original": "f801fc3f7880c358e2692f56cf609a769bca6dba80e1f34d82057ca352e4dafd",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "e7ba7b29fd4b6a98b8e97dc7d6383e8a8b6aa5233db80555f1680c4b1c84abae",
@@ -2732,10 +2127,7 @@
         "contrast32": 45.1,
         "semiTransparent": 0.0,
         "opaque": 0.212,
-        "issues": [
-          "résidu de fond 3.112%",
-          "objet trop petit dans le cadre (21%)"
-        ],
+        "issues": ["résidu de fond 3.112%", "objet trop petit dans le cadre (21%)"],
         "ok": false
       },
       "ilotsSupprimes": 17,
@@ -2745,10 +2137,7 @@
     "objet-collier": {
       "sha256Original": "73145547502747cb02a8a9a71664379913fbf2bb4a665ff06dcc9e4c3bfc629e",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "1cc557e8df9cb8398db9375f3de7c8310e3d9f16206cf54c7b4c399ddba47c0d",
@@ -2758,10 +2147,7 @@
         "contrast32": 47.1,
         "semiTransparent": 0.0,
         "opaque": 0.151,
-        "issues": [
-          "résidu de fond 0.868%",
-          "objet trop petit dans le cadre (15%)"
-        ],
+        "issues": ["résidu de fond 0.868%", "objet trop petit dans le cadre (15%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -2771,10 +2157,7 @@
     "objet-congelateur": {
       "sha256Original": "a898645235a060016be530578160027f240a2ea9c8b08f19d6d31cdb81449745",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "269f79eaaaa6bbb4c9d3f412123bd5a0e20218a9049e521eb125871cdda59dc3",
@@ -2784,9 +2167,7 @@
         "contrast32": 42.2,
         "semiTransparent": 0.0,
         "opaque": 0.463,
-        "issues": [
-          "résidu de fond 8.745%"
-        ],
+        "issues": ["résidu de fond 8.745%"],
         "ok": false
       },
       "ilotsSupprimes": 32,
@@ -2796,10 +2177,7 @@
     "objet-coupe-boulons": {
       "sha256Original": "d9fd11bf9ce8ef327e64f810c6a96a90cef2d717efe45b45429a1bc96b4c9a0c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "40ec1bdf31ecd2e6339e55fc34d0a6d489c60fbbd6ebedd06562ef410dc5f2ef",
@@ -2809,10 +2187,7 @@
         "contrast32": 46.8,
         "semiTransparent": 0.0,
         "opaque": 0.128,
-        "issues": [
-          "résidu de fond 2.090%",
-          "objet trop petit dans le cadre (13%)"
-        ],
+        "issues": ["résidu de fond 2.090%", "objet trop petit dans le cadre (13%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -2822,10 +2197,7 @@
     "objet-coupe-sport": {
       "sha256Original": "3c1310bfda51d0d261e7fa6dff0a5ec46c330d7b10a48c07397e81f8df17ec8a",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4abbee8fb5e95174549c1b04c67380ce1e6b3deb9d605c68bf54cd357511255b",
@@ -2835,10 +2207,7 @@
         "contrast32": 46.2,
         "semiTransparent": 0.0,
         "opaque": 0.166,
-        "issues": [
-          "résidu de fond 12.591%",
-          "objet trop petit dans le cadre (17%)"
-        ],
+        "issues": ["résidu de fond 12.591%", "objet trop petit dans le cadre (17%)"],
         "ok": false
       },
       "ilotsSupprimes": 111,
@@ -2848,10 +2217,7 @@
     "objet-crochets": {
       "sha256Original": "6cb935969285c37d86804565f5af1bbd938c1d8a42ff9e543de27c6a533446e4",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "05611d66e8beb0c25708093e803ab28735b80505ed1ed30ed8043a5f8413938d",
@@ -2861,10 +2227,7 @@
         "contrast32": 48.0,
         "semiTransparent": 0.0,
         "opaque": 0.295,
-        "issues": [
-          "résidu de fond 5.685%",
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["résidu de fond 5.685%", "objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -2874,10 +2237,7 @@
     "objet-disque-or": {
       "sha256Original": "008b56a9674ac7d90f4794c20f32a6f179ebd991414f004510c0db9316ae5ab9",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d01346bd38046a7a2178dd2db6b5be08e3b1c73b41fa65bd4d4f39c13a82ce66",
@@ -2887,9 +2247,7 @@
         "contrast32": 52.8,
         "semiTransparent": 0.0,
         "opaque": 0.467,
-        "issues": [
-          "résidu de fond 5.558%"
-        ],
+        "issues": ["résidu de fond 5.558%"],
         "ok": false
       },
       "ilotsSupprimes": 26,
@@ -2899,10 +2257,7 @@
     "objet-etagere": {
       "sha256Original": "ab7fe39e0d54f5122554f71f4a94ab4db81a3064dbed56e10d862f46d239afa0",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "83715ece8c1ec5ca60e5b7d0b854dd07da0f83cecd7aa00264869de63a5f82c7",
@@ -2912,10 +2267,7 @@
         "contrast32": 29.5,
         "semiTransparent": 0.0,
         "opaque": 0.292,
-        "issues": [
-          "résidu de fond 19.255%",
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["résidu de fond 19.255%", "objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 60,
@@ -2925,10 +2277,7 @@
     "objet-gilet-leger": {
       "sha256Original": "5f6470d6138912d61e1eea86a606672db92b89fa4e280cbd4b08a24f74db13bc",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "eeb79619e5b9d242715658cebedc979f9a1fda91c6de64d9ecf7f4d6c99cc3ae",
@@ -2938,9 +2287,7 @@
         "contrast32": 42.3,
         "semiTransparent": 0.0,
         "opaque": 0.5,
-        "issues": [
-          "résidu de fond 1.452%"
-        ],
+        "issues": ["résidu de fond 1.452%"],
         "ok": false
       },
       "ilotsSupprimes": 15,
@@ -2950,10 +2297,7 @@
     "objet-insigne": {
       "sha256Original": "788f23d610f4f45a7ff5d277533249c0f40e090bf2035c28792ef0b4b5d02a2c",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d2089827a43d5b6b4b07e4dd5c7da2e5432a44cd349974f74079432ef256610e",
@@ -2963,9 +2307,7 @@
         "contrast32": 42.7,
         "semiTransparent": 0.0,
         "opaque": 0.33,
-        "issues": [
-          "résidu de fond 11.062%"
-        ],
+        "issues": ["résidu de fond 11.062%"],
         "ok": false
       },
       "ilotsSupprimes": 53,
@@ -2975,10 +2317,7 @@
     "objet-moteur-industriel": {
       "sha256Original": "7b97fb0e98be67a4fa0e19af11c9197cd235111de9ca2595563781e98a1905bd",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0390e90e8d7f49414126613aeba8616fa1146db2d4d0c2a3dd3bf171c82fec24",
@@ -2988,9 +2327,7 @@
         "contrast32": 43.8,
         "semiTransparent": 0.0,
         "opaque": 0.335,
-        "issues": [
-          "résidu de fond 6.665%"
-        ],
+        "issues": ["résidu de fond 6.665%"],
         "ok": false
       },
       "ilotsSupprimes": 19,
@@ -3000,10 +2337,7 @@
     "objet-outil-usb": {
       "sha256Original": "05f4b4d863bc6baf737514e79b67bf304c91933142c6dc92d1b4dca4c858142f",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "1d88f006ad46822f6f2c19737b86d4cd21247b5ecf3de832819d405987ab55f0",
@@ -3013,10 +2347,7 @@
         "contrast32": 32.5,
         "semiTransparent": 0.0,
         "opaque": 0.101,
-        "issues": [
-          "résidu de fond 11.763%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 11.763%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 34,
@@ -3026,10 +2357,7 @@
     "objet-parfum": {
       "sha256Original": "5e21f4e755ae82eb7545b910167e0f059a3f2007a99684dfc07aef98fb3de3ac",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "849bd53c160b8920959fdc894c4cd1e9b9af5fbed9d00cc2edcba49c495a29eb",
@@ -3039,10 +2367,7 @@
         "contrast32": 29.6,
         "semiTransparent": 0.0,
         "opaque": 0.255,
-        "issues": [
-          "résidu de fond 2.918%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 2.918%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 4,
@@ -3052,10 +2377,7 @@
     "objet-perceuse": {
       "sha256Original": "445d67c362c17cdfb6bfd997d11d394d18957e0948ba73511db1dbb65ef83e9b",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "febaeef66dc4f556ed56750da92ba35223274c29f21d0a143b6ea3c1e683115c",
@@ -3065,10 +2387,7 @@
         "contrast32": 48.8,
         "semiTransparent": 0.0,
         "opaque": 0.264,
-        "issues": [
-          "résidu de fond 5.823%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 5.823%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 14,
@@ -3078,10 +2397,7 @@
     "objet-plaque-acier": {
       "sha256Original": "aa5fd87aea20f7cd87ed580ec0ed2c4a0a6abe76cd0a6cf25d0db1317d544d6d",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "33b96d22d1dffd4ab5036fac5bce67d379b61f3104b2c35388381aab614255ed",
@@ -3091,9 +2407,7 @@
         "contrast32": 36.3,
         "semiTransparent": 0.0,
         "opaque": 0.33,
-        "issues": [
-          "résidu de fond 4.838%"
-        ],
+        "issues": ["résidu de fond 4.838%"],
         "ok": false
       },
       "ilotsSupprimes": 46,
@@ -3103,10 +2417,7 @@
     "objet-porte-bagages": {
       "sha256Original": "119a94d92319c15d5d3f0521a4375e96944dfa16237b05ef63c04065bdbaf68f",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0a90b8da4a393ca67d78e9f4d0eb82a6905e82d8ca3f5de30f015107a593f216",
@@ -3116,10 +2427,7 @@
         "contrast32": 33.3,
         "semiTransparent": 0.0,
         "opaque": 0.217,
-        "issues": [
-          "résidu de fond 11.062%",
-          "objet trop petit dans le cadre (22%)"
-        ],
+        "issues": ["résidu de fond 11.062%", "objet trop petit dans le cadre (22%)"],
         "ok": false
       },
       "ilotsSupprimes": 56,
@@ -3129,10 +2437,7 @@
     "objet-radio": {
       "sha256Original": "1fee5b41f9480270317c8ff3f15f7759445f5c05e1a98d0d4077d9973fcc3f7d",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4bbef9109cf5bc458f334d25da10cb16c714b151858b20d8899c63a5e6b6b065",
@@ -3142,10 +2447,7 @@
         "contrast32": 29.3,
         "semiTransparent": 0.0,
         "opaque": 0.155,
-        "issues": [
-          "résidu de fond 26.312%",
-          "objet trop petit dans le cadre (16%)"
-        ],
+        "issues": ["résidu de fond 26.312%", "objet trop petit dans le cadre (16%)"],
         "ok": false
       },
       "ilotsSupprimes": 21,
@@ -3155,10 +2457,7 @@
     "objet-sac-sport": {
       "sha256Original": "5d049f2805894b2f054328ac04b9d7c479b09c254237120dbe861cd5371984e4",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "38369d9c0a9db6fd506ae04e204b4c6bad8f2aab610be9ce718bcff4035124c8",
@@ -3168,10 +2467,7 @@
         "contrast32": 29.9,
         "semiTransparent": 0.0,
         "opaque": 0.238,
-        "issues": [
-          "résidu de fond 7.063%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 7.063%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 15,
@@ -3181,10 +2477,7 @@
     "objet-sacoche": {
       "sha256Original": "ca44912c7b7410972761ed1efacb4e7c3c5180932b7072d5b8ec318d94a450e2",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "df674352803850ba1bf170ed0bc231dfabebb2a724ac6e350d19875072b4713a",
@@ -3194,9 +2487,7 @@
         "contrast32": 34.8,
         "semiTransparent": 0.0,
         "opaque": 0.348,
-        "issues": [
-          "résidu de fond 9.857%"
-        ],
+        "issues": ["résidu de fond 9.857%"],
         "ok": false
       },
       "ilotsSupprimes": 16,
@@ -3206,10 +2497,7 @@
     "objet-suv": {
       "sha256Original": "822c49860bb9e12a9541e9715624d855de63eb127a984d18c4fbae74793aabf2",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "cdf8e28bbb99cc5ecdf588f5876e8f663d726b717f10205a00f5adafd5cba15c",
@@ -3219,10 +2507,7 @@
         "contrast32": 26.4,
         "semiTransparent": 0.0,
         "opaque": 0.253,
-        "issues": [
-          "résidu de fond 4.663%",
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["résidu de fond 4.663%", "objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "ilotsSupprimes": 15,
@@ -3232,10 +2517,7 @@
     "objet-table-de-nuit": {
       "sha256Original": "f2935af5f68c36b24bc46e681ce9062f4a9374aaa2e89d57c586b125f860a5c4",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "396750127eebc222ac8de3af4e501519de65bbea915a0acaf8c8a687b3ed0df0",
@@ -3245,9 +2527,7 @@
         "contrast32": 39.5,
         "semiTransparent": 0.0,
         "opaque": 0.441,
-        "issues": [
-          "résidu de fond 3.832%"
-        ],
+        "issues": ["résidu de fond 3.832%"],
         "ok": false
       },
       "ilotsSupprimes": 23,
@@ -3257,10 +2537,7 @@
     "objet-tablette-code": {
       "sha256Original": "deb4b909bf68a069e7aee6c8e4b846f933d248fd0e71d55b3680b016686b129a",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "72b25cc62f8fb9cd0f153f6b710c9da83be496523bb20b6e9abeb612e7641dcd",
@@ -3270,9 +2547,7 @@
         "contrast32": 41.7,
         "semiTransparent": 0.0,
         "opaque": 0.411,
-        "issues": [
-          "résidu de fond 3.056%"
-        ],
+        "issues": ["résidu de fond 3.056%"],
         "ok": false
       },
       "ilotsSupprimes": 47,
@@ -3282,10 +2557,7 @@
     "objet-van": {
       "sha256Original": "ed61e16c2990676abd229da50fafc806a61943cb5d2495d7586d9a77a640ba50",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f380b1e352d91ec83d3c92de4cef29e4ff0c5ee23d8235764028b7c3f4d44153",
@@ -3295,10 +2567,7 @@
         "contrast32": 61.2,
         "semiTransparent": 0.0,
         "opaque": 0.275,
-        "issues": [
-          "résidu de fond 2.906%",
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["résidu de fond 2.906%", "objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "ilotsSupprimes": 24,
@@ -3308,10 +2577,7 @@
     "objet-vin": {
       "sha256Original": "c68615515093bfe3a1bee6d80df6065a281897ae56bdd87be56ea7b205942c13",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "a57190d25b2b131540888c59dfd374d6bb075388337e08e9f9bc8a8a9818a4a8",
@@ -3321,10 +2587,7 @@
         "contrast32": 59.8,
         "semiTransparent": 0.0,
         "opaque": 0.115,
-        "issues": [
-          "résidu de fond 1.591%",
-          "objet trop petit dans le cadre (12%)"
-        ],
+        "issues": ["résidu de fond 1.591%", "objet trop petit dans le cadre (12%)"],
         "ok": false
       },
       "ilotsSupprimes": 43,
@@ -3334,10 +2597,7 @@
     "objet-vodka": {
       "sha256Original": "452bdf4e3c64c89893bc2be043a2f770e0ef3a3225ba57fe8378e7d2b8d91406",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ccc10854534e981df6fc20dcc39f94c5acd3e68d05a60b467625d1952e0ccf55",
@@ -3347,10 +2607,7 @@
         "contrast32": 50.0,
         "semiTransparent": 0.0,
         "opaque": 0.109,
-        "issues": [
-          "résidu de fond 6.694%",
-          "objet trop petit dans le cadre (11%)"
-        ],
+        "issues": ["résidu de fond 6.694%", "objet trop petit dans le cadre (11%)"],
         "ok": false
       },
       "ilotsSupprimes": 18,
@@ -3360,10 +2617,7 @@
     "objet-whisky": {
       "sha256Original": "bc75862df251c7826d14b6a797d6f3dd738dde467a3aaac7f258922c50fb77f6",
       "seed": 51,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ed2c662807127dbf62a04ba43208eaa3cf1cbe9005a1e0872774ae2e55bf07b8",
@@ -3373,10 +2627,7 @@
         "contrast32": 33.9,
         "semiTransparent": 0.0,
         "opaque": 0.229,
-        "issues": [
-          "résidu de fond 1.916%",
-          "objet trop petit dans le cadre (23%)"
-        ],
+        "issues": ["résidu de fond 1.916%", "objet trop petit dans le cadre (23%)"],
         "ok": false
       },
       "ilotsSupprimes": 13,
