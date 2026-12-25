@@ -2492,6 +2492,32 @@ html[data-density='compact'] main .sec-title {
   font-weight: 600;
 }
 
+/* 13.7 — finitions de mouvement : notification qui apparaît, icône d'objet qui réagit au survol. Un seul mouvement court, jamais en boucle ;
+   absent avec « réduire les animations » (réglage du système ou préférence du site). */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) .toast-in {
+    animation: toast-in 240ms var(--ease-out) 1 both;
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  html:not([data-motion='reduce']) a.tile .tile-icon img,
+  html:not([data-motion='reduce']) a.tile .glyph-art {
+    transition: transform 220ms var(--ease-out);
+  }
+  html:not([data-motion='reduce']) a.tile:hover .tile-icon img,
+  html:not([data-motion='reduce']) a.tile:hover .glyph-art {
+    transform: scale(1.06) translateY(-1px);
+  }
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {

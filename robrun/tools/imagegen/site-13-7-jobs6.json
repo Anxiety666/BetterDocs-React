@@ -1,0 +1,53 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "arme-pm-compact",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic compact submachine gun made of stamped black sheet metal, thin tubular wire stock folded, straight stick magazine under the receiver, short barrel with a perforated shroud, absolutely no wooden parts, side profile, rifle-sized no more"
+    },
+    {
+      "id": "arme-pm-machine-pistol",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic machine pistol held like a pistol, boxy black polymer frame, long straight magazine, no shoulder stock at all, short slide, side profile, small object"
+    },
+    {
+      "id": "arme-pm-minuscule",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic micro submachine gun, extremely small, almost pistol sized, with a very long cylindrical suppressor attached, black matte metal, small grip, no wood, side profile"
+    },
+    {
+      "id": "arme-pm-moderne",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic futuristic personal defense weapon with a tan polymer body, integrated red dot sight, short folding brace, straight magazine, no wood, side profile"
+    },
+    {
+      "id": "arme-pm-bullpup",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic bullpup submachine gun, the receiver extends all the way to the shoulder, grey polymer, the magazine is positioned behind the pistol grip, carry handle with optic, no wood, side profile"
+    },
+    {
+      "id": "arme-pompe-combat",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic pump-action combat shotgun with a short barrel, a thick sliding pump forend, a tubular magazine under the barrel, black synthetic stock, absolutely no box magazine, side profile"
+    },
+    {
+      "id": "objet-cle-yacht",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic brass key with a small floating buoy keyring shaped like a white and blue lifebuoy ring, nautical, entire object visible"
+    },
+    {
+      "id": "objet-gemme",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cut red ruby and a blue sapphire sitting loose on a small dark velvet pad, entire object visible, solid and complete"
+    }
+  ]
+}

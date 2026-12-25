@@ -24,6 +24,18 @@ for ident in ids:
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
     SAT, VMIN = float(os.environ.get('DESPILL_SAT', 0.33)), float(os.environ.get('DESPILL_V', 0.50))
     key = (h >= 318) & (h <= 352) & (sat > SAT) & (mx > VMIN) & (al > 0.05) & (g < 0.75 * np.maximum(r, b))
+    if os.environ.get('DESPILL_EDGE', '1') == '1':
+        # Ne retirer que les pixels « magenta » reliés à l'extérieur transparent : jamais un trou à l'intérieur de l'objet.
+        reach = al <= 0.05
+        for _ in range(400):
+            grown = reach.copy()
+            grown[1:, :] |= reach[:-1, :]; grown[:-1, :] |= reach[1:, :]; grown[:, 1:] |= reach[:, :-1]; grown[:, :-1] |= reach[:, 1:]
+            grown[1:, 1:] |= reach[:-1, :-1]; grown[:-1, :-1] |= reach[1:, 1:]; grown[1:, :-1] |= reach[:-1, 1:]; grown[:-1, 1:] |= reach[1:, :-1]
+            nxt = reach | (grown & key)
+            if nxt.sum() == reach.sum():
+                break
+            reach = nxt
+        key = key & reach
     n = int(key.sum())
     al2 = al.copy()
     al2[key] = 0

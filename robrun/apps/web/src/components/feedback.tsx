@@ -88,7 +88,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div
             key={t.id}
-            className={`card pointer-events-auto flex w-full max-w-sm items-start gap-3 !bg-panel p-3 text-sm shadow-xl ${STYLE[t.kind]}`}
+            className={`card toast-in pointer-events-auto flex w-full max-w-sm items-start gap-3 !bg-panel p-3 text-sm shadow-xl ${STYLE[t.kind]}`}
           >
             <Icon name={ICON[t.kind]} className="mt-0.5 size-4 shrink-0" />
             <p className="flex-1 text-fg">{t.text}</p>
