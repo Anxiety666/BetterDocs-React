@@ -1,0 +1,47 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "arme-pompe-combat",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic pump-action shotgun with a very thick short barrel and a wide tubular magazine under the barrel, black synthetic pistol-grip stock, side profile, clearly a shotgun not a rifle"
+    },
+    {
+      "id": "arme-pm-minuscule",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic stubby submachine gun with a very short barrel and a long suppressor, compact boxy receiver, short grip magazine, side profile, tiny body"
+    },
+    {
+      "id": "arme-pm-bullpup",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic bullpup submachine gun with the magazine behind the pistol grip, short and chunky silhouette, rounded polymer body, no wooden parts, side profile"
+    },
+    {
+      "id": "arme-pm-boitier",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic square open-bolt submachine gun, very short, boxy sheet-metal body, no handguard, extremely long straight magazine, side profile"
+    },
+    {
+      "id": "objet-vodka",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tall vodka bottle filled with blue-tinted frosted glass and a bright silver cap, solid opaque label band in the middle, standing upright"
+    },
+    {
+      "id": "objet-briquet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic brass and chrome windproof lighter, open lid with a lit flame, solid body, entire object visible"
+    },
+    {
+      "id": "objet-congelateur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chest freezer in white painted steel with its lid open and frost, entire object visible on a base"
+    }
+  ]
+}

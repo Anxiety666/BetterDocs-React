@@ -1,0 +1,263 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "arme-fusil-ar",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic modern AR-style carbine in side profile, black polymer body, collapsible stock, picatinny rail with a red-dot sight, short barrel with muzzle brake"
+    },
+    {
+      "id": "arme-fusil-combat",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic semi-automatic battle rifle in side profile, tan polymer furniture, 20-round straight magazine, mounted 4x optic, long barrel with flash hider"
+    },
+    {
+      "id": "arme-fusil-tireur",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic semi-automatic designated marksman rifle in side profile, long free-floating barrel, fixed stock with cheek rest, large scope, folded bipod"
+    },
+    {
+      "id": "arme-pm-boitier",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic boxy blowback submachine gun in side profile, stamped steel receiver, long straight stick magazine, wire stock folded, black parkerized finish"
+    },
+    {
+      "id": "arme-pm-machine-pistol",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic tiny compact machine pistol in side profile, short boxy body, extended magazine, folding wire stock, matte black metal"
+    },
+    {
+      "id": "arme-pm-minuscule",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic ultra-compact submachine gun in three-quarter view, squared aluminium receiver, threaded barrel with a suppressor, short magazine in the grip"
+    },
+    {
+      "id": "arme-pm-bullpup",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic futuristic bullpup personal defense weapon in side profile, translucent top-mounted magazine, ergonomic thumbhole stock, black and grey polymer"
+    },
+    {
+      "id": "arme-pm-moderne",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic modern submachine gun in side profile, short handguard with rail, pistol brace, side-folding stock, 30-round curved magazine, dark grey finish"
+    },
+    {
+      "id": "arme-pompe-combat",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic semi-automatic combat shotgun in side profile, vertical box magazine ahead of the trigger, pistol grip, short barrel with heat shield, matte black"
+    },
+    {
+      "id": "arme-pompe-double",
+      "groupe": "weapons",
+      "format": "icone",
+      "sujet": "a generic double-barrel shotgun in side profile, side-by-side barrels, polished walnut stock, engraved steel receiver, brass bead sight"
+    },
+    {
+      "id": "objet-van",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic panel delivery van in three-quarter view, boxy body, sliding door, dusty cream paint, rust spots, sturdy tires"
+    },
+    {
+      "id": "objet-coupe-sport",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic low sports coupe in three-quarter view, wide stance, sleek body, glossy red paint, retractable headlights, alloy wheels"
+    },
+    {
+      "id": "objet-berline-luxe",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic long luxury sedan in three-quarter view, black glossy paint, chrome trim, tinted windows, white-wall tires"
+    },
+    {
+      "id": "objet-suv",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged SUV in three-quarter view, boxy body, roof rack with jerry can, dark green paint, off-road tires, mud splashes"
+    },
+    {
+      "id": "objet-cle-coffre",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy steel safe key with a square bow and complex bit, dark blued steel, small numbered brass tag"
+    },
+    {
+      "id": "objet-badge-id",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic plastic ID badge with a photo area and a magnetic stripe, clipped to a retractable reel, worn plastic, no readable text"
+    },
+    {
+      "id": "objet-cle-yacht",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic boat ignition key on a bright floating foam buoy keychain, brass key with salt corrosion"
+    },
+    {
+      "id": "objet-crochets",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic lockpicking set: a roll-up leather pouch open with slim steel picks and tension wrenches"
+    },
+    {
+      "id": "objet-perceuse",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy-duty cordless power drill with a long drill bit, orange and black housing, scuffed plastic"
+    },
+    {
+      "id": "objet-tablette-code",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic ruggedized tablet with a cracked case showing an abstract keypad glow, thick rubber bumper, no readable text"
+    },
+    {
+      "id": "objet-outil-usb",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hacking gadget: a black USB stick device with a short antenna and tiny status LEDs, attached to a cable, no readable text"
+    },
+    {
+      "id": "objet-insigne",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic police-style rank badge: a polished metal shield with stars and a pin back, dark leather wallet holder, no readable text"
+    },
+    {
+      "id": "objet-coupe-boulons",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic long bolt cutter with red rubber grips and hardened steel jaws, resting open"
+    },
+    {
+      "id": "objet-radio",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld two-way radio with a short antenna, rugged black body, coiled earpiece cable, small display glow, no readable text"
+    },
+    {
+      "id": "objet-vin",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wine bottle with a dark green glass body, cork, plain cream label without text, a half-filled glass beside it"
+    },
+    {
+      "id": "objet-whisky",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic square whisky bottle with amber liquid, wooden stopper, plain label without text, a tumbler glass beside it"
+    },
+    {
+      "id": "objet-vodka",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic frosted clear vodka bottle with silver cap, plain label without text, condensation droplets"
+    },
+    {
+      "id": "objet-autoradio",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car stereo head unit with a small dashcam on a suction mount, dark plastic, glowing blue display without readable text"
+    },
+    {
+      "id": "objet-porte-bagages",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car roof cargo rack with a strapped duffel bag, black metal bars and straps"
+    },
+    {
+      "id": "objet-sacoche",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small tactical utility pouch with a zipper and webbing straps, olive canvas, dangling buckle"
+    },
+    {
+      "id": "objet-sac-sport",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sports duffel bag, black and red nylon with a shoulder strap and side zipper pocket, slightly open"
+    },
+    {
+      "id": "objet-plaque-acier",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic steel ballistic armor plate with chamfered edges and a few bullet scars, matte dark steel, strap loops"
+    },
+    {
+      "id": "objet-gilet-leger",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic lightweight concealable ballistic vest in grey fabric with side straps, simple and thin"
+    },
+    {
+      "id": "objet-bague",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold ring with a large cut gemstone, resting on a small velvet cushion"
+    },
+    {
+      "id": "objet-collier",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold necklace with a teardrop pendant gem, lying coiled on dark velvet"
+    },
+    {
+      "id": "objet-boucles",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of ornate gold earrings with small gemstones, displayed on a small stand"
+    },
+    {
+      "id": "objet-parfum",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic faceted glass perfume bottle with a golden cap and amber liquid, soft glow, no readable text"
+    },
+    {
+      "id": "objet-briquet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chrome flip lighter with a flame lit, brushed metal body, engraved pattern without text"
+    },
+    {
+      "id": "objet-congelateur",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial chest freezer with a frosted open lid and cold mist, stainless steel"
+    },
+    {
+      "id": "objet-moteur-industriel",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial electric motor with a large cooling fan and a water pump pipe, painted steel, bolts"
+    },
+    {
+      "id": "objet-disque-or",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic golden record disc in a black display frame with a tiny gold plaque, no readable text"
+    },
+    {
+      "id": "objet-etagere",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic steel storage rack shelf with a few labelled-less boxes, metal frame, dusty"
+    },
+    {
+      "id": "objet-table-de-nuit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wooden nightstand with a drawer and a small lamp, worn finish"
+    }
+  ]
+}

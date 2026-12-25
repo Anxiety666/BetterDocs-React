@@ -1,0 +1,594 @@
+{
+  "total": 495,
+  "withArt": 495,
+  "authentic": 0,
+  "usage": {
+    "arme-fusil-ar": {
+      "count": 3,
+      "classes": ["rifle"],
+      "examples": ["rc-5-56-mk1", "rc-5-56-mk2", "rc-5-56-mk3"]
+    },
+    "arme-pm-compact": {
+      "count": 3,
+      "classes": ["smg"],
+      "examples": ["cb45-mk1", "cb45-mk2", "cb45-mk3"]
+    },
+    "arme-munitions": {
+      "count": 5,
+      "classes": ["ammo"],
+      "examples": ["shotgun-ammo", "assault-rifle-ammo", "smg-ammo", "pistol-ammo", "grenade-launcher-shell"]
+    },
+    "arme-fusil-combat": {
+      "count": 3,
+      "classes": ["rifle"],
+      "examples": ["drm-14-mk1", "drm-14-mk2", "drm-14-mk3"]
+    },
+    "objet-cloture": {
+      "count": 4,
+      "classes": ["house"],
+      "examples": ["farm-fence", "metal-fence", "mesh-fence", "concrete-fence"]
+    },
+    "arme-pm-machine-pistol": {
+      "count": 3,
+      "classes": ["smg"],
+      "examples": ["jp-7-mk1", "jp-7-mk2", "jp-7-mk3"]
+    },
+    "objet-sacoche": {
+      "count": 4,
+      "classes": ["bag"],
+      "examples": ["versatile-pouch-4", "versatile-pouch-3", "versatile-pouch-1", "versatile-pouch-2"]
+    },
+    "arme-pm-minuscule": {
+      "count": 3,
+      "classes": ["smg"],
+      "examples": ["mc-10-mk1", "mc-10-mk2", "mc-10-mk3"]
+    },
+    "arme-pm-bullpup": {
+      "count": 3,
+      "classes": ["smg"],
+      "examples": ["pdw90-mk3", "pdw90-mk1", "pdw90-mk2"]
+    },
+    "objet-electronique": {
+      "count": 6,
+      "classes": ["phone"],
+      "examples": ["d-max-smartphone", "g-flow-smartphone", "p-verse-smartphone", "flip-ring-smartphone", "electronics", "tuver-phone"]
+    },
+    "objet-entrepot": {
+      "count": 9,
+      "classes": ["house"],
+      "examples": ["warehouse", "workshop", "cargo-workbench", "trailer", "small-house", "car-garage"]
+    },
+    "arme-pm-moderne": {
+      "count": 3,
+      "classes": ["smg"],
+      "examples": ["ap-scalar-mk1", "ap-scalar-mk2", "ap-scalar-mk3"]
+    },
+    "objet-cle": {
+      "count": 13,
+      "classes": ["key"],
+      "examples": ["room-key-12", "room-key-13", "room-key-3", "room-key-1", "room-key-2", "room-key-4"]
+    },
+    "objet-boucles": {
+      "count": 6,
+      "classes": ["jewel"],
+      "examples": ["amina-earrings", "guddi-earrings", "sugi-earrings", "maffi-earrings", "chipardi-earrings", "mekassi-earrings"]
+    },
+    "arme-pompe-classique": {
+      "count": 3,
+      "classes": ["shotgun"],
+      "examples": ["harris-500-mk1", "harris-500-mk2", "harris-500-mk3"]
+    },
+    "objet-vodka": {
+      "count": 6,
+      "classes": ["bottle"],
+      "examples": [
+        "diamond-breeze-bottle",
+        "krystal-light-bottle",
+        "eclipse-bottle",
+        "severka-bottle",
+        "omega-bottle",
+        "krystal-authority-bottle"
+      ]
+    },
+    "arme-pompe-combat": {
+      "count": 3,
+      "classes": ["shotgun"],
+      "examples": ["tag-12k-mk1", "tag-12k-mk2", "tag-12k-mk3"]
+    },
+    "objet-medical": {
+      "count": 5,
+      "classes": ["medical"],
+      "examples": ["afak", "injector-1", "injector-2", "painkillers-1", "painkillers-2"]
+    },
+    "arme-pompe-double": {
+      "count": 3,
+      "classes": ["shotgun"],
+      "examples": ["ordr-12-mk1", "ordr-12-mk2", "ordr-12-mk3"]
+    },
+    "objet-sac-sport": {
+      "count": 3,
+      "classes": ["bag"],
+      "examples": ["sports-bag-4", "sports-bag-2", "sports-bag-3"]
+    },
+    "arme-pistolet-service": {
+      "count": 2,
+      "classes": ["pistol"],
+      "examples": ["dp-9-mk1", "dp-9-mk2"]
+    },
+    "arme-pistolet-compact": {
+      "count": 2,
+      "classes": ["pistol"],
+      "examples": ["lbr-44-mk1", "lbr-44-mk2"]
+    },
+    "objet-coffre-fort": {
+      "count": 3,
+      "classes": ["cabinet"],
+      "examples": ["small-safe", "medium-safe", "large-safe"]
+    },
+    "objet-gilet-leger": {
+      "count": 1,
+      "classes": ["armor"],
+      "examples": ["light-body-armor"]
+    },
+    "objet-armure": {
+      "count": 4,
+      "classes": ["armor"],
+      "examples": ["medium-body-armor", "assault-body-armor", "heavy-body-armor", "bastion-body-armor"]
+    },
+    "objet-plaque-acier": {
+      "count": 2,
+      "classes": ["armor"],
+      "examples": ["steel-plate-1", "steel-plate-2"]
+    },
+    "objet-table-de-nuit": {
+      "count": 3,
+      "classes": ["cabinet"],
+      "examples": ["small-nightstand", "medium-nightstand", "large-nightstand"]
+    },
+    "objet-produit-conso": {
+      "count": 8,
+      "classes": ["crate"],
+      "examples": ["playgirl-condoms", "burex-condoms", "context-condoms", "goodhouse-toaster", "superdryer-hairdryer", "zipit-condoms"]
+    },
+    "objet-cadeau": {
+      "count": 11,
+      "classes": ["crate"],
+      "examples": ["police-case", "jewelry-box", "robber-matryoshka", "crime-boss-matryoshka", "skull-matryoshka", "u-pax-parcel"]
+    },
+    "objet-montre": {
+      "count": 6,
+      "classes": ["jewel"],
+      "examples": ["pegiuet-watch", "consteran-watch", "pardin-watch", "nurdan-watch", "polex-watch", "penarai-watch"]
+    },
+    "objet-etagere": {
+      "count": 3,
+      "classes": ["cabinet"],
+      "examples": ["small-rack", "medium-rack", "large-rack"]
+    },
+    "objet-flacon": {
+      "count": 14,
+      "classes": ["medical"],
+      "examples": ["microscope", "vial-with-illegal-drug", "medications", "glucometer", "vial-with-supplements", "vial-with-liquid"]
+    },
+    "objet-bague": {
+      "count": 7,
+      "classes": ["jewel"],
+      "examples": ["alon-gia-ring", "amina-ring", "guddi-ring", "sugi-ring", "maffi-ring", "pride-ring"]
+    },
+    "objet-collier": {
+      "count": 6,
+      "classes": ["jewel"],
+      "examples": ["alon-gia-necklace", "guddi-necklace", "maffi-necklace", "refier-necklace", "chipardi-necklace", "penarai-necklace"]
+    },
+    "objet-console": {
+      "count": 3,
+      "classes": ["phone"],
+      "examples": ["key-ten-do-console", "ztx-console", "g-cube-console"]
+    },
+    "objet-meuble": {
+      "count": 5,
+      "classes": ["cabinet"],
+      "examples": ["small-security-cabinet", "medium-security-cabinet", "large-security-cabinet", "first-aid-cabinet", "collection-table"]
+    },
+    "objet-ordinateur": {
+      "count": 10,
+      "classes": ["phone"],
+      "examples": ["air-p-laptop", "utab-laptop", "hubrid-laptop", "pd-station-laptop", "msr-pro-laptop", "sus-vilo-laptop"]
+    },
+    "objet-whisky": {
+      "count": 7,
+      "classes": ["bottle"],
+      "examples": [
+        "black-pirate-bottle",
+        "happy-forester-bottle",
+        "golden-jaguar-bottle",
+        "old-pocket-bottle",
+        "amber-shift-bottle",
+        "king-s-reserve-bottle"
+      ]
+    },
+    "objet-vin": {
+      "count": 3,
+      "classes": ["bottle"],
+      "examples": ["fine-wine-bottle", "rosefield-bottle", "velvet-dynasty-bottle"]
+    },
+    "objet-etabli": {
+      "count": 14,
+      "classes": ["workbench"],
+      "examples": [
+        "bench-vise",
+        "locksmith-tools",
+        "cargo-saw",
+        "tool-box-cargo_exchange_workbench_additional_slot_upgrade",
+        "tool-box-cargo_exchange_workbench_additional_double_slot_upgrade",
+        "special-collection"
+      ]
+    },
+    "objet-cigares": {
+      "count": 3,
+      "classes": ["bottle"],
+      "examples": ["lucky-shot-cigarettes", "old-huba-cigars", "keke-cigarettes"]
+    },
+    "objet-cargaison": {
+      "count": 6,
+      "classes": ["cargo"],
+      "examples": ["cargo-sheet-3", "cargo-sheet-1-full", "cargo-sheet-1", "cargo-sheet-2", "cargo-sheet-2-full", "cargo-sheet-3-full"]
+    },
+    "objet-bande-dessinee": {
+      "count": 10,
+      "classes": ["trophy"],
+      "examples": [
+        "helgrim-comic-book",
+        "tadashi-comic-book",
+        "digital-soul-comic-book",
+        "kairo-comic-book",
+        "mask-comic-book",
+        "monolith-magazine"
+      ]
+    },
+    "objet-sachet": {
+      "count": 9,
+      "classes": ["drug"],
+      "examples": ["harvest-package-2", "harvest-package-3", "powder", "harvest-package-1", "loose-leaves", "brick"]
+    },
+    "objet-gemme": {
+      "count": 6,
+      "classes": ["jewel"],
+      "examples": ["emerald-in-case", "diamond-in-case", "topaz-in-case", "ruby-in-case", "amethyst-in-case", "big-egg-53"]
+    },
+    "objet-machine-labo": {
+      "count": 12,
+      "classes": ["workbench"],
+      "examples": [
+        "label-printer-1",
+        "label-printer-2",
+        "improved-evaporator",
+        "laboratory-scales",
+        "plasma-cargo-cutter",
+        "chemical-reactor-1"
+      ]
+    },
+    "objet-casque-audio": {
+      "count": 5,
+      "classes": ["phone"],
+      "examples": ["airheads-headphones", "ms-mic-headphones", "ds-max-headphones", "omega-headphones", "beat-head-headphones"]
+    },
+    "objet-appareil-photo": {
+      "count": 9,
+      "classes": ["phone"],
+      "examples": ["eos-900-camera", "ise-s770-camera", "circum-360-camera", "action-camera-3-full", "action-camera-1", "action-camera-2"]
+    },
+    "objet-bijou": {
+      "count": 1,
+      "classes": ["jewel"],
+      "examples": ["costume-jewelry"]
+    },
+    "objet-tableau": {
+      "count": 4,
+      "classes": ["trophy"],
+      "examples": ["painting-picture-fake-1", "painting-picture-tube-1", "painting-2", "painting-3"]
+    },
+    "objet-liasse": {
+      "count": 1,
+      "classes": ["cash"],
+      "examples": ["cash"]
+    },
+    "objet-cle-coffre": {
+      "count": 17,
+      "classes": ["key", "tool"],
+      "examples": ["safe-key-1", "safe-key-2", "safe-key-3", "safe-key-4", "safe-key-5", "safe-key-6"]
+    },
+    "objet-carte-acces": {
+      "count": 4,
+      "classes": ["key"],
+      "examples": ["keycard-3", "keycard-2", "keycard-1", "keycard-6"]
+    },
+    "objet-caisse": {
+      "count": 5,
+      "classes": ["crate"],
+      "examples": ["trash", "broken-camera", "broken-laptop", "fluffy-handcuffs", "exotic-tool"]
+    },
+    "objet-badge-id": {
+      "count": 2,
+      "classes": ["key"],
+      "examples": ["id-card-4", "id-card-5"]
+    },
+    "objet-crochets": {
+      "count": 1,
+      "classes": ["tool"],
+      "examples": ["lockpick"]
+    },
+    "objet-radio": {
+      "count": 1,
+      "classes": ["tool"],
+      "examples": ["police-radio-police-radio-1"]
+    },
+    "objet-lingot": {
+      "count": 1,
+      "classes": ["jewel"],
+      "examples": ["gold-bar"]
+    },
+    "objet-parfum": {
+      "count": 5,
+      "classes": ["crate"],
+      "examples": ["infinity-perfume", "flers-perfume", "trio-perfume", "lacrocas-perfume", "duchee-perfume"]
+    },
+    "objet-piece-vehicule": {
+      "count": 4,
+      "classes": ["cog"],
+      "examples": ["police-radio-car-police-radio-1", "jack", "dw-04", "car-parts"]
+    },
+    "objet-disque-or": {
+      "count": 2,
+      "classes": ["trophy"],
+      "examples": ["platinum-disc", "golden-disc"]
+    },
+    "objet-cartes": {
+      "count": 11,
+      "classes": ["trophy"],
+      "examples": [
+        "eason-mckinley-card",
+        "damon-strickland-card",
+        "maxwell-rivers-card",
+        "trent-carver-card",
+        "bradley-sanderson-card",
+        "harley-wanger-card"
+      ]
+    },
+    "objet-piece-moteur": {
+      "count": 15,
+      "classes": ["cog"],
+      "examples": ["ecu", "improved-ecu", "high-performance-ecu", "turbo-kit", "improved-turbo-kit", "intercooler"]
+    },
+    "objet-perceuse": {
+      "count": 2,
+      "classes": ["tool"],
+      "examples": ["drill", "mini-drill"]
+    },
+    "objet-briquet": {
+      "count": 5,
+      "classes": ["crate"],
+      "examples": ["snap-snap-lighter", "lerrou-lighter", "redolive-lighter", "clipper-lighter", "skydragon-lighter"]
+    },
+    "objet-statuette": {
+      "count": 10,
+      "classes": ["trophy"],
+      "examples": ["deity-statue", "golden-cat-statue", "wooden-figure", "stone-maiden-statue", "wooden-totem", "copper-pitcher"]
+    },
+    "objet-trophee": {
+      "count": 9,
+      "classes": ["trophy"],
+      "examples": [
+        "collectitoy-x-ta",
+        "cheap-antiques",
+        "imperial-collectible-knife",
+        "aeron-collectible-knife",
+        "streamline-collectible-knife",
+        "cyber-collectible-knife"
+      ]
+    },
+    "objet-optique": {
+      "count": 12,
+      "classes": ["kit"],
+      "examples": ["laser-rangefinder", "binoculars", "thermal-imager", "modern-tactical-binoculars", "tactical-binoculars", "gyroscope"]
+    },
+    "objet-camping": {
+      "count": 12,
+      "classes": ["kit"],
+      "examples": [
+        "tactical-multitool",
+        "premium-multitool",
+        "collectible-multitool",
+        "camping-stove",
+        "field-stove",
+        "high-precision-stove"
+      ]
+    },
+    "objet-equipement": {
+      "count": 3,
+      "classes": ["kit"],
+      "examples": ["portable-ew-system", "weapon-parts", "k9-body-armor"]
+    },
+    "arme-fusil-bullpup": {
+      "count": 3,
+      "classes": ["rifle"],
+      "examples": ["star-h-mk1", "star-h-mk2", "star-h-mk3"]
+    },
+    "arme-grenade": {
+      "count": 4,
+      "classes": ["grenade"],
+      "examples": ["frag-grenade", "gas-grenade", "smoke-grenade", "flash-grenade"]
+    },
+    "objet-coupe-sport": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["fukurou-tensa"]
+    },
+    "objet-van": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["longhorn-van"]
+    },
+    "objet-berline-luxe": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["royal-e"]
+    },
+    "objet-camion": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["longhorn-titan"]
+    },
+    "objet-suv": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["royal-j"]
+    },
+    "objet-pickup": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["longhorn-wild"]
+    },
+    "objet-voiture": {
+      "count": 1,
+      "classes": ["car"],
+      "examples": ["buletti-soltempra"]
+    },
+    "objet-helicoptere": {
+      "count": 1,
+      "classes": ["helicopter"],
+      "examples": ["romanov-r8"]
+    },
+    "arme-fusil-tireur": {
+      "count": 3,
+      "classes": ["rifle"],
+      "examples": ["sr-reaper-mk1", "sr-reaper-mk2", "sr-reaper-mk3"]
+    },
+    "objet-cle-yacht": {
+      "count": 1,
+      "classes": ["key"],
+      "examples": ["yacht-key"]
+    },
+    "objet-tablette-code": {
+      "count": 2,
+      "classes": ["tool"],
+      "examples": ["code-tablet-1-full", "code-tablet-1"]
+    },
+    "objet-moteur-industriel": {
+      "count": 3,
+      "classes": ["workbench"],
+      "examples": ["fan", "water-pump", "industrial-engine"]
+    },
+    "objet-outil-usb": {
+      "count": 2,
+      "classes": ["tool"],
+      "examples": ["usb-hacking-tool-1", "usb-hacking-tool-1-full"]
+    },
+    "objet-porte-bagages": {
+      "count": 5,
+      "classes": ["cog"],
+      "examples": ["trunk-bags", "cargo-rack", "large-trunk-bags", "spacious-trunk-bags", "reinforced-cargo-rack"]
+    },
+    "objet-circuit": {
+      "count": 11,
+      "classes": ["padlock"],
+      "examples": [
+        "electronic-fuse-1",
+        "electronic-fuse-2",
+        "electronic-fuse-3",
+        "electronic-fuse-4",
+        "alarm-system-personal-alarm-1",
+        "alarm-system-location-alarm-1"
+      ]
+    },
+    "objet-drogue": {
+      "count": 4,
+      "classes": ["drug"],
+      "examples": ["candy", "vitamin-e", "sugar", "chewing-gum"]
+    },
+    "objet-titre-foncier": {
+      "count": 8,
+      "classes": ["house"],
+      "examples": [
+        "settlement-title-1",
+        "settlement-title-2",
+        "settlement-title-3",
+        "land-plot-title-1",
+        "land-plot-title-2",
+        "land-plot-title-3"
+      ]
+    },
+    "objet-entretien-arme": {
+      "count": 9,
+      "classes": ["kit"],
+      "examples": [
+        "gun-cleaning-kit",
+        "professional-gun-cleaning-kit",
+        "tactical-gun-cleaning-kit",
+        "gun-grease",
+        "professional-gun-grease",
+        "synthetic-gun-grease"
+      ]
+    },
+    "objet-accessoire-auto": {
+      "count": 8,
+      "classes": ["cog"],
+      "examples": ["royal-motors-emblem", "car-headlight", "hanging-dice", "air-freshener", "car-perfume", "racer-keychain"]
+    },
+    "objet-autoradio": {
+      "count": 6,
+      "classes": ["cog"],
+      "examples": ["affordable-dashcam", "cheap-car-stereo", "dashcam", "car-stereo", "premium-dashcam", "premium-car-stereo"]
+    },
+    "arme-fusil-standard": {
+      "count": 3,
+      "classes": ["rifle"],
+      "examples": ["kl-545-mk1", "kl-545-mk2", "kl-545-mk3"]
+    },
+    "arme-fusil-mitrailleuse": {
+      "count": 1,
+      "classes": ["rifle"],
+      "examples": ["lm-249-mk2"]
+    },
+    "objet-laboratoire": {
+      "count": 3,
+      "classes": ["house"],
+      "examples": ["grow-room", "chemical-laboratory", "contraband-workbench"]
+    },
+    "objet-insigne": {
+      "count": 3,
+      "classes": ["tool"],
+      "examples": ["sergeants-badge", "lieutenants-badge", "captains-badge"]
+    },
+    "arme-pistolet-lourd": {
+      "count": 2,
+      "classes": ["pistol"],
+      "examples": ["vulture-50-mk1", "vulture-50-mk2"]
+    },
+    "objet-preuve": {
+      "count": 1,
+      "classes": ["evidence"],
+      "examples": ["evidence"]
+    },
+    "objet-coupe-boulons": {
+      "count": 3,
+      "classes": ["tool"],
+      "examples": ["glass-cutter", "bolt-cutter-bolt_cutter", "bolt-cutter-super_bolt_cutter"]
+    },
+    "objet-congelateur": {
+      "count": 3,
+      "classes": ["workbench"],
+      "examples": ["industrial-freezer-1", "industrial-freezer-2", "industrial-freezer-3"]
+    },
+    "objet-jeton": {
+      "count": 5,
+      "classes": ["chip"],
+      "examples": ["poker-chips-50", "poker-chips-1", "poker-chips-5", "poker-chips-25", "poker-chips-100"]
+    },
+    "objet-barbele": {
+      "count": 2,
+      "classes": ["padlock"],
+      "examples": ["barbed-wire", "electrified-barbed-wire"]
+    }
+  }
+}

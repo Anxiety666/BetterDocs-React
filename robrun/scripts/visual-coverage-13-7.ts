@@ -24,12 +24,13 @@ async function main(): Promise<void> {
     kind: string;
     glyph: string;
     art: string | null;
+    slug: string;
   }
   const out: Row[] = rows.map((r) => {
     const type = (r.data as { type?: string } | null)?.type ?? null;
     const glyph = glyphKindOf(type, r.category);
     const art = glyphArtId(glyph, r.slug);
-    return { kind: r.kind, glyph, art: art && available.has(art) ? art : null };
+    return { kind: r.kind, glyph, art: art && available.has(art) ? art : null, slug: r.slug };
   });
   const total = out.length;
   const withArt = out.filter((o) => o.art).length;
@@ -84,6 +85,19 @@ async function main(): Promise<void> {
     "_Méthode : `glyphKindOf(type, catégorie)` puis `glyphArtId(classe, identifiant)`, exactement comme le site. Les images authentiques restent à 0 tant qu'aucune autorisation écrite n'existe._",
   ];
   const md = lines.join('\n') + '\n';
+  const jsonArg = process.argv.find((a) => a.startsWith('--json='));
+  if (jsonArg) {
+    // Usage détaillé par illustration (pour la bibliothèque graphique) : nombre d'objets, classes et quelques identifiants.
+    const usage: Record<string, { count: number; classes: string[]; examples: string[] }> = {};
+    for (const o of out) {
+      if (!o.art) continue;
+      const u = (usage[o.art] ??= { count: 0, classes: [], examples: [] });
+      u.count++;
+      if (!u.classes.includes(o.glyph)) u.classes.push(o.glyph);
+      if (u.examples.length < 6) u.examples.push(o.slug);
+    }
+    writeFileSync(jsonArg.slice(7), JSON.stringify({ total, withArt, authentic, usage }, null, 2) + '\n');
+  }
   const arg = process.argv.find((a) => a.startsWith('--md='));
   if (arg) writeFileSync(arg.slice(5), md);
   console.log(md);

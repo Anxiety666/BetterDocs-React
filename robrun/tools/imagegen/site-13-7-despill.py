@@ -22,7 +22,8 @@ for ident in ids:
     # teinte (0..360) calculée sans boucle
     d = np.maximum(mx - mn, 1e-6)
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
-    key = (h >= 318) & (h <= 352) & (sat > 0.33) & (mx > 0.50) & (al > 0.05) & (g < 0.75 * np.maximum(r, b))
+    SAT, VMIN = float(os.environ.get('DESPILL_SAT', 0.33)), float(os.environ.get('DESPILL_V', 0.50))
+    key = (h >= 318) & (h <= 352) & (sat > SAT) & (mx > VMIN) & (al > 0.05) & (g < 0.75 * np.maximum(r, b))
     n = int(key.sum())
     al2 = al.copy()
     al2[key] = 0
