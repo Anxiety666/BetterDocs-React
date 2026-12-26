@@ -1,0 +1,5562 @@
+{
+ "total": 786,
+ "avecProbleme": 1,
+ "quasiDoublons": [
+  [
+   "anneau-niveau-bronze",
+   "cadre-ronce",
+   3
+  ],
+  [
+   "objet-i-chemical-reactor-2",
+   "objet-i-chemical-reactor-3",
+   1
+  ],
+  [
+   "objet-i-land-plot-title-1",
+   "objet-i-land-plot-title-2",
+   1
+  ],
+  [
+   "objet-i-land-plot-title-2",
+   "objet-i-land-plot-title-3",
+   3
+  ],
+  [
+   "objet-i-poker-chips-25",
+   "objet-i-poker-chips-5",
+   2
+  ],
+  [
+   "objet-i-safe-key-11",
+   "objet-i-safe-key-2",
+   3
+  ],
+  [
+   "objet-i-safe-key-12",
+   "objet-i-safe-key-3",
+   1
+  ],
+  [
+   "objet-i-safe-key-12",
+   "objet-i-safe-key-7",
+   3
+  ],
+  [
+   "objet-i-safe-key-2",
+   "objet-i-safe-key-7",
+   3
+  ],
+  [
+   "objet-i-safe-key-4",
+   "objet-i-safe-key-6",
+   1
+  ]
+ ],
+ "lignes": [
+  {
+   "id": "academie-cible",
+   "remplissage": 0.613,
+   "residuMagenta": 0.0,
+   "contraste": 39.6,
+   "problemes": []
+  },
+  {
+   "id": "academie-diplome",
+   "remplissage": 0.231,
+   "residuMagenta": 0.0,
+   "contraste": 66.4,
+   "problemes": []
+  },
+  {
+   "id": "academie-podium",
+   "remplissage": 0.452,
+   "residuMagenta": 0.0,
+   "contraste": 42.2,
+   "problemes": []
+  },
+  {
+   "id": "anneau-niveau-acier",
+   "remplissage": 0.136,
+   "residuMagenta": 0.0,
+   "contraste": 62.2,
+   "problemes": []
+  },
+  {
+   "id": "anneau-niveau-bronze",
+   "remplissage": 0.214,
+   "residuMagenta": 0.0,
+   "contraste": 52.0,
+   "problemes": []
+  },
+  {
+   "id": "anneau-niveau-mythe",
+   "remplissage": 0.252,
+   "residuMagenta": 0.0,
+   "contraste": 61.6,
+   "problemes": []
+  },
+  {
+   "id": "anneau-niveau-or",
+   "remplissage": 0.254,
+   "residuMagenta": 0.0,
+   "contraste": 59.1,
+   "problemes": []
+  },
+  {
+   "id": "apercu-test",
+   "remplissage": 0.27,
+   "residuMagenta": 0.0,
+   "contraste": 53.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-ap-scalar-mk1",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-ap-scalar-mk2",
+   "remplissage": 0.259,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-ap-scalar-mk3",
+   "remplissage": 0.244,
+   "residuMagenta": 0.0,
+   "contraste": 46.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-cb45-mk1",
+   "remplissage": 0.202,
+   "residuMagenta": 0.0,
+   "contraste": 46.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-cb45-mk2",
+   "remplissage": 0.226,
+   "residuMagenta": 0.0,
+   "contraste": 48.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-cb45-mk3",
+   "remplissage": 0.229,
+   "residuMagenta": 0.0,
+   "contraste": 54.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-dp-9-mk1",
+   "remplissage": 0.342,
+   "residuMagenta": 0.0,
+   "contraste": 46.5,
+   "problemes": []
+  },
+  {
+   "id": "arme-dp-9-mk2",
+   "remplissage": 0.347,
+   "residuMagenta": 0.0,
+   "contraste": 47.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-drm-14-mk1",
+   "remplissage": 0.232,
+   "residuMagenta": 0.0,
+   "contraste": 47.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-drm-14-mk2",
+   "remplissage": 0.234,
+   "residuMagenta": 0.0,
+   "contraste": 40.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-drm-14-mk3",
+   "remplissage": 0.228,
+   "residuMagenta": 0.0,
+   "contraste": 45.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-ar",
+   "remplissage": 0.235,
+   "residuMagenta": 0.0,
+   "contraste": 42.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-bullpup",
+   "remplissage": 0.242,
+   "residuMagenta": 0.0,
+   "contraste": 46.0,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-carabine",
+   "remplissage": 0.241,
+   "residuMagenta": 0.0,
+   "contraste": 50.2,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-combat",
+   "remplissage": 0.23,
+   "residuMagenta": 0.0,
+   "contraste": 54.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-mitrailleuse",
+   "remplissage": 0.177,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-standard",
+   "remplissage": 0.227,
+   "residuMagenta": 0.0,
+   "contraste": 43.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-fusil-tireur",
+   "remplissage": 0.235,
+   "residuMagenta": 0.0,
+   "contraste": 54.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-grenade",
+   "remplissage": 0.475,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-harris-500-mk1",
+   "remplissage": 0.201,
+   "residuMagenta": 0.0,
+   "contraste": 56.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-harris-500-mk2",
+   "remplissage": 0.207,
+   "residuMagenta": 0.0,
+   "contraste": 58.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-harris-500-mk3",
+   "remplissage": 0.204,
+   "residuMagenta": 0.0,
+   "contraste": 57.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-jp-7-mk1",
+   "remplissage": 0.375,
+   "residuMagenta": 0.0,
+   "contraste": 47.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-jp-7-mk2",
+   "remplissage": 0.336,
+   "residuMagenta": 0.0,
+   "contraste": 49.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-jp-7-mk3",
+   "remplissage": 0.372,
+   "residuMagenta": 0.0,
+   "contraste": 60.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-kl-545-mk1",
+   "remplissage": 0.265,
+   "residuMagenta": 0.0,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "arme-kl-545-mk2",
+   "remplissage": 0.262,
+   "residuMagenta": 0.0,
+   "contraste": 52.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-kl-545-mk3",
+   "remplissage": 0.241,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-lbr-44-mk1",
+   "remplissage": 0.392,
+   "residuMagenta": 0.0,
+   "contraste": 50.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-lbr-44-mk2",
+   "remplissage": 0.387,
+   "residuMagenta": 0.0,
+   "contraste": 41.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-lm-249-mk2",
+   "remplissage": 0.245,
+   "residuMagenta": 0.0,
+   "contraste": 53.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-mc-10-mk1",
+   "remplissage": 0.288,
+   "residuMagenta": 0.0,
+   "contraste": 40.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-mc-10-mk2",
+   "remplissage": 0.309,
+   "residuMagenta": 0.0,
+   "contraste": 39.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-mc-10-mk3",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 41.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-munitions",
+   "remplissage": 0.533,
+   "residuMagenta": 0.0,
+   "contraste": 36.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-ordr-12-mk1",
+   "remplissage": 0.233,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-ordr-12-mk2",
+   "remplissage": 0.224,
+   "residuMagenta": 0.0,
+   "contraste": 56.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-ordr-12-mk3",
+   "remplissage": 0.221,
+   "residuMagenta": 0.0,
+   "contraste": 56.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-pdw90-mk1",
+   "remplissage": 0.39,
+   "residuMagenta": 0.0,
+   "contraste": 56.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pdw90-mk2",
+   "remplissage": 0.361,
+   "residuMagenta": 0.0,
+   "contraste": 55.2,
+   "problemes": []
+  },
+  {
+   "id": "arme-pdw90-mk3",
+   "remplissage": 0.304,
+   "residuMagenta": 0.0,
+   "contraste": 56.2,
+   "problemes": []
+  },
+  {
+   "id": "arme-pistolet-compact",
+   "remplissage": 0.331,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pistolet-lourd",
+   "remplissage": 0.225,
+   "residuMagenta": 0.0,
+   "contraste": 59.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-pistolet-service",
+   "remplissage": 0.353,
+   "residuMagenta": 0.0,
+   "contraste": 40.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-boitier",
+   "remplissage": 0.246,
+   "residuMagenta": 0.0,
+   "contraste": 51.5,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-bullpup",
+   "remplissage": 0.247,
+   "residuMagenta": 0.0,
+   "contraste": 52.2,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-compact",
+   "remplissage": 0.215,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-crosse",
+   "remplissage": 0.242,
+   "residuMagenta": 0.0,
+   "contraste": 44.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-lourd",
+   "remplissage": 0.251,
+   "residuMagenta": 0.0,
+   "contraste": 49.5,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-machine-pistol",
+   "remplissage": 0.359,
+   "residuMagenta": 0.0,
+   "contraste": 46.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-minuscule",
+   "remplissage": 0.227,
+   "residuMagenta": 0.0,
+   "contraste": 38.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-moderne",
+   "remplissage": 0.312,
+   "residuMagenta": 0.0,
+   "contraste": 60.9,
+   "problemes": []
+  },
+  {
+   "id": "arme-pm-pdw",
+   "remplissage": 0.251,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pompe-classique",
+   "remplissage": 0.249,
+   "residuMagenta": 0.0,
+   "contraste": 54.0,
+   "problemes": []
+  },
+  {
+   "id": "arme-pompe-combat",
+   "remplissage": 0.178,
+   "residuMagenta": 0.0,
+   "contraste": 43.0,
+   "problemes": []
+  },
+  {
+   "id": "arme-pompe-double",
+   "remplissage": 0.239,
+   "residuMagenta": 0.0,
+   "contraste": 53.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pompe-semi",
+   "remplissage": 0.238,
+   "residuMagenta": 0.0,
+   "contraste": 45.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-pompe-tactique",
+   "remplissage": 0.251,
+   "residuMagenta": 0.0,
+   "contraste": 46.2,
+   "problemes": []
+  },
+  {
+   "id": "arme-rc-5-56-mk1",
+   "remplissage": 0.22,
+   "residuMagenta": 0.0,
+   "contraste": 46.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-rc-5-56-mk2",
+   "remplissage": 0.225,
+   "residuMagenta": 0.0,
+   "contraste": 51.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-rc-5-56-mk3",
+   "remplissage": 0.233,
+   "residuMagenta": 0.0,
+   "contraste": 49.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-sr-reaper-mk1",
+   "remplissage": 0.219,
+   "residuMagenta": 0.0,
+   "contraste": 54.8,
+   "problemes": []
+  },
+  {
+   "id": "arme-sr-reaper-mk2",
+   "remplissage": 0.274,
+   "residuMagenta": 0.0,
+   "contraste": 58.5,
+   "problemes": []
+  },
+  {
+   "id": "arme-sr-reaper-mk3",
+   "remplissage": 0.271,
+   "residuMagenta": 0.0,
+   "contraste": 60.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-star-h-mk1",
+   "remplissage": 0.228,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-star-h-mk2",
+   "remplissage": 0.233,
+   "residuMagenta": 0.0,
+   "contraste": 53.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-star-h-mk3",
+   "remplissage": 0.231,
+   "residuMagenta": 0.0,
+   "contraste": 55.5,
+   "problemes": []
+  },
+  {
+   "id": "arme-tag-12k-mk1",
+   "remplissage": 0.239,
+   "residuMagenta": 0.0,
+   "contraste": 45.1,
+   "problemes": []
+  },
+  {
+   "id": "arme-tag-12k-mk2",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 47.7,
+   "problemes": []
+  },
+  {
+   "id": "arme-tag-12k-mk3",
+   "remplissage": 0.246,
+   "residuMagenta": 0.0,
+   "contraste": 52.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-tireur-culasse",
+   "remplissage": 0.208,
+   "residuMagenta": 0.0,
+   "contraste": 55.6,
+   "problemes": []
+  },
+  {
+   "id": "arme-vulture-50-mk1",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 52.3,
+   "problemes": []
+  },
+  {
+   "id": "arme-vulture-50-mk2",
+   "remplissage": 0.251,
+   "residuMagenta": 0.0,
+   "contraste": 57.0,
+   "problemes": []
+  },
+  {
+   "id": "assistant-configuration",
+   "remplissage": 0.515,
+   "residuMagenta": 0.0,
+   "contraste": 44.8,
+   "problemes": []
+  },
+  {
+   "id": "banniere-aigle",
+   "remplissage": 0.198,
+   "residuMagenta": 0.0,
+   "contraste": 36.1,
+   "problemes": []
+  },
+  {
+   "id": "banniere-ancre",
+   "remplissage": 0.294,
+   "residuMagenta": 0.0,
+   "contraste": 41.0,
+   "problemes": []
+  },
+  {
+   "id": "banniere-boussole",
+   "remplissage": 0.286,
+   "residuMagenta": 0.0,
+   "contraste": 44.2,
+   "problemes": []
+  },
+  {
+   "id": "banniere-eclair",
+   "remplissage": 0.16,
+   "residuMagenta": 0.0,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "banniere-escouade",
+   "remplissage": 0.199,
+   "residuMagenta": 0.0,
+   "contraste": 42.2,
+   "problemes": []
+  },
+  {
+   "id": "banniere-faucille",
+   "remplissage": 0.309,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "banniere-loup",
+   "remplissage": 0.226,
+   "residuMagenta": 0.0,
+   "contraste": 42.7,
+   "problemes": []
+  },
+  {
+   "id": "banniere-serpent",
+   "remplissage": 0.297,
+   "residuMagenta": 0.0,
+   "contraste": 30.7,
+   "problemes": []
+  },
+  {
+   "id": "banniere-tour",
+   "remplissage": 0.297,
+   "residuMagenta": 0.0,
+   "contraste": 46.9,
+   "problemes": []
+  },
+  {
+   "id": "bot-embleme",
+   "remplissage": 0.592,
+   "residuMagenta": 0.0,
+   "contraste": 49.9,
+   "problemes": []
+  },
+  {
+   "id": "cadre-aube",
+   "remplissage": 0.304,
+   "residuMagenta": 0.0,
+   "contraste": 69.6,
+   "problemes": []
+  },
+  {
+   "id": "cadre-aurore",
+   "remplissage": 0.412,
+   "residuMagenta": 0.0,
+   "contraste": 52.5,
+   "problemes": []
+  },
+  {
+   "id": "cadre-braise",
+   "remplissage": 0.397,
+   "residuMagenta": 0.0,
+   "contraste": 28.6,
+   "problemes": []
+  },
+  {
+   "id": "cadre-cartographe",
+   "remplissage": 0.216,
+   "residuMagenta": 0.0,
+   "contraste": 62.0,
+   "problemes": []
+  },
+  {
+   "id": "cadre-circuit",
+   "remplissage": 0.437,
+   "residuMagenta": 0.0,
+   "contraste": 32.9,
+   "problemes": []
+  },
+  {
+   "id": "cadre-couronne-or",
+   "remplissage": 0.33,
+   "residuMagenta": 0.0,
+   "contraste": 45.4,
+   "problemes": []
+  },
+  {
+   "id": "cadre-cristal",
+   "remplissage": 0.316,
+   "residuMagenta": 0.0,
+   "contraste": 60.9,
+   "problemes": []
+  },
+  {
+   "id": "cadre-forge",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "cadre-givre",
+   "remplissage": 0.291,
+   "residuMagenta": 0.0,
+   "contraste": 66.8,
+   "problemes": []
+  },
+  {
+   "id": "cadre-laurier",
+   "remplissage": 0.278,
+   "residuMagenta": 0.0002,
+   "contraste": 64.7,
+   "problemes": []
+  },
+  {
+   "id": "cadre-lierre",
+   "remplissage": 0.352,
+   "residuMagenta": 0.0,
+   "contraste": 41.0,
+   "problemes": []
+  },
+  {
+   "id": "cadre-obsidienne",
+   "remplissage": 0.226,
+   "residuMagenta": 0.0,
+   "contraste": 58.1,
+   "problemes": []
+  },
+  {
+   "id": "cadre-phare",
+   "remplissage": 0.288,
+   "residuMagenta": 0.0,
+   "contraste": 49.9,
+   "problemes": []
+  },
+  {
+   "id": "cadre-ronce",
+   "remplissage": 0.193,
+   "residuMagenta": 0.0,
+   "contraste": 53.6,
+   "problemes": []
+  },
+  {
+   "id": "cadre-rouille",
+   "remplissage": 0.196,
+   "residuMagenta": 0.0,
+   "contraste": 46.2,
+   "problemes": []
+  },
+  {
+   "id": "cadre-sentinelle",
+   "remplissage": 0.304,
+   "residuMagenta": 0.0,
+   "contraste": 61.2,
+   "problemes": []
+  },
+  {
+   "id": "caisse-automne",
+   "remplissage": 0.571,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "caisse-ete",
+   "remplissage": 0.566,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "caisse-hiver",
+   "remplissage": 0.557,
+   "residuMagenta": 0.0,
+   "contraste": 56.9,
+   "problemes": []
+  },
+  {
+   "id": "caisse-printemps",
+   "remplissage": 0.574,
+   "residuMagenta": 0.0,
+   "contraste": 47.7,
+   "problemes": []
+  },
+  {
+   "id": "cc-escouades",
+   "remplissage": 0.415,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "cc-missions",
+   "remplissage": 0.494,
+   "residuMagenta": 0.0,
+   "contraste": 39.5,
+   "problemes": []
+  },
+  {
+   "id": "cc-operations",
+   "remplissage": 0.603,
+   "residuMagenta": 0.0,
+   "contraste": 62.8,
+   "problemes": []
+  },
+  {
+   "id": "cc-wipe",
+   "remplissage": 0.373,
+   "residuMagenta": 0.0,
+   "contraste": 37.9,
+   "problemes": []
+  },
+  {
+   "id": "celebration-deblocage",
+   "remplissage": 0.321,
+   "residuMagenta": 0.0,
+   "contraste": 53.7,
+   "problemes": []
+  },
+  {
+   "id": "celebration-niveau",
+   "remplissage": 0.282,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "celebration-objectif",
+   "remplissage": 0.128,
+   "residuMagenta": 0.0,
+   "contraste": 55.5,
+   "problemes": []
+  },
+  {
+   "id": "celebration-saison",
+   "remplissage": 0.312,
+   "residuMagenta": 0.0,
+   "contraste": 64.9,
+   "problemes": []
+  },
+  {
+   "id": "celebration-trophee",
+   "remplissage": 0.151,
+   "residuMagenta": 0.0,
+   "contraste": 50.4,
+   "problemes": []
+  },
+  {
+   "id": "clan-objectif",
+   "remplissage": 0.279,
+   "residuMagenta": 0.0,
+   "contraste": 26.8,
+   "problemes": []
+  },
+  {
+   "id": "clan-sac-butin",
+   "remplissage": 0.4,
+   "residuMagenta": 0.0,
+   "contraste": 38.0,
+   "problemes": []
+  },
+  {
+   "id": "clan-serie",
+   "remplissage": 0.492,
+   "residuMagenta": 0.0,
+   "contraste": 40.1,
+   "problemes": []
+  },
+  {
+   "id": "defi-evenement",
+   "remplissage": 0.507,
+   "residuMagenta": 0.0,
+   "contraste": 53.5,
+   "problemes": []
+  },
+  {
+   "id": "defi-hebdo",
+   "remplissage": 0.575,
+   "residuMagenta": 0.0,
+   "contraste": 62.4,
+   "problemes": []
+  },
+  {
+   "id": "defi-quotidien",
+   "remplissage": 0.577,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "defi-saison",
+   "remplissage": 0.421,
+   "residuMagenta": 0.0,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "distinction-academie",
+   "remplissage": 0.333,
+   "residuMagenta": 0.0,
+   "contraste": 59.5,
+   "problemes": []
+  },
+  {
+   "id": "distinction-ancien",
+   "remplissage": 0.23,
+   "residuMagenta": 0.0,
+   "contraste": 40.2,
+   "problemes": []
+  },
+  {
+   "id": "distinction-anciennete",
+   "remplissage": 0.333,
+   "residuMagenta": 0.0,
+   "contraste": 55.1,
+   "problemes": []
+  },
+  {
+   "id": "distinction-bras-droit",
+   "remplissage": 0.301,
+   "residuMagenta": 0.0001,
+   "contraste": 46.2,
+   "problemes": []
+  },
+  {
+   "id": "distinction-clan",
+   "remplissage": 0.217,
+   "residuMagenta": 0.0001,
+   "contraste": 46.7,
+   "problemes": []
+  },
+  {
+   "id": "distinction-contribution",
+   "remplissage": 0.331,
+   "residuMagenta": 0.0001,
+   "contraste": 49.5,
+   "problemes": []
+  },
+  {
+   "id": "distinction-cooperation",
+   "remplissage": 0.178,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "distinction-defis",
+   "remplissage": 0.232,
+   "residuMagenta": 0.0,
+   "contraste": 47.5,
+   "problemes": []
+  },
+  {
+   "id": "distinction-mecene",
+   "remplissage": 0.181,
+   "residuMagenta": 0.0,
+   "contraste": 52.3,
+   "problemes": []
+  },
+  {
+   "id": "distinction-operations",
+   "remplissage": 0.187,
+   "residuMagenta": 0.0,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "distinction-progression",
+   "remplissage": 0.326,
+   "residuMagenta": 0.0005,
+   "contraste": 52.3,
+   "problemes": []
+  },
+  {
+   "id": "distinction-recrue-etoile",
+   "remplissage": 0.365,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "distinction-regularite",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 46.6,
+   "problemes": []
+  },
+  {
+   "id": "distinction-saison",
+   "remplissage": 0.588,
+   "residuMagenta": 0.0,
+   "contraste": 42.1,
+   "problemes": []
+  },
+  {
+   "id": "distinction-saisons",
+   "remplissage": 0.165,
+   "residuMagenta": 0.0,
+   "contraste": 53.7,
+   "problemes": []
+  },
+  {
+   "id": "distinction-savoir",
+   "remplissage": 0.326,
+   "residuMagenta": 0.0,
+   "contraste": 53.4,
+   "problemes": []
+  },
+  {
+   "id": "distinction-secrete",
+   "remplissage": 0.22,
+   "residuMagenta": 0.0,
+   "contraste": 40.2,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-10",
+   "remplissage": 0.523,
+   "residuMagenta": 0.0,
+   "contraste": 43.5,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-100",
+   "remplissage": 0.333,
+   "residuMagenta": 0.0,
+   "contraste": 46.4,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-15",
+   "remplissage": 0.527,
+   "residuMagenta": 0.0,
+   "contraste": 42.1,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-20",
+   "remplissage": 0.516,
+   "residuMagenta": 0.0,
+   "contraste": 42.6,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-25",
+   "remplissage": 0.395,
+   "residuMagenta": 0.0,
+   "contraste": 49.2,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-30",
+   "remplissage": 0.401,
+   "residuMagenta": 0.0,
+   "contraste": 45.4,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-35",
+   "remplissage": 0.398,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-40",
+   "remplissage": 0.393,
+   "residuMagenta": 0.0,
+   "contraste": 47.5,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-45",
+   "remplissage": 0.395,
+   "residuMagenta": 0.0,
+   "contraste": 51.6,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-5",
+   "remplissage": 0.527,
+   "residuMagenta": 0.0,
+   "contraste": 42.1,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-50",
+   "remplissage": 0.43,
+   "residuMagenta": 0.0,
+   "contraste": 64.4,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-55",
+   "remplissage": 0.446,
+   "residuMagenta": 0.0,
+   "contraste": 58.3,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-60",
+   "remplissage": 0.337,
+   "residuMagenta": 0.0,
+   "contraste": 60.1,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-65",
+   "remplissage": 0.445,
+   "residuMagenta": 0.0,
+   "contraste": 60.8,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-70",
+   "remplissage": 0.461,
+   "residuMagenta": 0.0,
+   "contraste": 60.1,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-75",
+   "remplissage": 0.315,
+   "residuMagenta": 0.0,
+   "contraste": 48.5,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-80",
+   "remplissage": 0.321,
+   "residuMagenta": 0.0,
+   "contraste": 45.7,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-85",
+   "remplissage": 0.413,
+   "residuMagenta": 0.0,
+   "contraste": 66.2,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-90",
+   "remplissage": 0.318,
+   "residuMagenta": 0.0,
+   "contraste": 69.5,
+   "problemes": []
+  },
+  {
+   "id": "ecusson-95",
+   "remplissage": 0.313,
+   "residuMagenta": 0.0,
+   "contraste": 65.5,
+   "problemes": []
+  },
+  {
+   "id": "emb-academy",
+   "remplissage": 0.447,
+   "residuMagenta": 0.0,
+   "contraste": 58.1,
+   "problemes": []
+  },
+  {
+   "id": "emb-automation",
+   "remplissage": 0.391,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "emb-command",
+   "remplissage": 0.453,
+   "residuMagenta": 0.0,
+   "contraste": 53.3,
+   "problemes": []
+  },
+  {
+   "id": "emb-discord",
+   "remplissage": 0.603,
+   "residuMagenta": 0.0,
+   "contraste": 53.8,
+   "problemes": []
+  },
+  {
+   "id": "emb-encyclopedie",
+   "remplissage": 0.42,
+   "residuMagenta": 0.0,
+   "contraste": 54.1,
+   "problemes": []
+  },
+  {
+   "id": "emb-intelligence",
+   "remplissage": 0.263,
+   "residuMagenta": 0.0,
+   "contraste": 56.0,
+   "problemes": []
+  },
+  {
+   "id": "emb-live",
+   "remplissage": 0.374,
+   "residuMagenta": 0.0,
+   "contraste": 53.9,
+   "problemes": []
+  },
+  {
+   "id": "emb-pocket",
+   "remplissage": 0.27,
+   "residuMagenta": 0.0,
+   "contraste": 63.0,
+   "problemes": []
+  },
+  {
+   "id": "emb-progression",
+   "remplissage": 0.456,
+   "residuMagenta": 0.0,
+   "contraste": 55.6,
+   "problemes": []
+  },
+  {
+   "id": "emb-quartier-general",
+   "remplissage": 0.397,
+   "residuMagenta": 0.0,
+   "contraste": 58.7,
+   "problemes": []
+  },
+  {
+   "id": "emb-strategy",
+   "remplissage": 0.414,
+   "residuMagenta": 0.0,
+   "contraste": 54.3,
+   "problemes": []
+  },
+  {
+   "id": "erreur-introuvable",
+   "remplissage": 0.512,
+   "residuMagenta": 0.0,
+   "contraste": 46.7,
+   "problemes": []
+  },
+  {
+   "id": "erreur-serveur",
+   "remplissage": 0.648,
+   "residuMagenta": 0.0,
+   "contraste": 44.3,
+   "problemes": []
+  },
+  {
+   "id": "erreur-verrou",
+   "remplissage": 0.599,
+   "residuMagenta": 0.0,
+   "contraste": 35.3,
+   "problemes": []
+  },
+  {
+   "id": "escouade-acier",
+   "remplissage": 0.188,
+   "residuMagenta": 0.0002,
+   "contraste": 55.8,
+   "problemes": []
+  },
+  {
+   "id": "escouade-ambre",
+   "remplissage": 0.297,
+   "residuMagenta": 0.0,
+   "contraste": 43.6,
+   "problemes": []
+  },
+  {
+   "id": "escouade-azur",
+   "remplissage": 0.19,
+   "residuMagenta": 0.0021,
+   "contraste": 58.8,
+   "problemes": []
+  },
+  {
+   "id": "escouade-braise",
+   "remplissage": 0.222,
+   "residuMagenta": 0.0027,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "escouade-lagon",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0002,
+   "contraste": 52.7,
+   "problemes": []
+  },
+  {
+   "id": "escouade-or-ancien",
+   "remplissage": 0.301,
+   "residuMagenta": 0.0005,
+   "contraste": 61.7,
+   "problemes": []
+  },
+  {
+   "id": "escouade-orchidee",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 65.0,
+   "problemes": []
+  },
+  {
+   "id": "escouade-sauge",
+   "remplissage": 0.221,
+   "residuMagenta": 0.0019,
+   "contraste": 42.9,
+   "problemes": []
+  },
+  {
+   "id": "execution-manuelle",
+   "remplissage": 0.747,
+   "residuMagenta": 0.0,
+   "contraste": 36.3,
+   "problemes": []
+  },
+  {
+   "id": "grade-champion",
+   "remplissage": 0.503,
+   "residuMagenta": 0.0,
+   "contraste": 61.0,
+   "problemes": []
+  },
+  {
+   "id": "grade-eclaireur",
+   "remplissage": 0.511,
+   "residuMagenta": 0.0,
+   "contraste": 58.9,
+   "problemes": []
+  },
+  {
+   "id": "grade-fondateur",
+   "remplissage": 0.519,
+   "residuMagenta": 0.0,
+   "contraste": 47.8,
+   "problemes": []
+  },
+  {
+   "id": "grade-legende",
+   "remplissage": 0.371,
+   "residuMagenta": 0.0,
+   "contraste": 67.7,
+   "problemes": []
+  },
+  {
+   "id": "grade-maitre",
+   "remplissage": 0.552,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "grade-sentinelle",
+   "remplissage": 0.578,
+   "residuMagenta": 0.0,
+   "contraste": 37.5,
+   "problemes": []
+  },
+  {
+   "id": "grade-sommet",
+   "remplissage": 0.403,
+   "residuMagenta": 0.0,
+   "contraste": 45.6,
+   "problemes": []
+  },
+  {
+   "id": "grade-strategiste",
+   "remplissage": 0.441,
+   "residuMagenta": 0.0,
+   "contraste": 50.0,
+   "problemes": []
+  },
+  {
+   "id": "grade-tacticien",
+   "remplissage": 0.49,
+   "residuMagenta": 0.0,
+   "contraste": 67.1,
+   "problemes": []
+  },
+  {
+   "id": "grade-vanguard",
+   "remplissage": 0.218,
+   "residuMagenta": 0.0,
+   "contraste": 48.0,
+   "problemes": []
+  },
+  {
+   "id": "historique-execution",
+   "remplissage": 0.614,
+   "residuMagenta": 0.0,
+   "contraste": 38.6,
+   "problemes": []
+  },
+  {
+   "id": "identite-atelier",
+   "remplissage": 0.243,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "identite-carte",
+   "remplissage": 0.532,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "identite-collection",
+   "remplissage": 0.556,
+   "residuMagenta": 0.0,
+   "contraste": 53.5,
+   "problemes": []
+  },
+  {
+   "id": "identite-raccourcis",
+   "remplissage": 0.549,
+   "residuMagenta": 0.0,
+   "contraste": 52.2,
+   "problemes": []
+  },
+  {
+   "id": "jalon-100",
+   "remplissage": 0.2,
+   "residuMagenta": 0.0,
+   "contraste": 49.3,
+   "problemes": []
+  },
+  {
+   "id": "jalon-25",
+   "remplissage": 0.189,
+   "residuMagenta": 0.0,
+   "contraste": 43.5,
+   "problemes": []
+  },
+  {
+   "id": "jalon-50",
+   "remplissage": 0.348,
+   "residuMagenta": 0.0,
+   "contraste": 37.4,
+   "problemes": []
+  },
+  {
+   "id": "jalon-75",
+   "remplissage": 0.145,
+   "residuMagenta": 0.0,
+   "contraste": 49.5,
+   "problemes": []
+  },
+  {
+   "id": "jalon-prestige",
+   "remplissage": 0.195,
+   "residuMagenta": 0.0,
+   "contraste": 42.0,
+   "problemes": []
+  },
+  {
+   "id": "medaille-commune",
+   "remplissage": 0.245,
+   "residuMagenta": 0.0,
+   "contraste": 49.2,
+   "problemes": []
+  },
+  {
+   "id": "medaille-epique",
+   "remplissage": 0.375,
+   "residuMagenta": 0.0,
+   "contraste": 56.9,
+   "problemes": []
+  },
+  {
+   "id": "medaille-honneur",
+   "remplissage": 0.592,
+   "residuMagenta": 0.0,
+   "contraste": 38.7,
+   "problemes": []
+  },
+  {
+   "id": "medaille-legendaire",
+   "remplissage": 0.367,
+   "residuMagenta": 0.0,
+   "contraste": 59.8,
+   "problemes": []
+  },
+  {
+   "id": "medaille-peu-commune",
+   "remplissage": 0.181,
+   "residuMagenta": 0.0,
+   "contraste": 40.5,
+   "problemes": []
+  },
+  {
+   "id": "medaille-rare",
+   "remplissage": 0.154,
+   "residuMagenta": 0.0,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "mission-butin",
+   "remplissage": 0.553,
+   "residuMagenta": 0.0,
+   "contraste": 58.4,
+   "problemes": []
+  },
+  {
+   "id": "mission-combat",
+   "remplissage": 0.602,
+   "residuMagenta": 0.0,
+   "contraste": 63.3,
+   "problemes": []
+  },
+  {
+   "id": "mission-construction",
+   "remplissage": 0.277,
+   "residuMagenta": 0.0,
+   "contraste": 73.7,
+   "problemes": []
+  },
+  {
+   "id": "mission-escorte",
+   "remplissage": 0.471,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "mission-logistique",
+   "remplissage": 0.499,
+   "residuMagenta": 0.0,
+   "contraste": 50.9,
+   "problemes": []
+  },
+  {
+   "id": "mission-reconnaissance",
+   "remplissage": 0.348,
+   "residuMagenta": 0.0,
+   "contraste": 59.7,
+   "problemes": []
+  },
+  {
+   "id": "mobile-ecran-allume",
+   "remplissage": 0.391,
+   "residuMagenta": 0.0,
+   "contraste": 64.0,
+   "problemes": []
+  },
+  {
+   "id": "mobile-hors-ligne",
+   "remplissage": 0.41,
+   "residuMagenta": 0.0,
+   "contraste": 32.0,
+   "problemes": []
+  },
+  {
+   "id": "mobile-installer",
+   "remplissage": 0.424,
+   "residuMagenta": 0.0,
+   "contraste": 38.8,
+   "problemes": []
+  },
+  {
+   "id": "mobile-liste-courses",
+   "remplissage": 0.489,
+   "residuMagenta": 0.0,
+   "contraste": 91.4,
+   "problemes": []
+  },
+  {
+   "id": "mobile-minuteur-libre",
+   "remplissage": 0.419,
+   "residuMagenta": 0.0,
+   "contraste": 46.9,
+   "problemes": []
+  },
+  {
+   "id": "mobile-partage",
+   "remplissage": 0.379,
+   "residuMagenta": 0.0,
+   "contraste": 37.1,
+   "problemes": []
+  },
+  {
+   "id": "mobile-raccourci",
+   "remplissage": 0.428,
+   "residuMagenta": 0.0,
+   "contraste": 34.8,
+   "problemes": []
+  },
+  {
+   "id": "mobile-recherche",
+   "remplissage": 0.413,
+   "residuMagenta": 0.0,
+   "contraste": 46.3,
+   "problemes": []
+  },
+  {
+   "id": "modele-festif",
+   "remplissage": 0.251,
+   "residuMagenta": 0.0,
+   "contraste": 47.6,
+   "problemes": []
+  },
+  {
+   "id": "modele-minimal",
+   "remplissage": 0.542,
+   "residuMagenta": 0.0,
+   "contraste": 30.4,
+   "problemes": []
+  },
+  {
+   "id": "modele-rapport",
+   "remplissage": 0.486,
+   "residuMagenta": 0.0,
+   "contraste": 36.4,
+   "problemes": []
+  },
+  {
+   "id": "modele-tactique",
+   "remplissage": 0.48,
+   "residuMagenta": 0.0,
+   "contraste": 66.6,
+   "problemes": []
+  },
+  {
+   "id": "niveau-1",
+   "remplissage": 0.382,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "niveau-2",
+   "remplissage": 0.446,
+   "residuMagenta": 0.0,
+   "contraste": 47.4,
+   "problemes": []
+  },
+  {
+   "id": "niveau-3",
+   "remplissage": 0.4,
+   "residuMagenta": 0.0,
+   "contraste": 61.3,
+   "problemes": []
+  },
+  {
+   "id": "niveau-4",
+   "remplissage": 0.363,
+   "residuMagenta": 0.0,
+   "contraste": 55.9,
+   "problemes": []
+  },
+  {
+   "id": "niveau-5",
+   "remplissage": 0.402,
+   "residuMagenta": 0.0008,
+   "contraste": 58.8,
+   "problemes": []
+  },
+  {
+   "id": "notif-alerte",
+   "remplissage": 0.306,
+   "residuMagenta": 0.0,
+   "contraste": 52.5,
+   "problemes": []
+  },
+  {
+   "id": "notif-annonce",
+   "remplissage": 0.351,
+   "residuMagenta": 0.0,
+   "contraste": 50.2,
+   "problemes": []
+  },
+  {
+   "id": "notif-bienvenue",
+   "remplissage": 0.385,
+   "residuMagenta": 0.0,
+   "contraste": 47.1,
+   "problemes": []
+  },
+  {
+   "id": "notif-cloche",
+   "remplissage": 0.506,
+   "residuMagenta": 0.0,
+   "contraste": 51.0,
+   "problemes": []
+  },
+  {
+   "id": "notif-depart",
+   "remplissage": 0.134,
+   "residuMagenta": 0.0,
+   "contraste": 50.5,
+   "problemes": []
+  },
+  {
+   "id": "notif-niveau",
+   "remplissage": 0.385,
+   "residuMagenta": 0.0,
+   "contraste": 45.4,
+   "problemes": []
+  },
+  {
+   "id": "notif-objectif",
+   "remplissage": 0.363,
+   "residuMagenta": 0.0,
+   "contraste": 46.6,
+   "problemes": []
+  },
+  {
+   "id": "notif-operation",
+   "remplissage": 0.392,
+   "residuMagenta": 0.0,
+   "contraste": 44.0,
+   "problemes": []
+  },
+  {
+   "id": "notif-rappel",
+   "remplissage": 0.532,
+   "residuMagenta": 0.0,
+   "contraste": 59.3,
+   "problemes": []
+  },
+  {
+   "id": "notif-rapport",
+   "remplissage": 0.373,
+   "residuMagenta": 0.0,
+   "contraste": 47.9,
+   "problemes": []
+  },
+  {
+   "id": "notif-saison",
+   "remplissage": 0.417,
+   "residuMagenta": 0.0001,
+   "contraste": 49.1,
+   "problemes": []
+  },
+  {
+   "id": "notif-trophee",
+   "remplissage": 0.285,
+   "residuMagenta": 0.0,
+   "contraste": 45.4,
+   "problemes": []
+  },
+  {
+   "id": "objectif-collectif-atteint",
+   "remplissage": 0.256,
+   "residuMagenta": 0.0,
+   "contraste": 63.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-accessoire-auto",
+   "remplissage": 0.43,
+   "residuMagenta": 0.0,
+   "contraste": 51.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-alarme",
+   "remplissage": 0.602,
+   "residuMagenta": 0.0,
+   "contraste": 47.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-ampoule",
+   "remplissage": 0.492,
+   "residuMagenta": 0.0,
+   "contraste": 57.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-appareil-photo",
+   "remplissage": 0.438,
+   "residuMagenta": 0.0,
+   "contraste": 40.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure",
+   "remplissage": 0.672,
+   "residuMagenta": 0.0,
+   "contraste": 44.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure-assaut",
+   "remplissage": 0.668,
+   "residuMagenta": 0.0,
+   "contraste": 56.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure-bastion",
+   "remplissage": 0.528,
+   "residuMagenta": 0.0,
+   "contraste": 64.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure-chien",
+   "remplissage": 0.332,
+   "residuMagenta": 0.0,
+   "contraste": 49.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure-lourde",
+   "remplissage": 0.631,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-armure-moyenne",
+   "remplissage": 0.698,
+   "residuMagenta": 0.0,
+   "contraste": 54.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-autoradio",
+   "remplissage": 0.543,
+   "residuMagenta": 0.0,
+   "contraste": 66.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-badge-id",
+   "remplissage": 0.449,
+   "residuMagenta": 0.0,
+   "contraste": 54.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-bague",
+   "remplissage": 0.316,
+   "residuMagenta": 0.0,
+   "contraste": 57.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-bague-emeraude",
+   "remplissage": 0.508,
+   "residuMagenta": 0.0,
+   "contraste": 72.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-bague-solitaire",
+   "remplissage": 0.519,
+   "residuMagenta": 0.0,
+   "contraste": 64.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-balance-labo",
+   "remplissage": 0.289,
+   "residuMagenta": 0.0,
+   "contraste": 65.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-bande-dessinee",
+   "remplissage": 0.613,
+   "residuMagenta": 0.0,
+   "contraste": 58.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-barbele",
+   "remplissage": 0.242,
+   "residuMagenta": 0.0,
+   "contraste": 51.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-berline-luxe",
+   "remplissage": 0.44,
+   "residuMagenta": 0.0,
+   "contraste": 53.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-bijou",
+   "remplissage": 0.614,
+   "residuMagenta": 0.0,
+   "contraste": 42.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-bobblehead-chien",
+   "remplissage": 0.454,
+   "residuMagenta": 0.0,
+   "contraste": 56.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-boucles",
+   "remplissage": 0.279,
+   "residuMagenta": 0.0,
+   "contraste": 52.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-boucles-or",
+   "remplissage": 0.321,
+   "residuMagenta": 0.0,
+   "contraste": 62.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-boucles-perles",
+   "remplissage": 0.313,
+   "residuMagenta": 0.0,
+   "contraste": 61.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-bougies",
+   "remplissage": 0.455,
+   "residuMagenta": 0.0,
+   "contraste": 62.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-boussole",
+   "remplissage": 0.388,
+   "residuMagenta": 0.0,
+   "contraste": 59.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-bouteille",
+   "remplissage": 0.521,
+   "residuMagenta": 0.0,
+   "contraste": 52.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-briquet",
+   "remplissage": 0.531,
+   "residuMagenta": 0.0,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-brouilleur",
+   "remplissage": 0.374,
+   "residuMagenta": 0.0,
+   "contraste": 43.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-cadeau",
+   "remplissage": 0.544,
+   "residuMagenta": 0.0,
+   "contraste": 55.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-cadenas",
+   "remplissage": 0.548,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-caisse",
+   "remplissage": 0.629,
+   "residuMagenta": 0.0,
+   "contraste": 45.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-calculateur-boite",
+   "remplissage": 0.505,
+   "residuMagenta": 0.0,
+   "contraste": 48.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-camion",
+   "remplissage": 0.634,
+   "residuMagenta": 0.0,
+   "contraste": 45.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-camping",
+   "remplissage": 0.331,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-cargaison",
+   "remplissage": 0.622,
+   "residuMagenta": 0.0,
+   "contraste": 42.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-carte-acces",
+   "remplissage": 0.476,
+   "residuMagenta": 0.0,
+   "contraste": 61.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-carte-acces-bleue",
+   "remplissage": 0.798,
+   "residuMagenta": 0.0,
+   "contraste": 52.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-carte-acces-doree",
+   "remplissage": 0.694,
+   "residuMagenta": 0.0,
+   "contraste": 54.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-carte-acces-rouge",
+   "remplissage": 0.705,
+   "residuMagenta": 0.0,
+   "contraste": 48.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-cartes",
+   "remplissage": 0.478,
+   "residuMagenta": 0.0,
+   "contraste": 68.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-casque",
+   "remplissage": 0.496,
+   "residuMagenta": 0.0,
+   "contraste": 50.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-casque-audio",
+   "remplissage": 0.327,
+   "residuMagenta": 0.0,
+   "contraste": 54.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-cigares",
+   "remplissage": 0.465,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-circuit",
+   "remplissage": 0.688,
+   "residuMagenta": 0.0,
+   "contraste": 50.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle",
+   "remplissage": 0.245,
+   "residuMagenta": 0.0,
+   "contraste": 46.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-chambre-ancienne",
+   "remplissage": 0.279,
+   "residuMagenta": 0.0,
+   "contraste": 56.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-chambre-etiquette",
+   "remplissage": 0.299,
+   "residuMagenta": 0.0,
+   "contraste": 51.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-coffre",
+   "remplissage": 0.26,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-coffre-argent",
+   "remplissage": 0.293,
+   "residuMagenta": 0.0,
+   "contraste": 58.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-coffre-laiton",
+   "remplissage": 0.257,
+   "residuMagenta": 0.0,
+   "contraste": 52.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-coffre-noire",
+   "remplissage": 0.312,
+   "residuMagenta": 0.0,
+   "contraste": 45.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-cle-yacht",
+   "remplissage": 0.303,
+   "residuMagenta": 0.0,
+   "contraste": 52.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-cles-coffre-depot",
+   "remplissage": 0.276,
+   "residuMagenta": 0.0,
+   "contraste": 68.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-cloture",
+   "remplissage": 0.203,
+   "residuMagenta": 0.0003,
+   "contraste": 37.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-coffre-fort",
+   "remplissage": 0.583,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-collier",
+   "remplissage": 0.184,
+   "residuMagenta": 0.0,
+   "contraste": 65.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-collier-diamants",
+   "remplissage": 0.104,
+   "residuMagenta": 0.0,
+   "contraste": 64.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-collier-perles",
+   "remplissage": 0.168,
+   "residuMagenta": 0.0,
+   "contraste": 63.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-congelateur",
+   "remplissage": 0.651,
+   "residuMagenta": 0.0,
+   "contraste": 49.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-console",
+   "remplissage": 0.391,
+   "residuMagenta": 0.0,
+   "contraste": 48.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-coupe-boulons",
+   "remplissage": 0.223,
+   "residuMagenta": 0.0,
+   "contraste": 57.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-coupe-sport",
+   "remplissage": 0.414,
+   "residuMagenta": 0.0,
+   "contraste": 56.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-coupe-verre",
+   "remplissage": 0.315,
+   "residuMagenta": 0.0,
+   "contraste": 46.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-cric",
+   "remplissage": 0.326,
+   "residuMagenta": 0.0,
+   "contraste": 61.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-crochets",
+   "remplissage": 0.383,
+   "residuMagenta": 0.0,
+   "contraste": 58.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-dashcam",
+   "remplissage": 0.528,
+   "residuMagenta": 0.0,
+   "contraste": 58.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-decodeur",
+   "remplissage": 0.46,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-des-retroviseur",
+   "remplissage": 0.421,
+   "residuMagenta": 0.0,
+   "contraste": 68.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-disque-frein",
+   "remplissage": 0.539,
+   "residuMagenta": 0.0,
+   "contraste": 53.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-disque-or",
+   "remplissage": 0.74,
+   "residuMagenta": 0.0,
+   "contraste": 58.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-drogue",
+   "remplissage": 0.577,
+   "residuMagenta": 0.0,
+   "contraste": 59.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-electronique",
+   "remplissage": 0.398,
+   "residuMagenta": 0.0,
+   "contraste": 63.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-emblem-voiture",
+   "remplissage": 0.411,
+   "residuMagenta": 0.0,
+   "contraste": 69.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-entrepot",
+   "remplissage": 0.479,
+   "residuMagenta": 0.0,
+   "contraste": 36.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-entretien-arme",
+   "remplissage": 0.481,
+   "residuMagenta": 0.0,
+   "contraste": 53.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-equipement",
+   "remplissage": 0.577,
+   "residuMagenta": 0.0,
+   "contraste": 55.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-equipement-guerre-electronique",
+   "remplissage": 0.475,
+   "residuMagenta": 0.0,
+   "contraste": 52.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-etabli",
+   "remplissage": 0.231,
+   "residuMagenta": 0.0,
+   "contraste": 57.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-etagere",
+   "remplissage": 0.454,
+   "residuMagenta": 0.0,
+   "contraste": 45.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-flacon",
+   "remplissage": 0.324,
+   "residuMagenta": 0.0,
+   "contraste": 47.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-flacon-complements",
+   "remplissage": 0.568,
+   "residuMagenta": 0.0,
+   "contraste": 62.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-flacon-liquide",
+   "remplissage": 0.566,
+   "residuMagenta": 0.0,
+   "contraste": 47.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-flacon-vaccin",
+   "remplissage": 0.476,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-fusible",
+   "remplissage": 0.664,
+   "residuMagenta": 0.0,
+   "contraste": 53.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-gemme",
+   "remplissage": 0.42,
+   "residuMagenta": 0.0,
+   "contraste": 43.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-gemme-emeraude",
+   "remplissage": 0.364,
+   "residuMagenta": 0.0,
+   "contraste": 52.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-gemme-rubis",
+   "remplissage": 0.327,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-gilet-leger",
+   "remplissage": 0.72,
+   "residuMagenta": 0.0,
+   "contraste": 50.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-glucometre",
+   "remplissage": 0.584,
+   "residuMagenta": 0.0,
+   "contraste": 55.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-graisse-arme",
+   "remplissage": 0.596,
+   "residuMagenta": 0.0,
+   "contraste": 48.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-helicoptere",
+   "remplissage": 0.264,
+   "residuMagenta": 0.0,
+   "contraste": 60.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-action-camera-1-full",
+   "remplissage": 0.654,
+   "residuMagenta": 0.0,
+   "contraste": 42.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-action-camera-2",
+   "remplissage": 0.656,
+   "residuMagenta": 0.0,
+   "contraste": 52.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-action-camera-2-full",
+   "remplissage": 0.621,
+   "residuMagenta": 0.0,
+   "contraste": 47.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-action-camera-3",
+   "remplissage": 0.614,
+   "residuMagenta": 0.0,
+   "contraste": 46.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-action-camera-3-full",
+   "remplissage": 0.652,
+   "residuMagenta": 0.0,
+   "contraste": 60.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-alarm-system-location-alarm-1",
+   "remplissage": 0.777,
+   "residuMagenta": 0.0,
+   "contraste": 47.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-alarm-system-personal-alarm-1",
+   "remplissage": 0.772,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-amber-shift-bottle",
+   "remplissage": 0.419,
+   "residuMagenta": 0.0,
+   "contraste": 41.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-amina-ring",
+   "remplissage": 0.484,
+   "residuMagenta": 0.0,
+   "contraste": 59.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-bad-habit-deck",
+   "remplissage": 0.605,
+   "residuMagenta": 0.0,
+   "contraste": 27.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ballistics-computer",
+   "remplissage": 0.747,
+   "residuMagenta": 0.0,
+   "contraste": 48.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-banknote-counter-1",
+   "remplissage": 0.544,
+   "residuMagenta": 0.0,
+   "contraste": 75.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-banknote-counter-2",
+   "remplissage": 0.517,
+   "residuMagenta": 0.0,
+   "contraste": 75.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-banknote-counter-3",
+   "remplissage": 0.532,
+   "residuMagenta": 0.0,
+   "contraste": 76.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-beat-head-headphones",
+   "remplissage": 0.391,
+   "residuMagenta": 0.0,
+   "contraste": 40.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-bench-vise",
+   "remplissage": 0.44,
+   "residuMagenta": 0.0,
+   "contraste": 44.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-big-egg-53",
+   "remplissage": 0.354,
+   "residuMagenta": 0.0,
+   "contraste": 54.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-black-pirate-bottle",
+   "remplissage": 0.424,
+   "residuMagenta": 0.0,
+   "contraste": 47.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-bolt-cutter-super-bolt-cutter",
+   "remplissage": 0.176,
+   "residuMagenta": 0.0,
+   "contraste": 47.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-bradley-sanderson-card",
+   "remplissage": 0.852,
+   "residuMagenta": 0.0,
+   "contraste": 53.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-broken-laptop",
+   "remplissage": 0.415,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-burex-condoms",
+   "remplissage": 0.752,
+   "residuMagenta": 0.0,
+   "contraste": 39.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-car-perfume",
+   "remplissage": 0.626,
+   "residuMagenta": 0.0,
+   "contraste": 46.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-saw",
+   "remplissage": 0.36,
+   "residuMagenta": 0.0,
+   "contraste": 50.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-sheet-1-full",
+   "remplissage": 0.611,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-sheet-2",
+   "remplissage": 0.788,
+   "residuMagenta": 0.0,
+   "contraste": 41.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-sheet-2-full",
+   "remplissage": 0.772,
+   "residuMagenta": 0.0,
+   "contraste": 43.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-sheet-3",
+   "remplissage": 0.774,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-sheet-3-full",
+   "remplissage": 0.781,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cargo-workbench",
+   "remplissage": 0.422,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cheap-antiques",
+   "remplissage": 0.451,
+   "residuMagenta": 0.0,
+   "contraste": 60.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cheap-car-stereo",
+   "remplissage": 0.715,
+   "residuMagenta": 0.0,
+   "contraste": 49.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-chemical-reactor-2",
+   "remplissage": 0.412,
+   "residuMagenta": 0.0,
+   "contraste": 47.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-chemical-reactor-3",
+   "remplissage": 0.404,
+   "residuMagenta": 0.0,
+   "contraste": 47.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-chewing-gum",
+   "remplissage": 0.238,
+   "residuMagenta": 0.0,
+   "contraste": 51.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-chronograph",
+   "remplissage": 0.509,
+   "residuMagenta": 0.0,
+   "contraste": 34.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-circum-360-camera",
+   "remplissage": 0.614,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-code-tablet-1-full",
+   "remplissage": 0.713,
+   "residuMagenta": 0.0,
+   "contraste": 38.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-collectitoy-2-figure",
+   "remplissage": 0.357,
+   "residuMagenta": 0.0,
+   "contraste": 44.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-collectitoy-3-figure",
+   "remplissage": 0.422,
+   "residuMagenta": 0.0,
+   "contraste": 48.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-collectitoy-4-figure",
+   "remplissage": 0.375,
+   "residuMagenta": 0.0,
+   "contraste": 48.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-collectitoy-x-ta",
+   "remplissage": 0.286,
+   "residuMagenta": 0.0,
+   "contraste": 64.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-context-condoms",
+   "remplissage": 0.806,
+   "residuMagenta": 0.0,
+   "contraste": 50.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-contraband-workbench",
+   "remplissage": 0.624,
+   "residuMagenta": 0.0,
+   "contraste": 49.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-copper-pitcher",
+   "remplissage": 0.438,
+   "residuMagenta": 0.0,
+   "contraste": 50.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-crystalline-powder-1",
+   "remplissage": 0.713,
+   "residuMagenta": 0.0,
+   "contraste": 62.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-crystalline-powder-2",
+   "remplissage": 0.678,
+   "residuMagenta": 0.0,
+   "contraste": 60.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-crystalline-powder-3",
+   "remplissage": 0.701,
+   "residuMagenta": 0.0,
+   "contraste": 56.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-cyber-collectible-knife",
+   "remplissage": 0.176,
+   "residuMagenta": 0.0,
+   "contraste": 54.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-damon-strickland-card",
+   "remplissage": 0.738,
+   "residuMagenta": 0.0,
+   "contraste": 53.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-dashcam",
+   "remplissage": 0.486,
+   "residuMagenta": 0.0,
+   "contraste": 35.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-decoder-2",
+   "remplissage": 0.552,
+   "residuMagenta": 0.0,
+   "contraste": 41.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-decoder-3",
+   "remplissage": 0.524,
+   "residuMagenta": 0.0,
+   "contraste": 61.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-deity-statue",
+   "remplissage": 0.342,
+   "residuMagenta": 0.0,
+   "contraste": 47.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-deposit-box-keys-1-full",
+   "remplissage": 0.256,
+   "residuMagenta": 0.0,
+   "contraste": 43.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-diamond-in-case",
+   "remplissage": 0.505,
+   "residuMagenta": 0.0001,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-digital-soul-comic-book",
+   "remplissage": 0.335,
+   "residuMagenta": 0.0,
+   "contraste": 51.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-drone-controller",
+   "remplissage": 0.398,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ds-max-headphones",
+   "remplissage": 0.413,
+   "residuMagenta": 0.0,
+   "contraste": 43.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-eason-mckinley-card",
+   "remplissage": 0.71,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-eclipse-bottle",
+   "remplissage": 0.318,
+   "residuMagenta": 0.0,
+   "contraste": 50.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-electrified-barbed-wire",
+   "remplissage": 0.351,
+   "residuMagenta": 0.0002,
+   "contraste": 53.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-electronic-fuse-2",
+   "remplissage": 0.582,
+   "residuMagenta": 0.0,
+   "contraste": 47.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-electronic-fuse-3",
+   "remplissage": 0.573,
+   "residuMagenta": 0.0,
+   "contraste": 46.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-electronic-fuse-4",
+   "remplissage": 0.699,
+   "residuMagenta": 0.0,
+   "contraste": 52.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-electronics",
+   "remplissage": 0.497,
+   "residuMagenta": 0.0,
+   "contraste": 59.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-eos-900-camera",
+   "remplissage": 0.603,
+   "residuMagenta": 0.0,
+   "contraste": 46.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-exotic-tool",
+   "remplissage": 0.224,
+   "residuMagenta": 0.0,
+   "contraste": 57.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-farm-fence",
+   "remplissage": 0.475,
+   "residuMagenta": 0.0,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-field-stove",
+   "remplissage": 0.537,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-first-aid-cabinet",
+   "remplissage": 0.775,
+   "residuMagenta": 0.0,
+   "contraste": 46.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-flers-perfume",
+   "remplissage": 0.433,
+   "residuMagenta": 0.0,
+   "contraste": 45.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-flip-ring-smartphone",
+   "remplissage": 0.487,
+   "residuMagenta": 0.0,
+   "contraste": 58.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-fluffy-handcuffs",
+   "remplissage": 0.423,
+   "residuMagenta": 0.0,
+   "contraste": 59.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-frag-grenade",
+   "remplissage": 0.494,
+   "residuMagenta": 0.0,
+   "contraste": 44.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-fragile-figurine",
+   "remplissage": 0.157,
+   "residuMagenta": 0.0,
+   "contraste": 64.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-g-flow-smartphone",
+   "remplissage": 0.607,
+   "residuMagenta": 0.0,
+   "contraste": 40.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-gas-grenade",
+   "remplissage": 0.381,
+   "residuMagenta": 0.0,
+   "contraste": 51.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-golden-cat-statue",
+   "remplissage": 0.649,
+   "residuMagenta": 0.0,
+   "contraste": 59.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-golden-jaguar-bottle",
+   "remplissage": 0.333,
+   "residuMagenta": 0.0,
+   "contraste": 48.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-goodhouse-toaster",
+   "remplissage": 0.705,
+   "residuMagenta": 0.0,
+   "contraste": 64.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-grenade-launcher-shell",
+   "remplissage": 0.351,
+   "residuMagenta": 0.0,
+   "contraste": 49.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-grow-room",
+   "remplissage": 0.489,
+   "residuMagenta": 0.005,
+   "contraste": 42.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-guddi-earrings",
+   "remplissage": 0.509,
+   "residuMagenta": 0.0,
+   "contraste": 60.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-guddi-necklace",
+   "remplissage": 0.232,
+   "residuMagenta": 0.0,
+   "contraste": 58.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-gyroscope",
+   "remplissage": 0.408,
+   "residuMagenta": 0.0,
+   "contraste": 54.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-happy-forester-bottle",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0,
+   "contraste": 47.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-harley-wanger-card",
+   "remplissage": 0.703,
+   "residuMagenta": 0.0,
+   "contraste": 54.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-harvest-package-1",
+   "remplissage": 0.712,
+   "residuMagenta": 0.0,
+   "contraste": 51.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-harvest-package-2",
+   "remplissage": 0.666,
+   "residuMagenta": 0.0,
+   "contraste": 62.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-harvest-package-3",
+   "remplissage": 0.746,
+   "residuMagenta": 0.0,
+   "contraste": 51.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-hd-x900-graphics-card",
+   "remplissage": 0.497,
+   "residuMagenta": 0.0,
+   "contraste": 46.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-helgrim-comic-book",
+   "remplissage": 0.318,
+   "residuMagenta": 0.0,
+   "contraste": 44.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-helipad",
+   "remplissage": 0.476,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-high-performance-ecu",
+   "remplissage": 0.536,
+   "residuMagenta": 0.0,
+   "contraste": 51.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-high-precision-stove",
+   "remplissage": 0.42,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-hubrid-laptop",
+   "remplissage": 0.576,
+   "residuMagenta": 0.0,
+   "contraste": 43.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-id-card-5",
+   "remplissage": 0.795,
+   "residuMagenta": 0.0,
+   "contraste": 35.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-imperial-collectible-knife",
+   "remplissage": 0.198,
+   "residuMagenta": 0.0,
+   "contraste": 54.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-improved-ecu",
+   "remplissage": 0.563,
+   "residuMagenta": 0.0,
+   "contraste": 67.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-improved-evaporator",
+   "remplissage": 0.17,
+   "residuMagenta": 0.0,
+   "contraste": 61.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-improved-intercooler",
+   "remplissage": 0.56,
+   "residuMagenta": 0.0,
+   "contraste": 50.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-industrial-engine",
+   "remplissage": 0.647,
+   "residuMagenta": 0.0,
+   "contraste": 56.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-industrial-freezer-2",
+   "remplissage": 0.737,
+   "residuMagenta": 0.0,
+   "contraste": 35.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-industrial-freezer-3",
+   "remplissage": 0.707,
+   "residuMagenta": 0.0,
+   "contraste": 36.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-industrial-thermometer",
+   "remplissage": 0.629,
+   "residuMagenta": 0.0,
+   "contraste": 50.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-infinity-perfume",
+   "remplissage": 0.396,
+   "residuMagenta": 0.0,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-injector-2",
+   "remplissage": 0.312,
+   "residuMagenta": 0.0,
+   "contraste": 69.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-intercooler",
+   "remplissage": 0.592,
+   "residuMagenta": 0.0,
+   "contraste": 51.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ise-s770-camera",
+   "remplissage": 0.671,
+   "residuMagenta": 0.0,
+   "contraste": 51.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-jewelry-box",
+   "remplissage": 0.58,
+   "residuMagenta": 0.0,
+   "contraste": 44.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-jokers-choice-deck",
+   "remplissage": 0.768,
+   "residuMagenta": 0.0,
+   "contraste": 54.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-kairo-comic-book",
+   "remplissage": 0.344,
+   "residuMagenta": 0.0,
+   "contraste": 50.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-key-ten-do-console",
+   "remplissage": 0.572,
+   "residuMagenta": 0.0,
+   "contraste": 42.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-keycard-2",
+   "remplissage": 0.75,
+   "residuMagenta": 0.0,
+   "contraste": 40.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-king-s-reserve-bottle",
+   "remplissage": 0.341,
+   "residuMagenta": 0.0,
+   "contraste": 42.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-krystal-authority-bottle",
+   "remplissage": 0.389,
+   "residuMagenta": 0.0,
+   "contraste": 58.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-krystal-light-bottle",
+   "remplissage": 0.446,
+   "residuMagenta": 0.0,
+   "contraste": 48.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lab-table",
+   "remplissage": 0.214,
+   "residuMagenta": 0.0,
+   "contraste": 45.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-label-printer-1",
+   "remplissage": 0.486,
+   "residuMagenta": 0.0,
+   "contraste": 62.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-label-printer-2",
+   "remplissage": 0.542,
+   "residuMagenta": 0.0,
+   "contraste": 67.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lacrocas-perfume",
+   "remplissage": 0.445,
+   "residuMagenta": 0.0,
+   "contraste": 37.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-land-plot-title-1",
+   "remplissage": 0.677,
+   "residuMagenta": 0.0,
+   "contraste": 53.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-land-plot-title-2",
+   "remplissage": 0.68,
+   "residuMagenta": 0.0,
+   "contraste": 54.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-land-plot-title-3",
+   "remplissage": 0.674,
+   "residuMagenta": 0.0,
+   "contraste": 53.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-large-car-garage",
+   "remplissage": 0.585,
+   "residuMagenta": 0.0,
+   "contraste": 40.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-large-gift",
+   "remplissage": 0.709,
+   "residuMagenta": 0.0,
+   "contraste": 46.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-large-security-cabinet",
+   "remplissage": 0.643,
+   "residuMagenta": 0.0,
+   "contraste": 38.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-large-trunk-bags",
+   "remplissage": 0.736,
+   "residuMagenta": 0.0,
+   "contraste": 43.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-laser-rangefinder",
+   "remplissage": 0.53,
+   "residuMagenta": 0.0,
+   "contraste": 54.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lerrou-lighter",
+   "remplissage": 0.462,
+   "residuMagenta": 0.0,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-locksmith-tools",
+   "remplissage": 0.486,
+   "residuMagenta": 0.0,
+   "contraste": 57.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-loose-leaves",
+   "remplissage": 0.455,
+   "residuMagenta": 0.0,
+   "contraste": 61.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lost-wallet",
+   "remplissage": 0.714,
+   "residuMagenta": 0.0,
+   "contraste": 30.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lucky-shot-cigarettes",
+   "remplissage": 0.751,
+   "residuMagenta": 0.0,
+   "contraste": 59.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-lux-condoms",
+   "remplissage": 0.795,
+   "residuMagenta": 0.0,
+   "contraste": 37.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-maffi-earrings",
+   "remplissage": 0.196,
+   "residuMagenta": 0.0001,
+   "contraste": 58.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-maffi-necklace",
+   "remplissage": 0.121,
+   "residuMagenta": 0.0,
+   "contraste": 61.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-maffi-ring",
+   "remplissage": 0.642,
+   "residuMagenta": 0.0,
+   "contraste": 55.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-mansion",
+   "remplissage": 0.546,
+   "residuMagenta": 0.0,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-mask-comic-book",
+   "remplissage": 0.308,
+   "residuMagenta": 0.0,
+   "contraste": 48.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-maxwell-rivers-card",
+   "remplissage": 0.697,
+   "residuMagenta": 0.0,
+   "contraste": 54.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medicinal-ampule",
+   "remplissage": 0.216,
+   "residuMagenta": 0.0,
+   "contraste": 49.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medium-gift",
+   "remplissage": 0.694,
+   "residuMagenta": 0.0,
+   "contraste": 38.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medium-nightstand",
+   "remplissage": 0.69,
+   "residuMagenta": 0.0,
+   "contraste": 40.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medium-rack",
+   "remplissage": 0.701,
+   "residuMagenta": 0.0,
+   "contraste": 42.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medium-safe",
+   "remplissage": 0.751,
+   "residuMagenta": 0.0,
+   "contraste": 40.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-medium-security-cabinet",
+   "remplissage": 0.706,
+   "residuMagenta": 0.0,
+   "contraste": 48.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-mesh-fence",
+   "remplissage": 0.6,
+   "residuMagenta": 0.0141,
+   "contraste": 30.4,
+   "problemes": [
+    "résidu de fond 1.4 %"
+   ]
+  },
+  {
+   "id": "objet-i-metal-fence",
+   "remplissage": 0.688,
+   "residuMagenta": 0.0,
+   "contraste": 34.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-mini-drill",
+   "remplissage": 0.333,
+   "residuMagenta": 0.0,
+   "contraste": 56.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-modern-tactical-binoculars",
+   "remplissage": 0.601,
+   "residuMagenta": 0.0,
+   "contraste": 38.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-monolith-magazine",
+   "remplissage": 0.462,
+   "residuMagenta": 0.0,
+   "contraste": 33.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ms-mic-headphones",
+   "remplissage": 0.381,
+   "residuMagenta": 0.0,
+   "contraste": 53.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-msr-pro-laptop",
+   "remplissage": 0.533,
+   "residuMagenta": 0.0,
+   "contraste": 40.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-mystic-card-chronicles-deck",
+   "remplissage": 0.814,
+   "residuMagenta": 0.0,
+   "contraste": 50.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-nightfall-collectible-knife",
+   "remplissage": 0.192,
+   "residuMagenta": 0.0,
+   "contraste": 43.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-old-huba-cigars",
+   "remplissage": 0.561,
+   "residuMagenta": 0.0,
+   "contraste": 61.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-old-pocket-bottle",
+   "remplissage": 0.729,
+   "residuMagenta": 0.0,
+   "contraste": 35.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-omega-bottle",
+   "remplissage": 0.175,
+   "residuMagenta": 0.0,
+   "contraste": 51.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-omega-headphones",
+   "remplissage": 0.39,
+   "residuMagenta": 0.0,
+   "contraste": 47.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-opaline-magazine",
+   "remplissage": 0.814,
+   "residuMagenta": 0.0,
+   "contraste": 62.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ophthalmoscope",
+   "remplissage": 0.394,
+   "residuMagenta": 0.0,
+   "contraste": 59.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-p-verse-smartphone",
+   "remplissage": 0.505,
+   "residuMagenta": 0.0,
+   "contraste": 61.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-painkillers-2",
+   "remplissage": 0.771,
+   "residuMagenta": 0.0,
+   "contraste": 42.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-painting-3",
+   "remplissage": 0.86,
+   "residuMagenta": 0.0,
+   "contraste": 44.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-painting-picture-fake-1",
+   "remplissage": 0.853,
+   "residuMagenta": 0.0,
+   "contraste": 50.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-painting-picture-tube-1",
+   "remplissage": 0.474,
+   "residuMagenta": 0.0,
+   "contraste": 45.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-pardin-watch",
+   "remplissage": 0.509,
+   "residuMagenta": 0.0,
+   "contraste": 58.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-pd-station-laptop",
+   "remplissage": 0.636,
+   "residuMagenta": 0.0,
+   "contraste": 43.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-pegiuet-watch",
+   "remplissage": 0.569,
+   "residuMagenta": 0.0,
+   "contraste": 63.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-pistol-ammo",
+   "remplissage": 0.662,
+   "residuMagenta": 0.0,
+   "contraste": 47.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-plasma-cargo-cutter",
+   "remplissage": 0.208,
+   "residuMagenta": 0.0002,
+   "contraste": 53.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-platinum-disc",
+   "remplissage": 0.692,
+   "residuMagenta": 0.0,
+   "contraste": 62.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-playgirl-condoms",
+   "remplissage": 0.814,
+   "residuMagenta": 0.0,
+   "contraste": 51.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-plush-car-charm",
+   "remplissage": 0.318,
+   "residuMagenta": 0.0,
+   "contraste": 49.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-case",
+   "remplissage": 0.461,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-chips-100",
+   "remplissage": 0.553,
+   "residuMagenta": 0.0,
+   "contraste": 51.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-chips-25",
+   "remplissage": 0.6,
+   "residuMagenta": 0.0,
+   "contraste": 56.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-chips-5",
+   "remplissage": 0.593,
+   "residuMagenta": 0.0,
+   "contraste": 57.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-chips-50",
+   "remplissage": 0.755,
+   "residuMagenta": 0.0,
+   "contraste": 58.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-poker-powerplay-deck",
+   "remplissage": 0.792,
+   "residuMagenta": 0.0,
+   "contraste": 33.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-police-case",
+   "remplissage": 0.696,
+   "residuMagenta": 0.0,
+   "contraste": 39.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-police-radio-car-police-radio-1",
+   "remplissage": 0.278,
+   "residuMagenta": 0.0,
+   "contraste": 40.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-powder",
+   "remplissage": 0.5,
+   "residuMagenta": 0.0,
+   "contraste": 83.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-premium-car-compressor",
+   "remplissage": 0.621,
+   "residuMagenta": 0.0,
+   "contraste": 65.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-premium-car-stereo",
+   "remplissage": 0.592,
+   "residuMagenta": 0.0,
+   "contraste": 56.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-premium-dashcam",
+   "remplissage": 0.502,
+   "residuMagenta": 0.0,
+   "contraste": 45.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-premium-multitool",
+   "remplissage": 0.208,
+   "residuMagenta": 0.0,
+   "contraste": 59.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-professional-gun-cleaning-kit",
+   "remplissage": 0.684,
+   "residuMagenta": 0.0,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-professional-gun-grease",
+   "remplissage": 0.22,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-quality-refrigerant",
+   "remplissage": 0.521,
+   "residuMagenta": 0.0006,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-racing-rotor",
+   "remplissage": 0.617,
+   "residuMagenta": 0.0,
+   "contraste": 51.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-redolive-lighter",
+   "remplissage": 0.519,
+   "residuMagenta": 0.0,
+   "contraste": 43.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-refier-necklace",
+   "remplissage": 0.248,
+   "residuMagenta": 0.0,
+   "contraste": 54.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-refined-gunpowder-kit",
+   "remplissage": 0.505,
+   "residuMagenta": 0.0,
+   "contraste": 55.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-reinforced-carabiner",
+   "remplissage": 0.29,
+   "residuMagenta": 0.0,
+   "contraste": 58.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-reinforced-cargo-rack",
+   "remplissage": 0.45,
+   "residuMagenta": 0.0,
+   "contraste": 49.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-reinforced-steering-rack",
+   "remplissage": 0.309,
+   "residuMagenta": 0.0,
+   "contraste": 52.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-rg-7700-graphics-card",
+   "remplissage": 0.519,
+   "residuMagenta": 0.0,
+   "contraste": 51.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-robber-matryoshka",
+   "remplissage": 0.461,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-12",
+   "remplissage": 0.317,
+   "residuMagenta": 0.0,
+   "contraste": 38.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-13",
+   "remplissage": 0.09,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-2",
+   "remplissage": 0.286,
+   "residuMagenta": 0.0,
+   "contraste": 37.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-3",
+   "remplissage": 0.287,
+   "residuMagenta": 0.0,
+   "contraste": 53.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-4",
+   "remplissage": 0.095,
+   "residuMagenta": 0.0,
+   "contraste": 44.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-5",
+   "remplissage": 0.309,
+   "residuMagenta": 0.0,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-6",
+   "remplissage": 0.283,
+   "residuMagenta": 0.0,
+   "contraste": 44.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-7",
+   "remplissage": 0.364,
+   "residuMagenta": 0.0,
+   "contraste": 46.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-8",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0,
+   "contraste": 44.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-room-key-9",
+   "remplissage": 0.305,
+   "residuMagenta": 0.0,
+   "contraste": 54.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-rosefield-bottle",
+   "remplissage": 0.359,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-11",
+   "remplissage": 0.265,
+   "residuMagenta": 0.0,
+   "contraste": 41.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-12",
+   "remplissage": 0.268,
+   "residuMagenta": 0.0,
+   "contraste": 46.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-13",
+   "remplissage": 0.093,
+   "residuMagenta": 0.0,
+   "contraste": 55.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-14",
+   "remplissage": 0.113,
+   "residuMagenta": 0.0,
+   "contraste": 47.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-2",
+   "remplissage": 0.263,
+   "residuMagenta": 0.0,
+   "contraste": 42.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-3",
+   "remplissage": 0.268,
+   "residuMagenta": 0.0,
+   "contraste": 48.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-4",
+   "remplissage": 0.091,
+   "residuMagenta": 0.0,
+   "contraste": 51.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-5",
+   "remplissage": 0.111,
+   "residuMagenta": 0.0,
+   "contraste": 54.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-6",
+   "remplissage": 0.089,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-7",
+   "remplissage": 0.308,
+   "residuMagenta": 0.0,
+   "contraste": 40.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-safe-key-8",
+   "remplissage": 0.138,
+   "residuMagenta": 0.0,
+   "contraste": 52.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-settlement-title-1",
+   "remplissage": 0.671,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-settlement-title-2",
+   "remplissage": 0.651,
+   "residuMagenta": 0.0,
+   "contraste": 50.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-settlement-title-3",
+   "remplissage": 0.683,
+   "residuMagenta": 0.0,
+   "contraste": 51.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-severka-bottle",
+   "remplissage": 0.424,
+   "residuMagenta": 0.0,
+   "contraste": 56.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-shade-collectible-knife",
+   "remplissage": 0.17,
+   "residuMagenta": 0.0,
+   "contraste": 41.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-sheriff-matryoshka",
+   "remplissage": 0.441,
+   "residuMagenta": 0.0,
+   "contraste": 58.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-shotgun-ammo",
+   "remplissage": 0.54,
+   "residuMagenta": 0.0,
+   "contraste": 45.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-skull-matryoshka",
+   "remplissage": 0.512,
+   "residuMagenta": 0.0,
+   "contraste": 64.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-skydragon-lighter",
+   "remplissage": 0.449,
+   "residuMagenta": 0.0,
+   "contraste": 54.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-gift",
+   "remplissage": 0.578,
+   "residuMagenta": 0.0,
+   "contraste": 43.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-house",
+   "remplissage": 0.563,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-nightstand",
+   "remplissage": 0.703,
+   "residuMagenta": 0.0,
+   "contraste": 41.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-rack",
+   "remplissage": 0.66,
+   "residuMagenta": 0.0,
+   "contraste": 40.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-safe",
+   "remplissage": 0.729,
+   "residuMagenta": 0.0,
+   "contraste": 39.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-small-security-cabinet",
+   "remplissage": 0.68,
+   "residuMagenta": 0.0,
+   "contraste": 46.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-smg-ammo",
+   "remplissage": 0.62,
+   "residuMagenta": 0.0,
+   "contraste": 48.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-smoke-grenade",
+   "remplissage": 0.39,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-snap-snap-lighter",
+   "remplissage": 0.523,
+   "residuMagenta": 0.0,
+   "contraste": 40.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-spacious-trunk-bags",
+   "remplissage": 0.592,
+   "residuMagenta": 0.0,
+   "contraste": 52.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-special-collection",
+   "remplissage": 0.656,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-standard-gunpowder-kit",
+   "remplissage": 0.502,
+   "residuMagenta": 0.0,
+   "contraste": 48.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-steel-carabiner",
+   "remplissage": 0.285,
+   "residuMagenta": 0.0,
+   "contraste": 59.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-steel-plate-2",
+   "remplissage": 0.717,
+   "residuMagenta": 0.0,
+   "contraste": 55.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-steering-rack",
+   "remplissage": 0.332,
+   "residuMagenta": 0.0001,
+   "contraste": 53.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-stone-maiden-statue",
+   "remplissage": 0.331,
+   "residuMagenta": 0.0,
+   "contraste": 50.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-streamline-collectible-knife",
+   "remplissage": 0.268,
+   "residuMagenta": 0.0002,
+   "contraste": 34.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-sugar",
+   "remplissage": 0.417,
+   "residuMagenta": 0.0,
+   "contraste": 50.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-sugi-earrings",
+   "remplissage": 0.306,
+   "residuMagenta": 0.0014,
+   "contraste": 69.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-sugi-ring",
+   "remplissage": 0.545,
+   "residuMagenta": 0.0001,
+   "contraste": 54.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-superdryer-hairdryer",
+   "remplissage": 0.188,
+   "residuMagenta": 0.0,
+   "contraste": 71.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-sus-vilo-laptop",
+   "remplissage": 0.459,
+   "residuMagenta": 0.0,
+   "contraste": 45.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-synthetic-gun-grease",
+   "remplissage": 0.167,
+   "residuMagenta": 0.0,
+   "contraste": 55.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tactical-binoculars",
+   "remplissage": 0.634,
+   "residuMagenta": 0.0,
+   "contraste": 38.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tactical-carabiner",
+   "remplissage": 0.292,
+   "residuMagenta": 0.0001,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tactical-gun-cleaning-kit",
+   "remplissage": 0.733,
+   "residuMagenta": 0.0,
+   "contraste": 42.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tactical-multitool",
+   "remplissage": 0.357,
+   "residuMagenta": 0.0,
+   "contraste": 46.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tactical-sensor",
+   "remplissage": 0.335,
+   "residuMagenta": 0.0,
+   "contraste": 46.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tadashi-comic-book",
+   "remplissage": 0.365,
+   "residuMagenta": 0.0,
+   "contraste": 50.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tool-box-cargo-exchange-workbench-additional-dou",
+   "remplissage": 0.666,
+   "residuMagenta": 0.0,
+   "contraste": 33.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tool-box-cargo-exchange-workbench-additional-slo",
+   "remplissage": 0.676,
+   "residuMagenta": 0.0,
+   "contraste": 45.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-topaz-in-case",
+   "remplissage": 0.505,
+   "residuMagenta": 0.0,
+   "contraste": 50.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-trailer",
+   "remplissage": 0.626,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-trash",
+   "remplissage": 0.461,
+   "residuMagenta": 0.0,
+   "contraste": 62.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-trent-carver-card",
+   "remplissage": 0.702,
+   "residuMagenta": 0.0,
+   "contraste": 53.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-trio-perfume",
+   "remplissage": 0.797,
+   "residuMagenta": 0.0,
+   "contraste": 41.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-trunk-bags",
+   "remplissage": 0.7,
+   "residuMagenta": 0.0,
+   "contraste": 35.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-turbo-kit",
+   "remplissage": 0.491,
+   "residuMagenta": 0.0,
+   "contraste": 50.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-tuver-phone",
+   "remplissage": 0.429,
+   "residuMagenta": 0.0,
+   "contraste": 52.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-u-pax-parcel",
+   "remplissage": 0.645,
+   "residuMagenta": 0.0,
+   "contraste": 42.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-unique-collection",
+   "remplissage": 0.515,
+   "residuMagenta": 0.0,
+   "contraste": 45.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-usb-hacking-tool-1-full",
+   "remplissage": 0.422,
+   "residuMagenta": 0.0,
+   "contraste": 36.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-utab-laptop",
+   "remplissage": 0.647,
+   "residuMagenta": 0.0,
+   "contraste": 43.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-uv-lamp",
+   "remplissage": 0.474,
+   "residuMagenta": 0.0006,
+   "contraste": 56.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-velvet-dynasty-bottle",
+   "remplissage": 0.366,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-velvet-riot-magazine",
+   "remplissage": 0.817,
+   "residuMagenta": 0.0,
+   "contraste": 40.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-versatile-pouch-2",
+   "remplissage": 0.8,
+   "residuMagenta": 0.0,
+   "contraste": 42.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-versatile-pouch-4",
+   "remplissage": 0.769,
+   "residuMagenta": 0.0,
+   "contraste": 50.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-versia-magazine",
+   "remplissage": 0.611,
+   "residuMagenta": 0.0,
+   "contraste": 36.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-vial-with-liquid",
+   "remplissage": 0.311,
+   "residuMagenta": 0.0,
+   "contraste": 57.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-vial-with-supplements",
+   "remplissage": 0.489,
+   "residuMagenta": 0.0,
+   "contraste": 56.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-vial-with-vaccine",
+   "remplissage": 0.434,
+   "residuMagenta": 0.0,
+   "contraste": 41.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-vitamin-e",
+   "remplissage": 0.442,
+   "residuMagenta": 0.0,
+   "contraste": 49.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-warehouse",
+   "remplissage": 0.628,
+   "residuMagenta": 0.0,
+   "contraste": 42.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-water-pump",
+   "remplissage": 0.463,
+   "residuMagenta": 0.0,
+   "contraste": 46.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-wish-ring",
+   "remplissage": 0.543,
+   "residuMagenta": 0.0,
+   "contraste": 68.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-wooden-figure",
+   "remplissage": 0.303,
+   "residuMagenta": 0.0,
+   "contraste": 50.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-wooden-totem",
+   "remplissage": 0.544,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-workshop",
+   "remplissage": 0.565,
+   "residuMagenta": 0.0,
+   "contraste": 52.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-x-station-console",
+   "remplissage": 0.537,
+   "residuMagenta": 0.0,
+   "contraste": 75.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-x-station-vr-console",
+   "remplissage": 0.429,
+   "residuMagenta": 0.0,
+   "contraste": 63.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-zipit-condoms",
+   "remplissage": 0.815,
+   "residuMagenta": 0.0,
+   "contraste": 36.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-i-ztx-console",
+   "remplissage": 0.574,
+   "residuMagenta": 0.0,
+   "contraste": 48.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-imageur-thermique",
+   "remplissage": 0.421,
+   "residuMagenta": 0.0,
+   "contraste": 62.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-insigne",
+   "remplissage": 0.543,
+   "residuMagenta": 0.0,
+   "contraste": 57.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-insigne-capitaine",
+   "remplissage": 0.61,
+   "residuMagenta": 0.0,
+   "contraste": 58.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-insigne-lieutenant",
+   "remplissage": 0.582,
+   "residuMagenta": 0.0,
+   "contraste": 58.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-insigne-sergent",
+   "remplissage": 0.637,
+   "residuMagenta": 0.0,
+   "contraste": 56.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-jeton",
+   "remplissage": 0.443,
+   "residuMagenta": 0.0,
+   "contraste": 51.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-jumelles",
+   "remplissage": 0.486,
+   "residuMagenta": 0.0,
+   "contraste": 36.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-kit-poudre",
+   "remplissage": 0.644,
+   "residuMagenta": 0.0,
+   "contraste": 59.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-laboratoire",
+   "remplissage": 0.308,
+   "residuMagenta": 0.0001,
+   "contraste": 44.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-lampe-torche",
+   "remplissage": 0.477,
+   "residuMagenta": 0.0,
+   "contraste": 55.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-liasse",
+   "remplissage": 0.531,
+   "residuMagenta": 0.0,
+   "contraste": 74.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-lingot",
+   "remplissage": 0.546,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-machine-labo",
+   "remplissage": 0.401,
+   "residuMagenta": 0.0,
+   "contraste": 56.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-medical",
+   "remplissage": 0.473,
+   "residuMagenta": 0.0,
+   "contraste": 52.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-meuble",
+   "remplissage": 0.718,
+   "residuMagenta": 0.0,
+   "contraste": 38.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-microscope",
+   "remplissage": 0.347,
+   "residuMagenta": 0.0,
+   "contraste": 56.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-montre",
+   "remplissage": 0.455,
+   "residuMagenta": 0.0,
+   "contraste": 57.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-montre-acier",
+   "remplissage": 0.511,
+   "residuMagenta": 0.0,
+   "contraste": 70.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-montre-or",
+   "remplissage": 0.501,
+   "residuMagenta": 0.0,
+   "contraste": 63.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-montre-sport",
+   "remplissage": 0.523,
+   "residuMagenta": 0.0,
+   "contraste": 57.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-moteur-industriel",
+   "remplissage": 0.518,
+   "residuMagenta": 0.0,
+   "contraste": 54.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-mousqueton",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0,
+   "contraste": 64.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-multi-outil",
+   "remplissage": 0.154,
+   "residuMagenta": 0.0,
+   "contraste": 57.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-optique",
+   "remplissage": 0.436,
+   "residuMagenta": 0.0,
+   "contraste": 32.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-ordinateur",
+   "remplissage": 0.452,
+   "residuMagenta": 0.0,
+   "contraste": 48.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-outil",
+   "remplissage": 0.242,
+   "residuMagenta": 0.0,
+   "contraste": 48.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-outil-usb",
+   "remplissage": 0.314,
+   "residuMagenta": 0.0,
+   "contraste": 52.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-parfum",
+   "remplissage": 0.55,
+   "residuMagenta": 0.0,
+   "contraste": 37.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-perceuse",
+   "remplissage": 0.323,
+   "residuMagenta": 0.0,
+   "contraste": 56.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-phare-voiture",
+   "remplissage": 0.518,
+   "residuMagenta": 0.0,
+   "contraste": 62.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-pickup",
+   "remplissage": 0.474,
+   "residuMagenta": 0.0,
+   "contraste": 49.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-piece-moteur",
+   "remplissage": 0.394,
+   "residuMagenta": 0.0,
+   "contraste": 64.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-piece-vehicule",
+   "remplissage": 0.504,
+   "residuMagenta": 0.0,
+   "contraste": 64.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-pieces-arme",
+   "remplissage": 0.448,
+   "residuMagenta": 0.0,
+   "contraste": 62.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-pieces-voiture",
+   "remplissage": 0.593,
+   "residuMagenta": 0.0,
+   "contraste": 53.5,
+   "problemes": []
+  },
+  {
+   "id": "objet-plaque-acier",
+   "remplissage": 0.623,
+   "residuMagenta": 0.0,
+   "contraste": 41.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-plaquette-pilules",
+   "remplissage": 0.679,
+   "residuMagenta": 0.0,
+   "contraste": 56.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-pont-elevateur",
+   "remplissage": 0.305,
+   "residuMagenta": 0.0,
+   "contraste": 49.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-porte-bagages",
+   "remplissage": 0.343,
+   "residuMagenta": 0.0,
+   "contraste": 48.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-porte-cles-course",
+   "remplissage": 0.271,
+   "residuMagenta": 0.0,
+   "contraste": 70.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-preuve",
+   "remplissage": 0.542,
+   "residuMagenta": 0.0,
+   "contraste": 49.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-produit-conso",
+   "remplissage": 0.431,
+   "residuMagenta": 0.0,
+   "contraste": 55.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-radio",
+   "remplissage": 0.304,
+   "residuMagenta": 0.0,
+   "contraste": 39.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-reacteur-chimique",
+   "remplissage": 0.481,
+   "residuMagenta": 0.0,
+   "contraste": 55.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-rechaud",
+   "remplissage": 0.591,
+   "residuMagenta": 0.0,
+   "contraste": 57.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-sac",
+   "remplissage": 0.672,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "objet-sac-sport",
+   "remplissage": 0.454,
+   "residuMagenta": 0.0,
+   "contraste": 38.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-sac-sport-bleu",
+   "remplissage": 0.461,
+   "residuMagenta": 0.0,
+   "contraste": 45.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-sac-sport-rouge",
+   "remplissage": 0.479,
+   "residuMagenta": 0.0,
+   "contraste": 45.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-sachet",
+   "remplissage": 0.428,
+   "residuMagenta": 0.0,
+   "contraste": 59.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-sacoche",
+   "remplissage": 0.689,
+   "residuMagenta": 0.0,
+   "contraste": 44.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-sacoche-noire",
+   "remplissage": 0.584,
+   "residuMagenta": 0.0,
+   "contraste": 47.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-sapin-parfume",
+   "remplissage": 0.364,
+   "residuMagenta": 0.0,
+   "contraste": 56.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-seringue",
+   "remplissage": 0.316,
+   "residuMagenta": 0.0,
+   "contraste": 68.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-statuette",
+   "remplissage": 0.408,
+   "residuMagenta": 0.0,
+   "contraste": 49.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-suv",
+   "remplissage": 0.521,
+   "residuMagenta": 0.0,
+   "contraste": 37.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-table-culture",
+   "remplissage": 0.447,
+   "residuMagenta": 0.0,
+   "contraste": 57.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-table-de-nuit",
+   "remplissage": 0.535,
+   "residuMagenta": 0.0,
+   "contraste": 44.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-tableau",
+   "remplissage": 0.697,
+   "residuMagenta": 0.0,
+   "contraste": 52.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-tablette-code",
+   "remplissage": 0.585,
+   "residuMagenta": 0.0,
+   "contraste": 56.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-tensiometre",
+   "remplissage": 0.413,
+   "residuMagenta": 0.0,
+   "contraste": 65.8,
+   "problemes": []
+  },
+  {
+   "id": "objet-thermometre",
+   "remplissage": 0.397,
+   "residuMagenta": 0.0,
+   "contraste": 71.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-titre-foncier",
+   "remplissage": 0.429,
+   "residuMagenta": 0.0,
+   "contraste": 69.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-trophee",
+   "remplissage": 0.362,
+   "residuMagenta": 0.0,
+   "contraste": 55.1,
+   "problemes": []
+  },
+  {
+   "id": "objet-turbo",
+   "remplissage": 0.497,
+   "residuMagenta": 0.0,
+   "contraste": 59.3,
+   "problemes": []
+  },
+  {
+   "id": "objet-van",
+   "remplissage": 0.576,
+   "residuMagenta": 0.0,
+   "contraste": 67.7,
+   "problemes": []
+  },
+  {
+   "id": "objet-vin",
+   "remplissage": 0.414,
+   "residuMagenta": 0.0,
+   "contraste": 66.9,
+   "problemes": []
+  },
+  {
+   "id": "objet-vodka",
+   "remplissage": 0.452,
+   "residuMagenta": 0.0,
+   "contraste": 57.6,
+   "problemes": []
+  },
+  {
+   "id": "objet-voiture",
+   "remplissage": 0.407,
+   "residuMagenta": 0.0,
+   "contraste": 52.0,
+   "problemes": []
+  },
+  {
+   "id": "objet-volant",
+   "remplissage": 0.338,
+   "residuMagenta": 0.0,
+   "contraste": 55.2,
+   "problemes": []
+  },
+  {
+   "id": "objet-whisky",
+   "remplissage": 0.374,
+   "residuMagenta": 0.0,
+   "contraste": 38.1,
+   "problemes": []
+  },
+  {
+   "id": "outil-annonces",
+   "remplissage": 0.313,
+   "residuMagenta": 0.0,
+   "contraste": 52.7,
+   "problemes": []
+  },
+  {
+   "id": "outil-annuaire",
+   "remplissage": 0.644,
+   "residuMagenta": 0.0,
+   "contraste": 54.0,
+   "problemes": []
+  },
+  {
+   "id": "outil-briefing",
+   "remplissage": 0.353,
+   "residuMagenta": 0.0,
+   "contraste": 57.4,
+   "problemes": []
+  },
+  {
+   "id": "outil-calendrier",
+   "remplissage": 0.535,
+   "residuMagenta": 0.0,
+   "contraste": 31.9,
+   "problemes": []
+  },
+  {
+   "id": "outil-composition",
+   "remplissage": 0.682,
+   "residuMagenta": 0.0,
+   "contraste": 34.6,
+   "problemes": []
+  },
+  {
+   "id": "outil-disponibilites",
+   "remplissage": 0.361,
+   "residuMagenta": 0.0,
+   "contraste": 47.0,
+   "problemes": []
+  },
+  {
+   "id": "outil-preparation",
+   "remplissage": 0.491,
+   "residuMagenta": 0.0,
+   "contraste": 37.9,
+   "problemes": []
+  },
+  {
+   "id": "outil-rappels",
+   "remplissage": 0.358,
+   "residuMagenta": 0.0,
+   "contraste": 33.3,
+   "problemes": []
+  },
+  {
+   "id": "outil-roles",
+   "remplissage": 0.25,
+   "residuMagenta": 0.0,
+   "contraste": 48.8,
+   "problemes": []
+  },
+  {
+   "id": "pocket-aide-memoire",
+   "remplissage": 0.484,
+   "residuMagenta": 0.0,
+   "contraste": 63.6,
+   "problemes": []
+  },
+  {
+   "id": "pocket-installer",
+   "remplissage": 0.419,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "pocket-minuteur",
+   "remplissage": 0.42,
+   "residuMagenta": 0.0,
+   "contraste": 53.3,
+   "problemes": []
+  },
+  {
+   "id": "profil-cadre-legendaire",
+   "remplissage": 0.36,
+   "residuMagenta": 0.0,
+   "contraste": 53.7,
+   "problemes": []
+  },
+  {
+   "id": "profil-cadre-vitrine",
+   "remplissage": 0.293,
+   "residuMagenta": 0.0,
+   "contraste": 47.7,
+   "problemes": []
+  },
+  {
+   "id": "recompense-caisse",
+   "remplissage": 0.438,
+   "residuMagenta": 0.0,
+   "contraste": 39.8,
+   "problemes": []
+  },
+  {
+   "id": "recompense-cle",
+   "remplissage": 0.168,
+   "residuMagenta": 0.0,
+   "contraste": 63.3,
+   "problemes": []
+  },
+  {
+   "id": "recompense-coffre",
+   "remplissage": 0.452,
+   "residuMagenta": 0.0,
+   "contraste": 47.3,
+   "problemes": []
+  },
+  {
+   "id": "recompense-jeton",
+   "remplissage": 0.558,
+   "residuMagenta": 0.0,
+   "contraste": 48.0,
+   "problemes": []
+  },
+  {
+   "id": "recompense-secrete",
+   "remplissage": 0.371,
+   "residuMagenta": 0.0,
+   "contraste": 42.5,
+   "problemes": []
+  },
+  {
+   "id": "regle-declencheur",
+   "remplissage": 0.609,
+   "residuMagenta": 0.0,
+   "contraste": 34.7,
+   "problemes": []
+  },
+  {
+   "id": "regle-planifiee",
+   "remplissage": 0.541,
+   "residuMagenta": 0.0,
+   "contraste": 37.1,
+   "problemes": []
+  },
+  {
+   "id": "ruban-serie",
+   "remplissage": 0.161,
+   "residuMagenta": 0.0001,
+   "contraste": 39.4,
+   "problemes": []
+  },
+  {
+   "id": "saison-automne-sceau",
+   "remplissage": 0.585,
+   "residuMagenta": 0.0,
+   "contraste": 41.2,
+   "problemes": []
+  },
+  {
+   "id": "saison-ete-sceau",
+   "remplissage": 0.582,
+   "residuMagenta": 0.0,
+   "contraste": 41.8,
+   "problemes": []
+  },
+  {
+   "id": "saison-hiver-sceau",
+   "remplissage": 0.564,
+   "residuMagenta": 0.0,
+   "contraste": 51.4,
+   "problemes": []
+  },
+  {
+   "id": "saison-printemps-sceau",
+   "remplissage": 0.586,
+   "residuMagenta": 0.0,
+   "contraste": 40.9,
+   "problemes": []
+  },
+  {
+   "id": "saison-recompense",
+   "remplissage": 0.597,
+   "residuMagenta": 0.0,
+   "contraste": 46.5,
+   "problemes": []
+  },
+  {
+   "id": "saison-sceau",
+   "remplissage": 0.298,
+   "residuMagenta": 0.0,
+   "contraste": 57.4,
+   "problemes": []
+  },
+  {
+   "id": "salon-cible",
+   "remplissage": 0.396,
+   "residuMagenta": 0.0,
+   "contraste": 40.0,
+   "problemes": []
+  },
+  {
+   "id": "sceau-automne",
+   "remplissage": 0.456,
+   "residuMagenta": 0.0,
+   "contraste": 56.4,
+   "problemes": []
+  },
+  {
+   "id": "sceau-ete",
+   "remplissage": 0.455,
+   "residuMagenta": 0.0,
+   "contraste": 66.0,
+   "problemes": []
+  },
+  {
+   "id": "sceau-hiver",
+   "remplissage": 0.446,
+   "residuMagenta": 0.0,
+   "contraste": 69.6,
+   "problemes": []
+  },
+  {
+   "id": "sceau-printemps",
+   "remplissage": 0.451,
+   "residuMagenta": 0.0,
+   "contraste": 55.5,
+   "problemes": []
+  },
+  {
+   "id": "specialite-academie",
+   "remplissage": 0.589,
+   "residuMagenta": 0.0,
+   "contraste": 52.4,
+   "problemes": []
+  },
+  {
+   "id": "specialite-departs",
+   "remplissage": 0.59,
+   "residuMagenta": 0.0,
+   "contraste": 50.4,
+   "problemes": []
+  },
+  {
+   "id": "specialite-operations",
+   "remplissage": 0.587,
+   "residuMagenta": 0.0,
+   "contraste": 55.3,
+   "problemes": []
+  },
+  {
+   "id": "specialite-quiz",
+   "remplissage": 0.585,
+   "residuMagenta": 0.0,
+   "contraste": 57.5,
+   "problemes": []
+  },
+  {
+   "id": "titre-commun",
+   "remplissage": 0.369,
+   "residuMagenta": 0.0,
+   "contraste": 41.6,
+   "problemes": []
+  },
+  {
+   "id": "titre-epique",
+   "remplissage": 0.19,
+   "residuMagenta": 0.0002,
+   "contraste": 49.6,
+   "problemes": []
+  },
+  {
+   "id": "titre-legendaire",
+   "remplissage": 0.27,
+   "residuMagenta": 0.0,
+   "contraste": 53.1,
+   "problemes": []
+  },
+  {
+   "id": "titre-peu-commune",
+   "remplissage": 0.467,
+   "residuMagenta": 0.0,
+   "contraste": 35.8,
+   "problemes": []
+  },
+  {
+   "id": "titre-rare",
+   "remplissage": 0.406,
+   "residuMagenta": 0.0,
+   "contraste": 46.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-anciennete",
+   "remplissage": 0.237,
+   "residuMagenta": 0.0,
+   "contraste": 59.4,
+   "problemes": []
+  },
+  {
+   "id": "trophee-argent",
+   "remplissage": 0.325,
+   "residuMagenta": 0.0,
+   "contraste": 57.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-ascension",
+   "remplissage": 0.322,
+   "residuMagenta": 0.0,
+   "contraste": 64.3,
+   "problemes": []
+  },
+  {
+   "id": "trophee-bibliothecaire",
+   "remplissage": 0.18,
+   "residuMagenta": 0.0,
+   "contraste": 60.3,
+   "problemes": []
+  },
+  {
+   "id": "trophee-bienfaiteur",
+   "remplissage": 0.249,
+   "residuMagenta": 0.0004,
+   "contraste": 62.4,
+   "problemes": []
+  },
+  {
+   "id": "trophee-bronze",
+   "remplissage": 0.361,
+   "residuMagenta": 0.0,
+   "contraste": 40.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-butin",
+   "remplissage": 0.395,
+   "residuMagenta": 0.0,
+   "contraste": 44.5,
+   "problemes": []
+  },
+  {
+   "id": "trophee-collection",
+   "remplissage": 0.24,
+   "residuMagenta": 0.0001,
+   "contraste": 62.2,
+   "problemes": []
+  },
+  {
+   "id": "trophee-combat",
+   "remplissage": 0.272,
+   "residuMagenta": 0.0,
+   "contraste": 43.4,
+   "problemes": []
+  },
+  {
+   "id": "trophee-commandement",
+   "remplissage": 0.171,
+   "residuMagenta": 0.0,
+   "contraste": 44.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-couronne",
+   "remplissage": 0.399,
+   "residuMagenta": 0.0,
+   "contraste": 57.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-discretion",
+   "remplissage": 0.268,
+   "residuMagenta": 0.0,
+   "contraste": 48.9,
+   "problemes": []
+  },
+  {
+   "id": "trophee-endurance",
+   "remplissage": 0.296,
+   "residuMagenta": 0.0,
+   "contraste": 38.8,
+   "problemes": []
+  },
+  {
+   "id": "trophee-entraide",
+   "remplissage": 0.265,
+   "residuMagenta": 0.0,
+   "contraste": 38.1,
+   "problemes": []
+  },
+  {
+   "id": "trophee-erudit",
+   "remplissage": 0.217,
+   "residuMagenta": 0.0,
+   "contraste": 68.5,
+   "problemes": []
+  },
+  {
+   "id": "trophee-etudiant",
+   "remplissage": 0.327,
+   "residuMagenta": 0.0,
+   "contraste": 75.5,
+   "problemes": []
+  },
+  {
+   "id": "trophee-exploration",
+   "remplissage": 0.207,
+   "residuMagenta": 0.0,
+   "contraste": 48.7,
+   "problemes": []
+  },
+  {
+   "id": "trophee-logistique",
+   "remplissage": 0.327,
+   "residuMagenta": 0.0,
+   "contraste": 40.8,
+   "problemes": []
+  },
+  {
+   "id": "trophee-or",
+   "remplissage": 0.359,
+   "residuMagenta": 0.0,
+   "contraste": 37.8,
+   "problemes": []
+  },
+  {
+   "id": "trophee-precision",
+   "remplissage": 0.292,
+   "residuMagenta": 0.0,
+   "contraste": 40.4,
+   "problemes": []
+  },
+  {
+   "id": "trophee-presence",
+   "remplissage": 0.4,
+   "residuMagenta": 0.0005,
+   "contraste": 63.0,
+   "problemes": []
+  },
+  {
+   "id": "trophee-regulier",
+   "remplissage": 0.171,
+   "residuMagenta": 0.0,
+   "contraste": 65.9,
+   "problemes": []
+  },
+  {
+   "id": "trophee-saison",
+   "remplissage": 0.331,
+   "residuMagenta": 0.0,
+   "contraste": 60.7,
+   "problemes": []
+  },
+  {
+   "id": "univers-academy",
+   "remplissage": 0.262,
+   "residuMagenta": 0.0,
+   "contraste": 32.6,
+   "problemes": []
+  },
+  {
+   "id": "univers-banque",
+   "remplissage": 0.545,
+   "residuMagenta": 0.0,
+   "contraste": 29.0,
+   "problemes": []
+  },
+  {
+   "id": "univers-command-center",
+   "remplissage": 0.279,
+   "residuMagenta": 0.0,
+   "contraste": 46.1,
+   "problemes": []
+  },
+  {
+   "id": "univers-encyclopedie",
+   "remplissage": 0.585,
+   "residuMagenta": 0.0,
+   "contraste": 26.4,
+   "problemes": []
+  },
+  {
+   "id": "univers-intelligence",
+   "remplissage": 0.247,
+   "residuMagenta": 0.0,
+   "contraste": 50.7,
+   "problemes": []
+  },
+  {
+   "id": "univers-live",
+   "remplissage": 0.386,
+   "residuMagenta": 0.0,
+   "contraste": 42.9,
+   "problemes": []
+  },
+  {
+   "id": "univers-progression",
+   "remplissage": 0.49,
+   "residuMagenta": 0.0,
+   "contraste": 50.9,
+   "problemes": []
+  },
+  {
+   "id": "univers-qg",
+   "remplissage": 0.535,
+   "residuMagenta": 0.0,
+   "contraste": 46.7,
+   "problemes": []
+  },
+  {
+   "id": "univers-strategy",
+   "remplissage": 0.583,
+   "residuMagenta": 0.0,
+   "contraste": 54.4,
+   "problemes": []
+  },
+  {
+   "id": "vide-coffre",
+   "remplissage": 0.532,
+   "residuMagenta": 0.0,
+   "contraste": 31.2,
+   "problemes": []
+  },
+  {
+   "id": "vide-hors-ligne",
+   "remplissage": 0.254,
+   "residuMagenta": 0.0,
+   "contraste": 52.9,
+   "problemes": []
+  },
+  {
+   "id": "vide-recherche",
+   "remplissage": 0.316,
+   "residuMagenta": 0.0,
+   "contraste": 51.9,
+   "problemes": []
+  },
+  {
+   "id": "vide-salon",
+   "remplissage": 0.52,
+   "residuMagenta": 0.0,
+   "contraste": 57.0,
+   "problemes": []
+  }
+ ]
+}

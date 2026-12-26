@@ -128,11 +128,19 @@ export default async function WikiEntry({
           !EDITORIAL_KINDS.has(e.kind) &&
           e.kind !== 'HEIST' && <AttachToOperation csrfToken={ctx.csrfToken} items={[{ slug: e.slug, label: name }]} />}
         {e.outdatedNote && <p className="card border-signal/60 p-4 text-sm">{e.outdatedNote}</p>}
-        {(e.kind === 'WEAPON' || e.kind === 'VEHICLE') && (
-          <div className="card flex flex-wrap items-center gap-4 p-4">
-            <GameItemVisual slug={e.slug} kind={glyphKindOf(s(d.type) ?? s(d.typeFr))} className="h-14 w-40 u-text" />
-            <SilhouetteNote slug={e.slug} />
-          </div>
+        {(e.kind === 'WEAPON' || e.kind === 'VEHICLE' || e.kind === 'ITEM' || e.kind === 'ARMOR' || e.kind === 'KEY') && (
+          // 13.7.3 : l'illustration est affichée en grand (hauteur 14 rem sur téléphone, 18 rem sur ordinateur), comme pièce maîtresse de la fiche.
+          <figure className="card flex flex-col items-center gap-3 p-4 sm:p-6" data-object-art="">
+            <GameItemVisual
+              slug={e.slug}
+              kind={glyphKindOf(s(d.type) ?? s(d.typeFr), s(d.category) ?? s(d.categoryFr))}
+              className="h-56 w-full max-w-xl u-text sm:h-72"
+              imgClassName="object-contain"
+            />
+            <figcaption className="text-center">
+              <SilhouetteNote slug={e.slug} />
+            </figcaption>
+          </figure>
         )}
         <FactGrid facts={essentials(e.kind, d)} />
 

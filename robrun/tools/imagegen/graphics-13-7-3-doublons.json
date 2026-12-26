@@ -1,0 +1,71 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-i-room-key-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key with a round bronze tag on a keyring, aged bronze finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-room-key-9",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key with a black plastic fob on a keyring, silver key, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-room-key-7",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key with a long shaft and a teal enamel rectangular tag on a keyring, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-room-key-13",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key with an embossed copper-orange plate tag on a keyring, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-13",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a heart-shaped bow, no numbers, polished brass finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-14",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a square bow, no numbers, blackened oxidized steel finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-8",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a clover-shaped bow, no numbers, bright chrome silver finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with an ornate trefoil bow, no numbers, antique copper finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-6",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a round bow and a long double-bitted shaft, no numbers, gold finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-safe-key-5",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a forest-green enamel bow and a brass shaft, no numbers, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-versatile-pouch-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical utility pouch with buckled straps and a zipper pocket, olive drab canvas finish, one single object, whole object fully visible, centered"
+    }
+  ]
+}

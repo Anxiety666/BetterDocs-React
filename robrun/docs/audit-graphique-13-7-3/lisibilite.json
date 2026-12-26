@@ -1,0 +1,302 @@
+{
+ "medaille-commune": {
+  "ecart_16": 35.0,
+  "ecart_24": 36.2,
+  "ecart_32": 37.3
+ },
+ "medaille-epique": {
+  "ecart_16": 39.6,
+  "ecart_24": 41.7,
+  "ecart_32": 42.9
+ },
+ "medaille-honneur": {
+  "ecart_16": 24.1,
+  "ecart_24": 25.0,
+  "ecart_32": 25.9
+ },
+ "medaille-legendaire": {
+  "ecart_16": 36.3,
+  "ecart_24": 37.3,
+  "ecart_32": 38.2
+ },
+ "medaille-peu-commune": {
+  "ecart_16": 28.0,
+  "ecart_24": 28.5,
+  "ecart_32": 28.8
+ },
+ "medaille-rare": {
+  "ecart_16": 27.5,
+  "ecart_24": 28.0,
+  "ecart_32": 28.5
+ },
+ "specialite-academie": {
+  "ecart_16": 37.7,
+  "ecart_24": 39.3,
+  "ecart_32": 41.1
+ },
+ "specialite-departs": {
+  "ecart_16": 32.4,
+  "ecart_24": 34.0,
+  "ecart_32": 36.7
+ },
+ "specialite-operations": {
+  "ecart_16": 34.0,
+  "ecart_24": 39.8,
+  "ecart_32": 44.2
+ },
+ "specialite-quiz": {
+  "ecart_16": 48.7,
+  "ecart_24": 50.5,
+  "ecart_32": 52.7
+ },
+ "emb-academy": {
+  "ecart_16": 33.9,
+  "ecart_24": 36.9,
+  "ecart_32": 38.8
+ },
+ "emb-automation": {
+  "ecart_16": 38.9,
+  "ecart_24": 41.6,
+  "ecart_32": 43.5
+ },
+ "emb-command": {
+  "ecart_16": 34.3,
+  "ecart_24": 37.1,
+  "ecart_32": 38.6
+ },
+ "emb-discord": {
+  "ecart_16": 35.6,
+  "ecart_24": 39.0,
+  "ecart_32": 40.4
+ },
+ "emb-encyclopedie": {
+  "ecart_16": 38.0,
+  "ecart_24": 39.9,
+  "ecart_32": 41.2
+ },
+ "emb-intelligence": {
+  "ecart_16": 28.3,
+  "ecart_24": 30.3,
+  "ecart_32": 31.9
+ },
+ "emb-live": {
+  "ecart_16": 33.0,
+  "ecart_24": 35.3,
+  "ecart_32": 36.8
+ },
+ "emb-pocket": {
+  "ecart_16": 32.1,
+  "ecart_24": 33.4,
+  "ecart_32": 34.2
+ },
+ "emb-progression": {
+  "ecart_16": 35.7,
+  "ecart_24": 38.2,
+  "ecart_32": 39.7
+ },
+ "emb-quartier-general": {
+  "ecart_16": 38.1,
+  "ecart_24": 39.7,
+  "ecart_32": 40.2
+ },
+ "emb-strategy": {
+  "ecart_16": 31.9,
+  "ecart_24": 35.0,
+  "ecart_32": 36.9
+ },
+ "anneau-niveau-acier": {
+  "ecart_16": 20.8,
+  "ecart_24": 23.1,
+  "ecart_32": 24.8
+ },
+ "anneau-niveau-bronze": {
+  "ecart_16": 19.4,
+  "ecart_24": 20.6,
+  "ecart_32": 22.6
+ },
+ "anneau-niveau-mythe": {
+  "ecart_16": 22.7,
+  "ecart_24": 24.9,
+  "ecart_32": 27.0
+ },
+ "anneau-niveau-or": {
+  "ecart_16": 31.6,
+  "ecart_24": 34.7,
+  "ecart_32": 37.3
+ },
+ "ecusson-10": {
+  "ecart_16": 26.6,
+  "ecart_24": 28.8,
+  "ecart_32": 29.9
+ },
+ "ecusson-100": {
+  "ecart_16": 21.5,
+  "ecart_24": 22.7,
+  "ecart_32": 23.8
+ },
+ "ecusson-15": {
+  "ecart_16": 27.2,
+  "ecart_24": 29.2,
+  "ecart_32": 30.1
+ },
+ "ecusson-20": {
+  "ecart_16": 25.3,
+  "ecart_24": 27.2,
+  "ecart_32": 28.6
+ },
+ "ecusson-25": {
+  "ecart_16": 26.3,
+  "ecart_24": 27.0,
+  "ecart_32": 27.8
+ },
+ "ecusson-30": {
+  "ecart_16": 24.9,
+  "ecart_24": 25.6,
+  "ecart_32": 26.4
+ },
+ "ecusson-35": {
+  "ecart_16": 27.5,
+  "ecart_24": 28.8,
+  "ecart_32": 29.4
+ },
+ "ecusson-40": {
+  "ecart_16": 27.0,
+  "ecart_24": 27.9,
+  "ecart_32": 28.6
+ },
+ "ecusson-45": {
+  "ecart_16": 29.4,
+  "ecart_24": 30.1,
+  "ecart_32": 30.9
+ },
+ "ecusson-5": {
+  "ecart_16": 25.8,
+  "ecart_24": 27.6,
+  "ecart_32": 29.1
+ },
+ "ecusson-50": {
+  "ecart_16": 37.7,
+  "ecart_24": 39.2,
+  "ecart_32": 40.7
+ },
+ "ecusson-55": {
+  "ecart_16": 32.0,
+  "ecart_24": 33.4,
+  "ecart_32": 34.9
+ },
+ "ecusson-60": {
+  "ecart_16": 39.1,
+  "ecart_24": 41.0,
+  "ecart_32": 43.3
+ },
+ "ecusson-65": {
+  "ecart_16": 36.1,
+  "ecart_24": 37.7,
+  "ecart_32": 39.1
+ },
+ "ecusson-70": {
+  "ecart_16": 34.4,
+  "ecart_24": 35.8,
+  "ecart_32": 37.1
+ },
+ "ecusson-75": {
+  "ecart_16": 22.6,
+  "ecart_24": 23.8,
+  "ecart_32": 24.7
+ },
+ "ecusson-80": {
+  "ecart_16": 18.6,
+  "ecart_24": 20.1,
+  "ecart_32": 21.9
+ },
+ "ecusson-85": {
+  "ecart_16": 37.7,
+  "ecart_24": 41.1,
+  "ecart_32": 43.3
+ },
+ "ecusson-90": {
+  "ecart_16": 41.0,
+  "ecart_24": 43.5,
+  "ecart_32": 45.3
+ },
+ "ecusson-95": {
+  "ecart_16": 41.3,
+  "ecart_24": 43.8,
+  "ecart_32": 45.7
+ },
+ "grade-champion": {
+  "ecart_16": 32.6,
+  "ecart_24": 36.9,
+  "ecart_32": 39.9
+ },
+ "grade-eclaireur": {
+  "ecart_16": 39.6,
+  "ecart_24": 42.8,
+  "ecart_32": 44.6
+ },
+ "grade-fondateur": {
+  "ecart_16": 27.6,
+  "ecart_24": 30.1,
+  "ecart_32": 31.2
+ },
+ "grade-legende": {
+  "ecart_16": 46.1,
+  "ecart_24": 47.8,
+  "ecart_32": 49.4
+ },
+ "grade-maitre": {
+  "ecart_16": 31.3,
+  "ecart_24": 34.3,
+  "ecart_32": 36.1
+ },
+ "grade-sentinelle": {
+  "ecart_16": 19.8,
+  "ecart_24": 23.0,
+  "ecart_32": 24.8
+ },
+ "grade-sommet": {
+  "ecart_16": 25.8,
+  "ecart_24": 26.8,
+  "ecart_32": 27.5
+ },
+ "grade-strategiste": {
+  "ecart_16": 27.8,
+  "ecart_24": 29.2,
+  "ecart_32": 31.2
+ },
+ "grade-tacticien": {
+  "ecart_16": 43.4,
+  "ecart_24": 47.3,
+  "ecart_32": 49.2
+ },
+ "grade-vanguard": {
+  "ecart_16": 17.9,
+  "ecart_24": 19.6,
+  "ecart_32": 20.5
+ },
+ "niveau-1": {
+  "ecart_16": 38.9,
+  "ecart_24": 39.8,
+  "ecart_32": 40.8
+ },
+ "niveau-2": {
+  "ecart_16": 33.2,
+  "ecart_24": 35.2,
+  "ecart_32": 36.4
+ },
+ "niveau-3": {
+  "ecart_16": 47.0,
+  "ecart_24": 48.9,
+  "ecart_32": 50.4
+ },
+ "niveau-4": {
+  "ecart_16": 50.5,
+  "ecart_24": 51.7,
+  "ecart_32": 53.1
+ },
+ "niveau-5": {
+  "ecart_16": 37.7,
+  "ecart_24": 39.1,
+  "ecart_32": 40.3
+ }
+}
