@@ -47,3 +47,10 @@ assets/illustrations/premium-graphics-13-7-2/*/masters/
 assets/illustrations/premium-graphics-13-7-2/*/controle/
 assets/illustrations/premium-graphics-13-7-2/*/originaux/
 assets/illustrations/imagegen/graphics-13-7-2/**/*.png
+
+# Phase 13.7.4 : rendus bruts, masters, originaux, contrôles et anciennes versions (non commités, comme les phases précédentes)
+assets/illustrations/imagegen/graphics-13-7-4/
+assets/illustrations/premium-13-7-4/masters/
+assets/illustrations/premium-13-7-4/originaux/
+assets/illustrations/premium-13-7-4/controle/
+assets/illustrations/premium-13-7-4/avant/
