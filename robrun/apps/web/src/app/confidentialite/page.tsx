@@ -300,6 +300,34 @@ const sections: LegalSection[] = [
     ),
   },
   {
+    id: 'centre-discord',
+    title: 'Centre Discord de l’administration',
+    body: (
+      <>
+        <p>
+          Les administrateurs autorisés peuvent, depuis le site, consulter à la demande les messages de salons de ce serveur Discord et
+          publier des messages sous l&apos;identité du bot El Zobbot. Cette fonction est désactivée par défaut et réservée aux
+          administrateurs principaux, sauf délégation explicite.
+        </p>
+        <ul>
+          <li>
+            <strong>Aucune copie des conversations.</strong> Les messages sont lus en direct auprès de Discord, affichés dans le navigateur
+            de l&apos;administrateur puis oubliés : le site n&apos;en conserve ni le texte, ni les pièces jointes. Seuls les salons que
+            l&apos;administrateur a le droit de voir sur Discord sont lisibles ; les messages privés ne sont jamais accessibles.
+          </li>
+          <li>
+            <strong>Journal des actions.</strong> Chaque envoi, modification ou suppression par le bot est enregistré avec
+            l&apos;administrateur qui l&apos;a fait, le salon, l&apos;identifiant du message, la date et le résultat — sans le contenu des
+            conversations. Ce journal suit la durée de conservation du journal d&apos;audit.
+          </li>
+          <li>
+            <strong>Brouillons et modèles.</strong> Seul le texte écrit par l&apos;administrateur est conservé, jusqu&apos;à sa suppression.
+          </li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: 'securite',
     title: 'Sécurité',
     body: (

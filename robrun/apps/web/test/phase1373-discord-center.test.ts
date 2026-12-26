@@ -198,6 +198,18 @@ describe('13.7.3 — consultation', () => {
   });
 });
 
+describe('13.7.3 — journal d’ouverture', () => {
+  it('l’ouverture d’un salon est journalisée une fois ; suivi (`after`) et rafraîchissement périodique (`refresh=1`) ne le sont pas', async () => {
+    const count = () => testPrisma().auditLog.count({ where: { action: 'discord_center.channel_opened' } });
+    const before = await count();
+    expect((await read(reader, CH_PUB)).status).toBe(200);
+    expect(await count()).toBe(before + 1);
+    expect((await read(reader, CH_PUB, '?refresh=1&limit=50')).status).toBe(200);
+    expect((await read(reader, CH_PUB, '?after=700000000000000001')).status).toBe(200);
+    expect(await count()).toBe(before + 1);
+  });
+});
+
 describe('13.7.3 — envoi sous l’identité du bot', () => {
   it('envoie un message, un seul, avec journal attribué à l’administrateur', async () => {
     const k = key();

@@ -10,7 +10,7 @@ from scipy import ndimage as ndi
 SRC, SEED, M, ICONS, IDS = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5].split(',')
 SIZES = [32, 48, 64, 96, 128, 256, 512]
 # Ligne de base de l'objet (px, source 1024) relevée à l'œil sur l'original : au-dessous = sol, reflet ou ombre.
-BASE = {'objet-boucles-perles': 706, 'objet-insigne-capitaine': 842, 'objet-carte-acces-doree': 846}
+BASE = {'emb-discord': 822, 'vide-salon': 690, 'objet-boucles-perles': 706, 'objet-insigne-capitaine': 842, 'objet-carte-acces-doree': 846}
 for ident in IDS:
     img = Image.open(os.path.join(SRC, f'{ident}-{SEED}.png')).convert('RGB')
     a = np.array(img).astype(np.float32)

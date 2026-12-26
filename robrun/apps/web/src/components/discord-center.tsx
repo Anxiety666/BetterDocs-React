@@ -124,6 +124,24 @@ const ERR: Record<string, string> = {
   confirmation_mention_collective: 'Mention collective : recopiez la phrase de confirmation.',
 };
 
+/** Avatar Discord ; si l'image ne charge pas (hors ligne, CDN bloqué), repli sur l'initiale. */
+function MsgAvatar({ url, name }: { url: string; name: string }) {
+  const [broken, setBroken] = useState(false);
+  if (broken || !url)
+    return (
+      <span
+        aria-hidden="true"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--u)]/20 text-sm font-medium"
+      >
+        {name.slice(0, 1).toUpperCase()}
+      </span>
+    );
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- avatar Discord (cdn.discordapp.com, autorisé par la CSP)
+    <img src={url} alt="" width={36} height={36} loading="lazy" onError={() => setBroken(true)} className="size-9 shrink-0 rounded-full" />
+  );
+}
+
 function Tag({ children, tone = 'dim' }: { children: React.ReactNode; tone?: 'dim' | 'ok' | 'warn' | 'bad' }) {
   const cls = {
     dim: 'border-line text-dim',
@@ -190,6 +208,8 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
       .filter(
         (c) =>
           c.kind !== 'category' &&
+          // Un fil se range sous son salon parent (affiché par `navButton`), jamais à la racine.
+          !(c.kind === 'thread' && ov.channels.some((p) => p.id === c.parentId && p.kind !== 'category')) &&
           (id === null ? !ov.channels.some((p) => p.id === c.parentId && p.kind === 'category') : c.parentId === id),
       )
       .filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()))
@@ -201,7 +221,12 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
     setUnread((u) => ({ ...u, [id]: 0 }));
   };
 
-  const navButton = (c: Channel) => (
+  const threadsOf = (id: string) =>
+    ov.channels
+      .filter((c) => c.kind === 'thread' && c.parentId === id && c.name.toLowerCase().includes(filter.toLowerCase()))
+      .sort((a, b) => a.position - b.position);
+
+  const navButton = (c: Channel): React.ReactNode => (
     <li key={c.id}>
       <button
         type="button"
@@ -224,6 +249,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
           </span>
         )}
       </button>
+      {threadsOf(c.id).length > 0 && <ul className="mt-0.5 space-y-0.5 pl-4">{threadsOf(c.id).map(navButton)}</ul>}
     </li>
   );
 
@@ -287,7 +313,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         </div>
         {!channel ? (
           <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
-            <GameIcon id="vide-recherche" size={96} />
+            <GameIcon id="vide-salon" size={96} />
             <p className="text-sm text-dim">Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.</p>
           </div>
         ) : (
@@ -460,7 +486,7 @@ function Conversation({
     };
     const refresh = async () => {
       if (document.hidden) return;
-      const r = await api<Page>(`${base}?limit=50`, csrf);
+      const r = await api<Page>(`${base}?limit=50&refresh=1`, csrf);
       if (!r.ok) return onSync(r.status !== 0 && r.status !== 503);
       const fresh = r.data.messages;
       const ids = new Set(fresh.map((m) => m.id));
@@ -504,7 +530,7 @@ function Conversation({
   if (channel.container)
     return (
       <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-sm text-dim">
-        <GameIcon id="vide-recherche" size={72} />
+        <GameIcon id="vide-salon" size={72} />
         {KIND_LABEL[channel.kind]} : contenant de salons ou de fils, sans message à lire ici.
       </div>
     );
@@ -656,8 +682,7 @@ function MessageRow({
   }
   return (
     <li className={`dcc-msg ${mine ? 'dcc-msg-bot' : ''}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- avatar Discord (cdn.discordapp.com, autorisé par la CSP) */}
-      <img src={m.avatarUrl} alt="" width={36} height={36} loading="lazy" className="size-9 shrink-0 rounded-full" />
+      <MsgAvatar url={m.avatarUrl} name={m.author.displayName} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <strong className="font-medium">{m.author.displayName}</strong>

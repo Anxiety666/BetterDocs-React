@@ -340,6 +340,88 @@ async function seedDemo(prisma: ReturnType<typeof getPrisma>): Promise<void> {
   });
 }
 
+/** DISCORD CONTROL CENTER (13.7.3) : conversations FICTIVES pour la démonstration (aucun salon réel). */
+function seedDiscordCenterFake(): void {
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const bot = fake.application.id;
+  const CAT_QG = '820000000000001000';
+  const CAT_OPS = '820000000000001001';
+  const CH_GEN = '820000000000001010';
+  const CH_ANN = '820000000000001011';
+  const CH_FORUM = '820000000000001012';
+  const CH_OPS = '820000000000001013';
+  const CH_THREAD = '820000000000001014';
+  const CH_QUIET = '820000000000001015';
+  fake.addChannel(CAT_QG, 'QUARTIER GÉNÉRAL', [], 4);
+  fake.addChannel(CAT_OPS, 'OPÉRATIONS', [], 4);
+  const general = fake.addChannel(CH_GEN, 'général', []);
+  general.parentId = CAT_QG;
+  general.topic = 'Discussions libres du clan. Respect et bonne humeur.';
+  const ann = fake.addChannel(CH_ANN, 'annonces-clan', [], 5);
+  ann.parentId = CAT_QG;
+  ann.topic = 'Annonces officielles (fictives).';
+  const forum = fake.addChannel(CH_FORUM, 'idées-et-suggestions', [], 15);
+  forum.parentId = CAT_QG;
+  const ops = fake.addChannel(CH_OPS, 'briefing-opérations', []);
+  ops.parentId = CAT_OPS;
+  ops.topic = 'Préparation des sorties.';
+  const th = fake.addChannel(CH_THREAD, 'Équipement du convoi', [], 11);
+  th.parentId = CH_OPS;
+  const quiet = fake.addChannel(CH_QUIET, 'salon-calme', []);
+  quiet.parentId = CAT_OPS;
+  fake.emojis.push(
+    { id: '830000000000000001', name: 'zobium', animated: false, available: true, roles: [] },
+    { id: '830000000000000002', name: 'bravo', animated: false, available: true, roles: [] },
+    { id: '830000000000000003', name: 'cible', animated: true, available: true, roles: [] },
+  );
+  const U = { v: USERS.admin!.id, o: USERS.membre!.id, f: USERS.lieutenant!.id, c: USERS.capitaine!.id, a: USERS.officier!.id };
+  const m1 = fake.postAs(CH_GEN, U.o, 'Bonsoir le clan ! Quelqu’un pour une sortie ce soir vers 21 h ?', { timestamp: ago(190) });
+  const m2 = fake.postAs(CH_GEN, U.v, 'Présent. J’emmène deux recrues pour les former.', {
+    timestamp: ago(185),
+    replyTo: m1,
+    reactions: [{ emoji: { id: null, name: '👍' }, count: 4 }],
+  });
+  fake.postAs(CH_GEN, U.c, 'Je suis partant aussi. On se retrouve au point habituel.', {
+    timestamp: ago(150),
+    reactions: [
+      { emoji: { id: '830000000000000002', name: 'bravo' }, count: 3 },
+      { emoji: { id: null, name: '🔥' }, count: 1 },
+    ],
+  });
+  fake.postAs(CH_GEN, U.f, 'Voici le plan de la route, rien de secret :', {
+    timestamp: ago(95),
+    attachments: [
+      {
+        id: '840000000000000001',
+        filename: 'plan-route.png',
+        url: 'https://cdn.discordapp.com/attachments/0/1/plan-route.png',
+        content_type: 'image/png',
+        size: 183420,
+      },
+    ],
+  });
+  fake.postAs(CH_GEN, U.a, 'Rappel : on ne publie pas de coordonnées en clair ici.', {
+    timestamp: ago(60),
+    embeds: [{ title: 'Règle du clan', description: 'Les coordonnées restent dans le salon réservé.', color: 0xe6b53f }],
+  });
+  fake.postAs(CH_GEN, U.o, 'Compris, merci pour le rappel !', { timestamp: ago(12), replyTo: m2 });
+  for (let i = 0; i < 6; i++)
+    fake.postAs(
+      CH_GEN,
+      [U.o, U.v, U.c][i % 3]!,
+      ['Ça roule.', 'On part dans dix minutes.', 'J’ai pris les munitions.', 'Qui a la radio ?', 'Moi.', 'Parfait.'][i]!,
+      { timestamp: ago(240 - i * 7) },
+    );
+  fake.postAs(CH_ANN, bot, '', {
+    timestamp: ago(1500),
+    embeds: [{ title: 'Départ collectif samedi', description: 'Inscriptions ouvertes sur le site. (message fictif)', color: 0x7c8cf0 }],
+  });
+  fake.postAs(CH_OPS, U.a, 'Briefing : trois équipes, un point de ralliement, retour avant minuit.', { timestamp: ago(300) });
+  fake.postAs(CH_THREAD, U.c, 'Je propose deux fusils et un véhicule léger par équipe.', { timestamp: ago(280) });
+  fake.postAs(CH_THREAD, U.f, 'D’accord, je prends le véhicule.', { timestamp: ago(270) });
+  fake.postAs(CH_FORUM, U.o, 'Une page pour suivre les stocks du clan ?', { timestamp: ago(2000) });
+}
+
 async function init(): Promise<void> {
   // Remplit la base comme le ferait le bot (réconciliation via HTTP réel), puis accorde des permissions de départ.
   const prisma = getPrisma();
@@ -383,6 +465,13 @@ async function init(): Promise<void> {
   if (process.env.E2E_SEED_DEMO === '1') {
     await seedDemo(prisma);
     await seedEvents(prisma);
+    seedDiscordCenterFake();
+    // Centre Discord : lecture et envoi activés EN DÉMONSTRATION seulement (par défaut, tout est désactivé).
+    await prisma.discordCenterSettings.upsert({
+      where: { id: 'center' },
+      update: { readEnabled: true, sendEnabled: true },
+      create: { id: 'center', readEnabled: true, sendEnabled: true },
+    });
   }
   process.stdout.write(`Faux Discord prêt sur http://localhost:${PORT}\n`);
 }

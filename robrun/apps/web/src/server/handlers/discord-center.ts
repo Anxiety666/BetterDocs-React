@@ -94,6 +94,8 @@ const readQuery = z.object({
     .regex(/^\d{17,20}$/)
     .optional(),
   limit: z.coerce.number().int().min(1).max(100).optional(),
+  /** Rafraîchissement périodique du salon déjà ouvert : jamais journalisé comme une ouverture. */
+  refresh: z.literal('1').optional(),
 });
 
 /** GET — messages d'un salon, à la demande (`before` = plus anciens, `after` = suivi des nouveaux). */
@@ -104,7 +106,12 @@ export async function handleCenterMessages(deps: Deps, req: Request, channelId: 
   const url = new URL(req.url);
   const q = readQuery.safeParse(Object.fromEntries(url.searchParams));
   if (!q.success) return apiError(400, 'requete_invalide', 'Paramètres invalides.');
-  const r = await readMessages(centerDeps(deps), actorOf(g), channelId, q.data);
+  const r = await readMessages(centerDeps(deps), actorOf(g), channelId, {
+    ...(q.data.before ? { before: q.data.before } : {}),
+    ...(q.data.after ? { after: q.data.after } : {}),
+    ...(q.data.limit ? { limit: q.data.limit } : {}),
+    ...(q.data.refresh ? { silent: true } : {}),
+  });
   if (!r.ok) return refuse(r);
   const paged = url.searchParams.has('before') || url.searchParams.has('after');
   const recent = paged ? [] : await myRecentSends(deps, g.ctx.user.id, channelId);

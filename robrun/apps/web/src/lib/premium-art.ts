@@ -28,7 +28,7 @@ export const UNIVERSE_ICON: Record<UniverseId, string | null> = {
   command: 'emb-command',
   clan: 'univers-banque',
   progress: 'emb-progression',
-  discord: null,
+  discord: 'emb-discord',
   admin: null,
 };
 

@@ -127,7 +127,7 @@ export function readMessages(
   deps: CenterDeps,
   actor: CenterActor,
   channelId: string,
-  opts: { before?: string; after?: string; limit?: number } = {},
+  opts: { before?: string; after?: string; limit?: number; silent?: boolean } = {},
 ): Promise<Result<{ page: ReadPage }>> {
   return guarded(async () => {
     if (!isSnowflake(channelId) || (opts.before && !isSnowflake(opts.before)) || (opts.after && !isSnowflake(opts.after)))
@@ -142,7 +142,7 @@ export function readMessages(
     });
     // L'API renvoie du plus récent au plus ancien pour `before` et sans tri garanti pour `after` : tri par identifiant.
     const sorted = [...raw].sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
-    if (!opts.before && !opts.after)
+    if (!opts.before && !opts.after && !opts.silent)
       await writeAudit(deps.prisma, {
         category: 'SYSTEM',
         action: 'discord_center.channel_opened',
