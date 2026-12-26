@@ -296,6 +296,48 @@ describe('13.7.4 — annonces programmées (file SMART AUTOMATION)', () => {
       errorCode: 'center_disabled',
     });
   });
+  describe('droits de l’auteur revérifiés au moment exact de la publication', () => {
+    const schedule = async (extra: Record<string, unknown> = {}) => {
+      const r = await sched(mod, { channelId: CH_PUB, title: 'Annonce', compose, scheduledFor: inFuture(10), ...extra });
+      expect(r.status).toBe(201);
+      return (await json<{ announcement: { id: string } }>(r)).announcement.id;
+    };
+    const authorDiscordId = () => Promise.resolve(modId);
+    const expectCancelled = async (id: string) => {
+      await runBot(new Date(Date.now() + 11 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(0);
+      expect(await db().discordScheduledAnnouncement.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'FAILED',
+        errorCode: 'author_revoked',
+      });
+      expect((await db().automationRun.findUniqueOrThrow({ where: { runKey: `center_announcement:${id}` } })).status).not.toBe('SENT');
+    };
+    it('permission du site retirée à l’auteur : rien n’est publié', async () => {
+      const id = await schedule();
+      await db().rolePermission.deleteMany({ where: { roleId: R_MOD, permission: 'discord.schedule.manage' } });
+      await expectCancelled(id);
+    });
+    it('rôle Discord retiré à l’auteur : rien n’est publié', async () => {
+      const id = await schedule();
+      env.fake.members.get(await authorDiscordId())!.roles = [];
+      await expectCancelled(id);
+    });
+    it('auteur parti du serveur : rien n’est publié', async () => {
+      const id = await schedule();
+      env.fake.members.delete(await authorDiscordId());
+      await expectCancelled(id);
+    });
+    it('droit Discord d’écrire retiré à l’auteur dans le salon : rien n’est publié', async () => {
+      const id = await schedule();
+      env.fake.addChannel(CH_PUB, 'general', [{ id: await authorDiscordId(), type: 1, allow: '0', deny: String(BIT(11)) }]);
+      await expectCancelled(id);
+    });
+    it('auteur inchangé : publication normale', async () => {
+      await schedule();
+      await runBot(new Date(Date.now() + 11 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(1);
+    });
+  });
   it('cloisonnement : l’annonce d’un salon invisible n’est ni listée ni annulable ; permission retirée = 403', async () => {
     const r = await sched(mod, { channelId: CH_PUB, title: 'Visible', compose, scheduledFor: inFuture(10) });
     const id = (await json<{ announcement: { id: string } }>(r)).announcement.id;

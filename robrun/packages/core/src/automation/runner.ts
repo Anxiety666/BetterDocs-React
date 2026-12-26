@@ -38,6 +38,8 @@ export interface AutomationEnv {
   evaluatedSlots?: Map<string, number>;
   /** Adresse publique du site : ajoute un bouton de lien vers la page utile (jamais en diffusion anonymisée). */
   siteUrl?: string;
+  /** Administrateurs principaux (environnement) : nécessaires pour revérifier l'auteur d'une annonce programmée. */
+  ownerDiscordIds?: readonly string[];
 }
 
 /** Bouton de lien vers la page du site utile à ce message (adresse http(s) du site uniquement). */

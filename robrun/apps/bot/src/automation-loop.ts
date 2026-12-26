@@ -23,6 +23,7 @@ export function startAutomationLoop(p: {
   client: DiscordClient;
   guildId: string;
   siteUrl?: string;
+  ownerDiscordIds?: readonly string[];
   logger: Logger;
   intervalSeconds?: number;
 }) {
@@ -62,6 +63,7 @@ export function startAutomationLoop(p: {
         logger: p.logger,
         evaluatedSlots,
         ...(p.siteUrl ? { siteUrl: p.siteUrl } : {}),
+        ...(p.ownerDiscordIds ? { ownerDiscordIds: p.ownerDiscordIds } : {}),
       };
       await planAutomationRuns(env);
       const { processed } = await processAutomationRuns(env);

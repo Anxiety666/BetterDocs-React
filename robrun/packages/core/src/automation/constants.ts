@@ -603,6 +603,7 @@ export const AUTOMATION_ERRORS = [
   'auto_stopped',
   'conditions_not_met',
   'max_runs',
+  'author_revoked',
   'unknown',
 ] as const;
 export type AutomationError = (typeof AUTOMATION_ERRORS)[number];
@@ -610,6 +611,8 @@ export const AUTOMATION_ERROR_LABELS: Record<AutomationError, string> = {
   center_disabled: 'L’envoi du DISCORD CONTROL CENTER est désactivé ou le salon est exclu : annonce non publiée',
   collective_not_confirmed: 'Mention collective non confirmée à la programmation : annonce non publiée',
   cancelled: 'Annonce annulée avant sa publication',
+  author_revoked:
+    'Les droits de l’auteur ont été retirés (permission, rôle, présence sur le serveur ou droit Discord) : annonce non publiée',
   disabled: 'Automatisation désactivée au moment de l’envoi',
   not_configured: 'Aucun salon choisi',
   channel_not_found: 'Salon introuvable (supprimé ou invisible pour le bot)',

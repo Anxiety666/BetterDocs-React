@@ -87,7 +87,14 @@ const financeNotifications = startFinanceNotificationLoop({
 const progressionNotices = startProgressionNoticeLoop({ prisma, client: rest, siteUrl: config.siteUrl, logger });
 const events = startEventLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl, logger });
 const privacyPurges = startPrivacyPurgeLoop({ prisma, logger });
-const automation = startAutomationLoop({ prisma, client: rest, guildId: config.guildId, siteUrl: config.siteUrl ?? undefined, logger });
+const automation = startAutomationLoop({
+  prisma,
+  client: rest,
+  guildId: config.guildId,
+  siteUrl: config.siteUrl ?? undefined,
+  ownerDiscordIds: config.ownerDiscordIds,
+  logger,
+});
 const reminders = startReminderLoop({
   prisma,
   client: rest,

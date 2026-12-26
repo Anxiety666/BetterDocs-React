@@ -4,6 +4,8 @@ import { computeChannelPermissions } from '../announcements/discord-permissions'
 import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
 import { buildCenterMessage, composeSchema, pollBody, pollSchema } from '../discord-center/compose';
 import { DP, has } from '../discord-center/perms';
+import { computeEffectivePermissions } from '../permissions/evaluate';
+import { isPrincipalAdmin } from '../principal-admins';
 import type { AutomationError } from './constants';
 import { classifyDiscordFailure } from './diagnostic';
 
@@ -23,7 +25,11 @@ interface Env {
   discord: DiscordClient;
   guildId: string;
   now: () => Date;
+  ownerDiscordIds?: readonly string[];
 }
+
+/** Permissions du site exigées de l'AUTEUR au moment exact de la publication (comme à la programmation). */
+const AUTHOR_REQUIRED = ['admin.access', 'discord.messages.send', 'discord.schedule.manage'] as const;
 
 /**
  * Publie UNE annonce programmée, exécutée par la file de SMART AUTOMATION (la ligne `AutomationRun` donne le verrou, les reprises et
@@ -49,6 +55,25 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   const settings = await env.prisma.discordCenterSettings.findUnique({ where: { id: 'center' } });
   if (!settings?.readEnabled || !settings.sendEnabled || settings.blockedChannelIds.includes(row.channelId)) return fail('center_disabled');
 
+  // L'AUTEUR est revérifié MAINTENANT, en direct : toujours membre du serveur, permissions du site recalculées depuis ses rôles Discord
+  // actuels, droits Discord effectifs dans le salon. Un droit retiré entre la programmation et l'heure dite annule l'envoi.
+  const author = await env.prisma.user.findUnique({ where: { id: row.actorUserId }, select: { discordId: true } });
+  if (!author) return fail('author_revoked');
+  const member = await env.discord.getGuildMember(env.guildId, author.discordId);
+  if (!member) return fail('author_revoked');
+  const grants = member.roles.length
+    ? await env.prisma.rolePermission.findMany({
+        where: { roleId: { in: member.roles }, role: { deletedAt: null } },
+        select: { roleId: true, permission: true },
+      })
+    : [];
+  const authorPerms = computeEffectivePermissions({
+    roleIds: member.roles,
+    grants,
+    isOwner: isPrincipalAdmin(env.ownerDiscordIds ?? [], author.discordId),
+  });
+  if (!AUTHOR_REQUIRED.every((k) => authorPerms.has(k))) return fail('author_revoked');
+
   const parsed = composeSchema.safeParse(row.compose);
   if (!parsed.success) return fail('unknown');
   const poll = row.poll ? pollSchema.safeParse(row.poll) : null;
@@ -59,6 +84,8 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   if (!channel) return fail('channel_not_found');
   const botPerms = computeChannelPermissions(ctx.perm, channel, { id: ctx.botId, roleIds: ctx.botRoleIds });
   if (!has(botPerms, DP.VIEW_CHANNEL) || !has(botPerms, DP.SEND_MESSAGES)) return fail('missing_permissions');
+  const authorChannel = computeChannelPermissions(ctx.perm, channel, { id: author.discordId, roleIds: member.roles });
+  if (!has(authorChannel, DP.VIEW_CHANNEL) || !has(authorChannel, DP.SEND_MESSAGES)) return fail('author_revoked');
   const emojis = await env.discord.listGuildEmojis(env.guildId);
   const built = buildCenterMessage(
     { ...parsed.data, replyToId: null },
@@ -73,6 +100,8 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   if (!built.ok) return fail('rejected');
   // Mention collective : confirmée par un administrateur LORS DE LA PROGRAMMATION, sinon rien n'est publié.
   if (built.collective.length > 0 && !row.collectiveMention) return fail('collective_not_confirmed');
+  if (built.collective.length > 0 && !has(authorChannel, DP.MENTION_EVERYONE)) return fail('author_revoked');
+  if (poll && !has(authorChannel, DP.CREATE_POLLS)) return fail('author_revoked');
   if (built.body.embeds.length > 0 && !has(botPerms, DP.EMBED_LINKS)) return fail('missing_permissions');
   if (!built.hasContent && !poll) return fail('rejected');
 
