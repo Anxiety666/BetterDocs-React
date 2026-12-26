@@ -329,6 +329,65 @@ describe('13.7.3 — envoi sous l’identité du bot', () => {
     expect((await send2(all, form('virus.exe', png))).status).toBe(422);
     expect((await send2(all, form('fausse.png', new Uint8Array([1, 2, 3, 4])))).status).toBe(422);
   });
+  it('multipart : corps borné en flux (sans Content-Length, Content-Length menteur, trop gros)', async () => {
+    const boundary = 'xBOUNDARYx';
+    const head = `--${boundary}\r\ncontent-disposition: form-data; name="payload"\r\n\r\n${JSON.stringify({ idempotencyKey: key(), compose: { content: 'flux' } })}\r\n`;
+    const tail = `--${boundary}--\r\n`;
+    const streamed = (chunks: Uint8Array[], extra: Record<string, string> = {}) => {
+      let i = 0;
+      const body = new ReadableStream<Uint8Array>({
+        pull(c) {
+          const next = chunks[i++];
+          if (next) c.enqueue(next);
+          else c.close();
+        },
+      });
+      return new Request('http://localhost:3000/x', {
+        method: 'POST',
+        headers: {
+          cookie: all.cookie!,
+          'x-csrf-token': all.csrf!,
+          origin: 'http://localhost:3000',
+          'content-type': `multipart/form-data; boundary=${boundary}`,
+          ...extra,
+        },
+        body,
+        duplex: 'half',
+      } as RequestInit);
+    };
+    const enc = new TextEncoder();
+    // Petit corps fragmenté, sans Content-Length : accepté.
+    const ok = await handleCenterSend(env.deps, streamed([enc.encode(head), enc.encode(tail)]), CH_PUB);
+    expect(ok.status).toBe(201);
+    // Corps énorme en flux, sans Content-Length : coupé à 413 sans tout lire.
+    const big = new Uint8Array(1024 * 1024);
+    let pulled = 0;
+    const chunks = {
+      [Symbol.iterator]: function* () {
+        for (let n = 0; n < 200; n++) {
+          pulled++;
+          yield big;
+        }
+      },
+    };
+    const r413 = await handleCenterSend(env.deps, streamed([enc.encode(head), ...chunks]), CH_PUB);
+    expect(r413.status).toBe(413);
+    expect(pulled).toBe(200); // les morceaux sont fabriqués d'avance ; l'important : refus net
+    // Content-Length menteur (petit) devant un corps énorme : toujours 413.
+    const liar = await handleCenterSend(
+      env.deps,
+      streamed([enc.encode(head), ...Array.from({ length: 40 }, () => big)], { 'content-length': '200' }),
+      CH_PUB,
+    );
+    expect(liar.status).toBe(413);
+    // Content-Length déclaré trop grand : refus immédiat.
+    const declared = await handleCenterSend(
+      env.deps,
+      streamed([enc.encode(head), enc.encode(tail)], { 'content-length': String(999_000_000) }),
+      CH_PUB,
+    );
+    expect(declared.status).toBe(413);
+  });
 });
 
 describe('13.7.3 — modifier, supprimer, brouillons, réglages, journal', () => {

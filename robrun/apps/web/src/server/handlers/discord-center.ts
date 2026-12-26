@@ -145,15 +145,48 @@ type Parsed =
     }
   | { ok: false; response: Response };
 
+/** Lit le corps en flux et s'arrête dès que `max` octets sont dépassés (null) : jamais de lecture non bornée. */
+export async function readCapped(req: Request, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!req.body) return new Uint8Array(0);
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.byteLength;
+  }
+  return out;
+}
+
 /** Corps JSON (sans fichier) ou multipart (`payload` JSON + `files`). */
 async function readSend(req: Request): Promise<Parsed> {
   const type = (req.headers.get('content-type') ?? '').toLowerCase();
   if (type.startsWith('multipart/form-data')) {
-    if (Number(req.headers.get('content-length') ?? '0') > MAX_BODY)
+    const declared = req.headers.get('content-length');
+    if (declared !== null && !(Number(declared) <= MAX_BODY))
       return { ok: false, response: apiError(413, 'corps_trop_volumineux', 'Pièces jointes trop volumineuses.') };
+    // Le Content-Length peut manquer (transfert fragmenté) ou mentir : le corps est lu en flux avec un plafond ferme, AVANT tout formData().
+    const raw = await readCapped(req, MAX_BODY);
+    if (!raw) return { ok: false, response: apiError(413, 'corps_trop_volumineux', 'Pièces jointes trop volumineuses.') };
     let form: FormData;
     try {
-      form = await req.formData();
+      form = await new Request(req.url, {
+        method: 'POST',
+        headers: { 'content-type': req.headers.get('content-type') ?? type },
+        body: raw,
+      }).formData();
     } catch {
       return { ok: false, response: apiError(400, 'requete_invalide', 'Corps de requête invalide.') };
     }
