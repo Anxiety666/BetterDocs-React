@@ -531,8 +531,12 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         </div>
         {!channel ? (
           <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
-            <GameIcon id="vide-salon" size={96} />
-            <p className="text-sm text-dim">Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.</p>
+            <GameIcon id={connected ? 'vide-salon' : 'vide-hors-ligne'} size={96} />
+            <p className="text-sm text-dim">
+              {connected
+                ? 'Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.'
+                : 'Connexion interrompue : la lecture reprend toute seule dès que le réseau revient. Rien n’est perdu.'}
+            </p>
           </div>
         ) : (
           <Conversation

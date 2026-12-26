@@ -59,7 +59,14 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   // actuels, droits Discord effectifs dans le salon. Un droit retiré entre la programmation et l'heure dite annule l'envoi.
   const author = await env.prisma.user.findUnique({ where: { id: row.actorUserId }, select: { discordId: true } });
   if (!author) return fail('author_revoked');
-  const member = await env.discord.getGuildMember(env.guildId, author.discordId);
+  // Discord injoignable (5xx, 429, disjoncteur) = non vérifié : l'envoi est REPORTÉ (reprise bornée par la file), jamais perdu ni publié.
+  let member: Awaited<ReturnType<DiscordClient['getGuildMember']>>;
+  try {
+    member = await env.discord.getGuildMember(env.guildId, author.discordId);
+  } catch (error) {
+    if (error instanceof DiscordUnavailableError) return { status: 'RETRY' };
+    return fail('unknown');
+  }
   if (!member) return fail('author_revoked');
   const grants = member.roles.length
     ? await env.prisma.rolePermission.findMany({
@@ -79,14 +86,26 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   const poll = row.poll ? pollSchema.safeParse(row.poll) : null;
   if (poll && !poll.success) return fail('unknown');
 
-  const ctx = await loadChannelContext(env.discord, env.guildId);
+  let ctx: Awaited<ReturnType<typeof loadChannelContext>>;
+  let emojis: Awaited<ReturnType<DiscordClient['listGuildEmojis']>>;
+  try {
+    ctx = await loadChannelContext(env.discord, env.guildId);
+  } catch (error) {
+    if (error instanceof DiscordUnavailableError) return { status: 'RETRY' };
+    return fail('unknown');
+  }
   const channel = ctx.channels.find((c) => c.id === row.channelId);
   if (!channel) return fail('channel_not_found');
   const botPerms = computeChannelPermissions(ctx.perm, channel, { id: ctx.botId, roleIds: ctx.botRoleIds });
   if (!has(botPerms, DP.VIEW_CHANNEL) || !has(botPerms, DP.SEND_MESSAGES)) return fail('missing_permissions');
   const authorChannel = computeChannelPermissions(ctx.perm, channel, { id: author.discordId, roleIds: member.roles });
   if (!has(authorChannel, DP.VIEW_CHANNEL) || !has(authorChannel, DP.SEND_MESSAGES)) return fail('author_revoked');
-  const emojis = await env.discord.listGuildEmojis(env.guildId);
+  try {
+    emojis = await env.discord.listGuildEmojis(env.guildId);
+  } catch (error) {
+    if (error instanceof DiscordUnavailableError) return { status: 'RETRY' };
+    return fail('unknown');
+  }
   const built = buildCenterMessage(
     { ...parsed.data, replyToId: null },
     {
@@ -101,7 +120,7 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   // Mention collective : confirmée par un administrateur LORS DE LA PROGRAMMATION, sinon rien n'est publié.
   if (built.collective.length > 0 && !row.collectiveMention) return fail('collective_not_confirmed');
   if (built.collective.length > 0 && !has(authorChannel, DP.MENTION_EVERYONE)) return fail('author_revoked');
-  if (poll && !has(authorChannel, DP.CREATE_POLLS)) return fail('author_revoked');
+  if (poll && (!has(authorChannel, DP.CREATE_POLLS) || !authorPerms.has('discord.polls.create'))) return fail('author_revoked');
   if (built.body.embeds.length > 0 && !has(botPerms, DP.EMBED_LINKS)) return fail('missing_permissions');
   if (!built.hasContent && !poll) return fail('rejected');
 

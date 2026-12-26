@@ -332,6 +332,17 @@ describe('13.7.4 — annonces programmées (file SMART AUTOMATION)', () => {
       env.fake.addChannel(CH_PUB, 'general', [{ id: await authorDiscordId(), type: 1, allow: '0', deny: String(BIT(11)) }]);
       await expectCancelled(id);
     });
+    it('Discord injoignable à l’heure dite : envoi reporté puis publié au retour, jamais perdu', async () => {
+      const id = await schedule();
+      env.fake.down = true;
+      await runBot(new Date(Date.now() + 11 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(0);
+      expect((await db().discordScheduledAnnouncement.findUniqueOrThrow({ where: { id } })).status).toBe('SCHEDULED');
+      env.fake.down = false;
+      await runBot(new Date(Date.now() + 20 * 60_000));
+      await runBot(new Date(Date.now() + 40 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(1);
+    });
     it('auteur inchangé : publication normale', async () => {
       await schedule();
       await runBot(new Date(Date.now() + 11 * 60_000));
