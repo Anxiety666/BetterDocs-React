@@ -25,6 +25,7 @@ import { startIntelLoop } from './intel-loop';
 import { startKnowledgeLoop } from './knowledge-loop';
 import { startReconcileLoop } from './reconcile-loop';
 import { startPrivacyPurgeLoop } from './privacy-loop';
+import { startCenterGateway } from './center-gateway';
 
 const logger = createLogger('bot');
 const config = loadBotConfig();
@@ -34,7 +35,11 @@ const ctx: Ctx = { prisma, guildId: config.guildId, logger, queue: new KeyedQueu
 // Moindre privilège : aucune permission sur le serveur (invitation avec permissions=0 ; jamais « Administrateur »), aucun intent
 // de messages. Les commandes (phase 4) sont des commandes d'application (`applications.commands`), sans intent. Seuls `Guilds` (rôles) et `GuildMembers` (intent privilégié : arrivées/départs/changements de rôles).
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  // Temps réel du centre Discord (13.7.4, désactivé par défaut) : seulement les intents NON privilégiés de messages et de réactions ;
+  // le contenu des messages (intent privilégié) n'est jamais demandé : les clients rechargent le message par l'API REST.
+  intents: config.centerGateway
+    ? [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions]
+    : [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
   partials: [Partials.GuildMember],
   makeCache: Options.cacheWithLimits({ MessageManager: 0, ReactionManager: 0, PresenceManager: 0, VoiceStateManager: 0, ThreadManager: 0 }),
   allowedMentions: { parse: [] },
@@ -94,9 +99,13 @@ const reminders = startReminderLoop({
 });
 const intel = startIntelLoop({ prisma, logger });
 const knowledge = startKnowledgeLoop({ prisma, logger });
+const centerGateway = config.centerGateway
+  ? startCenterGateway({ prisma, guildId: config.guildId, getBotUserId: () => client.user?.id ?? null, logger })
+  : null;
 const heartbeat = startHeartbeat({ prisma, logger, isConnected: () => client.isReady(), startAfter: automation.ready });
 
 client.once(Events.ClientReady, (c) => {
+  centerGateway?.resync('démarrage');
   logger.info('Bot connecté', { tag: c.user.tag, guilds: c.guilds.cache.size });
   void heartbeat.beat();
   if (!c.guilds.cache.has(config.guildId)) logger.error("Le bot n'est pas membre du serveur configuré (DISCORD_GUILD_ID)");
@@ -120,6 +129,7 @@ client.on(Events.InteractionCreate, (interaction) => {
 });
 
 // Événements -> base de données
+if (centerGateway) client.on(Events.Raw, (packet) => centerGateway.onPacket(packet as { t?: string | null; d?: unknown }));
 client.on(Events.GuildMemberAdd, (m) => void onMemberUpsert(ctx, m));
 client.on(Events.GuildMemberUpdate, (_old, m) => void onMemberUpsert(ctx, m));
 client.on(Events.GuildMemberRemove, (m) => void onMemberRemove(ctx, m));
@@ -129,6 +139,7 @@ client.on(Events.GuildRoleDelete, (r) => void onRoleDelete(ctx, r));
 
 // Après une reconnexion à la passerelle, des événements ont pu être perdus : réconciliation immédiate.
 client.on(Events.ShardResume, () => {
+  centerGateway?.resync('reprise de la passerelle');
   void heartbeat.beat();
   void onGatewayResynced(ctx, 'reprise de la passerelle').then(() => reconciler.trigger('reprise de la passerelle'));
 });
@@ -145,6 +156,7 @@ process.on('unhandledRejection', (error) => logger.error('Promesse rejetée non 
 
 async function shutdown(signal: string) {
   logger.info('Arrêt du bot', { signal });
+  centerGateway?.stop();
   reconciler.stop();
   commands.stop();
   announcements.stop();

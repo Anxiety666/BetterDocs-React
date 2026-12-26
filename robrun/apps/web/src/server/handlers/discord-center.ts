@@ -33,11 +33,11 @@ import { readJson } from './http';
  * automatiquement ; les administrateurs principaux détiennent tout le catalogue). Le serveur, le salon, les droits Discord du bot ET
  * de l'administrateur sont revérifiés à chaque requête par le cœur. Le jeton du bot ne quitte jamais le serveur.
  */
-const BASE = ['admin.access', 'discord.channels.view'] as const;
-const READ = [...BASE, 'discord.messages.read'] as const;
-const SEND = [...BASE, 'discord.messages.send'] as const;
+export const BASE = ['admin.access', 'discord.channels.view'] as const;
+export const READ = [...BASE, 'discord.messages.read'] as const;
+export const SEND = [...BASE, 'discord.messages.send'] as const;
 
-const actorOf = (g: { ctx: { user: { id: string; discordId: string; username: string } }; ip: string }): CenterActor => ({
+export const actorOf = (g: { ctx: { user: { id: string; discordId: string; username: string } }; ip: string }): CenterActor => ({
   userId: g.ctx.user.id,
   discordId: g.ctx.user.discordId,
   username: g.ctx.user.username,
@@ -52,13 +52,13 @@ export const centerDeps = (deps: Deps): CenterDeps => ({
   ...(deps.config.appOrigin ? { siteUrl: deps.config.appOrigin } : {}),
 });
 
-function refuse(f: CenterFailure): Response {
+export function refuse(f: CenterFailure): Response {
   const headers: Record<string, string> = f.status === 503 ? { 'retry-after': '15' } : {};
   return jsonResponse({ erreur: f.code, message: f.message, ...(f.extra ?? {}) }, f.status, headers);
 }
 
-const idOk = (s: string) => /^\d{17,20}$/.test(s);
-const hasPerm = (g: { ctx: { permissions: unknown } }, k: string) => (g.ctx.permissions as ReadonlySet<string>).has(k);
+export const idOk = (s: string) => /^\d{17,20}$/.test(s);
+export const hasPerm = (g: { ctx: { permissions: unknown } }, k: string) => (g.ctx.permissions as ReadonlySet<string>).has(k);
 
 /** GET — organisation du serveur visible par l'administrateur, état de la connexion et des intents. */
 export async function handleCenterOverview(deps: Deps, req: Request): Promise<Response> {

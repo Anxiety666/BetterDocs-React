@@ -46,6 +46,11 @@ const baseShape = {
   SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS: boundedInt(0, MAX_PERMISSIONS_CACHE_SECONDS, 10),
   /** Période (min) de la réconciliation de secours exécutée par le bot. */
   RECONCILE_INTERVAL_MINUTES: positiveInt(10),
+  /**
+   * Temps réel du DISCORD CONTROL CENTER (phase 13.7.4) : « on » ouvre les intents NON privilégiés « Guild Messages » et « Guild Message
+   * Reactions » et fait écrire au bot des notifications d'événements (identifiants seulement, jamais de contenu). Désactivé par défaut.
+   */
+  DISCORD_CENTER_GATEWAY: z.enum(['on', 'off']).default('off'),
 };
 
 const webShape = {
@@ -159,6 +164,7 @@ function shared(v: z.infer<typeof botSchema>) {
     permissionsMaxAgeSeconds: v.PERMISSIONS_MAX_AGE_SECONDS,
     sensitiveMaxAgeSeconds: v.SENSITIVE_PERMISSIONS_MAX_AGE_SECONDS,
     reconcileIntervalMinutes: v.RECONCILE_INTERVAL_MINUTES,
+    centerGateway: v.DISCORD_CENTER_GATEWAY === 'on',
   };
 }
 

@@ -100,6 +100,12 @@ export const DISCORD_REF_SPECS: readonly DiscordRefSpec[] = [
     kind: 'channel',
     action: 'Journal d’envois sur l’ancien serveur : historique uniquement.',
   },
+  {
+    table: 'DiscordCenterEvent',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Notifications temps réel de l’ancien serveur : purgées seules en quelques minutes, rien à faire.',
+  },
 ];
 
 export interface DiscordMapping {

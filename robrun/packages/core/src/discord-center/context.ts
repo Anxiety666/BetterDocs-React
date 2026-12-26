@@ -145,6 +145,8 @@ export interface ChannelView {
   parentId: string | null;
   position: number;
   topic: string | null;
+  /** Dernier message du salon selon Discord (sert aux indicateurs « non lu », jamais à stocker). */
+  lastMessageId: string | null;
   nsfw: boolean;
   slowmode: number;
   archived: boolean;
@@ -194,6 +196,7 @@ function viewOf(channel: DiscordGuildChannel, v: ViewerContext, actorId: string)
     parentId: channel.parentId,
     position: channel.position,
     topic: channel.topic,
+    lastMessageId: channel.lastMessageId,
     nsfw: channel.nsfw,
     slowmode: channel.slowmode,
     archived: channel.archived === true,
@@ -260,6 +263,11 @@ export async function resolveTarget(
 ): Promise<Target> {
   const viewer = await buildViewer(deps, actor, opts);
   if ('ok' in viewer) return viewer;
+  return authorizeWithViewer(viewer, actor, channelId, need);
+}
+
+/** Même contrôle que `resolveTarget`, sur un contexte déjà construit (aucun appel Discord) : sert aussi à autoriser chaque diffusion temps réel. */
+export function authorizeWithViewer(viewer: ViewerContext, actor: CenterActor, channelId: string, need: Need): Target {
   const enabled = need === 'read' ? viewer.settings.readEnabled : viewer.settings.sendEnabled && viewer.settings.readEnabled;
   if (!enabled)
     return failure(

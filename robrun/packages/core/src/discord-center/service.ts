@@ -8,6 +8,8 @@ import { isSnowflake } from '../discord/snowflake';
 import type { DiscordMessageBody, DiscordMessageData } from '../discord/types';
 import { validateAttachments, type CleanFile, type RawFile } from './attachments';
 import { buildCenterMessage, COLLECTIVE_CONFIRMATION, composeSchema, type ComposeInput } from './compose';
+import { getCenterPrefs, type CenterPrefs } from './prefs';
+import { gatewayLive } from './realtime';
 import {
   buildViewer,
   discordFailure,
@@ -61,6 +63,9 @@ export interface CenterOverview {
   emojis: { id: string; name: string; animated: boolean }[];
   botId: string | null;
   syncedAt: string;
+  /** Favoris et lecture de CET administrateur ; état de la passerelle temps réel. */
+  prefs: CenterPrefs;
+  realtime: { live: boolean };
 }
 
 /** Organisation du serveur visible par l'administrateur (aucun message n'est lu ici). */
@@ -76,11 +81,18 @@ export function centerOverview(deps: CenterDeps, actor: CenterActor): Promise<Re
       emojis: [],
       botId: null,
       syncedAt: deps.now().toISOString(),
+      prefs: { favorites: [], lastRead: {} } as CenterPrefs,
+      realtime: { live: false },
     };
     if (!settings.readEnabled) return { ok: true, overview: { disabled: true, ...base } };
     const viewer = await buildViewer(deps, actor, { fresh: true });
     if ('ok' in viewer) return viewer;
-    const [info, intents] = await Promise.all([deps.discord.getGuildInfo(deps.guildId), intentState(deps)]);
+    const [info, intents, prefs, live] = await Promise.all([
+      deps.discord.getGuildInfo(deps.guildId),
+      intentState(deps),
+      getCenterPrefs(deps.prisma, actor.userId),
+      gatewayLive(deps.prisma, deps.now()),
+    ]);
     const channels = visibleChannels(viewer, actor.discordId);
     return {
       ok: true,
@@ -100,6 +112,8 @@ export function centerOverview(deps: CenterDeps, actor: CenterActor): Promise<Re
           .map(({ id, name, animated }) => ({ id, name, animated })),
         botId: viewer.snapshot.botId,
         syncedAt: deps.now().toISOString(),
+        prefs,
+        realtime: { live },
       },
     };
   });

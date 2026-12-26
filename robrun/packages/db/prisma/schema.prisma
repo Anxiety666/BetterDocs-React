@@ -48,6 +48,7 @@ model User {
   gear              MemberGear[]
   squadMemberships  SquadMember[]
   identity          IdentityProfile?
+  centerPref        DiscordCenterPref?
   notifications     UserNotification[]
   notificationPrefs NotificationPrefs?
 
@@ -2305,21 +2306,43 @@ model DiscordCenterDraft {
 
 /// Journal d'envoi : identifiants et statut seulement (jamais le contenu). Auteur = User.id de l'administrateur.
 model DiscordCenterMessage {
-  id             String   @id @default(cuid())
+  id                String   @id @default(cuid())
   /// SEND, REPLY, EDIT ou DELETE.
-  action         String
+  action            String
   /// PENDING, SENT ou FAILED.
-  status         String   @default("PENDING")
-  channelId      String
-  messageId      String?
-  errorCode      String?
-  actorUserId    String
-  idempotencyKey String   @unique
-  collectiveMention Boolean @default(false)
-  attachments    Int      @default(0)
-  createdAt      DateTime @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime @default(now()) @db.Timestamptz(3)
+  status            String   @default("PENDING")
+  channelId         String
+  messageId         String?
+  errorCode         String?
+  actorUserId       String
+  idempotencyKey    String   @unique
+  collectiveMention Boolean  @default(false)
+  attachments       Int      @default(0)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([channelId, createdAt])
   @@index([actorUserId, createdAt])
+}
+
+/// Notification d'événement du salon (phase 13.7.4) : identifiants seulement, jamais de contenu. Écrite par le bot, purgée au bout de quelques minutes.
+model DiscordCenterEvent {
+  id        BigInt   @id @default(autoincrement())
+  /// CREATE, UPDATE, DELETE, BULK_DELETE, REACTION, MENTION, PING ou RESYNC.
+  kind      String
+  channelId String?
+  messageId String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([kind, createdAt])
+}
+
+/// Favoris et position de lecture d'un administrateur (identifiants seulement).
+model DiscordCenterPref {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favorites String[] @default([])
+  lastRead  Json     @default("{}")
+  updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
