@@ -389,6 +389,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/moderation',
+    label: 'Centre de modération',
+    description:
+      'Signalements internes, avertissements, exclusions temporaires, expulsions et bannissements avec confirmation, hiérarchie des rôles et historique attribué.',
+    requires: ['admin.access', 'discord.moderation.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Modération',
+    icon: 'cog',
+  },
+  {
     href: '/admin/automatisation',
     label: 'Centre d’automatisation',
     description:

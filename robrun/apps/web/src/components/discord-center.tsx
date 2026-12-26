@@ -5,12 +5,22 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ErrorBox, Loading } from './ui/states';
 import { GameIcon } from './ui/game-icon';
+import { Lightbox, MemberCard, PinsPanel, PollPreview, ReactionPicker, SchedulePanel } from './discord-center-tools';
 
 // ----------------------------------------------------------------------------------------------------------------- types (API)
 
 interface Access {
-  bot: { read: boolean; send: boolean; attach: boolean; embed: boolean; mentionEveryone: boolean };
-  you: { view: boolean; send: boolean };
+  bot: {
+    read: boolean;
+    send: boolean;
+    attach: boolean;
+    embed: boolean;
+    mentionEveryone: boolean;
+    react: boolean;
+    pin: boolean;
+    manage: boolean;
+  };
+  you: { view: boolean; send: boolean; react: boolean; pin: boolean; manage: boolean };
 }
 interface Channel {
   id: string;
@@ -36,7 +46,10 @@ interface Overview {
   roles: { id: string; name: string; color: number; mentionable: boolean }[];
   emojis: { id: string; name: string; animated: boolean }[];
   syncedAt: string;
-  can: Record<'read' | 'send' | 'attach' | 'edit' | 'delete' | 'audit' | 'settings' | 'smart', boolean>;
+  can: Record<
+    'read' | 'send' | 'attach' | 'edit' | 'delete' | 'audit' | 'settings' | 'smart' | 'react' | 'pin' | 'poll' | 'schedule' | 'moderation',
+    boolean
+  >;
   limits: { files: number; fileBytes: number; extensions: string[] };
   collectivePhrase: string;
   botId: string | null;
@@ -74,6 +87,7 @@ interface Msg {
   }[];
   reactions: { name: string; emojiId: string | null; count: number }[];
   replyTo: { id: string; authorName: string; content: string } | null;
+  poll?: { question: string; answers: { text: string; votes?: number }[]; multiselect?: boolean; expiry?: string | null } | null;
   jump: string;
 }
 interface Page {
@@ -249,7 +263,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   const [error, setError] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [view, setView] = useState<'channels' | 'chat' | 'details'>('channels');
-  const [panel, setPanel] = useState<'details' | 'inbox' | 'drafts' | 'journal' | 'settings'>('details');
+  const [panel, setPanel] = useState<'details' | 'inbox' | 'pins' | 'schedule' | 'drafts' | 'journal' | 'settings'>('details');
   const [filter, setFilter] = useState('');
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [connected, setConnected] = useState(true);
@@ -553,6 +567,8 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
             [
               ['details', 'Salon', true],
               ['inbox', 'Mentions', ov.can.read],
+              ['pins', 'Épinglés', ov.can.read],
+              ['schedule', 'Atelier', ov.can.schedule || ov.can.poll],
               ['drafts', 'Brouillons', ov.can.send],
               ['journal', 'Journal', ov.can.audit],
               ['settings', 'Réglages', ov.can.settings],
@@ -574,6 +590,24 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         </div>
         {panel === 'details' && <Details channel={channel} ov={ov} />}
         {panel === 'inbox' && <InboxPanel csrf={csrfToken} ov={ov} bus={bus} onOpen={open} />}
+        {panel === 'pins' && <PinsPanel csrf={csrfToken} channelId={sel} canPin={ov.can.pin} />}
+        {panel === 'schedule' && (
+          <SchedulePanel
+            csrf={csrfToken}
+            channelId={sel}
+            channelName={channel?.name ?? null}
+            canPoll={ov.can.poll}
+            collectivePhrase={ov.collectivePhrase}
+            onPublished={() => setPanel('details')}
+          />
+        )}
+        {ov.can.moderation && (
+          <p className="p-2 text-xs">
+            <a className="underline" href="/admin/moderation">
+              Centre de modération
+            </a>
+          </p>
+        )}
         {panel === 'drafts' && <DraftsPanel csrf={csrfToken} channelId={sel} />}
         {panel === 'journal' && <JournalPanel csrf={csrfToken} />}
         {panel === 'settings' && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
@@ -957,6 +991,9 @@ function Conversation({
               csrf={csrf}
               channelId={channel.id}
               onChanged={() => void initial()}
+              emojis={ov.emojis}
+              canReact={ov.can.react && channel.access.bot.react}
+              canPin={ov.can.pin && channel.access.bot.pin}
             />
           ))}
         </ol>
@@ -988,7 +1025,7 @@ function Conversation({
       )}
       {ov.can.send && ov.settings.sendEnabled && channel.access.bot.send ? (
         <Composer
-          key={editing?.id ?? 'new'}
+          key={`${channel.id}:${editing?.id ?? 'new'}`}
           ov={ov}
           channel={channel}
           csrf={csrf}
@@ -1029,7 +1066,13 @@ function MessageRow({
   csrf,
   channelId,
   onChanged,
+  emojis,
+  canReact,
+  canPin,
 }: {
+  emojis: Overview['emojis'];
+  canReact: boolean;
+  canPin: boolean;
   m: Msg;
   mine: boolean;
   canEdit: boolean;
@@ -1041,6 +1084,14 @@ function MessageRow({
   onChanged: () => void;
 }) {
   const [busy, setBusy] = useState(false);
+  const [picker, setPicker] = useState(false);
+  const [member, setMember] = useState(false);
+  const [zoom, setZoom] = useState<{ url: string; name: string } | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  async function pin() {
+    const r = await api(`/api/admin/discord/channels/${channelId}/messages/${m.id}/pin`, csrf, { method: 'PUT' });
+    setNote(r.ok ? 'Message épinglé.' : r.message);
+  }
   async function remove() {
     if (!window.confirm('Supprimer ce message d’El Zobbot sur Discord ?')) return;
     setBusy(true);
@@ -1056,32 +1107,63 @@ function MessageRow({
       <MsgAvatar url={m.avatarUrl} name={m.author.displayName} />
       <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
-          <strong className="font-medium">{m.author.displayName}</strong>
+          <button
+            type="button"
+            className="font-medium underline-offset-2 hover:underline"
+            onClick={() => setMember((v) => !v)}
+            aria-expanded={member}
+          >
+            {m.author.displayName}
+          </button>
           {m.author.bot && <Tag tone="ok">BOT</Tag>}
           <time className="text-xs text-dim" dateTime={m.timestamp}>
             {formatDate(m.timestamp)}
           </time>
           {m.editedTimestamp && <span className="text-xs text-dim">(modifié)</span>}
         </p>
+        {member && <MemberCard csrf={csrf} userId={m.author.id} onClose={() => setMember(false)} />}
         {m.replyTo && (
           <p className="my-1 truncate border-l-2 border-line pl-2 text-xs text-dim">
             ↪ {m.replyTo.authorName} : {m.replyTo.content || 'pièce jointe'}
           </p>
         )}
         {m.content && <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>}
-        {m.attachments.map((a) => (
-          <p key={a.id} className="text-xs">
-            📎{' '}
-            {a.url ? (
-              <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">
-                {a.filename}
-              </a>
-            ) : (
-              a.filename
-            )}{' '}
-            ({Math.ceil(a.size / 1024)} Ko)
-          </p>
-        ))}
+        {m.poll && (
+          <div className="my-1 max-w-md rounded-md border border-line p-2 text-sm">
+            <PollPreview
+              poll={{
+                question: m.poll.question,
+                answers: m.poll.answers.map((x) => x.text),
+                durationHours: 0,
+                multiselect: Boolean(m.poll.multiselect),
+              }}
+            />
+          </div>
+        )}
+        {m.attachments.map((a) =>
+          a.url && a.contentType?.startsWith('image/') ? (
+            <button
+              key={a.id}
+              type="button"
+              className="my-1 block text-xs underline"
+              onClick={() => setZoom({ url: a.url!, name: a.filename })}
+            >
+              🖼 {a.filename} (agrandir)
+            </button>
+          ) : (
+            <p key={a.id} className="text-xs">
+              📎{' '}
+              {a.url ? (
+                <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">
+                  {a.filename}
+                </a>
+              ) : (
+                a.filename
+              )}{' '}
+              ({Math.ceil(a.size / 1024)} Ko)
+            </p>
+          ),
+        )}
         {m.embeds.map((e, i) => (
           <div key={i} className="my-1 max-w-md rounded-md border-l-4 bg-white/5 p-2 text-sm" style={{ borderColor: hexOf(e.color) }}>
             {e.title && <p className="font-medium">{e.title}</p>}
@@ -1107,6 +1189,16 @@ function MessageRow({
           <button type="button" className="underline" onClick={onReply}>
             Répondre
           </button>
+          {canReact && (
+            <button type="button" className="underline" aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
+              Réagir
+            </button>
+          )}
+          {canPin && (
+            <button type="button" className="underline" onClick={() => void pin()}>
+              Épingler
+            </button>
+          )}
           <a className="underline" href={m.jump} target="_blank" rel="noopener noreferrer">
             Ouvrir dans Discord
           </a>
@@ -1121,6 +1213,24 @@ function MessageRow({
             </button>
           )}
         </p>
+        {picker && (
+          <ReactionPicker
+            csrf={csrf}
+            channelId={channelId}
+            messageId={m.id}
+            emojis={emojis}
+            onDone={() => {
+              setPicker(false);
+              onChanged();
+            }}
+          />
+        )}
+        {note && (
+          <p role="status" className="text-xs text-dim">
+            {note}
+          </p>
+        )}
+        {zoom && <Lightbox url={zoom.url} name={zoom.name} onClose={() => setZoom(null)} />}
       </div>
     </li>
   );
@@ -1145,7 +1255,25 @@ function Composer({
   onCancel: () => void;
   onSent: () => void;
 }) {
-  const [content, setContent] = useState(editing?.content ?? '');
+  const draftKey = `dcc.draft.${channel.id}`;
+  const [content, setContent] = useState(() => {
+    if (editing) return editing.content;
+    try {
+      return window.sessionStorage.getItem(draftKey) ?? '';
+    } catch {
+      return '';
+    }
+  });
+  const [dragging, setDragging] = useState(false);
+  useEffect(() => {
+    if (editing) return;
+    try {
+      if (content) window.sessionStorage.setItem(draftKey, content);
+      else window.sessionStorage.removeItem(draftKey);
+    } catch {
+      /* stockage indisponible : le brouillon reste en mémoire */
+    }
+  }, [content, draftKey, editing]);
   const [embeds, setEmbeds] = useState<EmbedForm[]>(
     editing?.embeds.length
       ? editing.embeds.map((e) => ({
@@ -1276,7 +1404,21 @@ function Composer({
 
   return (
     <form
-      className="dcc-composer space-y-3 rounded-xl border border-line p-3"
+      className={`dcc-composer space-y-3 rounded-xl border p-3 ${dragging ? 'border-dashed border-[color:var(--u)]' : 'border-line'}`}
+      onDragOver={(e) => {
+        if (editing || !ov.can.attach || !channel.access.bot.attach) return;
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        setDragging(false);
+        if (editing || !ov.can.attach || !channel.access.bot.attach) return;
+        e.preventDefault();
+        // Même contrôle que le sélecteur de fichiers ; le serveur revérifie type, signature et taille.
+        setFiles(Array.from(e.dataTransfer.files).slice(0, ov.limits.files));
+        setPreview(null);
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         void doPreview();
