@@ -83,4 +83,9 @@ Lecture de l'historique = permission **View Channel + Read Message History** ; c
 0,016 (emblème + état vide Discord, 4 essais) + 0,044 (11 reprises de doublons) = **0,060 Quest sur 0,10 autorisés** ; solde payant **inchangé 0,18625**, aucune recharge. Étape `graphics-13-7-3` plafonnée à 0,10 par l'outil.
 
 ## Validation
-Voir le message de livraison (résultats des suites, CI, ZIP).
+- Suite web complète : 108 fichiers passés, 4 ignorés ; 1328 tests passés, 26 ignorés.
+- Suite core complète : 83 fichiers, 958 tests passés, 3 ignorés.
+- `npm run typecheck` et ESLint : sans erreur ; `prettier --check` : propre (hors scripts temporaires non commités).
+- Matrice de permissions mesurée en direct sur la démonstration : 9 identités, 44 pages, 0 écart (`docs/MATRICE-PERMISSIONS-RECETTE.md`).
+- CI GitHub (verifier + docker) : verte sur le commit `f671eab`. Un premier échec (`prettier --check`, 11 fichiers générés) a été corrigé.
+- Le ZIP de livraison est fourni en téléchargement et n'est jamais commité.
