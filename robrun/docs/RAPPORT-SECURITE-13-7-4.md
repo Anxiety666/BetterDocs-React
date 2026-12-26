@@ -53,3 +53,17 @@ API officielles uniquement · aucun octroi automatique de droit.
 Lecture seule : aucune exécution ; comportement avec le **vrai Discord jamais validé** (droits effectifs, `enforce_nonce`, limites
 réelles) ; migrations et rôles PostgreSQL vérifiés par lecture du SQL et par les tests locaux, la validation sous rôle restreint
 relève de la CI ; comportement de Next en production pour les flux SSE et les corps sans `Content-Length` non mesuré.
+
+## Second passage (après correctifs)
+
+Trois points ouverts du premier rapport corrigés puis soumis à une seconde revue indépendante (agent `security-reviewer`, lecture seule) :
+
+| Point | Correctif | Preuve |
+| --- | --- | --- |
+| Publication sans revalidation de l'auteur | `center-announcement.ts` : existence, présence sur le serveur, permissions du site recalculées (`admin.access`, `discord.messages.send`, `discord.schedule.manage`, + `discord.polls.create` pour un sondage), droits Discord du salon, mention collective ; sinon `author_revoked`, rien n'est envoyé. Revérifié à CHAQUE tentative. | `phase1374-center-actions` (révocation de permission, de rôle, départ du serveur, droit Discord, entre deux tentatives) |
+| RGPD des nouvelles tables | Migration `20270530090000_phase1374_privacy` (chaîne `_p1374`), export et simulation, avertissement sur les modèles partagés et les messages déjà publiés | `phase1374-center-privacy` (3 tests) |
+| Multipart sans Content-Length | Lecture en flux avec plafond ferme (`readCapped`), frontière d'origine conservée, erreur de flux = 400 | `phase1373-discord-center` (fragmenté, menteur, trop gros, déclaré trop grand) |
+
+Constat confirmé de la seconde revue (corrigé) : une panne Discord passagère pendant la revérification faisait perdre l'annonce (restait « programmée »). Désormais : reprise avec temporisation, **6 tentatives au plus**, statut visible « tentative n sur 6, prochaine à … » dans le centre, puis `FAILED/discord_unavailable` ; l'état de l'annonce suit celui de l'exécution (`runner.finish`). Aucun double envoi : même nonce (test de plantage après envoi).
+
+Risques acceptés et documentés : fenêtre de l'ordre de la seconde entre la dernière revérification et l'appel Discord (inévitable sans transaction Discord) ; pas de délai d'inactivité sur la lecture du flux (limité par le débit par utilisateur et le délai de l'hébergeur) ; pic mémoire du corps multipart de 3 à 4 fois le plafond ; modèles partagés conservés sans auteur après effacement (avertissement dans la simulation). **Aucun comportement n'a été validé avec un vrai Discord.**
