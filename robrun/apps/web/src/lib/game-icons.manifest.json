@@ -1,7 +1,15 @@
 {
   "version": 1,
   "note": "Icônes premium ORIGINALES (illustrations générées par IA, jamais des images du jeu) retenues après relecture ; provenance dans assets/illustrations/premium-13-4-2/provenance.json et premium-13-6-1/provenance.json. Un identifiant absent de « available » n'affiche rien.",
-  "sizes": [32, 48, 64, 96, 128, 256, 512],
+  "sizes": [
+    32,
+    48,
+    64,
+    96,
+    128,
+    256,
+    512
+  ],
   "available": [
     "academie-cible",
     "academie-diplome",

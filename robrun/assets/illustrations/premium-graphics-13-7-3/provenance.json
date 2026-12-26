@@ -1,0 +1,14 @@
+{
+  "phase": "13.7.3 (finition graphique)",
+  "graine": "s8201",
+  "origine": "illustrations originales générées par IA (Quest, Z-Image Turbo, graine 8201, générées en 13.7.2), non issues du jeu ROB RUN ; originaux jamais modifiés (C2PA conservé)",
+  "depenseQuest13_7_3": 0,
+  "retenues": {
+    "arme-star-h-mk1": "bullpup finalisé : détourage + percement des jours (crosse, pontet) par graphics-13-7-3-holes.py",
+    "arme-star-h-mk2": "idem",
+    "arme-star-h-mk3": "idem",
+    "objet-boucles-perles": "redétourage local graphics-13-7-3-recut.py (reflet et ombre du sol retirés)",
+    "objet-insigne-capitaine": "idem",
+    "objet-carte-acces-doree": "idem"
+  }
+}
