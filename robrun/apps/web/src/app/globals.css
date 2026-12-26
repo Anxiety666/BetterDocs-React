@@ -376,6 +376,53 @@ h3 {
 .dcc-chan-on {
   background: color-mix(in srgb, var(--u, #7c8cf0) 16%, transparent);
 }
+.dcc-row {
+  position: relative;
+}
+.dcc-row > .dcc-chan {
+  padding-right: 36px;
+}
+.dcc-fav {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  display: inline-flex;
+  height: 36px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: color-mix(in srgb, currentColor 55%, transparent);
+  opacity: 0.55;
+  transition:
+    opacity 120ms ease,
+    color 120ms ease;
+}
+.dcc-row:hover > .dcc-fav,
+.dcc-fav:focus-visible,
+.dcc-fav[aria-pressed='true'] {
+  opacity: 1;
+}
+.dcc-fav[aria-pressed='true'] {
+  color: var(--u, #e0b34a);
+}
+.dcc-pulse {
+  animation: dcc-pulse 2.4s ease-out infinite;
+}
+@keyframes dcc-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--u, #34d399) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dcc-pulse {
+    animation: none;
+  }
+}
 .dcc-msg {
   display: flex;
   gap: 12px;

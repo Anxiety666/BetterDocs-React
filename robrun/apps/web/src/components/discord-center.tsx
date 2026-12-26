@@ -24,6 +24,7 @@ interface Channel {
   locked: boolean;
   blocked: boolean;
   container: boolean;
+  lastMessageId: string | null;
   access: Access;
 }
 interface Overview {
@@ -39,7 +40,21 @@ interface Overview {
   limits: { files: number; fileBytes: number; extensions: string[] };
   collectivePhrase: string;
   botId: string | null;
+  prefs: { favorites: string[]; lastRead: Record<string, string> };
+  realtime: { live: boolean };
 }
+interface CenterEvt {
+  kind: string;
+  channelId: string;
+  messageId: string | null;
+}
+interface InboxItem {
+  channelId: string;
+  messageId: string;
+  at: string;
+}
+type LiveState = 'live' | 'connecting' | 'fallback';
+type Bus = React.MutableRefObject<Set<(ev: CenterEvt | 'resync') => void>>;
 interface Msg {
   id: string;
   type: number;
@@ -103,6 +118,18 @@ interface Preview {
 const EMOJIS = ['👍', '🎉', '🔥', '✅', '⚠️', '📣', '🛡️', '⚔️', '💬', '🙏', '😀', '👀', '❤️', '🚀', '📌', '⏰'];
 const POLL_MS = 6000;
 const REFRESH_MS = 30000;
+/** Quand le temps réel est actif, l'interrogation ne sert plus que de filet de sécurité. */
+const LIVE_POLL_MS = 45000;
+const LIVE_REFRESH_MS = 90000;
+const newer = (a: string | null | undefined, b: string | null | undefined): boolean => {
+  if (!a) return false;
+  if (!b) return true;
+  try {
+    return BigInt(a) > BigInt(b);
+  } catch {
+    return false;
+  }
+};
 const emptyEmbed: EmbedForm = { title: '', description: '', color: '#c0392b', url: '', imageUrl: '', footer: '' };
 const newKey = () => `dcc${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 40).padEnd(16, '0');
 const KIND_LABEL: Record<Channel['kind'], string> = {
@@ -158,21 +185,92 @@ function hexOf(n: number | null): string {
 
 // ----------------------------------------------------------------------------------------------------------------- composant
 
+/**
+ * Flux temps réel (SSE) : le serveur n'envoie que des NOTIFICATIONS (salon, message), jamais de contenu ; chaque diffusion est
+ * autorisée salon par salon côté serveur. Sans flux (refus, coupure, désactivé) : repli sur l'interrogation périodique.
+ */
+function useCenterStream(enabled: boolean, bus: Bus): LiveState {
+  const [state, setState] = useState<LiveState>('connecting');
+  useEffect(() => {
+    if (!enabled || typeof EventSource === 'undefined') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setState('fallback');
+      return;
+    }
+    let es: EventSource | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let stopped = false;
+    const emit = (ev: CenterEvt | 'resync') => bus.current.forEach((f) => f(ev));
+    const open = () => {
+      if (stopped) return;
+      setState('connecting');
+      es = new EventSource('/api/admin/discord/stream');
+      es.addEventListener('state', (ev) => {
+        try {
+          const d = JSON.parse((ev as MessageEvent<string>).data) as { live?: boolean };
+          setState(d.live ? 'live' : 'fallback');
+        } catch {
+          setState('fallback');
+        }
+      });
+      es.addEventListener('center', (ev) => {
+        try {
+          emit(JSON.parse((ev as MessageEvent<string>).data) as CenterEvt);
+        } catch {
+          /* événement illisible : ignoré */
+        }
+      });
+      es.addEventListener('resync', () => emit('resync'));
+      es.addEventListener('revoked', () => {
+        es?.close();
+        setState('fallback');
+        retry = setTimeout(open, 60_000);
+      });
+      es.onerror = () => {
+        // Le navigateur se reconnecte seul (Last-Event-ID). Fermé pour de bon (401/403/429) : repli puis nouvel essai.
+        if (es?.readyState === EventSource.CLOSED) {
+          setState('fallback');
+          retry = setTimeout(open, 30_000);
+        } else setState('connecting');
+      };
+    };
+    open();
+    return () => {
+      stopped = true;
+      es?.close();
+      if (retry) clearTimeout(retry);
+    };
+  }, [enabled, bus]);
+  return state;
+}
+
 export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   const [ov, setOv] = useState<Overview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [view, setView] = useState<'channels' | 'chat' | 'details'>('channels');
-  const [panel, setPanel] = useState<'details' | 'drafts' | 'journal' | 'settings'>('details');
+  const [panel, setPanel] = useState<'details' | 'inbox' | 'drafts' | 'journal' | 'settings'>('details');
   const [filter, setFilter] = useState('');
   const [unread, setUnread] = useState<Record<string, number>>({});
   const [connected, setConnected] = useState(true);
   const [lastSync, setLastSync] = useState<Date | null>(null);
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [lastRead, setLastRead] = useState<Record<string, string>>({});
+  const [lastIds, setLastIds] = useState<Record<string, string>>({});
+  const [switcher, setSwitcher] = useState(false);
+  const bus = useRef<Set<(ev: CenterEvt | 'resync') => void>>(new Set());
+  const live = useCenterStream(!!ov && !ov.disabled, bus);
+  const selRef = useRef<string | null>(null);
+  useEffect(() => {
+    selRef.current = sel;
+  }, [sel]);
 
   const load = useCallback(async () => {
     const r = await api<Overview>('/api/admin/discord', csrfToken);
     if (r.ok) {
       setOv(r.data);
+      setFavorites(r.data.prefs.favorites);
+      setLastRead((m) => ({ ...r.data.prefs.lastRead, ...m }));
       setError(null);
       setConnected(true);
     } else {
@@ -186,6 +284,68 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   }, [load]);
 
   const channel = ov?.channels.find((c) => c.id === sel) ?? null;
+
+  const markRead = useCallback(
+    (channelId: string, messageId: string | null) => {
+      if (!messageId) return;
+      setLastRead((m) => (newer(messageId, m[channelId]) ? { ...m, [channelId]: messageId } : m));
+      void api(`/api/admin/discord/prefs`, csrfToken, { method: 'PUT', json: { op: 'read', channelId, messageId } });
+    },
+    [csrfToken],
+  );
+  const toggleFavorite = useCallback(
+    async (channelId: string) => {
+      const on = !favorites.includes(channelId);
+      setFavorites((f) => (on ? [...f, channelId] : f.filter((x) => x !== channelId)));
+      const r = await api(`/api/admin/discord/prefs`, csrfToken, { method: 'PUT', json: { op: 'favorite', channelId, on } });
+      if (!r.ok) setFavorites((f) => (on ? f.filter((x) => x !== channelId) : [...f, channelId]));
+    },
+    [csrfToken, favorites],
+  );
+
+  // Notifications temps réel : un message ailleurs fait monter le non-lu ; une resynchronisation recharge la liste des salons.
+  useEffect(() => {
+    const f = (ev: CenterEvt | 'resync') => {
+      if (ev === 'resync') return void load();
+      if (ev.kind === 'CREATE' && ev.messageId) {
+        const mid = ev.messageId;
+        setLastIds((m) => (newer(mid, m[ev.channelId]) ? { ...m, [ev.channelId]: mid } : m));
+        if (ev.channelId !== selRef.current) setUnread((u) => ({ ...u, [ev.channelId]: (u[ev.channelId] ?? 0) + 1 }));
+      }
+    };
+    const set = bus.current;
+    set.add(f);
+    return () => void set.delete(f);
+  }, [load]);
+
+  // Raccourcis clavier : Alt+K sélecteur de salon · Alt+↑/↓ salon précédent/suivant · Alt+I mentions.
+  useEffect(() => {
+    const onKey = (ke: KeyboardEvent) => {
+      if (!ke.altKey || ke.ctrlKey || ke.metaKey) return;
+      const k = ke.key.toLowerCase();
+      if (k === 'k') {
+        ke.preventDefault();
+        setSwitcher(true);
+      } else if (k === 'i') {
+        ke.preventDefault();
+        setPanel('inbox');
+        setView('details');
+      } else if (k === 'arrowup' || k === 'arrowdown') {
+        const list = (ov?.channels ?? []).filter((c) => !c.container && c.kind !== 'category');
+        if (!list.length) return;
+        ke.preventDefault();
+        const i = list.findIndex((c) => c.id === selRef.current);
+        const next = list[(i + (k === 'arrowdown' ? 1 : -1) + list.length) % list.length];
+        if (next) {
+          setSel(next.id);
+          setView('chat');
+          setUnread((u) => ({ ...u, [next.id]: 0 }));
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [ov]);
 
   if (!ov && !error) return <Loading label="Connexion à Discord…" />;
   if (!ov) return <ErrorBox message={error ?? 'Indisponible'} onRetry={() => void load()} />;
@@ -219,7 +379,11 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
     setSel(id);
     setView('chat');
     setUnread((u) => ({ ...u, [id]: 0 }));
+    const c = ov.channels.find((x) => x.id === id);
+    markRead(id, lastIds[id] ?? c?.lastMessageId ?? null);
   };
+  const hasNew = (c: Channel) =>
+    c.id !== sel && !c.container && c.kind !== 'category' && newer(lastIds[c.id] ?? c.lastMessageId, lastRead[c.id]);
 
   const threadsOf = (id: string) =>
     ov.channels
@@ -227,7 +391,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
       .sort((a, b) => a.position - b.position);
 
   const navButton = (c: Channel): React.ReactNode => (
-    <li key={c.id}>
+    <li key={c.id} className="dcc-row">
       <button
         type="button"
         onClick={() => open(c.id)}
@@ -240,15 +404,28 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
         {c.container && <Tag>conteneur</Tag>}
         {c.locked && <Tag>verrouillé</Tag>}
-        {(unread[c.id] ?? 0) > 0 && (
+        {(unread[c.id] ?? 0) > 0 ? (
           <span
             className="rounded-full bg-[var(--u)] px-1.5 text-xs font-medium text-black"
             aria-label={`${unread[c.id]} nouveaux messages`}
           >
             {unread[c.id]}
           </span>
+        ) : (
+          hasNew(c) && <span className="size-2 rounded-full bg-[var(--u)]" role="img" aria-label="Messages non lus" />
         )}
       </button>
+      {!c.container && c.kind !== 'category' && (
+        <button
+          type="button"
+          className="dcc-fav"
+          aria-pressed={favorites.includes(c.id)}
+          aria-label={favorites.includes(c.id) ? `Retirer ${c.name} des favoris` : `Ajouter ${c.name} aux favoris`}
+          onClick={() => void toggleFavorite(c.id)}
+        >
+          {favorites.includes(c.id) ? '★' : '☆'}
+        </button>
+      )}
       {threadsOf(c.id).length > 0 && <ul className="mt-0.5 space-y-0.5 pl-4">{threadsOf(c.id).map(navButton)}</ul>}
     </li>
   );
@@ -262,8 +439,12 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{ov.guild.name ?? 'Serveur du clan'}</p>
             <p className="flex items-center gap-1.5 text-xs text-dim">
-              <span className={`size-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-crimson'}`} aria-hidden="true" />
-              {connected ? 'Connecté' : 'Déconnecté'} · synchro {formatDate(lastSync ?? ov.syncedAt)}
+              <span
+                className={`size-2 rounded-full ${!connected ? 'bg-crimson' : live === 'live' ? 'dcc-pulse bg-emerald-400' : live === 'connecting' ? 'bg-amber-400' : 'bg-sky-400'}`}
+                aria-hidden="true"
+              />
+              {!connected ? 'Déconnecté' : live === 'live' ? 'Temps réel' : live === 'connecting' ? 'Connexion…' : 'Interrogation 6 s'} ·
+              synchro {formatDate(lastSync ?? ov.syncedAt)}
             </p>
           </div>
           <button type="button" className="btn-quiet !p-2" onClick={() => void load()} aria-label="Resynchroniser les salons">
@@ -278,6 +459,32 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
           <p className="text-sm text-dim">Aucun salon accessible avec vos droits Discord.</p>
         ) : (
           <div className="space-y-4">
+            {favorites.length > 0 && (
+              <section aria-label="Salons favoris">
+                <h3 className="mb-1 px-2 text-xs font-medium text-dim">Favoris</h3>
+                <ul className="space-y-0.5">
+                  {favorites
+                    .map((id) => ov.channels.find((c) => c.id === id))
+                    .filter((c): c is Channel => !!c && c.name.toLowerCase().includes(filter.toLowerCase()))
+                    .map((c) => (
+                      <li key={`fav-${c.id}`}>
+                        <button
+                          type="button"
+                          onClick={() => open(c.id)}
+                          className={`dcc-chan ${sel === c.id ? 'dcc-chan-on' : ''}`}
+                          aria-current={sel === c.id ? 'true' : undefined}
+                        >
+                          <span className="w-4 text-center text-dim" aria-hidden="true">
+                            ★
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
+                          {hasNew(c) && <span className="size-2 rounded-full bg-[var(--u)]" role="img" aria-label="Messages non lus" />}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            )}
             {childrenOf(null).length > 0 && <ul className="space-y-0.5">{childrenOf(null).map(navButton)}</ul>}
             {cats.map((cat) => {
               const items = childrenOf(cat.id);
@@ -322,6 +529,9 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
             ov={ov}
             channel={channel}
             csrf={csrfToken}
+            bus={bus}
+            live={live === 'live'}
+            onSeen={(id) => markRead(channel.id, id)}
             onUnread={(n) => setUnread((u) => ({ ...u, [channel.id]: n }))}
             onSync={(ok) => {
               setConnected(ok);
@@ -342,6 +552,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
           {(
             [
               ['details', 'Salon', true],
+              ['inbox', 'Mentions', ov.can.read],
               ['drafts', 'Brouillons', ov.can.send],
               ['journal', 'Journal', ov.can.audit],
               ['settings', 'Réglages', ov.can.settings],
@@ -362,10 +573,143 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
             ))}
         </div>
         {panel === 'details' && <Details channel={channel} ov={ov} />}
+        {panel === 'inbox' && <InboxPanel csrf={csrfToken} ov={ov} bus={bus} onOpen={open} />}
         {panel === 'drafts' && <DraftsPanel csrf={csrfToken} channelId={sel} />}
         {panel === 'journal' && <JournalPanel csrf={csrfToken} />}
         {panel === 'settings' && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
       </aside>
+      {switcher && (
+        <Switcher
+          ov={ov}
+          favorites={favorites}
+          onPick={(id) => {
+            setSwitcher(false);
+            open(id);
+          }}
+          onClose={() => setSwitcher(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Sélecteur rapide de salon (Alt+K) : filtre par nom, flèches + Entrée, Échap pour fermer. */
+function Switcher({
+  ov,
+  favorites,
+  onPick,
+  onClose,
+}: {
+  ov: Overview;
+  favorites: string[];
+  onPick: (id: string) => void;
+  onClose: () => void;
+}) {
+  const [q, setQ] = useState('');
+  const [i, setI] = useState(0);
+  const ref = useRef<HTMLInputElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  const list = useMemo(
+    () =>
+      ov.channels
+        .filter((c) => !c.container && c.kind !== 'category' && c.name.toLowerCase().includes(q.toLowerCase()))
+        .sort((a, b) => Number(favorites.includes(b.id)) - Number(favorites.includes(a.id)) || a.position - b.position)
+        .slice(0, 12),
+    [ov.channels, favorites, q],
+  );
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-24" onMouseDown={onClose} role="presentation">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Aller à un salon"
+        className="card w-full max-w-md p-3"
+        onMouseDown={(ev) => ev.stopPropagation()}
+        onKeyDown={(ke) => {
+          if (ke.key === 'Escape') onClose();
+          else if (ke.key === 'ArrowDown') {
+            ke.preventDefault();
+            setI((n) => Math.min(n + 1, list.length - 1));
+          } else if (ke.key === 'ArrowUp') {
+            ke.preventDefault();
+            setI((n) => Math.max(n - 1, 0));
+          } else if (ke.key === 'Enter' && list[i]) onPick(list[i].id);
+        }}
+      >
+        <input
+          ref={ref}
+          className="input mb-2"
+          placeholder="Aller à un salon"
+          aria-label="Nom du salon"
+          value={q}
+          onChange={(ev) => {
+            setQ(ev.target.value);
+            setI(0);
+          }}
+        />
+        <ul className="max-h-72 space-y-0.5 overflow-auto">
+          {list.length === 0 && <li className="p-2 text-sm text-dim">Aucun salon.</li>}
+          {list.map((c, n) => (
+            <li key={c.id}>
+              <button type="button" className={`dcc-chan ${n === i ? 'dcc-chan-on' : ''}`} onClick={() => onPick(c.id)}>
+                <span className="w-4 text-center text-dim" aria-hidden="true">
+                  {favorites.includes(c.id) ? '★' : KIND_MARK[c.kind]}
+                </span>
+                <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-xs text-dim">↑ ↓ pour choisir · Entrée pour ouvrir · Échap pour fermer</p>
+      </div>
+    </div>
+  );
+}
+
+/** Mentions d'El Zobbot (identifiants reçus du temps réel, 7 jours) : seuls les salons que vous pouvez lire sont listés. */
+function InboxPanel({ csrf, ov, bus, onOpen }: { csrf: string; ov: Overview; bus: Bus; onOpen: (channelId: string) => void }) {
+  const [items, setItems] = useState<InboxItem[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const r = await api<{ items: InboxItem[] }>('/api/admin/discord/inbox', csrf);
+    if (r.ok) {
+      setItems(r.data.items);
+      setErr(null);
+    } else setErr(r.message);
+  }, [csrf]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+    const f = (ev: CenterEvt | 'resync') => {
+      if (ev === 'resync' || ev.kind === 'MENTION') void load();
+    };
+    const set = bus.current;
+    set.add(f);
+    return () => void set.delete(f);
+  }, [load, bus]);
+  if (err) return <ErrorBox message={err} onRetry={() => void load()} />;
+  if (!items) return <Loading label="Chargement des mentions…" />;
+  return (
+    <div>
+      <h2 className="mb-2 text-sm font-medium">Mentions d’El Zobbot</h2>
+      {items.length === 0 ? (
+        <p className="text-sm text-dim">
+          Aucune mention récente. Le suivi nécessite le temps réel du bot (réglage DISCORD_CENTER_GATEWAY).
+        </p>
+      ) : (
+        <ul className="space-y-1">
+          {items.map((it) => (
+            <li key={`${it.channelId}-${it.messageId}`}>
+              <button type="button" className="dcc-chan" onClick={() => onOpen(it.channelId)}>
+                <span className="min-w-0 flex-1 truncate text-left">
+                  #{ov.channels.find((c) => c.id === it.channelId)?.name ?? 'salon'}
+                </span>
+                <span className="text-xs text-dim">{formatDate(it.at)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
@@ -417,12 +761,18 @@ function Conversation({
   ov,
   channel,
   csrf,
+  bus,
+  live,
+  onSeen,
   onUnread,
   onSync,
 }: {
   ov: Overview;
   channel: Channel;
   csrf: string;
+  bus: Bus;
+  live: boolean;
+  onSeen: (messageId: string) => void;
   onUnread: (n: number) => void;
   onSync: (ok: boolean) => void;
 }) {
@@ -456,8 +806,10 @@ function Conversation({
     setHidden(r.data.contentHidden);
     setRecent(r.data.recent ?? []);
     onSync(true);
+    const lastId = r.data.messages.at(-1)?.id;
+    if (lastId) onSeen(lastId);
     requestAnimationFrame(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight }));
-  }, [base, csrf, onSync]);
+  }, [base, csrf, onSync, onSeen]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -479,8 +831,11 @@ function Conversation({
         setMsgs((m) => [...(m ?? []), ...r.data.messages.filter((x) => !(m ?? []).some((y) => y.id === x.id))]);
         const el = listRef.current;
         const nearBottom = el ? el.scrollHeight - el.scrollTop - el.clientHeight < 120 : true;
-        if (nearBottom) requestAnimationFrame(() => el?.scrollTo({ top: el.scrollHeight }));
-        else onUnread(r.data.messages.length);
+        if (nearBottom) {
+          requestAnimationFrame(() => el?.scrollTo({ top: el.scrollHeight }));
+          const lastNew = r.data.messages.at(-1)?.id;
+          if (lastNew) onSeen(lastNew);
+        } else onUnread(r.data.messages.length);
         setAway(!nearBottom);
       }
     };
@@ -499,13 +854,29 @@ function Conversation({
       );
       setRecent(r.data.recent ?? []);
     };
-    const a = setInterval(() => void poll(), POLL_MS);
-    const b = setInterval(() => void refresh(), REFRESH_MS);
+    // Temps réel actif : l'événement déclenche le rechargement (par les routes habituelles, droits revérifiés) ;
+    // l'interrogation ralentit et ne sert plus que de filet de sécurité.
+    let soon: ReturnType<typeof setTimeout> | null = null;
+    const onEvt = (ev: CenterEvt | 'resync') => {
+      if (ev !== 'resync' && ev.channelId !== channel.id) return;
+      if (soon) return;
+      soon = setTimeout(() => {
+        soon = null;
+        void poll();
+        if (ev === 'resync' || ev.kind !== 'CREATE') void refresh();
+      }, 250);
+    };
+    const set = bus.current;
+    set.add(onEvt);
+    const a = setInterval(() => void poll(), live ? LIVE_POLL_MS : POLL_MS);
+    const b = setInterval(() => void refresh(), live ? LIVE_REFRESH_MS : REFRESH_MS);
     return () => {
+      set.delete(onEvt);
+      if (soon) clearTimeout(soon);
       clearInterval(a);
       clearInterval(b);
     };
-  }, [canRead, msgs !== null, base, csrf]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canRead, msgs !== null, base, csrf, live, channel.id, bus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function older() {
     const first = msgs?.[0]?.id;

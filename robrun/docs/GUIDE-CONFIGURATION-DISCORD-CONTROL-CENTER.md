@@ -58,3 +58,26 @@ La politique de confidentialité (`/confidentialite`) mentionne la fonction. Pr�
 | « Mention collective refusée » | le bot n'a pas *Mention Everyone* ou la confirmation manque | accorder la permission au bot, recopier la phrase |
 | 503 répété | limite de débit ou panne Discord | patienter ; voir `/admin/sante` |
 | Image d'avatar absente | CDN bloqué par un pare-feu | autoriser `cdn.discordapp.com` |
+
+## 7. Temps réel (phase 13.7.4)
+
+**Principe** : le bot (seul à tenir la connexion Gateway) écoute les messages, modifications, suppressions et réactions du serveur et écrit,
+dans la table `DiscordCenterEvent`, de simples **notifications** (type, salon, identifiant de message : jamais le texte, l'auteur ni les
+pièces jointes). Le site les diffuse en SSE (`GET /api/admin/discord/stream`) ; chaque notification est autorisée **salon par salon** pour
+chaque administrateur (droits Discord effectifs recalculés, salons exclus, lecture désactivée) ; le navigateur recharge ensuite le contenu par
+les routes habituelles, qui revérifient tous les droits. Aucune conversation n'est conservée : événements ordinaires effacés après 15 minutes,
+signaux de vie 5 minutes, mentions d'El Zobbot 7 jours (identifiants seulement).
+
+**Activation** (désactivée par défaut) :
+1. Portail développeur → Bot → intents : activer « Server Members » (déjà requis). Les intents « Guild Messages » et « Guild Message
+   Reactions » ne sont **pas privilégiés** (rien à cocher). « Message Content » reste facultatif (texte des messages des membres).
+2. Définir `DISCORD_CENTER_GATEWAY=on` sur le service **bot**, puis le redémarrer. Le rôle PostgreSQL du bot reçoit les droits nécessaires par la
+   migration `20270520090000_phase1374_center_realtime` (insertion/suppression dans `DiscordCenterEvent`, lecture de deux colonnes des réglages).
+3. Le site indique « Temps réel » dès qu'un signal de vie du bot date de moins de 90 secondes ; sinon il affiche « Interrogation 6 s ».
+
+**Reprise** : flux de 4 minutes puis reconnexion automatique avec `Last-Event-ID` ; événements manquants ou purgés → événement `resync` (rechargement
+complet). Au démarrage et à la reprise de la passerelle, le bot émet lui-même un `RESYNC`. **Repli** : si le flux est refusé, coupé ou si le bot ne
+répond plus, l'interface reprend l'interrogation (6 s / 30 s) sans perte de fonction. Plafond : 3 flux par administrateur.
+
+**Confort** : salons favoris (★), pastille de non-lu par administrateur (comparaison du dernier message du salon à son repère de lecture), boîte de
+mentions d'El Zobbot, sélecteur rapide (Alt+K), Alt+↑/↓ pour changer de salon, Alt+I pour les mentions.

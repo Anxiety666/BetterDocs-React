@@ -49,7 +49,7 @@ export function startCenterGateway(p: { prisma: PrismaClient; guildId: string; g
     void refreshSettings().then(() => {
       if (!settings.readEnabled) return;
       for (const r of rows) {
-        // Les mentions d'El Zobbot restent même dans un salon exclu ? Non : un salon exclu n'est jamais lu ni listé.
+        // Un salon exclu par l'administration n'est jamais notifié (ni message, ni mention).
         if (r.channelId && settings.blocked.has(r.channelId)) continue;
         if (pending.length < 1_000) pending.push(r);
       }
