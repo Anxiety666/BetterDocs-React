@@ -446,184 +446,189 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   );
 
   return (
-    <div className="dcc grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_19rem]" data-u="discord">
-      {/* Navigation */}
-      <nav aria-label="Salons du serveur" className={`dcc-col ${view === 'channels' ? '' : 'hidden lg:block'}`}>
-        <header className="mb-3 flex items-center gap-2">
-          <GameIcon id="emb-discord" size={32} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{ov.guild.name ?? 'Serveur du clan'}</p>
-            <p className="flex items-center gap-1.5 text-xs text-dim">
-              <SyncBadge state={!connected ? 'offline' : live === 'live' ? 'live' : live === 'connecting' ? 'connecting' : 'polling'} /> ·
-              synchro {formatDate(lastSync ?? ov.syncedAt)}
-            </p>
-          </div>
-          <button type="button" className="btn-quiet !p-2" onClick={() => void load()} aria-label="Resynchroniser les salons">
-            ↻
-          </button>
-        </header>
-        <label className="sr-only" htmlFor="dcc-filter">
-          Filtrer les salons
-        </label>
-        <input id="dcc-filter" className="input mb-3" placeholder="Filtrer" value={filter} onChange={(e) => setFilter(e.target.value)} />
-        {ov.channels.length === 0 ? (
-          <p className="text-sm text-dim">Aucun salon accessible avec vos droits Discord.</p>
-        ) : (
-          <div className="space-y-4">
-            {favorites.length > 0 && (
-              <section aria-label="Salons favoris">
-                <h3 className="mb-1 px-2 text-xs font-medium text-dim">Favoris</h3>
-                <ul className="space-y-0.5">
-                  {favorites
-                    .map((id) => ov.channels.find((c) => c.id === id))
-                    .filter((c): c is Channel => !!c && c.name.toLowerCase().includes(filter.toLowerCase()))
-                    .map((c) => (
-                      <li key={`fav-${c.id}`}>
-                        <button
-                          type="button"
-                          onClick={() => open(c.id)}
-                          className={`dcc-chan ${sel === c.id ? 'dcc-chan-on' : ''}`}
-                          aria-current={sel === c.id ? 'true' : undefined}
-                        >
-                          <span className="w-4 text-center text-dim" aria-hidden="true">
-                            ★
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
-                          {hasNew(c) && <span className="size-2 rounded-full bg-[var(--u)]" role="img" aria-label="Messages non lus" />}
-                        </button>
-                      </li>
-                    ))}
-                </ul>
-              </section>
-            )}
-            {childrenOf(null).length > 0 && <ul className="space-y-0.5">{childrenOf(null).map(navButton)}</ul>}
-            {cats.map((cat) => {
-              const items = childrenOf(cat.id);
-              if (items.length === 0 && filter) return null;
-              return (
-                <section key={cat.id}>
-                  <h3 className="mb-1 px-2 text-xs font-medium text-dim">{cat.name}</h3>
-                  <ul className="space-y-0.5">{items.map(navButton)}</ul>
-                </section>
-              );
-            })}
-          </div>
-        )}
-        {ov.intents.messageContent !== 'enabled' && ov.intents.messageContent !== 'unknown' && (
-          <p className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
-            Intent « Message Content » {ov.intents.messageContent === 'limited' ? 'limité' : 'absent'} : le texte des messages des membres
-            peut apparaître vide.
-          </p>
-        )}
-      </nav>
-
-      {/* Conversation */}
-      <section aria-label="Conversation" className={`dcc-col min-w-0 ${view === 'chat' ? '' : 'hidden lg:block'}`}>
-        <div className="mb-2 flex items-center gap-2 lg:hidden">
-          <button type="button" className="btn-quiet" onClick={() => setView('channels')}>
-            ← Salons
-          </button>
-          {channel && (
-            <button type="button" className="btn-quiet ml-auto" onClick={() => setView('details')}>
-              Détails
+    <div className="dcc space-y-4" data-u="discord">
+      <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_19rem]">
+        {/* Navigation */}
+        <nav aria-label="Salons du serveur" className={`dcc-col ${view === 'channels' ? '' : 'hidden lg:block'}`}>
+          <header className="mb-3 flex items-center gap-2">
+            <GameIcon id="emb-discord-centre" size={32} />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-medium">{ov.guild.name ?? 'Serveur du clan'}</p>
+              <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-dim">
+                <SyncBadge
+                  lamp
+                  state={!connected ? 'offline' : live === 'live' ? 'live' : live === 'connecting' ? 'connecting' : 'polling'}
+                />{' '}
+                · synchro {formatDate(lastSync ?? ov.syncedAt)}
+              </p>
+            </div>
+            <button type="button" className="btn-quiet !p-2" onClick={() => void load()} aria-label="Resynchroniser les salons">
+              ↻
             </button>
+          </header>
+          <label className="sr-only" htmlFor="dcc-filter">
+            Filtrer les salons
+          </label>
+          <input id="dcc-filter" className="input mb-3" placeholder="Filtrer" value={filter} onChange={(e) => setFilter(e.target.value)} />
+          {ov.channels.length === 0 ? (
+            <p className="text-sm text-dim">Aucun salon accessible avec vos droits Discord.</p>
+          ) : (
+            <div className="space-y-4">
+              {favorites.length > 0 && (
+                <section aria-label="Salons favoris">
+                  <h3 className="mb-1 px-2 text-xs font-medium text-dim">Favoris</h3>
+                  <ul className="space-y-0.5">
+                    {favorites
+                      .map((id) => ov.channels.find((c) => c.id === id))
+                      .filter((c): c is Channel => !!c && c.name.toLowerCase().includes(filter.toLowerCase()))
+                      .map((c) => (
+                        <li key={`fav-${c.id}`}>
+                          <button
+                            type="button"
+                            onClick={() => open(c.id)}
+                            className={`dcc-chan ${sel === c.id ? 'dcc-chan-on' : ''}`}
+                            aria-current={sel === c.id ? 'true' : undefined}
+                          >
+                            <span className="w-4 text-center text-dim" aria-hidden="true">
+                              ★
+                            </span>
+                            <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
+                            {hasNew(c) && <span className="size-2 rounded-full bg-[var(--u)]" role="img" aria-label="Messages non lus" />}
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                </section>
+              )}
+              {childrenOf(null).length > 0 && <ul className="space-y-0.5">{childrenOf(null).map(navButton)}</ul>}
+              {cats.map((cat) => {
+                const items = childrenOf(cat.id);
+                if (items.length === 0 && filter) return null;
+                return (
+                  <section key={cat.id}>
+                    <h3 className="mb-1 px-2 text-xs font-medium text-dim">{cat.name}</h3>
+                    <ul className="space-y-0.5">{items.map(navButton)}</ul>
+                  </section>
+                );
+              })}
+            </div>
           )}
-        </div>
-        {!channel ? (
-          <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
-            <GameIcon id={connected ? 'vide-salon' : 'vide-hors-ligne'} size={96} />
-            <p className="text-sm text-dim">
-              {connected
-                ? 'Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.'
-                : 'Connexion interrompue : la lecture reprend toute seule dès que le réseau revient. Rien n’est perdu.'}
+          {ov.intents.messageContent !== 'enabled' && ov.intents.messageContent !== 'unknown' && (
+            <p className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+              Intent « Message Content » {ov.intents.messageContent === 'limited' ? 'limité' : 'absent'} : le texte des messages des membres
+              peut apparaître vide.
             </p>
-          </div>
-        ) : (
-          <Conversation
-            key={channel.id}
-            ov={ov}
-            channel={channel}
-            csrf={csrfToken}
-            bus={bus}
-            live={live === 'live'}
-            onSeen={(id) => markRead(channel.id, id)}
-            onUnread={(n) => setUnread((u) => ({ ...u, [channel.id]: n }))}
-            onSync={(ok) => {
-              setConnected(ok);
-              if (ok) setLastSync(new Date());
-            }}
-          />
-        )}
-      </section>
+          )}
+        </nav>
 
-      {/* Détails */}
-      <aside aria-label="Détails du salon" className={`dcc-col ${view === 'details' ? '' : 'hidden lg:block'}`}>
-        <div className="mb-2 flex items-center gap-2 lg:hidden">
-          <button type="button" className="btn-quiet" onClick={() => setView('chat')}>
-            ← Conversation
-          </button>
-        </div>
-        <div role="tablist" aria-label="Panneau" className="mb-3 flex flex-wrap gap-1">
-          {(
-            [
-              ['details', 'Salon', true],
-              ['inbox', 'Mentions', ov.can.read],
-              ['pins', 'Épinglés', ov.can.read],
-              ['schedule', 'Atelier', ov.can.schedule || ov.can.poll],
-              ['drafts', 'Brouillons', ov.can.send],
-              ['journal', 'Journal', ov.can.audit],
-              ['settings', 'Réglages', ov.can.settings],
-            ] as const
-          )
-            .filter((t) => t[2])
-            .map(([id, label]) => (
-              <button
-                key={id}
-                role="tab"
-                type="button"
-                aria-selected={panel === id}
-                className={`btn btn-quiet px-3 py-1.5 text-sm ${panel === id ? 'dcc-chan-on ring-1 ring-[color:var(--u)]' : ''}`}
-                onClick={() => setPanel(id)}
-              >
-                {label}
+        {/* Conversation */}
+        <section aria-label="Conversation" className={`dcc-col min-w-0 ${view === 'chat' ? '' : 'hidden lg:block'}`}>
+          <div className="mb-2 flex items-center gap-2 lg:hidden">
+            <button type="button" className="btn-quiet" onClick={() => setView('channels')}>
+              ← Salons
+            </button>
+            {channel && (
+              <button type="button" className="btn-quiet ml-auto" onClick={() => setView('details')}>
+                Détails
               </button>
-            ))}
-        </div>
-        {panel === 'details' && <Details channel={channel} ov={ov} />}
-        {panel === 'inbox' && <InboxPanel csrf={csrfToken} ov={ov} bus={bus} onOpen={open} />}
-        {panel === 'pins' && <PinsPanel csrf={csrfToken} channelId={sel} canPin={ov.can.pin} />}
-        {panel === 'schedule' && (
-          <SchedulePanel
-            csrf={csrfToken}
-            channelId={sel}
-            channelName={channel?.name ?? null}
-            canPoll={ov.can.poll}
-            collectivePhrase={ov.collectivePhrase}
-            onPublished={() => setPanel('details')}
+            )}
+          </div>
+          {!channel ? (
+            <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
+              <GameIcon id={!connected ? 'vide-reconnexion' : live === 'live' ? 'vide-direct' : 'vide-salon'} size={96} />
+              <p className="text-sm text-dim">
+                {connected
+                  ? 'Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.'
+                  : 'Connexion interrompue : la lecture reprend toute seule dès que le réseau revient. Rien n’est perdu.'}
+              </p>
+            </div>
+          ) : (
+            <Conversation
+              key={channel.id}
+              ov={ov}
+              channel={channel}
+              csrf={csrfToken}
+              bus={bus}
+              live={live === 'live'}
+              onSeen={(id) => markRead(channel.id, id)}
+              onUnread={(n) => setUnread((u) => ({ ...u, [channel.id]: n }))}
+              onSync={(ok) => {
+                setConnected(ok);
+                if (ok) setLastSync(new Date());
+              }}
+            />
+          )}
+        </section>
+
+        {/* Détails */}
+        <aside aria-label="Détails du salon" className={`dcc-col ${view === 'details' ? '' : 'hidden lg:block'}`}>
+          <div className="mb-2 flex items-center gap-2 lg:hidden">
+            <button type="button" className="btn-quiet" onClick={() => setView('chat')}>
+              ← Conversation
+            </button>
+          </div>
+          <div role="tablist" aria-label="Panneau" className="mb-3 flex flex-wrap gap-1">
+            {(
+              [
+                ['details', 'Salon', true],
+                ['inbox', 'Mentions', ov.can.read],
+                ['pins', 'Épinglés', ov.can.read],
+                ['schedule', 'Atelier', ov.can.schedule || ov.can.poll],
+                ['drafts', 'Brouillons', ov.can.send],
+                ['journal', 'Journal', ov.can.audit],
+                ['settings', 'Réglages', ov.can.settings],
+              ] as const
+            )
+              .filter((t) => t[2])
+              .map(([id, label]) => (
+                <button
+                  key={id}
+                  role="tab"
+                  type="button"
+                  aria-selected={panel === id}
+                  className={`btn btn-quiet px-3 py-1.5 text-sm ${panel === id ? 'dcc-chan-on ring-1 ring-[color:var(--u)]' : ''}`}
+                  onClick={() => setPanel(id)}
+                >
+                  {label}
+                </button>
+              ))}
+          </div>
+          {panel === 'details' && <Details channel={channel} ov={ov} />}
+          {panel === 'inbox' && <InboxPanel csrf={csrfToken} ov={ov} bus={bus} onOpen={open} />}
+          {panel === 'pins' && <PinsPanel csrf={csrfToken} channelId={sel} canPin={ov.can.pin} />}
+          {panel === 'schedule' && (
+            <SchedulePanel
+              csrf={csrfToken}
+              channelId={sel}
+              channelName={channel?.name ?? null}
+              canPoll={ov.can.poll}
+              collectivePhrase={ov.collectivePhrase}
+              onPublished={() => setPanel('details')}
+            />
+          )}
+          {ov.can.moderation && (
+            <p className="p-2 text-xs">
+              <a className="underline" href="/admin/moderation">
+                Centre de modération
+              </a>
+            </p>
+          )}
+          {panel === 'drafts' && <DraftsPanel csrf={csrfToken} channelId={sel} />}
+          {panel === 'journal' && <JournalPanel csrf={csrfToken} />}
+          {panel === 'settings' && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
+        </aside>
+        {switcher && (
+          <Switcher
+            ov={ov}
+            favorites={favorites}
+            onPick={(id) => {
+              setSwitcher(false);
+              open(id);
+            }}
+            onClose={() => setSwitcher(false)}
           />
         )}
-        {ov.can.moderation && (
-          <p className="p-2 text-xs">
-            <a className="underline" href="/admin/moderation">
-              Centre de modération
-            </a>
-          </p>
-        )}
-        {panel === 'drafts' && <DraftsPanel csrf={csrfToken} channelId={sel} />}
-        {panel === 'journal' && <JournalPanel csrf={csrfToken} />}
-        {panel === 'settings' && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
-      </aside>
-      {switcher && (
-        <Switcher
-          ov={ov}
-          favorites={favorites}
-          onPick={(id) => {
-            setSwitcher(false);
-            open(id);
-          }}
-          onClose={() => setSwitcher(false)}
-        />
-      )}
+      </div>
     </div>
   );
 }

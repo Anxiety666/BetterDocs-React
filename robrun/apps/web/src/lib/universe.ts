@@ -71,12 +71,14 @@ export type PhotoOnlyScene =
   | 'fond-quartier-general'
   | 'fond-operations'
   | 'fond-admin-console'
+  | 'fond-discord-centre'
   | 'fond-commandement-nuit'
   | 'fond-live-alerte'
   | 'fond-progression-active';
 export function sceneOf(href: string): UniverseId | 'ops' | PhotoOnlyScene | null {
   if (href.startsWith('/operations')) return 'fond-operations';
   // Administration (13.7) : fonds originaux par domaine ; le reste de l'administration garde le fond du quartier général.
+  if (href.startsWith('/admin/discord')) return 'fond-discord-centre';
   if (href.startsWith('/admin/automatisation') || href.startsWith('/admin/rappels')) return 'fond-atelier-automation';
   if (href.startsWith('/admin/commandement') || href.startsWith('/admin/operations') || href.startsWith('/admin/depart-collectif'))
     return 'fond-commandement-nuit';

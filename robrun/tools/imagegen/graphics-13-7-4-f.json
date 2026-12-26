@@ -1,0 +1,185 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-i-mesh-fence",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic chain-link mesh fence segment on posts, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-streamline-collectible-knife",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic collectible folding knife with a silver blade and a white handle, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-collier-perles",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic pearl necklace lying in a loop, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-cloture",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic chain-link and wooden-post perimeter fence section with barbed wire on top, weathered galvanized steel"
+    },
+    {
+      "id": "objet-i-unique-collection",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic glass display case holding unique golden collectible curios, ornate gold frame, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-refier-necklace",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic sapphire and diamond choker necklace, white gold, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-rosefield-bottle",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic rosé wine bottle in clear glass with a pink wine, blank label, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-collectitoy-2-figure",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic collectible collectitoy  figure, detailed sculpture, deep red finish, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-medicinal-ampule",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic sealed glass ampoule with clear medicine, a pair of ampoules, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-premium-multitool",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic premium stainless multitool with folded pliers, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-water-pump",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic industrial water pump, red and steel with pipes, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-action-camera-1-full",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, deep red finish, variant 1, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-fluffy-handcuffs",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic pair of pink fluffy novelty handcuffs, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-usb-hacking-tool-1-full",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic USB hacking stick with a small antenna, deep red finish, variant 1, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-farm-fence",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic wooden farm fence segment with rails, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-sugi-ring",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic platinum band ring with a square cut ruby, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-krystal-light-bottle",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic light frosted vodka bottle with a blue cap, blank label, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-wooden-figure",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic hand-carved wooden figure of a standing soldier, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-bench-vise",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic heavy bench vise, red cast iron with a steel screw, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sac-sport-rouge",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic red and black gym bag with side pockets, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-barbele",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic coil of barbed wire with metal posts, rusted steel, sharp highlights"
+    },
+    {
+      "id": "objet-i-rg-7700-graphics-card",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic PC graphics card with three fans and a red shroud, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-sac-sport",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic sports duffel bag, black and red nylon with a shoulder strap and side zipper pocket, slightly open"
+    },
+    {
+      "id": "objet-i-electrified-barbed-wire",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic coil of barbed wire with a yellow insulator and blue electric sparks, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-poker-case",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic aluminium poker case with chips and cards inside, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-hd-x900-graphics-card",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic PC graphics card with two fans and a black shroud, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-gas-grenade",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic gas grenade canister, yellow band, emitting a faint green mist, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-land-plot-title-1",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, deep red seal, variant 1, no text, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-land-plot-title-3",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, forest green seal, variant 3, no text, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "objet-i-settlement-title-1",
+      "groupe": "reprise-13-7-4",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, forest green seal, variant 5, no text, one single object, whole object fully visible, centered"
+    }
+  ]
+}

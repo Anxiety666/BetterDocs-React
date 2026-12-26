@@ -87,6 +87,10 @@
       "site-13-7": {
         "authorizedPollen": 1.5,
         "authorizedBy": "utilisateur, 2026-12-24 : 62 ressources graphiques du site (classes d'armes et d'objets, emblèmes des univers, scènes), plafond supplémentaire 1,50 Quest, dans le plafond global de phase ; comparatif de modèles sur échantillon d'emblèmes inclus ; solde Quest exclusivement ; aucun prélèvement payant ; aucune recharge"
+      },
+      "graphics-13-7-4": {
+        "authorizedPollen": 0.55,
+        "authorizedBy": "utilisateur, 2026-12-26 : phase 13.7.4, enveloppe Quest maximale 0,55 pour 102 rendus (emblème/bannière du centre Discord, modération, sondages/annonces, états vides et connexion, remplacement d'icônes vectorielles décoratives, reprises de détourage) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge ; plafond cumulé 5,1895 inchangé"
       }
     },
     "autoTopUp": "jamais",

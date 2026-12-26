@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ErrorBox, Loading } from './ui/states';
+import { GameIcon } from './ui/game-icon';
 
 /** Outils du centre Discord (13.7.4) : réactions, épingles, profil de membre, sondages, annonces programmées. */
 
@@ -287,6 +288,7 @@ export function PollFields({ poll, onChange }: { poll: PollDraft; onChange: (p: 
 export function PollPreview({ poll }: { poll: PollDraft }) {
   return (
     <div className="rounded-md bg-white/5 p-2 text-sm" aria-label="Aperçu du sondage">
+      <GameIcon id="sondage" size={40} />
       <p className="font-medium">{poll.question || 'Votre question'}</p>
       <ul className="mt-1 space-y-1">
         {poll.answers.map((a, i) => (
@@ -443,6 +445,10 @@ export function SchedulePanel({
   const valid = Boolean(channelId) && (text.trim() || (withPoll && poll.question.trim())) && (!everyone || phrase === collectivePhrase);
   return (
     <div className="space-y-3 p-1" aria-label="Atelier de communication">
+      <div className="flex items-center gap-2 text-sm text-dim">
+        <GameIcon id="annonce-programmee" size={36} />
+        <span>Annonces, sondages et publications programmées</span>
+      </div>
       <div role="tablist" className="flex gap-2 text-sm">
         {(
           [
@@ -524,7 +530,10 @@ export function SchedulePanel({
       {tab !== 'new' && items && (
         <ul className="space-y-2">
           {items.length === 0 && (
-            <li className="text-sm text-dim">{tab === 'open' ? 'Aucune annonce en attente.' : 'Aucune publication.'}</li>
+            <li className="flex items-center gap-3 text-sm text-dim">
+              <GameIcon id={tab === 'open' ? 'vide-annonces' : 'vide-historique'} size={56} />
+              {tab === 'open' ? 'Aucune annonce en attente.' : 'Aucune publication.'}
+            </li>
           )}
           {items.map((a) => (
             <li key={a.id} className="rounded-md border border-line p-2 text-sm">

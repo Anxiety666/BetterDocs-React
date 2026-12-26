@@ -379,7 +379,11 @@ describe('13.7.4 — annonces programmées (file SMART AUTOMATION)', () => {
       const id = await schedule();
       const run = await db().automationRun.findUniqueOrThrow({ where: { runKey: `center_announcement:${id}` } });
       // Plantage APRÈS createMessage (message déjà chez Discord, avec le nonce de l'exécution) et AVANT l'enregistrement.
-      await env.deps.discord.createMessage(CH_PUB, { content: compose.content, embeds: [], allowed_mentions: { parse: [], roles: [], users: [] } }, run.nonce);
+      await env.deps.discord.createMessage(
+        CH_PUB,
+        { content: compose.content, embeds: [], allowed_mentions: { parse: [], roles: [], users: [] } },
+        run.nonce,
+      );
       await db().discordScheduledAnnouncement.update({ where: { id }, data: { status: 'PUBLISHING' } });
       await runBot(new Date(Date.now() + 11 * 60_000));
       await runBot(new Date(Date.now() + 12 * 60_000));

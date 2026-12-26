@@ -1,0 +1,23 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "sondage",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a brass ballot box with a narrow slot on top and a few folded paper ballots beside it, steel corners riveted, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "annonce",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "an old brass loudspeaker horn with a riveted steel body and a small pole mount, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "annonce-programmee",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a brass pocket clock fused with a rolled paper scroll tied with a leather strap, crisp clean edges, one single object, whole object fully visible, centered"
+    }
+  ]
+}

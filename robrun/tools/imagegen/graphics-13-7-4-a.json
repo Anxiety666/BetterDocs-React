@@ -1,0 +1,19 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "emb-discord-centre",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "an original premium emblem of a chat control center: a heavy round riveted steel and brass badge with an engraved speech bubble and a small antenna, deep indigo enamel inlay, a thin brass laurel ring around it, front view, symmetrical, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "banniere-discord-centre",
+      "groupe": "discord-13-7-4",
+      "format": "scene",
+      "sujet": "a dim control room wall of brushed steel panels with a large engraved brass speech bubble plaque, rows of small indigo and amber indicator lamps, coiled cables, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 640
+    }
+  ]
+}

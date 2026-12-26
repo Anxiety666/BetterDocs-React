@@ -7,6 +7,15 @@ import { ErrorBox, Loading } from './ui/states';
 import { GameIcon } from './ui/game-icon';
 import { ModerationGlyph, type ModerationGlyphKind } from './ui/discord-signals';
 
+const ACTION_ICON: Record<ModerationGlyphKind, string> = {
+  WARN: 'mod-avertir',
+  TIMEOUT: 'mod-exclure-temporaire',
+  KICK: 'mod-expulser',
+  BAN: 'mod-bannir',
+  DELETE_MESSAGE: 'mod-supprimer-message',
+  REPORT: 'mod-signaler',
+};
+
 /** Centre de modération (13.7.4) : espace distinct, chaque sanction est prévisualisée, confirmée et attribuée. */
 
 type Action = 'WARN' | 'TIMEOUT' | 'UNTIMEOUT' | 'KICK' | 'BAN' | 'UNBAN' | 'DELETE_MESSAGE';
@@ -199,11 +208,17 @@ function SanctionForm({ ov, csrf }: { ov: Overview; csrf: string }) {
     } else setMsg({ tone: 'bad', text: why(r.code, r.message) });
   }
   if (allowed.length === 0)
-    return <p className="text-sm text-dim">Aucune action de modération ne vous est accordée : demandez les permissions correspondantes.</p>;
+    return (
+      <div className="flex items-center gap-3 text-sm text-dim">
+        <GameIcon id="vide-droits" size={64} />
+        <p>Aucune action de modération ne vous est accordée : demandez les permissions correspondantes.</p>
+      </div>
+    );
   return (
     <div className="max-w-xl space-y-3">
       <label className="block text-sm">
         <span className="inline-flex items-center gap-1.5">
+          <GameIcon id={ACTION_ICON[GLYPH[action]]} size={28} />
           <ModerationGlyph kind={GLYPH[action]} /> Action
         </span>
         <select
@@ -362,7 +377,11 @@ function Cases({ csrf }: { csrf: string }) {
   if (!items) return <Loading />;
   return (
     <ul className="space-y-2">
-      {items.length === 0 && <li className="text-sm text-dim">Aucune sanction enregistrée.</li>}
+      {items.length === 0 && (
+        <li className="flex items-center gap-3 text-sm text-dim">
+          <GameIcon id="vide-historique" size={56} /> Aucune sanction enregistrée.
+        </li>
+      )}
       {items.map((c) => (
         <li key={c.id} className="rounded-md border border-line p-2 text-sm">
           <p>
@@ -541,7 +560,11 @@ function AuditLog({ csrf }: { csrf: string }) {
   if (!items) return <Loading />;
   return (
     <ul className="space-y-1 text-sm">
-      {items.length === 0 && <li className="text-dim">Aucune entrée de modération accessible.</li>}
+      {items.length === 0 && (
+        <li className="flex items-center gap-3 text-dim">
+          <GameIcon id="vide-historique" size={56} /> Aucune entrée de modération accessible.
+        </li>
+      )}
       {items.map((e) => (
         <li key={e.id} className="rounded-md border border-line p-2">
           <strong>{e.type}</strong> {e.targetId && <span className="text-xs text-dim">cible {e.targetId}</span>}

@@ -1,0 +1,35 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "vide-reconnexion",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a coiled steel cable with a brass plug lying unplugged next to a wall socket, small spark gap, calm, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "vide-annonces",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "an empty riveted steel pigeonhole shelf with one small silent brass loudspeaker resting on it, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "vide-historique",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "an open empty steel archive drawer with a single blank paper tab sticking out, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "vide-droits",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a heavy riveted steel gate with a brass lock and a key hanging on a hook beside it, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "vide-direct",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a brass radio mast with a small round dish and three engraved arcs of signal waves in blue enamel, crisp clean edges, one single object, whole object fully visible, centered"
+    }
+  ]
+}

@@ -58,12 +58,18 @@ const prov1373 = Object.fromEntries(
     ).retenues,
   ).filter(([, e]) => e.type === 'icone'),
 );
+// 13.7.4 : 19 icônes du centre Discord premium + 30 objets repris (identifiants existants, jamais comptés deux fois).
+const prov1374 = (
+  JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-7-4/provenance.json'), 'utf8')) as {
+    retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+  }
+).retenues;
 const provGNew = Object.keys(provG).filter((id) => !(id in provSite) && !(id in prov137));
 const provHNew = Object.keys(provH).filter(
   (id) => !(id in provG) && !(id in provSite) && !(id in prov137) && !(id in prov1361.retenues) && !(id in prov1342.retenues),
 );
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG, ...provH, ...prov1373 },
+  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG, ...provH, ...prov1373, ...prov1374 },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -75,7 +81,14 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
     const ids = new Set(
       [...catalogue.icones, ...catalogue13.icones]
         .map((i) => i.id)
-        .concat(Object.keys(prov137), Object.keys(provSite), Object.keys(provG), Object.keys(provH), Object.keys(prov1373)),
+        .concat(
+          Object.keys(prov137),
+          Object.keys(provSite),
+          Object.keys(provG),
+          Object.keys(provH),
+          Object.keys(prov1373),
+          Object.keys(prov1374),
+        ),
     );
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
@@ -100,7 +113,17 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
         Object.keys(provSite).length +
         provGNew.length +
         provHNew.length +
-        Object.keys(prov1373).length -
+        Object.keys(prov1373).length +
+        Object.keys(prov1374).filter(
+          (id) =>
+            !(id in prov137) &&
+            !(id in provSite) &&
+            !(id in provG) &&
+            !(id in provH) &&
+            !(id in prov1373) &&
+            !(id in prov1361.retenues) &&
+            !(id in prov1342.retenues),
+        ).length -
         4,
     );
   });

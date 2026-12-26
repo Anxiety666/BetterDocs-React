@@ -1,0 +1,29 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "etat-direct",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a round brass indicator lamp with a lit green glass dome on a riveted steel base, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "etat-repli",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a round brass indicator lamp with a lit amber glass dome on a riveted steel base, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "etat-coupe",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a round brass indicator lamp with a dark unlit cracked glass dome on a riveted steel base, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "etat-reconnexion",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a round brass indicator lamp with a pale blue glass dome and an engraved circular arrow ring around it on a riveted steel base, crisp clean edges, one single object, whole object fully visible, centered"
+    }
+  ]
+}

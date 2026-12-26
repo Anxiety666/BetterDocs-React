@@ -1,0 +1,41 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "mod-avertir",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a brass alarm bell mounted on a riveted steel bracket with a small amber warning lamp on top, no text, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "mod-exclure-temporaire",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a heavy brass and steel hourglass with thick riveted frame and pale sand, slightly dusty, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "mod-expulser",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a heavy riveted steel door ajar with a brass frame and a worn boot print on the lower plate, no text, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "mod-bannir",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a massive steel padlock closed with a thick chain wrapped around a small riveted steel shield, dark red enamel details, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "mod-supprimer-message",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a small riveted steel bin with a crumpled paper speech bubble sticking out of it, crisp clean edges, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "mod-signaler",
+      "groupe": "discord-13-7-4",
+      "format": "icone",
+      "sujet": "a short brass pole with a torn red cloth pennant flag mounted on a riveted steel base, crisp clean edges, one single object, whole object fully visible, centered"
+    }
+  ]
+}

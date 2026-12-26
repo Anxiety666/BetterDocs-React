@@ -4,6 +4,15 @@
  * jamais par la couleur seule. Animations coupées par « réduire les animations » (voir `.dcc-sig-*` dans globals.css).
  */
 import type { ReactElement } from 'react';
+import { iconSrc } from '@/lib/game-icons';
+import { GameIcon } from './game-icon';
+
+const SYNC_LAMP: Record<string, string> = {
+  live: 'etat-direct',
+  connecting: 'etat-reconnexion',
+  polling: 'etat-repli',
+  offline: 'etat-coupe',
+};
 
 export type SyncState = 'live' | 'connecting' | 'polling' | 'offline';
 
@@ -65,10 +74,11 @@ const SYNC_TONE: Record<SyncState, string> = {
 };
 
 /** Étiquette complète (forme + texte) ; `role="status"` pour que le changement d'état soit annoncé poliment. */
-export function SyncBadge({ state, detail }: { state: SyncState; detail?: string }): ReactElement {
+export function SyncBadge({ state, detail, lamp = false }: { state: SyncState; detail?: string; lamp?: boolean }): ReactElement {
+  const lampOk = lamp && iconSrc(SYNC_LAMP[state] ?? 'etat-coupe', 40) !== null;
   return (
     <span className={`inline-flex items-center gap-1.5 ${SYNC_TONE[state]}`} role="status">
-      <SyncGlyph state={state} />
+      {lampOk ? <GameIcon id={SYNC_LAMP[state] ?? 'etat-coupe'} size={20} /> : <SyncGlyph state={state} />}
       <span className="text-dim">
         {SYNC_LABEL[state]}
         {detail ? ` · ${detail}` : ''}
