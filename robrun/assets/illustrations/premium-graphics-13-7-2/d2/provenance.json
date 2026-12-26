@@ -1,0 +1,37 @@
+{
+  "phase": "13.7.2",
+  "modeles": {
+    "objets": "tongyi-mai/z-image-turbo (1024×1024, clé magenta)",
+    "scenes": "tongyi-mai/z-image-turbo (1280×864)"
+  },
+  "comparatif": "docs/COMPARATIF-EMBLEMES-13-7.md",
+  "ecartees": {
+    "outil-journal": "pseudo-texte sur la couverture (graine 31 et reprise 32)",
+    "modele-sobre": "plaque presque vide",
+    "distinction-mentor": "mains coupées au bord (graine 31 et reprise 32)"
+  },
+  "nonIntegrees": {},
+  "retenues": {
+    "objet-i-playgirl-condoms": {
+      "sha256Original": "78de5dae0cd007e33b9111f2b23bd9ec6f399a737512cbc1c3a83d5ec5b12fcc",
+      "seed": "g1",
+      "taille": [1024, 1024],
+      "revueHumaine": "retenue",
+      "type": "icone",
+      "sha256Master": "d5536923671968d92207d060651807c52fbcc5bc71a946d83936627ea77d52bb",
+      "qualiteAuto": {
+        "magentaResidue": 0.65978,
+        "fill": 0.658,
+        "contrast32": 41.2,
+        "semiTransparent": 0.014,
+        "opaque": 0.653,
+        "issues": ["résidu de fond 65.978%"],
+        "ok": false
+      },
+      "ilotsSupprimes": 5,
+      "pixelsMagentaCorriges": 240756,
+      "origine": "illustration originale générée par IA (Quest, Pollinations), non issue du jeu ROB RUN"
+    }
+  },
+  "echecDetourage": []
+}

@@ -1,0 +1,331 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "niveau-1",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a heavy riveted steel level-one crest shield with a single engraved chevron, raw brushed steel, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "niveau-2",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a heavy riveted bronze level crest shield with a double engraved chevron and a laurel border, polished bronze, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "niveau-3",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a heavy riveted silver level crest shield with a triple chevron and a small star, polished silver with dark engraved lines, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "niveau-4",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a heavy riveted gold level crest shield with a star over a triple chevron and a laurel wreath, polished gold with enamel details, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "anneau-niveau-acier",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame in brushed steel with rivets and a clean inner circular hole, thick bevelled rim, front view, centered, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "anneau-niveau-bronze",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame in aged bronze with studs and a clean inner circular hole, thick bevelled rim, front view, centered, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "anneau-niveau-or",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame in polished gold shaped as a laurel wreath with a clean inner circular hole, front view, centered, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "anneau-niveau-mythe",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame in obsidian black metal with glowing amber runes engraved around and a clean inner circular hole, front view, centered, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "medaille-commune",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round steel medal with a plain raised ring border and a simple engraved star, hanging from a short grey ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "medaille-peu-commune",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round bronze medal with a laurel border and an engraved shield, hanging from a green ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "medaille-rare",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round silver medal with a raised sword emblem and a blue gemstone in the centre, hanging from a blue ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "defi-quotidien",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round bronze challenge token with a rising sun engraved, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "defi-hebdo",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round silver challenge token with seven engraved notches around a calendar-like crest, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "defi-saison",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round gold challenge token with a four-seasons wheel engraved in four sections, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-ancien",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a bronze veteran commemorative medal with an engraved hourglass and oak leaves on a faded red ribbon, intact and clean, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-mecene",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a gold patron medal with an engraved open hand holding coins, on a deep green ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-cooperation",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a silver teamwork medal with two interlocked gauntlet hands engraved, on a teal ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-operations",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a bronze operations medal with a crossed map and compass engraved, on an olive ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-saisons",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a gold seasonal medal with four small colored gemstones around a central sun, on a violet ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-regularite",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a steel regularity medal with an engraved calendar grid with a flame, on an orange ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-clan",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a silver clan medal with an engraved banner on a pole and three small figures, on a crimson ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-defis",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a gold challenge medal with an engraved lightning bolt inside a laurel, on a yellow ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "distinction-secrete",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a black enamel secret medal with a golden keyhole at its centre surrounded by engraved question marks, on a dark purple ribbon, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "jalon-25",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a short stone-and-iron milestone pillar with a bronze plate engraved with a single star, small flame on top, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "jalon-75",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a tall milestone pillar in dark steel with a golden crown on top and three engraved stars, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "banniere-escouade",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a heavy cloth squad banner hanging on a horizontal steel pole, dark red cloth with a black fist emblem and gold fringe, front view, whole banner visible, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "banniere-eclair",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a black cloth banner hanging on a steel pole with a large yellow lightning bolt and torn bottom edge in swallowtail shape, front view, whole banner visible, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "modele-minimal",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a plain brushed steel template plate with a thin engraved frame and a single small amber lamp, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "cadre-obsidienne",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame made of faceted black obsidian crystal with amber glow between the facets, clean inner hole, front view, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "cadre-rouille",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame of rusted iron chain links welded together with orange corrosion, clean inner hole, front view, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "cadre-ronce",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame of thorny dark vines with small red berries, clean inner hole, front view, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "cadre-cristal",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a perfectly round empty ring frame of clear blue ice crystals and quartz shards, glowing cyan, clean inner hole, front view, hollow centre, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "ecusson-60",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a winged steel crest shield with a golden compass rose and long silver wings, polished metal, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "ecusson-85",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a golden crowned crest shield with a coiled dragon engraved in relief, polished gold and black enamel, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "ecusson-90",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a golden crowned crest shield with two spread wings and a lit torch emblem, polished gold with ruby gems, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "ecusson-95",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a golden crowned crest shield with a radiant sun burst and eight rays, polished gold with a white diamond centre, crisp edges, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "grade-legende",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a legendary rank badge with a large gold eagle spread wings holding a glowing red gemstone, white-gold laurels, ornate, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "titre-peu-commune",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a riveted green-patina bronze name plate with a blank engraved cartouche and small leaf motif, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "titre-epique",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a riveted purple-enamel steel name plate with a blank engraved cartouche, violet gem at each end and silver filigree, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "recompense-secrete",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a sealed mysterious black crate with a big golden question-mark-shaped lock and faint violet glow leaking from its seams, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "specialite-operations",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a brass tactical map table token showing a crossed sword and compass emblem inside a round bronze medallion, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "specialite-academie",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round bronze medallion showing an open book and a graduation cap in relief, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "specialite-quiz",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round silver medallion showing a lightbulb above a perfect check mark in relief, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "specialite-departs",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a round bronze medallion showing a group of silhouettes marching under a banner toward a sunrise, in relief, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "celebration-niveau",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a triumphant golden shield-shaped level-up burst: radiating light rays, floating sparks and laurel leaves around an empty shield centre, front view, symmetrical, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "celebration-trophee",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a dazzling burst of golden confetti, stars and light beams around an empty pedestal, celebratory, front view, symmetrical, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "celebration-saison",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a ceremonial burst combining four seasonal leaves and snowflakes with golden rays around an empty round seal, front view, symmetrical, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "celebration-objectif",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a triumphant firework burst of gold and orange sparks around a glowing empty banner pole, front view, symmetrical, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "celebration-deblocage",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "a golden padlock bursting open with light rays and sparks, front view, symmetrical, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "fond-operations",
+      "groupe": "site",
+      "format": "scene",
+      "sujet": "a fortified operations room at night: a large tactical table with a lit map, hanging amber lamps, radios and clipboards, wide cinematic view with calm empty space on the left side",
+      "w": 1280,
+      "h": 864
+    },
+    {
+      "id": "fond-operations-tel",
+      "groupe": "site",
+      "format": "scene",
+      "sujet": "a fortified operations room at night: a large tactical table with a lit map, hanging amber lamps, radios, portrait composition with calm empty space at the top",
+      "w": 864,
+      "h": 1280
+    },
+    {
+      "id": "fond-admin-console",
+      "groupe": "site",
+      "format": "scene",
+      "sujet": "an industrial control room: banks of steel switches, gauges and a dark monitor wall with amber lights, wide cinematic view with calm empty space on the right side",
+      "w": 1280,
+      "h": 864
+    },
+    {
+      "id": "fond-admin-console-tel",
+      "groupe": "site",
+      "format": "scene",
+      "sujet": "an industrial control room: banks of steel switches, gauges and a dark monitor wall with amber lights, portrait composition with calm empty space at the top",
+      "w": 864,
+      "h": 1280
+    }
+  ]
+}

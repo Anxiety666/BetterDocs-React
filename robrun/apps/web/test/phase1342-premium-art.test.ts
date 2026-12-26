@@ -36,9 +36,24 @@ const provG = Object.fromEntries(
     ).retenues,
   ).filter(([, e]) => e.type === 'icone'),
 );
+// 13.7.2 : 295 illustrations individuelles d'objets + refonte des graphismes du site (mêmes identifiants que 13.4.2 à 13.7.1 pour les remplacements).
+const provH = Object.fromEntries(
+  ['objets', 'site'].flatMap((part) =>
+    Object.entries(
+      (
+        JSON.parse(readFileSync(join(ROOT, `assets/illustrations/premium-graphics-13-7-2/${part}/provenance.json`), 'utf8')) as {
+          retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+        }
+      ).retenues,
+    ).filter(([, e]) => e.type === 'icone'),
+  ),
+);
 const provGNew = Object.keys(provG).filter((id) => !(id in provSite) && !(id in prov137));
+const provHNew = Object.keys(provH).filter(
+  (id) => !(id in provG) && !(id in provSite) && !(id in prov137) && !(id in prov1361.retenues) && !(id in prov1342.retenues),
+);
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG },
+  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG, ...provH },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -48,7 +63,9 @@ const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/directio
 describe('catalogue graphique centralisé (13.4.2)', () => {
   it('chaque identifiant référencé par le code existe au catalogue, est retenu et a ses fichiers WebP', () => {
     const ids = new Set(
-      [...catalogue.icones, ...catalogue13.icones].map((i) => i.id).concat(Object.keys(prov137), Object.keys(provSite), Object.keys(provG)),
+      [...catalogue.icones, ...catalogue13.icones]
+        .map((i) => i.id)
+        .concat(Object.keys(prov137), Object.keys(provSite), Object.keys(provG), Object.keys(provH)),
     );
     for (const id of new Set(referencedIconIds())) {
       expect(ids.has(id), `${id} absent du catalogue`).toBe(true);
@@ -71,7 +88,8 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
         Object.keys(prov1361.retenues).length +
         Object.keys(prov137).length +
         Object.keys(provSite).length +
-        provGNew.length -
+        provGNew.length +
+        provHNew.length -
         4,
     );
   });

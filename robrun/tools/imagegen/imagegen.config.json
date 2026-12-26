@@ -61,7 +61,7 @@
   },
   "questBudget": {
     "authorizedBy": "utilisateur, 2026-12-20 : (1) essai ≤ 0,15 puis lots B–E ≤ 0,65, total 0,80 — DÉPENSÉ 0,1365 ; (2) catalogue complémentaire : 0,38 SUPPLÉMENTAIRES (plafond cumulé 0,5165 = 0,1365 + 0,38, remplace le plafond 0,80) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge | 2026-12-23 phase 13.7 : enveloppe 2,75 Quest (comparatif 0,40 + production 1,75 + reprises 0,60), cumul 3,1185 = 0,3685 + 2,75 ; jamais le solde payant ; aucune recharge | 2026-12-24 : étape site-13-7 ≤ 1,50 Quest (cumul prévu ≤ 2,8525, sous le plafond global 3,1185)",
-    "maxSpendPollen": 3.1185,
+    "maxSpendPollen": 5.1895,
     "stageMaxPollen": 0.5,
     "stages": {
       "catalogue-13-6-1": {
@@ -79,6 +79,10 @@
       "reprises-13-7": {
         "authorizedPollen": 0.6,
         "authorizedBy": "utilisateur, 2026-12-23 : reprises artistiques 0,60 maximum"
+      },
+      "visuel-13-7-2": {
+        "authorizedPollen": 2.4,
+        "authorizedBy": "utilisateur, 2026-12-26 : phase 13.7.2 VISUAL COMPLETION, enveloppe Quest 2,40 (objets individuels, paires, défauts, refonte graphique du site par ordre d'impact) ; plafond cumulé 5,1895 = 2,7895 dépensé + 2,40 ; solde Quest seul, jamais le solde payant, aucune recharge"
       },
       "site-13-7": {
         "authorizedPollen": 1.5,

@@ -1,3 +1,9 @@
+import individualMap from './glyph-individual.json';
+
+/** slug d'objet -> illustration individuelle originale (13.7.2). */
+const INDIVIDUAL_ART: Record<string, string> = individualMap;
+export const INDIVIDUAL_ART_IDS: readonly string[] = Object.values(INDIVIDUAL_ART);
+
 /** Classe d'illustration ORIGINALE d'un objet (voir `components/ui/glyphs.tsx`) : fonction pure, testable sans rendu. */
 export type GlyphKind =
   | 'pistol'
@@ -325,6 +331,9 @@ export function glyphArtId(kind: GlyphKind, seed?: string | null): string | null
   const slug = (seed ?? '').toLowerCase();
   const weapon = `arme-${slug}`;
   if (ARMORY_SET.has(weapon)) return weapon;
+  // 13.7.2 : illustration individuelle (une par objet partageant jusque-là le visuel d'un autre).
+  const own = INDIVIDUAL_ART[slug];
+  if (own) return own;
   const fine = SLUG_ART_131.find(([k, re]) => k === kind && re.test(slug));
   if (fine) return typeof fine[2] === 'string' ? fine[2] : pickStable(fine[2], slug);
   const refined = SLUG_ART.find(([k, re]) => k === kind && re.test(slug));

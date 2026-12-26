@@ -28,6 +28,7 @@ import {
   SEASON_SEAL_ICON,
   seasonTheme,
   TITLE_ICON,
+  CELEBRATION_ICON,
   levelGradeIcon,
   levelIcon,
   levelCrestId,
@@ -1262,6 +1263,7 @@ export function ProgressionApp({ initial, csrfToken, initialTab }: { initial: Ov
       {celebrate && anim && (
         <div className="level-celebrate reward-reveal tile" role="status" aria-live="polite">
           <span className="level-up-ring" aria-hidden="true" />
+          <GameIcon id={CELEBRATION_ICON.level} size={64} />
           <p className="text-sm text-dim">Montée de niveau</p>
           <p className="level-up-num stat-num text-3xl">
             Niveau {celebrate.toLevel} <span className="text-base font-normal text-dim">(depuis le niveau {celebrate.fromLevel})</span>

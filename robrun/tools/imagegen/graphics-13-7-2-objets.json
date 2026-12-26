@@ -1,0 +1,2660 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "objet-i-frag-grenade",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic fragmentation grenade, olive green with a segmented body and a lever, one single object, whole object fully visible, centered",
+      "slug": "frag-grenade",
+      "nom": "Frag Grenade",
+      "groupeActuel": "arme-grenade"
+    },
+    {
+      "id": "objet-i-gas-grenade",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gas grenade canister, yellow band, emitting a faint green mist, one single object, whole object fully visible, centered",
+      "slug": "gas-grenade",
+      "nom": "Gas Grenade",
+      "groupeActuel": "arme-grenade"
+    },
+    {
+      "id": "objet-i-smoke-grenade",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic smoke grenade canister, grey with a red top, emitting white smoke, one single object, whole object fully visible, centered",
+      "slug": "smoke-grenade",
+      "nom": "Smoke Grenade",
+      "groupeActuel": "arme-grenade"
+    },
+    {
+      "id": "objet-i-grenade-launcher-shell",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic 40mm grenade launcher shell, brass base and grey body, one single object, whole object fully visible, centered",
+      "slug": "grenade-launcher-shell",
+      "nom": "Grenade Launcher Shell",
+      "groupeActuel": "arme-munitions"
+    },
+    {
+      "id": "objet-i-pistol-ammo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small box of pistol cartridges with a few rounds, one single object, whole object fully visible, centered",
+      "slug": "pistol-ammo",
+      "nom": "Pistol Ammo",
+      "groupeActuel": "arme-munitions"
+    },
+    {
+      "id": "objet-i-shotgun-ammo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic box of red shotgun shells with a few shells in front, one single object, whole object fully visible, centered",
+      "slug": "shotgun-ammo",
+      "nom": "Shotgun Ammo",
+      "groupeActuel": "arme-munitions"
+    },
+    {
+      "id": "objet-i-smg-ammo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic blue box of submachine-gun cartridges with a few rounds, one single object, whole object fully visible, centered",
+      "slug": "smg-ammo",
+      "nom": "SMG Ammo",
+      "groupeActuel": "arme-munitions"
+    },
+    {
+      "id": "objet-i-alarm-system-location-alarm-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic alarm system control panel with a keypad and a red siren light, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "alarm-system-location-alarm-1",
+      "nom": "Alarm System",
+      "groupeActuel": "objet-alarme"
+    },
+    {
+      "id": "objet-i-alarm-system-personal-alarm-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic alarm system control panel with a keypad and a red siren light, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "alarm-system-personal-alarm-1",
+      "nom": "Alarm System",
+      "groupeActuel": "objet-alarme"
+    },
+    {
+      "id": "objet-i-medicinal-ampule",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sealed glass ampoule with clear medicine, a pair of ampoules, one single object, whole object fully visible, centered",
+      "slug": "medicinal-ampule",
+      "nom": "Medicinal Ampule",
+      "groupeActuel": "objet-ampoule"
+    },
+    {
+      "id": "objet-i-action-camera-1-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "action-camera-1-full",
+      "nom": "Action Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-action-camera-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, brushed silver finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "action-camera-2",
+      "nom": "Action Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-action-camera-2-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, forest green finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "action-camera-2-full",
+      "nom": "Action Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-action-camera-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, navy blue finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "action-camera-3",
+      "nom": "Action Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-action-camera-3-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic action camera in a waterproof housing with a mount, pearl white finish, variant 5, one single object, whole object fully visible, centered",
+      "slug": "action-camera-3-full",
+      "nom": "Action Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-circum-360-camera",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic spherical 360-degree camera with two lenses, one single object, whole object fully visible, centered",
+      "slug": "circum-360-camera",
+      "nom": "CIRCUM 360 Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-eos-900-camera",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic professional DSLR camera with a long zoom lens, one single object, whole object fully visible, centered",
+      "slug": "eos-900-camera",
+      "nom": "EOS 900 Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-ise-s770-camera",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic compact mirrorless camera with a retro silver body, one single object, whole object fully visible, centered",
+      "slug": "ise-s770-camera",
+      "nom": "ISE S770 Camera",
+      "groupeActuel": "objet-appareil-photo"
+    },
+    {
+      "id": "objet-i-cheap-car-stereo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cheap basic car radio with plastic buttons, one single object, whole object fully visible, centered",
+      "slug": "cheap-car-stereo",
+      "nom": "Cheap Car Stereo",
+      "groupeActuel": "objet-autoradio"
+    },
+    {
+      "id": "objet-i-premium-car-stereo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic premium car stereo with a large touchscreen and chrome knobs, one single object, whole object fully visible, centered",
+      "slug": "premium-car-stereo",
+      "nom": "Premium Car Stereo",
+      "groupeActuel": "objet-autoradio"
+    },
+    {
+      "id": "objet-i-id-card-5",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic plastic ID card with a blank photo area, no text, matte black finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "id-card-5",
+      "nom": "ID Card",
+      "groupeActuel": "objet-badge-id"
+    },
+    {
+      "id": "objet-i-wish-ring",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic silver ring with a small star-shaped diamond, one single object, whole object fully visible, centered",
+      "slug": "wish-ring",
+      "nom": "WISH Ring",
+      "groupeActuel": "objet-bague"
+    },
+    {
+      "id": "objet-i-maffi-ring",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold signet ring with an emerald inset, one single object, whole object fully visible, centered",
+      "slug": "maffi-ring",
+      "nom": "MAFFI Ring",
+      "groupeActuel": "objet-bague-emeraude"
+    },
+    {
+      "id": "objet-i-amina-ring",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rose gold ring with a sapphire and small diamonds, one single object, whole object fully visible, centered",
+      "slug": "amina-ring",
+      "nom": "AMINA Ring",
+      "groupeActuel": "objet-bague-solitaire"
+    },
+    {
+      "id": "objet-i-sugi-ring",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic platinum band ring with a square cut ruby, one single object, whole object fully visible, centered",
+      "slug": "sugi-ring",
+      "nom": "SUGI Ring",
+      "groupeActuel": "objet-bague-solitaire"
+    },
+    {
+      "id": "objet-i-digital-soul-comic-book",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic comic book cover with a cyber android in neon blue, no title text, one single object, whole object fully visible, centered",
+      "slug": "digital-soul-comic-book",
+      "nom": "DIGITAL SOUL Comic Book",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-helgrim-comic-book",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic comic book cover with a horned barbarian warrior in red and black, no title text, one single object, whole object fully visible, centered",
+      "slug": "helgrim-comic-book",
+      "nom": "HELGRIM Comic Book",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-kairo-comic-book",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic comic book cover with a ninja on a rooftop at night, no title text, one single object, whole object fully visible, centered",
+      "slug": "kairo-comic-book",
+      "nom": "KAIRO Comic Book",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-mask-comic-book",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic comic book cover with a masked vigilante in green, no title text, one single object, whole object fully visible, centered",
+      "slug": "mask-comic-book",
+      "nom": "MASK Comic Book",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-monolith-magazine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic architecture magazine with a concrete monolith photograph, grey, no title text, one single object, whole object fully visible, centered",
+      "slug": "monolith-magazine",
+      "nom": "MONOLITH Magazine",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-opaline-magazine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic lifestyle magazine with a pearly opal gem cover, iridescent, no title text, one single object, whole object fully visible, centered",
+      "slug": "opaline-magazine",
+      "nom": "OPALINE Magazine",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-tadashi-comic-book",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic comic book cover with a samurai in a red sun, no title text, one single object, whole object fully visible, centered",
+      "slug": "tadashi-comic-book",
+      "nom": "TADASHI Comic Book",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-velvet-riot-magazine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic music magazine with a rock singer silhouette, violet, no title text, one single object, whole object fully visible, centered",
+      "slug": "velvet-riot-magazine",
+      "nom": "VELVET RIOT Magazine",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-versia-magazine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic glossy magazine with a plain teal cover showing only an abstract wave illustration, absolutely no words, no letters, no title, one single object, whole object fully visible, centered",
+      "slug": "versia-magazine",
+      "nom": "VERSIA Magazine",
+      "groupeActuel": "objet-bande-dessinee"
+    },
+    {
+      "id": "objet-i-electrified-barbed-wire",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic coil of barbed wire with a yellow insulator and blue electric sparks, one single object, whole object fully visible, centered",
+      "slug": "electrified-barbed-wire",
+      "nom": "Electrified Barbed Wire",
+      "groupeActuel": "objet-barbele"
+    },
+    {
+      "id": "objet-i-plush-car-charm",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic plush toy car charm hanging from a string, a small teddy bear, one single object, whole object fully visible, centered",
+      "slug": "plush-car-charm",
+      "nom": "Plush Car Charm",
+      "groupeActuel": "objet-bobblehead-chien"
+    },
+    {
+      "id": "objet-i-maffi-earrings",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of gold chandelier earrings with small gems, one single object, whole object fully visible, centered",
+      "slug": "maffi-earrings",
+      "nom": "MAFFI Earrings",
+      "groupeActuel": "objet-boucles-or"
+    },
+    {
+      "id": "objet-i-guddi-earrings",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of emerald stud earrings in gold settings, one single object, whole object fully visible, centered",
+      "slug": "guddi-earrings",
+      "nom": "GUDDI Earrings",
+      "groupeActuel": "objet-boucles-perles"
+    },
+    {
+      "id": "objet-i-sugi-earrings",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of ruby drop earrings in white gold, one single object, whole object fully visible, centered",
+      "slug": "sugi-earrings",
+      "nom": "SUGI Earrings",
+      "groupeActuel": "objet-boucles-perles"
+    },
+    {
+      "id": "objet-i-lerrou-lighter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic luxury lighter with a silver lacquered body, gold trim, one single object, whole object fully visible, centered",
+      "slug": "lerrou-lighter",
+      "nom": "Lerrou Lighter",
+      "groupeActuel": "objet-briquet"
+    },
+    {
+      "id": "objet-i-redolive-lighter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic metal flip lighter with an olive-green enamel and red band, one single object, whole object fully visible, centered",
+      "slug": "redolive-lighter",
+      "nom": "RedOlive Lighter",
+      "groupeActuel": "objet-briquet"
+    },
+    {
+      "id": "objet-i-skydragon-lighter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic metal lighter with an engraved dragon, blue enamel, one single object, whole object fully visible, centered",
+      "slug": "skydragon-lighter",
+      "nom": "SkyDragon Lighter",
+      "groupeActuel": "objet-briquet"
+    },
+    {
+      "id": "objet-i-snap-snap-lighter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cigarette lighter with a black matte body and a snap lid, one single object, whole object fully visible, centered",
+      "slug": "snap-snap-lighter",
+      "nom": "Snap-Snap Lighter",
+      "groupeActuel": "objet-briquet"
+    },
+    {
+      "id": "objet-i-jewelry-box",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wooden jewelry box with an open lid and velvet interior, one single object, whole object fully visible, centered",
+      "slug": "jewelry-box",
+      "nom": "Jewelry Box",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-large-gift",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a large wrapped gift box with a big ribbon bow, gold wrapping, one single object, whole object fully visible, centered",
+      "slug": "large-gift",
+      "nom": "Large Gift",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-medium-gift",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a medium wrapped gift box with a ribbon bow, red wrapping, one single object, whole object fully visible, centered",
+      "slug": "medium-gift",
+      "nom": "Medium Gift",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-poker-case",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic aluminium poker case with chips and cards inside, one single object, whole object fully visible, centered",
+      "slug": "poker-case",
+      "nom": "Poker Case",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-police-case",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged blue evidence case with latches, no text, one single object, whole object fully visible, centered",
+      "slug": "police-case",
+      "nom": "Police Case",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-robber-matryoshka",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic nesting doll of a masked robber with a bag, glossy lacquer, one single object, whole object fully visible, centered",
+      "slug": "robber-matryoshka",
+      "nom": "Robber Matryoshka",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-sheriff-matryoshka",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic nesting doll of a sheriff with a hat and star badge, glossy lacquer, one single object, whole object fully visible, centered",
+      "slug": "sheriff-matryoshka",
+      "nom": "Sheriff Matryoshka",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-skull-matryoshka",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic nesting doll painted as a skull, glossy lacquer, ornate patterns, one single object, whole object fully visible, centered",
+      "slug": "skull-matryoshka",
+      "nom": "Skull Matryoshka",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-small-gift",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small wrapped gift box with a ribbon bow, blue wrapping, one single object, whole object fully visible, centered",
+      "slug": "small-gift",
+      "nom": "Small Gift",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-u-pax-parcel",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cardboard shipping parcel tied with twine, no text, one single object, whole object fully visible, centered",
+      "slug": "u-pax-parcel",
+      "nom": "U-Pax Parcel",
+      "groupeActuel": "objet-cadeau"
+    },
+    {
+      "id": "objet-i-broken-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic broken laptop with a cracked screen and a hanging hinge, one single object, whole object fully visible, centered",
+      "slug": "broken-laptop",
+      "nom": "Broken Laptop",
+      "groupeActuel": "objet-caisse"
+    },
+    {
+      "id": "objet-i-exotic-tool",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic exotic ornate tool with a carved handle and a curved metal head, one single object, whole object fully visible, centered",
+      "slug": "exotic-tool",
+      "nom": "Exotic Tool",
+      "groupeActuel": "objet-caisse"
+    },
+    {
+      "id": "objet-i-fluffy-handcuffs",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of pink fluffy novelty handcuffs, one single object, whole object fully visible, centered",
+      "slug": "fluffy-handcuffs",
+      "nom": "Fluffy Handcuffs",
+      "groupeActuel": "objet-caisse"
+    },
+    {
+      "id": "objet-i-trash",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic crumpled pile of trash: a can, a bottle and paper, one single object, whole object fully visible, centered",
+      "slug": "trash",
+      "nom": "Trash",
+      "groupeActuel": "objet-caisse"
+    },
+    {
+      "id": "objet-i-high-performance-ecu",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic high-performance car ECU, black anodised with red connectors, one single object, whole object fully visible, centered",
+      "slug": "high-performance-ecu",
+      "nom": "High-performance ECU",
+      "groupeActuel": "objet-calculateur-boite"
+    },
+    {
+      "id": "objet-i-improved-ecu",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic improved car ECU, silver box with blue connectors, one single object, whole object fully visible, centered",
+      "slug": "improved-ecu",
+      "nom": "Improved ECU",
+      "groupeActuel": "objet-calculateur-boite"
+    },
+    {
+      "id": "objet-i-cargo-sheet-1-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cargo manifest folder with a wax stamp and a strap, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "cargo-sheet-1-full",
+      "nom": "Cargo Sheet",
+      "groupeActuel": "objet-cargaison"
+    },
+    {
+      "id": "objet-i-cargo-sheet-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cargo manifest folder with a wax stamp and a strap, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "cargo-sheet-2",
+      "nom": "Cargo Sheet",
+      "groupeActuel": "objet-cargaison"
+    },
+    {
+      "id": "objet-i-cargo-sheet-2-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cargo manifest folder with a wax stamp and a strap, new with a ribbon tag, variant 3, one single object, whole object fully visible, centered",
+      "slug": "cargo-sheet-2-full",
+      "nom": "Cargo Sheet",
+      "groupeActuel": "objet-cargaison"
+    },
+    {
+      "id": "objet-i-cargo-sheet-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cargo manifest folder with a wax stamp and a strap, dented, variant 4, one single object, whole object fully visible, centered",
+      "slug": "cargo-sheet-3",
+      "nom": "Cargo Sheet",
+      "groupeActuel": "objet-cargaison"
+    },
+    {
+      "id": "objet-i-cargo-sheet-3-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cargo manifest folder with a wax stamp and a strap, polished chrome, variant 5, one single object, whole object fully visible, centered",
+      "slug": "cargo-sheet-3-full",
+      "nom": "Cargo Sheet",
+      "groupeActuel": "objet-cargaison"
+    },
+    {
+      "id": "objet-i-keycard-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic magnetic access keycard with a chip, no text, matte black finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "keycard-2",
+      "nom": "Keycard",
+      "groupeActuel": "objet-carte-acces-bleue"
+    },
+    {
+      "id": "objet-i-bad-habit-deck",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic deck of playing cards fanned out, black and red with a skull back design, no text, one single object, whole object fully visible, centered",
+      "slug": "bad-habit-deck",
+      "nom": "Bad Habit Deck",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-bradley-sanderson-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a distinguished businessman in a suit, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "bradley-sanderson-card",
+      "nom": "Bradley Sanderson Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-damon-strickland-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a scarred bald tough guy, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "damon-strickland-card",
+      "nom": "Damon Strickland Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-eason-mckinley-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a young woman with sunglasses, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "eason-mckinley-card",
+      "nom": "Eason McKinley Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-harley-wanger-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a grinning punk with a mohawk, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "harley-wanger-card",
+      "nom": "Harley Wanger Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-jokers-choice-deck",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic deck of playing cards with a jester emblem, purple and gold, no text, one single object, whole object fully visible, centered",
+      "slug": "jokers-choice-deck",
+      "nom": "Joker's Choice Deck",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-maxwell-rivers-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a bearded sailor with a cap, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "maxwell-rivers-card",
+      "nom": "Maxwell Rivers Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-mystic-card-chronicles-deck",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic deck of fantasy collectible cards with a mystical blue back design, no text, one single object, whole object fully visible, centered",
+      "slug": "mystic-card-chronicles-deck",
+      "nom": "Mystic Card Chronicles Deck",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-poker-powerplay-deck",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic deck of playing cards with a poker chip emblem, green and black, no text, one single object, whole object fully visible, centered",
+      "slug": "poker-powerplay-deck",
+      "nom": "Poker Powerplay Deck",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-trent-carver-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible trading card with a glossy frame showing a stylised illustrated portrait of a stern hooded fighter, gold border, no text, one single object, whole object fully visible, centered",
+      "slug": "trent-carver-card",
+      "nom": "Trent Carver Card",
+      "groupeActuel": "objet-cartes"
+    },
+    {
+      "id": "objet-i-beat-head-headphones",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of red over-ear studio headphones, one single object, whole object fully visible, centered",
+      "slug": "beat-head-headphones",
+      "nom": "Beat Head Headphones",
+      "groupeActuel": "objet-casque-audio"
+    },
+    {
+      "id": "objet-i-ds-max-headphones",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of black over-ear gaming headphones with a boom microphone, one single object, whole object fully visible, centered",
+      "slug": "ds-max-headphones",
+      "nom": "DS MAX Headphones",
+      "groupeActuel": "objet-casque-audio"
+    },
+    {
+      "id": "objet-i-ms-mic-headphones",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of silver on-ear headphones with an inline microphone, one single object, whole object fully visible, centered",
+      "slug": "ms-mic-headphones",
+      "nom": "MS MIC Headphones",
+      "groupeActuel": "objet-casque-audio"
+    },
+    {
+      "id": "objet-i-omega-headphones",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of gold-trim premium over-ear headphones, one single object, whole object fully visible, centered",
+      "slug": "omega-headphones",
+      "nom": "OMEGA Headphones",
+      "groupeActuel": "objet-casque-audio"
+    },
+    {
+      "id": "objet-i-lucky-shot-cigarettes",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hard pack of cigarettes in gold and black, plain pack, no text, one single object, whole object fully visible, centered",
+      "slug": "lucky-shot-cigarettes",
+      "nom": "Lucky Shot Cigarettes",
+      "groupeActuel": "objet-cigares"
+    },
+    {
+      "id": "objet-i-old-huba-cigars",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wooden box of cigars, open, with a paper band, no text, one single object, whole object fully visible, centered",
+      "slug": "old-huba-cigars",
+      "nom": "Old Huba Cigars",
+      "groupeActuel": "objet-cigares"
+    },
+    {
+      "id": "objet-i-room-key-12",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "room-key-12",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle"
+    },
+    {
+      "id": "objet-i-room-key-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, deep red finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "room-key-2",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle"
+    },
+    {
+      "id": "objet-i-room-key-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "room-key-3",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle"
+    },
+    {
+      "id": "objet-i-room-key-5",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, forest green finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "room-key-5",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle"
+    },
+    {
+      "id": "objet-i-room-key-8",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, burnished gold finish, variant 5, one single object, whole object fully visible, centered",
+      "slug": "room-key-8",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle"
+    },
+    {
+      "id": "objet-i-room-key-13",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "room-key-13",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle-chambre-ancienne"
+    },
+    {
+      "id": "objet-i-room-key-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, deep red finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "room-key-4",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle-chambre-ancienne"
+    },
+    {
+      "id": "objet-i-room-key-7",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "room-key-7",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle-chambre-ancienne"
+    },
+    {
+      "id": "objet-i-room-key-6",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, brushed silver finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "room-key-6",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle-chambre-etiquette"
+    },
+    {
+      "id": "objet-i-room-key-9",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hotel room key on a keyring, deep red finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "room-key-9",
+      "nom": "Room Key",
+      "groupeActuel": "objet-cle-chambre-etiquette"
+    },
+    {
+      "id": "objet-i-safe-key-14",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "safe-key-14",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre"
+    },
+    {
+      "id": "objet-i-safe-key-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, deep red finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "safe-key-2",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre"
+    },
+    {
+      "id": "objet-i-safe-key-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "safe-key-3",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre"
+    },
+    {
+      "id": "objet-i-safe-key-13",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "safe-key-13",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-argent"
+    },
+    {
+      "id": "objet-i-safe-key-5",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, deep red finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "safe-key-5",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-argent"
+    },
+    {
+      "id": "objet-i-safe-key-6",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "safe-key-6",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-argent"
+    },
+    {
+      "id": "objet-i-safe-key-8",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, forest green finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "safe-key-8",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-argent"
+    },
+    {
+      "id": "objet-i-safe-key-11",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "safe-key-11",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-laiton"
+    },
+    {
+      "id": "objet-i-safe-key-12",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, navy blue finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "safe-key-12",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-laiton"
+    },
+    {
+      "id": "objet-i-safe-key-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "safe-key-4",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-laiton"
+    },
+    {
+      "id": "objet-i-safe-key-7",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic safe key with a bow, no numbers, forest green finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "safe-key-7",
+      "nom": "Safe Key",
+      "groupeActuel": "objet-cle-coffre-laiton"
+    },
+    {
+      "id": "objet-i-deposit-box-keys-1-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of small deposit-box keys on a ring, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "deposit-box-keys-1-full",
+      "nom": "Deposit Box Keys",
+      "groupeActuel": "objet-cles-coffre-depot"
+    },
+    {
+      "id": "objet-i-farm-fence",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic wooden farm fence segment with rails, one single object, whole object fully visible, centered",
+      "slug": "farm-fence",
+      "nom": "Farm Fence",
+      "groupeActuel": "objet-cloture"
+    },
+    {
+      "id": "objet-i-mesh-fence",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chain-link mesh fence segment on posts, one single object, whole object fully visible, centered",
+      "slug": "mesh-fence",
+      "nom": "Mesh Fence",
+      "groupeActuel": "objet-cloture"
+    },
+    {
+      "id": "objet-i-metal-fence",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic corrugated metal sheet fence segment on posts, one single object, whole object fully visible, centered",
+      "slug": "metal-fence",
+      "nom": "Metal Fence",
+      "groupeActuel": "objet-cloture"
+    },
+    {
+      "id": "objet-i-medium-safe",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medium steel safe with a dial and a handle, dark green, one single object, whole object fully visible, centered",
+      "slug": "medium-safe",
+      "nom": "Medium Safe",
+      "groupeActuel": "objet-coffre-fort"
+    },
+    {
+      "id": "objet-i-small-safe",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small steel safe with a keypad, black, one single object, whole object fully visible, centered",
+      "slug": "small-safe",
+      "nom": "Small Safe",
+      "groupeActuel": "objet-coffre-fort"
+    },
+    {
+      "id": "objet-i-refier-necklace",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic sapphire and diamond choker necklace, white gold, one single object, whole object fully visible, centered",
+      "slug": "refier-necklace",
+      "nom": "REFIER Necklace",
+      "groupeActuel": "objet-collier-diamants"
+    },
+    {
+      "id": "objet-i-guddi-necklace",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic emerald pendant necklace on a gold chain, one single object, whole object fully visible, centered",
+      "slug": "guddi-necklace",
+      "nom": "GUDDI Necklace",
+      "groupeActuel": "objet-collier-perles"
+    },
+    {
+      "id": "objet-i-maffi-necklace",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gold chain necklace with a large ruby pendant, one single object, whole object fully visible, centered",
+      "slug": "maffi-necklace",
+      "nom": "MAFFI Necklace",
+      "groupeActuel": "objet-collier-perles"
+    },
+    {
+      "id": "objet-i-industrial-freezer-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial chest freezer, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "industrial-freezer-2",
+      "nom": "Industrial Freezer",
+      "groupeActuel": "objet-congelateur"
+    },
+    {
+      "id": "objet-i-industrial-freezer-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial chest freezer, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "industrial-freezer-3",
+      "nom": "Industrial Freezer",
+      "groupeActuel": "objet-congelateur"
+    },
+    {
+      "id": "objet-i-key-ten-do-console",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld video game console, red with two detachable controllers, one single object, whole object fully visible, centered",
+      "slug": "key-ten-do-console",
+      "nom": "Key-Ten-Do Console",
+      "groupeActuel": "objet-console"
+    },
+    {
+      "id": "objet-i-ztx-console",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic black game console with a green glowing vent, with a controller, one single object, whole object fully visible, centered",
+      "slug": "ztx-console",
+      "nom": "ZTX Console",
+      "groupeActuel": "objet-console"
+    },
+    {
+      "id": "objet-i-bolt-cutter-super-bolt-cutter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bolt cutter with long handles, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "bolt-cutter-super_bolt_cutter",
+      "nom": "Bolt Cutter",
+      "groupeActuel": "objet-coupe-boulons"
+    },
+    {
+      "id": "objet-i-dashcam",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic mid-range dashcam with a lens and a small screen, matte black, one single object, whole object fully visible, centered",
+      "slug": "dashcam",
+      "nom": "Dashcam",
+      "groupeActuel": "objet-dashcam"
+    },
+    {
+      "id": "objet-i-premium-dashcam",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic premium dual-lens dashcam, brushed metal, with a mount, one single object, whole object fully visible, centered",
+      "slug": "premium-dashcam",
+      "nom": "Premium Dashcam",
+      "groupeActuel": "objet-dashcam"
+    },
+    {
+      "id": "objet-i-decoder-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic code decoder device with dials and a small screen, no text, matte black finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "decoder-2",
+      "nom": "Decoder",
+      "groupeActuel": "objet-decodeur"
+    },
+    {
+      "id": "objet-i-decoder-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic code decoder device with dials and a small screen, no text, brushed silver finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "decoder-3",
+      "nom": "Decoder",
+      "groupeActuel": "objet-decodeur"
+    },
+    {
+      "id": "objet-i-racing-rotor",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic drilled and slotted racing brake rotor disc, with a red caliper, one single object, whole object fully visible, centered",
+      "slug": "racing-rotor",
+      "nom": "Racing Rotor",
+      "groupeActuel": "objet-disque-frein"
+    },
+    {
+      "id": "objet-i-platinum-disc",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic platinum record disc in a frame, glossy silver, one single object, whole object fully visible, centered",
+      "slug": "platinum-disc",
+      "nom": "Platinum Disc",
+      "groupeActuel": "objet-disque-or"
+    },
+    {
+      "id": "objet-i-chewing-gum",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pack of chewing gum sticks, blue wrapper, no text, one single object, whole object fully visible, centered",
+      "slug": "chewing-gum",
+      "nom": "Chewing Gum",
+      "groupeActuel": "objet-drogue"
+    },
+    {
+      "id": "objet-i-sugar",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic paper bag of sugar with a scoop, no text, one single object, whole object fully visible, centered",
+      "slug": "sugar",
+      "nom": "Sugar",
+      "groupeActuel": "objet-drogue"
+    },
+    {
+      "id": "objet-i-vitamin-e",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic bottle of vitamin capsules, amber glass with a gold cap, no text, one single object, whole object fully visible, centered",
+      "slug": "vitamin-e",
+      "nom": "Vitamin E",
+      "groupeActuel": "objet-drogue"
+    },
+    {
+      "id": "objet-i-electronics",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pile of electronic circuit boards and components, one single object, whole object fully visible, centered",
+      "slug": "electronics",
+      "nom": "Electronics",
+      "groupeActuel": "objet-electronique"
+    },
+    {
+      "id": "objet-i-flip-ring-smartphone",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic flip smartphone half open, pink gold, blank screen, one single object, whole object fully visible, centered",
+      "slug": "flip-ring-smartphone",
+      "nom": "Flip Ring Smartphone",
+      "groupeActuel": "objet-electronique"
+    },
+    {
+      "id": "objet-i-g-flow-smartphone",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic slim smartphone with a curved glass back, green, blank screen, one single object, whole object fully visible, centered",
+      "slug": "g-flow-smartphone",
+      "nom": "G-FLOW Smartphone",
+      "groupeActuel": "objet-electronique"
+    },
+    {
+      "id": "objet-i-p-verse-smartphone",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic smartphone with a white back and one big camera ring, blank screen, one single object, whole object fully visible, centered",
+      "slug": "p-verse-smartphone",
+      "nom": "P-Verse Smartphone",
+      "groupeActuel": "objet-electronique"
+    },
+    {
+      "id": "objet-i-tuver-phone",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic old feature phone with a keypad and a small screen, no text, one single object, whole object fully visible, centered",
+      "slug": "tuver-phone",
+      "nom": "Tuver Phone",
+      "groupeActuel": "objet-electronique"
+    },
+    {
+      "id": "objet-i-cargo-workbench",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy cargo workbench with a vise and tool rack, steel and wood, one single object, whole object fully visible, centered",
+      "slug": "cargo-workbench",
+      "nom": "Cargo Workbench",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-helipad",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature helipad platform with a painted circle and a landing light, one single object, whole object fully visible, centered",
+      "slug": "helipad",
+      "nom": "Helipad",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-large-car-garage",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature building of a large multi-car garage with two roller doors, one single object, whole object fully visible, centered",
+      "slug": "large-car-garage",
+      "nom": "Large Car Garage",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-mansion",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature luxury mansion with columns and a driveway, one single object, whole object fully visible, centered",
+      "slug": "mansion",
+      "nom": "Mansion",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-small-house",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature modest house with a pitched roof and a chimney, one single object, whole object fully visible, centered",
+      "slug": "small-house",
+      "nom": "Small House",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-trailer",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature caravan trailer, weathered, with an awning, one single object, whole object fully visible, centered",
+      "slug": "trailer",
+      "nom": "Trailer",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-warehouse",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature large industrial warehouse with a corrugated roof, one single object, whole object fully visible, centered",
+      "slug": "warehouse",
+      "nom": "Warehouse",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-workshop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a small isometric miniature workshop building with a workbench visible through a wide door, one single object, whole object fully visible, centered",
+      "slug": "workshop",
+      "nom": "Workshop",
+      "groupeActuel": "objet-entrepot"
+    },
+    {
+      "id": "objet-i-professional-gun-cleaning-kit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic professional gun cleaning kit in an opened hard case with rods and solvents, one single object, whole object fully visible, centered",
+      "slug": "professional-gun-cleaning-kit",
+      "nom": "Professional Gun Cleaning Kit",
+      "groupeActuel": "objet-entretien-arme"
+    },
+    {
+      "id": "objet-i-tactical-gun-cleaning-kit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical compact gun cleaning kit in a black pouch with a pull-through cord, one single object, whole object fully visible, centered",
+      "slug": "tactical-gun-cleaning-kit",
+      "nom": "Tactical Gun Cleaning Kit",
+      "groupeActuel": "objet-entretien-arme"
+    },
+    {
+      "id": "objet-i-banknote-counter-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic banknote counting machine with a stack of bills, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "banknote-counter-1",
+      "nom": "Banknote Counter",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-banknote-counter-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic banknote counting machine with a stack of bills, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "banknote-counter-2",
+      "nom": "Banknote Counter",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-banknote-counter-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic banknote counting machine with a stack of bills, new with a ribbon tag, variant 3, one single object, whole object fully visible, centered",
+      "slug": "banknote-counter-3",
+      "nom": "Banknote Counter",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-bench-vise",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy bench vise, red cast iron with a steel screw, one single object, whole object fully visible, centered",
+      "slug": "bench-vise",
+      "nom": "Bench Vise",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-cargo-saw",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic heavy two-handed cargo saw with a rugged steel blade, one single object, whole object fully visible, centered",
+      "slug": "cargo-saw",
+      "nom": "Cargo Saw",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-industrial-thermometer",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial dial thermometer with a steel probe, one single object, whole object fully visible, centered",
+      "slug": "industrial-thermometer",
+      "nom": "Industrial Thermometer",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-locksmith-tools",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic locksmith tool roll with picks and tension wrenches, one single object, whole object fully visible, centered",
+      "slug": "locksmith-tools",
+      "nom": "Locksmith Tools",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-quality-refrigerant",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gas refrigerant canister, blue with a pressure valve, no text, one single object, whole object fully visible, centered",
+      "slug": "quality-refrigerant",
+      "nom": "Quality Refrigerant",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-special-collection",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic display case holding a set of rare collectible curios, silver frame, one single object, whole object fully visible, centered",
+      "slug": "special-collection",
+      "nom": "Special Collection",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-tool-box-cargo-exchange-workbench-additional-dou",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic red steel tool box with a handle, matte black finish, variant 10, one single object, whole object fully visible, centered",
+      "slug": "tool-box-cargo_exchange_workbench_additional_double_slot_upgrade",
+      "nom": "Tool Box",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-tool-box-cargo-exchange-workbench-additional-slo",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tall wooden-and-steel mechanic tool chest with three drawers, dark blue paint and brass handles, one single object, whole object fully visible, centered",
+      "slug": "tool-box-cargo_exchange_workbench_additional_slot_upgrade",
+      "nom": "Tool Box",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-unique-collection",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic glass display case holding unique golden collectible curios, ornate gold frame, one single object, whole object fully visible, centered",
+      "slug": "unique-collection",
+      "nom": "Unique Collection",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-uv-lamp",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld ultraviolet lamp with a purple glow, one single object, whole object fully visible, centered",
+      "slug": "uv-lamp",
+      "nom": "UV Lamp",
+      "groupeActuel": "objet-etabli"
+    },
+    {
+      "id": "objet-i-medium-rack",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medium steel storage rack with two shelves and boxes, one single object, whole object fully visible, centered",
+      "slug": "medium-rack",
+      "nom": "Medium Rack",
+      "groupeActuel": "objet-etagere"
+    },
+    {
+      "id": "objet-i-small-rack",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small steel storage rack with one shelf and a box, one single object, whole object fully visible, centered",
+      "slug": "small-rack",
+      "nom": "Small Rack",
+      "groupeActuel": "objet-etagere"
+    },
+    {
+      "id": "objet-i-ophthalmoscope",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld ophthalmoscope with a round lens head, one single object, whole object fully visible, centered",
+      "slug": "ophthalmoscope",
+      "nom": "Ophthalmoscope",
+      "groupeActuel": "objet-flacon"
+    },
+    {
+      "id": "objet-i-vial-with-supplements",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small glass vial filled with orange supplement capsules, one single object, whole object fully visible, centered",
+      "slug": "vial-with-supplements",
+      "nom": "Vial With Supplements",
+      "groupeActuel": "objet-flacon-complements"
+    },
+    {
+      "id": "objet-i-vial-with-liquid",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic glass vial with a clear liquid and a cork, one single object, whole object fully visible, centered",
+      "slug": "vial-with-liquid",
+      "nom": "Vial With Liquid",
+      "groupeActuel": "objet-flacon-liquide"
+    },
+    {
+      "id": "objet-i-vial-with-vaccine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small glass vial with a pale blue vaccine liquid and a rubber stopper, one single object, whole object fully visible, centered",
+      "slug": "vial-with-vaccine",
+      "nom": "Vial With Vaccine",
+      "groupeActuel": "objet-flacon-vaccin"
+    },
+    {
+      "id": "objet-i-electronic-fuse-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic fuse module with exposed contacts, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "electronic-fuse-2",
+      "nom": "Electronic Fuse",
+      "groupeActuel": "objet-fusible"
+    },
+    {
+      "id": "objet-i-electronic-fuse-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic fuse module with exposed contacts, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "electronic-fuse-3",
+      "nom": "Electronic Fuse",
+      "groupeActuel": "objet-fusible"
+    },
+    {
+      "id": "objet-i-electronic-fuse-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic electronic fuse module with exposed contacts, new with a ribbon tag, variant 3, one single object, whole object fully visible, centered",
+      "slug": "electronic-fuse-4",
+      "nom": "Electronic Fuse",
+      "groupeActuel": "objet-fusible"
+    },
+    {
+      "id": "objet-i-big-egg-53",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic large ornate jewelled egg on a stand, enamel and gold, one single object, whole object fully visible, centered",
+      "slug": "big-egg-53",
+      "nom": "BIG EGG #53",
+      "groupeActuel": "objet-gemme"
+    },
+    {
+      "id": "objet-i-diamond-in-case",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic brilliant-cut diamond in a small velvet jewel case, one single object, whole object fully visible, centered",
+      "slug": "diamond-in-case",
+      "nom": "Diamond in Case",
+      "groupeActuel": "objet-gemme"
+    },
+    {
+      "id": "objet-i-topaz-in-case",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cut golden topaz gemstone in a small velvet jewel case, one single object, whole object fully visible, centered",
+      "slug": "topaz-in-case",
+      "nom": "Topaz in Case",
+      "groupeActuel": "objet-gemme"
+    },
+    {
+      "id": "objet-i-professional-gun-grease",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic professional gun grease tube with a precision nozzle, silver, one single object, whole object fully visible, centered",
+      "slug": "professional-gun-grease",
+      "nom": "Professional Gun Grease",
+      "groupeActuel": "objet-graisse-arme"
+    },
+    {
+      "id": "objet-i-synthetic-gun-grease",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic synthetic gun grease syringe applicator, transparent with blue grease, one single object, whole object fully visible, centered",
+      "slug": "synthetic-gun-grease",
+      "nom": "Synthetic Gun Grease",
+      "groupeActuel": "objet-graisse-arme"
+    },
+    {
+      "id": "objet-i-poker-chips-100",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small stack of casino poker chips, matte black finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "poker-chips-100",
+      "nom": "Poker Chips",
+      "groupeActuel": "objet-jeton"
+    },
+    {
+      "id": "objet-i-poker-chips-25",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small stack of casino poker chips, navy blue finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "poker-chips-25",
+      "nom": "Poker Chips",
+      "groupeActuel": "objet-jeton"
+    },
+    {
+      "id": "objet-i-poker-chips-5",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small stack of casino poker chips, navy blue finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "poker-chips-5",
+      "nom": "Poker Chips",
+      "groupeActuel": "objet-jeton"
+    },
+    {
+      "id": "objet-i-poker-chips-50",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small stack of casino poker chips, burnished gold finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "poker-chips-50",
+      "nom": "Poker Chips",
+      "groupeActuel": "objet-jeton"
+    },
+    {
+      "id": "objet-i-modern-tactical-binoculars",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic modern pair of tactical night-vision binoculars with a rangefinder window, one single object, whole object fully visible, centered",
+      "slug": "modern-tactical-binoculars",
+      "nom": "Modern Tactical Binoculars",
+      "groupeActuel": "objet-jumelles"
+    },
+    {
+      "id": "objet-i-tactical-binoculars",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of tactical binoculars with an olive rubber armour, one single object, whole object fully visible, centered",
+      "slug": "tactical-binoculars",
+      "nom": "Tactical Binoculars",
+      "groupeActuel": "objet-jumelles"
+    },
+    {
+      "id": "objet-i-refined-gunpowder-kit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic refined reloading kit in a fitted case with a precision scale and brass cases, one single object, whole object fully visible, centered",
+      "slug": "refined-gunpowder-kit",
+      "nom": "Refined Gunpowder Kit",
+      "groupeActuel": "objet-kit-poudre"
+    },
+    {
+      "id": "objet-i-standard-gunpowder-kit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic standard reloading kit with a scale, a funnel and powder tins, one single object, whole object fully visible, centered",
+      "slug": "standard-gunpowder-kit",
+      "nom": "Standard Gunpowder Kit",
+      "groupeActuel": "objet-kit-poudre"
+    },
+    {
+      "id": "objet-i-contraband-workbench",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hidden contraband workbench with a false bottom, tools and sealed packages, one single object, whole object fully visible, centered",
+      "slug": "contraband-workbench",
+      "nom": "Contraband Workbench",
+      "groupeActuel": "objet-laboratoire"
+    },
+    {
+      "id": "objet-i-grow-room",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic indoor grow room tent with purple lamps and plants, one single object, whole object fully visible, centered",
+      "slug": "grow-room",
+      "nom": "Grow Room",
+      "groupeActuel": "objet-laboratoire"
+    },
+    {
+      "id": "objet-i-improved-evaporator",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic laboratory evaporator with a glass coil and a heated base, one single object, whole object fully visible, centered",
+      "slug": "improved-evaporator",
+      "nom": "Improved Evaporator",
+      "groupeActuel": "objet-machine-labo"
+    },
+    {
+      "id": "objet-i-lab-table",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic stainless-steel laboratory table with glassware on top, one single object, whole object fully visible, centered",
+      "slug": "lab-table",
+      "nom": "Lab Table",
+      "groupeActuel": "objet-machine-labo"
+    },
+    {
+      "id": "objet-i-label-printer-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic desktop label printer with a roll of blank labels, deep red finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "label-printer-1",
+      "nom": "Label Printer",
+      "groupeActuel": "objet-machine-labo"
+    },
+    {
+      "id": "objet-i-label-printer-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic desktop label printer with a roll of blank labels, navy blue finish, variant 4, one single object, whole object fully visible, centered",
+      "slug": "label-printer-2",
+      "nom": "Label Printer",
+      "groupeActuel": "objet-machine-labo"
+    },
+    {
+      "id": "objet-i-plasma-cargo-cutter",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld plasma cutter torch with a cable and a glowing blue tip, one single object, whole object fully visible, centered",
+      "slug": "plasma-cargo-cutter",
+      "nom": "Plasma Cargo Cutter",
+      "groupeActuel": "objet-machine-labo"
+    },
+    {
+      "id": "objet-i-first-aid-cabinet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic white wall first-aid cabinet with a red cross emblem and open doors, one single object, whole object fully visible, centered",
+      "slug": "first-aid-cabinet",
+      "nom": "First Aid Cabinet",
+      "groupeActuel": "objet-meuble"
+    },
+    {
+      "id": "objet-i-large-security-cabinet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic large grey steel security cabinet with a combination lock, one single object, whole object fully visible, centered",
+      "slug": "large-security-cabinet",
+      "nom": "Large Security Cabinet",
+      "groupeActuel": "objet-meuble"
+    },
+    {
+      "id": "objet-i-medium-security-cabinet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medium steel security cabinet with a keyed lock, one single object, whole object fully visible, centered",
+      "slug": "medium-security-cabinet",
+      "nom": "Medium Security Cabinet",
+      "groupeActuel": "objet-meuble"
+    },
+    {
+      "id": "objet-i-small-security-cabinet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small steel security cabinet with a keyed lock, one single object, whole object fully visible, centered",
+      "slug": "small-security-cabinet",
+      "nom": "Small Security Cabinet",
+      "groupeActuel": "objet-meuble"
+    },
+    {
+      "id": "objet-i-pegiuet-watch",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic luxury rose-gold skeleton wristwatch with a visible mechanism, one single object, whole object fully visible, centered",
+      "slug": "pegiuet-watch",
+      "nom": "PEGIUET Watch",
+      "groupeActuel": "objet-montre-or"
+    },
+    {
+      "id": "objet-i-pardin-watch",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic diver wristwatch, blue dial with a steel bracelet, one single object, whole object fully visible, centered",
+      "slug": "pardin-watch",
+      "nom": "PARDIN Watch",
+      "groupeActuel": "objet-montre-sport"
+    },
+    {
+      "id": "objet-i-industrial-engine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial diesel engine block, green painted, one single object, whole object fully visible, centered",
+      "slug": "industrial-engine",
+      "nom": "Industrial Engine",
+      "groupeActuel": "objet-moteur-industriel"
+    },
+    {
+      "id": "objet-i-water-pump",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic industrial water pump, red and steel with pipes, one single object, whole object fully visible, centered",
+      "slug": "water-pump",
+      "nom": "Water Pump",
+      "groupeActuel": "objet-moteur-industriel"
+    },
+    {
+      "id": "objet-i-reinforced-carabiner",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic oversized reinforced steel carabiner with a screw gate, one single object, whole object fully visible, centered",
+      "slug": "reinforced-carabiner",
+      "nom": "Reinforced Carabiner",
+      "groupeActuel": "objet-mousqueton"
+    },
+    {
+      "id": "objet-i-steel-carabiner",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic plain steel carabiner, one single object, whole object fully visible, centered",
+      "slug": "steel-carabiner",
+      "nom": "Steel Carabiner",
+      "groupeActuel": "objet-mousqueton"
+    },
+    {
+      "id": "objet-i-tactical-carabiner",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical carabiner, black coated with a quick-release gate, one single object, whole object fully visible, centered",
+      "slug": "tactical-carabiner",
+      "nom": "Tactical Carabiner",
+      "groupeActuel": "objet-mousqueton"
+    },
+    {
+      "id": "objet-i-premium-multitool",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic premium stainless multitool with folded pliers, one single object, whole object fully visible, centered",
+      "slug": "premium-multitool",
+      "nom": "Premium Multitool",
+      "groupeActuel": "objet-multi-outil"
+    },
+    {
+      "id": "objet-i-tactical-multitool",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical black multitool with a pouch, one single object, whole object fully visible, centered",
+      "slug": "tactical-multitool",
+      "nom": "Tactical Multitool",
+      "groupeActuel": "objet-multi-outil"
+    },
+    {
+      "id": "objet-i-ballistics-computer",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged handheld ballistics computer with a small screen and keypad, no text, one single object, whole object fully visible, centered",
+      "slug": "ballistics-computer",
+      "nom": "Ballistics Computer",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-chronograph",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small chronograph timing sensor unit, matte black, one single object, whole object fully visible, centered",
+      "slug": "chronograph",
+      "nom": "Chronograph",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-drone-controller",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic drone radio controller with two joysticks and a phone mount, one single object, whole object fully visible, centered",
+      "slug": "drone-controller",
+      "nom": "Drone Controller",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-gyroscope",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic brass gyroscope in a metal gimbal frame, one single object, whole object fully visible, centered",
+      "slug": "gyroscope",
+      "nom": "Gyroscope",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-laser-rangefinder",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic handheld laser rangefinder, rugged and compact, with a lens, one single object, whole object fully visible, centered",
+      "slug": "laser-rangefinder",
+      "nom": "Laser Rangefinder",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-tactical-sensor",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical motion sensor box with an antenna and indicator lights, one single object, whole object fully visible, centered",
+      "slug": "tactical-sensor",
+      "nom": "Tactical Sensor",
+      "groupeActuel": "objet-optique"
+    },
+    {
+      "id": "objet-i-hd-x900-graphics-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic PC graphics card with two fans and a black shroud, one single object, whole object fully visible, centered",
+      "slug": "hd-x900-graphics-card",
+      "nom": "HD X900 Graphics Card",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-hubrid-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic convertible laptop with a folded-back screen, black and orange, blank screen, one single object, whole object fully visible, centered",
+      "slug": "hubrid-laptop",
+      "nom": "HUBRID Laptop",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-msr-pro-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic professional laptop with a dark grey magnesium body, open, blank screen, one single object, whole object fully visible, centered",
+      "slug": "msr-pro-laptop",
+      "nom": "MSR PRO Laptop",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-pd-station-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic gaming laptop with red backlit keys and vents, open, blank screen, one single object, whole object fully visible, centered",
+      "slug": "pd-station-laptop",
+      "nom": "PD STATION Laptop",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-rg-7700-graphics-card",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic PC graphics card with three fans and a red shroud, one single object, whole object fully visible, centered",
+      "slug": "rg-7700-graphics-card",
+      "nom": "RG 7700 Graphics Card",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-sus-vilo-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic white thin laptop with a rounded lid, open, blank screen, one single object, whole object fully visible, centered",
+      "slug": "sus-vilo-laptop",
+      "nom": "SUS VILO Laptop",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-utab-laptop",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tablet with a detachable keyboard, blue cover, blank screen, one single object, whole object fully visible, centered",
+      "slug": "utab-laptop",
+      "nom": "UTAB Laptop",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-x-station-console",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic home video game console, white and blue, with a controller, one single object, whole object fully visible, centered",
+      "slug": "x-station-console",
+      "nom": "X-STATION Console",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-x-station-vr-console",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic virtual reality headset with two controllers, white and blue, one single object, whole object fully visible, centered",
+      "slug": "x-station-vr-console",
+      "nom": "X-STATION VR Console",
+      "groupeActuel": "objet-ordinateur"
+    },
+    {
+      "id": "objet-i-usb-hacking-tool-1-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic USB hacking stick with a small antenna, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "usb-hacking-tool-1-full",
+      "nom": "USB Hacking Tool",
+      "groupeActuel": "objet-outil-usb"
+    },
+    {
+      "id": "objet-i-flers-perfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic perfume bottle with a green glass flower-shaped cap, one single object, whole object fully visible, centered",
+      "slug": "flers-perfume",
+      "nom": "FLERS Perfume",
+      "groupeActuel": "objet-parfum"
+    },
+    {
+      "id": "objet-i-infinity-perfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic perfume bottle shaped like a twisted infinity loop, blue glass, one single object, whole object fully visible, centered",
+      "slug": "infinity-perfume",
+      "nom": "INFINITY Perfume",
+      "groupeActuel": "objet-parfum"
+    },
+    {
+      "id": "objet-i-lacrocas-perfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic perfume bottle with a cross-shaped cap and amber glass, one single object, whole object fully visible, centered",
+      "slug": "lacrocas-perfume",
+      "nom": "LACROCAS Perfume",
+      "groupeActuel": "objet-parfum"
+    },
+    {
+      "id": "objet-i-trio-perfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic perfume set of three small bottles in a box, mixed colours, one single object, whole object fully visible, centered",
+      "slug": "trio-perfume",
+      "nom": "TRIO Perfume",
+      "groupeActuel": "objet-parfum"
+    },
+    {
+      "id": "objet-i-mini-drill",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic compact rotary mini drill with bits, grey and orange, one single object, whole object fully visible, centered",
+      "slug": "mini-drill",
+      "nom": "Mini Drill",
+      "groupeActuel": "objet-perceuse"
+    },
+    {
+      "id": "objet-i-improved-intercooler",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic large high-performance aluminium intercooler with thick finned core and blue pipes, one single object, whole object fully visible, centered",
+      "slug": "improved-intercooler",
+      "nom": "Improved Intercooler",
+      "groupeActuel": "objet-piece-moteur"
+    },
+    {
+      "id": "objet-i-intercooler",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic aluminium car intercooler with finned core, one single object, whole object fully visible, centered",
+      "slug": "intercooler",
+      "nom": "Intercooler",
+      "groupeActuel": "objet-piece-moteur"
+    },
+    {
+      "id": "objet-i-premium-car-compressor",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic premium car supercharger compressor, polished chrome and carbon fibre, one single object, whole object fully visible, centered",
+      "slug": "premium-car-compressor",
+      "nom": "Premium Car Compressor",
+      "groupeActuel": "objet-piece-moteur"
+    },
+    {
+      "id": "objet-i-reinforced-steering-rack",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic reinforced car steering rack with thicker tie rods, red powder-coated, one single object, whole object fully visible, centered",
+      "slug": "reinforced-steering-rack",
+      "nom": "Reinforced Steering Rack",
+      "groupeActuel": "objet-piece-moteur"
+    },
+    {
+      "id": "objet-i-steering-rack",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic car steering rack with tie rods, machined steel, one single object, whole object fully visible, centered",
+      "slug": "steering-rack",
+      "nom": "Steering Rack",
+      "groupeActuel": "objet-piece-moteur"
+    },
+    {
+      "id": "objet-i-police-radio-car-police-radio-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic police car radio unit with a coiled microphone, one single object, whole object fully visible, centered",
+      "slug": "police-radio-car-police-radio-1",
+      "nom": "Police Radio",
+      "groupeActuel": "objet-piece-vehicule"
+    },
+    {
+      "id": "objet-i-steel-plate-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic steel armour plate insert, brushed silver finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "steel-plate-2",
+      "nom": "Steel Plate",
+      "groupeActuel": "objet-plaque-acier"
+    },
+    {
+      "id": "objet-i-painkillers-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small box of painkillers with a blister strip, no text, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "painkillers-2",
+      "nom": "Painkillers",
+      "groupeActuel": "objet-plaquette-pilules"
+    },
+    {
+      "id": "objet-i-large-trunk-bags",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of large olive canvas trunk bags with zips, one single object, whole object fully visible, centered",
+      "slug": "large-trunk-bags",
+      "nom": "Large Trunk Bags",
+      "groupeActuel": "objet-porte-bagages"
+    },
+    {
+      "id": "objet-i-reinforced-cargo-rack",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic reinforced roof cargo rack with a strapped crate, thick steel bars, one single object, whole object fully visible, centered",
+      "slug": "reinforced-cargo-rack",
+      "nom": "Reinforced Cargo Rack",
+      "groupeActuel": "objet-porte-bagages"
+    },
+    {
+      "id": "objet-i-spacious-trunk-bags",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of spacious tan canvas trunk bags with many pockets, one single object, whole object fully visible, centered",
+      "slug": "spacious-trunk-bags",
+      "nom": "Spacious Trunk Bags",
+      "groupeActuel": "objet-porte-bagages"
+    },
+    {
+      "id": "objet-i-trunk-bags",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic pair of black canvas trunk bags with zips, one single object, whole object fully visible, centered",
+      "slug": "trunk-bags",
+      "nom": "Trunk Bags",
+      "groupeActuel": "objet-porte-bagages"
+    },
+    {
+      "id": "objet-i-burex-condoms",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small foil sachet packet, blue, no text, one single object, whole object fully visible, centered",
+      "slug": "burex-condoms",
+      "nom": "Burex Condoms",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-context-condoms",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small foil sachet packet, black and gold, no text, one single object, whole object fully visible, centered",
+      "slug": "context-condoms",
+      "nom": "Context Condoms",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-goodhouse-toaster",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic modern retro toaster, cream and chrome, with two slots, one single object, whole object fully visible, centered",
+      "slug": "goodhouse-toaster",
+      "nom": "Goodhouse Toaster",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-lux-condoms",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small foil sachet packet, red, no text, one single object, whole object fully visible, centered",
+      "slug": "lux-condoms",
+      "nom": "LUX Condoms",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-playgirl-condoms",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small foil sachet packet, pink, no text, one single object, whole object fully visible, centered",
+      "slug": "playgirl-condoms",
+      "nom": "Playgirl Condoms",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-superdryer-hairdryer",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hairdryer, pink and chrome with a nozzle, one single object, whole object fully visible, centered",
+      "slug": "superdryer-hairdryer",
+      "nom": "SuperDryer Hairdryer",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-zipit-condoms",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small foil sachet packet, green, no text, one single object, whole object fully visible, centered",
+      "slug": "zipit-condoms",
+      "nom": "Zipit Condoms",
+      "groupeActuel": "objet-produit-conso"
+    },
+    {
+      "id": "objet-i-chemical-reactor-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chemical reactor vessel with pipes and gauges, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "chemical-reactor-2",
+      "nom": "Chemical Reactor",
+      "groupeActuel": "objet-reacteur-chimique"
+    },
+    {
+      "id": "objet-i-chemical-reactor-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic chemical reactor vessel with pipes and gauges, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "chemical-reactor-3",
+      "nom": "Chemical Reactor",
+      "groupeActuel": "objet-reacteur-chimique"
+    },
+    {
+      "id": "objet-i-field-stove",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rugged field stove with a pot on top, olive green, one single object, whole object fully visible, centered",
+      "slug": "field-stove",
+      "nom": "Field Stove",
+      "groupeActuel": "objet-rechaud"
+    },
+    {
+      "id": "objet-i-high-precision-stove",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic high-precision cooking stove, polished steel with a fine flame control, one single object, whole object fully visible, centered",
+      "slug": "high-precision-stove",
+      "nom": "High-precision Stove",
+      "groupeActuel": "objet-rechaud"
+    },
+    {
+      "id": "objet-i-crystalline-powder-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic clear plastic bag of crystalline white powder, sealed, no labels, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "crystalline-powder-1",
+      "nom": "Crystalline Powder",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-crystalline-powder-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic clear plastic bag of crystalline white powder, sealed, no labels, dusty and old, variant 2, one single object, whole object fully visible, centered",
+      "slug": "crystalline-powder-2",
+      "nom": "Crystalline Powder",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-crystalline-powder-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic clear plastic bag of crystalline white powder, sealed, no labels, new with a ribbon tag, variant 3, one single object, whole object fully visible, centered",
+      "slug": "crystalline-powder-3",
+      "nom": "Crystalline Powder",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-harvest-package-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic vacuum-sealed package of dried green plant material, no labels, dented, variant 4, one single object, whole object fully visible, centered",
+      "slug": "harvest-package-1",
+      "nom": "Harvest Package",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-harvest-package-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic vacuum-sealed package of dried green plant material, no labels, polished chrome, variant 5, one single object, whole object fully visible, centered",
+      "slug": "harvest-package-2",
+      "nom": "Harvest Package",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-harvest-package-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic vacuum-sealed package of dried green plant material, no labels, pristine and glossy, variant 6, one single object, whole object fully visible, centered",
+      "slug": "harvest-package-3",
+      "nom": "Harvest Package",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-loose-leaves",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small heap of loose dried green leaves on a surface, one single object, whole object fully visible, centered",
+      "slug": "loose-leaves",
+      "nom": "Loose Leaves",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-powder",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small pile of fine white powder on a metal tray, one single object, whole object fully visible, centered",
+      "slug": "powder",
+      "nom": "Powder",
+      "groupeActuel": "objet-sachet"
+    },
+    {
+      "id": "objet-i-versatile-pouch-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical utility pouch with straps, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "versatile-pouch-2",
+      "nom": "Versatile Pouch",
+      "groupeActuel": "objet-sacoche"
+    },
+    {
+      "id": "objet-i-versatile-pouch-4",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tactical utility pouch with straps, deep red finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "versatile-pouch-4",
+      "nom": "Versatile Pouch",
+      "groupeActuel": "objet-sacoche-noire"
+    },
+    {
+      "id": "objet-i-car-perfume",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small car perfume bottle with a wooden cap on a hanging cord, one single object, whole object fully visible, centered",
+      "slug": "car-perfume",
+      "nom": "Car Perfume",
+      "groupeActuel": "objet-sapin-parfume"
+    },
+    {
+      "id": "objet-i-injector-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic auto-injector pen, white with an orange tip, worn with scratches, variant 1, one single object, whole object fully visible, centered",
+      "slug": "injector-2",
+      "nom": "Injector",
+      "groupeActuel": "objet-seringue"
+    },
+    {
+      "id": "objet-i-collectitoy-2-figure",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible collectitoy  figure, detailed sculpture, deep red finish, one single object, whole object fully visible, centered",
+      "slug": "collectitoy-2-figure",
+      "nom": "CollectiToy #2 Figure",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-collectitoy-3-figure",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible collectitoy  figure, detailed sculpture, navy blue finish, one single object, whole object fully visible, centered",
+      "slug": "collectitoy-3-figure",
+      "nom": "CollectiToy #3 Figure",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-collectitoy-4-figure",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible collectitoy  figure, detailed sculpture, forest green finish, one single object, whole object fully visible, centered",
+      "slug": "collectitoy-4-figure",
+      "nom": "CollectiToy #4 Figure",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-copper-pitcher",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hammered copper water pitcher with a curved handle, one single object, whole object fully visible, centered",
+      "slug": "copper-pitcher",
+      "nom": "Copper Pitcher",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-deity-statue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic ancient bronze statue of a deity with raised arms, on a base, one single object, whole object fully visible, centered",
+      "slug": "deity-statue",
+      "nom": "Deity Statue",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-golden-cat-statue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic golden lucky cat statue with a raised paw, one single object, whole object fully visible, centered",
+      "slug": "golden-cat-statue",
+      "nom": "Golden Cat Statue",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-stone-maiden-statue",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic weathered stone statue of a maiden holding a jar, one single object, whole object fully visible, centered",
+      "slug": "stone-maiden-statue",
+      "nom": "Stone Maiden Statue",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-wooden-figure",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic hand-carved wooden figure of a standing soldier, one single object, whole object fully visible, centered",
+      "slug": "wooden-figure",
+      "nom": "Wooden Figure",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-wooden-totem",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tall carved wooden totem pole with animal faces, painted, one single object, whole object fully visible, centered",
+      "slug": "wooden-totem",
+      "nom": "Wooden Totem",
+      "groupeActuel": "objet-statuette"
+    },
+    {
+      "id": "objet-i-medium-nightstand",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic medium wooden nightstand with one drawer, one single object, whole object fully visible, centered",
+      "slug": "medium-nightstand",
+      "nom": "Medium Nightstand",
+      "groupeActuel": "objet-table-de-nuit"
+    },
+    {
+      "id": "objet-i-small-nightstand",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small wooden nightstand, a simple cube with a door, one single object, whole object fully visible, centered",
+      "slug": "small-nightstand",
+      "nom": "Small Nightstand",
+      "groupeActuel": "objet-table-de-nuit"
+    },
+    {
+      "id": "objet-i-painting-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic framed oil painting with an ornate frame, brushed silver finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "painting-3",
+      "nom": "Painting",
+      "groupeActuel": "objet-tableau"
+    },
+    {
+      "id": "objet-i-painting-picture-fake-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic framed oil painting with an ornate frame, navy blue finish, variant 2, one single object, whole object fully visible, centered",
+      "slug": "painting-picture-fake-1",
+      "nom": "Painting",
+      "groupeActuel": "objet-tableau"
+    },
+    {
+      "id": "objet-i-painting-picture-tube-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic framed oil painting with an ornate frame, forest green finish, variant 3, one single object, whole object fully visible, centered",
+      "slug": "painting-picture-tube-1",
+      "nom": "Painting",
+      "groupeActuel": "objet-tableau"
+    },
+    {
+      "id": "objet-i-code-tablet-1-full",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic engraved stone code tablet with abstract glyphs, no letters, matte black finish, variant 1, one single object, whole object fully visible, centered",
+      "slug": "code-tablet-1-full",
+      "nom": "Code Tablet",
+      "groupeActuel": "objet-tablette-code"
+    },
+    {
+      "id": "objet-i-land-plot-title-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, deep red seal, variant 1, no text, one single object, whole object fully visible, centered",
+      "slug": "land-plot-title-1",
+      "nom": "Land Plot Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-land-plot-title-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, navy blue seal, variant 2, no text, one single object, whole object fully visible, centered",
+      "slug": "land-plot-title-2",
+      "nom": "Land Plot Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-land-plot-title-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, forest green seal, variant 3, no text, one single object, whole object fully visible, centered",
+      "slug": "land-plot-title-3",
+      "nom": "Land Plot Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-lost-wallet",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic worn brown leather wallet, slightly open with a card showing, one single object, whole object fully visible, centered",
+      "slug": "lost-wallet",
+      "nom": "Lost Wallet",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-settlement-title-1",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, forest green seal, variant 5, no text, one single object, whole object fully visible, centered",
+      "slug": "settlement-title-1",
+      "nom": "Settlement Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-settlement-title-2",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, burnished gold seal, variant 6, no text, one single object, whole object fully visible, centered",
+      "slug": "settlement-title-2",
+      "nom": "Settlement Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-settlement-title-3",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic official property deed document, folded parchment with a wax seal and ribbon, pearl white seal, variant 7, no text, one single object, whole object fully visible, centered",
+      "slug": "settlement-title-3",
+      "nom": "Settlement Title",
+      "groupeActuel": "objet-titre-foncier"
+    },
+    {
+      "id": "objet-i-cheap-antiques",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic small pile of cheap antiques: a clock, a candlestick and a plate, one single object, whole object fully visible, centered",
+      "slug": "cheap-antiques",
+      "nom": "Cheap Antiques",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-collectitoy-x-ta",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic limited-edition collectible toy figure in a clear display box, no text, one single object, whole object fully visible, centered",
+      "slug": "collectitoy-x-ta",
+      "nom": "CollectiToy x TA",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-cyber-collectible-knife",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible combat knife with a neon-cyan angular blade and a black handle, one single object, whole object fully visible, centered",
+      "slug": "cyber-collectible-knife",
+      "nom": "Cyber Collectible Knife",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-fragile-figurine",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic delicate porcelain figurine of a dancer, glossy white and blue, one single object, whole object fully visible, centered",
+      "slug": "fragile-figurine",
+      "nom": "Fragile Figurine",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-imperial-collectible-knife",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible dagger with a gold ornate guard and a crimson handle, one single object, whole object fully visible, centered",
+      "slug": "imperial-collectible-knife",
+      "nom": "Imperial Collectible Knife",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-nightfall-collectible-knife",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible combat knife with a black blade and a purple handle, one single object, whole object fully visible, centered",
+      "slug": "nightfall-collectible-knife",
+      "nom": "Nightfall Collectible Knife",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-shade-collectible-knife",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible combat knife with a dark grey serrated blade and a green handle, one single object, whole object fully visible, centered",
+      "slug": "shade-collectible-knife",
+      "nom": "Shade Collectible Knife",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-streamline-collectible-knife",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic collectible folding knife with a silver blade and a white handle, one single object, whole object fully visible, centered",
+      "slug": "streamline-collectible-knife",
+      "nom": "Streamline Collectible Knife",
+      "groupeActuel": "objet-trophee"
+    },
+    {
+      "id": "objet-i-turbo-kit",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic turbocharger, cast iron snail with pipes, one single object, whole object fully visible, centered",
+      "slug": "turbo-kit",
+      "nom": "Turbo Kit",
+      "groupeActuel": "objet-turbo"
+    },
+    {
+      "id": "objet-i-rosefield-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic rosé wine bottle in clear glass with a pink wine, blank label, one single object, whole object fully visible, centered",
+      "slug": "rosefield-bottle",
+      "nom": "Rosefield Bottle",
+      "groupeActuel": "objet-vin"
+    },
+    {
+      "id": "objet-i-velvet-dynasty-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic luxury wine bottle with a velvet-black label area and a gold foil neck, blank label, one single object, whole object fully visible, centered",
+      "slug": "velvet-dynasty-bottle",
+      "nom": "Velvet Dynasty Bottle",
+      "groupeActuel": "objet-vin"
+    },
+    {
+      "id": "objet-i-eclipse-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic black vodka bottle with a circular gold ring decoration, blank label, one single object, whole object fully visible, centered",
+      "slug": "eclipse-bottle",
+      "nom": "Eclipse Bottle",
+      "groupeActuel": "objet-vodka"
+    },
+    {
+      "id": "objet-i-krystal-authority-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tall crystal vodka bottle with a silver cap, blank label, one single object, whole object fully visible, centered",
+      "slug": "krystal-authority-bottle",
+      "nom": "Krystal Authority Bottle",
+      "groupeActuel": "objet-vodka"
+    },
+    {
+      "id": "objet-i-krystal-light-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic light frosted vodka bottle with a blue cap, blank label, one single object, whole object fully visible, centered",
+      "slug": "krystal-light-bottle",
+      "nom": "Krystal Light Bottle",
+      "groupeActuel": "objet-vodka"
+    },
+    {
+      "id": "objet-i-omega-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic round vodka bottle with an arch-shaped neck, clear glass, blank label, one single object, whole object fully visible, centered",
+      "slug": "omega-bottle",
+      "nom": "Omega Bottle",
+      "groupeActuel": "objet-vodka"
+    },
+    {
+      "id": "objet-i-severka-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic cold-white frosted vodka bottle with a snowflake pattern, blank label, one single object, whole object fully visible, centered",
+      "slug": "severka-bottle",
+      "nom": "Severka Bottle",
+      "groupeActuel": "objet-vodka"
+    },
+    {
+      "id": "objet-i-amber-shift-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic square whisky bottle with amber liquid and a black cap, blank label, one single object, whole object fully visible, centered",
+      "slug": "amber-shift-bottle",
+      "nom": "Amber Shift Bottle",
+      "groupeActuel": "objet-whisky"
+    },
+    {
+      "id": "objet-i-black-pirate-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic dark rum bottle shaped like a pirate flask with a skull stopper, blank label, one single object, whole object fully visible, centered",
+      "slug": "black-pirate-bottle",
+      "nom": "Black Pirate Bottle",
+      "groupeActuel": "objet-whisky"
+    },
+    {
+      "id": "objet-i-golden-jaguar-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic tall golden-liquid tequila bottle with a jaguar figurine stopper, blank label, one single object, whole object fully visible, centered",
+      "slug": "golden-jaguar-bottle",
+      "nom": "Golden Jaguar Bottle",
+      "groupeActuel": "objet-whisky"
+    },
+    {
+      "id": "objet-i-happy-forester-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic green glass bottle with a wooden cap and a tree emblem, blank label, one single object, whole object fully visible, centered",
+      "slug": "happy-forester-bottle",
+      "nom": "Happy Forester Bottle",
+      "groupeActuel": "objet-whisky"
+    },
+    {
+      "id": "objet-i-king-s-reserve-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic ornate royal whisky decanter with a crown stopper, dark amber, blank label, one single object, whole object fully visible, centered",
+      "slug": "king-s-reserve-bottle",
+      "nom": "King’s Reserve Bottle",
+      "groupeActuel": "objet-whisky"
+    },
+    {
+      "id": "objet-i-old-pocket-bottle",
+      "groupe": "objets",
+      "format": "icone",
+      "sujet": "a generic flat metal-capped pocket flask bottle, worn glass, blank label, one single object, whole object fully visible, centered",
+      "slug": "old-pocket-bottle",
+      "nom": "Old Pocket Bottle",
+      "groupeActuel": "objet-whisky"
+    }
+  ]
+}

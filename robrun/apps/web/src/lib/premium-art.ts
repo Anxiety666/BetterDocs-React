@@ -43,9 +43,9 @@ export const MEDAL_ICON: Record<Rarity, string> = {
 /** Plaque d'un titre (3 matières : les raretés intermédiaires partagent la plaque la plus proche). */
 export const TITLE_ICON: Record<Rarity, string> = {
   COMMON: 'titre-commun',
-  UNCOMMON: 'titre-commun',
+  UNCOMMON: 'titre-peu-commune',
   RARE: 'titre-rare',
-  EPIC: 'titre-rare',
+  EPIC: 'titre-epique',
   LEGENDARY: 'titre-legendaire',
 };
 
@@ -248,6 +248,32 @@ export const REWARD_ICON = {
   chest: 'recompense-coffre',
   key: 'recompense-cle',
   token: 'recompense-jeton',
+  secret: 'recompense-secrete',
+} as const;
+
+/** Vitrine du profil : cadre standard, cadre légendaire. */
+/** Spécialités du profil de joueur (13.7.2) : famille d'activité → médaillon. */
+export const SPECIALTY_ICON = {
+  operations: 'specialite-operations',
+  academie: 'specialite-academie',
+  quiz: 'specialite-quiz',
+  departs: 'specialite-departs',
+} as const;
+/** Médaillon d'une spécialité d'après son libellé (repli : aucun). */
+export function specialtyIcon(label: string): string | null {
+  if (label === 'Opérations') return SPECIALTY_ICON.operations;
+  if (label === 'Académie') return SPECIALTY_ICON.academie;
+  if (label.startsWith('Quiz')) return SPECIALTY_ICON.quiz;
+  if (label.startsWith('Départs')) return SPECIALTY_ICON.departs;
+  return null;
+}
+/** Écrans de célébration (13.7.2). */
+export const CELEBRATION_ICON = {
+  level: 'celebration-niveau',
+  trophy: 'celebration-trophee',
+  season: 'celebration-saison',
+  goal: 'celebration-objectif',
+  unlock: 'celebration-deblocage',
 } as const;
 
 /** Vitrine du profil : cadre standard, cadre légendaire. */
@@ -275,6 +301,8 @@ export function referencedIconIds(): string[] {
     ...Object.values(NOTIF_ICON),
     SEASON_ICON,
     ...Object.values(REWARD_ICON),
+    ...Object.values(SPECIALTY_ICON),
+    ...Object.values(CELEBRATION_ICON),
     ...Object.values(PROFILE_FRAME_ICON),
     ...Object.values(ACADEMY_ICON),
     ...Object.values(CLAN_ICON),

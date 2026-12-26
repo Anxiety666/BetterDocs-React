@@ -164,9 +164,12 @@ export const familyOf = (e: RowEntry): string | null => {
   return MK.test(n) ? n.replace(MK, '') : null;
 };
 
+/** Types de fiche illustrés par une silhouette/illustration originale d'objet (13.7.2 : tous les objets, clés et protections). */
+const VISUAL_KINDS: ReadonlySet<string> = new Set(['WEAPON', 'VEHICLE', 'ITEM', 'KEY', 'ARMOR']);
+
 /** Fiche en vignette (grille) façon collection : silhouette, rareté, type, prix, fiabilité ; le résumé ne répète que le reste. */
 export function EntryCard({ e, from }: { e: CardEntry; from?: string }) {
-  const visual = e.kind === 'WEAPON' || e.kind === 'VEHICLE';
+  const visual = VISUAL_KINDS.has(e.kind);
   const rel = (e.reliability in RELIABILITY_LABELS_FR ? e.reliability : 'TO_CONFIRM') as Reliability;
   const f = parseFacts(e.summary);
   const rar = f.rarity;
@@ -235,7 +238,7 @@ export function EntryCompact({ e, from }: { e: CardEntry; from?: string }) {
 export function FamilyCard({ base, variants, from }: { base: string; variants: CardEntry[]; from?: string }) {
   const first = variants[0]!;
   const f0 = parseFacts(first.summary);
-  const visual = first.kind === 'WEAPON' || first.kind === 'VEHICLE';
+  const visual = VISUAL_KINDS.has(first.kind);
   const rar = f0.rarity;
   return (
     <li className="min-[480px]:col-span-2 lg:col-span-1">

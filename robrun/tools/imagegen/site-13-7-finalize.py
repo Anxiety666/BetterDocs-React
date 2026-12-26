@@ -25,6 +25,11 @@ SEED = os.environ.get('FINALIZE_SEED', 's51')
 spec = importlib.util.spec_from_file_location('pp', os.path.join(here, 'premium-process.py'))
 pp = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(pp)
+if os.environ.get('FINALIZE_CUT'):
+    _s = importlib.util.spec_from_file_location('cut2', os.path.join(here, os.environ['FINALIZE_CUT']))
+    _m = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(_m)
+    pp.cut = _m.cut
 
 
 def is_scene(i):

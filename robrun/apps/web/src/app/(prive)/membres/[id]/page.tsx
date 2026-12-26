@@ -5,7 +5,7 @@ import { PlayerCard } from '@/components/identity/player-card';
 import { RARITY_STYLE, TrophyArt } from '@/components/progression/trophy-art';
 import { AppShell } from '@/components/app-shell';
 import { GameIcon } from '@/components/ui/game-icon';
-import { levelCrestId } from '@/lib/premium-art';
+import { levelCrestId, specialtyIcon } from '@/lib/premium-art';
 import { ContributionsPanel } from '@/components/contributions-panel';
 import { RoleChip } from '@/components/role-chip';
 import { formatDate } from '@/lib/format';
@@ -231,7 +231,11 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
                     <ul className="flex flex-wrap gap-2">
                       {card.specialties.map((sp) => (
                         <li key={sp.label} className="discover-row !border-solid" style={{ ['--c' as string]: 'var(--u)' }}>
-                          <span className="discover-dot" aria-hidden="true" />
+                          {specialtyIcon(sp.label) ? (
+                            <GameIcon id={specialtyIcon(sp.label)!} size={32} />
+                          ) : (
+                            <span className="discover-dot" aria-hidden="true" />
+                          )}
                           <div>
                             <p className="text-sm font-medium">{sp.label}</p>
                             <p className="text-xs text-dim">{sp.detail}</p>
