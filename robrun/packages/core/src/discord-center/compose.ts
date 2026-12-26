@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { DiscordMessageBody, DiscordRoleData } from '../discord/types';
+import type { DiscordMessageBody, DiscordPollBody, DiscordRoleData } from '../discord/types';
 import { DISCORD_LIMITS } from '../discord/message-limits';
 import { isSnowflake } from '../discord/snowflake';
 import { DP, has } from './perms';
@@ -56,6 +56,26 @@ export const composeSchema = z.object({
   workshopTemplateId: z.string().max(60).nullable().default(null),
 });
 export type ComposeInput = z.infer<typeof composeSchema>;
+
+/** Sondage Discord natif : 2 à 10 réponses de 55 caractères, durée de 1 h à 32 jours (768 h). */
+export const pollSchema = z.object({
+  question: z.string().trim().min(1).max(300),
+  answers: z.array(z.string().trim().min(1).max(55)).min(2).max(10),
+  durationHours: z.number().int().min(1).max(768).default(24),
+  multiselect: z.boolean().default(false),
+});
+export type PollInput = z.infer<typeof pollSchema>;
+
+/** Corps `poll` de l'API Discord (textes nettoyés : jamais de caractères invisibles ni de mention déguisée). */
+export function pollBody(p: PollInput): DiscordPollBody {
+  return {
+    question: { text: cleanMessageText(p.question).slice(0, 300) },
+    answers: p.answers.map((a) => ({ poll_media: { text: cleanMessageText(a).slice(0, 55) } })),
+    duration: p.durationHours,
+    allow_multiselect: p.multiselect,
+    layout_type: 1,
+  };
+}
 export type ComposeEmbed = z.infer<typeof embedSchema>;
 
 /** Caractères invisibles ou de direction (usurpation, contournement de @everyone) : retirés avant toute analyse. */

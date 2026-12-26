@@ -582,6 +582,9 @@ export const GROUP_LABELS: Record<AutomationGroup, string> = {
 
 /** Codes d'erreur stables (jamais un message brut de Discord). */
 export const AUTOMATION_ERRORS = [
+  'center_disabled',
+  'collective_not_confirmed',
+  'cancelled',
   'disabled',
   'not_configured',
   'channel_not_found',
@@ -604,6 +607,9 @@ export const AUTOMATION_ERRORS = [
 ] as const;
 export type AutomationError = (typeof AUTOMATION_ERRORS)[number];
 export const AUTOMATION_ERROR_LABELS: Record<AutomationError, string> = {
+  center_disabled: 'L’envoi du DISCORD CONTROL CENTER est désactivé ou le salon est exclu : annonce non publiée',
+  collective_not_confirmed: 'Mention collective non confirmée à la programmation : annonce non publiée',
+  cancelled: 'Annonce annulée avant sa publication',
   disabled: 'Automatisation désactivée au moment de l’envoi',
   not_configured: 'Aucun salon choisi',
   channel_not_found: 'Salon introuvable (supprimé ou invisible pour le bot)',

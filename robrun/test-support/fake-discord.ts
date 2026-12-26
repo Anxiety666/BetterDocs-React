@@ -13,6 +13,8 @@ export interface FakeMember {
   roles: string[];
   /** Date d'arrivée (ISO), comme le champ `joined_at` de l'API Discord. */
   joined_at?: string;
+  /** Fin d'une exclusion temporaire (ISO), comme `communication_disabled_until`. */
+  timeoutUntil?: string | null;
 }
 export interface FakeRole {
   id: string;
@@ -53,6 +55,11 @@ export interface FakeMessage {
   reactions?: { emoji: { id: string | null; name: string }; count: number }[];
   replyTo?: string | null;
   mentionEveryone?: boolean;
+  pinned?: boolean;
+  pinnedAt?: string;
+  poll?: Record<string, unknown>;
+  /** Réactions : `me` = posée par le bot. */
+  reactionList?: { emoji: { id: string | null; name: string }; count: number; me: boolean }[];
 }
 
 /** Permissions de base de @everyone dans le faux serveur : voir les salons, écrire, intégrer des liens, lire l'historique. */
@@ -107,6 +114,33 @@ export class FakeDiscord {
   channelWriteErrors = new Map<string, { status: number; code: number }>();
   private msgSeq = 0;
 
+  // --- Phase 13.7.4 : modération (kick, ban, exclusion temporaire), journal d'audit, propriétaire du serveur.
+  guildOwnerId: string | null = '999000000000000001';
+  bans = new Map<string, { reason: string | null }>();
+  /** Actions de modération reçues (le motif est celui de l'en-tête `X-Audit-Log-Reason`, décodé). */
+  moderationLog: {
+    action: 'timeout' | 'kick' | 'ban' | 'unban' | 'delete_message';
+    targetId: string;
+    reason: string | null;
+    until?: string | null;
+  }[] = [];
+  auditEntries: { id: string; action_type: number; user_id: string; target_id: string | null; reason: string | null }[] = [];
+  /** Droits « de serveur » refusés au bot même si son rôle les porte (simule un retrait en cours de session). */
+  denyBotGuildPerms = new Set<'kick' | 'ban' | 'timeout' | 'audit'>();
+
+  /** Droits du bot au niveau du serveur (rôles du bot + @everyone). */
+  private botGuildPerms(): bigint {
+    let p = BigInt(this.everyonePermissions);
+    for (const id of this.botRoles) p |= BigInt(this.roles.get(id)?.permissions ?? '0');
+    return p & (1n << 3n) ? (1n << 64n) - 1n : p;
+  }
+  private botTop(): number {
+    return Math.max(-1, ...this.botRoles.map((id) => this.roles.get(id)?.position ?? -1));
+  }
+  private memberTop(m: FakeMember): number {
+    return Math.max(-1, ...m.roles.map((id) => this.roles.get(id)?.position ?? -1));
+  }
+
   // --- Messages privés (phase 11) : salon privé par membre ; « fermés » = 403 / 50007 comme l'API réelle.
   dmChannels = new Map<string, string>();
   dmClosed = new Set<string>();
@@ -157,6 +191,22 @@ export class FakeDiscord {
     return id;
   }
 
+  private auditReason(headers: Headers): string | null {
+    const raw = headers.get('x-audit-log-reason');
+    return raw === null ? null : decodeURIComponent(raw);
+  }
+
+  /** Règles de Discord : droit de serveur du bot, jamais le propriétaire ni un rôle supérieur ou égal au plus haut rôle du bot. */
+  private moderationGuard(targetId: string, action: 'kick' | 'ban' | 'timeout'): Response | null {
+    const bit = action === 'kick' ? 1n << 1n : action === 'ban' ? 1n << 2n : 1n << 40n;
+    const denied = (m: string) => json({ message: m, code: 50013 }, 403);
+    if (this.denyBotGuildPerms.has(action) || !(this.botGuildPerms() & bit)) return denied('Missing Permissions');
+    if (targetId === this.guildOwnerId || targetId === this.application.id) return denied('Missing Permissions');
+    const target = this.members.get(targetId);
+    if (target && this.memberTop(target) >= this.botTop()) return denied('Missing Permissions');
+    return null;
+  }
+
   private messageJson(x: FakeMessage, withRef = true): Record<string, unknown> {
     const botId = this.application.id;
     const author = x.authorId && x.authorId !== botId ? this.members.get(x.authorId) : undefined;
@@ -170,11 +220,12 @@ export class FakeDiscord {
       content: x.content ?? '',
       timestamp: x.timestamp ?? new Date(Date.UTC(2026, 11, 26, 8, 0, 0)).toISOString(),
       edited_timestamp: x.editedTimestamp ?? (x.edits > 0 ? new Date(Date.UTC(2026, 11, 26, 9, 0, 0)).toISOString() : null),
-      pinned: false,
+      pinned: x.pinned === true,
+      ...(x.poll ? { poll: x.poll } : {}),
       mention_everyone: x.mentionEveryone === true,
       embeds: x.embeds,
       attachments: x.attachments ?? [],
-      reactions: x.reactions ?? [],
+      reactions: x.reactionList ? x.reactionList.map((r) => ({ emoji: r.emoji, count: r.count, me: r.me })) : (x.reactions ?? []),
       ...(x.replyTo
         ? {
             message_reference: { message_id: x.replyTo, channel_id: x.channelId },
@@ -284,7 +335,7 @@ export class FakeDiscord {
     const guildMatch = /^\/guilds\/(\d+)$/.exec(path);
     if (guildMatch && botOk) {
       if (guildMatch[1] !== GUILD_ID || !this.botInGuild) return json({ message: 'Missing Access', code: 50001 }, 403);
-      return json({ id: GUILD_ID, name: 'Serveur de test' });
+      return json({ id: GUILD_ID, name: 'Serveur de test', ...(this.guildOwnerId ? { owner_id: this.guildOwnerId } : {}) });
     }
 
     const bearer = auth?.startsWith('Bearer ') ? this.tokens.get(auth.slice(7)) : undefined;
@@ -302,13 +353,52 @@ export class FakeDiscord {
 
     const bot = auth?.startsWith('Bot ');
     m = /^\/guilds\/(\d+)\/members\/(\d+)$/.exec(path);
+    if (m && (method === 'PATCH' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      const refused = this.moderationGuard(m[2]!, method === 'PATCH' ? 'timeout' : 'kick');
+      if (refused) return refused;
+      const target = this.members.get(m[2]!);
+      if (!target) return json({ message: 'Unknown Member', code: 10007 }, 404);
+      const reason = this.auditReason(headers);
+      if (method === 'PATCH') {
+        const body = JSON.parse(bodyText(init) || '{}') as { communication_disabled_until?: string | null };
+        const until = body.communication_disabled_until ?? null;
+        if (until && new Date(until).getTime() - Date.now() > 28 * 86_400_000)
+          return json({ message: 'Invalid Form Body', code: 50035 }, 400);
+        target.timeoutUntil = until;
+        this.moderationLog.push({ action: 'timeout', targetId: target.id, reason, until });
+        this.auditEntries.push({
+          id: String(800000000000000000n + BigInt(++this.seq)),
+          action_type: 24,
+          user_id: this.application.id,
+          target_id: target.id,
+          reason,
+        });
+        return json({ user: this.userOf(target, target.id), roles: target.roles, communication_disabled_until: until });
+      }
+      this.members.delete(target.id);
+      this.moderationLog.push({ action: 'kick', targetId: target.id, reason });
+      this.auditEntries.push({
+        id: String(800000000000000000n + BigInt(++this.seq)),
+        action_type: 20,
+        user_id: this.application.id,
+        target_id: target.id,
+        reason,
+      });
+      return new Response(null, { status: 204 });
+    }
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       if (m[2] === this.application.id && !this.members.has(m[2]))
         return json({ user: { id: m[2], username: 'rob-run-bot', bot: true }, roles: this.botRoles });
       const member = this.members.get(m[2]!);
       if (!member) return json({ message: 'Unknown Member', code: 10007 }, 404);
-      return json({ user: this.userOf(member, member.id), roles: member.roles, joined_at: member.joined_at });
+      return json({
+        user: this.userOf(member, member.id),
+        roles: member.roles,
+        joined_at: member.joined_at,
+        communication_disabled_until: member.timeoutUntil ?? null,
+      });
     }
     m = /^\/guilds\/(\d+)\/members\?/.exec(path);
     if (m) {
@@ -380,6 +470,102 @@ export class FakeDiscord {
           })),
       });
     }
+    m = /^\/guilds\/(\d+)\/bans\/(\d+)$/.exec(path);
+    if (m && (method === 'PUT' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      const reason = this.auditReason(headers);
+      if (method === 'PUT') {
+        const refused = this.moderationGuard(m[2]!, 'ban');
+        if (refused) return refused;
+        this.bans.set(m[2]!, { reason });
+        this.members.delete(m[2]!);
+        this.moderationLog.push({ action: 'ban', targetId: m[2]!, reason });
+        this.auditEntries.push({
+          id: String(800000000000000000n + BigInt(++this.seq)),
+          action_type: 22,
+          user_id: this.application.id,
+          target_id: m[2]!,
+          reason,
+        });
+        return new Response(null, { status: 204 });
+      }
+      if (this.denyBotGuildPerms.has('ban') || !(this.botGuildPerms() & (1n << 2n)))
+        return json({ message: 'Missing Permissions', code: 50013 }, 403);
+      if (!this.bans.delete(m[2]!)) return json({ message: 'Unknown Ban', code: 10026 }, 404);
+      this.moderationLog.push({ action: 'unban', targetId: m[2]!, reason });
+      this.auditEntries.push({
+        id: String(800000000000000000n + BigInt(++this.seq)),
+        action_type: 23,
+        user_id: this.application.id,
+        target_id: m[2]!,
+        reason,
+      });
+      return new Response(null, { status: 204 });
+    }
+    m = /^\/guilds\/(\d+)\/audit-logs(?:\?.*)?$/.exec(path);
+    if (m && method === 'GET') {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (this.denyBotGuildPerms.has('audit') || !(this.botGuildPerms() & (1n << 7n)))
+        return json({ message: 'Missing Permissions', code: 50013 }, 403);
+      const type = url.searchParams.get('action_type');
+      const list = this.auditEntries
+        .filter((e) => type === null || String(e.action_type) === type)
+        .slice(-Number(url.searchParams.get('limit') ?? 50))
+        .reverse();
+      return json({ audit_log_entries: list });
+    }
+    m = /^\/channels\/(\d+)\/messages\/pins(?:\/(\d+))?(?:\?.*)?$/.exec(path);
+    if (m) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      const channelId = m[1]!;
+      if (!this.channels.has(channelId)) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+      const forced = this.channelWriteErrors.get(channelId);
+      if (forced && method !== 'GET') return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
+      if (method === 'GET' && !m[2]) {
+        const items = this.messagesIn(channelId)
+          .filter((x) => x.pinned)
+          .map((x) => ({ pinned_at: x.pinnedAt ?? new Date().toISOString(), message: this.messageJson(x) }));
+        return json({ items, has_more: false });
+      }
+      const msg = m[2] ? this.messages.get(m[2]) : undefined;
+      if (msg?.channelId !== channelId) return json({ message: 'Unknown Message', code: 10008 }, 404);
+      if (method === 'PUT') {
+        if (!msg.pinned && this.messagesIn(channelId).filter((x) => x.pinned).length >= 50)
+          return json({ message: 'Maximum number of pins reached (50)', code: 30003 }, 400);
+        msg.pinned = true;
+        msg.pinnedAt = new Date().toISOString();
+        return new Response(null, { status: 204 });
+      }
+      if (method === 'DELETE') {
+        msg.pinned = false;
+        return new Response(null, { status: 204 });
+      }
+    }
+    m = /^\/channels\/(\d+)\/messages\/(\d+)\/reactions\/([^/]+)\/@me$/.exec(path);
+    if (m && (method === 'PUT' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      const forced = this.channelWriteErrors.get(m[1]!);
+      if (forced) return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
+      const msg = this.messages.get(m[2]!);
+      if (!msg || msg.channelId !== m[1]) return json({ message: 'Unknown Message', code: 10008 }, 404);
+      const raw = decodeURIComponent(m[3]!);
+      const [name, id] = raw.includes(':') ? (raw.split(':') as [string, string]) : [raw, null];
+      if (id && !this.emojis.some((e) => e.id === id)) return json({ message: 'Unknown Emoji', code: 10014 }, 404);
+      const list = (msg.reactionList ??= []);
+      const found = list.find((r) => r.emoji.name === name && r.emoji.id === id);
+      if (method === 'PUT') {
+        if (!found) list.push({ emoji: { id, name }, count: 1, me: true });
+        else if (!found.me) {
+          found.me = true;
+          found.count++;
+        }
+      } else if (found?.me) {
+        found.me = false;
+        found.count--;
+        if (found.count <= 0) list.splice(list.indexOf(found), 1);
+      }
+      return new Response(null, { status: 204 });
+    }
     m = /^\/guilds\/(\d+)\/emojis$/.exec(path);
     if (m && method === 'GET') {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
@@ -421,6 +607,7 @@ export class FakeDiscord {
           nonce?: string;
           enforce_nonce?: boolean;
           message_reference?: { message_id: string };
+          poll?: unknown;
         } & Record<string, unknown>;
         const uploads = form
           ? [...form.entries()].filter(([k, v]) => k.startsWith('files[') && typeof v !== 'string').map(([, v]) => v as File)
@@ -440,6 +627,7 @@ export class FakeDiscord {
           embeds: body.embeds ?? [],
           allowed_mentions: body.allowed_mentions,
           ...(body.components ? { components: body.components } : {}),
+          ...(body.poll ? { poll: body.poll as Record<string, unknown> } : {}),
           edits: 0,
           timestamp: new Date(Date.UTC(2026, 11, 26, 10, 0, this.msgSeq)).toISOString(),
           ...(body.message_reference?.message_id ? { replyTo: body.message_reference.message_id } : {}),
@@ -474,6 +662,11 @@ export class FakeDiscord {
         return json({ id: msg.id, channel_id: channelId });
       }
       if (method === 'DELETE') {
+        this.moderationLog.push({
+          action: 'delete_message',
+          targetId: msg.authorId ?? this.application.id,
+          reason: this.auditReason(headers),
+        });
         this.messages.delete(msg.id);
         return new Response(null, { status: 204 });
       }
@@ -512,7 +705,17 @@ function validateCreateMessage(body: Record<string, unknown>): { code: number; m
   max(['content'], body.content, 2000);
   const embeds = Array.isArray(body.embeds) ? (body.embeds as Record<string, unknown>[]) : [];
   if (embeds.length > 10) put(['embeds'], 'BASE_TYPE_MAX_LENGTH', 'Must be 10 or fewer in length.');
-  if (body.content === undefined && embeds.length === 0 && !Array.isArray(body.components)) {
+  const poll = body.poll as { question?: { text?: unknown }; answers?: unknown[]; duration?: unknown } | undefined;
+  if (poll) {
+    max(['poll', 'question', 'text'], poll.question?.text, 300);
+    if (len(poll.question?.text) === 0) put(['poll', 'question', 'text'], 'BASE_TYPE_REQUIRED', 'This field is required');
+    const answers = Array.isArray(poll.answers) ? (poll.answers as { poll_media?: { text?: unknown } }[]) : [];
+    if (answers.length < 1 || answers.length > 10) put(['poll', 'answers'], 'BASE_TYPE_BAD_LENGTH', 'Must be between 1 and 10 in length.');
+    answers.forEach((a, i) => max(['poll', 'answers', String(i), 'poll_media', 'text'], a.poll_media?.text, 55));
+    if (typeof poll.duration !== 'number' || poll.duration < 1 || poll.duration > 768)
+      put(['poll', 'duration'], 'NUMBER_TYPE_MAX', 'Must be between 1 and 768.');
+  }
+  if (body.content === undefined && embeds.length === 0 && !Array.isArray(body.components) && !poll) {
     put(['content'], 'BASE_TYPE_REQUIRED', 'Cannot send an empty message');
   }
   let total = 0;

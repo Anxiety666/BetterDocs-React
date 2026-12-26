@@ -12,6 +12,8 @@ export interface DiscordMember {
   roles: string[];
   nick?: string | null;
   joined_at?: string;
+  /** Fin d'une exclusion temporaire (ISO), absente si aucune. */
+  communication_disabled_until?: string | null;
 }
 
 export interface DiscordRoleData {
@@ -71,6 +73,17 @@ export interface DiscordMessageBody {
   components?: unknown[];
   /** Réponse à un message précis (DISCORD CONTROL CENTER). */
   message_reference?: { message_id: string; fail_if_not_exists: false };
+  /** Sondage Discord natif (phase 13.7.4) : 2 à 10 réponses, durée 1 à 768 heures. */
+  poll?: DiscordPollBody;
+}
+
+export interface DiscordPollBody {
+  question: { text: string };
+  answers: { poll_media: { text: string; emoji?: { name: string } } }[];
+  /** Heures (1 à 768). */
+  duration: number;
+  allow_multiselect: boolean;
+  layout_type: 1;
 }
 
 /** Type d'un salon du serveur tel que défini par Discord (0 texte, 4 catégorie, 5 annonces, 15 forum, 10/11/12 fils). */
@@ -152,4 +165,14 @@ export interface DiscordMessageData {
   replyTo: { id: string; authorName: string; content: string } | null;
   mentionsEveryone: boolean;
   hasThread: boolean;
+  /** Sondage joint au message (résumé affichable). */
+  poll: DiscordPollData | null;
+}
+
+export interface DiscordPollData {
+  question: string;
+  answers: { text: string; count: number | null }[];
+  multiselect: boolean;
+  expiresAt: string | null;
+  finalized: boolean;
 }

@@ -2346,3 +2346,81 @@ model DiscordCenterPref {
   lastRead  Json     @default("{}")
   updatedAt DateTime @default(now()) @updatedAt @db.Timestamptz(3)
 }
+
+/// Annonce programmée du centre Discord (phase 13.7.4). La planification est une ligne `AutomationRun` de SMART AUTOMATION (aucun second moteur).
+model DiscordScheduledAnnouncement {
+  id                String    @id @default(cuid())
+  channelId         String
+  actorUserId       String
+  title             String
+  /// Message validé par `composeSchema` (texte, embeds, rôles mentionnés).
+  compose           Json
+  /// Sondage Discord natif facultatif.
+  poll              Json?
+  scheduledFor      DateTime  @db.Timestamptz(3)
+  /// SCHEDULED, PUBLISHING (pris par le bot : plus annulable), PUBLISHED, CANCELLED ou FAILED.
+  status            String    @default("SCHEDULED")
+  collectiveMention Boolean   @default(false)
+  idempotencyKey    String    @unique
+  runId             String?
+  messageId         String?
+  errorCode         String?
+  publishedAt       DateTime? @db.Timestamptz(3)
+  cancelledAt       DateTime? @db.Timestamptz(3)
+  cancelledByUserId String?
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([status, scheduledFor])
+  @@index([channelId])
+}
+
+model ModerationReason {
+  id              String   @id @default(cuid())
+  label           String   @unique
+  active          Boolean  @default(true)
+  createdByUserId String
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+}
+
+/// Historique des sanctions : ajout seul (déclencheur `ModerationCase_guard`). Lever une sanction crée une nouvelle ligne.
+model ModerationCase {
+  id              String    @id @default(cuid())
+  /// WARN, TIMEOUT, UNTIMEOUT, KICK, BAN, UNBAN ou DELETE_MESSAGE.
+  action          String
+  /// PENDING, DONE ou FAILED.
+  status          String    @default("PENDING")
+  targetDiscordId String
+  targetLabel     String
+  reasonId        String?
+  reason          String
+  actorUserId     String
+  channelId       String?
+  messageId       String?
+  expiresAt       DateTime? @db.Timestamptz(3)
+  errorCode       String?
+  idempotencyKey  String    @unique
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  appliedAt       DateTime? @db.Timestamptz(3)
+
+  @@index([targetDiscordId, createdAt])
+  @@index([actorUserId, createdAt])
+}
+
+/// Signalement interne d'un message (Discord n'offre pas d'API de signalement aux bots) : identifiants et note, jamais le contenu.
+model ModerationReport {
+  id              String    @id @default(cuid())
+  channelId       String
+  messageId       String
+  targetDiscordId String?
+  reporterUserId  String
+  note            String
+  /// OPEN, DISMISSED ou ACTIONED.
+  status          String    @default("OPEN")
+  handledByUserId String?
+  handledAt       DateTime? @db.Timestamptz(3)
+  caseId          String?
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}

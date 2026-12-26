@@ -22,6 +22,7 @@ import {
   type AutomationError,
 } from './constants';
 import { classifyDiscordFailure, type DiagStep } from './diagnostic';
+import { CENTER_ANNOUNCEMENT_KEY, publishCenterAnnouncement } from './center-announcement';
 import { AUTOMATION_MARKER_PREFIX, withMarker } from './message';
 import { BUILDERS, type BuildResult } from './reports';
 import { presetLinkOf } from './presets';
@@ -186,7 +187,12 @@ async function finish(
     return true;
   });
   // SMART : compteur d'échecs consécutifs des exécutions PLANIFIÉES (un envoi réussi le remet à zéro ; au seuil, arrêt automatique).
-  if (closed && row.kind === 'SCHEDULED' && (status === 'SENT' || (status === 'FAILED' && !NOT_A_FAILURE.has(code ?? '')))) {
+  if (
+    closed &&
+    row.kind === 'SCHEDULED' &&
+    row.automationKey !== CENTER_ANNOUNCEMENT_KEY &&
+    (status === 'SENT' || (status === 'FAILED' && !NOT_A_FAILURE.has(code ?? '')))
+  ) {
     const stopped = await recordRunOutcome(env.prisma, row.automationKey, status === 'SENT', code, now).catch(() => false);
     if (stopped)
       env.logger?.warn('Automatisation arrêtée automatiquement après des échecs répétés', { automation: row.automationKey, code });
@@ -255,6 +261,13 @@ export async function processAutomationRuns(env: AutomationEnv, limit = 5): Prom
 }
 
 async function processOne(env: AutomationEnv, row: Row, getCtx: () => Promise<ChannelContext>, manual = false): Promise<void> {
+  // Annonce programmée du DISCORD CONTROL CENTER : même file, mêmes verrous et reprises ; contenu et contrôles propres (center-announcement.ts).
+  if (row.automationKey === CENTER_ANNOUNCEMENT_KEY && !manual) {
+    const r = await publishCenterAnnouncement(env, row);
+    if (r.status === 'RETRY') return transient(env, row);
+    if (r.status === 'SENT') return finish(env, row, 'SENT', null, { messageId: r.messageId, summary: r.summary });
+    return finish(env, row, r.status, r.code, r.summary ? { summary: r.summary } : {});
+  }
   const def = getAutomation(row.automationKey);
   const cfg = await getAutomationConfig(env.prisma, row.automationKey);
   const builder = BUILDERS[row.automationKey];

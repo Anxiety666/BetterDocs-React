@@ -430,6 +430,92 @@ export const PERMISSION_DEFINITIONS = [
     description: 'Activer ou désactiver la lecture et l\u2019écriture, exclure des salons, régler les limites. Désactivé par défaut.',
     sensitive: true,
   },
+  // --- Phase 13.7.4 : messagerie avancée, atelier de communication et modération. Toutes sensibles, jamais accordées automatiquement.
+  {
+    key: 'discord.messages.react',
+    kind: 'create',
+    label: 'Réagir à un message au nom d\u2019El Zobbot',
+    description: 'Ajouter ou retirer UNE réaction du bot sur un message (jamais la réaction d\u2019un membre).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.messages.pin',
+    kind: 'update',
+    label: 'Épingler des messages via El Zobbot',
+    description:
+      'Épingler ou désépingler un message d\u2019un salon (nécessite le droit « Épingler des messages » du bot et le vôtre sur Discord).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.polls.create',
+    kind: 'create',
+    label: 'Créer des sondages Discord',
+    description: 'Publier un sondage Discord natif (question, 2 à 10 réponses, durée) sous l\u2019identité du bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.schedule.manage',
+    kind: 'admin',
+    label: 'Programmer et annuler des annonces',
+    description:
+      'Programmer une annonce ou un sondage à une date précise (file de SMART AUTOMATION), la consulter et l\u2019annuler avant sa publication.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.view',
+    kind: 'view',
+    label: 'Consulter le centre de modération',
+    description:
+      'Voir les signalements internes, l\u2019historique des sanctions et le journal de modération accessible au bot. Aucune action possible avec ce seul droit.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.warn',
+    kind: 'create',
+    label: 'Enregistrer un avertissement interne',
+    description:
+      'Inscrire un avertissement dans l\u2019historique interne d\u2019un membre (aucune action sur Discord), avec motif et confirmation.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.delete_message',
+    kind: 'delete',
+    label: 'Supprimer le message d\u2019un membre (modération)',
+    description:
+      'Supprimer un message précis d\u2019un membre pour motif de modération (jamais en masse). Nécessite aussi « Gérer les messages » sur Discord pour vous et pour le bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.timeout',
+    kind: 'update',
+    label: 'Exclure temporairement un membre (timeout)',
+    description:
+      'Réduire un membre au silence pour 28 jours au plus, ou lever cette exclusion. Hiérarchie des rôles respectée ; nécessite « Exclure temporairement des membres » sur Discord.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.kick',
+    kind: 'delete',
+    label: 'Expulser un membre du serveur',
+    description:
+      'Expulser un membre (il peut revenir). Confirmation renforcée, hiérarchie des rôles respectée, droit « Expulser des membres » requis sur Discord.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.ban',
+    kind: 'delete',
+    label: 'Bannir ou débannir un membre',
+    description:
+      'Bannir un membre du serveur ou lever un bannissement. Confirmation renforcée, hiérarchie des rôles respectée, droit « Bannir des membres » requis sur Discord.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.moderation.manage',
+    kind: 'admin',
+    label: 'Gérer les motifs et signalements de modération',
+    description: 'Ajouter ou désactiver des motifs de modération et traiter (classer) les signalements internes.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

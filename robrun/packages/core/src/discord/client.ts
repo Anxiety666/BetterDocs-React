@@ -62,6 +62,20 @@ export interface DiscordClientOptions {
   getBrand?: () => Brand;
 }
 
+/** Émoji de réaction : caractère Unicode (`id` nul) ou émoji personnalisé du serveur. */
+export interface ReactionEmoji {
+  name: string;
+  id: string | null;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actionType: number;
+  userId: string | null;
+  targetId: string | null;
+  reason: string | null;
+}
+
 interface RequestSpec {
   method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
@@ -75,6 +89,8 @@ interface RequestSpec {
   multipart?: FormData;
   /** 404 attendu pour ces codes Discord => `null` plutôt qu'une erreur. */
   notFoundCodes?: number[];
+  /** Motif inscrit au journal d'audit de Discord (en-tête `X-Audit-Log-Reason`, 512 caractères au plus). */
+  reason?: string;
 }
 
 const UNKNOWN_MEMBER = 10007;
@@ -347,7 +363,7 @@ export class DiscordClient {
   }
 
   /** Suppression idempotente : un message déjà absent n'est pas une erreur. */
-  async deleteMessage(channelId: string, messageId: string): Promise<void> {
+  async deleteMessage(channelId: string, messageId: string, reason?: string): Promise<void> {
     this.assertSnowflake(channelId);
     this.assertSnowflake(messageId);
     await this.request({
@@ -356,6 +372,151 @@ export class DiscordClient {
       bucketKey: `channels:${channelId}:messages:delete`,
       auth: this.botAuth(),
       notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
+      ...(reason ? { reason } : {}),
+    });
+  }
+
+  // ---------------------------------------------------------------- phase 13.7.4 : réactions, épingles, modération (API officielle uniquement)
+
+  /** Réaction du BOT (jamais au nom d'un membre). `emoji` : caractère Unicode ou `{ name, id }` d'un émoji du serveur. */
+  async addReaction(channelId: string, messageId: string, emoji: ReactionEmoji): Promise<void> {
+    await this.reactionRequest('PUT', channelId, messageId, emoji);
+  }
+
+  /** Retire la réaction DU BOT (une réaction de membre ne se retire pas par ce chemin). */
+  async removeOwnReaction(channelId: string, messageId: string, emoji: ReactionEmoji): Promise<void> {
+    await this.reactionRequest('DELETE', channelId, messageId, emoji);
+  }
+
+  private async reactionRequest(method: 'PUT' | 'DELETE', channelId: string, messageId: string, emoji: ReactionEmoji): Promise<void> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(messageId);
+    if (emoji.id) this.assertSnowflake(emoji.id);
+    const token = emoji.id ? `${emoji.name.replace(/[^\w]/g, '')}:${emoji.id}` : emoji.name;
+    if (!token || token.length > 80) throw new Error('Émoji invalide');
+    await this.request({
+      method,
+      path: `/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(token)}/@me`,
+      bucketKey: `channels:${channelId}:messages:reactions`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
+    });
+  }
+
+  /** Messages épinglés (nouveaux points d'accès paginés ; nécessite « Voir le salon » et « Lire l'historique »). */
+  async listPins(channelId: string): Promise<DiscordMessageData[]> {
+    this.assertSnowflake(channelId);
+    const data = await this.request<{ items?: { message?: unknown }[] }>({
+      method: 'GET',
+      path: `/channels/${channelId}/messages/pins?limit=50`,
+      bucketKey: `channels:${channelId}:pins:read`,
+      auth: this.botAuth(),
+    });
+    const items = Array.isArray(data?.items) ? data.items : [];
+    return items
+      .map((i) => parseDiscordMessage({ ...(i.message as object), pinned: true }))
+      .filter((m): m is DiscordMessageData => m !== null);
+  }
+
+  async pinMessage(channelId: string, messageId: string, reason?: string): Promise<void> {
+    await this.pinRequest('PUT', channelId, messageId, reason);
+  }
+
+  async unpinMessage(channelId: string, messageId: string, reason?: string): Promise<void> {
+    await this.pinRequest('DELETE', channelId, messageId, reason);
+  }
+
+  private async pinRequest(method: 'PUT' | 'DELETE', channelId: string, messageId: string, reason?: string): Promise<void> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(messageId);
+    await this.request({
+      method,
+      path: `/channels/${channelId}/messages/pins/${messageId}`,
+      bucketKey: `channels:${channelId}:pins:write`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
+      ...(reason ? { reason } : {}),
+    });
+  }
+
+  /** Exclusion temporaire (timeout) : `until` = fin ; `null` la lève. Discord plafonne à 28 jours. */
+  async timeoutMember(guildId: string, userId: string, until: Date | null, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    await this.request({
+      method: 'PATCH',
+      path: `/guilds/${guildId}/members/${userId}`,
+      bucketKey: `guilds:${guildId}:members:moderate`,
+      auth: this.botAuth(),
+      json: { communication_disabled_until: until ? until.toISOString() : null },
+      reason,
+    });
+  }
+
+  async kickMember(guildId: string, userId: string, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    await this.request({
+      method: 'DELETE',
+      path: `/guilds/${guildId}/members/${userId}`,
+      bucketKey: `guilds:${guildId}:members:moderate`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MEMBER],
+      reason,
+    });
+  }
+
+  /** `deleteSeconds` : 0 à 604 800 (7 jours) de messages du membre à supprimer. */
+  async banMember(guildId: string, userId: string, reason: string, deleteSeconds = 0): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    await this.request({
+      method: 'PUT',
+      path: `/guilds/${guildId}/bans/${userId}`,
+      bucketKey: `guilds:${guildId}:bans`,
+      auth: this.botAuth(),
+      json: { delete_message_seconds: Math.min(Math.max(Math.trunc(deleteSeconds), 0), 604_800) },
+      reason,
+    });
+  }
+
+  async unbanMember(guildId: string, userId: string, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    await this.request({
+      method: 'DELETE',
+      path: `/guilds/${guildId}/bans/${userId}`,
+      bucketKey: `guilds:${guildId}:bans`,
+      auth: this.botAuth(),
+      notFoundCodes: [10026],
+      reason,
+    });
+  }
+
+  /** Journal d'audit officiel du serveur (nécessite « Voir le journal du serveur »). Réduit à ce qui s'affiche. */
+  async listAuditLog(guildId: string, opts: { limit?: number; actionType?: number } = {}): Promise<AuditLogEntry[]> {
+    this.assertSnowflake(guildId);
+    const q = new URLSearchParams({ limit: String(Math.min(Math.max(opts.limit ?? 50, 1), 100)) });
+    if (opts.actionType !== undefined && Number.isInteger(opts.actionType)) q.set('action_type', String(opts.actionType));
+    const data = await this.request<{ audit_log_entries?: unknown[] }>({
+      method: 'GET',
+      path: `/guilds/${guildId}/audit-logs?${q.toString()}`,
+      bucketKey: `guilds:${guildId}:audit`,
+      auth: this.botAuth(),
+    });
+    return (Array.isArray(data?.audit_log_entries) ? data.audit_log_entries : []).flatMap((raw) => {
+      const e = raw as Record<string, unknown>;
+      if (typeof e.id !== 'string' || !isSnowflake(e.id) || typeof e.action_type !== 'number') return [];
+      const id = (v: unknown) => (typeof v === 'string' && isSnowflake(v) ? v : null);
+      return [
+        {
+          id: e.id,
+          actionType: e.action_type,
+          userId: id(e.user_id),
+          targetId: id(e.target_id),
+          reason: typeof e.reason === 'string' ? e.reason.slice(0, 300) : null,
+        },
+      ];
     });
   }
 
@@ -537,7 +698,7 @@ export class DiscordClient {
   }
 
   /** Serveur accessible au bot ? `null` si le bot n'en est pas membre (404 / 403). */
-  async getGuildInfo(guildId: string): Promise<{ id: string; name: string } | null> {
+  async getGuildInfo(guildId: string): Promise<{ id: string; name: string; ownerId: string | null } | null> {
     this.assertSnowflake(guildId);
     try {
       const data = await this.request<Record<string, unknown>>({
@@ -549,7 +710,11 @@ export class DiscordClient {
       });
       if (data === null) return null;
       if (typeof data.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse serveur invalide');
-      return { id: data.id, name: typeof data.name === 'string' ? data.name : '' };
+      return {
+        id: data.id,
+        name: typeof data.name === 'string' ? data.name : '',
+        ownerId: typeof data.owner_id === 'string' && isSnowflake(data.owner_id) ? data.owner_id : null,
+      };
     } catch (err) {
       if (err instanceof DiscordApiError && err.status === 403) return null;
       throw err;
@@ -733,6 +898,7 @@ export class DiscordClient {
   private async send(spec: RequestSpec): Promise<Response> {
     const headers: Record<string, string> = { 'User-Agent': this.opts.userAgent, Accept: 'application/json' };
     if (spec.auth) headers.Authorization = `${spec.auth.type} ${spec.auth.token}`;
+    if (spec.reason) headers['X-Audit-Log-Reason'] = encodeURIComponent(Array.from(spec.reason).slice(0, 400).join(''));
     let body: string | undefined;
     let multipart: FormData | undefined;
     if (spec.form) {

@@ -7,7 +7,15 @@ import { avatarUrl } from '../discord/snowflake';
 import { isSnowflake } from '../discord/snowflake';
 import type { DiscordMessageBody, DiscordMessageData } from '../discord/types';
 import { validateAttachments, type CleanFile, type RawFile } from './attachments';
-import { buildCenterMessage, COLLECTIVE_CONFIRMATION, composeSchema, type ComposeInput } from './compose';
+import {
+  buildCenterMessage,
+  COLLECTIVE_CONFIRMATION,
+  composeSchema,
+  pollBody,
+  pollSchema,
+  type ComposeInput,
+  type PollInput,
+} from './compose';
 import { getCenterPrefs, type CenterPrefs } from './prefs';
 import { gatewayLive } from './realtime';
 import {
@@ -190,6 +198,8 @@ export interface SendInput {
   channelId: string;
   compose: ComposeInput;
   files: RawFile[];
+  /** Sondage Discord natif (droit `discord.polls.create` vérifié par l'appelant). */
+  poll?: PollInput | null;
   idempotencyKey: string;
   confirm: { collective?: string | null; sensitive?: boolean };
   /** Aperçu seulement : valide et décrit, n'envoie rien et n'écrit rien. */
@@ -259,6 +269,10 @@ export function previewMessage(
       });
     const att = validateAttachments(input.files);
     if (!att.ok) return failure(422, att.code, att.message);
+    const poll = input.poll ? pollSchema.safeParse(input.poll) : null;
+    if (poll && !poll.success) return failure(422, 'sondage_invalide', 'Sondage invalide (question, 2 à 10 réponses, durée 1 à 768 h).');
+    if (poll && input.compose.replyToId) return failure(422, 'sondage_sans_reponse', 'Un sondage ne peut pas être une réponse citée.');
+    if (poll && att.files.length > 0) return failure(422, 'sondage_sans_fichier', 'Un sondage ne peut pas porter de pièce jointe.');
     const t = await resolveTarget(deps, actor, input.channelId, att.files.length ? 'attach' : 'send', { fresh: true });
     if (!t.ok) return t;
     const { snapshot } = t.viewer;
@@ -270,7 +284,7 @@ export function previewMessage(
       emojis: snapshot.emojis,
     });
     if (!built.ok) return failure(422, built.code, built.message);
-    if (!built.hasContent && att.files.length === 0) return failure(422, 'message_vide', 'Le message est vide.');
+    if (!built.hasContent && att.files.length === 0 && !poll) return failure(422, 'message_vide', 'Le message est vide.');
     if (built.body.embeds.length > 0 && !t.channel.access.bot.embed)
       return failure(403, 'bot_sans_droit', 'Le bot ne peut pas intégrer de liens ni d’embeds dans ce salon.', {
         missing: ['embed_links'],
@@ -287,7 +301,7 @@ export function previewMessage(
     return {
       ok: true,
       preview: {
-        body: withWorkshop,
+        body: poll?.success ? { ...withWorkshop, poll: pollBody(poll.data) } : withWorkshop,
         issues,
         needsCollectiveConfirmation: built.collective,
         needsSensitiveConfirmation: sensitive,
@@ -318,7 +332,7 @@ export function sendMessage(deps: CenterDeps, actor: CenterActor, input: SendInp
       return failure(422, 'confirmation_requise', 'Confirmation explicite requise pour ce salon.', {
         reasons: preview.needsSensitiveConfirmation,
       });
-    const action = input.compose.replyToId ? 'REPLY' : 'SEND';
+    const action = input.poll ? 'POLL' : input.compose.replyToId ? 'REPLY' : 'SEND';
     const att = validateAttachments(input.files) as { ok: true; files: CleanFile[] };
     const now = deps.now();
 
@@ -346,10 +360,10 @@ export function sendMessage(deps: CenterDeps, actor: CenterActor, input: SendInp
       const since5 = new Date(now.getTime() - 300_000);
       const [inChannel, byActor] = await Promise.all([
         deps.prisma.discordCenterMessage.count({
-          where: { channelId: input.channelId, action: { in: ['SEND', 'REPLY'] }, createdAt: { gt: since1 } },
+          where: { channelId: input.channelId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since1 } },
         }),
         deps.prisma.discordCenterMessage.count({
-          where: { actorUserId: actor.userId, action: { in: ['SEND', 'REPLY'] }, createdAt: { gt: since5 } },
+          where: { actorUserId: actor.userId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since5 } },
         }),
       ]);
       if (inChannel >= 10) return failure(429, 'trop_de_messages_salon', 'Trop de messages envoyés dans ce salon en une minute.');

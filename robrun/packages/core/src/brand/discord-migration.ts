@@ -106,6 +106,24 @@ export const DISCORD_REF_SPECS: readonly DiscordRefSpec[] = [
     kind: 'channel',
     action: 'Notifications temps réel de l’ancien serveur : purgées seules en quelques minutes, rien à faire.',
   },
+  {
+    table: 'DiscordScheduledAnnouncement',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Annonces programmées non publiées : les annuler puis les reprogrammer vers le salon du nouveau serveur.',
+  },
+  {
+    table: 'ModerationCase',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Historique des sanctions : conservé tel quel (référence historique), rien à faire.',
+  },
+  {
+    table: 'ModerationReport',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Signalements internes : classer les signalements ouverts de l’ancien serveur, rien d’autre à faire.',
+  },
 ];
 
 export interface DiscordMapping {

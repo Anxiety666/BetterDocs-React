@@ -133,9 +133,18 @@ export type CenterChannelKind = 'category' | 'text' | 'announcement' | 'forum' |
 
 export interface ChannelAccess {
   /** Droits effectifs du bot dans ce salon. */
-  bot: { read: boolean; send: boolean; attach: boolean; embed: boolean; mentionEveryone: boolean };
+  bot: {
+    read: boolean;
+    send: boolean;
+    attach: boolean;
+    embed: boolean;
+    mentionEveryone: boolean;
+    react: boolean;
+    pin: boolean;
+    manage: boolean;
+  };
   /** Droits effectifs de l'administrateur connecté sur Discord. */
-  you: { view: boolean; send: boolean };
+  you: { view: boolean; send: boolean; react: boolean; pin: boolean; manage: boolean };
 }
 
 export interface ChannelView {
@@ -210,8 +219,17 @@ function viewOf(channel: DiscordGuildChannel, v: ViewerContext, actorId: string)
         attach: has(bot, DP.ATTACH_FILES),
         embed: has(bot, DP.EMBED_LINKS),
         mentionEveryone: has(bot, DP.MENTION_EVERYONE),
+        react: readable && has(bot, DP.ADD_REACTIONS),
+        pin: readable && has(bot, DP.PIN_MESSAGES),
+        manage: readable && has(bot, DP.MANAGE_MESSAGES),
       },
-      you: { view: youView, send: readable && threadOpen && youView && has(you, sendBit) },
+      you: {
+        view: youView,
+        send: readable && threadOpen && youView && has(you, sendBit),
+        react: readable && youView && has(you, DP.ADD_REACTIONS),
+        pin: readable && youView && has(you, DP.PIN_MESSAGES),
+        manage: readable && youView && has(you, DP.MANAGE_MESSAGES),
+      },
     },
   };
 }
@@ -246,7 +264,8 @@ export function visibleChannels(v: ViewerContext, actorId: string): ChannelView[
     .sort((a, b) => a.position - b.position);
 }
 
-export type Need = 'read' | 'send' | 'attach';
+/** `interact` : réagir, épingler, modérer un message existant (écriture activée, sans exiger le droit d'écrire un message). */
+export type Need = 'read' | 'send' | 'attach' | 'interact';
 
 export type Target = { ok: true; channel: ChannelView; viewer: ViewerContext } | CenterFailure;
 
@@ -286,7 +305,7 @@ export function authorizeWithViewer(viewer: ViewerContext, actor: CenterActor, c
     return failure(403, 'bot_sans_droit', 'Le bot ne peut pas lire ce salon (droits « Voir le salon » et « Lire l’historique »).', {
       missing: ['view_channel', 'read_message_history'],
     });
-  if (need !== 'read') {
+  if (need !== 'read' && need !== 'interact') {
     if (!channel.access.bot.send)
       return failure(403, 'bot_sans_droit', 'Le bot ne peut pas écrire dans ce salon.', { missing: ['send_messages'] });
     if (!channel.access.you.send)

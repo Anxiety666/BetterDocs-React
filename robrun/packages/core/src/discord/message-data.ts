@@ -1,5 +1,5 @@
 import { isSnowflake } from './snowflake';
-import type { DiscordAttachmentData, DiscordEmbedData, DiscordGuildChannel, DiscordMessageData } from './types';
+import type { DiscordAttachmentData, DiscordEmbedData, DiscordGuildChannel, DiscordMessageData, DiscordPollData } from './types';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -122,6 +122,26 @@ export function parseDiscordMessage(raw: unknown, depth = 0): DiscordMessageData
     replyTo,
     mentionsEveryone: raw.mention_everyone === true,
     hasThread: isObj(raw.thread),
+    poll: parsePoll(raw.poll),
+  };
+}
+
+function parsePoll(raw: unknown): DiscordPollData | null {
+  if (!isObj(raw) || !isObj(raw.question) || typeof raw.question.text !== 'string') return null;
+  const counts = new Map<number, number>();
+  const results = isObj(raw.results) && Array.isArray(raw.results.answer_counts) ? raw.results.answer_counts : [];
+  for (const c of results) if (isObj(c) && typeof c.id === 'number' && typeof c.count === 'number') counts.set(c.id, c.count);
+  const answers = (Array.isArray(raw.answers) ? raw.answers : []).slice(0, 10).flatMap((a, i) => {
+    if (!isObj(a) || !isObj(a.poll_media) || typeof a.poll_media.text !== 'string') return [];
+    const id = typeof a.answer_id === 'number' ? a.answer_id : i + 1;
+    return [{ text: a.poll_media.text.slice(0, 55), count: counts.get(id) ?? null }];
+  });
+  return {
+    question: raw.question.text.slice(0, 300),
+    answers,
+    multiselect: raw.allow_multiselect === true,
+    expiresAt: typeof raw.expiry === 'string' ? raw.expiry : null,
+    finalized: isObj(raw.results) && raw.results.is_finalized === true,
   };
 }
 

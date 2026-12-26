@@ -3,6 +3,8 @@ import {
   centerLog,
   centerOverview,
   composeSchema,
+  pollSchema,
+  type PollInput,
   deleteDraft,
   deleteMessage,
   editMessage,
@@ -77,6 +79,11 @@ export async function handleCenterOverview(deps: Deps, req: Request): Promise<Re
       audit: hasPerm(g, 'discord.audit.view'),
       settings: hasPerm(g, 'discord.settings.manage'),
       smart: hasPerm(g, 'automation.view'),
+      react: hasPerm(g, 'discord.messages.react'),
+      pin: hasPerm(g, 'discord.messages.pin'),
+      poll: hasPerm(g, 'discord.polls.create'),
+      schedule: hasPerm(g, 'discord.schedule.manage'),
+      moderation: hasPerm(g, 'discord.moderation.view'),
     },
     limits: { files: ATTACHMENT_LIMITS.files, fileBytes: ATTACHMENT_LIMITS.fileBytes, extensions: ALLOWED_EXTENSIONS },
     collectivePhrase: COLLECTIVE_CONFIRMATION,
@@ -120,6 +127,7 @@ export async function handleCenterMessages(deps: Deps, req: Request, channelId: 
 
 const sendBody = z.object({
   compose: z.unknown(),
+  poll: z.unknown().optional(),
   idempotencyKey: z.string().min(16).max(64),
   confirm: z.object({ collective: z.string().max(60).nullish(), sensitive: z.boolean().optional() }).default({}),
 });
@@ -127,7 +135,14 @@ const sendBody = z.object({
 const MAX_BODY = ATTACHMENT_LIMITS.totalBytes + 512 * 1024;
 
 type Parsed =
-  | { ok: true; compose: unknown; idem: string; confirm: { collective?: string | null; sensitive?: boolean }; files: RawFile[] }
+  | {
+      ok: true;
+      compose: unknown;
+      poll?: unknown;
+      idem: string;
+      confirm: { collective?: string | null; sensitive?: boolean };
+      files: RawFile[];
+    }
   | { ok: false; response: Response };
 
 /** Corps JSON (sans fichier) ou multipart (`payload` JSON + `files`). */
@@ -160,11 +175,18 @@ async function readSend(req: Request): Promise<Parsed> {
         return { ok: false, response: apiError(413, 'fichier_trop_gros', 'Un fichier dépasse la taille autorisée.') };
       files.push({ name: f.name, size: f.size, data: new Uint8Array(await f.arrayBuffer()) });
     }
-    return { ok: true, compose: p.data.compose, idem: p.data.idempotencyKey, confirm: p.data.confirm, files };
+    return { ok: true, compose: p.data.compose, poll: p.data.poll, idem: p.data.idempotencyKey, confirm: p.data.confirm, files };
   }
   const body = await readJson(req, sendBody, 120_000);
   if (!body.ok) return body;
-  return { ok: true, compose: body.data.compose, idem: body.data.idempotencyKey, confirm: body.data.confirm, files: [] };
+  return {
+    ok: true,
+    compose: body.data.compose,
+    poll: body.data.poll,
+    idem: body.data.idempotencyKey,
+    confirm: body.data.confirm,
+    files: [],
+  };
 }
 
 async function sendLike(deps: Deps, req: Request, channelId: string, dryRun: boolean): Promise<Response> {
@@ -187,15 +209,23 @@ async function sendLike(deps: Deps, req: Request, channelId: string, dryRun: boo
     );
   if (compose.data.workshopTemplateId && !hasPerm(g, 'automation.view'))
     return apiError(403, 'acces_refuse', 'L’atelier SMART exige la permission de voir les automatisations.');
+  let poll: PollInput | null = null;
+  if (body.poll !== undefined && body.poll !== null) {
+    if (!hasPerm(g, 'discord.polls.create')) return apiError(403, 'acces_refuse', 'Vous n’avez pas la permission de créer des sondages.');
+    const pp = pollSchema.safeParse(body.poll);
+    if (!pp.success) return apiError(422, 'sondage_invalide', 'Sondage invalide (question, 2 à 10 réponses, durée 1 à 768 h).');
+    poll = pp.data;
+  }
   const cd = centerDeps(deps);
   if (dryRun) {
-    const r = await previewMessage(cd, actorOf(g), { channelId, compose: compose.data, files: body.files });
+    const r = await previewMessage(cd, actorOf(g), { channelId, compose: compose.data, files: body.files, poll });
     return r.ok ? jsonResponse(r.preview) : refuse(r);
   }
   const r = await sendMessage(cd, actorOf(g), {
     channelId,
     compose: compose.data,
     files: body.files,
+    poll,
     idempotencyKey: body.idem,
     confirm: body.confirm,
   });
