@@ -22,7 +22,7 @@ import {
   type AutomationError,
 } from './constants';
 import { classifyDiscordFailure, type DiagStep } from './diagnostic';
-import { CENTER_ANNOUNCEMENT_KEY, publishCenterAnnouncement } from './center-announcement';
+import { CENTER_ANNOUNCEMENT_KEY, announcementIdOfRunKey, publishCenterAnnouncement } from './center-announcement';
 import { AUTOMATION_MARKER_PREFIX, withMarker } from './message';
 import { BUILDERS, type BuildResult } from './reports';
 import { presetLinkOf } from './presets';
@@ -170,6 +170,15 @@ async function finish(
       },
     });
     if (updated.count !== 1) return false;
+    // Annonce programmée du centre Discord : l'état de l'annonce suit celui de l'exécution (jamais « programmée » pour toujours).
+    if (row.automationKey === CENTER_ANNOUNCEMENT_KEY && status !== 'SENT') {
+      const id = announcementIdOfRunKey(row.runKey);
+      if (id)
+        await tx.discordScheduledAnnouncement.updateMany({
+          where: { id, status: { in: ['SCHEDULED', 'PUBLISHING'] } },
+          data: { status: 'FAILED', errorCode: code ?? 'unknown', updatedAt: now },
+        });
+    }
     if (status === 'SENT') {
       if (extra.marks?.length)
         await tx.automationItemMark.createMany({

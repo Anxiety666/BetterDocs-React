@@ -320,8 +320,19 @@ interface Scheduled {
   excerpt: string;
   collectiveMention: boolean;
   errorCode: string | null;
+  attempts: number;
+  maxAttempts: number;
+  nextAttemptAt: string | null;
   jump: string | null;
 }
+const ERROR_LABEL: Record<string, string> = {
+  discord_unavailable: 'Discord est resté injoignable : abandon après les tentatives autorisées',
+  author_revoked: 'Droits de l’auteur retirés : annonce non publiée',
+  center_disabled: 'Envoi désactivé ou salon exclu : annonce non publiée',
+  missing_permissions: 'Le bot n’a plus les droits nécessaires dans ce salon',
+  channel_not_found: 'Salon introuvable',
+  collective_not_confirmed: 'Mention collective non confirmée',
+};
 const STATUS: Record<Scheduled['status'], string> = {
   SCHEDULED: 'Programmée',
   PUBLISHING: 'Publication en cours',
@@ -527,7 +538,18 @@ export function SchedulePanel({
                 #{a.channelName ?? a.channelId} · {formatDate(a.scheduledFor)}
               </p>
               {a.excerpt && <p className="truncate text-xs">{a.excerpt}</p>}
-              {a.errorCode && <p className="text-xs text-red-300">Code : {a.errorCode}</p>}
+              {a.attempts > 0 && (a.status === 'SCHEDULED' || a.status === 'PUBLISHING') && (
+                <p className="text-xs text-amber-300" role="status">
+                  Discord injoignable : tentative {a.attempts} sur {a.maxAttempts}
+                  {a.nextAttemptAt ? ` · prochaine à ${formatDate(a.nextAttemptAt)}` : ''}. Les droits de l’auteur sont revérifiés à chaque
+                  tentative.
+                </p>
+              )}
+              {a.errorCode && (
+                <p className="text-xs text-red-300">
+                  {ERROR_LABEL[a.errorCode] ?? 'Échec'} (code : {a.errorCode})
+                </p>
+              )}
               <p className="mt-1 flex gap-3 text-xs">
                 {a.status === 'SCHEDULED' && (
                   <button type="button" className="underline" onClick={() => void cancel(a.id)}>

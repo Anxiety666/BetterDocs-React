@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
 import { centerRunKey } from '../automation/center-announcement';
+import { MAX_ATTEMPTS } from '../automation/constants';
 import { jumpUrl } from '../discord/message-data';
 import { isSnowflake } from '../discord/snowflake';
 import { COLLECTIVE_CONFIRMATION, composeSchema, pollSchema, type ComposeInput, type PollInput } from './compose';
@@ -26,6 +27,10 @@ export interface ScheduledView {
   collectiveMention: boolean;
   actorUserId: string;
   errorCode: string | null;
+  /** Reprises après une panne Discord : tentative en cours, plafond, prochaine tentative (file SMART AUTOMATION). */
+  attempts: number;
+  maxAttempts: number;
+  nextAttemptAt: string | null;
   publishedAt: string | null;
   cancelledAt: string | null;
   jump: string | null;
@@ -163,7 +168,12 @@ export function scheduleAnnouncement(
 
 type Row = NonNullable<Awaited<ReturnType<CenterDeps['prisma']['discordScheduledAnnouncement']['findUnique']>>>;
 
-function toView(deps: CenterDeps, r: Row, channelName: string | null): ScheduledView {
+function toView(
+  deps: CenterDeps,
+  r: Row,
+  channelName: string | null,
+  run: { attempts: number; nextAttemptAt: Date | null } | null = null,
+): ScheduledView {
   const compose = composeSchema.safeParse(r.compose);
   return {
     id: r.id,
@@ -176,6 +186,9 @@ function toView(deps: CenterDeps, r: Row, channelName: string | null): Scheduled
     collectiveMention: r.collectiveMention,
     actorUserId: r.actorUserId,
     errorCode: r.errorCode,
+    attempts: run?.attempts ?? 0,
+    maxAttempts: MAX_ATTEMPTS,
+    nextAttemptAt: run && run.attempts > 0 ? (run.nextAttemptAt?.toISOString() ?? null) : null,
     publishedAt: r.publishedAt?.toISOString() ?? null,
     cancelledAt: r.cancelledAt?.toISOString() ?? null,
     jump: r.messageId ? jumpUrl(deps.guildId, r.channelId, r.messageId) : null,
@@ -207,10 +220,13 @@ export function listScheduled(
         orderBy: open ? { scheduledFor: 'asc' } : { updatedAt: 'desc' },
         take: Math.min(Math.max(opts.limit ?? 50, 1), 100) * 3,
       });
-      const items = rows
-        .filter((r) => visible.has(r.channelId))
-        .slice(0, Math.min(Math.max(opts.limit ?? 50, 1), 100))
-        .map((r) => toView(deps, r, visible.get(r.channelId) ?? null));
+      const shown = rows.filter((r) => visible.has(r.channelId)).slice(0, Math.min(Math.max(opts.limit ?? 50, 1), 100));
+      const runs = await deps.prisma.automationRun.findMany({
+        where: { runKey: { in: shown.map((r) => centerRunKey(r.id)) } },
+        select: { runKey: true, attempts: true, nextAttemptAt: true },
+      });
+      const byKey = new Map(runs.map((x) => [x.runKey, x]));
+      const items = shown.map((r) => toView(deps, r, visible.get(r.channelId) ?? null, byKey.get(centerRunKey(r.id)) ?? null));
       return { ok: true, items };
     } catch (e) {
       return discordFailure(e);

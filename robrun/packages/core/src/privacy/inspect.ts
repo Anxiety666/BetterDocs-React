@@ -60,6 +60,10 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       (await db.academyFavorite.count({ where: { userId: user.id } })) +
       (await db.academyContribution.count({ where: { authorId: user.id, status: { not: 'ACCEPTED' } } }))
     : 0;
+  const [dccTemplates, dccPublished] = await Promise.all([
+    user ? db.discordCenterDraft.count({ where: { createdBy: user.id, kind: 'TEMPLATE' } }) : 0,
+    user ? db.discordScheduledAnnouncement.count({ where: { actorUserId: user.id, status: 'PUBLISHED' } }) : 0,
+  ]);
   const [dccCases, dccReports, dccAnnouncements, dccDrafts, dccPrefs] = await Promise.all([
     db.moderationCase.count({ where: { targetDiscordId: discordId } }),
     db.moderationReport.count({ where: { OR: [{ targetDiscordId: discordId }, ...(user ? [{ reporterUserId: user.id }] : [])] } }),
@@ -103,6 +107,14 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
     warnings.push('Des mentions du nom subsistent dans des textes d’autres personnes : activez le nettoyage des mentions ou vérifiez-les.');
   if (names.length < [user?.username, user?.globalName, user?.robPseudo].filter(Boolean).length)
     warnings.push('Les noms de moins de 4 caractères ne sont pas recherchés dans le texte libre.');
+  if (dccTemplates > 0)
+    warnings.push(
+      `${dccTemplates} modèle(s) de message partagé(s) du centre Discord sont conservés SANS auteur : relisez-les et supprimez ceux qui contiennent des données personnelles avant l’effacement.`,
+    );
+  if (dccPublished > 0)
+    warnings.push(
+      `${dccPublished} annonce(s) programmée(s) déjà publiée(s) : le texte est effacé de la base, mais le message reste visible sur Discord tant qu’il n’est pas supprimé là-bas.`,
+    );
   warnings.push(
     'Les messages Discord déjà publiés par le bot seront modifiés (auteur remplacé) ; les sauvegardes de la base ne sont pas modifiées.',
   );

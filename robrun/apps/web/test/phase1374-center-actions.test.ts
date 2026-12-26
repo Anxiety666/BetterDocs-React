@@ -343,6 +343,49 @@ describe('13.7.4 — annonces programmées (file SMART AUTOMATION)', () => {
       await runBot(new Date(Date.now() + 40 * 60_000));
       expect(env.fake.messagesIn(CH_PUB)).toHaveLength(1);
     });
+    it('tentatives limitées et visibles ; droits de l’auteur revérifiés à CHAQUE tentative ; abandon explicite', async () => {
+      const id = await schedule();
+      env.fake.down = true;
+      await runBot(new Date(Date.now() + 11 * 60_000));
+      env.fake.down = false; // la liste interroge Discord pour les droits de lecture
+      const open = await json<{ items: { id: string; attempts: number; maxAttempts: number; nextAttemptAt: string | null }[] }>(
+        await handleScheduleList(env.deps, request('/x', o(mod))),
+      );
+      expect(open.items[0]).toMatchObject({ id, attempts: 1, maxAttempts: 6 });
+      expect(open.items[0]!.nextAttemptAt).toBeTruthy();
+      // Entre deux tentatives, l'auteur perd un droit : la reprise est annulée même si Discord revient.
+      env.fake.down = false;
+      await db().rolePermission.deleteMany({ where: { roleId: R_MOD, permission: 'discord.schedule.manage' } });
+      await runBot(new Date(Date.now() + 40 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(0);
+      expect(await db().discordScheduledAnnouncement.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'FAILED',
+        errorCode: 'author_revoked',
+      });
+    });
+    it('panne prolongée : abandon après 6 tentatives, annonce FAILED (jamais « programmée » pour toujours)', async () => {
+      const id = await schedule();
+      env.fake.down = true;
+      for (let n = 1; n <= 8; n++) await runBot(new Date(Date.now() + (10 + n * 20) * 60_000));
+      expect(await db().discordScheduledAnnouncement.findUniqueOrThrow({ where: { id } })).toMatchObject({
+        status: 'FAILED',
+        errorCode: 'discord_unavailable',
+      });
+      expect((await db().automationRun.findUniqueOrThrow({ where: { runKey: `center_announcement:${id}` } })).attempts).toBeLessThanOrEqual(
+        6,
+      );
+    });
+    it('reconnexion après plantage au milieu de l’envoi : jamais deux messages (même nonce)', async () => {
+      const id = await schedule();
+      const run = await db().automationRun.findUniqueOrThrow({ where: { runKey: `center_announcement:${id}` } });
+      // Plantage APRÈS createMessage (message déjà chez Discord, avec le nonce de l'exécution) et AVANT l'enregistrement.
+      await env.deps.discord.createMessage(CH_PUB, { content: compose.content, embeds: [], allowed_mentions: { parse: [], roles: [], users: [] } }, run.nonce);
+      await db().discordScheduledAnnouncement.update({ where: { id }, data: { status: 'PUBLISHING' } });
+      await runBot(new Date(Date.now() + 11 * 60_000));
+      await runBot(new Date(Date.now() + 12 * 60_000));
+      expect(env.fake.messagesIn(CH_PUB)).toHaveLength(1);
+      expect((await db().discordScheduledAnnouncement.findUniqueOrThrow({ where: { id } })).status).toBe('PUBLISHED');
+    });
     it('auteur inchangé : publication normale', async () => {
       await schedule();
       await runBot(new Date(Date.now() + 11 * 60_000));

@@ -178,7 +178,8 @@ async function readSend(req: Request): Promise<Parsed> {
     if (declared !== null && !(Number(declared) <= MAX_BODY))
       return { ok: false, response: apiError(413, 'corps_trop_volumineux', 'Pièces jointes trop volumineuses.') };
     // Le Content-Length peut manquer (transfert fragmenté) ou mentir : le corps est lu en flux avec un plafond ferme, AVANT tout formData().
-    const raw = await readCapped(req, MAX_BODY);
+    const raw = await readCapped(req, MAX_BODY).catch(() => 'aborted' as const);
+    if (raw === 'aborted') return { ok: false, response: apiError(400, 'requete_invalide', 'Corps de requête invalide.') };
     if (!raw) return { ok: false, response: apiError(413, 'corps_trop_volumineux', 'Pièces jointes trop volumineuses.') };
     let form: FormData;
     try {

@@ -77,6 +77,7 @@ describe('13.7.4 — RGPD du centre Discord', () => {
     expect(JSON.stringify(d)).not.toContain(otherId);
     const sim = JSON.stringify(await simulateErasure(p(), discordId));
     expect(sim).toContain('Centre Discord');
+    expect(sim).toContain('modèle(s) de message partagé(s)');
   });
 
   it('l’effacement pseudonymise la modération, vide les annonces, supprime brouillons et favoris — l’historique reste', async () => {
