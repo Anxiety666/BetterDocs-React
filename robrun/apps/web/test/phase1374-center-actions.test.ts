@@ -38,7 +38,7 @@ const T_HIGH = '750000000000000012';
 const BOT_ID = '222222222222222222';
 
 const BIT = (n: number) => 1n << BigInt(n);
-const MOD_BITS = BIT(1) | BIT(2) | BIT(7) | BIT(13) | BIT(40) | BIT(6) | BIT(51); // kick, ban, journal, gérer msg, timeout, réagir, épingler
+const MOD_BITS = BIT(1) | BIT(2) | BIT(7) | BIT(13) | BIT(40) | BIT(6) | BIT(51) | BIT(49) | BIT(17); // kick, ban, journal, gérer msg, timeout, réagir, épingler, sondages, @everyone
 const EVERYONE = BIT(10) | BIT(11) | BIT(14) | BIT(15) | BIT(16); // voir, écrire, intégrer, fichiers, historique
 const SITE = [
   'admin.access',

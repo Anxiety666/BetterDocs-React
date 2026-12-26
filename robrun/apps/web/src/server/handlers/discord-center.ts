@@ -287,7 +287,7 @@ export async function handleCenterDrafts(deps: Deps, req: Request): Promise<Resp
   const g = await guardApi(deps, req, { required: SEND });
   if (!g.ok) return g.response;
   const smart = hasPerm(g, 'automation.view') ? (await listWorkshopTemplates(deps.prisma)).map((t) => ({ id: t.id, name: t.name })) : [];
-  return jsonResponse({ drafts: await listDrafts(deps), smartTemplates: smart });
+  return jsonResponse({ drafts: await listDrafts(deps, actorOf(g)), smartTemplates: smart });
 }
 
 const draftBody = z.object({
@@ -317,7 +317,7 @@ export async function handleCenterDraftDelete(deps: Deps, req: Request): Promise
   if (!g.ok) return g.response;
   const id = new URL(req.url).searchParams.get('id') ?? '';
   if (!/^[a-z0-9]{10,40}$/.test(id)) return apiError(400, 'requete_invalide', 'Identifiant invalide.');
-  return (await deleteDraft(deps, id)) ? jsonResponse({ ok: true }) : apiError(404, 'introuvable', 'Brouillon introuvable.');
+  return (await deleteDraft(deps, actorOf(g), id)) ? jsonResponse({ ok: true }) : apiError(404, 'introuvable', 'Brouillon introuvable.');
 }
 
 /** GET — réglages du module. */
@@ -347,5 +347,5 @@ export async function handleCenterSettingsPut(deps: Deps, req: Request): Promise
 export async function handleCenterLog(deps: Deps, req: Request): Promise<Response> {
   const g = await guardApi(deps, req, { required: ['admin.access', 'discord.audit.view'] });
   if (!g.ok) return g.response;
-  return jsonResponse({ entries: await centerLog(deps) });
+  return jsonResponse({ entries: await centerLog(centerDeps(deps), actorOf(g)) });
 }

@@ -397,18 +397,24 @@ export async function applySanction(
         'Une sanction précédente est restée incertaine : vérifiez le journal avant de recommencer.',
       );
     }
-    const since = new Date(deps.now().getTime() - 10 * 60_000);
-    const [mine, bans] = await Promise.all([
-      deps.prisma.moderationCase.count({ where: { actorUserId: actor.userId, createdAt: { gt: since } } }),
-      deps.prisma.moderationCase.count({ where: { actorUserId: actor.userId, action: 'BAN', createdAt: { gt: since } } }),
-    ]);
-    if (mine >= MODERATION_LIMITS.perActorPer10Min)
-      return failure(429, 'trop_de_sanctions', 'Trop de sanctions en 10 minutes : patientez.');
-    if (d.action === 'BAN' && bans >= MODERATION_LIMITS.bansPer10Min)
-      return failure(429, 'trop_de_bannissements', 'Trop de bannissements en 10 minutes.');
-
+    // Plafonds comptés ET sanction créée sous verrou advisory par administrateur : pas de dépassement concurrent.
+    const limit: { failure: CenterFailure | null } = { failure: null };
     const row = await deps.prisma
       .$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dcc-moderation-actor:' + actor.userId}))`;
+        const since = new Date(deps.now().getTime() - 10 * 60_000);
+        const [mine, bans] = await Promise.all([
+          tx.moderationCase.count({ where: { actorUserId: actor.userId, createdAt: { gt: since } } }),
+          tx.moderationCase.count({ where: { actorUserId: actor.userId, action: 'BAN', createdAt: { gt: since } } }),
+        ]);
+        if (mine >= MODERATION_LIMITS.perActorPer10Min) {
+          limit.failure = failure(429, 'trop_de_sanctions', 'Trop de sanctions en 10 minutes : patientez.');
+          return null;
+        }
+        if (d.action === 'BAN' && bans >= MODERATION_LIMITS.bansPer10Min) {
+          limit.failure = failure(429, 'trop_de_bannissements', 'Trop de bannissements en 10 minutes.');
+          return null;
+        }
         const created = await tx.moderationCase.create({
           data: {
             action: d.action,
@@ -437,7 +443,7 @@ export async function applySanction(
         if (typeof e === 'object' && e !== null && (e as { code?: string }).code === 'P2002') return null;
         throw e;
       });
-    if (!row) return failure(409, 'sanction_en_cours', 'Cette sanction est déjà en cours.');
+    if (!row) return limit.failure ?? failure(409, 'sanction_en_cours', 'Cette sanction est déjà en cours.');
     const auditReason = `Site — ${actor.username} : ${a.reason}`;
     try {
       switch (d.action) {

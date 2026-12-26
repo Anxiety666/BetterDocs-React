@@ -144,7 +144,17 @@ export interface ChannelAccess {
     manage: boolean;
   };
   /** Droits effectifs de l'administrateur connecté sur Discord. */
-  you: { view: boolean; send: boolean; react: boolean; pin: boolean; manage: boolean };
+  you: {
+    view: boolean;
+    send: boolean;
+    react: boolean;
+    pin: boolean;
+    manage: boolean;
+    attach: boolean;
+    embed: boolean;
+    poll: boolean;
+    mentionEveryone: boolean;
+  };
 }
 
 export interface ChannelView {
@@ -229,6 +239,10 @@ function viewOf(channel: DiscordGuildChannel, v: ViewerContext, actorId: string)
         react: readable && youView && has(you, DP.ADD_REACTIONS),
         pin: readable && youView && has(you, DP.PIN_MESSAGES),
         manage: readable && youView && has(you, DP.MANAGE_MESSAGES),
+        attach: readable && youView && has(you, DP.ATTACH_FILES),
+        embed: readable && youView && has(you, DP.EMBED_LINKS),
+        poll: readable && youView && has(you, DP.CREATE_POLLS),
+        mentionEveryone: readable && youView && has(you, DP.MENTION_EVERYONE),
       },
     },
   };
@@ -316,6 +330,12 @@ export function authorizeWithViewer(viewer: ViewerContext, actor: CenterActor, c
       );
     if (need === 'attach' && !channel.access.bot.attach)
       return failure(403, 'bot_sans_droit', 'Le bot ne peut pas joindre de fichiers dans ce salon.', { missing: ['attach_files'] });
+    if (need === 'attach' && !channel.access.you.attach)
+      return failure(
+        403,
+        'droit_discord_manquant',
+        'Vous n’avez pas le droit de joindre des fichiers dans ce salon sur Discord : le bot ne le fera pas à votre place.',
+      );
   }
   return { ok: true, channel, viewer };
 }

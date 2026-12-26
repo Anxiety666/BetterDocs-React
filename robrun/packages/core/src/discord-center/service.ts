@@ -284,6 +284,22 @@ export function previewMessage(
       emojis: snapshot.emojis,
     });
     if (!built.ok) return failure(422, built.code, built.message);
+    {
+      // Droits Discord de l'administrateur : le bot n'écrit jamais ce que l'administrateur n'aurait pas le droit d'écrire.
+      const you = t.channel.access.you;
+      const needsEveryone =
+        parsed.data.everyone || parsed.data.roleIds.some((id) => snapshot.roles.find((r) => r.id === id)?.mentionable === false);
+      if (needsEveryone && !you.mentionEveryone)
+        return failure(
+          403,
+          'droit_discord_manquant',
+          'Vous n’avez pas le droit « Mentionner @everyone, @here et tous les rôles » dans ce salon sur Discord.',
+        );
+      if (poll && !you.poll)
+        return failure(403, 'droit_discord_manquant', 'Vous n’avez pas le droit de créer des sondages dans ce salon sur Discord.');
+      if (built.body.embeds.length > 0 && !you.embed)
+        return failure(403, 'droit_discord_manquant', 'Vous n’avez pas le droit d’intégrer des liens dans ce salon sur Discord.');
+    }
     if (!built.hasContent && att.files.length === 0 && !poll) return failure(422, 'message_vide', 'Le message est vide.');
     if (built.body.embeds.length > 0 && !t.channel.access.bot.embed)
       return failure(403, 'bot_sans_droit', 'Le bot ne peut pas intégrer de liens ni d’embeds dans ce salon.', {
@@ -354,24 +370,34 @@ export function sendMessage(deps: CenterDeps, actor: CenterActor, input: SendInp
         };
       if (existing.status === 'PENDING' && now.getTime() - existing.updatedAt.getTime() < PENDING_STALE_MS)
         return failure(409, 'envoi_en_cours', 'Cet envoi est déjà en cours.');
-    } else {
-      // Anti-spam : par salon et par administrateur (le limiteur par requête de l'API s'ajoute).
-      const since1 = new Date(now.getTime() - 60_000);
-      const since5 = new Date(now.getTime() - 300_000);
-      const [inChannel, byActor] = await Promise.all([
-        deps.prisma.discordCenterMessage.count({
-          where: { channelId: input.channelId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since1 } },
-        }),
-        deps.prisma.discordCenterMessage.count({
-          where: { actorUserId: actor.userId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since5 } },
-        }),
-      ]);
-      if (inChannel >= 10) return failure(429, 'trop_de_messages_salon', 'Trop de messages envoyés dans ce salon en une minute.');
-      if (byActor >= 30) return failure(429, 'trop_de_messages', 'Trop de messages envoyés en 5 minutes.');
     }
+    // Anti-spam par salon et par administrateur : comptage ET création sous verrous advisory (pas de dépassement concurrent).
+    const limit: { failure: CenterFailure | null } = { failure: null };
     const row =
       existing ??
       (await deps.prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dcc-send-actor:' + actor.userId}))`;
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'dcc-send-channel:' + input.channelId}))`;
+        const dup = await tx.discordCenterMessage.findUnique({ where: { idempotencyKey: input.idempotencyKey } });
+        if (dup) return dup;
+        const since1 = new Date(now.getTime() - 60_000);
+        const since5 = new Date(now.getTime() - 300_000);
+        const [inChannel, byActor] = await Promise.all([
+          tx.discordCenterMessage.count({
+            where: { channelId: input.channelId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since1 } },
+          }),
+          tx.discordCenterMessage.count({
+            where: { actorUserId: actor.userId, action: { in: ['SEND', 'REPLY', 'POLL'] }, createdAt: { gt: since5 } },
+          }),
+        ]);
+        if (inChannel >= 10) {
+          limit.failure = failure(429, 'trop_de_messages_salon', 'Trop de messages envoyés dans ce salon en une minute.');
+          return null;
+        }
+        if (byActor >= 30) {
+          limit.failure = failure(429, 'trop_de_messages', 'Trop de messages envoyés en 5 minutes.');
+          return null;
+        }
         const created = await tx.discordCenterMessage.create({
           data: {
             action,
@@ -397,6 +423,7 @@ export function sendMessage(deps: CenterDeps, actor: CenterActor, input: SendInp
         });
         return created;
       }));
+    if (!row) return limit.failure ?? failure(500, 'erreur', 'Envoi impossible.');
     const nonce = discordNonce(`dcc:${row.id}`);
     try {
       const sent = att.files.length
@@ -601,8 +628,13 @@ const toDraft = (r: {
     : null;
 };
 
-export async function listDrafts(deps: Pick<CenterDeps, 'prisma'>): Promise<DraftView[]> {
-  const rows = await deps.prisma.discordCenterDraft.findMany({ orderBy: { updatedAt: 'desc' }, take: 100 });
+/** Brouillons = privés à leur auteur ; modèles = partagés en lecture, modifiables par leur seul auteur. */
+export async function listDrafts(deps: Pick<CenterDeps, 'prisma'>, actor: CenterActor): Promise<DraftView[]> {
+  const rows = await deps.prisma.discordCenterDraft.findMany({
+    where: { OR: [{ kind: 'TEMPLATE' }, { createdBy: actor.userId }] },
+    orderBy: { updatedAt: 'desc' },
+    take: 100,
+  });
   return rows.map(toDraft).filter((d): d is DraftView => d !== null);
 }
 
@@ -621,7 +653,7 @@ export async function saveDraft(
   let row;
   if (input.id) {
     const exists = await deps.prisma.discordCenterDraft.findUnique({ where: { id: input.id } });
-    if (!exists) return failure(404, 'introuvable', 'Brouillon introuvable.');
+    if (exists?.createdBy !== actor.userId) return failure(404, 'introuvable', 'Brouillon introuvable.');
     row = await deps.prisma.discordCenterDraft.update({ where: { id: input.id }, data });
   } else {
     if ((await deps.prisma.discordCenterDraft.count()) >= 200)
@@ -632,8 +664,8 @@ export async function saveDraft(
   return d ? { ok: true, draft: d } : failure(500, 'erreur', 'Brouillon illisible.');
 }
 
-export async function deleteDraft(deps: Pick<CenterDeps, 'prisma'>, id: string): Promise<boolean> {
-  const r = await deps.prisma.discordCenterDraft.deleteMany({ where: { id } });
+export async function deleteDraft(deps: Pick<CenterDeps, 'prisma'>, actor: CenterActor, id: string): Promise<boolean> {
+  const r = await deps.prisma.discordCenterDraft.deleteMany({ where: { id, createdBy: actor.userId } });
   return r.count > 0;
 }
 
@@ -697,7 +729,17 @@ export interface LogEntry {
 }
 
 /** Journal d'administration : qui a fait quoi, où, avec quel résultat. Jamais le contenu des conversations. */
-export async function centerLog(deps: Pick<CenterDeps, 'prisma'>, limit = 100): Promise<LogEntry[]> {
+export async function centerLog(deps: CenterDeps, actor: CenterActor, limit = 100): Promise<LogEntry[]> {
+  // Cloisonnement : seuls les salons que l'administrateur voit sur Discord (et non exclus) apparaissent ; Discord injoignable = aucun salon.
+  const viewer = await buildViewer(deps, actor);
+  const visible =
+    'ok' in viewer
+      ? new Set<string>()
+      : new Set(
+          visibleChannels(viewer, actor.discordId)
+            .filter((c) => !c.blocked)
+            .map((c) => c.id),
+        );
   const rows = await deps.prisma.discordCenterMessage.findMany({ orderBy: { createdAt: 'desc' }, take: Math.min(limit, 200) });
   const users = await deps.prisma.user.findMany({
     where: { id: { in: [...new Set(rows.map((r) => r.actorUserId))] } },
@@ -733,7 +775,10 @@ export async function centerLog(deps: Pick<CenterDeps, 'prisma'>, limit = 100): 
       attachments: 0,
     })),
   ];
-  return out.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
+  return out
+    .filter((e) => e.channelId === null || visible.has(e.channelId))
+    .sort((a, b) => (a.at < b.at ? 1 : -1))
+    .slice(0, limit);
 }
 
 /** Envois récents d'un administrateur (états en attente / envoyé / erreur affichés dans l'éditeur). */

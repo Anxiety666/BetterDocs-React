@@ -68,6 +68,9 @@ ALTER DEFAULT PRIVILEGES FOR ROLE :"owner" IN SCHEMA public GRANT SELECT, INSERT
 --    « hardening » applique les mêmes règles ensuite).
 SELECT format('REVOKE ALL ON TABLE public."AuditLog" FROM %I; GRANT SELECT, INSERT ON TABLE public."AuditLog" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."AuditLog"') IS NOT NULL \gexec
+-- Phase 13.7.4 : notifications temps réel du centre Discord (identifiants seulement) : pas de UPDATE.
+SELECT format('REVOKE ALL ON TABLE public."DiscordCenterEvent" FROM %I; GRANT SELECT, INSERT, DELETE ON TABLE public."DiscordCenterEvent" TO %I', :'app_role', :'app_role')
+  WHERE to_regclass('public."DiscordCenterEvent"') IS NOT NULL \gexec
 -- Phase 3 : historique des contributions permanent (jamais de DELETE ; révisions en ajout seul).
 SELECT format('REVOKE ALL ON TABLE public."Contribution" FROM %I; GRANT SELECT, INSERT, UPDATE ON TABLE public."Contribution" TO %I', :'app_role', :'app_role')
   WHERE to_regclass('public."Contribution"') IS NOT NULL \gexec
