@@ -354,7 +354,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
                 role="tab"
                 type="button"
                 aria-selected={panel === id}
-                className={`btn-quiet ${panel === id ? 'dcc-chan-on' : ''}`}
+                className={`btn btn-quiet px-3 py-1.5 text-sm ${panel === id ? 'dcc-chan-on ring-1 ring-[color:var(--u)]' : ''}`}
                 onClick={() => setPanel(id)}
               >
                 {label}

@@ -398,24 +398,21 @@ export const PERMISSION_DEFINITIONS = [
     key: 'discord.messages.edit_own',
     kind: 'update',
     label: 'Modifier les messages d\u2019El Zobbot',
-    description:
-      'Modifier un message publié par le bot (jamais celui d\u2019un membre).',
+    description: 'Modifier un message publié par le bot (jamais celui d\u2019un membre).',
     sensitive: true,
   },
   {
     key: 'discord.messages.delete_own',
     kind: 'delete',
     label: 'Supprimer les messages d\u2019El Zobbot',
-    description:
-      'Supprimer un message publié par le bot (jamais celui d\u2019un membre).',
+    description: 'Supprimer un message publié par le bot (jamais celui d\u2019un membre).',
     sensitive: true,
   },
   {
     key: 'discord.attachments.send',
     kind: 'create',
     label: 'Envoyer des pièces jointes via El Zobbot',
-    description:
-      'Joindre des images et fichiers autorisés (liste fermée, contrôle du contenu) à un message du bot.',
+    description: 'Joindre des images et fichiers autorisés (liste fermée, contrôle du contenu) à un message du bot.',
     sensitive: true,
   },
   {
@@ -430,8 +427,7 @@ export const PERMISSION_DEFINITIONS = [
     key: 'discord.settings.manage',
     kind: 'admin',
     label: 'Régler le DISCORD CONTROL CENTER',
-    description:
-      'Activer ou désactiver la lecture et l\u2019écriture, exclure des salons, régler les limites. Désactivé par défaut.',
+    description: 'Activer ou désactiver la lecture et l\u2019écriture, exclure des salons, régler les limites. Désactivé par défaut.',
     sensitive: true,
   },
 ] as const satisfies readonly PermissionDefinition[];

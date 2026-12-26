@@ -3,10 +3,7 @@
     "emb-discord": {
       "sha256Original": "1cc554075d4b15575e40a684eec59ea0b87ee6a2ee34b9ab5545f5e6f536efa9",
       "seed": "s8300",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "c4f0f4475fb11c4b400f1fd3cffa4b4e333d5b9b249546aab704c67d0ec43acc",
@@ -16,9 +13,7 @@
         "contrast32": 45.7,
         "semiTransparent": 0.014,
         "opaque": 0.461,
-        "issues": [
-          "résidu de fond 11.248%"
-        ],
+        "issues": ["résidu de fond 11.248%"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -28,10 +23,7 @@
     "vide-salon": {
       "sha256Original": "adb76a4c96156b5f11ca2f428f24de209c587a3dd6058052a0dc6df52ac03d69",
       "seed": "s8300",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4ab8ae2efea0b6e6515cb53cddc2b1a5e63dc6a1b80b6485c39a7a8264f246fc",
@@ -41,10 +33,7 @@
         "contrast32": 48.7,
         "semiTransparent": 0.027,
         "opaque": 0.232,
-        "issues": [
-          "résidu de fond 2.515%",
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["résidu de fond 2.515%", "objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 5,

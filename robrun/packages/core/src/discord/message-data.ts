@@ -88,7 +88,8 @@ export function parseDiscordMessage(raw: unknown, depth = 0): DiscordMessageData
   const channelId = typeof raw.channel_id === 'string' && isSnowflake(raw.channel_id) ? raw.channel_id : null;
   const author = authorOf(raw.author);
   if (!channelId || !author || typeof raw.timestamp !== 'string') return null;
-  const ref = isObj(raw.message_reference) && typeof raw.message_reference.message_id === 'string' ? raw.message_reference.message_id : null;
+  const ref =
+    isObj(raw.message_reference) && typeof raw.message_reference.message_id === 'string' ? raw.message_reference.message_id : null;
   let replyTo: DiscordMessageData['replyTo'] = null;
   if (depth === 0 && isObj(raw.referenced_message)) {
     const r = parseDiscordMessage(raw.referenced_message, 1);

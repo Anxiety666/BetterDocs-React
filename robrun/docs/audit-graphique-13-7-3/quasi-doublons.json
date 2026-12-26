@@ -1,188 +1,188 @@
 [
- {
-  "a": "objet-i-safe-key-11",
-  "b": "objet-i-safe-key-2",
-  "hamming": 9,
-  "mse": 8e-05
- },
- {
-  "a": "objet-i-safe-key-12",
-  "b": "objet-i-safe-key-3",
-  "hamming": 15,
-  "mse": 9e-05
- },
- {
-  "a": "arme-harris-500-mk1",
-  "b": "arme-harris-500-mk2",
-  "hamming": 14,
-  "mse": 0.00014
- },
- {
-  "a": "arme-ordr-12-mk1",
-  "b": "arme-ordr-12-mk2",
-  "hamming": 17,
-  "mse": 0.00039
- },
- {
-  "a": "objet-i-poker-chips-25",
-  "b": "objet-i-poker-chips-5",
-  "hamming": 14,
-  "mse": 0.00061
- },
- {
-  "a": "arme-star-h-mk2",
-  "b": "arme-star-h-mk3",
-  "hamming": 13,
-  "mse": 0.00067
- },
- {
-  "a": "objet-i-safe-key-13",
-  "b": "objet-i-safe-key-4",
-  "hamming": 13,
-  "mse": 0.0007
- },
- {
-  "a": "objet-i-safe-key-4",
-  "b": "objet-i-safe-key-6",
-  "hamming": 17,
-  "mse": 0.0007
- },
- {
-  "a": "arme-harris-500-mk1",
-  "b": "arme-harris-500-mk3",
-  "hamming": 23,
-  "mse": 0.00084
- },
- {
-  "a": "arme-tag-12k-mk1",
-  "b": "arme-tag-12k-mk2",
-  "hamming": 27,
-  "mse": 0.00096
- },
- {
-  "a": "arme-pompe-classique",
-  "b": "arme-pompe-double",
-  "hamming": 28,
-  "mse": 0.00096
- },
- {
-  "a": "objet-i-banknote-counter-2",
-  "b": "objet-i-banknote-counter-3",
-  "hamming": 26,
-  "mse": 0.00097
- },
- {
-  "a": "objet-i-banknote-counter-1",
-  "b": "objet-i-banknote-counter-2",
-  "hamming": 24,
-  "mse": 0.001
- },
- {
-  "a": "arme-harris-500-mk2",
-  "b": "arme-harris-500-mk3",
-  "hamming": 27,
-  "mse": 0.00115
- },
- {
-  "a": "arme-kl-545-mk1",
-  "b": "arme-kl-545-mk2",
-  "hamming": 23,
-  "mse": 0.00116
- },
- {
-  "a": "notif-niveau",
-  "b": "notif-operation",
-  "hamming": 15,
-  "mse": 0.0012
- },
- {
-  "a": "arme-drm-14-mk1",
-  "b": "arme-drm-14-mk2",
-  "hamming": 19,
-  "mse": 0.0012
- },
- {
-  "a": "arme-star-h-mk1",
-  "b": "arme-star-h-mk3",
-  "hamming": 19,
-  "mse": 0.00125
- },
- {
-  "a": "cadre-forge",
-  "b": "cadre-sentinelle",
-  "hamming": 21,
-  "mse": 0.00131
- },
- {
-  "a": "ecusson-10",
-  "b": "ecusson-15",
-  "hamming": 21,
-  "mse": 0.00134
- },
- {
-  "a": "objet-i-safe-key-13",
-  "b": "objet-i-safe-key-6",
-  "hamming": 16,
-  "mse": 0.00138
- },
- {
-  "a": "objet-i-land-plot-title-3",
-  "b": "objet-i-settlement-title-1",
-  "hamming": 25,
-  "mse": 0.00139
- },
- {
-  "a": "arme-star-h-mk1",
-  "b": "arme-star-h-mk2",
-  "hamming": 20,
-  "mse": 0.00143
- },
- {
-  "a": "objet-i-safe-key-5",
-  "b": "objet-i-safe-key-6",
-  "hamming": 26,
-  "mse": 0.00145
- },
- {
-  "a": "objet-i-room-key-13",
-  "b": "objet-i-room-key-4",
-  "hamming": 15,
-  "mse": 0.00161
- },
- {
-  "a": "objet-i-safe-key-4",
-  "b": "objet-i-safe-key-5",
-  "hamming": 27,
-  "mse": 0.0018
- },
- {
-  "a": "objet-i-safe-key-13",
-  "b": "objet-i-safe-key-14",
-  "hamming": 26,
-  "mse": 0.0019
- },
- {
-  "a": "objet-i-safe-key-13",
-  "b": "objet-i-safe-key-5",
-  "hamming": 28,
-  "mse": 0.00234
- },
- {
-  "a": "arme-ordr-12-mk1",
-  "b": "arme-pompe-double",
-  "hamming": 27,
-  "mse": 0.00244
- },
- {
-  "a": "arme-ordr-12-mk2",
-  "b": "arme-ordr-12-mk3",
-  "hamming": 25,
-  "mse": 0.00257
- },
- {
-  "a": "arme-pompe-classique",
-  "b": "arme-pompe-tactique",
-  "hamming": 20,
-  "mse": 0.00337
- }
+  {
+    "a": "objet-i-safe-key-11",
+    "b": "objet-i-safe-key-2",
+    "hamming": 9,
+    "mse": 8e-5
+  },
+  {
+    "a": "objet-i-safe-key-12",
+    "b": "objet-i-safe-key-3",
+    "hamming": 15,
+    "mse": 9e-5
+  },
+  {
+    "a": "arme-harris-500-mk1",
+    "b": "arme-harris-500-mk2",
+    "hamming": 14,
+    "mse": 0.00014
+  },
+  {
+    "a": "arme-ordr-12-mk1",
+    "b": "arme-ordr-12-mk2",
+    "hamming": 17,
+    "mse": 0.00039
+  },
+  {
+    "a": "objet-i-poker-chips-25",
+    "b": "objet-i-poker-chips-5",
+    "hamming": 14,
+    "mse": 0.00061
+  },
+  {
+    "a": "arme-star-h-mk2",
+    "b": "arme-star-h-mk3",
+    "hamming": 13,
+    "mse": 0.00067
+  },
+  {
+    "a": "objet-i-safe-key-13",
+    "b": "objet-i-safe-key-4",
+    "hamming": 13,
+    "mse": 0.0007
+  },
+  {
+    "a": "objet-i-safe-key-4",
+    "b": "objet-i-safe-key-6",
+    "hamming": 17,
+    "mse": 0.0007
+  },
+  {
+    "a": "arme-harris-500-mk1",
+    "b": "arme-harris-500-mk3",
+    "hamming": 23,
+    "mse": 0.00084
+  },
+  {
+    "a": "arme-tag-12k-mk1",
+    "b": "arme-tag-12k-mk2",
+    "hamming": 27,
+    "mse": 0.00096
+  },
+  {
+    "a": "arme-pompe-classique",
+    "b": "arme-pompe-double",
+    "hamming": 28,
+    "mse": 0.00096
+  },
+  {
+    "a": "objet-i-banknote-counter-2",
+    "b": "objet-i-banknote-counter-3",
+    "hamming": 26,
+    "mse": 0.00097
+  },
+  {
+    "a": "objet-i-banknote-counter-1",
+    "b": "objet-i-banknote-counter-2",
+    "hamming": 24,
+    "mse": 0.001
+  },
+  {
+    "a": "arme-harris-500-mk2",
+    "b": "arme-harris-500-mk3",
+    "hamming": 27,
+    "mse": 0.00115
+  },
+  {
+    "a": "arme-kl-545-mk1",
+    "b": "arme-kl-545-mk2",
+    "hamming": 23,
+    "mse": 0.00116
+  },
+  {
+    "a": "notif-niveau",
+    "b": "notif-operation",
+    "hamming": 15,
+    "mse": 0.0012
+  },
+  {
+    "a": "arme-drm-14-mk1",
+    "b": "arme-drm-14-mk2",
+    "hamming": 19,
+    "mse": 0.0012
+  },
+  {
+    "a": "arme-star-h-mk1",
+    "b": "arme-star-h-mk3",
+    "hamming": 19,
+    "mse": 0.00125
+  },
+  {
+    "a": "cadre-forge",
+    "b": "cadre-sentinelle",
+    "hamming": 21,
+    "mse": 0.00131
+  },
+  {
+    "a": "ecusson-10",
+    "b": "ecusson-15",
+    "hamming": 21,
+    "mse": 0.00134
+  },
+  {
+    "a": "objet-i-safe-key-13",
+    "b": "objet-i-safe-key-6",
+    "hamming": 16,
+    "mse": 0.00138
+  },
+  {
+    "a": "objet-i-land-plot-title-3",
+    "b": "objet-i-settlement-title-1",
+    "hamming": 25,
+    "mse": 0.00139
+  },
+  {
+    "a": "arme-star-h-mk1",
+    "b": "arme-star-h-mk2",
+    "hamming": 20,
+    "mse": 0.00143
+  },
+  {
+    "a": "objet-i-safe-key-5",
+    "b": "objet-i-safe-key-6",
+    "hamming": 26,
+    "mse": 0.00145
+  },
+  {
+    "a": "objet-i-room-key-13",
+    "b": "objet-i-room-key-4",
+    "hamming": 15,
+    "mse": 0.00161
+  },
+  {
+    "a": "objet-i-safe-key-4",
+    "b": "objet-i-safe-key-5",
+    "hamming": 27,
+    "mse": 0.0018
+  },
+  {
+    "a": "objet-i-safe-key-13",
+    "b": "objet-i-safe-key-14",
+    "hamming": 26,
+    "mse": 0.0019
+  },
+  {
+    "a": "objet-i-safe-key-13",
+    "b": "objet-i-safe-key-5",
+    "hamming": 28,
+    "mse": 0.00234
+  },
+  {
+    "a": "arme-ordr-12-mk1",
+    "b": "arme-pompe-double",
+    "hamming": 27,
+    "mse": 0.00244
+  },
+  {
+    "a": "arme-ordr-12-mk2",
+    "b": "arme-ordr-12-mk3",
+    "hamming": 25,
+    "mse": 0.00257
+  },
+  {
+    "a": "arme-pompe-classique",
+    "b": "arme-pompe-tactique",
+    "hamming": 20,
+    "mse": 0.00337
+  }
 ]

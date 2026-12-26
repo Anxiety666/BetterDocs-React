@@ -3,10 +3,7 @@
     "arme-star-h-mk1": {
       "sha256Original": "81021f2e3d6ce142cdb5068b831b0e5fa976b091b969682bbfdb033efb6cd607",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "834d0fe28a0497eca313fdc60995f655e509d0a85db0bf779604080e918b8f02",
@@ -16,10 +13,7 @@
         "contrast32": 28.9,
         "semiTransparent": 0.051,
         "opaque": 0.089,
-        "issues": [
-          "résidu de fond 3.843%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 3.843%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -29,10 +23,7 @@
     "arme-star-h-mk2": {
       "sha256Original": "c5b206b74c9088201fb7c21ecc97003c679aba198d0d8bb5b78aa930a97ffd56",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4be0bc5dfbd1484c91fce42191dc2bc3c700ceeee8c6b524d25d7062828001a8",
@@ -42,10 +33,7 @@
         "contrast32": 34.0,
         "semiTransparent": 0.047,
         "opaque": 0.094,
-        "issues": [
-          "résidu de fond 5.506%",
-          "objet trop petit dans le cadre (10%)"
-        ],
+        "issues": ["résidu de fond 5.506%", "objet trop petit dans le cadre (10%)"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -55,10 +43,7 @@
     "arme-star-h-mk3": {
       "sha256Original": "13af3f073faea167a59af135b070c1fdc3b791f93321532d4c794406c83884bc",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "01cbc7c590d1017c4449976519401348cdca2d599034b9e6ada8a48e1df7d1e0",
@@ -68,10 +53,7 @@
         "contrast32": 37.2,
         "semiTransparent": 0.053,
         "opaque": 0.089,
-        "issues": [
-          "résidu de fond 2.956%",
-          "objet trop petit dans le cadre (9%)"
-        ],
+        "issues": ["résidu de fond 2.956%", "objet trop petit dans le cadre (9%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -81,10 +63,7 @@
     "objet-boucles-perles": {
       "sha256Original": "d9260c4965f2668be26ff159f33c26f0b3ba49bd91ba986264fdcb0a582303a8",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "194bcbec24f6a6e6a0966d06f96d497c86fb5fa9ae7055699ed73426985dda12",
@@ -94,11 +73,7 @@
         "contrast32": 52.5,
         "semiTransparent": 0.054,
         "opaque": 0.259,
-        "issues": [
-          "résidu de fond 5.424%",
-          "objet trop petit dans le cadre (27%)",
-          "maître 495 px < 512 px"
-        ],
+        "issues": ["résidu de fond 5.424%", "objet trop petit dans le cadre (27%)", "maître 495 px < 512 px"],
         "ok": false
       },
       "ilotsSupprimes": 11,
@@ -108,10 +83,7 @@
     "objet-carte-acces-doree": {
       "sha256Original": "dbdcc59c59600e38cf345fec091f8eda4ecd4a1bebb441634c2ad844a460e3ea",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5b4d5e76189604886df95cb427da8854b24fb87257ae231723a2feed77a66513",
@@ -121,9 +93,7 @@
         "contrast32": 42.7,
         "semiTransparent": 0.021,
         "opaque": 0.333,
-        "issues": [
-          "objet touchant le bord de la case (probablement coupé)"
-        ],
+        "issues": ["objet touchant le bord de la case (probablement coupé)"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -133,10 +103,7 @@
     "objet-insigne-capitaine": {
       "sha256Original": "2073bf94f3b4427bcbbc33f8d616ab8eed7dcf5a931326b08eba924860843358",
       "seed": "s8201",
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0d3c83a92a92dd3b1d777690176638a8af4500aba76b20636f4c807f10826eaf",
@@ -146,9 +113,7 @@
         "contrast32": 45.8,
         "semiTransparent": 0.018,
         "opaque": 0.355,
-        "issues": [
-          "objet touchant le bord de la case (probablement coupé)"
-        ],
+        "issues": ["objet touchant le bord de la case (probablement coupé)"],
         "ok": false
       },
       "ilotsSupprimes": 5,

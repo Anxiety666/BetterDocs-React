@@ -1,7 +1,17 @@
 {
   "model": "tongyi-mai/z-image-turbo",
   "jobs": [
-    {"id": "emb-discord", "groupe": "site", "format": "icone", "sujet": "an original emblem of a control center for chat conversations: a heavy riveted steel and brass round badge with an engraved speech bubble in the middle and a small antenna on top, subtle indigo-blue enamel inlay, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"},
-    {"id": "vide-salon", "groupe": "site", "format": "icone", "sujet": "an empty brushed steel and brass mailbox-like message tray with an open lid and a single small speech bubble floating above it, calm, crisp clean edges, one single object, whole object fully visible, centered"}
+    {
+      "id": "emb-discord",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "an original emblem of a control center for chat conversations: a heavy riveted steel and brass round badge with an engraved speech bubble in the middle and a small antenna on top, subtle indigo-blue enamel inlay, crisp clean edges, symmetrical, front view, one single object, whole object fully visible, centered"
+    },
+    {
+      "id": "vide-salon",
+      "groupe": "site",
+      "format": "icone",
+      "sujet": "an empty brushed steel and brass mailbox-like message tray with an open lid and a single small speech bubble floating above it, calm, crisp clean edges, one single object, whole object fully visible, centered"
+    }
   ]
 }
