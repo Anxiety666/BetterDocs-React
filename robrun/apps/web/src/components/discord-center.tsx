@@ -5,6 +5,7 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ErrorBox, Loading } from './ui/states';
 import { GameIcon } from './ui/game-icon';
+import { SyncBadge } from './ui/discord-signals';
 import { Lightbox, MemberCard, PinsPanel, PollPreview, ReactionPicker, SchedulePanel } from './discord-center-tools';
 
 // ----------------------------------------------------------------------------------------------------------------- types (API)
@@ -453,11 +454,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{ov.guild.name ?? 'Serveur du clan'}</p>
             <p className="flex items-center gap-1.5 text-xs text-dim">
-              <span
-                className={`size-2 rounded-full ${!connected ? 'bg-crimson' : live === 'live' ? 'dcc-pulse bg-emerald-400' : live === 'connecting' ? 'bg-amber-400' : 'bg-sky-400'}`}
-                aria-hidden="true"
-              />
-              {!connected ? 'Déconnecté' : live === 'live' ? 'Temps réel' : live === 'connecting' ? 'Connexion…' : 'Interrogation 6 s'} ·
+              <SyncBadge state={!connected ? 'offline' : live === 'live' ? 'live' : live === 'connecting' ? 'connecting' : 'polling'} /> ·
               synchro {formatDate(lastSync ?? ov.syncedAt)}
             </p>
           </div>

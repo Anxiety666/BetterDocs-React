@@ -2598,6 +2598,37 @@ html[data-density='compact'] main .sec-title {
   }
 }
 
+/* --- Centre Discord (13.7.4) : indicateurs d'état de synchronisation ; l'état est porté par la forme, pas par la couleur seule --- */
+.dcc-sig {
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduce']) .dcc-sig-wave {
+    animation: dcc-wave 2.4s var(--ease-out) infinite;
+  }
+  html:not([data-motion='reduce']) .dcc-sig-wave-2 {
+    animation-delay: 0.4s;
+  }
+  html:not([data-motion='reduce']) .dcc-sig-ring {
+    transform-origin: 8px 8px;
+    animation: dcc-spin 1.6s linear infinite;
+  }
+  @keyframes dcc-wave {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes dcc-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {

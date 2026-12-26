@@ -72,7 +72,7 @@ signaux de vie 5 minutes, mentions d'El Zobbot 7 jours (identifiants seulement).
 1. Portail développeur → Bot → intents : activer « Server Members » (déjà requis). Les intents « Guild Messages » et « Guild Message
    Reactions » ne sont **pas privilégiés** (rien à cocher). « Message Content » reste facultatif (texte des messages des membres).
 2. Définir `DISCORD_CENTER_GATEWAY=on` sur le service **bot**, puis le redémarrer. Le rôle PostgreSQL du bot reçoit les droits nécessaires par la
-   migration `20270520090000_phase1374_center_realtime` (insertion/suppression dans `DiscordCenterEvent`, lecture de deux colonnes des réglages).
+   migrations `20270520090000_phase1374_center_realtime` puis `20270520110000_phase1374_center_realtime_grants` (insertion/suppression dans `DiscordCenterEvent` pour le rôle applicatif ET pour `robrun_bot`, lecture des colonnes utiles des réglages). Le bot tourne avec `DATABASE_URL` (rôle applicatif) : `robrun_bot` reste facultatif.
 3. Le site indique « Temps réel » dès qu'un signal de vie du bot date de moins de 90 secondes ; sinon il affiche « Interrogation 6 s ».
 
 **Reprise** : flux de 4 minutes puis reconnexion automatique avec `Last-Event-ID` ; événements manquants ou purgés → événement `resync` (rechargement
@@ -81,3 +81,41 @@ répond plus, l'interface reprend l'interrogation (6 s / 30 s) sans perte de fon
 
 **Confort** : salons favoris (★), pastille de non-lu par administrateur (comparaison du dernier message du salon à son repère de lecture), boîte de
 mentions d'El Zobbot, sélecteur rapide (Alt+K), Alt+↑/↓ pour changer de salon, Alt+I pour les mentions.
+
+## 8. Phase 13.7.4 — permissions, atelier de communication, modération
+
+### 8.1 Les 11 permissions ajoutées (toutes sensibles, jamais accordées automatiquement)
+| Permission | Action |
+| --- | --- |
+| `discord.messages.react` | réagir (réaction **du bot**) |
+| `discord.messages.pin` | épingler / désépingler |
+| `discord.polls.create` | créer un sondage Discord natif |
+| `discord.schedule.manage` | programmer, consulter et annuler des annonces |
+| `discord.moderation.view` | ouvrir le centre de modération, signalements, historique |
+| `discord.moderation.warn` | avertissement interne (aucune action Discord) |
+| `discord.moderation.delete_message` | supprimer un message d'un membre |
+| `discord.moderation.timeout` | exclusion temporaire (timeout) |
+| `discord.moderation.kick` / `discord.moderation.ban` | expulsion / bannissement (phrase de confirmation renforcée) |
+| `discord.moderation.manage` | motifs, traitement des signalements |
+Aucun droit n'est accordé aux administrateurs existants ni au bot par migration ou par code. Seuls les administrateurs principaux (liste d'environnement) détiennent tout le catalogue, comme pour toutes les permissions.
+
+### 8.2 Droits Discord exigés EN PLUS (acteur ET bot)
+Réaction : *Ajouter des réactions* · Épingle : *Épingler des messages* · Sondage : *Créer des sondages* · Mention collective : *Mentionner @everyone, @here et tous les rôles* ·
+Pièces jointes : *Joindre des fichiers* · Liens/embeds : *Intégrer des liens* · Timeout : *Exclure temporairement des membres* · Expulsion : *Expulser des membres* ·
+Bannissement : *Bannir des membres* · Journal d'audit : *Voir le journal d'audit* · Suppression d'un message : *Gérer les messages*.
+Le bot ne fait **jamais** pour un administrateur ce que celui-ci n'aurait pas le droit de faire lui-même sur Discord.
+
+### 8.3 Annonces programmées (SMART AUTOMATION)
+Pas de second moteur : une annonce programmée est une exécution de la file d'automatisation (`center_announcement`, `runKey = center_announcement:<id>`). États :
+SCHEDULED → PUBLISHING → PUBLISHED / CANCELLED / FAILED ; l'annulation avant publication est une mise à jour conditionnelle (aucune double publication, même en cas de course).
+À l'heure dite le bot relit les droits **du bot**, le module et les salons exclus ; les droits de l'auteur ne sont pas relus (limite documentée dans `RAPPORT-SECURITE-13-7-4.md`).
+
+### 8.4 Modération
+- Page `/admin/moderation`. Chaque sanction : aperçu → confirmation → application, hiérarchie des rôles vérifiée pour l'acteur ET pour le bot, propriétaire/Administrateurs/soi-même/bot refusés,
+  motif obligatoire (5–300 caractères), plafonds (10 sanctions et 3 bannissements / 10 min / administrateur), clé d'idempotence, attribution à l'administrateur dans le journal d'audit Discord (`Site — <nom> : <motif>`).
+- **Signalements** : Discord n'offre **aucune API de signalement aux bots** ; les signalements sont donc créés *dans le site* par les administrateurs. Ceci n'est pas un accès aux signalements Discord des membres.
+- Historique des sanctions en ajout seul (déclencheur PostgreSQL) ; le bot n'a aucun droit sur les tables de modération.
+
+### 8.5 À savoir
+Rien de ceci n'a été testé avec un vrai Discord (faux Discord uniquement). Faites une recette sur un serveur de TEST (`docs/RECETTE-SERVEUR-DISCORD-TEST.md`) avant tout usage réel.
+

@@ -5,6 +5,7 @@ import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
 import { ErrorBox, Loading } from './ui/states';
 import { GameIcon } from './ui/game-icon';
+import { ModerationGlyph, type ModerationGlyphKind } from './ui/discord-signals';
 
 /** Centre de modération (13.7.4) : espace distinct, chaque sanction est prévisualisée, confirmée et attribuée. */
 
@@ -54,6 +55,15 @@ interface AuditEntry {
   reason: string | null;
 }
 
+const GLYPH: Record<Action, ModerationGlyphKind> = {
+  WARN: 'WARN',
+  TIMEOUT: 'TIMEOUT',
+  UNTIMEOUT: 'TIMEOUT',
+  KICK: 'KICK',
+  BAN: 'BAN',
+  UNBAN: 'BAN',
+  DELETE_MESSAGE: 'DELETE_MESSAGE',
+};
 const LABEL: Record<Action, string> = {
   WARN: 'Avertissement interne',
   TIMEOUT: 'Exclusion temporaire',
@@ -193,7 +203,9 @@ function SanctionForm({ ov, csrf }: { ov: Overview; csrf: string }) {
   return (
     <div className="max-w-xl space-y-3">
       <label className="block text-sm">
-        Action
+        <span className="inline-flex items-center gap-1.5">
+          <ModerationGlyph kind={GLYPH[action]} /> Action
+        </span>
         <select
           className="input w-full"
           value={action}
@@ -296,7 +308,7 @@ function SanctionForm({ ov, csrf }: { ov: Overview; csrf: string }) {
       {preview && (
         <div className="space-y-2 rounded-lg border border-line p-3 text-sm" aria-label="Aperçu de la sanction">
           <p>
-            <strong>{LABEL[action]}</strong> · {preview.target.label}{' '}
+            <ModerationGlyph kind={GLYPH[action]} /> <strong>{LABEL[action]}</strong> · {preview.target.label}{' '}
             {preview.target.topRole && <span className="text-dim">(rôle le plus haut : {preview.target.topRole})</span>}
           </p>
           <ul className="list-disc pl-5 text-dim">
