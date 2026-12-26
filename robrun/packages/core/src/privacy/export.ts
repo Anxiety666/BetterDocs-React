@@ -114,6 +114,42 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         select: { bannerKey: true, frameKey: true, accentKey: true, bio: true, prefs: true, updatedAt: true },
       })
     : null;
+  // DISCORD CONTROL CENTER (13.7.4) : ce que le membre a écrit lui-même (annonces, brouillons, favoris) et les sanctions ou signalements
+  // qui le VISENT ; jamais l'identité des modérateurs ni le contenu des conversations (rien n'est copié).
+  const [dccAnnouncements, dccDrafts, dccPref, dccMessages, dccCasesAbout, dccReportsAbout, dccReportsBy] = user
+    ? await Promise.all([
+        db.discordScheduledAnnouncement.findMany({
+          where: { actorUserId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { title: true, compose: true, poll: true, scheduledFor: true, status: true, publishedAt: true },
+        }),
+        db.discordCenterDraft.findMany({
+          where: { createdBy: user.id },
+          select: { kind: true, name: true, payload: true, updatedAt: true },
+        }),
+        db.discordCenterPref.findUnique({ where: { userId: user.id }, select: { favorites: true, lastRead: true, updatedAt: true } }),
+        db.discordCenterMessage.findMany({
+          where: { actorUserId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { action: true, status: true, channelId: true, createdAt: true },
+        }),
+        db.moderationCase.findMany({
+          where: { targetDiscordId: discordId },
+          orderBy: { createdAt: 'asc' },
+          select: { action: true, status: true, reason: true, expiresAt: true, createdAt: true },
+        }),
+        db.moderationReport.findMany({
+          where: { targetDiscordId: discordId },
+          orderBy: { createdAt: 'asc' },
+          select: { status: true, createdAt: true },
+        }),
+        db.moderationReport.findMany({
+          where: { reporterUserId: user.id },
+          orderBy: { createdAt: 'asc' },
+          select: { note: true, status: true, createdAt: true },
+        }),
+      ])
+    : [[], [], null, [], [], [], []];
   // COMMAND CENTER (13.4) : données déclarées ou rattachées au membre lui-même ; jamais les données des autres membres.
   const [cmdPref, cmdAvail, cmdGear, cmdSquads, cmdMissions, cmdRoster, cmdTicks] = user
     ? await Promise.all([
@@ -289,6 +325,28 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         status: c.status,
         at: iso(c.createdAt),
       })),
+    },
+    discordControlCenter: {
+      scheduledAnnouncements: dccAnnouncements.map((a) => ({
+        title: a.title,
+        compose: a.compose,
+        poll: a.poll,
+        scheduledFor: iso(a.scheduledFor),
+        status: a.status,
+        publishedAt: iso(a.publishedAt),
+      })),
+      draftsAndTemplates: dccDrafts.map((d) => ({ kind: d.kind, name: d.name, payload: d.payload, at: iso(d.updatedAt) })),
+      favoritesAndReadMarkers: dccPref ? { favorites: dccPref.favorites, lastRead: dccPref.lastRead, at: iso(dccPref.updatedAt) } : null,
+      sendLog: dccMessages.map((m) => ({ action: m.action, status: m.status, channelId: m.channelId, at: iso(m.createdAt) })),
+      moderationConcerningYou: dccCasesAbout.map((c) => ({
+        action: c.action,
+        status: c.status,
+        reason: c.reason,
+        expiresAt: iso(c.expiresAt),
+        at: iso(c.createdAt),
+      })),
+      reportsConcerningYou: dccReportsAbout.map((r) => ({ status: r.status, at: iso(r.createdAt) })),
+      reportsYouMade: dccReportsBy.map((r) => ({ note: r.note, status: r.status, at: iso(r.createdAt) })),
     },
     commandCenter: {
       preferences: cmdPref ? { activityKinds: cmdPref.activityKinds, specialties: cmdPref.specialties, listed: cmdPref.listed } : null,

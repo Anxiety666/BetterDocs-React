@@ -60,6 +60,13 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       (await db.academyFavorite.count({ where: { userId: user.id } })) +
       (await db.academyContribution.count({ where: { authorId: user.id, status: { not: 'ACCEPTED' } } }))
     : 0;
+  const [dccCases, dccReports, dccAnnouncements, dccDrafts, dccPrefs] = await Promise.all([
+    db.moderationCase.count({ where: { targetDiscordId: discordId } }),
+    db.moderationReport.count({ where: { OR: [{ targetDiscordId: discordId }, ...(user ? [{ reporterUserId: user.id }] : [])] } }),
+    user ? db.discordScheduledAnnouncement.count({ where: { actorUserId: user.id } }) : 0,
+    user ? db.discordCenterDraft.count({ where: { createdBy: user.id } }) : 0,
+    user ? db.discordCenterPref.count({ where: { userId: user.id } }) : 0,
+  ]);
   const identityRows = user ? await db.identityProfile.count({ where: { userId: user.id } }) : 0;
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
@@ -112,6 +119,8 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Annonces (auteur)': announcements.length,
       'AuditLog (acteur ou cible)': audit,
       'Rappels privés mis en file par le membre (auteur retiré)': remindersQueuedByMe,
+      'Centre Discord : sanctions et signalements visant le membre (identité et motif remplacés, historique conservé)':
+        dccCases + dccReports,
     },
     deleted: {
       Sessions: sessions,
@@ -121,6 +130,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Conversations, signalements et réglages de l’assistant': assistantRows,
       'Progression, favoris et propositions de l’académie': academyRows,
       'Identité (apparence, devise, préférences)': identityRows,
+      'Centre Discord : annonces programmées, brouillons, favoris': dccAnnouncements + dccDrafts + dccPrefs,
     },
     mentions,
     publishedAnnouncementsToEdit: live,
