@@ -33,7 +33,7 @@ export interface PermissionContext {
 /** Permissions effectives d'un membre dans un salon (`roleIds` : ses rôles hors @everyone). */
 export function computeChannelPermissions(
   ctx: PermissionContext,
-  channel: DiscordChannelData,
+  channel: Pick<DiscordChannelData, 'overwrites'>,
   member: { id?: string; roleIds: readonly string[] },
 ): bigint {
   const byId = new Map(ctx.roles.map((r) => [r.id, r]));

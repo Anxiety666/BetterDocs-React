@@ -28,8 +28,12 @@ export interface FakeRole {
 export interface FakeChannel {
   id: string;
   name: string;
-  type: 0 | 5 | 2;
+  type: 0 | 5 | 2 | 4 | 15 | 10 | 11 | 12;
   position: number;
+  parentId?: string | null;
+  topic?: string | null;
+  archived?: boolean;
+  locked?: boolean;
   overwrites: { id: string; type: 0 | 1; allow: string; deny: string }[];
 }
 export interface FakeMessage {
@@ -41,6 +45,14 @@ export interface FakeMessage {
   allowed_mentions?: unknown;
   components?: unknown[];
   edits: number;
+  /** DISCORD CONTROL CENTER : auteur (défaut = le bot), date, pièces jointes, réactions, réponse. */
+  authorId?: string;
+  timestamp?: string;
+  editedTimestamp?: string | null;
+  attachments?: { id: string; filename: string; url: string; content_type?: string; size: number }[];
+  reactions?: { emoji: { id: string | null; name: string }; count: number }[];
+  replyTo?: string | null;
+  mentionEveryone?: boolean;
 }
 
 /** Permissions de base de @everyone dans le faux serveur : voir les salons, écrire, intégrer des liens, lire l'historique. */
@@ -115,6 +127,63 @@ export class FakeDiscord {
     const role: FakeRole = { id, name, color: 0, position, managed: false, permissions: '0', mentionable: false, ...extra };
     this.roles.set(id, role);
     return role;
+  }
+
+  /** Émojis personnalisés du faux serveur. */
+  emojis: { id: string; name: string; animated: boolean; available: boolean; roles: string[] }[] = [];
+
+  /** Ajoute un message d'un membre (conversation fictive) ; retourne son identifiant. */
+  postAs(
+    channelId: string,
+    authorId: string,
+    content: string,
+    extra: Partial<Pick<FakeMessage, 'attachments' | 'reactions' | 'replyTo' | 'embeds' | 'timestamp' | 'mentionEveryone'>> = {},
+  ): string {
+    const id = String(700000000000000000n + BigInt(++this.msgSeq));
+    this.messages.set(id, {
+      id,
+      channelId,
+      nonce: null,
+      content,
+      embeds: extra.embeds ?? [],
+      edits: 0,
+      authorId,
+      timestamp: extra.timestamp ?? new Date(Date.UTC(2026, 11, 26, 8, 0, this.msgSeq)).toISOString(),
+      ...(extra.attachments ? { attachments: extra.attachments } : {}),
+      ...(extra.reactions ? { reactions: extra.reactions } : {}),
+      ...(extra.replyTo ? { replyTo: extra.replyTo } : {}),
+      ...(extra.mentionEveryone ? { mentionEveryone: true } : {}),
+    });
+    return id;
+  }
+
+  private messageJson(x: FakeMessage, withRef = true): Record<string, unknown> {
+    const botId = this.application.id;
+    const author = x.authorId && x.authorId !== botId ? this.members.get(x.authorId) : undefined;
+    return {
+      id: x.id,
+      channel_id: x.channelId,
+      type: x.replyTo ? 19 : 0,
+      author: author
+        ? { id: author.id, username: author.username, global_name: author.global_name, avatar: author.avatar, bot: false }
+        : { id: x.authorId ?? botId, username: 'El Zobbot', bot: true },
+      content: x.content ?? '',
+      timestamp: x.timestamp ?? new Date(Date.UTC(2026, 11, 26, 8, 0, 0)).toISOString(),
+      edited_timestamp: x.editedTimestamp ?? (x.edits > 0 ? new Date(Date.UTC(2026, 11, 26, 9, 0, 0)).toISOString() : null),
+      pinned: false,
+      mention_everyone: x.mentionEveryone === true,
+      embeds: x.embeds,
+      attachments: x.attachments ?? [],
+      reactions: x.reactions ?? [],
+      ...(x.replyTo
+        ? {
+            message_reference: { message_id: x.replyTo, channel_id: x.channelId },
+            ...(withRef && this.messages.get(x.replyTo)
+              ? { referenced_message: this.messageJson(this.messages.get(x.replyTo)!, false) }
+              : {}),
+          }
+        : {}),
+    };
   }
 
   addChannel(id: string, name: string, overwrites: FakeChannel['overwrites'] = [], type: FakeChannel['type'] = 0): FakeChannel {
@@ -282,15 +351,39 @@ export class FakeDiscord {
     if (m && method === 'GET') {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
       return json(
-        [...this.channels.values()].map((c) => ({
-          id: c.id,
-          name: c.name,
-          type: c.type,
-          position: c.position,
-          parent_id: null,
-          permission_overwrites: c.overwrites,
-        })),
+        [...this.channels.values()]
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            type: c.type,
+            position: c.position,
+            parent_id: c.parentId ?? null,
+            topic: c.topic ?? null,
+            permission_overwrites: c.overwrites,
+          }))
+          .filter((c) => ![10, 11, 12].includes(c.type)),
       );
+    }
+    m = /^\/guilds\/(\d+)\/threads\/active$/.exec(path);
+    if (m && method === 'GET') {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      return json({
+        threads: [...this.channels.values()]
+          .filter((c) => [10, 11, 12].includes(c.type) && !c.archived)
+          .map((c) => ({
+            id: c.id,
+            name: c.name,
+            type: c.type,
+            position: c.position,
+            parent_id: c.parentId ?? null,
+            thread_metadata: { archived: false, locked: c.locked === true },
+          })),
+      });
+    }
+    m = /^\/guilds\/(\d+)\/emojis$/.exec(path);
+    if (m && method === 'GET') {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      return json(this.emojis);
     }
     m = /^\/channels\/(\d+)\/messages(?:\/(\d+))?(?:\?.*)?$/.exec(path);
     if (m) {
@@ -301,23 +394,37 @@ export class FakeDiscord {
       const forced = this.channelWriteErrors.get(channelId);
       if (forced) return json({ message: 'Missing Permissions', code: forced.code }, forced.status);
       if (method === 'GET' && !m[2]) {
-        const botId = this.application.id;
-        return json(
-          this.messagesIn(channelId)
-            .slice(-50)
-            .reverse()
-            .map((x) => ({ id: x.id, channel_id: channelId, author: { id: botId, bot: true }, embeds: x.embeds })),
-        );
+        const limit = Math.min(Number(url.searchParams.get('limit') ?? 50) || 50, 100);
+        const before = url.searchParams.get('before');
+        const after = url.searchParams.get('after');
+        let list = this.messagesIn(channelId).sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+        if (before) list = list.filter((x) => BigInt(x.id) < BigInt(before));
+        if (after) list = list.filter((x) => BigInt(x.id) > BigInt(after));
+        // Discord : les plus récents d'abord ; avec `after`, les `limit` premiers messages suivant le repère.
+        const page = after ? list.slice(0, limit).reverse() : list.slice(-limit).reverse();
+        return json(page.map((x) => this.messageJson(x)));
+      }
+      if (method === 'GET' && m[2]) {
+        const one = this.messages.get(m[2]);
+        if (one?.channelId !== channelId) return json({ message: 'Unknown Message', code: 10008 }, 404);
+        return json(this.messageJson(one));
       }
       if (method === 'POST' && !m[2]) {
-        const body = JSON.parse(bodyText(init) || '{}') as {
+        const form = init?.body instanceof FormData ? init.body : null;
+        const body = JSON.parse(
+          form ? (typeof form.get('payload_json') === 'string' ? (form.get('payload_json') as string) : '{}') : bodyText(init) || '{}',
+        ) as {
           content?: string;
           embeds?: unknown[];
           allowed_mentions?: unknown;
           components?: unknown[];
           nonce?: string;
           enforce_nonce?: boolean;
+          message_reference?: { message_id: string };
         } & Record<string, unknown>;
+        const uploads = form
+          ? [...form.entries()].filter(([k, v]) => k.startsWith('files[') && typeof v !== 'string').map(([, v]) => v as File)
+          : [];
         const invalid = validateCreateMessage(body);
         if (invalid) return json(invalid, 400);
         if (body.nonce && body.enforce_nonce) {
@@ -334,6 +441,19 @@ export class FakeDiscord {
           allowed_mentions: body.allowed_mentions,
           ...(body.components ? { components: body.components } : {}),
           edits: 0,
+          timestamp: new Date(Date.UTC(2026, 11, 26, 10, 0, this.msgSeq)).toISOString(),
+          ...(body.message_reference?.message_id ? { replyTo: body.message_reference.message_id } : {}),
+          ...(uploads.length
+            ? {
+                attachments: uploads.map((f, i) => ({
+                  id: `${id}${i}`,
+                  filename: f.name,
+                  url: `https://cdn.discordapp.com/attachments/${channelId}/${id}/${f.name}`,
+                  content_type: f.type,
+                  size: f.size,
+                })),
+              }
+            : {}),
         });
         return json({ id, channel_id: channelId });
       }

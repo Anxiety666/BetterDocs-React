@@ -2,7 +2,8 @@
  * Univers d'EL ZOBIUM : chacun a sa teinte et son motif, dans une identité commune (rouge profond).
  * Données pures (aucun accès serveur) : utilisées par la coquille, le bandeau de page et la navigation mobile.
  */
-export type UniverseId = 'home' | 'wiki' | 'intel' | 'academy' | 'strategy' | 'live' | 'clan' | 'admin' | 'progress' | 'command';
+export type UniverseId =
+  'home' | 'wiki' | 'intel' | 'academy' | 'strategy' | 'live' | 'clan' | 'admin' | 'progress' | 'command' | 'discord';
 
 export interface Universe {
   id: UniverseId;
@@ -26,11 +27,17 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
     label: 'COMMAND CENTER',
     tagline: 'Opérations, escouades, disponibilités et missions : le clan s’organise ici.',
   },
+  discord: {
+    id: 'discord',
+    label: 'DISCORD CONTROL CENTER',
+    tagline: 'Lire les salons du serveur et parler au nom d’El Zobbot, avec chaque action attribuée.',
+  },
   admin: { id: 'admin', label: 'Administration', tagline: 'Les réglages du site, du bot et des accès.' },
 };
 
 /** Univers d'une page, d'après son adresse. */
 export function universeOf(href: string): UniverseId {
+  if (href.startsWith('/admin/discord')) return 'discord';
   if (href.startsWith('/admin')) return 'admin';
   if (href.startsWith('/progression')) return 'progress';
   if (href.startsWith('/commandement')) return 'command';

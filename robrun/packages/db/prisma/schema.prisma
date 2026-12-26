@@ -2276,3 +2276,50 @@ model NotificationPrefs {
   updatedAt       DateTime @default(now()) @updatedAt @db.Timestamptz(3)
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+/// Phase 13.7.3 — DISCORD CONTROL CENTER. Réglages (singleton, désactivé par défaut).
+model DiscordCenterSettings {
+  id                String   @id @default("center")
+  readEnabled       Boolean  @default(false)
+  sendEnabled       Boolean  @default(false)
+  /// Salons exclus du module (jamais lus ni écrits).
+  blockedChannelIds String[] @default([])
+  updatedBy         String?
+  updatedAt         DateTime @default(now()) @db.Timestamptz(3)
+}
+
+/// Brouillons et modèles d'envoi (contenu rédigé par l'administrateur, pas une copie de conversation).
+model DiscordCenterDraft {
+  id        String   @id @default(cuid())
+  /// DRAFT ou TEMPLATE.
+  kind      String
+  name      String
+  channelId String?
+  payload   Json     @default("{}")
+  createdBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([kind, updatedAt])
+}
+
+/// Journal d'envoi : identifiants et statut seulement (jamais le contenu). Auteur = User.id de l'administrateur.
+model DiscordCenterMessage {
+  id             String   @id @default(cuid())
+  /// SEND, REPLY, EDIT ou DELETE.
+  action         String
+  /// PENDING, SENT ou FAILED.
+  status         String   @default("PENDING")
+  channelId      String
+  messageId      String?
+  errorCode      String?
+  actorUserId    String
+  idempotencyKey String   @unique
+  collectiveMention Boolean @default(false)
+  attachments    Int      @default(0)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([channelId, createdAt])
+  @@index([actorUserId, createdAt])
+}

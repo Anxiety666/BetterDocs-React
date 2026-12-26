@@ -460,6 +460,7 @@ const SCENES: Record<SceneId, () => ReactNode> = {
   admin: Scene_admin,
   progress: Scene_progress,
   command: Scene_command,
+  discord: Scene_admin,
 };
 
 /** Contenu SVG (viewBox 640×300) de l'illustration d'un univers. */

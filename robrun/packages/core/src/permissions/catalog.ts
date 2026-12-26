@@ -370,6 +370,70 @@ export const PERMISSION_DEFINITIONS = [
       'Choisir le serveur de jeu actuel du clan dans la liste et l’associer à la session active, et voir les alertes de fermeture de serveur. Ne déclenche jamais de Wipe ni de remise à zéro financière.',
     sensitive: true,
   },
+  {
+    key: 'discord.channels.view',
+    kind: 'view',
+    label: 'Voir les salons Discord (DISCORD CONTROL CENTER)',
+    description:
+      'Parcourir les catégories, salons et fils du serveur Discord configuré et leurs détails. Aucun message privé n\u2019est jamais accessible.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.messages.read',
+    kind: 'view',
+    label: 'Lire les messages des salons Discord',
+    description:
+      'Consulter à la demande l\u2019historique des salons que le bot et vous pouvez voir sur Discord. Rien n\u2019est copié durablement.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.messages.send',
+    kind: 'create',
+    label: 'Écrire au nom d\u2019El Zobbot',
+    description:
+      'Envoyer un message, une réponse ou un embed dans un salon, sous l\u2019identité du bot. Chaque envoi est attribué à son auteur dans le journal.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.messages.edit_own',
+    kind: 'update',
+    label: 'Modifier les messages d\u2019El Zobbot',
+    description:
+      'Modifier un message publié par le bot (jamais celui d\u2019un membre).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.messages.delete_own',
+    kind: 'delete',
+    label: 'Supprimer les messages d\u2019El Zobbot',
+    description:
+      'Supprimer un message publié par le bot (jamais celui d\u2019un membre).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.attachments.send',
+    kind: 'create',
+    label: 'Envoyer des pièces jointes via El Zobbot',
+    description:
+      'Joindre des images et fichiers autorisés (liste fermée, contrôle du contenu) à un message du bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.audit.view',
+    kind: 'view',
+    label: 'Consulter le journal du DISCORD CONTROL CENTER',
+    description:
+      'Voir qui a envoyé, modifié ou supprimé quel message, dans quel salon et avec quel résultat (sans le contenu des conversations).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.settings.manage',
+    kind: 'admin',
+    label: 'Régler le DISCORD CONTROL CENTER',
+    description:
+      'Activer ou désactiver la lecture et l\u2019écriture, exclure des salons, régler les limites. Désactivé par défaut.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

@@ -378,6 +378,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/discord',
+    label: 'DISCORD CONTROL CENTER',
+    description:
+      'Lire les salons du serveur à la demande et publier sous l’identité d’El Zobbot : réponses, embeds, pièces jointes, brouillons et journal attribué.',
+    requires: ['admin.access', 'discord.channels.view'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Discord',
+    icon: 'cog',
+  },
+  {
     href: '/admin/automatisation',
     label: 'Centre d’automatisation',
     description:

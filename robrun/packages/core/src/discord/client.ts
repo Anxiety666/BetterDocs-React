@@ -1,11 +1,14 @@
 import { rebrandMessageBody, type Brand } from '../brand';
 import { discordNonce, fitMessageBody } from './message-limits';
 import { isSnowflake } from './snowflake';
+import { parseDiscordMessage, parseGuildChannel } from './message-data';
 import type {
   DiscordApplicationInfo,
   DiscordChannelData,
+  DiscordGuildChannel,
   DiscordMember,
   DiscordMessageBody,
+  DiscordMessageData,
   DiscordRoleData,
   DiscordUser,
   OAuthTokenResponse,
@@ -68,6 +71,8 @@ interface RequestSpec {
   form?: Record<string, string>;
   /** Corps JSON. */
   json?: unknown;
+  /** Corps multipart (pièces jointes) : l'en-tête de contenu et la frontière sont posés par `fetch`. */
+  multipart?: FormData;
   /** 404 attendu pour ces codes Discord => `null` plutôt qu'une erreur. */
   notFoundCodes?: number[];
 }
@@ -354,6 +359,144 @@ export class DiscordClient {
     });
   }
 
+  // ---------------------------------------------------------------- DISCORD CONTROL CENTER (phase 13.7.3) : lecture à la demande
+
+  /** Catégories, salons texte/annonces et forums du serveur (jamais les salons vocaux ni les messages privés). */
+  async listGuildChannelsAll(guildId: string): Promise<DiscordGuildChannel[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<unknown[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/channels`,
+      bucketKey: `guilds:${guildId}:channels`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de salons invalide');
+    return data.map(parseGuildChannel).filter((c): c is DiscordGuildChannel => c !== null);
+  }
+
+  /** Fils ACTIFS visibles par le bot (un fil privé n'y figure que si le bot en est membre : aucun contournement). */
+  async listActiveThreads(guildId: string): Promise<DiscordGuildChannel[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<{ threads?: unknown[] }>({
+      method: 'GET',
+      path: `/guilds/${guildId}/threads/active`,
+      bucketKey: `guilds:${guildId}:threads`,
+      auth: this.botAuth(),
+    });
+    if (!data || !Array.isArray(data.threads)) throw new DiscordUnavailableError('Liste de fils invalide');
+    return data.threads.map(parseGuildChannel).filter((c): c is DiscordGuildChannel => c !== null);
+  }
+
+  /** `null` si le salon n'existe pas (ou plus). */
+  async getChannel(channelId: string): Promise<DiscordGuildChannel | null> {
+    this.assertSnowflake(channelId);
+    const data = await this.request<unknown>({
+      method: 'GET',
+      path: `/channels/${channelId}`,
+      bucketKey: `channels:${channelId}`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_CHANNEL],
+    });
+    return data === null ? null : parseGuildChannel(data);
+  }
+
+  /**
+   * Messages d'un salon, du plus récent au plus ancien, avec pagination par curseur (`before` : plus anciens, `after` : plus récents).
+   * Un message dont la forme est inexploitable est ignoré. Nécessite « Voir le salon » et « Lire l'historique des messages ».
+   */
+  async listChannelMessages(
+    channelId: string,
+    opts: { limit?: number; before?: string; after?: string } = {},
+  ): Promise<DiscordMessageData[]> {
+    this.assertSnowflake(channelId);
+    const q = new URLSearchParams({ limit: String(Math.min(Math.max(opts.limit ?? 50, 1), 100)) });
+    if (opts.before) {
+      this.assertSnowflake(opts.before);
+      q.set('before', opts.before);
+    } else if (opts.after) {
+      this.assertSnowflake(opts.after);
+      q.set('after', opts.after);
+    }
+    const data = await this.request<unknown>({
+      method: 'GET',
+      path: `/channels/${channelId}/messages?${q.toString()}`,
+      bucketKey: `channels:${channelId}:messages:read`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de messages invalide');
+    return data.map((m) => parseDiscordMessage(m)).filter((m): m is DiscordMessageData => m !== null);
+  }
+
+  /** Un message précis ; `null` s'il n'existe plus. */
+  async getChannelMessage(channelId: string, messageId: string): Promise<DiscordMessageData | null> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(messageId);
+    const data = await this.request<unknown>({
+      method: 'GET',
+      path: `/channels/${channelId}/messages/${messageId}`,
+      bucketKey: `channels:${channelId}:messages:one`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_MESSAGE, UNKNOWN_CHANNEL],
+    });
+    return data === null ? null : parseDiscordMessage(data);
+  }
+
+  /** Émojis personnalisés du serveur (utilisables par le bot : disponibles, sans restriction de rôle ou rôle détenu). */
+  async listGuildEmojis(guildId: string): Promise<{ id: string; name: string; animated: boolean; available: boolean; roles: string[] }[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<unknown[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/emojis`,
+      bucketKey: `guilds:${guildId}:emojis`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste d\u2019émojis invalide');
+    return data.flatMap((raw) => {
+      const e = raw as Record<string, unknown>;
+      if (typeof e.id !== 'string' || !isSnowflake(e.id) || typeof e.name !== 'string') return [];
+      return [
+        {
+          id: e.id,
+          name: e.name.slice(0, 40),
+          animated: e.animated === true,
+          available: e.available !== false,
+          roles: Array.isArray(e.roles) ? e.roles.filter((r): r is string => typeof r === 'string' && isSnowflake(r)) : [],
+        },
+      ];
+    });
+  }
+
+  /**
+   * Publie un message avec pièces jointes éventuelles (multipart : `payload_json` + `files[n]`). Même garde-fous que
+   * `createMessage` (nonce, limites, `allowed_mentions` fourni par l'appelant).
+   */
+  async createMessageWithFiles(
+    channelId: string,
+    body: DiscordMessageBody,
+    nonce: string,
+    files: readonly { name: string; type: string; data: Uint8Array }[],
+  ): Promise<{ id: string }> {
+    this.assertSnowflake(channelId);
+    const payload = {
+      ...fitMessageBody(this.brandBody(body)),
+      nonce: discordNonce(nonce),
+      enforce_nonce: true,
+      attachments: files.map((f, i) => ({ id: i, filename: f.name })),
+    };
+    const form = new FormData();
+    form.append('payload_json', JSON.stringify(payload));
+    files.forEach((f, i) => form.append(`files[${i}]`, new Blob([Buffer.from(f.data)], { type: f.type }), f.name));
+    const data = await this.request<{ id?: unknown }>({
+      method: 'POST',
+      path: `/channels/${channelId}/messages`,
+      bucketKey: `channels:${channelId}:messages`,
+      auth: this.botAuth(),
+      multipart: form,
+    });
+    if (typeof data?.id !== 'string' || !isSnowflake(data.id)) throw new DiscordUnavailableError('Réponse message invalide');
+    return { id: data.id };
+  }
+
   // ---------------------------------------------------------------- diagnostic (commande `doctor`)
 
   /** Application associée au jeton du bot (identifiant, drapeaux d'intents, URI de redirection si exposées). `null` si le jeton est refusé. */
@@ -591,9 +734,12 @@ export class DiscordClient {
     const headers: Record<string, string> = { 'User-Agent': this.opts.userAgent, Accept: 'application/json' };
     if (spec.auth) headers.Authorization = `${spec.auth.type} ${spec.auth.token}`;
     let body: string | undefined;
+    let multipart: FormData | undefined;
     if (spec.form) {
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
       body = new URLSearchParams(spec.form).toString();
+    } else if (spec.multipart) {
+      multipart = spec.multipart;
     } else if (spec.json !== undefined) {
       headers['Content-Type'] = 'application/json';
       body = JSON.stringify(spec.json);
@@ -604,7 +750,7 @@ export class DiscordClient {
       return await this.fetchFn(`${this.opts.apiBase}${spec.path}`, {
         method: spec.method,
         headers,
-        body,
+        body: multipart ?? body,
         signal: controller.signal,
         redirect: 'error',
       });

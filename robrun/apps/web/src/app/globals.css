@@ -352,6 +352,39 @@ h3 {
 [data-u='command'] {
   --u: #c8d84a;
 }
+[data-u='discord'] {
+  --u: #7c8cf0;
+}
+/* DISCORD CONTROL CENTER (13.7.3) : colonnes, messages et sélection de salon. */
+.dcc-col {
+  border: 1px solid color-mix(in srgb, var(--u, #7c8cf0) 22%, transparent);
+  border-radius: 14px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--u, #7c8cf0) 5%, transparent);
+}
+.dcc-chan {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+}
+.dcc-chan:hover,
+.dcc-chan-on {
+  background: color-mix(in srgb, var(--u, #7c8cf0) 16%, transparent);
+}
+.dcc-msg {
+  display: flex;
+  gap: 12px;
+  border-radius: 10px;
+  padding: 8px;
+}
+.dcc-msg-bot {
+  background: color-mix(in srgb, var(--u, #7c8cf0) 8%, transparent);
+}
 [data-u] {
   --u-soft: color-mix(in srgb, var(--u) 16%, transparent);
   --u-line: color-mix(in srgb, var(--u) 38%, transparent);

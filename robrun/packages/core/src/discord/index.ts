@@ -3,3 +3,4 @@ export * from './types';
 export * from './snowflake';
 export * from './breaker';
 export * from './message-limits';
+export * from './message-data';

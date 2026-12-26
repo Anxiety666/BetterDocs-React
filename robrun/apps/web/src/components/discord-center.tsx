@@ -1,0 +1,1327 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from '@/lib/client-api';
+import { formatDate } from '@/lib/format';
+import { ErrorBox, Loading } from './ui/states';
+import { GameIcon } from './ui/game-icon';
+
+// ----------------------------------------------------------------------------------------------------------------- types (API)
+
+interface Access {
+  bot: { read: boolean; send: boolean; attach: boolean; embed: boolean; mentionEveryone: boolean };
+  you: { view: boolean; send: boolean };
+}
+interface Channel {
+  id: string;
+  name: string;
+  kind: 'text' | 'announcement' | 'forum' | 'category' | 'thread';
+  parentId: string | null;
+  position: number;
+  topic: string | null;
+  slowmode: number;
+  archived: boolean;
+  locked: boolean;
+  blocked: boolean;
+  container: boolean;
+  access: Access;
+}
+interface Overview {
+  disabled: boolean;
+  guild: { id: string; name: string | null };
+  settings: { readEnabled: boolean; sendEnabled: boolean; blockedChannelIds: string[] };
+  intents: { messageContent: 'enabled' | 'limited' | 'missing' | 'unknown' };
+  channels: Channel[];
+  roles: { id: string; name: string; color: number; mentionable: boolean }[];
+  emojis: { id: string; name: string; animated: boolean }[];
+  syncedAt: string;
+  can: Record<'read' | 'send' | 'attach' | 'edit' | 'delete' | 'audit' | 'settings' | 'smart', boolean>;
+  limits: { files: number; fileBytes: number; extensions: string[] };
+  collectivePhrase: string;
+  botId: string | null;
+}
+interface Msg {
+  id: string;
+  type: number;
+  content: string;
+  timestamp: string;
+  editedTimestamp: string | null;
+  author: { id: string; username: string; displayName: string; bot: boolean };
+  avatarUrl: string;
+  attachments: { id: string; filename: string; url: string | null; contentType: string | null; size: number }[];
+  embeds: {
+    title: string | null;
+    description: string | null;
+    color: number | null;
+    footerText: string | null;
+    imageUrl: string | null;
+    fields: { name: string; value: string }[];
+  }[];
+  reactions: { name: string; emojiId: string | null; count: number }[];
+  replyTo: { id: string; authorName: string; content: string } | null;
+  jump: string;
+}
+interface Page {
+  messages: Msg[];
+  hasMore: boolean;
+  contentHidden: boolean;
+  recent?: { id: string; status: 'PENDING' | 'SENT' | 'FAILED'; errorCode: string | null; at: string }[];
+}
+interface EmbedForm {
+  title: string;
+  description: string;
+  color: string;
+  url: string;
+  imageUrl: string;
+  footer: string;
+}
+interface Draft {
+  id: string;
+  kind: 'DRAFT' | 'TEMPLATE';
+  name: string;
+  channelId: string | null;
+  compose: { content: string; embeds: Partial<EmbedForm & { authorName: string }>[]; roleIds: string[]; everyone: boolean };
+}
+interface LogEntry {
+  at: string;
+  action: string;
+  status: string | null;
+  channelId: string | null;
+  actor: string;
+  errorCode: string | null;
+  collective: boolean;
+  attachments: number;
+}
+interface Preview {
+  body: { content?: string; embeds?: { title?: string; description?: string; color?: number }[] };
+  issues: string[];
+  needsCollectiveConfirmation: string[];
+  needsSensitiveConfirmation: string[];
+  attachments: { name: string; size: number }[];
+}
+
+const EMOJIS = ['👍', '🎉', '🔥', '✅', '⚠️', '📣', '🛡️', '⚔️', '💬', '🙏', '😀', '👀', '❤️', '🚀', '📌', '⏰'];
+const POLL_MS = 6000;
+const REFRESH_MS = 30000;
+const emptyEmbed: EmbedForm = { title: '', description: '', color: '#c0392b', url: '', imageUrl: '', footer: '' };
+const newKey = () => `dcc${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`.slice(0, 40).padEnd(16, '0');
+const KIND_LABEL: Record<Channel['kind'], string> = {
+  text: 'Salon',
+  announcement: 'Annonces',
+  forum: 'Forum',
+  category: 'Catégorie',
+  thread: 'Fil',
+};
+const KIND_MARK: Record<Channel['kind'], string> = { text: '#', announcement: '◈', forum: '▤', category: '', thread: '↳' };
+const ERR: Record<string, string> = {
+  module_desactive: 'Le module est désactivé dans les réglages.',
+  bot_sans_droit: 'Le bot n’a pas le droit nécessaire dans ce salon.',
+  droit_discord_manquant: 'Votre compte n’a pas ce droit sur Discord.',
+  salon_exclu: 'Ce salon est exclu par les réglages.',
+  discord_indisponible: 'Discord est injoignable pour le moment.',
+  jeton_bot_refuse: 'Discord refuse le jeton du bot.',
+  confirmation_requise: 'Confirmation explicite requise.',
+  confirmation_mention_collective: 'Mention collective : recopiez la phrase de confirmation.',
+};
+
+function Tag({ children, tone = 'dim' }: { children: React.ReactNode; tone?: 'dim' | 'ok' | 'warn' | 'bad' }) {
+  const cls = {
+    dim: 'border-line text-dim',
+    ok: 'border-emerald-500/40 text-emerald-300',
+    warn: 'border-amber-500/40 text-amber-300',
+    bad: 'border-crimson/50 text-signal',
+  }[tone];
+  return <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs ${cls}`}>{children}</span>;
+}
+
+function hexOf(n: number | null): string {
+  return n === null ? 'var(--u)' : `#${n.toString(16).padStart(6, '0')}`;
+}
+
+// ----------------------------------------------------------------------------------------------------------------- composant
+
+export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
+  const [ov, setOv] = useState<Overview | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [view, setView] = useState<'channels' | 'chat' | 'details'>('channels');
+  const [panel, setPanel] = useState<'details' | 'drafts' | 'journal' | 'settings'>('details');
+  const [filter, setFilter] = useState('');
+  const [unread, setUnread] = useState<Record<string, number>>({});
+  const [connected, setConnected] = useState(true);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
+
+  const load = useCallback(async () => {
+    const r = await api<Overview>('/api/admin/discord', csrfToken);
+    if (r.ok) {
+      setOv(r.data);
+      setError(null);
+      setConnected(true);
+    } else {
+      setError(ERR[r.code ?? ''] ?? r.message);
+      setConnected(r.status !== 0 && r.status !== 503);
+    }
+  }, [csrfToken]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  const channel = ov?.channels.find((c) => c.id === sel) ?? null;
+
+  if (!ov && !error) return <Loading label="Connexion à Discord…" />;
+  if (!ov) return <ErrorBox message={error ?? 'Indisponible'} onRetry={() => void load()} />;
+  if (ov.disabled)
+    return (
+      <div className="card flex flex-col items-center gap-3 p-8 text-center">
+        <GameIcon id="vide-recherche" size={96} />
+        <h2 className="text-lg font-medium">Le centre Discord est désactivé</h2>
+        <p className="max-w-prose text-sm text-dim">
+          Par défaut, rien n’est lu sur Discord. Activez la lecture dans les réglages pour consulter les salons à la demande.
+        </p>
+        {ov.can.settings && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
+      </div>
+    );
+
+  const roots = ov.channels.filter((c) => c.kind === 'category' || c.parentId === null || !ov.channels.some((p) => p.id === c.parentId));
+  const cats = roots.filter((c) => c.kind === 'category').sort((a, b) => a.position - b.position);
+  const childrenOf = (id: string | null) =>
+    ov.channels
+      .filter(
+        (c) =>
+          c.kind !== 'category' &&
+          (id === null ? !ov.channels.some((p) => p.id === c.parentId && p.kind === 'category') : c.parentId === id),
+      )
+      .filter((c) => c.name.toLowerCase().includes(filter.toLowerCase()))
+      .sort((a, b) => a.position - b.position);
+
+  const open = (id: string) => {
+    setSel(id);
+    setView('chat');
+    setUnread((u) => ({ ...u, [id]: 0 }));
+  };
+
+  const navButton = (c: Channel) => (
+    <li key={c.id}>
+      <button
+        type="button"
+        onClick={() => open(c.id)}
+        aria-current={sel === c.id ? 'true' : undefined}
+        className={`dcc-chan ${sel === c.id ? 'dcc-chan-on' : ''}`}
+      >
+        <span className="w-4 text-center text-dim" aria-hidden="true">
+          {KIND_MARK[c.kind]}
+        </span>
+        <span className="min-w-0 flex-1 truncate text-left">{c.name}</span>
+        {c.container && <Tag>conteneur</Tag>}
+        {c.locked && <Tag>verrouillé</Tag>}
+        {(unread[c.id] ?? 0) > 0 && (
+          <span
+            className="rounded-full bg-[var(--u)] px-1.5 text-xs font-medium text-black"
+            aria-label={`${unread[c.id]} nouveaux messages`}
+          >
+            {unread[c.id]}
+          </span>
+        )}
+      </button>
+    </li>
+  );
+
+  return (
+    <div className="dcc grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_19rem]" data-u="discord">
+      {/* Navigation */}
+      <nav aria-label="Salons du serveur" className={`dcc-col ${view === 'channels' ? '' : 'hidden lg:block'}`}>
+        <header className="mb-3 flex items-center gap-2">
+          <GameIcon id="emb-discord" size={32} />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{ov.guild.name ?? 'Serveur du clan'}</p>
+            <p className="flex items-center gap-1.5 text-xs text-dim">
+              <span className={`size-2 rounded-full ${connected ? 'bg-emerald-400' : 'bg-crimson'}`} aria-hidden="true" />
+              {connected ? 'Connecté' : 'Déconnecté'} · synchro {formatDate(lastSync ?? ov.syncedAt)}
+            </p>
+          </div>
+          <button type="button" className="btn-quiet !p-2" onClick={() => void load()} aria-label="Resynchroniser les salons">
+            ↻
+          </button>
+        </header>
+        <label className="sr-only" htmlFor="dcc-filter">
+          Filtrer les salons
+        </label>
+        <input id="dcc-filter" className="input mb-3" placeholder="Filtrer" value={filter} onChange={(e) => setFilter(e.target.value)} />
+        {ov.channels.length === 0 ? (
+          <p className="text-sm text-dim">Aucun salon accessible avec vos droits Discord.</p>
+        ) : (
+          <div className="space-y-4">
+            {childrenOf(null).length > 0 && <ul className="space-y-0.5">{childrenOf(null).map(navButton)}</ul>}
+            {cats.map((cat) => {
+              const items = childrenOf(cat.id);
+              if (items.length === 0 && filter) return null;
+              return (
+                <section key={cat.id}>
+                  <h3 className="mb-1 px-2 text-xs font-medium text-dim">{cat.name}</h3>
+                  <ul className="space-y-0.5">{items.map(navButton)}</ul>
+                </section>
+              );
+            })}
+          </div>
+        )}
+        {ov.intents.messageContent !== 'enabled' && ov.intents.messageContent !== 'unknown' && (
+          <p className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+            Intent « Message Content » {ov.intents.messageContent === 'limited' ? 'limité' : 'absent'} : le texte des messages des membres
+            peut apparaître vide.
+          </p>
+        )}
+      </nav>
+
+      {/* Conversation */}
+      <section aria-label="Conversation" className={`dcc-col min-w-0 ${view === 'chat' ? '' : 'hidden lg:block'}`}>
+        <div className="mb-2 flex items-center gap-2 lg:hidden">
+          <button type="button" className="btn-quiet" onClick={() => setView('channels')}>
+            ← Salons
+          </button>
+          {channel && (
+            <button type="button" className="btn-quiet ml-auto" onClick={() => setView('details')}>
+              Détails
+            </button>
+          )}
+        </div>
+        {!channel ? (
+          <div className="flex min-h-72 flex-col items-center justify-center gap-3 text-center">
+            <GameIcon id="vide-recherche" size={96} />
+            <p className="text-sm text-dim">Choisissez un salon pour lire ses messages. Rien n’est copié : tout est lu à la demande.</p>
+          </div>
+        ) : (
+          <Conversation
+            key={channel.id}
+            ov={ov}
+            channel={channel}
+            csrf={csrfToken}
+            onUnread={(n) => setUnread((u) => ({ ...u, [channel.id]: n }))}
+            onSync={(ok) => {
+              setConnected(ok);
+              if (ok) setLastSync(new Date());
+            }}
+          />
+        )}
+      </section>
+
+      {/* Détails */}
+      <aside aria-label="Détails du salon" className={`dcc-col ${view === 'details' ? '' : 'hidden lg:block'}`}>
+        <div className="mb-2 flex items-center gap-2 lg:hidden">
+          <button type="button" className="btn-quiet" onClick={() => setView('chat')}>
+            ← Conversation
+          </button>
+        </div>
+        <div role="tablist" aria-label="Panneau" className="mb-3 flex flex-wrap gap-1">
+          {(
+            [
+              ['details', 'Salon', true],
+              ['drafts', 'Brouillons', ov.can.send],
+              ['journal', 'Journal', ov.can.audit],
+              ['settings', 'Réglages', ov.can.settings],
+            ] as const
+          )
+            .filter((t) => t[2])
+            .map(([id, label]) => (
+              <button
+                key={id}
+                role="tab"
+                type="button"
+                aria-selected={panel === id}
+                className={`btn-quiet ${panel === id ? 'dcc-chan-on' : ''}`}
+                onClick={() => setPanel(id)}
+              >
+                {label}
+              </button>
+            ))}
+        </div>
+        {panel === 'details' && <Details channel={channel} ov={ov} />}
+        {panel === 'drafts' && <DraftsPanel csrf={csrfToken} channelId={sel} />}
+        {panel === 'journal' && <JournalPanel csrf={csrfToken} />}
+        {panel === 'settings' && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
+      </aside>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------------------------------------------- détails
+
+function Details({ channel, ov }: { channel: Channel | null; ov: Overview }) {
+  if (!channel) return <p className="text-sm text-dim">Aucun salon sélectionné.</p>;
+  const yes = (v: boolean) => <Tag tone={v ? 'ok' : 'bad'}>{v ? 'oui' : 'non'}</Tag>;
+  return (
+    <div className="space-y-3 text-sm">
+      <div>
+        <h2 className="text-base font-medium">
+          {KIND_MARK[channel.kind]} {channel.name}
+        </h2>
+        <p className="text-dim">{KIND_LABEL[channel.kind]}</p>
+      </div>
+      {channel.topic && <p className="text-dim">{channel.topic}</p>}
+      <dl className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2">
+        <dt>Le bot peut lire</dt>
+        <dd>{yes(channel.access.bot.read)}</dd>
+        <dt>Le bot peut écrire</dt>
+        <dd>{yes(channel.access.bot.send)}</dd>
+        <dt>Le bot peut joindre des fichiers</dt>
+        <dd>{yes(channel.access.bot.attach)}</dd>
+        <dt>Vous voyez ce salon sur Discord</dt>
+        <dd>{yes(channel.access.you.view)}</dd>
+        <dt>Vous pouvez y écrire sur Discord</dt>
+        <dd>{yes(channel.access.you.send)}</dd>
+        {channel.slowmode > 0 && (
+          <>
+            <dt>Mode lent</dt>
+            <dd>{channel.slowmode} s</dd>
+          </>
+        )}
+      </dl>
+      <p className="text-xs text-dim">
+        Les messages sont publiés sous l’identité d’El Zobbot, jamais sous celle d’un membre. Aucun message privé n’est accessible. Droit de
+        lecture : {ov.can.read ? 'accordé' : 'non accordé'} · d’écriture :{' '}
+        {ov.can.send && ov.settings.sendEnabled ? 'accordé' : 'non accordé'}.
+      </p>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------------------------------------------------------- conversation
+
+function Conversation({
+  ov,
+  channel,
+  csrf,
+  onUnread,
+  onSync,
+}: {
+  ov: Overview;
+  channel: Channel;
+  csrf: string;
+  onUnread: (n: number) => void;
+  onSync: (ok: boolean) => void;
+}) {
+  const [msgs, setMsgs] = useState<Msg[] | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [recent, setRecent] = useState<NonNullable<Page['recent']>>([]);
+  const [err, setErr] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const [reply, setReply] = useState<Msg | null>(null);
+  const [editing, setEditing] = useState<Msg | null>(null);
+  const [away, setAway] = useState(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  const msgsRef = useRef<Msg[] | null>(null);
+  useEffect(() => {
+    msgsRef.current = msgs;
+  }, [msgs]);
+  const base = `/api/admin/discord/channels/${channel.id}/messages`;
+  const canRead = ov.can.read && !channel.container;
+
+  const initial = useCallback(async () => {
+    const r = await api<Page>(`${base}?limit=50`, csrf);
+    if (!r.ok) {
+      setErr(ERR[r.code ?? ''] ?? r.message);
+      onSync(r.status !== 0 && r.status !== 503);
+      return;
+    }
+    setErr(null);
+    setMsgs(r.data.messages);
+    setHasMore(r.data.hasMore);
+    setHidden(r.data.contentHidden);
+    setRecent(r.data.recent ?? []);
+    onSync(true);
+    requestAnimationFrame(() => listRef.current?.scrollTo({ top: listRef.current.scrollHeight }));
+  }, [base, csrf, onSync]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (canRead) void initial();
+  }, [canRead, initial]);
+
+  // Nouveaux messages (suivi par interrogation courte, seulement onglet visible) + rafraîchissement périodique (modifiés / supprimés).
+  useEffect(() => {
+    if (!canRead || !msgs) return;
+    const poll = async () => {
+      if (document.hidden) return;
+      const cur = msgsRef.current;
+      const last = cur?.at(-1)?.id;
+      if (!last) return;
+      const r = await api<Page>(`${base}?after=${last}&limit=50`, csrf);
+      if (!r.ok) return onSync(r.status !== 0 && r.status !== 503);
+      onSync(true);
+      if (r.data.messages.length) {
+        setMsgs((m) => [...(m ?? []), ...r.data.messages.filter((x) => !(m ?? []).some((y) => y.id === x.id))]);
+        const el = listRef.current;
+        const nearBottom = el ? el.scrollHeight - el.scrollTop - el.clientHeight < 120 : true;
+        if (nearBottom) requestAnimationFrame(() => el?.scrollTo({ top: el.scrollHeight }));
+        else onUnread(r.data.messages.length);
+        setAway(!nearBottom);
+      }
+    };
+    const refresh = async () => {
+      if (document.hidden) return;
+      const r = await api<Page>(`${base}?limit=50`, csrf);
+      if (!r.ok) return onSync(r.status !== 0 && r.status !== 503);
+      const fresh = r.data.messages;
+      const ids = new Set(fresh.map((m) => m.id));
+      const oldest = fresh[0]?.id;
+      setMsgs((m) =>
+        (m ?? [])
+          .filter((x) => !oldest || BigInt(x.id) < BigInt(oldest) || ids.has(x.id))
+          .map((x) => fresh.find((f) => f.id === x.id) ?? x)
+          .concat(fresh.filter((f) => !(m ?? []).some((x) => x.id === f.id))),
+      );
+      setRecent(r.data.recent ?? []);
+    };
+    const a = setInterval(() => void poll(), POLL_MS);
+    const b = setInterval(() => void refresh(), REFRESH_MS);
+    return () => {
+      clearInterval(a);
+      clearInterval(b);
+    };
+  }, [canRead, msgs !== null, base, csrf]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function older() {
+    const first = msgs?.[0]?.id;
+    if (!first) return;
+    const r = await api<Page>(`${base}?before=${first}&limit=50`, csrf);
+    if (r.ok) {
+      setMsgs((m) => [...r.data.messages, ...(m ?? [])]);
+      setHasMore(r.data.hasMore);
+    } else setErr(r.message);
+  }
+
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    if (!t || !msgs) return msgs;
+    return msgs.filter((m) =>
+      `${m.content} ${m.author.displayName} ${m.attachments.map((a) => a.filename).join(' ')} ${m.embeds.map((e) => `${e.title ?? ''} ${e.description ?? ''}`).join(' ')}`
+        .toLowerCase()
+        .includes(t),
+    );
+  }, [msgs, q]);
+
+  if (channel.container)
+    return (
+      <div className="flex min-h-48 flex-col items-center justify-center gap-2 text-center text-sm text-dim">
+        <GameIcon id="vide-recherche" size={72} />
+        {KIND_LABEL[channel.kind]} : contenant de salons ou de fils, sans message à lire ici.
+      </div>
+    );
+  if (!ov.can.read) return <p className="text-sm text-dim">La lecture des messages demande la permission « Lire les messages ».</p>;
+
+  return (
+    <div className="flex min-h-[28rem] flex-col gap-3">
+      <header className="flex flex-wrap items-center gap-2">
+        <h2 className="text-base font-medium">
+          {KIND_MARK[channel.kind]} {channel.name}
+        </h2>
+        {channel.archived && <Tag tone="warn">archivé</Tag>}
+        <input
+          className="input ml-auto max-w-56"
+          type="search"
+          placeholder="Rechercher parmi les messages chargés"
+          aria-label="Rechercher parmi les messages chargés"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </header>
+      {hidden && (
+        <p role="status" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs">
+          Le texte des messages des membres est vide : l’intent « Message Content » n’est probablement pas activé pour El Zobbot (voir le
+          guide de configuration).
+        </p>
+      )}
+      {err && <ErrorBox message={err} onRetry={() => void initial()} />}
+      {!msgs && !err && <Loading label="Lecture du salon…" />}
+      {msgs && (
+        <ol ref={listRef} className="dcc-feed max-h-[60vh] space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label="Messages">
+          {hasMore && !q && (
+            <li>
+              <button type="button" className="btn-quiet w-full" onClick={() => void older()}>
+                Charger des messages plus anciens
+              </button>
+            </li>
+          )}
+          {shown?.length === 0 && (
+            <li className="py-8 text-center text-sm text-dim">
+              {q ? 'Aucun message chargé ne correspond.' : 'Aucun message dans ce salon.'}
+            </li>
+          )}
+          {shown?.map((m) => (
+            <MessageRow
+              key={m.id}
+              m={m}
+              mine={m.author.id === ov.botId}
+              canEdit={ov.can.edit && ov.can.send}
+              canDelete={ov.can.delete && ov.can.send}
+              onReply={() => setReply(m)}
+              onEdit={() => setEditing(m)}
+              csrf={csrf}
+              channelId={channel.id}
+              onChanged={() => void initial()}
+            />
+          ))}
+        </ol>
+      )}
+      {away && (
+        <button
+          type="button"
+          className="btn-quiet self-center"
+          onClick={() => {
+            listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+            setAway(false);
+            onUnread(0);
+          }}
+        >
+          ↓ Nouveaux messages
+        </button>
+      )}
+      {recent.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5 text-xs" aria-label="Vos derniers envois">
+          {recent.slice(0, 4).map((r) => (
+            <li key={r.id}>
+              <Tag tone={r.status === 'SENT' ? 'ok' : r.status === 'PENDING' ? 'warn' : 'bad'}>
+                {r.status === 'SENT' ? 'Envoyé' : r.status === 'PENDING' ? 'En attente' : `Erreur${r.errorCode ? ` (${r.errorCode})` : ''}`}{' '}
+                · {formatDate(r.at)}
+              </Tag>
+            </li>
+          ))}
+        </ul>
+      )}
+      {ov.can.send && ov.settings.sendEnabled && channel.access.bot.send ? (
+        <Composer
+          key={editing?.id ?? 'new'}
+          ov={ov}
+          channel={channel}
+          csrf={csrf}
+          reply={reply}
+          editing={editing}
+          onCancel={() => {
+            setReply(null);
+            setEditing(null);
+          }}
+          onSent={() => {
+            setReply(null);
+            setEditing(null);
+            void initial();
+          }}
+        />
+      ) : (
+        <p className="text-xs text-dim">
+          Écriture indisponible :{' '}
+          {!ov.settings.sendEnabled
+            ? 'envoi désactivé dans les réglages'
+            : !ov.can.send
+              ? 'permission manquante'
+              : 'le bot ne peut pas écrire dans ce salon'}
+          .
+        </p>
+      )}
+    </div>
+  );
+}
+
+function MessageRow({
+  m,
+  mine,
+  canEdit,
+  canDelete,
+  onReply,
+  onEdit,
+  csrf,
+  channelId,
+  onChanged,
+}: {
+  m: Msg;
+  mine: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  onReply: () => void;
+  onEdit: () => void;
+  csrf: string;
+  channelId: string;
+  onChanged: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  async function remove() {
+    if (!window.confirm('Supprimer ce message d’El Zobbot sur Discord ?')) return;
+    setBusy(true);
+    await api(`/api/admin/discord/channels/${channelId}/messages/${m.id}`, csrf, {
+      method: 'DELETE',
+      json: { idempotencyKey: newKey(), confirm: true },
+    });
+    setBusy(false);
+    onChanged();
+  }
+  return (
+    <li className={`dcc-msg ${mine ? 'dcc-msg-bot' : ''}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- avatar Discord (cdn.discordapp.com, autorisé par la CSP) */}
+      <img src={m.avatarUrl} alt="" width={36} height={36} loading="lazy" className="size-9 shrink-0 rounded-full" />
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
+          <strong className="font-medium">{m.author.displayName}</strong>
+          {m.author.bot && <Tag tone="ok">BOT</Tag>}
+          <time className="text-xs text-dim" dateTime={m.timestamp}>
+            {formatDate(m.timestamp)}
+          </time>
+          {m.editedTimestamp && <span className="text-xs text-dim">(modifié)</span>}
+        </p>
+        {m.replyTo && (
+          <p className="my-1 truncate border-l-2 border-line pl-2 text-xs text-dim">
+            ↪ {m.replyTo.authorName} : {m.replyTo.content || 'pièce jointe'}
+          </p>
+        )}
+        {m.content && <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>}
+        {m.attachments.map((a) => (
+          <p key={a.id} className="text-xs">
+            📎{' '}
+            {a.url ? (
+              <a className="underline" href={a.url} target="_blank" rel="noopener noreferrer">
+                {a.filename}
+              </a>
+            ) : (
+              a.filename
+            )}{' '}
+            ({Math.ceil(a.size / 1024)} Ko)
+          </p>
+        ))}
+        {m.embeds.map((e, i) => (
+          <div key={i} className="my-1 max-w-md rounded-md border-l-4 bg-white/5 p-2 text-sm" style={{ borderColor: hexOf(e.color) }}>
+            {e.title && <p className="font-medium">{e.title}</p>}
+            {e.description && <p className="whitespace-pre-wrap text-dim">{e.description}</p>}
+            {e.fields.map((f, j) => (
+              <p key={j} className="text-xs">
+                <strong>{f.name}</strong> {f.value}
+              </p>
+            ))}
+            {e.footerText && <p className="mt-1 text-xs text-dim">{e.footerText}</p>}
+          </div>
+        ))}
+        {m.reactions.length > 0 && (
+          <p className="mt-1 flex flex-wrap gap-1 text-xs">
+            {m.reactions.map((r, i) => (
+              <Tag key={i}>
+                {r.emojiId ? `:${r.name}:` : r.name} {r.count}
+              </Tag>
+            ))}
+          </p>
+        )}
+        <p className="mt-1 flex flex-wrap gap-3 text-xs text-dim">
+          <button type="button" className="underline" onClick={onReply}>
+            Répondre
+          </button>
+          <a className="underline" href={m.jump} target="_blank" rel="noopener noreferrer">
+            Ouvrir dans Discord
+          </a>
+          {mine && canEdit && (
+            <button type="button" className="underline" onClick={onEdit}>
+              Modifier
+            </button>
+          )}
+          {mine && canDelete && (
+            <button type="button" className="underline" disabled={busy} onClick={() => void remove()}>
+              Supprimer
+            </button>
+          )}
+        </p>
+      </div>
+    </li>
+  );
+}
+
+// ----------------------------------------------------------------------------------------------------------------- éditeur
+
+function Composer({
+  ov,
+  channel,
+  csrf,
+  reply,
+  editing,
+  onCancel,
+  onSent,
+}: {
+  ov: Overview;
+  channel: Channel;
+  csrf: string;
+  reply: Msg | null;
+  editing: Msg | null;
+  onCancel: () => void;
+  onSent: () => void;
+}) {
+  const [content, setContent] = useState(editing?.content ?? '');
+  const [embeds, setEmbeds] = useState<EmbedForm[]>(
+    editing?.embeds.length
+      ? editing.embeds.map((e) => ({
+          ...emptyEmbed,
+          title: e.title ?? '',
+          description: e.description ?? '',
+          footer: e.footerText ?? '',
+          color: e.color === null ? emptyEmbed.color : hexOf(e.color),
+        }))
+      : [],
+  );
+  const [roles, setRoles] = useState<string[]>([]);
+  const [everyone, setEveryone] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [tpl, setTpl] = useState('');
+  const [smart, setSmart] = useState<{ id: string; name: string }[]>([]);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [phrase, setPhrase] = useState('');
+  const [sensitive, setSensitive] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
+  const key = useRef(newKey());
+  const area = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (!ov.can.smart) return;
+    void api<{ smartTemplates: { id: string; name: string }[] }>('/api/admin/discord/drafts', csrf).then(
+      (r) => r.ok && setSmart(r.data.smartTemplates),
+    );
+  }, [ov.can.smart, csrf]);
+
+  const compose = () => ({
+    content,
+    embeds: embeds.map((e) => ({
+      ...(e.title && { title: e.title }),
+      ...(e.description && { description: e.description }),
+      ...(e.color && { color: e.color }),
+      ...(e.url && { url: e.url }),
+      ...(e.imageUrl && { imageUrl: e.imageUrl }),
+      ...(e.footer && { footer: e.footer }),
+    })),
+    replyToId: editing ? null : (reply?.id ?? null),
+    roleIds: roles,
+    everyone,
+    workshopTemplateId: tpl || null,
+  });
+
+  const body = (extra: Record<string, unknown>) => {
+    if (files.length === 0) return { json: { compose: compose(), ...extra } };
+    return null;
+  };
+
+  async function call(path: string, extra: Record<string, unknown>, method: 'POST' | 'PATCH' = 'POST') {
+    const b = body(extra);
+    if (b) return api<Record<string, unknown>>(path, csrf, { method, json: b.json });
+    const form = new FormData();
+    form.set('payload', JSON.stringify({ compose: compose(), ...extra }));
+    files.forEach((f) => form.append('files', f));
+    try {
+      const res = await fetch(path, { method, credentials: 'same-origin', body: form, headers: { 'x-csrf-token': csrf } });
+      const j = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      return res.ok
+        ? ({ ok: true, data: j } as const)
+        : ({
+            ok: false,
+            status: res.status,
+            code: typeof j.erreur === 'string' ? j.erreur : null,
+            message: typeof j.message === 'string' ? j.message : 'Erreur',
+            body: j,
+          } as const);
+    } catch {
+      return { ok: false, status: 0, code: null, message: 'Réseau indisponible.', body: {} } as const;
+    }
+  }
+
+  async function doPreview() {
+    setBusy(true);
+    setMsg(null);
+    const r = await call(`/api/admin/discord/channels/${channel.id}/preview`, { idempotencyKey: key.current });
+    setBusy(false);
+    if (r.ok) setPreview(r.data as unknown as Preview);
+    else {
+      setPreview(null);
+      setMsg({ tone: 'bad', text: ERR[r.code ?? ''] ?? r.message });
+    }
+  }
+
+  async function doSend() {
+    setBusy(true);
+    setMsg(null);
+    const r = editing
+      ? await call(`/api/admin/discord/channels/${channel.id}/messages/${editing.id}`, { idempotencyKey: key.current }, 'PATCH')
+      : await call(`/api/admin/discord/channels/${channel.id}/messages`, {
+          idempotencyKey: key.current,
+          confirm: { collective: phrase || null, sensitive },
+        });
+    setBusy(false);
+    if (r.ok) {
+      setMsg({ tone: 'ok', text: editing ? 'Message modifié.' : 'Message envoyé sous l’identité d’El Zobbot.' });
+      key.current = newKey();
+      setContent('');
+      setEmbeds([]);
+      setFiles([]);
+      setPreview(null);
+      setPhrase('');
+      setSensitive(false);
+      setEveryone(false);
+      setRoles([]);
+      onSent();
+    } else {
+      key.current = r.status === 429 || r.status === 0 || r.status >= 500 ? key.current : newKey();
+      if (r.status === 422) await doPreview();
+      setMsg({ tone: 'bad', text: ERR[r.code ?? ''] ?? r.message });
+    }
+  }
+
+  const need = preview ? preview.needsCollectiveConfirmation.length > 0 || preview.needsSensitiveConfirmation.length > 0 : false;
+  const ready =
+    !!preview &&
+    (preview.needsCollectiveConfirmation.length === 0 || phrase === ov.collectivePhrase) &&
+    (preview.needsSensitiveConfirmation.length === 0 || sensitive);
+  const insert = (t: string) => {
+    const el = area.current;
+    const at = el?.selectionStart ?? content.length;
+    setContent((c) => `${c.slice(0, at)}${t}${c.slice(at)}`);
+    el?.focus();
+  };
+
+  return (
+    <form
+      className="dcc-composer space-y-3 rounded-xl border border-line p-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void doPreview();
+      }}
+      aria-label={editing ? 'Modifier le message' : 'Nouveau message'}
+    >
+      <p className="flex flex-wrap items-center gap-2 text-xs text-dim">
+        {editing ? 'Modification d’un message d’El Zobbot' : `Publier dans #${channel.name} en tant qu’El Zobbot`}
+        {reply && !editing && (
+          <Tag>
+            Réponse à {reply.author.displayName}{' '}
+            <button type="button" className="ml-1 underline" onClick={onCancel}>
+              annuler
+            </button>
+          </Tag>
+        )}
+        {editing && (
+          <button type="button" className="underline" onClick={onCancel}>
+            annuler
+          </button>
+        )}
+      </p>
+      <label className="sr-only" htmlFor="dcc-text">
+        Message
+      </label>
+      <textarea
+        id="dcc-text"
+        ref={area}
+        className="input min-h-24 w-full"
+        maxLength={2000}
+        placeholder="Votre message (2000 caractères maximum)"
+        value={content}
+        onChange={(e) => {
+          setContent(e.target.value);
+          setPreview(null);
+        }}
+      />
+      <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Émojis">
+        {EMOJIS.map((e) => (
+          <button key={e} type="button" className="btn-quiet !px-2 !py-1" onClick={() => insert(e)} aria-label={`Insérer ${e}`}>
+            {e}
+          </button>
+        ))}
+        {ov.emojis.length > 0 && (
+          <select
+            className="input !w-auto"
+            aria-label="Émoji du serveur"
+            value=""
+            onChange={(e) => {
+              const x = ov.emojis.find((m) => m.id === e.target.value);
+              if (x) insert(`<${x.animated ? 'a' : ''}:${x.name}:${x.id}>`);
+            }}
+          >
+            <option value="">Émoji du serveur…</option>
+            {ov.emojis.map((x) => (
+              <option key={x.id} value={x.id}>
+                :{x.name}:
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {embeds.map((e, i) => (
+        <fieldset key={i} className="space-y-2 rounded-lg border border-line p-2">
+          <legend className="px-1 text-xs text-dim">Embed {i + 1}</legend>
+          <input
+            className="input w-full"
+            placeholder="Titre"
+            maxLength={256}
+            value={e.title}
+            onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, title: ev.target.value } : x)))}
+            aria-label="Titre de l’embed"
+          />
+          <textarea
+            className="input w-full"
+            placeholder="Description"
+            maxLength={4096}
+            value={e.description}
+            onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, description: ev.target.value } : x)))}
+            aria-label="Description de l’embed"
+          />
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              className="input"
+              type="color"
+              value={e.color}
+              onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, color: ev.target.value } : x)))}
+              aria-label="Couleur"
+            />
+            <input
+              className="input"
+              placeholder="Pied de l’embed"
+              maxLength={2048}
+              value={e.footer}
+              onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, footer: ev.target.value } : x)))}
+              aria-label="Pied de l’embed"
+            />
+            <input
+              className="input"
+              placeholder="Lien (https)"
+              value={e.url}
+              onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, url: ev.target.value } : x)))}
+              aria-label="Lien de l’embed"
+            />
+            <input
+              className="input"
+              placeholder="Image (https)"
+              value={e.imageUrl}
+              onChange={(ev) => setEmbeds((a) => a.map((x, j) => (j === i ? { ...x, imageUrl: ev.target.value } : x)))}
+              aria-label="Image de l’embed"
+            />
+          </div>
+          <button
+            type="button"
+            className="btn-quiet"
+            onClick={() => {
+              setEmbeds((a) => a.filter((_, j) => j !== i));
+              setPreview(null);
+            }}
+          >
+            Retirer l’embed
+          </button>
+        </fieldset>
+      ))}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {embeds.length < 3 && channel.access.bot.embed && (
+          <button type="button" className="btn-quiet" onClick={() => setEmbeds((a) => [...a, { ...emptyEmbed }])}>
+            + Embed
+          </button>
+        )}
+        {ov.can.attach && channel.access.bot.attach && !editing && (
+          <label className="btn-quiet cursor-pointer">
+            + Fichier
+            <input
+              type="file"
+              className="sr-only"
+              multiple
+              accept=".png,.jpg,.jpeg,.gif,.webp,.pdf,.txt"
+              onChange={(e) => {
+                setFiles(Array.from(e.target.files ?? []).slice(0, ov.limits.files));
+                setPreview(null);
+              }}
+            />
+          </label>
+        )}
+        {smart.length > 0 && (
+          <select
+            className="input !w-auto"
+            aria-label="Modèle de l’atelier SMART"
+            value={tpl}
+            onChange={(e) => {
+              setTpl(e.target.value);
+              setPreview(null);
+            }}
+          >
+            <option value="">Atelier SMART : aucun</option>
+            {smart.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+      {files.length > 0 && (
+        <p className="text-xs text-dim">Pièces jointes : {files.map((f) => f.name).join(', ')} (types et poids vérifiés à l’envoi)</p>
+      )}
+
+      {!editing && (
+        <details className="text-sm">
+          <summary className="cursor-pointer py-1 text-dim">Mentions (rôles, @everyone)</summary>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {ov.roles
+              .filter((r) => r.mentionable)
+              .slice(0, 20)
+              .map((r) => (
+                <label key={r.id} className="flex items-center gap-1 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={roles.includes(r.id)}
+                    onChange={() => {
+                      setRoles((a) => (a.includes(r.id) ? a.filter((x) => x !== r.id) : [...a, r.id].slice(0, 10)));
+                      setContent((c) => (c.includes(`<@&${r.id}>`) ? c : `${c}${c ? ' ' : ''}<@&${r.id}>`));
+                      setPreview(null);
+                    }}
+                  />
+                  @{r.name}
+                </label>
+              ))}
+            <label className="flex items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                checked={everyone}
+                onChange={(e) => {
+                  setEveryone(e.target.checked);
+                  setPreview(null);
+                }}
+                disabled={!channel.access.bot.mentionEveryone}
+              />
+              Autoriser @everyone / @here {!channel.access.bot.mentionEveryone && '(droit du bot manquant)'}
+            </label>
+          </div>
+        </details>
+      )}
+
+      {preview && (
+        <div className="rounded-lg border border-line bg-white/5 p-3 text-sm" aria-label="Aperçu">
+          <p className="mb-1 text-xs text-dim">Aperçu (rien n’est encore envoyé)</p>
+          {preview.body.content && <p className="whitespace-pre-wrap break-words">{preview.body.content}</p>}
+          {preview.body.embeds?.map((e, i) => (
+            <div
+              key={i}
+              className="my-1 rounded border-l-4 bg-black/20 p-2"
+              style={{ borderColor: e.color !== undefined ? hexOf(e.color) : 'var(--u)' }}
+            >
+              {e.title && <p className="font-medium">{e.title}</p>}
+              {e.description && <p className="whitespace-pre-wrap text-dim">{e.description}</p>}
+            </div>
+          ))}
+          {preview.attachments.map((a) => (
+            <p key={a.name} className="text-xs">
+              📎 {a.name}
+            </p>
+          ))}
+          {preview.issues.map((s) => (
+            <p key={s} className="text-xs text-amber-300">
+              ⚠ {s}
+            </p>
+          ))}
+          {preview.needsCollectiveConfirmation.length > 0 && (
+            <label className="mt-2 block text-xs">
+              Mention collective ({preview.needsCollectiveConfirmation.join(', ')}). Recopiez : <code>{ov.collectivePhrase}</code>
+              <input className="input mt-1 w-full" value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="off" />
+            </label>
+          )}
+          {preview.needsSensitiveConfirmation.length > 0 && (
+            <label className="mt-2 flex items-start gap-2 text-xs">
+              <input type="checkbox" checked={sensitive} onChange={(e) => setSensitive(e.target.checked)} />
+              <span>{preview.needsSensitiveConfirmation.join(' ')} Je confirme la publication.</span>
+            </label>
+          )}
+        </div>
+      )}
+      {msg && (
+        <p role="status" className={`text-sm ${msg.tone === 'ok' ? 'text-emerald-300' : 'text-signal'}`}>
+          {msg.text}
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="btn" disabled={busy || (!content.trim() && embeds.length === 0 && files.length === 0)}>
+          Prévisualiser
+        </button>
+        <button type="button" className="btn btn-primary" disabled={busy || !preview || (need && !ready)} onClick={() => void doSend()}>
+          {busy ? 'Envoi…' : editing ? 'Enregistrer la modification' : 'Envoyer comme El Zobbot'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ----------------------------------------------------------------------------------------------------------------- brouillons, journal, réglages
+
+function DraftsPanel({ csrf, channelId }: { csrf: string; channelId: string | null }) {
+  const [list, setList] = useState<Draft[] | null>(null);
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  const [kind, setKind] = useState<'DRAFT' | 'TEMPLATE'>('TEMPLATE');
+  const [err, setErr] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    const r = await api<{ drafts: Draft[] }>('/api/admin/discord/drafts', csrf);
+    if (r.ok) setList(r.data.drafts);
+    else setErr(r.message);
+  }, [csrf]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+  async function save() {
+    const r = await api('/api/admin/discord/drafts', csrf, {
+      method: 'POST',
+      json: { kind, name, channelId: kind === 'DRAFT' ? channelId : null, compose: { content: text } },
+    });
+    if (r.ok) {
+      setName('');
+      setText('');
+      setErr(null);
+      void load();
+    } else setErr(r.message);
+  }
+  async function del(id: string) {
+    await api(`/api/admin/discord/drafts?id=${id}`, csrf, { method: 'DELETE' });
+    void load();
+  }
+  if (err && !list) return <ErrorBox message={err} onRetry={() => void load()} />;
+  if (!list) return <Loading />;
+  return (
+    <div className="space-y-3 text-sm">
+      <p className="text-xs text-dim">
+        Brouillons et modèles : seul le texte que vous écrivez ici est enregistré, jamais une conversation.
+      </p>
+      {list.length === 0 && <p className="text-dim">Aucun brouillon ni modèle.</p>}
+      <ul className="space-y-2">
+        {list.map((d) => (
+          <li key={d.id} className="rounded-lg border border-line p-2">
+            <p className="flex items-center gap-2">
+              <strong className="font-medium">{d.name}</strong>
+              <Tag>{d.kind === 'TEMPLATE' ? 'modèle' : 'brouillon'}</Tag>
+            </p>
+            <p className="line-clamp-2 text-xs text-dim">{d.compose.content}</p>
+            <button type="button" className="mt-1 text-xs underline" onClick={() => void navigator.clipboard.writeText(d.compose.content)}>
+              Copier le texte
+            </button>{' '}
+            <button type="button" className="mt-1 text-xs underline" onClick={() => void del(d.id)}>
+              Supprimer
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-2 border-t border-line pt-3">
+        <input
+          className="input w-full"
+          placeholder="Nom (80 car. max)"
+          maxLength={80}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          aria-label="Nom du brouillon"
+        />
+        <textarea
+          className="input w-full"
+          placeholder="Texte"
+          maxLength={2000}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-label="Texte du brouillon"
+        />
+        <select className="input w-full" value={kind} onChange={(e) => setKind(e.target.value as 'DRAFT' | 'TEMPLATE')} aria-label="Type">
+          <option value="TEMPLATE">Modèle réutilisable</option>
+          <option value="DRAFT">Brouillon (lié au salon ouvert)</option>
+        </select>
+        {err && <p className="text-xs text-signal">{err}</p>}
+        <button type="button" className="btn" disabled={!name.trim() || !text.trim()} onClick={() => void save()}>
+          Enregistrer
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function JournalPanel({ csrf }: { csrf: string }) {
+  const [rows, setRows] = useState<LogEntry[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => {
+    void api<{ entries: LogEntry[] }>('/api/admin/discord/log', csrf).then((r) => (r.ok ? setRows(r.data.entries) : setErr(r.message)));
+  }, [csrf]);
+  if (err) return <ErrorBox message={err} />;
+  if (!rows) return <Loading />;
+  if (rows.length === 0) return <p className="text-sm text-dim">Aucune action enregistrée.</p>;
+  const label: Record<string, string> = {
+    SEND: 'Envoi',
+    REPLY: 'Réponse',
+    EDIT: 'Modification',
+    DELETE: 'Suppression',
+    SETTINGS: 'Réglages',
+    OPEN: 'Ouverture',
+  };
+  return (
+    <ul className="space-y-2 text-xs">
+      {rows.slice(0, 40).map((r, i) => (
+        <li key={i} className="rounded-lg border border-line p-2">
+          <p>
+            <strong className="font-medium">{r.actor}</strong> · {label[r.action] ?? r.action}{' '}
+            {r.status && (
+              <Tag tone={r.status === 'SENT' ? 'ok' : r.status === 'PENDING' ? 'warn' : 'bad'}>
+                {r.status === 'SENT' ? 'réussi' : r.status === 'PENDING' ? 'en attente' : 'erreur'}
+              </Tag>
+            )}
+          </p>
+          <p className="text-dim">
+            {formatDate(r.at)}
+            {r.channelId ? ` · salon ${r.channelId}` : ''}
+            {r.collective ? ' · mention collective' : ''}
+            {r.attachments ? ` · ${r.attachments} fichier(s)` : ''}
+            {r.errorCode ? ` · ${r.errorCode}` : ''}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SettingsPanel({ ov, csrf, onSaved }: { ov: Overview; csrf: string; onSaved: () => void }) {
+  const [read, setRead] = useState(ov.settings.readEnabled);
+  const [send, setSend] = useState(ov.settings.sendEnabled);
+  const [blocked, setBlocked] = useState(ov.settings.blockedChannelIds.join('\n'));
+  const [msg, setMsg] = useState<string | null>(null);
+  async function save() {
+    const ids = blocked.split(/[\s,]+/).filter(Boolean);
+    const r = await api('/api/admin/discord/settings', csrf, {
+      method: 'PUT',
+      json: { readEnabled: read, sendEnabled: send, blockedChannelIds: ids },
+    });
+    setMsg(r.ok ? 'Réglages enregistrés (journalisés).' : r.message);
+    if (r.ok) onSaved();
+  }
+  return (
+    <div className="space-y-3 text-sm">
+      <label className="flex items-start gap-2">
+        <input
+          type="checkbox"
+          checked={read}
+          onChange={(e) => {
+            setRead(e.target.checked);
+            if (!e.target.checked) setSend(false);
+          }}
+        />
+        <span>
+          Autoriser la lecture à la demande des salons{' '}
+          <span className="block text-xs text-dim">Rien n’est stocké : les messages ne transitent que vers votre navigateur.</span>
+        </span>
+      </label>
+      <label className="flex items-start gap-2">
+        <input type="checkbox" checked={send} disabled={!read} onChange={(e) => setSend(e.target.checked)} />
+        <span>
+          Autoriser l’envoi sous l’identité d’El Zobbot{' '}
+          <span className="block text-xs text-dim">Chaque action est attribuée à l’administrateur qui l’a faite.</span>
+        </span>
+      </label>
+      <label className="block">
+        <span className="text-xs text-dim">Salons exclus (identifiants, un par ligne)</span>
+        <textarea className="input mt-1 w-full" value={blocked} onChange={(e) => setBlocked(e.target.value)} />
+      </label>
+      {msg && (
+        <p role="status" className="text-xs">
+          {msg}
+        </p>
+      )}
+      <button type="button" className="btn btn-primary" onClick={() => void save()}>
+        Enregistrer
+      </button>
+    </div>
+  );
+}

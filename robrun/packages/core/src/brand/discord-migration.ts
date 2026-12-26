@@ -81,6 +81,25 @@ export const DISCORD_REF_SPECS: readonly DiscordRefSpec[] = [
   { table: 'ContributionGoal', column: 'roleId', kind: 'role', action: 'Objectif lié à un rôle : à rechoisir.' },
   { table: 'WipeDeparture', column: 'mentionRoleId', kind: 'role', action: 'Rôle notifié d’un départ planifié : à rechoisir.' },
   { table: 'WipeSettings', column: 'channelId', kind: 'channel', action: 'Salon du départ collectif : à rechoisir.' },
+  {
+    table: 'DiscordCenterSettings',
+    column: 'blockedChannelIds',
+    kind: 'channel',
+    array: true,
+    action: 'Salons exclus du centre Discord : à rechoisir dans les réglages.',
+  },
+  {
+    table: 'DiscordCenterDraft',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Brouillons liés à un salon de l’ancien serveur : à rouvrir.',
+  },
+  {
+    table: 'DiscordCenterMessage',
+    column: 'channelId',
+    kind: 'channel',
+    action: 'Journal d’envois sur l’ancien serveur : historique uniquement.',
+  },
 ];
 
 export interface DiscordMapping {

@@ -66,7 +66,90 @@ export interface DiscordChannelData {
 export interface DiscordMessageBody {
   content?: string;
   embeds: unknown[];
-  allowed_mentions: { parse: []; roles: string[]; users?: string[] };
+  allowed_mentions: { parse: 'everyone'[]; roles: string[]; users?: string[]; replied_user?: boolean };
   /** Rangées de boutons (opérations du clan). */
   components?: unknown[];
+  /** Réponse à un message précis (DISCORD CONTROL CENTER). */
+  message_reference?: { message_id: string; fail_if_not_exists: false };
+}
+
+/** Type d'un salon du serveur tel que défini par Discord (0 texte, 4 catégorie, 5 annonces, 15 forum, 10/11/12 fils). */
+export type DiscordChannelKind = 0 | 4 | 5 | 15 | 10 | 11 | 12;
+
+/** Salon, catégorie, forum ou fil du serveur (module DISCORD CONTROL CENTER). Aucun salon vocal ni message privé. */
+export interface DiscordGuildChannel {
+  id: string;
+  name: string;
+  type: DiscordChannelKind;
+  position: number;
+  parentId: string | null;
+  topic: string | null;
+  nsfw: boolean;
+  slowmode: number;
+  lastMessageId: string | null;
+  overwrites: DiscordChannelOverwrite[];
+  /** Fils seulement. */
+  archived?: boolean;
+  locked?: boolean;
+}
+
+export interface DiscordMessageAuthor {
+  id: string;
+  username: string;
+  displayName: string;
+  /** Hachage d'avatar (jamais une URL) ; l'URL est construite par `avatarUrl`. */
+  avatar: string | null;
+  bot: boolean;
+}
+
+export interface DiscordAttachmentData {
+  id: string;
+  filename: string;
+  /** https://cdn.discordapp.com ou media.discordapp.net uniquement. */
+  url: string | null;
+  contentType: string | null;
+  size: number;
+  width: number | null;
+  height: number | null;
+}
+
+export interface DiscordEmbedData {
+  title: string | null;
+  description: string | null;
+  url: string | null;
+  color: number | null;
+  authorName: string | null;
+  footerText: string | null;
+  imageUrl: string | null;
+  thumbnailUrl: string | null;
+  fields: { name: string; value: string; inline: boolean }[];
+}
+
+export interface DiscordReactionData {
+  name: string;
+  /** Identifiant d'un émoji personnalisé ; null pour un émoji standard. */
+  emojiId: string | null;
+  animated: boolean;
+  count: number;
+}
+
+/** Message lu sur Discord, réduit à ce qui s'affiche (aucune donnée n'est conservée par le site). */
+export interface DiscordMessageData {
+  id: string;
+  channelId: string;
+  type: number;
+  content: string;
+  timestamp: string;
+  editedTimestamp: string | null;
+  pinned: boolean;
+  author: DiscordMessageAuthor;
+  attachments: DiscordAttachmentData[];
+  embeds: DiscordEmbedData[];
+  reactions: DiscordReactionData[];
+  /** Identifiant du message cité (réponse). */
+  replyToId: string | null;
+  /** Message cité, résumé (jamais récursif). */
+  replyTo: { id: string; authorName: string; content: string } | null;
+  mentionsEveryone: boolean;
+  hasThread: boolean;
 }
