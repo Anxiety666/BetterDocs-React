@@ -37,7 +37,7 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
 
 /** Univers d'une page, d'après son adresse. */
 export function universeOf(href: string): UniverseId {
-  if (href.startsWith('/admin/discord')) return 'discord';
+  if (href.startsWith('/admin/discord') || href.startsWith('/admin/serveur')) return 'discord';
   if (href.startsWith('/admin')) return 'admin';
   if (href.startsWith('/progression')) return 'progress';
   if (href.startsWith('/commandement')) return 'command';
@@ -78,7 +78,7 @@ export type PhotoOnlyScene =
 export function sceneOf(href: string): UniverseId | 'ops' | PhotoOnlyScene | null {
   if (href.startsWith('/operations')) return 'fond-operations';
   // Administration (13.7) : fonds originaux par domaine ; le reste de l'administration garde le fond du quartier général.
-  if (href.startsWith('/admin/discord')) return 'fond-discord-centre';
+  if (href.startsWith('/admin/discord') || href.startsWith('/admin/serveur')) return 'fond-discord-centre';
   if (href.startsWith('/admin/automatisation') || href.startsWith('/admin/rappels')) return 'fond-atelier-automation';
   if (href.startsWith('/admin/commandement') || href.startsWith('/admin/operations') || href.startsWith('/admin/depart-collectif'))
     return 'fond-commandement-nuit';

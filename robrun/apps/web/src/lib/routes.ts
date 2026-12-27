@@ -389,6 +389,27 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/serveur',
+    label: 'DISCORD SERVER MANAGER',
+    description:
+      'Administrer le serveur depuis le site : rôles et permissions, salons et catégories, accueil, tickets, recrutement, salons vocaux temporaires, statistiques et sauvegardes de configuration.',
+    requires: ['admin.access'],
+    anyOf: [
+      'discord.roles.view',
+      'discord.channels.manage',
+      'discord.welcome.manage',
+      'discord.tickets.view',
+      'discord.recruitment.view',
+      'discord.voice.manage',
+      'discord.stats.view',
+      'discord.backup.view',
+    ],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Serveur Discord',
+    icon: 'shield',
+  },
+  {
     href: '/admin/moderation',
     label: 'Centre de modération',
     description:

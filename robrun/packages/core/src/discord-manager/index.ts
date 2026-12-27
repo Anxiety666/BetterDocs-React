@@ -10,3 +10,4 @@ export * from './tickets';
 export * from './recruitment';
 export * from './voice';
 export * from './stats';
+export * from './settings';
