@@ -345,8 +345,7 @@ export function planReorder(
       return { ok: false, code: 'categorie_imbriquee', message: 'Une catégorie ne se range pas dans une catégorie.' };
     if (d.parentId !== null) {
       const parent = byId.get(d.parentId);
-      if (parent?.type !== 4)
-        return { ok: false, code: 'parent_invalide', message: 'Le parent doit être une catégorie existante.' };
+      if (parent?.type !== 4) return { ok: false, code: 'parent_invalide', message: 'Le parent doit être une catégorie existante.' };
     }
   }
   const moves: MovePlanItem[] = [];

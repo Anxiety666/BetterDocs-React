@@ -225,7 +225,7 @@ export class DiscordClient {
 
   async getGuildRoles(guildId: string): Promise<DiscordRoleData[]> {
     this.assertSnowflake(guildId);
-    const data = await this.request<((Partial<DiscordRoleData> & { tags?: { bot_id?: unknown } }) | null)[]>({
+    const data = await this.request<((Partial<DiscordRoleData> & { tags?: { bot_id?: unknown }; unicode_emoji?: unknown }) | null)[]>({
       method: 'GET',
       path: `/guilds/${guildId}/roles`,
       bucketKey: `guilds:${guildId}:roles`,
@@ -242,6 +242,8 @@ export class DiscordClient {
         managed: Boolean(r.managed),
         permissions: typeof r.permissions === 'string' && /^\d{1,20}$/.test(r.permissions) ? r.permissions : '0',
         mentionable: Boolean(r.mentionable),
+        hoist: Boolean(r.hoist),
+        unicodeEmoji: typeof r.unicode_emoji === 'string' ? r.unicode_emoji.slice(0, 16) : null,
         botRole: typeof r.tags?.bot_id === 'string',
       };
     });

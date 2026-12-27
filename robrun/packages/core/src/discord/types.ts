@@ -25,6 +25,10 @@ export interface DiscordRoleData {
   /** Masque de bits des permissions (décimal en chaîne, comme l'API Discord). */
   permissions?: string;
   mentionable?: boolean;
+  /** Affiché séparément dans la liste des membres. */
+  hoist?: boolean;
+  /** Icône Unicode du rôle (si le serveur le permet). */
+  unicodeEmoji?: string | null;
   /** Rôle propre à un bot (`tags.bot_id`). Les autres rôles « gérés » (Booster, abonnements…) sont portés par de vrais membres. */
   botRole?: boolean;
 }
