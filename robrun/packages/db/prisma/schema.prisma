@@ -2639,6 +2639,7 @@ model TempVoiceChannel {
   emptySince     DateTime? @db.Timestamptz(3)
 
   @@index([ownerDiscordId])
+  // Unicité par propriétaire = index unique PARTIEL en base (migration 20270620090000, propriétaire neutre exclu) : Prisma ne sait pas l'exprimer.
 }
 
 /// Compteurs communautaires AGRÉGÉS par jour (arrivées, départs, nombre de messages par salon, minutes vocales). Jamais de contenu ni d'auteur.

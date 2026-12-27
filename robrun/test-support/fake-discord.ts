@@ -135,6 +135,9 @@ export class FakeDiscord {
   denyBotGuildPerms = new Set<'kick' | 'ban' | 'timeout' | 'audit'>();
 
   /** Droits du bot au niveau du serveur (rôles du bot + @everyone). */
+  /** Déplacements/déconnexions vocaux demandés par le bot (test uniquement). */
+  voiceMoves: { targetId: string; channelId: string | null }[] = [];
+
   private botGuildPerms(): bigint {
     let p = BigInt(this.everyonePermissions);
     for (const id of this.botRoles) p |= BigInt(this.roles.get(id)?.permissions ?? '0');
@@ -529,6 +532,13 @@ export class FakeDiscord {
     m = /^\/guilds\/(\d+)\/members\/(\d+)$/.exec(path);
     if (m && (method === 'PATCH' || method === 'DELETE')) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      // Déplacement / déconnexion vocale (PATCH { channel_id }) : droit MOVE_MEMBERS du bot, aucun effet de modération.
+      if (method === 'PATCH' && Object.prototype.hasOwnProperty.call(JSON.parse(bodyText(init) || '{}'), 'channel_id')) {
+        if (!(this.botGuildPerms() & (1n << 24n))) return json({ message: 'Missing Permissions', code: 50013 }, 403);
+        if (!this.members.has(m[2]!)) return json({ message: 'Unknown Member', code: 10007 }, 404);
+        this.voiceMoves.push({ targetId: m[2]!, channelId: (JSON.parse(bodyText(init)) as { channel_id: string | null }).channel_id });
+        return new Response(null, { status: 204 });
+      }
       const refused = this.moderationGuard(m[2]!, method === 'PATCH' ? 'timeout' : 'kick');
       if (refused) return refused;
       const target = this.members.get(m[2]!);

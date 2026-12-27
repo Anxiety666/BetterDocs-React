@@ -212,8 +212,22 @@ export async function openTicket(
       `Discord a refusé de créer le salon du ticket${typeof code === 'number' ? ` (code ${code})` : ''}.`,
     );
   }
+  class LimitHit extends Error {
+    constructor(readonly code: 'trop_de_tickets' | 'trop_rapide') {
+      super(code);
+    }
+  }
   try {
     const row = await deps.prisma.$transaction(async (tx) => {
+      // Limites relues SOUS verrou par demandeur (même clé que le déclencheur de la base) : deux ouvertures simultanées ne dépassent rien.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`ticket-open:${opener.discordId}`}, 0))`;
+      const now2 = await tx.ticket.findMany({
+        where: { openerDiscordId: opener.discordId, status: { not: 'CLOSED' } },
+        select: { createdAt: true },
+      });
+      if (now2.length >= MAX_OPEN_PER_MEMBER) throw new LimitHit('trop_de_tickets');
+      const last2 = now2.reduce<Date | null>((m, x) => (m === null || x.createdAt > m ? x.createdAt : m), null);
+      if (last2 && deps.now().getTime() - last2.getTime() < OPEN_COOLDOWN_SECONDS * 1000) throw new LimitHit('trop_rapide');
       const t = await tx.ticket.create({
         data: { categoryId: cat.id, openerDiscordId: opener.discordId, subject, answers, channelId },
       });
@@ -222,8 +236,16 @@ export async function openTicket(
     });
     if (!cat.confidential) await bump(deps.prisma, 'tickets_opened', 'guild', now).catch(() => undefined);
     return { ok: true, ticketId: row.id, number: row.number, channelId };
-  } catch {
+  } catch (e) {
     await deps.discord.deleteChannel(channelId, 'EL ZOBIUM · échec d’enregistrement du ticket').catch(() => undefined);
+    if (e instanceof LimitHit || (e instanceof Error && e.message.includes('ticket_limit')))
+      return e instanceof LimitHit && e.code === 'trop_rapide'
+        ? failure(429, 'trop_rapide', 'Patientez quelques secondes avant d’ouvrir un autre ticket.')
+        : failure(
+            429,
+            'trop_de_tickets',
+            `Vous avez déjà ${MAX_OPEN_PER_MEMBER} tickets ouverts : fermez-en un avant d’en ouvrir un autre.`,
+          );
     return failure(500, 'enregistrement_impossible', 'Le ticket n’a pas pu être enregistré.');
   }
 }

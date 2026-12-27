@@ -114,8 +114,18 @@ async function joinOnce(
   );
   try {
     await deps.prisma.tempVoiceChannel.create({ data: { channelId: created.id, ownerDiscordId: member.discordId } });
-  } catch {
+  } catch (e) {
     await deps.discord.deleteChannel(created.id, 'EL ZOBIUM · échec d’enregistrement du salon vocal').catch(() => undefined);
+    // Index unique en base : un autre déclenchement (autre processus) a gagné la course → on réutilise SON salon.
+    if ((e as { code?: unknown }).code === 'P2002') {
+      const winner = await deps.prisma.tempVoiceChannel.findFirst({ where: { ownerDiscordId: member.discordId } });
+      if (winner) {
+        await deps.discord
+          .moveMemberVoice(deps.guildId, member.discordId, winner.channelId, 'EL ZOBIUM · retour dans son salon vocal')
+          .catch(() => undefined);
+        return { ok: true, channelId: winner.channelId, reused: true };
+      }
+    }
     return failure(500, 'enregistrement_impossible', 'Le salon vocal n’a pas pu être enregistré.');
   }
   await deps.discord
@@ -167,7 +177,13 @@ export async function ownerAction(
       return failure(422, 'cible_invalide', 'Le nouveau propriétaire doit être présent dans le salon.');
     const taken = await deps.prisma.tempVoiceChannel.findFirst({ where: { ownerDiscordId: a.toDiscordId } });
     if (taken) return failure(409, 'deja_proprietaire', 'Cette personne possède déjà un salon vocal temporaire.');
-    await deps.prisma.tempVoiceChannel.update({ where: { channelId: p.channelId }, data: { ownerDiscordId: a.toDiscordId } });
+    try {
+      await deps.prisma.tempVoiceChannel.update({ where: { channelId: p.channelId }, data: { ownerDiscordId: a.toDiscordId } });
+    } catch (e) {
+      if ((e as { code?: unknown }).code === 'P2002')
+        return failure(409, 'deja_proprietaire', 'Cette personne possède déjà un salon vocal temporaire.');
+      throw e;
+    }
   } else {
     if (!isSnowflake(a.targetDiscordId) || a.targetDiscordId === p.actorDiscordId || !p.inChannel.includes(a.targetDiscordId))
       return failure(422, 'cible_invalide', 'Cette personne n’est pas dans votre salon.');

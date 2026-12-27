@@ -106,6 +106,10 @@
         "authorizedPollen": 0.55,
         "authorizedBy": "utilisateur, 2026-12-26 : phase 13.7.4, enveloppe Quest maximale 0,55 pour 102 rendus (emblème/bannière du centre Discord, modération, sondages/annonces, états vides et connexion, remplacement d'icônes vectorielles décoratives, reprises de détourage) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge ; plafond cumulé 5,1895 inchangé"
       },
+      "graphics-13-7-5b": {
+        "authorizedPollen": 0.35,
+        "authorizedBy": "utilisateur, 2026-12-27 : phase 13.7.5, ensemble des lots graphiques restants du catalogue, plafond strict 0,35 Quest après vérification du solde réel (0,3785) ; solde payant intact ; aucune recharge ; plafond cumulé 5,1895 inchangé"
+      },
       "graphics-13-7-5": {
         "authorizedPollen": 0.35,
         "authorizedBy": "utilisateur, 2026-12-27 : phase 13.7.5, lot graphique prioritaire 1 (emblèmes, bannières Discord, scènes, types de tickets, états), plafond strict 0,35 Quest ; solde Quest exclusivement ; aucun débit du solde payant ; aucune recharge ; plafond cumulé 5,1895 inchangé"
