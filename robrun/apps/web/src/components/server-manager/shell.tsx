@@ -25,6 +25,13 @@ interface Tab {
   emblem: string;
   show: (z: Record<string, boolean>) => boolean;
 }
+/** Bandeau d'ambiance par zone (illustrations originales générées, jamais des images du jeu). */
+const TAB_SCENE: Record<string, string> = {
+  accueil: 'fond-accueil-serveur',
+  tickets: 'fond-tickets',
+  recrutement: 'fond-recrutement',
+  sauvegardes: 'fond-sauvegardes',
+};
 const TABS: Tab[] = [
   { id: 'roles', label: 'Rôles', emblem: 'emb-discord', show: (z) => !!z.roles },
   { id: 'salons', label: 'Salons', emblem: 'vide-salon', show: (z) => !!z.channels },
@@ -72,28 +79,38 @@ export function ServerManager({ csrf }: { csrf: string }) {
                     type="button"
                     aria-current={current?.id === t.id ? 'page' : undefined}
                     onClick={() => setTab(t.id)}
-                    className={`btn shrink-0 ${current?.id === t.id ? 'btn-primary' : ''}`}
+                    className={`btn mgr-tab shrink-0 ${current?.id === t.id ? 'btn-primary' : ''}`}
                   >
                     <GameIcon id={t.emblem} size={20} /> {t.label}
                   </button>
                 ))}
               </nav>
               {!current && <p className="text-sm text-dim">Aucune zone ne vous est accessible.</p>}
-              {current?.id === 'roles' && <RolesPanel csrf={csrf} canManage={!!o.zones.rolesManage} />}
-              {current?.id === 'salons' && <ChannelsPanel csrf={csrf} />}
-              {current?.id === 'accueil' && <WelcomePanel csrf={csrf} />}
-              {current?.id === 'tickets' && (
-                <TicketsPanel csrf={csrf} canHandle={!!o.zones.ticketsHandle} canManage={!!o.zones.ticketsManage} />
+              {current && TAB_SCENE[current.id] && (
+                <div
+                  key={`scene-${current.id}`}
+                  className="mgr-scene"
+                  aria-hidden="true"
+                  style={{ backgroundImage: `url(/scenes/${TAB_SCENE[current.id]}.webp)` }}
+                />
               )}
-              {current?.id === 'recrutement' && (
-                <RecruitmentPanel csrf={csrf} canReview={!!o.zones.recruitmentReview} canManage={!!o.zones.recruitmentManage} />
-              )}
-              {current?.id === 'vocal' && <VoicePanel csrf={csrf} />}
-              {current?.id === 'stats' && <StatsPanel csrf={csrf} />}
-              {current?.id === 'sauvegardes' && (
-                <BackupsPanel csrf={csrf} canCreate={!!o.zones.backupCreate} canRestore={!!o.zones.backupRestore} />
-              )}
-              {current?.id === 'reglages' && <SettingsPanel csrf={csrf} />}
+              <div key={current?.id ?? 'none'} className="mgr-panel">
+                {current?.id === 'roles' && <RolesPanel csrf={csrf} canManage={!!o.zones.rolesManage} />}
+                {current?.id === 'salons' && <ChannelsPanel csrf={csrf} />}
+                {current?.id === 'accueil' && <WelcomePanel csrf={csrf} />}
+                {current?.id === 'tickets' && (
+                  <TicketsPanel csrf={csrf} canHandle={!!o.zones.ticketsHandle} canManage={!!o.zones.ticketsManage} />
+                )}
+                {current?.id === 'recrutement' && (
+                  <RecruitmentPanel csrf={csrf} canReview={!!o.zones.recruitmentReview} canManage={!!o.zones.recruitmentManage} />
+                )}
+                {current?.id === 'vocal' && <VoicePanel csrf={csrf} />}
+                {current?.id === 'stats' && <StatsPanel csrf={csrf} />}
+                {current?.id === 'sauvegardes' && (
+                  <BackupsPanel csrf={csrf} canCreate={!!o.zones.backupCreate} canRestore={!!o.zones.backupRestore} />
+                )}
+                {current?.id === 'reglages' && <SettingsPanel csrf={csrf} />}
+              </div>
             </div>
           );
         }}

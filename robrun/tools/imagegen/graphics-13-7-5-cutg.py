@@ -28,6 +28,30 @@ def cut(tile, margin=0.07, thr=34, close=7, open_=3, size=1024):
         m = lab == k
         if m.sum() > 0.004 * h * w and float(np.median(gs[m])) <= 135 and float((rowdist[m] < 30).mean()) > 0.7:
             bgmask |= m
+    # ombre / reflet du sol : tout ce qui est sous la « ligne de pied » de l'objet est écarté. Le pied = dernière ligne où l'objet est SOLIDE
+    # (couleur éloignée du sol en chrominance, ou texture marquée) ; l'ombre et le reflet sont lisses et de la chrominance du sol.
+    lum = a.mean(axis=2)
+    mu = ndi.uniform_filter(lum, 7)
+    sd = np.sqrt(np.maximum(ndi.uniform_filter(lum * lum, 7) - mu * mu, 0))
+    chroma = a / (a.sum(axis=2, keepdims=True) + 1e-6)
+    cbg = rowbg / (rowbg.sum(axis=1, keepdims=True) + 1e-6)
+    cdist = np.abs(chroma - cbg[:, None, :]).sum(axis=2)
+    solid = ~bgmask & ((cdist > 0.11) | (sd > 6.0))
+    solid = ndi.binary_opening(solid, iterations=2)
+    lab_f, nf = ndi.label(solid)
+    if nf:
+        sizes_f = ndi.sum(solid, lab_f, range(1, nf + 1))
+        main_f = lab_f == (int(np.argmax(sizes_f)) + 1)
+        rows_cnt = main_f.sum(axis=1)
+        ys_f = np.where(rows_cnt >= 4)[0]
+        if len(ys_f):
+            foot = int(ys_f.max())
+            bgmask[foot + 6 :, :] = True
+            # traînée latérale au pied (ombre collée) : dans le quart bas, seule la zone proche de la partie solide est conservée
+            top = int(ys_f.min())
+            low = np.arange(h)[:, None] > (top + 0.72 * (foot - top))
+            near = ndi.binary_dilation(main_f, iterations=10)
+            bgmask |= low & ~near
     obj = ~bgmask
     obj = ndi.binary_opening(obj, iterations=open_ + 6)  # retire les traînées fines de reflet de sol collées à l'objet
     obj = ndi.binary_closing(obj, structure=np.ones((3, 3)), iterations=close)
@@ -38,7 +62,7 @@ def cut(tile, margin=0.07, thr=34, close=7, open_=3, size=1024):
     for k in range(1, nh + 1):
         m = lab_h == k
         med_gs = float(np.median(gs[m]))
-        if med_gs > 135 or med_gs < 0 or m.sum() < 40:  # lueur verte vive = matière ; vert de fond (≈ 60–110) = arrière-plan visible
+        if med_gs > 135 or med_gs < 0 or m.sum() < 400:  # lueur verte vive = matière ; vert de fond (≈ 60–110) = arrière-plan visible
             obj |= m
     lab2, n2 = ndi.label(obj)
     sizes = ndi.sum(obj, lab2, range(1, n2 + 1))
@@ -58,6 +82,14 @@ def cut(tile, margin=0.07, thr=34, close=7, open_=3, size=1024):
             keep |= lab2 == k
         else:
             removed += 1
+    # frange verte : sur 3 px de bord, tout pixel nettement vert (fond résiduel) est retiré ; les verts d'intérieur (voyants, coches) ne sont pas touchés
+    band = keep & ~ndi.binary_erosion(keep, iterations=3)
+    keep = keep & ~(band & (gs > 22))
+    keep = ndi.binary_opening(keep, iterations=1)
+    lab3, n3 = ndi.label(keep)
+    if n3 > 1:
+        sz3 = ndi.sum(keep, lab3, range(1, n3 + 1))
+        keep = np.isin(lab3, [k for k, v in enumerate(sz3, 1) if v >= 0.12 * max(sz3)])
     al = ndi.gaussian_filter(ndi.binary_erosion(keep, iterations=1).astype(np.float32), 1.0)
     # dévert limité à la frange (6 px) : l'intérieur garde ses verts légitimes (voyants, coches)
     edge = ~ndi.binary_erosion(keep, iterations=6)

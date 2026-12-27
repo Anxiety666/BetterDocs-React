@@ -50,8 +50,47 @@ export const TICKET_KIND_ICON: Record<string, string> = {
   FINANCE: 'ticket-finance',
   CUSTOM: 'ticket-assistance',
 };
+/** Icônes de salon par type (arbre des salons, surcharges) et de rôle (hiérarchie, comparaison, attribution). */
+export const CHANNEL_KIND_ICON: Record<string, string> = {
+  category: 'salons-categorie',
+  text: 'salons-texte',
+  voice: 'salons-vocal',
+  forum: 'salons-forum',
+  override: 'salons-surcharge',
+};
+export const ROLE_ACTION_ICON = {
+  hierarchie: 'roles-hierarchie',
+  comparaison: 'roles-comparaison',
+  attribution: 'roles-attribution',
+} as const;
+/** Statut d'une candidature et d'un ticket (remplace les pastilles de texte seul). */
+export const APPLICATION_STATUS_ICON: Record<string, string> = {
+  NEW: 'recrutement-nouvelle',
+  HOLD: 'recrutement-attente',
+  ACCEPTED: 'recrutement-acceptee',
+  REFUSED: 'recrutement-refusee',
+};
+export const TICKET_STATUS_ICON: Record<string, string> = {
+  OPEN: 'ticket-ouvert',
+  IN_PROGRESS: 'ticket-encours',
+  WAITING: 'ticket-encours',
+  CLOSED: 'ticket-clos',
+};
+/** Commandes du propriétaire d'un salon vocal temporaire (affichées dans l'aide du panneau vocal). */
+export const VOICE_ACTION_ICON = { verrou: 'vocal-verrou', limite: 'vocal-limite', transfert: 'vocal-transfert' } as const;
+/** Médailles de la communauté : statistiques d'accueil et de présence (catalogue ; usage dans les panneaux de statistiques). */
+export const COMMUNITY_MEDAL_ICON = {
+  arrivees: 'medaille-arrivees',
+  fidelite: 'medaille-fidelite',
+  entraide: 'medaille-entraide',
+  parole: 'medaille-parole',
+  vocal: 'medaille-vocal',
+  batisseur: 'medaille-batisseur',
+} as const;
 export const MANAGER_STATE_ICON = {
   restauration: 'etat-restauration',
+  diff: 'etat-diff',
+  importRefuse: 'etat-import-refuse',
   simulation: 'etat-simulation',
   sauvegardeOk: 'etat-sauvegarde-ok',
   ecrituresOff: 'etat-ecritures-off',
@@ -353,6 +392,12 @@ export function referencedIconIds(): string[] {
     ...Object.values(MANAGER_ICON),
     ...Object.values(TICKET_KIND_ICON),
     ...Object.values(MANAGER_STATE_ICON),
+    ...Object.values(CHANNEL_KIND_ICON),
+    ...Object.values(ROLE_ACTION_ICON),
+    ...Object.values(APPLICATION_STATUS_ICON),
+    ...new Set(Object.values(TICKET_STATUS_ICON)),
+    ...Object.values(VOICE_ACTION_ICON),
+    ...Object.values(COMMUNITY_MEDAL_ICON),
   ];
 }
 

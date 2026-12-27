@@ -5,7 +5,7 @@ import { useFeedback } from '../feedback';
 import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty } from '../ui/states';
 import { GameIcon } from '../ui/game-icon';
-import { TICKET_KIND_ICON } from '@/lib/premium-art';
+import { APPLICATION_STATUS_ICON, TICKET_KIND_ICON, TICKET_STATUS_ICON, VOICE_ACTION_ICON } from '@/lib/premium-art';
 import { Async, ChannelSelect, PanelHead, RoleChips, dateFr, newKey, useGuildLists, useLoad, useManagerApi } from './common';
 
 const SAMPLE = { membre: 'Ayla', serveur: 'Votre serveur', nombre: '128', date: '27 décembre' };
@@ -415,7 +415,10 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
                       {(t.firstResponseOverdue || t.resolveOverdue) && <span className="text-signal"> · ● en retard</span>}
                     </p>
                   </div>
-                  <span className="chip">{STATUS[t.status] ?? t.status}</span>
+                  <span className="chip inline-flex items-center gap-1">
+                    <GameIcon id={TICKET_STATUS_ICON[t.status] ?? 'ticket-ouvert'} size={20} />
+                    {STATUS[t.status] ?? t.status}
+                  </span>
                   {canHandle && t.status !== 'CLOSED' ? (
                     <>
                       <select
@@ -738,7 +741,10 @@ export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string;
                       >
                         <span className="tabular-nums text-dim">#{x.number}</span>
                         <span className="flex-1 truncate">{x.applicant}</span>
-                        <span className="chip">{APP_STATUS[x.status] ?? x.status}</span>
+                        <span className="chip inline-flex items-center gap-1">
+                          <GameIcon id={APPLICATION_STATUS_ICON[x.status] ?? 'recrutement-nouvelle'} size={20} />
+                          {APP_STATUS[x.status] ?? x.status}
+                        </span>
                       </button>
                     </li>
                   ))}
@@ -1031,6 +1037,25 @@ export function VoicePanel({ csrf }: { csrf: string }) {
               <button className="btn btn-primary" disabled={!draft}>
                 Enregistrer
               </button>
+              <aside className="rounded-lg border border-line p-3 text-sm" aria-label="Commandes du propriétaire d’un salon">
+                <h3 className="mb-2 font-display">Ce que peut faire le propriétaire d’un salon</h3>
+                <ul className="space-y-2">
+                  {(
+                    [
+                      ['verrou', 'Verrouiller le salon', 'Personne d’autre ne peut le rejoindre tant qu’il est verrouillé.'],
+                      ['limite', 'Fixer une limite', 'Jusqu’à la limite maximale ci-dessus ; jamais au-delà.'],
+                      ['transfert', 'Transférer la propriété', 'Seulement à un membre présent dans le salon qui n’a pas déjà le sien.'],
+                    ] as const
+                  ).map(([k, t, h]) => (
+                    <li key={k} className="flex items-center gap-3">
+                      <GameIcon id={VOICE_ACTION_ICON[k]} size={36} />
+                      <span>
+                        <span className="font-medium">{t}</span> <span className="text-dim">— {h}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
             </form>
           )
         }

@@ -70,21 +70,10 @@ ajout aux `DISCORD_BANNERS` seulement une fois les images présentes. Les illust
 - **Conservé** : masters PNG (`assets/illustrations/premium-13-7-5/masters/`), originaux, planches de contrôle et WebP 32→512 (`apps/web/public/icons/`, scènes 1280 px dans `public/scenes/`, tous ≤ 125 Ko). Provenance : `assets/illustrations/premium-13-7-5/provenance.json`.
 - **Intégré** : onglets du SERVER MANAGER (emblèmes), type de ticket (liste et catégories), sauvegardes (état « sauvegarde ok », simulation, restauration), puce « lecture seule » (`etat-ecritures-off`), fond de page `/admin/serveur`, bannières par défaut des panneaux tickets / recrutement / règlement et du panneau de salon vocal (aucune image sans site https : message inchangé).
 
-## 8. Lots suivants (NON lancés ; autorisation requise)
+## 8. Exécution des lots restants (autorisés le 27/12/2026, plafond 0,35 Quest)
 
-Reliquat Quest : **0,3785**. Estimations Z-Image Turbo, reprises comprises :
-
-| Lot | Contenu | Rendus | Coût Quest |
-| --- | --- | --- | --- |
-| B | Rôles et salons (8 icônes) | 20 | 0,084 |
-| D | Recrutement : nouvelle, attente, acceptée, refusée | 10 | 0,042 |
-| C2 | États de ticket : ouvert, en cours, clos | 8 | 0,034 |
-| E | Vocal temporaire : verrou, limite, transfert | 8 | 0,034 |
-| F | Médailles communautaires (6) | 15 | 0,063 |
-| G2 | États : diff, import refusé | 6 | 0,025 |
-| H2 | Scènes recrutement et sauvegardes | 6 | 0,056 |
-| | **Total** | **73** | **≈ 0,338** |
-
-Le tout tient dans le solde Quest actuel (marge ≈ 0,04). Plafond proposé : 0,36, arrêt si le solde Quest passe sous 0,02, jamais de `run` payant.
-
-**Faut-il ajouter 5 € ?** Toujours **non pour ces lots** : 5 € alimentent le solde payant, pas le Quest. Un gain de qualité significatif et réel serait de refaire les 7 emblèmes et les 3 scènes phares en FLUX.2 Pro (planches 2×2, 0,05625 pièce, soit ≈ 0,56 pour 10 planches de reprise) : le solde payant actuel (0,18625) couvre 3 planches ; 5 € couvriraient une centaine de planches. Recommandation : n'ajouter les 5 € que si, après relecture des emblèmes actuels, vous jugez leur finition insuffisante ; je ne recharge rien et ne dépense rien du solde payant sans votre accord explicite.
+Réalisés : 26 icônes (rôles ×3, salons ×5, recrutement ×4, tickets ×3, vocal ×3, médailles ×6, `etat-diff`, `etat-import-refuse`) et 2 scènes
+(`fond-recrutement`, `fond-sauvegardes`). Coût 0,152 Quest, payant 0. Emplacements : arbre des salons et surcharges, détail d'un rôle (hiérarchie,
+comparaison, attribution), pastilles de statut des tickets et candidatures, aide du panneau vocal, comparaison et refus d'import des sauvegardes,
+bandeaux d'ambiance des zones Accueil / Tickets / Recrutement / Sauvegardes. Les six médailles de communauté sont au catalogue
+(`COMMUNITY_MEDAL_ICON`) : leur emplacement (statistiques par membre) n'existe pas dans le SERVER MANAGER, qui ne suit aucun membre individuellement.

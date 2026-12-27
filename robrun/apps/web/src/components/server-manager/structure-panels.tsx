@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../icons';
 import { GameIcon } from '../ui/game-icon';
-import { MANAGER_STATE_ICON } from '@/lib/premium-art';
+import { CHANNEL_KIND_ICON, MANAGER_STATE_ICON, ROLE_ACTION_ICON } from '@/lib/premium-art';
 import { useFeedback } from '../feedback';
 import { Empty } from '../ui/states';
 import { Async, PanelHead, RiskBadge, dateFr, hexColor, newKey, useLoad, useManagerApi, type ChannelLite } from './common';
@@ -229,6 +229,7 @@ function RoleDetail({
         <RiskBadge level={role.danger} />
       </div>
       <p className="text-sm text-dim">
+        <GameIcon id={ROLE_ACTION_ICON.hierarchie} size={24} className="mr-1.5 inline-block align-text-bottom" />
         Position {role.position} · {role.memberCount} membre(s) ·{' '}
         {role.youCanEdit ? 'vous pouvez le modifier' : 'vous ne pouvez pas le modifier (hiérarchie ou protection)'}
       </p>
@@ -291,7 +292,9 @@ function RoleDetail({
       )}
       <div>
         <label className="text-sm">
-          <span className="mb-1 block text-dim">Comparer avec</span>
+          <span className="mb-1 flex items-center gap-1.5 text-dim">
+            <GameIcon id={ROLE_ACTION_ICON.comparaison} size={24} /> Comparer avec
+          </span>
           <select className="input w-full" value={cmp ?? ''} onChange={(e) => onCompare(e.target.value || null)}>
             <option value="">— aucun —</option>
             {roles
@@ -346,7 +349,9 @@ function MemberRoleForm({ csrf, role }: { csrf: string; role: RoleRow }) {
   }
   return (
     <div className="rounded-lg border border-line p-3">
-      <h4 className="mb-2 text-sm font-medium">Attribuer ou retirer ce rôle</h4>
+      <h4 className="mb-2 flex items-center gap-2 text-sm font-medium">
+        <GameIcon id={ROLE_ACTION_ICON.attribution} size={28} /> Attribuer ou retirer ce rôle
+      </h4>
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex-1 text-sm">
           <span className="mb-1 block text-dim">Identifiant Discord du membre</span>
@@ -443,11 +448,14 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
       <span aria-hidden="true" className="cursor-grab text-dim">
         ⠿
       </span>
-      <span aria-hidden="true">{c.kind === 'voice' ? '🔊' : '#'}</span>
+      <GameIcon id={CHANNEL_KIND_ICON[c.kind] ?? CHANNEL_KIND_ICON.text!} size={28} />
       <span className="min-w-0 flex-1 truncate">{c.name}</span>
       {c.protected && <span className="chip">Protégé</span>}
       {c.configured && <span className="chip">Utilisé par le site</span>}
-      <span className="text-xs text-dim">{c.overwriteCount} règle(s)</span>
+      <span className="flex items-center gap-1 text-xs text-dim">
+        {c.overwriteCount > 0 && <GameIcon id={CHANNEL_KIND_ICON.override!} size={20} />}
+        {c.overwriteCount} règle(s)
+      </span>
       <button type="button" className="btn !px-2 !py-1" onClick={() => void duplicate(c)}>
         Dupliquer
       </button>
@@ -480,7 +488,9 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
                   onDragOver={(e) => d.canManage && e.preventDefault()}
                   onDrop={() => drag && void drop(drag, cat.id || null)}
                 >
-                  <h3 className="border-b border-line px-3 py-2 text-sm font-medium">▾ {cat.name}</h3>
+                  <h3 className="flex items-center gap-2 border-b border-line px-3 py-2 text-sm font-medium">
+                    <GameIcon id={CHANNEL_KIND_ICON.category!} size={28} /> {cat.name}
+                  </h3>
                   <ul className="divide-y divide-line">{(groups.get(cat.id || null) ?? []).map(row)}</ul>
                   {(groups.get(cat.id || null) ?? []).length === 0 && <p className="px-3 py-2 text-sm text-dim">Déposez un salon ici.</p>}
                 </div>
@@ -566,6 +576,7 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
   const [chosen, setChosen] = useState<string[]>([]);
   const [phrase, setPhrase] = useState('');
   const [diff, setDiff] = useState<{ kind: string; change: string; name: string }[] | null>(null);
+  const [importRefused, setImportRefused] = useState<string | null>(null);
   const [a, setA] = useState('');
   const [b, setB] = useState('');
 
@@ -622,11 +633,17 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
       const envelope: unknown = JSON.parse(await file.text());
       const r = await post('backups/import', { envelope, label: `Import ${file.name}`.slice(0, 80) });
       if (r.ok) {
+        setImportRefused(null);
         fb.success('Sauvegarde importée.');
         await state.reload();
-      } else fb.error(r.message);
+      } else {
+        setImportRefused(r.message);
+        fb.error(r.message);
+      }
     } catch {
-      fb.error('Fichier illisible : ce n’est pas une sauvegarde exportée par le site.');
+      const m = 'Fichier illisible : ce n’est pas une sauvegarde exportée par le site.';
+      setImportRefused(m);
+      fb.error(m);
     }
   }
 
@@ -672,6 +689,18 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
                 </label>
               </form>
             )}
+            {importRefused && (
+              <div role="alert" className="card flex items-start gap-3 border-signal/40 p-3">
+                <GameIcon id={MANAGER_STATE_ICON.importRefuse} size={40} />
+                <div className="min-w-0 flex-1 text-sm">
+                  <p className="font-medium text-signal">Import refusé : rien n’a été enregistré</p>
+                  <p className="text-dim">{importRefused}</p>
+                </div>
+                <button type="button" className="btn !px-2 !py-1" onClick={() => setImportRefused(null)}>
+                  Fermer
+                </button>
+              </div>
+            )}
             {d.backups.length === 0 ? (
               <Empty>Aucune sauvegarde pour l’instant.</Empty>
             ) : (
@@ -699,7 +728,9 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
             )}
             {d.backups.length >= 2 && (
               <div className="card p-3">
-                <h3 className="mb-2 font-display">Comparer deux configurations</h3>
+                <h3 className="mb-2 flex items-center gap-2 font-display">
+                  <GameIcon id={MANAGER_STATE_ICON.diff} size={32} /> Comparer deux configurations
+                </h3>
                 <div className="flex flex-wrap items-end gap-2">
                   {[
                     ['A', a, setA],

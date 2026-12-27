@@ -28,6 +28,8 @@ export const SCENE_PHOTOS: Readonly<Record<string, { tel: boolean }>> = {
   'fond-serveur-manager': { tel: false },
   'fond-tickets': { tel: false },
   'fond-accueil-serveur': { tel: false },
+  'fond-recrutement': { tel: false },
+  'fond-sauvegardes': { tel: false },
   'fond-live-alerte': { tel: false },
   'fond-operations': { tel: true },
   'fond-progression-active': { tel: false },

@@ -2629,6 +2629,59 @@ html[data-density='compact'] main .sec-title {
   }
 }
 
+/* SERVER MANAGER (13.7.5) : bandeau d'ambiance par zone, entrée douce du panneau, retour tactile des onglets (transform/opacity seulement). */
+.mgr-scene {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background-color: var(--panel);
+  background-position: 70% 50%;
+  background-size: cover;
+}
+.mgr-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(10 12 16 / 0.82) 0%, rgb(10 12 16 / 0.35) 55%, transparent 100%);
+}
+.mgr-scene > div {
+  position: relative;
+  z-index: 1;
+}
+.mgr-tab {
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
+}
+.mgr-tab:active {
+  transform: scale(0.97);
+}
+.mgr-tab img {
+  transition: transform 180ms var(--ease-out);
+}
+.mgr-tab[aria-current='page'] img {
+  transform: scale(1.12);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mgr-panel {
+    animation: rise 260ms var(--ease-out) both;
+  }
+  .mgr-scene {
+    animation: mgr-scene-in 420ms var(--ease-out) both;
+  }
+  @keyframes mgr-scene-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
 @media (pointer: coarse) {
   .btn,
   .input {
