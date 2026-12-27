@@ -25,6 +25,8 @@ export interface FakeRole {
   /** Masque de permissions (décimal, comme l'API). */
   permissions?: string;
   mentionable?: boolean;
+  hoist?: boolean;
+  unicode_emoji?: string | null;
   tags?: { bot_id?: string };
 }
 export interface FakeChannel {
@@ -36,6 +38,10 @@ export interface FakeChannel {
   topic?: string | null;
   archived?: boolean;
   locked?: boolean;
+  nsfw?: boolean;
+  slowmode?: number;
+  userLimit?: number;
+  bitrate?: number;
   overwrites: { id: string; type: 0 | 1; allow: string; deny: string }[];
 }
 export interface FakeMessage {
@@ -287,6 +293,174 @@ export class FakeDiscord {
     }
   };
 
+  // --- SERVER MANAGER (13.7.5) : écritures de rôles et de salons, avec les refus réels de Discord (droit manquant, hiérarchie).
+  /** Journal des écritures de structure reçues (méthode, chemin, motif d'audit). */
+  structureLog: { method: string; path: string; reason: string | null }[] = [];
+  /** Droits « de serveur » refusés au bot même si son rôle les porte. */
+  denyBotStructure = new Set<'roles' | 'channels'>();
+
+  private botCan(bit: bigint, kind: 'roles' | 'channels'): boolean {
+    return !this.denyBotStructure.has(kind) && (this.botGuildPerms() & bit) === bit;
+  }
+
+  private routeManager(method: string, path: string, headers: Headers, init: RequestInit | undefined, bot: boolean): Response | null {
+    if (method === 'GET') return null;
+    const denied = () => json({ message: 'Missing Permissions', code: 50013 }, 403);
+    type Body = Record<string, string | number | boolean | null | undefined | { id: string; type: 0 | 1; allow: string; deny: string }[]>;
+    const body = (): Body => JSON.parse(bodyText(init) || '{}') as Body;
+    const str = (v: unknown, d: string): string => (typeof v === 'string' || typeof v === 'number' ? String(v) : d);
+    const log = () => this.structureLog.push({ method, path, reason: this.auditReason(headers) });
+    const nextId = () => String(950000000000000000n + BigInt(++this.seq));
+    const MANAGE_ROLES = 1n << 28n;
+    const MANAGE_CHANNELS = 1n << 4n;
+    let m = /^\/guilds\/(\d+)\/roles$/.exec(path);
+    if (m && (method === 'POST' || method === 'PATCH')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_ROLES, 'roles')) return denied();
+      if (method === 'POST') {
+        const b = body();
+        const id = nextId();
+        const perms = BigInt(str(b.permissions, '0'));
+        if (perms & ~this.botGuildPerms() && !(this.botGuildPerms() & (1n << 3n))) return denied();
+        this.roles.set(id, {
+          id,
+          name: str(b.name, 'nouveau rôle'),
+          color: Number(b.color ?? 0),
+          position: 1,
+          managed: false,
+          permissions: String(perms),
+          mentionable: b.mentionable === true,
+          hoist: b.hoist === true,
+          unicode_emoji: typeof b.unicode_emoji === 'string' ? b.unicode_emoji : null,
+        });
+        log();
+        return json(this.roles.get(id));
+      }
+      const list = JSON.parse(bodyText(init) || '[]') as { id: string; position: number }[];
+      for (const it of list) {
+        const r = this.roles.get(it.id);
+        if (!r || r.position >= this.botTop() || it.position >= this.botTop()) return denied();
+      }
+      for (const it of list) this.roles.get(it.id)!.position = it.position;
+      log();
+      return json([...this.roles.values()]);
+    }
+    m = /^\/guilds\/(\d+)\/roles\/(\d+)$/.exec(path);
+    if (m && (method === 'PATCH' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_ROLES, 'roles')) return denied();
+      const role = m[2] === GUILD_ID ? undefined : this.roles.get(m[2]!);
+      if (m[2] === GUILD_ID && method === 'PATCH') {
+        this.everyonePermissions = String(BigInt(str(body().permissions, this.everyonePermissions)));
+        log();
+        return json({ id: GUILD_ID, name: '@everyone' });
+      }
+      if (!role) return json({ message: 'Unknown Role', code: 10011 }, 404);
+      if (role.position >= this.botTop() || role.managed) return denied();
+      if (method === 'DELETE') {
+        this.roles.delete(role.id);
+        for (const mem of this.members.values()) mem.roles = mem.roles.filter((x) => x !== role.id);
+        log();
+        return new Response(null, { status: 204 });
+      }
+      const b = body();
+      if (b.permissions !== undefined) {
+        const perms = BigInt(str(b.permissions, '0'));
+        if (perms & ~this.botGuildPerms() && !(this.botGuildPerms() & (1n << 3n))) return denied();
+        role.permissions = String(perms);
+      }
+      if (typeof b.name === 'string') role.name = b.name;
+      if (typeof b.color === 'number') role.color = b.color;
+      if (typeof b.hoist === 'boolean') role.hoist = b.hoist;
+      if (typeof b.mentionable === 'boolean') role.mentionable = b.mentionable;
+      if ('unicode_emoji' in b) role.unicode_emoji = (b.unicode_emoji as string | null) ?? null;
+      log();
+      return json(role);
+    }
+    m = /^\/guilds\/(\d+)\/members\/(\d+)\/roles\/(\d+)$/.exec(path);
+    if (m && (method === 'PUT' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_ROLES, 'roles')) return denied();
+      const member = this.members.get(m[2]!);
+      const role = this.roles.get(m[3]!);
+      if (!member) return json({ message: 'Unknown Member', code: 10007 }, 404);
+      if (!role) return json({ message: 'Unknown Role', code: 10011 }, 404);
+      if (role.position >= this.botTop() || role.managed || this.memberTop(member) >= this.botTop()) return denied();
+      member.roles = method === 'PUT' ? [...new Set([...member.roles, role.id])] : member.roles.filter((x) => x !== role.id);
+      log();
+      return new Response(null, { status: 204 });
+    }
+    m = /^\/guilds\/(\d+)\/channels$/.exec(path);
+    if (m && (method === 'POST' || method === 'PATCH')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_CHANNELS, 'channels')) return denied();
+      if (method === 'POST') {
+        const b = body();
+        const id = nextId();
+        const ch = this.addChannel(
+          id,
+          str(b.name, 'salon'),
+          Array.isArray(b.permission_overwrites) ? b.permission_overwrites : [],
+          typeof b.type === 'number' ? (b.type as FakeChannel['type']) : 0,
+        );
+        ch.parentId = (b.parent_id as string | null | undefined) ?? null;
+        ch.topic = (b.topic as string | null | undefined) ?? null;
+        ch.nsfw = b.nsfw === true;
+        ch.slowmode = Number(b.rate_limit_per_user ?? 0);
+        ch.userLimit = Number(b.user_limit ?? 0);
+        log();
+        return json({ id, name: ch.name, type: ch.type });
+      }
+      const list = JSON.parse(bodyText(init) || '[]') as { id: string; position: number; parent_id?: string | null }[];
+      for (const it of list) {
+        const c = this.channels.get(it.id);
+        if (!c) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+        c.position = it.position;
+        if ('parent_id' in it) c.parentId = it.parent_id ?? null;
+      }
+      log();
+      return new Response(null, { status: 204 });
+    }
+    m = /^\/channels\/(\d+)$/.exec(path);
+    if (m && (method === 'PATCH' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_CHANNELS, 'channels')) return denied();
+      const c = this.channels.get(m[1]!);
+      if (!c) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+      if (method === 'DELETE') {
+        this.channels.delete(c.id);
+        for (const o of this.channels.values()) if (o.parentId === c.id) o.parentId = null;
+        log();
+        return json({ id: c.id });
+      }
+      const b = body();
+      if (typeof b.name === 'string') c.name = b.name;
+      if ('topic' in b) c.topic = (b.topic as string | null) ?? null;
+      if ('parent_id' in b) c.parentId = (b.parent_id as string | null) ?? null;
+      if (typeof b.nsfw === 'boolean') c.nsfw = b.nsfw;
+      if (typeof b.rate_limit_per_user === 'number') c.slowmode = b.rate_limit_per_user;
+      if (typeof b.user_limit === 'number') c.userLimit = b.user_limit;
+      if (Array.isArray(b.permission_overwrites)) c.overwrites = b.permission_overwrites;
+      log();
+      return json({ id: c.id, name: c.name });
+    }
+    m = /^\/channels\/(\d+)\/permissions\/(\d+)$/.exec(path);
+    if (m && (method === 'PUT' || method === 'DELETE')) {
+      if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
+      if (!this.botCan(MANAGE_ROLES, 'roles')) return denied();
+      const c = this.channels.get(m[1]!);
+      if (!c) return json({ message: 'Unknown Channel', code: 10003 }, 404);
+      c.overwrites = c.overwrites.filter((o) => o.id !== m[2]);
+      if (method === 'PUT') {
+        const b = body();
+        c.overwrites.push({ id: m[2]!, type: b.type === 1 ? 1 : 0, allow: str(b.allow, '0'), deny: str(b.deny, '0') });
+      }
+      log();
+      return new Response(null, { status: 204 });
+    }
+    return null;
+  }
+
   private route = (input: string | URL | Request, init?: RequestInit): Response => {
     const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url);
     const method = init?.method ?? 'GET';
@@ -421,6 +595,8 @@ export class FakeDiscord {
       }
       return json(this.guildCommands);
     }
+    const managed = this.routeManager(method, path, headers, init, bot === true);
+    if (managed) return managed;
     m = /^\/guilds\/(\d+)\/roles$/.exec(path);
     if (m) {
       if (!bot) return json({ message: '401: Unauthorized', code: 0 }, 401);
@@ -450,6 +626,10 @@ export class FakeDiscord {
             parent_id: c.parentId ?? null,
             topic: c.topic ?? null,
             permission_overwrites: c.overwrites,
+            nsfw: c.nsfw === true,
+            rate_limit_per_user: c.slowmode ?? 0,
+            user_limit: c.userLimit ?? 0,
+            bitrate: c.bitrate ?? 64000,
           }))
           .filter((c) => ![10, 11, 12].includes(c.type)),
       );
