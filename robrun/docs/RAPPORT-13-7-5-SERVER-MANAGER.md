@@ -25,5 +25,9 @@ Les 9 onglets ont été parcourus à la main (Playwright), écritures ouvertes :
 ## 5. Limites honnêtes
 Jamais testé avec un vrai Discord (faux Discord seulement) ; le bot ne tourne pas dans la démonstration ; l'interrupteur d'écriture ne bloque pas les flux déclenchés par les membres (ouvrir un ticket, candidater) ; droits d'overwrites de salon des rôles non tous inspectés ; empreinte d'export non signée (SHA-256) ; pas de plafond de taille d'import ; noms de salons visibles par `discord.stats.view` ; non exercés en navigateur : modification, comparaison et attribution de rôles au-delà de la création, création/comparaison/restauration/import/export de sauvegarde, SMART `community_*` depuis le site, interfaces à permissions partielles.
 
-## 6. Mise à jour de fin de validation
-(Résultats des exécutions restantes — rôles restreints, axe, Lighthouse, matrice de permissions, CI — ajoutés ci-dessous.)
+## 6. Fin de validation
+- **Rôles PostgreSQL restreints** (`robrun_app`, `robrun_bot`) : suite `apps/web` complète **118 fichiers / 1433 tests passés** ; fichiers `phase1375*` core + bot : 131 tests passés.
+- **Matrice de permissions** mesurée en direct (`npm run recette:permissions`) : 9 identités × 46 pages (dont `/admin/serveur`), **0 écart** (`docs/MATRICE-PERMISSIONS-RECETTE.md`).
+- **Axe (WCAG 2.2 A/AA)** : `/admin/serveur` et ses **9 onglets**, PC et iPhone SE : **0 violation** (Pixel 7 : 0 violation sur la page d'ouverture). Aucune règle désactivée.
+- **Lighthouse en production locale : NON rejoué.** La construction de production refuse volontairement la surcharge de l'API Discord (« interdite en production »), donc le faux Discord ne peut pas l'alimenter ; or les pages d'administration à permission sensible ne sont pas mesurables sans Discord (503). Aucune page ordinaire n'a été modifiée par cette phase ; dernière mesure valable : `docs/PERFORMANCE-RECETTE.md`. À refaire sur Railway après déploiement.
+- Build de production : réussi ; audit des dépendances de production : 0 vulnérabilité.
