@@ -134,9 +134,13 @@ export async function seedManagerDemo(
     for (const [metric, scopeId, v] of [
       ['join', 'guild', base],
       ['leave', 'guild', Math.max(0, base - 2)],
+      ['messages', 'guild', base * 14],
       ['messages', p.textChannelId, base * 14],
+      ['voice_minutes', 'guild', base * 22],
       ['voice_minutes', p.voiceChannelId, base * 22],
       ['tickets_opened', 'guild', base % 3],
+      ['tickets_closed', 'guild', Math.max(0, (base % 3) - 1)],
+      ['members', 'guild', 40 + (13 - d) * 2],
     ] as const)
       await prisma.communityStatDaily.upsert({
         where: { day_metric_scopeId: { day, metric, scopeId } },

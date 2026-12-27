@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFeedback } from '../feedback';
 import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty } from '../ui/states';
@@ -49,7 +49,12 @@ export function WelcomePanel({ csrf }: { csrf: string }) {
 
   async function save() {
     if (!cfg) return;
-    const r = await post('welcome/save', cfg);
+    if (cfg.steps.some((x) => x.title.trim().length === 0))
+      return fb.error('Chaque étape du parcours doit avoir un titre : complétez ou retirez l’étape vide.');
+    // `rulesMessageId` est tenu par le serveur (publication du règlement) : le schéma d'enregistrement le refuse.
+    const input: Record<string, unknown> = { ...cfg };
+    delete input.rulesMessageId;
+    const r = await post('welcome/save', input);
     if (r.ok) {
       fb.success('Accueil enregistré.');
       setDraft(null);
@@ -342,11 +347,26 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
   const cats = useLoad(() => get<{ categories: Category[] }>('tickets/categories'), []);
   const [edit, setEdit] = useState<Category | null>(null);
   const [panelChannel, setPanelChannel] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const editing = edit !== null;
+  useEffect(() => {
+    if (editing) formRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [editing]);
 
-  async function change(t: Ticket, ch: unknown) {
+  async function change(t: Ticket, ch: unknown, done: string) {
     const r = await post('tickets/change', { id: t.id, version: t.version, change: ch });
-    if (r.ok) await Promise.all([list.reload(), stats.reload()]);
-    else fb.error(r.message);
+    if (r.ok) {
+      fb.success(done);
+      await Promise.all([list.reload(), stats.reload()]);
+    } else fb.error(r.message);
+  }
+  async function closeTicket(t: Ticket) {
+    const ok = await fb.confirm({
+      title: `Fermer le ticket n° ${t.number} ?`,
+      message: 'Le ticket sera marqué comme fermé (motif : « Fermé depuis le site »). Vous pourrez le rouvrir ensuite.',
+      confirmLabel: 'Fermer le ticket',
+    });
+    if (ok) await change(t, { kind: 'close', reason: 'Fermé depuis le site' }, `Ticket n° ${t.number} fermé.`);
   }
   async function saveCat() {
     if (!edit) return;
@@ -425,7 +445,7 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
                         className="input !py-1"
                         aria-label={`Priorité du ticket ${t.number}`}
                         value={t.priority}
-                        onChange={(e) => void change(t, { kind: 'priority', priority: e.target.value })}
+                        onChange={(e) => void change(t, { kind: 'priority', priority: e.target.value }, 'Priorité modifiée.')}
                       >
                         {Object.entries(PRIO).map(([k, v]) => (
                           <option key={k} value={k}>
@@ -433,16 +453,20 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
                           </option>
                         ))}
                       </select>
-                      <button className="btn !py-1" onClick={() => void change(t, { kind: 'status', status: 'IN_PROGRESS' })}>
-                        Prendre
+                      <button
+                        className="btn !py-1"
+                        disabled={t.status === 'IN_PROGRESS'}
+                        onClick={() => void change(t, { kind: 'status', status: 'IN_PROGRESS' }, `Ticket n° ${t.number} pris en charge.`)}
+                      >
+                        {t.status === 'IN_PROGRESS' ? 'Pris en charge' : 'Prendre'}
                       </button>
-                      <button className="btn !py-1" onClick={() => void change(t, { kind: 'close', reason: 'Fermé depuis le site' })}>
+                      <button className="btn !py-1" onClick={() => void closeTicket(t)}>
                         Fermer
                       </button>
                     </>
                   ) : (
                     canHandle && (
-                      <button className="btn !py-1" onClick={() => void change(t, { kind: 'reopen' })}>
+                      <button className="btn !py-1" onClick={() => void change(t, { kind: 'reopen' }, `Ticket n° ${t.number} rouvert.`)}>
                         Rouvrir
                       </button>
                     )
@@ -512,6 +536,7 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
           </Async>
           {edit && (
             <form
+              ref={formRef}
               className="card mt-3 space-y-2 p-4"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -519,30 +544,39 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
               }}
             >
               <div className="grid gap-2 sm:grid-cols-3">
-                <input
-                  className="input"
-                  aria-label="Clé (minuscules)"
-                  placeholder="cle"
-                  pattern="[a-z0-9_-]{2,24}"
-                  required
-                  value={edit.key}
-                  onChange={(e) => setEdit({ ...edit, key: e.target.value })}
-                />
-                <input
-                  className="input"
-                  aria-label="Nom"
-                  placeholder="Nom"
-                  required
-                  minLength={2}
-                  maxLength={60}
-                  value={edit.label}
-                  onChange={(e) => setEdit({ ...edit, label: e.target.value })}
-                />
-                <select className="input" aria-label="Type" value={edit.kind} onChange={(e) => setEdit({ ...edit, kind: e.target.value })}>
-                  {['SUPPORT', 'RECRUITMENT', 'REPORT', 'ADMIN', 'FINANCE', 'CUSTOM'].map((k) => (
-                    <option key={k}>{k}</option>
-                  ))}
-                </select>
+                <label className="block text-sm">
+                  <span className="mb-1 block text-dim">Identifiant (minuscules, sans espace)</span>
+                  <input
+                    className="input w-full"
+                    placeholder="assistance"
+                    pattern="[a-z0-9_-]{2,24}"
+                    required
+                    value={edit.key}
+                    onChange={(e) => setEdit({ ...edit, key: e.target.value })}
+                  />
+                </label>
+                <label className="block text-sm">
+                  <span className="mb-1 block text-dim">Nom affiché</span>
+                  <input
+                    className="input w-full"
+                    placeholder="Assistance"
+                    required
+                    minLength={2}
+                    maxLength={60}
+                    value={edit.label}
+                    onChange={(e) => setEdit({ ...edit, label: e.target.value })}
+                  />
+                </label>
+                <label className="block text-sm">
+                  <span className="mb-1 block text-dim">Type (icône et usage)</span>
+                  <select className="input w-full" value={edit.kind} onChange={(e) => setEdit({ ...edit, kind: e.target.value })}>
+                    {Object.entries(CATEGORY_KIND_LABEL).map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
               <input
                 className="input w-full"
@@ -643,6 +677,31 @@ interface AppDetail {
   profile: { name: string; roles: string[]; joinedAt: string | null } | null;
   notes: { id: string; text: string; at: string; author: string | null }[];
 }
+/** Réponses d'une candidature : question (libellé actuel si elle existe encore) puis réponse, texte brut. */
+function AnswerList({ answers, questions }: { answers: unknown; questions: { id: string; label: string }[] }) {
+  const rows = Array.isArray(answers)
+    ? answers.filter((x): x is { id: string; answer: string } => !!x && typeof x === 'object' && 'answer' in x)
+    : [];
+  if (rows.length === 0) return <p className="text-sm text-dim">Aucune réponse enregistrée.</p>;
+  return (
+    <dl className="space-y-3 rounded-lg border border-line p-3 text-sm">
+      {rows.map((r, i) => (
+        <div key={`${r.id}-${i}`}>
+          <dt className="text-dim">{questions.find((q) => q.id === r.id)?.label ?? 'Question retirée du formulaire'}</dt>
+          <dd className="whitespace-pre-wrap">{String(r.answer)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+const CATEGORY_KIND_LABEL: Record<string, string> = {
+  SUPPORT: 'Assistance',
+  RECRUITMENT: 'Recrutement',
+  REPORT: 'Signalement',
+  ADMIN: 'Administratif',
+  FINANCE: 'Finances',
+  CUSTOM: 'Autre',
+};
 const APP_STATUS: Record<string, string> = { NEW: 'Nouvelle', HOLD: 'En attente', ACCEPTED: 'Acceptée', REFUSED: 'Refusée' };
 
 export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string; canReview: boolean; canManage: boolean }) {
@@ -689,6 +748,7 @@ export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string;
   async function addNote(a: AppDetail) {
     const r = await post('recruitment/note', { id: a.id, text: note });
     if (r.ok) {
+      fb.success('Note ajoutée.');
       setNote('');
       await detail.reload();
     } else fb.error(r.message);
@@ -767,7 +827,7 @@ export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string;
                   {a.profile.joinedAt && ` · arrivé le ${dateFr(a.profile.joinedAt)}`}
                 </p>
               )}
-              <pre className="whitespace-pre-wrap rounded-lg border border-line p-3 text-sm">{JSON.stringify(a.answers, null, 2)}</pre>
+              <AnswerList answers={a.answers} questions={c?.questions ?? []} />
               {canReview && (
                 <>
                   <ul className="space-y-1 text-sm">
@@ -885,20 +945,24 @@ export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string;
               Ajouter une question
             </button>
           )}
-          <textarea
-            className="input min-h-20 w-full"
-            aria-label="Message d’acceptation"
-            maxLength={600}
-            value={c.acceptedTemplate}
-            onChange={(e) => setCfg({ ...c, acceptedTemplate: e.target.value })}
-          />
-          <textarea
-            className="input min-h-20 w-full"
-            aria-label="Message de refus"
-            maxLength={600}
-            value={c.refusedTemplate}
-            onChange={(e) => setCfg({ ...c, refusedTemplate: e.target.value })}
-          />
+          <label className="block text-sm">
+            <span className="mb-1 block text-dim">Message envoyé à l’acceptation ({'{membre}'} = pseudo)</span>
+            <textarea
+              className="input min-h-20 w-full"
+              maxLength={600}
+              value={c.acceptedTemplate}
+              onChange={(e) => setCfg({ ...c, acceptedTemplate: e.target.value })}
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block text-dim">Message envoyé au refus (vide = motif communiqué seulement)</span>
+            <textarea
+              className="input min-h-20 w-full"
+              maxLength={600}
+              value={c.refusedTemplate}
+              onChange={(e) => setCfg({ ...c, refusedTemplate: e.target.value })}
+            />
+          </label>
           <div className="flex gap-2">
             <button className="btn btn-primary" disabled={!cfg} onClick={() => void saveCfg()}>
               Enregistrer

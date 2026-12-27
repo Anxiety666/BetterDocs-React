@@ -138,7 +138,7 @@ export function ChannelSelect({
         .filter((c) => kinds.includes(c.kind))
         .map((c) => (
           <option key={c.id} value={c.id}>
-            {c.kind === 'category' ? '▾ ' : '# '}
+            {c.kind === 'category' ? '▾ ' : c.kind === 'voice' ? '♪ ' : '# '}
             {c.name}
           </option>
         ))}
@@ -167,11 +167,13 @@ export function RoleChips({
   selected,
   onToggle,
   max,
+  readOnly = false,
 }: {
   roles: RoleLite[];
   selected: string[];
   onToggle: (id: string) => void;
   max?: number;
+  readOnly?: boolean;
 }) {
   return (
     <div className="flex flex-wrap gap-1.5" role="group" aria-label="Rôles">
@@ -184,7 +186,7 @@ export function RoleChips({
               key={r.id}
               type="button"
               aria-pressed={on}
-              disabled={!on && max !== undefined && selected.length >= max}
+              disabled={readOnly || (!on && max !== undefined && selected.length >= max)}
               onClick={() => onToggle(r.id)}
               className={`chip ${on ? 'ring-1 ring-gold' : 'opacity-80'}`}
             >

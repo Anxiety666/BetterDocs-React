@@ -467,6 +467,12 @@ async function init(): Promise<void> {
     await seedDemo(prisma);
     await seedEvents(prisma);
     seedDiscordCenterFake();
+    // Le compte « proprio » est le propriétaire du faux serveur : ses droits Discord sont complets, comme ceux d'un vrai propriétaire.
+    fake.guildOwnerId = OWNER_ID;
+    // Rôle du bot de démonstration (jamais Administrateur) : voir/écrire, gérer salons, rôles et messages, déplacer en vocal.
+    const botBits = [10n, 11n, 13n, 14n, 16n, 4n, 28n, 24n].reduce((acc, bit) => acc | (1n << bit), 0n);
+    fake.addRole('710000000000000099', 'El Zobbot', 6, { permissions: String(botBits) });
+    fake.botRoles.push('710000000000000099');
     // SERVER MANAGER (13.7.5) : données fictives ; l'interrupteur d'écriture reste fermé (le site l'indique).
     fake.addChannel('820000000000001020', 'Créer un salon', [], 2).parentId = '820000000000001000';
     await seedManagerDemo(prisma, {

@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useFeedback } from '../feedback';
 import { Async, PanelHead, RoleChips, useGuildLists, useLoad, useManagerApi } from './common';
@@ -155,7 +156,10 @@ export function StatsPanel({ csrf }: { csrf: string }) {
             <p className="text-xs text-dim">
               Conservation : {d.retentionDays} jours.
               {d.coverage.firstDay ? ` Premières données le ${d.coverage.firstDay}.` : ' Aucune donnée collectée pour l’instant.'}{' '}
-              Candidatures : {d.applications.new} nouvelles, {d.applications.hold} en attente. Bot : {d.bot.state}.
+              Candidatures : {d.applications.new} nouvelles, {d.applications.hold} en attente. Bot :{' '}
+              {({ connected: 'connecté', disconnected: 'déconnecté', unknown: 'état inconnu' } as Record<string, string>)[d.bot.state] ??
+                'état inconnu'}
+              .
             </p>
           </div>
         )}
@@ -174,6 +178,7 @@ interface Settings {
 export function SettingsPanel({ csrf }: { csrf: string }) {
   const { get, post } = useManagerApi(csrf);
   const fb = useFeedback();
+  const router = useRouter();
   const lists = useGuildLists(csrf, true, true);
   const state = useLoad(() => get<{ settings: Settings; isOwner: boolean }>('settings/get'), []);
   const [draft, setDraft] = useState<Settings | null>(null);
@@ -187,6 +192,7 @@ export function SettingsPanel({ csrf }: { csrf: string }) {
       fb.success('Réglages enregistrés.');
       setDraft(null);
       await state.reload();
+      router.refresh(); // l'indicateur « modifications autorisées » de l'en-tête vient du serveur
     } else fb.error(r.message);
   }
   async function purge() {
@@ -231,7 +237,7 @@ export function SettingsPanel({ csrf }: { csrf: string }) {
                 <input
                   className="input w-32"
                   type="number"
-                  min={30}
+                  min={7}
                   max={730}
                   value={s.statsRetentionDays}
                   onChange={(e) => setDraft({ ...s, statsRetentionDays: Number(e.target.value) })}
@@ -245,6 +251,7 @@ export function SettingsPanel({ csrf }: { csrf: string }) {
                   roles={lists.roles}
                   selected={s.protectedRoleIds}
                   max={100}
+                  readOnly={!owner}
                   onToggle={(id) =>
                     owner &&
                     setDraft({
@@ -265,6 +272,7 @@ export function SettingsPanel({ csrf }: { csrf: string }) {
                       <button
                         key={c.id}
                         type="button"
+                        disabled={!owner}
                         aria-pressed={on}
                         className={`chip ${on ? 'ring-1 ring-gold' : 'opacity-80'}`}
                         onClick={() =>

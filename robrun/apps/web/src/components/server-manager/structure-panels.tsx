@@ -390,6 +390,7 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
   const [drag, setDrag] = useState<string | null>(null);
 
   const all = useMemo(() => state.data?.channels ?? [], [state.data]);
+  const canManageRows = state.data?.canManage ?? false;
   const cats = all.filter((c) => c.kind === 'category');
   const groups = useMemo(() => {
     const byParent = new Map<string | null, ChannelRow[]>();
@@ -440,7 +441,7 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
   const row = (c: ChannelRow) => (
     <li
       key={c.id}
-      draggable
+      draggable={canManageRows}
       onDragStart={() => setDrag(c.id)}
       onDragEnd={() => setDrag(null)}
       className="flex items-center gap-2 px-3 py-2"
@@ -456,12 +457,16 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
         {c.overwriteCount > 0 && <GameIcon id={CHANNEL_KIND_ICON.override!} size={20} />}
         {c.overwriteCount} règle(s)
       </span>
-      <button type="button" className="btn !px-2 !py-1" onClick={() => void duplicate(c)}>
-        Dupliquer
-      </button>
-      <button type="button" className="btn btn-danger !px-2 !py-1" onClick={() => void remove(c)}>
-        Supprimer
-      </button>
+      {canManageRows && (
+        <>
+          <button type="button" className="btn !px-2 !py-1" onClick={() => void duplicate(c)}>
+            Dupliquer
+          </button>
+          <button type="button" className="btn btn-danger !px-2 !py-1" onClick={() => void remove(c)}>
+            Supprimer
+          </button>
+        </>
+      )}
     </li>
   );
 
