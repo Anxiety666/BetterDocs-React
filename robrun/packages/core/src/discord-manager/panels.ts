@@ -32,7 +32,9 @@ export async function buildPanel(
   deps: CenterDeps,
   input: Pick<PanelInput, 'kind' | 'banner'>,
 ): Promise<{ ok: true; body: Record<string, unknown> } | CenterFailure> {
-  const image = input.banner ? bannerImage(deps.siteUrl, input.banner) : null;
+  // Bannière par défaut du panneau (sans site https : aucune image, message inchangé).
+  const fallback = input.kind === 'tickets' ? 'tickets' : input.kind === 'recruitment' ? 'recrutement' : 'reglement';
+  const image = bannerImage(deps.siteUrl, input.banner ?? fallback);
   const imageField = image ? { image } : {};
   if (input.kind === 'tickets') {
     const cats = await deps.prisma.ticketCategory.findMany({

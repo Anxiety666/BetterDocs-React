@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { Icon } from '../icons';
+import { GameIcon } from '../ui/game-icon';
+import { MANAGER_STATE_ICON } from '@/lib/premium-art';
 import { useFeedback } from '../feedback';
 import { Empty } from '../ui/states';
 import { Async, PanelHead, RiskBadge, dateFr, hexColor, newKey, useLoad, useManagerApi, type ChannelLite } from './common';
@@ -676,6 +678,7 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
               <ul className="card divide-y divide-line p-0">
                 {d.backups.map((x) => (
                   <li key={x.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+                    <GameIcon id={MANAGER_STATE_ICON.sauvegardeOk} size={32} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{x.label}</p>
                       <p className="text-xs text-dim">
@@ -736,7 +739,9 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
             )}
             {sim && (
               <div className="card space-y-3 p-4" role="region" aria-label="Simulation de restauration">
-                <h3 className="font-display">Simulation : rien n’est encore modifié</h3>
+                <h3 className="flex items-center gap-2 font-display">
+                  <GameIcon id={MANAGER_STATE_ICON.simulation} size={32} /> Simulation : rien n’est encore modifié
+                </h3>
                 {sim.ops.length === 0 ? (
                   <p className="text-sm text-dim">Le serveur correspond déjà à cette sauvegarde.</p>
                 ) : (
@@ -770,7 +775,8 @@ export function BackupsPanel({ csrf, canCreate, canRestore }: { csrf: string; ca
                     <input className="input w-full" value={phrase} onChange={(e) => setPhrase(e.target.value)} />
                   </label>
                 )}
-                <div className="flex gap-2">
+                <div className="flex items-center gap-2">
+                  <GameIcon id={MANAGER_STATE_ICON.restauration} size={28} />
                   <button className="btn btn-danger" disabled={chosen.length === 0} onClick={() => void restore()}>
                     Appliquer {chosen.length} opération(s)
                   </button>

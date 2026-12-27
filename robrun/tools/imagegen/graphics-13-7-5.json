@@ -1,0 +1,157 @@
+{
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "emb-serveur",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of a server control console: a heavy round riveted steel and brass badge with an engraved fortress tower and a small gear, deep indigo enamel inlay, thin brass laurel ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-tickets",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of a support desk: a round riveted steel and brass badge with an engraved admission ticket stub and a small bell, teal enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-recrutement",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of recruitment: a round riveted steel and brass badge with an engraved handshake over a banner, amber enamel inlay, thin brass laurel ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-accueil",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of a welcome gate: a round riveted steel and brass badge with an engraved open fortress gate and a lantern, warm green enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-vocal",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of voice channels: a round riveted steel and brass badge with an engraved vintage headset and sound waves, violet enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-statistiques",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of community statistics: a round riveted steel and brass badge with an engraved bar chart and rising line, blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "emb-sauvegardes",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium emblem of configuration backups: a round riveted steel and brass badge with an engraved vault door and a circular arrow, bronze enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "ticket-assistance",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a support ticket: a brass-edged leather clip card with a small wrench and a teal gem, tactical style, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "ticket-recrutement",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a recruitment ticket: a brass-edged leather clip card with a small banner flag and an amber gem, tactical style, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "ticket-signalement",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a report ticket: a brass-edged leather clip card with a small warning triangle and a red gem, tactical style, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "ticket-administratif",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of an administrative ticket: a brass-edged leather clip card with a large round brass seal stamp embossed in the middle showing a tiny castle tower, indigo gem in the corner, upright, tactical style, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "ticket-finance",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a finance ticket: a brass-edged leather clip card with a small coin stack and a gold gem, tactical style, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "etat-restauration",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a restoration confirmation: a heavy brass padlocked safety lever guard in front of a red switch, steel and brass, warning amber, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "etat-simulation",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a dry-run simulation: a brass magnifying lens with a dark smoked opaque navy glass and a thin cyan reticle, resting on a folded cream blueprint sheet with dotted lines, steel and brass, centered, front view, crisp clean edges, one single object, whole object fully visible, matte floor without reflection"
+    },
+    {
+      "id": "etat-sauvegarde-ok",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of a successful backup: a closed steel strongbox with brass corners and a glowing green check seal, matte floor without reflection, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "etat-ecritures-off",
+      "groupe": "server-manager-13-7-5",
+      "format": "icone",
+      "sujet": "an original premium icon of disabled writes: a steel lever switch in the off position with a brass cover and a grey pad, small red lamp, centered, front view, crisp clean edges, one single object, whole object fully visible"
+    },
+    {
+      "id": "fond-serveur-manager",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a fortress command room with a large brushed-steel wall map table of channels and role hierarchy as brass pegboard strands, indigo and amber lamps, rolled blueprints, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 864
+    },
+    {
+      "id": "fond-tickets",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a fortress support counter with a brass-framed reception window, rows of leather ticket clips on a rail, a small bell, teal lamp, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 864
+    },
+    {
+      "id": "fond-accueil-serveur",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a lantern-lit fortress gate entrance with open reinforced doors, a welcome banner pole and warm green light spilling in, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 864
+    },
+    {
+      "id": "disc-tickets",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a dim fortress support desk wall with leather ticket clips on a brass rail and a small bell under a teal lamp, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 640
+    },
+    {
+      "id": "disc-recrutement",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a dim fortress recruitment hall with a wooden table, enlistment ledger, quill and a rolled banner under an amber lamp, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 640
+    },
+    {
+      "id": "disc-reglement",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a dim fortress notice wall with an engraved brass rules plaque and a locked gate behind, soft warm lamp, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 640
+    },
+    {
+      "id": "disc-vocal",
+      "groupe": "server-manager-13-7-5",
+      "format": "scene",
+      "sujet": "a dim fortress radio room with vintage headsets on hooks, a brass microphone on a stand and violet indicator lamps, calm dark empty space on the left side",
+      "w": 1536,
+      "h": 640
+    }
+  ]
+}

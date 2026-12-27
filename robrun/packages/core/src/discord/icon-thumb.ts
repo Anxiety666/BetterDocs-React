@@ -37,6 +37,11 @@ export const DISCORD_BANNERS = [
   'recompense',
   'saison-close',
   'saison-ouverte',
+  // Phase 13.7.5 : bannières du SERVER MANAGER (`/scenes/disc-<nom>.webp`).
+  'tickets',
+  'recrutement',
+  'reglement',
+  'vocal',
 ] as const;
 /** Bannières de la phase 13.7 : préfixe de fichier `disc-` (les six historiques gardent `discord-`). */
 const BANNERS_137: ReadonlySet<string> = new Set([
@@ -49,6 +54,10 @@ const BANNERS_137: ReadonlySet<string> = new Set([
   'recompense',
   'saison-close',
   'saison-ouverte',
+  'tickets',
+  'recrutement',
+  'reglement',
+  'vocal',
 ]);
 export type DiscordBanner = (typeof DISCORD_BANNERS)[number];
 export function bannerImage(siteUrl: string | null | undefined, name: DiscordBanner): { url: string } | null {

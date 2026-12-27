@@ -64,12 +64,32 @@ const prov1374 = (
     retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
   }
 ).retenues;
+// 13.7.5 : 16 icônes du SERVER MANAGER (les scènes et bannières ne sont pas des icônes).
+const prov1375 = Object.fromEntries(
+  Object.entries(
+    (
+      JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-7-5/provenance.json'), 'utf8')) as {
+        retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+      }
+    ).retenues,
+  ).filter(([, e]) => e.type === 'icone'),
+);
 const provGNew = Object.keys(provG).filter((id) => !(id in provSite) && !(id in prov137));
 const provHNew = Object.keys(provH).filter(
   (id) => !(id in provG) && !(id in provSite) && !(id in prov137) && !(id in prov1361.retenues) && !(id in prov1342.retenues),
 );
 const provenance = {
-  retenues: { ...prov1342.retenues, ...prov1361.retenues, ...prov137, ...provSite, ...provG, ...provH, ...prov1373, ...prov1374 },
+  retenues: {
+    ...prov1342.retenues,
+    ...prov1361.retenues,
+    ...prov137,
+    ...provSite,
+    ...provG,
+    ...provH,
+    ...prov1373,
+    ...prov1374,
+    ...prov1375,
+  },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
 const catalogue13 = JSON.parse(readFileSync(join(ROOT, 'docs/ressources/direction-artistique-13-6-1.json'), 'utf8')) as {
@@ -88,6 +108,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
           Object.keys(provH),
           Object.keys(prov1373),
           Object.keys(prov1374),
+          Object.keys(prov1375),
         ),
     );
     for (const id of new Set(referencedIconIds())) {
@@ -123,7 +144,8 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
             !(id in prov1373) &&
             !(id in prov1361.retenues) &&
             !(id in prov1342.retenues),
-        ).length -
+        ).length +
+        Object.keys(prov1375).length -
         4,
     );
   });

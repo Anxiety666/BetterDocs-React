@@ -3,6 +3,7 @@ import { writeAudit } from '../audit';
 import { failure, type CenterDeps, type CenterFailure } from '../discord-center/context';
 import { escapeMarkdown } from '../events/embed';
 import { isSnowflake } from '../discord/snowflake';
+import { bannerImage } from '../discord/icon-thumb';
 import { bitOf, hasBit, parseBits } from './bits';
 
 /** Salons vocaux temporaires (13.7.5). Le propriétaire agit par le bot (nom, limite, verrou, transfert, expulsion) : AUCUN droit Discord de gestion ne lui est donné. */
@@ -188,7 +189,8 @@ export async function ownerAction(
 }
 
 /** Panneau de commandes envoyé dans le salon (boutons réservés au propriétaire, revérifiés à chaque clic ; le salon est dans l'identifiant). */
-export function voicePanelBody(ownerName: string, channelId: string) {
+export function voicePanelBody(ownerName: string, channelId: string, siteUrl?: string | null) {
+  const image = bannerImage(siteUrl ?? null, 'vocal');
   const id = (a: string) => `${VOICE_BUTTON}:${a}:${channelId}`;
   return {
     embeds: [
@@ -196,6 +198,7 @@ export function voicePanelBody(ownerName: string, channelId: string) {
         title: 'Votre salon vocal',
         description: `Propriétaire : ${escapeMarkdown(ownerName)}. Le salon disparaît quand il est vide.`.slice(0, 500),
         color: 0x3fa7a0,
+        ...(image ? { image } : {}),
       },
     ],
     allowed_mentions: { parse: [] as 'everyone'[], roles: [] as string[], users: [] as string[] },

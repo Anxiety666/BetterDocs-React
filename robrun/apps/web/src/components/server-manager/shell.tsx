@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FeedbackProvider } from '../feedback';
 import { GameIcon } from '../ui/game-icon';
+import { MANAGER_ICON, MANAGER_STATE_ICON } from '@/lib/premium-art';
 import { Icon } from '../icons';
 import { Async, useLoad } from './common';
 import { api } from '@/lib/client-api';
@@ -27,12 +28,12 @@ interface Tab {
 const TABS: Tab[] = [
   { id: 'roles', label: 'Rôles', emblem: 'emb-discord', show: (z) => !!z.roles },
   { id: 'salons', label: 'Salons', emblem: 'vide-salon', show: (z) => !!z.channels },
-  { id: 'accueil', label: 'Accueil', emblem: 'annonce', show: (z) => !!z.welcome },
-  { id: 'tickets', label: 'Tickets', emblem: 'mod-signaler', show: (z) => !!z.tickets },
-  { id: 'recrutement', label: 'Recrutement', emblem: 'sondage', show: (z) => !!z.recruitment },
-  { id: 'vocal', label: 'Vocal', emblem: 'etat-direct', show: (z) => !!z.voice },
-  { id: 'stats', label: 'Statistiques', emblem: 'vide-historique', show: (z) => !!z.stats },
-  { id: 'sauvegardes', label: 'Sauvegardes', emblem: 'vide-coffre', show: (z) => !!z.backups },
+  { id: 'accueil', label: 'Accueil', emblem: MANAGER_ICON.accueil!, show: (z) => !!z.welcome },
+  { id: 'tickets', label: 'Tickets', emblem: MANAGER_ICON.tickets!, show: (z) => !!z.tickets },
+  { id: 'recrutement', label: 'Recrutement', emblem: MANAGER_ICON.recrutement!, show: (z) => !!z.recruitment },
+  { id: 'vocal', label: 'Vocal', emblem: MANAGER_ICON.vocal!, show: (z) => !!z.voice },
+  { id: 'stats', label: 'Statistiques', emblem: MANAGER_ICON.stats!, show: (z) => !!z.stats },
+  { id: 'sauvegardes', label: 'Sauvegardes', emblem: MANAGER_ICON.sauvegardes!, show: (z) => !!z.backups },
   { id: 'reglages', label: 'Réglages', emblem: 'emb-command', show: (z) => !!z.settings },
 ];
 
@@ -51,7 +52,11 @@ export function ServerManager({ csrf }: { csrf: string }) {
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p role="status" className={`chip ${o.writeEnabled ? 'text-ok' : 'text-gold'}`}>
-                  <span aria-hidden="true">{o.writeEnabled ? '●' : '○'}</span>{' '}
+                  {o.writeEnabled ? (
+                    <span aria-hidden="true">●</span>
+                  ) : (
+                    <GameIcon id={MANAGER_STATE_ICON.ecrituresOff} size={20} className="inline-block align-text-bottom" />
+                  )}{' '}
                   {o.writeEnabled ? 'Modifications sur Discord autorisées' : 'Lecture seule : modifications désactivées'}
                 </p>
                 {o.zones.center && (

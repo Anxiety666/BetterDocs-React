@@ -1,6 +1,11 @@
 {
   "_note": "Outil de développement uniquement (jamais importé par le site ni le bot). Aucune clé ici : voir docs/GUIDE-GENERATION-IMAGES.md.",
-  "providerOrder": ["huggingface", "comfyui", "pollinations", "gemini"],
+  "providerOrder": [
+    "huggingface",
+    "comfyui",
+    "pollinations",
+    "gemini"
+  ],
   "maxAttempts": 4,
   "maxRateLimitStrikes": 3,
   "rateLimitPauseMinutes": 20,
@@ -16,7 +21,10 @@
       "paid": false,
       "minIntervalSec": 50,
       "defaultModel": "black-forest-labs/flux.1-schnell",
-      "hosts": ["gen.pollinations.ai", "image.pollinations.ai"],
+      "hosts": [
+        "gen.pollinations.ai",
+        "image.pollinations.ai"
+      ],
       "disabled": true,
       "disabledReason": "Désactivé sur décision de l'utilisateur : quota gratuit partagé refusé systématiquement (402 FREE_LIMIT). Réactiver seulement après décision explicite (gratuit ou payant)."
     },
@@ -24,19 +32,25 @@
       "paid": false,
       "minIntervalSec": 20,
       "defaultModel": "black-forest-labs/FLUX.1-schnell",
-      "hosts": ["router.huggingface.co"]
+      "hosts": [
+        "router.huggingface.co"
+      ]
     },
     "comfyui": {
       "paid": false,
       "minIntervalSec": 5,
       "defaultModel": "workflow-defaut",
-      "hosts": ["127.0.0.1:8188"]
+      "hosts": [
+        "127.0.0.1:8188"
+      ]
     },
     "gemini": {
       "paid": true,
       "minIntervalSec": 10,
       "defaultModel": "gemini-2.5-flash-image",
-      "hosts": ["generativelanguage.googleapis.com"]
+      "hosts": [
+        "generativelanguage.googleapis.com"
+      ]
     }
   },
   "budget": {
@@ -91,6 +105,10 @@
       "graphics-13-7-4": {
         "authorizedPollen": 0.55,
         "authorizedBy": "utilisateur, 2026-12-26 : phase 13.7.4, enveloppe Quest maximale 0,55 pour 102 rendus (emblème/bannière du centre Discord, modération, sondages/annonces, états vides et connexion, remplacement d'icônes vectorielles décoratives, reprises de détourage) ; solde Quest exclusivement ; jamais le solde payant ; aucune recharge ; plafond cumulé 5,1895 inchangé"
+      },
+      "graphics-13-7-5": {
+        "authorizedPollen": 0.35,
+        "authorizedBy": "utilisateur, 2026-12-27 : phase 13.7.5, lot graphique prioritaire 1 (emblèmes, bannières Discord, scènes, types de tickets, états), plafond strict 0,35 Quest ; solde Quest exclusivement ; aucun débit du solde payant ; aucune recharge ; plafond cumulé 5,1895 inchangé"
       }
     },
     "autoTopUp": "jamais",

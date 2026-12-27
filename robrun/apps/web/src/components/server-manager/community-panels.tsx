@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useFeedback } from '../feedback';
 import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty } from '../ui/states';
+import { GameIcon } from '../ui/game-icon';
+import { TICKET_KIND_ICON } from '@/lib/premium-art';
 import { Async, ChannelSelect, PanelHead, RoleChips, dateFr, newKey, useGuildLists, useLoad, useManagerApi } from './common';
 
 const SAMPLE = { membre: 'Ayla', serveur: 'Votre serveur', nombre: '128', date: '27 décembre' };
@@ -404,6 +406,7 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
             <ul className="card divide-y divide-line p-0">
               {d.tickets.map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+                  <GameIcon id={TICKET_KIND_ICON[t.category.kind] ?? 'ticket-assistance'} size={32} />
                   <span className="tabular-nums text-dim">#{t.number}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate">{t.subject}</p>
@@ -491,6 +494,7 @@ export function TicketsPanel({ csrf, canHandle, canManage }: { csrf: string; can
               <ul className="card divide-y divide-line p-0">
                 {c.categories.map((x) => (
                   <li key={x.key} className="flex items-center gap-2 px-3 py-2.5">
+                    <GameIcon id={TICKET_KIND_ICON[x.kind] ?? 'ticket-assistance'} size={32} />
                     <span className="flex-1">
                       {x.label} {x.confidential && <span className="chip">Confidentiel</span>}{' '}
                       {!x.enabled && <span className="chip">Désactivé</span>}

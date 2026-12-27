@@ -99,7 +99,7 @@ export function startManagerGateway(p: { deps: CenterDeps; prisma: PrismaClient;
     if (!r.reused) {
       enter(userId, r.channelId);
       await p.deps.discord
-        .createMessage(r.channelId, voicePanelBody(displayName, r.channelId) as never, `vox:${r.channelId}`)
+        .createMessage(r.channelId, voicePanelBody(displayName, r.channelId, p.deps.siteUrl) as never, `vox:${r.channelId}`)
         .catch((error: unknown) => p.logger.warn('Panneau du salon vocal non publié', { error }));
     }
   }

@@ -32,6 +32,31 @@ export const UNIVERSE_ICON: Record<UniverseId, string | null> = {
   admin: null,
 };
 
+/** SERVER MANAGER (13.7.5) : emblème par zone, icône par type de ticket, états de sauvegarde. Illustrations originales. */
+export const MANAGER_ICON: Record<string, string> = {
+  serveur: 'emb-serveur',
+  tickets: 'emb-tickets',
+  recrutement: 'emb-recrutement',
+  accueil: 'emb-accueil',
+  vocal: 'emb-vocal',
+  stats: 'emb-statistiques',
+  sauvegardes: 'emb-sauvegardes',
+};
+export const TICKET_KIND_ICON: Record<string, string> = {
+  SUPPORT: 'ticket-assistance',
+  RECRUITMENT: 'ticket-recrutement',
+  REPORT: 'ticket-signalement',
+  ADMIN: 'ticket-administratif',
+  FINANCE: 'ticket-finance',
+  CUSTOM: 'ticket-assistance',
+};
+export const MANAGER_STATE_ICON = {
+  restauration: 'etat-restauration',
+  simulation: 'etat-simulation',
+  sauvegardeOk: 'etat-sauvegarde-ok',
+  ecrituresOff: 'etat-ecritures-off',
+} as const;
+
 /** Médaille d'un accomplissement : la matière monte avec la rareté (acier, bronze, argent, or, légendaire). */
 export const MEDAL_ICON: Record<Rarity, string> = {
   COMMON: 'medaille-commune',
@@ -325,6 +350,9 @@ export function referencedIconIds(): string[] {
     GOAL_REACHED_ICON,
     ...LEVEL_RING_ICON,
     ...Object.values(GRADE_ICON),
+    ...Object.values(MANAGER_ICON),
+    ...Object.values(TICKET_KIND_ICON),
+    ...Object.values(MANAGER_STATE_ICON),
   ];
 }
 
