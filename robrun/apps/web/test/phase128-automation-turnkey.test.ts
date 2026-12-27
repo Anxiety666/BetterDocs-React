@@ -13,7 +13,7 @@ import { testPrisma } from '../../../test-support/db';
 import { GUILD_ID, OWNER_ID, login, request, setup, type Env, type LoginResult } from './helpers';
 
 /**
- * PHASE 12.8 — automatisations « clés en main » : pour CHACUNE des 26, une configuration minimale (un salon, un rôle seulement si l'automatisation
+ * PHASE 12.8 — automatisations « clés en main » : pour CHACUNE des 30, une configuration minimale (un salon, un rôle seulement si l'automatisation
  * en exige un, une seule confirmation d'envoi complet) permet d'enregistrer, de tester puis d'exécuter sans rédiger aucun message. Base de test
  * et faux Discord uniquement : aucun envoi réel. Rien n'est activé automatiquement : on active ici explicitement, comme le ferait l'administrateur.
  */
@@ -39,7 +39,7 @@ beforeEach(async () => {
   owner = await login(env, OWNER_ID);
 });
 
-describe('phase 12.8 — les 26 automatisations fonctionnent avec une configuration minimale', () => {
+describe('phase 12.8 — les 30 automatisations fonctionnent avec une configuration minimale', () => {
   it('rien n’est activé et aucun salon n’est choisi par défaut', async () => {
     const rows = await db().automationConfig.findMany();
     expect(rows.filter((r) => r.enabled)).toHaveLength(0);

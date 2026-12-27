@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { AUTOMATIONS, buildSampleMessage } from '../src';
 
-/** Revue systématique des 26 automatisations : horaires, fréquences, seuils, bornes et aperçus (phase 12.8). */
+/** Revue systématique des 30 automatisations : horaires, fréquences, seuils, bornes et aperçus (phase 12.8). */
 describe('phase 12.8 — audit des automatisations', () => {
-  it('le catalogue compte 26 automatisations aux clés uniques', () => {
-    expect(AUTOMATIONS).toHaveLength(26);
-    expect(new Set(AUTOMATIONS.map((a) => a.key)).size).toBe(26);
+  it('le catalogue compte 30 automatisations aux clés uniques', () => {
+    expect(AUTOMATIONS).toHaveLength(30);
+    expect(new Set(AUTOMATIONS.map((a) => a.key)).size).toBe(30);
   });
 
   it.each(AUTOMATIONS.map((a) => [a.key, a] as const))('%s : paramètres par défaut cohérents', (_key, a) => {

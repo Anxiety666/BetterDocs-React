@@ -279,6 +279,53 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
     audience: { perms: ['members.details.view'] },
     graceMinutes: 360,
   },
+  // ------------------------------------------------------------------------------------------------ communauté (SERVER MANAGER, 13.7.5)
+  {
+    key: 'community_applications',
+    group: 'members',
+    label: 'Candidatures en attente',
+    description:
+      'Rappelle au staff le nombre de candidatures à examiner, dont celles qui attendent depuis trop longtemps. Aucune réponse de candidat dans le message.',
+    schedule: 'daily',
+    params: [time('10:00'), int('staleDays', 'En retard après (jours)', 3, 1, 60)],
+    roles: 'none',
+    audience: { perms: ['discord.recruitment.view'] },
+    graceMinutes: 360,
+  },
+  {
+    key: 'community_tickets',
+    group: 'members',
+    label: 'Tickets en retard ou urgents',
+    description:
+      'Signale, une seule fois par ticket, un ticket sans première réponse dans le délai de sa catégorie, en retard de résolution ou urgent. Numéros seulement, jamais le contenu.',
+    schedule: 'interval',
+    params: [every(60, 15)],
+    roles: 'none',
+    audience: { perms: ['discord.tickets.view'] },
+    graceMinutes: 120,
+  },
+  {
+    key: 'community_welcome',
+    group: 'members',
+    label: 'Bilan hebdomadaire des arrivées',
+    description: 'Arrivées, départs et intégrations terminées de la semaine, en nombres agrégés (aucun message, aucune conversation).',
+    schedule: 'weekly',
+    params: [weekday(1), time('09:00')],
+    roles: 'none',
+    audience: { perms: ['members.details.view'] },
+    graceMinutes: 360,
+  },
+  {
+    key: 'community_onboarding',
+    group: 'members',
+    label: 'Intégrations non terminées',
+    description: 'Liste, pour le staff, les membres arrivés depuis un délai donné qui n’ont pas terminé le parcours d’accueil.',
+    schedule: 'daily',
+    params: [time('11:00'), int('waitDays', 'Délai laissé au membre (jours)', 3, 1, 60)],
+    roles: 'none',
+    audience: { perms: ['members.details.view'] },
+    graceMinutes: 360,
+  },
   // ------------------------------------------------------------------------------------------------ opérations
   {
     key: 'events_digest',

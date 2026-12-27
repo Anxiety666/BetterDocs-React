@@ -131,6 +131,27 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
     color: AUTOMATION_COLORS.info,
     description: 'Joueur G est recrue depuis 14 jours : à évaluer par l’état-major. Aucun changement de rôle n’est fait automatiquement.',
   },
+  community_applications: {
+    color: AUTOMATION_COLORS.warn,
+    description:
+      '4 candidature(s) à examiner : 1 attend depuis plus de 3 jour(s). Le détail se consulte dans le centre de recrutement du site.',
+  },
+  community_tickets: {
+    color: AUTOMATION_COLORS.alert,
+    description: 'Tickets en retard ou urgents : n° 12, n° 15. Ce signalement n’est envoyé qu’une fois par ticket.',
+  },
+  community_welcome: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Arrivées', '9'],
+      ['Départs', '3'],
+      ['Intégrations terminées', '7'],
+    ],
+  },
+  community_onboarding: {
+    color: AUTOMATION_COLORS.info,
+    description: '2 membres n’ont pas terminé l’intégration.\n• Joueur H\n• Joueur I',
+  },
   members_inactivity: {
     color: AUTOMATION_COLORS.warn,
     description: '2 membres ne se sont pas connectés au site depuis 30 jours (ce n’est pas l’activité en jeu).',

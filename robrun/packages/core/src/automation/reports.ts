@@ -432,6 +432,119 @@ const recruitsFollowup: Builder = async (env) => {
   );
 };
 
+const communityApplications: Builder = async (env) => {
+  const staleDays = num(env.cfg.params.staleDays, 3);
+  const limit = new Date(env.now.getTime() - staleDays * MS.DAY);
+  const [waiting, stale] = await Promise.all([
+    env.db.application.count({ where: { status: { in: ['NEW', 'HOLD'] } } }),
+    env.db.application.count({ where: { status: { in: ['NEW', 'HOLD'] }, createdAt: { lt: limit } } }),
+  ]);
+  if (waiting === 0) return NOTHING;
+  return send(
+    buildEmbedMessage({
+      title: `${waiting} candidature(s) à examiner`,
+      color: stale > 0 ? AUTOMATION_COLORS.warn : AUTOMATION_COLORS.info,
+      siteName: env.siteName,
+      description: `${stale} d’entre elles attendent depuis plus de ${staleDays} jour(s).\n\nLe détail se consulte dans le centre de recrutement du site, réservé aux responsables.`,
+    }),
+    { waiting, stale },
+  );
+};
+
+const communityTickets: Builder = async (env) => {
+  const marked = new Set(
+    (await env.db.automationItemMark.findMany({ where: { automationKey: 'community_tickets' }, select: { itemKey: true } })).map(
+      (m) => m.itemKey,
+    ),
+  );
+  const open = await env.db.ticket.findMany({
+    where: { status: { not: 'CLOSED' } },
+    select: {
+      number: true,
+      priority: true,
+      createdAt: true,
+      firstResponseAt: true,
+      category: { select: { firstResponseMin: true, resolveMin: true } },
+    },
+    take: 500,
+  });
+  const flagged = open.filter((t) => {
+    const first = t.firstResponseAt === null && env.now.getTime() > t.createdAt.getTime() + t.category.firstResponseMin * 60_000;
+    const resolve = env.now.getTime() > t.createdAt.getTime() + t.category.resolveMin * 60_000;
+    return (first || resolve || t.priority === 'URGENT') && !marked.has(`ticket:${t.number}`);
+  });
+  if (flagged.length === 0) return NOTHING;
+  return send(
+    buildEmbedMessage({
+      title: `${flagged.length} ticket(s) à traiter`,
+      color: AUTOMATION_COLORS.alert,
+      siteName: env.siteName,
+      description: `Tickets en retard ou urgents : ${flagged
+        .slice(0, MAX_LIST)
+        .map((t) => `n° ${t.number}`)
+        .join(', ')}\n\nCe signalement n’est envoyé qu’une fois par ticket. Le contenu reste dans le salon du ticket.`,
+    }),
+    { flagged: flagged.length },
+    { marks: flagged.map((t) => `ticket:${t.number}`) },
+  );
+};
+
+const communityWelcome: Builder = async (env) => {
+  const from = new Date(env.now.getTime() - 7 * MS.DAY);
+  const rows = await env.db.communityStatDaily.groupBy({
+    by: ['metric'],
+    where: { scopeId: 'guild', metric: { in: ['join', 'leave'] }, day: { gte: from } },
+    _sum: { value: true },
+  });
+  const sum = (m: string) => rows.find((r) => r.metric === m)?._sum.value ?? 0;
+  const completed = await env.db.onboardingProgress.count({ where: { completedAt: { gte: from } } });
+  const joins = sum('join');
+  const leaves = sum('leave');
+  if (joins + leaves + completed === 0) return NOTHING;
+  return send(
+    buildEmbedMessage({
+      title: 'Arrivées de la semaine',
+      color: AUTOMATION_COLORS.info,
+      siteName: env.siteName,
+      fields: [
+        { name: 'Arrivées', value: String(joins) },
+        { name: 'Départs', value: String(leaves) },
+        { name: 'Intégrations terminées', value: String(completed) },
+      ],
+    }),
+    { joins, leaves, completed },
+  );
+};
+
+const communityOnboarding: Builder = async (env) => {
+  const cfg = await env.db.welcomeConfig.findUnique({ where: { id: 'welcome' }, select: { enabled: true } });
+  if (!cfg?.enabled) return NOTHING;
+  const before = new Date(env.now.getTime() - num(env.cfg.params.waitDays, 3) * MS.DAY);
+  const done = new Set(
+    (await env.db.onboardingProgress.findMany({ where: { completedAt: { not: null } }, select: { discordId: true }, take: 20_000 })).map(
+      (r) => r.discordId,
+    ),
+  );
+  const users = (
+    await env.db.user.findMany({
+      where: { inGuild: true, isBot: false, joinedGuildAt: { lt: before } },
+      orderBy: { joinedGuildAt: 'desc' },
+      take: 400,
+      select: { discordId: true, username: true, globalName: true, robPseudo: true },
+    })
+  ).filter((u) => !done.has(u.discordId));
+  if (users.length === 0) return NOTHING;
+  return send(
+    buildEmbedMessage({
+      title: `${users.length} membre(s) n’ont pas terminé l’intégration`,
+      color: AUTOMATION_COLORS.info,
+      siteName: env.siteName,
+      description: listOf(users.map(name)),
+    }),
+    { listed: users.length },
+  );
+};
+
 const inactivity: Builder = async (env) => {
   const days = num(env.cfg.params.inactiveDays, 30);
   const before = new Date(env.now.getTime() - days * MS.DAY);
@@ -738,6 +851,10 @@ export const BUILDERS: Record<string, Builder> = {
   members_never_logged: neverLogged,
   recruits_followup: recruitsFollowup,
   members_inactivity: inactivity,
+  community_applications: communityApplications,
+  community_tickets: communityTickets,
+  community_welcome: communityWelcome,
+  community_onboarding: communityOnboarding,
   staff_report: staffReport,
   events_digest: eventsDigest,
   events_signup_reminder: eventsSignupReminder,
