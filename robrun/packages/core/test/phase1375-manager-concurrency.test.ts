@@ -93,7 +93,7 @@ describe('concurrence', () => {
   it('numéros de ticket uniques sous ouvertures simultanées', async () => {
     const deps = { prisma, discord: client(), guildId: GUILD_ID, now: () => new Date() };
     await saveTicketCategory(
-      deps as never,
+      deps,
       { userId: actor.userId, discordId: ACTOR, username: 'g' } as never,
       {
         key: 'aide',
@@ -118,11 +118,11 @@ describe('concurrence', () => {
     for (const u of users) fake.addMember({ id: u.discordId, username: u.username, roles: [] });
     const outs = await Promise.all(
       users.map((u) =>
-        openTicket(
-          deps as never,
-          { discordId: u.discordId, username: u.username, roleIds: [] } as never,
-          { categoryKey: 'aide', subject: `Sujet ${u.username}`, answers: {} } as never,
-        ).catch(() => null),
+        openTicket(deps as never, { discordId: u.discordId, username: u.username, roleIds: [] } as never, {
+          categoryKey: 'aide',
+          subject: `Sujet ${u.username}`,
+          answers: {},
+        }).catch(() => null),
       ),
     );
     const numbers = (await prisma.ticket.findMany({ select: { number: true } })).map((t) => t.number);
