@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DiscordClient,
@@ -443,5 +445,45 @@ describe('panneaux publiés dans un salon', () => {
     const ids = [...JSON.stringify(r.body).matchAll(/"custom_id":"([^"]+)"/g)].map((m) => m[1]!);
     expect(ids.length).toBeGreaterThan(1);
     for (const id of ids) expect(parseOnboardingId(id)).not.toBeNull();
+  });
+
+  it('aperçu avant/après des panneaux (écrit un fichier seulement si ZOBBOT_PREVIEW_DUMP=1)', async () => {
+    if (process.env['ZOBBOT_PREVIEW_DUMP'] !== '1') return;
+    await saveTicketCategory(deps, staff, category());
+    await saveWelcomeConfig(deps, { userId: staff.userId, discordId: staff.discordId, username: 'rec' }, welcomeInput());
+    const questions = [{ id: 'motivation', label: 'Pourquoi nous rejoindre ?', required: true, maxLength: 300 }];
+    await saveRecruitmentConfig(
+      deps,
+      { userId: staff.userId, discordId: staff.discordId, username: 'rec' },
+      {
+        enabled: true,
+        questions,
+        notifyChannelId: null,
+        acceptRoleId: null,
+        acceptedTemplate: 'Bienvenue {membre}',
+        refusedTemplate: 'Merci {membre}',
+      },
+    );
+    for (const [variant, siteUrl] of [
+      ['avant', 'http://exemple.invalide'],
+      ['apres', 'https://exemple.invalide'],
+    ] as const) {
+      const messages: unknown[] = [];
+      for (const [kind, label] of [
+        ['tickets', 'Panneau d’ouverture de ticket'],
+        ['recruitment', 'Panneau de candidature'],
+        ['rules', 'Panneau du règlement'],
+      ] as const) {
+        const built = await buildPanel({ ...deps, siteUrl }, { kind, banner: null });
+        if (built.ok) messages.push({ kind: 'manager', group: 'manager', label, body: built.body });
+      }
+      messages.push({ kind: 'manager', group: 'manager', label: 'Nouvelle candidature (notification)', body: applicationNotifyBody(7) });
+      const dir = path.resolve(__dirname, `../../../tools/reports/zobbot-manager-${variant}`);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(
+        path.join(dir, 'messages.json'),
+        JSON.stringify({ site: siteUrl, generatedFor: '2027-01-15T18:30:00.000Z', messages }, null, 2),
+      );
+    }
   });
 });

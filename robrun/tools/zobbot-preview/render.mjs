@@ -151,6 +151,7 @@ const groups = [
   ['departure', 'Départ collectif'],
   ['reminder', 'Rappels privés'],
   ['assets', 'Visuels du catalogue (image de TEST)'],
+  ['manager', 'SERVER MANAGER : panneaux et notifications'],
 ];
 const jobs = [];
 for (const [g, label] of groups) {

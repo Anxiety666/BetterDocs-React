@@ -77,3 +77,10 @@ Réalisés : 26 icônes (rôles ×3, salons ×5, recrutement ×4, tickets ×3, v
 comparaison, attribution), pastilles de statut des tickets et candidatures, aide du panneau vocal, comparaison et refus d'import des sauvegardes,
 bandeaux d'ambiance des zones Accueil / Tickets / Recrutement / Sauvegardes. Les six médailles de communauté sont au catalogue
 (`COMMUNITY_MEDAL_ICON`) : leur emplacement (statistiques par membre) n'existe pas dans le SERVER MANAGER, qui ne suit aucun membre individuellement.
+
+## 10. Clôture de la phase (retouches locales, médailles, bibliothèque)
+
+- **`salons-categorie`** : un trou transparent fermé dans le master (composante de 69 × 58 px) a été comblé localement par `tools/imagegen/graphics-13-7-5-fillholes.py` (copie fondue du tiroir voisin, `--clone=0,-260`) ; master et 7 WebP régénérés, vérifiés sur fond clair et sombre ; originaux conservés dans `assets/illustrations/premium-13-7-5/avant/`. Aucune dépense.
+- **Médailles communautaires** : 5 sur 6 placées sur des cartes de statistiques agrégées ; `batisseur` volontairement non placée (`docs/ETUDE-MEDAILLES-COMMUNAUTAIRES-13-7-5.md`).
+- **Bibliothèque graphique** régénérée (`node tools/graphic-library-13-7.mjs --standalone`) : 928 ressources, 498 intégrées. `node tools/icons-audit.mjs` : 5 icônes non utilisées (`univers-*`, déjà signalées, réservées à des emplacements futurs).
+- **Discord avant/après** : galerie des VRAIS constructeurs de panneaux (`buildPanel`, `applicationNotifyBody`) sans bannière (site http : message strictement inchangé) et avec bannière (site https) dans `docs/captures-zobbot-13-7-5/{avant,apres}`.
