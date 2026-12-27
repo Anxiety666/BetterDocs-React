@@ -1,5 +1,12 @@
 import { isSnowflake } from './snowflake';
-import type { DiscordAttachmentData, DiscordEmbedData, DiscordGuildChannel, DiscordMessageData, DiscordPollData } from './types';
+import type {
+  DiscordAttachmentData,
+  DiscordEmbedData,
+  DiscordGuildChannel,
+  DiscordManagedChannel,
+  DiscordMessageData,
+  DiscordPollData,
+} from './types';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -169,5 +176,40 @@ export function parseGuildChannel(raw: unknown): DiscordGuildChannel | null {
     lastMessageId: typeof raw.last_message_id === 'string' ? raw.last_message_id : null,
     overwrites,
     ...(meta ? { archived: meta.archived === true, locked: meta.locked === true } : {}),
+  };
+}
+
+/** Types de salons gérés par le SERVER MANAGER : 0 texte, 2 vocal, 4 catégorie, 5 annonces, 13 scène, 15 forum. */
+const MANAGED_KINDS = new Set([0, 2, 4, 5, 13, 15]);
+
+/** Valide un salon de structure (vocal et scène inclus) ; `null` pour les fils et types inconnus. Jamais de contenu de message. */
+export function parseManagedChannel(raw: unknown): DiscordManagedChannel | null {
+  if (!isObj(raw) || typeof raw.type !== 'number' || !MANAGED_KINDS.has(raw.type)) return null;
+  const base = parseGuildChannelLoose(raw);
+  if (!base) return null;
+  return {
+    ...base,
+    type: raw.type as DiscordManagedChannel['type'],
+    userLimit: Number(raw.user_limit) || 0,
+    bitrate: Number(raw.bitrate) || 0,
+  };
+}
+
+function parseGuildChannelLoose(raw: Record<string, unknown>): Omit<DiscordManagedChannel, 'type' | 'userLimit' | 'bitrate'> | null {
+  if (typeof raw.id !== 'string' || !isSnowflake(raw.id) || typeof raw.name !== 'string') return null;
+  const bits = (v: unknown) => (typeof v === 'string' && /^\d{1,20}$/.test(v) ? v : '0');
+  const overwrites = (Array.isArray(raw.permission_overwrites) ? raw.permission_overwrites : []).flatMap((o) => {
+    if (!isObj(o) || typeof o.id !== 'string' || !isSnowflake(o.id) || (o.type !== 0 && o.type !== 1)) return [];
+    return [{ id: o.id, type: o.type === 0 ? ('role' as const) : ('member' as const), allow: bits(o.allow), deny: bits(o.deny) }];
+  });
+  return {
+    id: raw.id,
+    name: raw.name.slice(0, 100),
+    position: Number(raw.position) || 0,
+    parentId: typeof raw.parent_id === 'string' && isSnowflake(raw.parent_id) ? raw.parent_id : null,
+    topic: str(raw.topic, 1024),
+    nsfw: raw.nsfw === true,
+    slowmode: Number(raw.rate_limit_per_user) || 0,
+    overwrites,
   };
 }

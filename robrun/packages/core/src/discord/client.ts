@@ -1,11 +1,14 @@
 import { rebrandMessageBody, type Brand } from '../brand';
 import { discordNonce, fitMessageBody } from './message-limits';
 import { isSnowflake } from './snowflake';
-import { parseDiscordMessage, parseGuildChannel } from './message-data';
+import { parseDiscordMessage, parseGuildChannel, parseManagedChannel } from './message-data';
 import type {
   DiscordApplicationInfo,
   DiscordChannelData,
+  DiscordChannelWrite,
   DiscordGuildChannel,
+  DiscordManagedChannel,
+  DiscordRoleWrite,
   DiscordMember,
   DiscordMessageBody,
   DiscordMessageData,
@@ -490,6 +493,202 @@ export class DiscordClient {
       auth: this.botAuth(),
       notFoundCodes: [10026],
       reason,
+    });
+  }
+
+  // ---------------------------------------------------------------- SERVER MANAGER (phase 13.7.5) : rôles, salons, membres
+
+  /** Structure complète du serveur : catégories, texte, annonces, vocal, scène, forums (jamais de fils ni de message). */
+  async listManagedChannels(guildId: string): Promise<DiscordManagedChannel[]> {
+    this.assertSnowflake(guildId);
+    const data = await this.request<unknown[]>({
+      method: 'GET',
+      path: `/guilds/${guildId}/channels`,
+      bucketKey: `guilds:${guildId}:channels`,
+      auth: this.botAuth(),
+    });
+    if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de salons invalide');
+    return data.map(parseManagedChannel).filter((c): c is DiscordManagedChannel => c !== null);
+  }
+
+  async createRole(guildId: string, body: DiscordRoleWrite, reason: string): Promise<{ id: string }> {
+    this.assertSnowflake(guildId);
+    const r = await this.request<{ id?: unknown }>({
+      method: 'POST',
+      path: `/guilds/${guildId}/roles`,
+      bucketKey: `guilds:${guildId}:roles:write`,
+      auth: this.botAuth(),
+      json: body,
+      reason,
+    });
+    if (!r || typeof r.id !== 'string' || !isSnowflake(r.id)) throw new DiscordUnavailableError('Réponse de création de rôle invalide');
+    return { id: r.id };
+  }
+
+  async modifyRole(guildId: string, roleId: string, body: DiscordRoleWrite, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(roleId);
+    await this.request({
+      method: 'PATCH',
+      path: `/guilds/${guildId}/roles/${roleId}`,
+      bucketKey: `guilds:${guildId}:roles:write`,
+      auth: this.botAuth(),
+      json: body,
+      reason,
+    });
+  }
+
+  async deleteRole(guildId: string, roleId: string, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(roleId);
+    await this.request({
+      method: 'DELETE',
+      path: `/guilds/${guildId}/roles/${roleId}`,
+      bucketKey: `guilds:${guildId}:roles:write`,
+      auth: this.botAuth(),
+      reason,
+    });
+  }
+
+  /** Repositionne des rôles (liste d'identifiants et de positions). */
+  async reorderRoles(guildId: string, positions: { id: string; position: number }[], reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    for (const p of positions) this.assertSnowflake(p.id);
+    await this.request({
+      method: 'PATCH',
+      path: `/guilds/${guildId}/roles`,
+      bucketKey: `guilds:${guildId}:roles:write`,
+      auth: this.botAuth(),
+      json: positions.map((p) => ({ id: p.id, position: p.position })),
+      reason,
+    });
+  }
+
+  async addMemberRole(guildId: string, userId: string, roleId: string, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    this.assertSnowflake(roleId);
+    await this.request({
+      method: 'PUT',
+      path: `/guilds/${guildId}/members/${userId}/roles/${roleId}`,
+      bucketKey: `guilds:${guildId}:members:roles`,
+      auth: this.botAuth(),
+      reason,
+    });
+  }
+
+  async removeMemberRole(guildId: string, userId: string, roleId: string, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    this.assertSnowflake(roleId);
+    await this.request({
+      method: 'DELETE',
+      path: `/guilds/${guildId}/members/${userId}/roles/${roleId}`,
+      bucketKey: `guilds:${guildId}:members:roles`,
+      auth: this.botAuth(),
+      reason,
+    });
+  }
+
+  async createChannel(guildId: string, body: DiscordChannelWrite, reason: string): Promise<{ id: string }> {
+    this.assertSnowflake(guildId);
+    const r = await this.request<{ id?: unknown }>({
+      method: 'POST',
+      path: `/guilds/${guildId}/channels`,
+      bucketKey: `guilds:${guildId}:channels:write`,
+      auth: this.botAuth(),
+      json: body,
+      reason,
+    });
+    if (!r || typeof r.id !== 'string' || !isSnowflake(r.id)) throw new DiscordUnavailableError('Réponse de création de salon invalide');
+    return { id: r.id };
+  }
+
+  async modifyChannel(channelId: string, body: DiscordChannelWrite, reason: string): Promise<void> {
+    this.assertSnowflake(channelId);
+    await this.request({
+      method: 'PATCH',
+      path: `/channels/${channelId}`,
+      bucketKey: `channels:${channelId}:write`,
+      auth: this.botAuth(),
+      json: body,
+      reason,
+    });
+  }
+
+  async deleteChannel(channelId: string, reason: string): Promise<void> {
+    this.assertSnowflake(channelId);
+    await this.request({
+      method: 'DELETE',
+      path: `/channels/${channelId}`,
+      bucketKey: `channels:${channelId}:write`,
+      auth: this.botAuth(),
+      notFoundCodes: [UNKNOWN_CHANNEL],
+      reason,
+    });
+  }
+
+  /** Repositionne des salons (et les rattache à une catégorie). */
+  async reorderChannels(
+    guildId: string,
+    positions: { id: string; position: number; parent_id?: string | null }[],
+    reason: string,
+  ): Promise<void> {
+    this.assertSnowflake(guildId);
+    for (const p of positions) this.assertSnowflake(p.id);
+    await this.request({
+      method: 'PATCH',
+      path: `/guilds/${guildId}/channels`,
+      bucketKey: `guilds:${guildId}:channels:write`,
+      auth: this.botAuth(),
+      json: positions,
+      reason,
+    });
+  }
+
+  async setChannelOverwrite(
+    channelId: string,
+    overwriteId: string,
+    body: { type: 0 | 1; allow: string; deny: string },
+    reason: string,
+  ): Promise<void> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(overwriteId);
+    await this.request({
+      method: 'PUT',
+      path: `/channels/${channelId}/permissions/${overwriteId}`,
+      bucketKey: `channels:${channelId}:perms`,
+      auth: this.botAuth(),
+      json: body,
+      reason,
+    });
+  }
+
+  async deleteChannelOverwrite(channelId: string, overwriteId: string, reason: string): Promise<void> {
+    this.assertSnowflake(channelId);
+    this.assertSnowflake(overwriteId);
+    await this.request({
+      method: 'DELETE',
+      path: `/channels/${channelId}/permissions/${overwriteId}`,
+      bucketKey: `channels:${channelId}:perms`,
+      auth: this.botAuth(),
+      reason,
+    });
+  }
+
+  /** Déplace un membre en vocal (droit « Déplacer des membres » requis) ; `null` le déconnecte. */
+  async moveMemberVoice(guildId: string, userId: string, channelId: string | null, reason: string): Promise<void> {
+    this.assertSnowflake(guildId);
+    this.assertSnowflake(userId);
+    if (channelId !== null) this.assertSnowflake(channelId);
+    await this.request({
+      method: 'PATCH',
+      path: `/guilds/${guildId}/members/${userId}`,
+      bucketKey: `guilds:${guildId}:members:voice`,
+      auth: this.botAuth(),
+      json: { channel_id: channelId },
+      reason,
+      notFoundCodes: [UNKNOWN_MEMBER],
     });
   }
 

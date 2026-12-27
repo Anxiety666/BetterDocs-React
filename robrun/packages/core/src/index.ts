@@ -52,3 +52,4 @@ export * as progression from './progression/all';
 export * as identity from './identity/all';
 export * from './push/policy';
 export * from './discord-center';
+export * from './discord-manager';

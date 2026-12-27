@@ -176,3 +176,46 @@ export interface DiscordPollData {
   expiresAt: string | null;
   finalized: boolean;
 }
+
+/** Salon de STRUCTURE du serveur (SERVER MANAGER, phase 13.7.5) : texte, vocal, catégorie, annonces, scène, forum. Aucun contenu de message. */
+export interface DiscordManagedChannel {
+  id: string;
+  name: string;
+  /** 0 texte, 2 vocal, 4 catégorie, 5 annonces, 13 scène, 15 forum. */
+  type: 0 | 2 | 4 | 5 | 13 | 15;
+  position: number;
+  parentId: string | null;
+  topic: string | null;
+  nsfw: boolean;
+  slowmode: number;
+  /** Vocal : limite de participants (0 = illimité). */
+  userLimit: number;
+  bitrate: number;
+  overwrites: DiscordChannelOverwrite[];
+}
+
+/** Corps de création/modification d'un rôle (champs autorisés seulement ; jamais d'icône binaire ici). */
+export interface DiscordRoleWrite {
+  name?: string;
+  /** Masque de permissions en décimal (chaîne). */
+  permissions?: string;
+  color?: number;
+  hoist?: boolean;
+  mentionable?: boolean;
+  /** Émoji Unicode de l'icône du rôle (le serveur doit avoir le niveau de boost requis). */
+  unicode_emoji?: string | null;
+}
+
+/** Corps de création/modification d'un salon de structure. */
+export interface DiscordChannelWrite {
+  name?: string;
+  type?: 0 | 2 | 4 | 5 | 13 | 15;
+  topic?: string | null;
+  parent_id?: string | null;
+  nsfw?: boolean;
+  rate_limit_per_user?: number;
+  user_limit?: number;
+  bitrate?: number;
+  position?: number;
+  permission_overwrites?: { id: string; type: 0 | 1; allow: string; deny: string }[];
+}
