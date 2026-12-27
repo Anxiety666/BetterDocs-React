@@ -105,6 +105,17 @@ export async function saveTicketCategory(
   for (const id of input.handlerRoleIds)
     if (!isSnowflake(id) || id === deps.guildId || !roles.some((r) => r.id === id))
       return failure(422, 'role_invalide', 'Un rôle gestionnaire n’existe pas (ou est @everyone).');
+  const [welcome, recruit] = await Promise.all([
+    deps.prisma.welcomeConfig.findUnique({ where: { id: 'welcome' }, select: { selfRoleIds: true, rulesRoleId: true } }),
+    deps.prisma.recruitmentConfig.findUnique({ where: { id: 'recruitment' }, select: { acceptRoleId: true } }),
+  ]);
+  const autoGiven = new Set([...(welcome?.selfRoleIds ?? []), welcome?.rulesRoleId, recruit?.acceptRoleId].filter((x): x is string => !!x));
+  if (input.handlerRoleIds.some((id) => autoGiven.has(id)))
+    return failure(
+      422,
+      'role_interdit',
+      'Un rôle attribué automatiquement (libre-service, règlement, acceptation) ne peut pas gérer des tickets.',
+    );
   if (input.parentChannelId !== null && !channels.some((c) => c.id === input.parentChannelId && c.type === 4))
     return failure(422, 'categorie_invalide', 'La catégorie Discord des tickets n’existe pas.');
   const existing = await deps.prisma.ticketCategory.findUnique({ where: { key: input.key } });
@@ -209,7 +220,7 @@ export async function openTicket(
       await tx.ticketEvent.create({ data: { ticketId: t.id, kind: 'OPENED', actorDiscordId: opener.discordId } });
       return t;
     });
-    await bump(deps.prisma, 'tickets_opened', 'guild', now).catch(() => undefined);
+    if (!cat.confidential) await bump(deps.prisma, 'tickets_opened', 'guild', now).catch(() => undefined);
     return { ok: true, ticketId: row.id, number: row.number, channelId };
   } catch {
     await deps.discord.deleteChannel(channelId, 'EL ZOBIUM · échec d’enregistrement du ticket').catch(() => undefined);
@@ -396,7 +407,7 @@ export async function changeTicket(
     return tx.ticket.findUniqueOrThrow({ where: { id: t.id }, include: { category: true } });
   });
   if (!updated) return failure(409, 'perime', 'Ce ticket a été modifié entre-temps : rechargez-le.');
-  if (change.kind === 'close') await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
+  if (change.kind === 'close' && !t.category.confidential) await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
   // Salon : à la fermeture le demandeur ne peut plus écrire ; à la réouverture il le peut de nouveau. Un échec Discord n'annule pas le statut.
   if (t.channelId && (change.kind === 'close' || change.kind === 'reopen')) {
     try {
@@ -453,7 +464,7 @@ export async function actFromChannel(
       data: { ticketId: t.id, kind: action === 'close' ? 'CLOSED' : 'CLAIMED', actorDiscordId: clicker.discordId },
     });
   });
-  if (action === 'close') await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
+  if (action === 'close' && !t.category.confidential) await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
   if (action === 'close' && t.channelId)
     await deps.discord
       .setChannelOverwrite(

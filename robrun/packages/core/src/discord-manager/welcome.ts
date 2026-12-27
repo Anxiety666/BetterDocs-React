@@ -6,6 +6,7 @@ import { DISCORD_BANNERS, bannerImage, type DiscordBanner } from '../discord/ico
 import { isSnowflake } from '../discord/snowflake';
 import type { DiscordMessageBody } from '../discord/types';
 import { isSelfAssignableRole } from './role-policy';
+import { AUTO_ROLE_REFUSAL, blockedAutoRoles } from './self-roles';
 
 /** Accueil et intégration (13.7.5) : message de bienvenue/départ, règlement à valider, parcours d'intégration, rôles en libre-service. */
 export const WELCOME_VARIABLES = {
@@ -137,7 +138,10 @@ export async function saveWelcomeConfig(deps: CenterDeps, actor: CenterActor, in
       return failure(422, 'salon_invalide', 'Un salon choisi n’existe pas ou n’est pas un salon textuel.');
   const botMember = bot ? await deps.discord.getGuildMember(deps.guildId, bot.id) : null;
   const botTop = Math.max(-1, ...(botMember?.roles ?? []).map((id) => roles.find((r) => r.id === id)?.position ?? -1));
-  for (const id of [...input.selfRoleIds, ...(input.rulesRoleId ? [input.rulesRoleId] : [])]) {
+  const autoIds = [...input.selfRoleIds, ...(input.rulesRoleId ? [input.rulesRoleId] : [])];
+  const blockedSave = await blockedAutoRoles(deps.prisma, autoIds);
+  if (autoIds.some((id) => blockedSave.has(id))) return failure(422, 'role_interdit', AUTO_ROLE_REFUSAL);
+  for (const id of autoIds) {
     const r = roles.find((x) => x.id === id);
     if (!r || !isSelfAssignableRole(r, deps.guildId, botTop))
       return failure(
@@ -227,7 +231,7 @@ export async function completeOnboardingStep(
     const botMember = bot ? await deps.discord.getGuildMember(deps.guildId, bot.id) : null;
     const botTop = Math.max(-1, ...(botMember?.roles ?? []).map((id) => roles.find((r) => r.id === id)?.position ?? -1));
     const role = roles.find((r) => r.id === cfg.rulesRoleId);
-    if (!role || !isSelfAssignableRole(role, deps.guildId, botTop))
+    if (!role || !isSelfAssignableRole(role, deps.guildId, botTop) || (await blockedAutoRoles(deps.prisma, [role.id])).size > 0)
       return failure(
         409,
         'role_interdit',
@@ -275,7 +279,7 @@ export async function toggleSelfRole(
   const botMember = bot ? await deps.discord.getGuildMember(deps.guildId, bot.id) : null;
   const botTop = Math.max(-1, ...(botMember?.roles ?? []).map((id) => roles.find((r) => r.id === id)?.position ?? -1));
   const role = roles.find((r) => r.id === roleId);
-  if (!role || !isSelfAssignableRole(role, deps.guildId, botTop))
+  if (!role || !isSelfAssignableRole(role, deps.guildId, botTop) || (await blockedAutoRoles(deps.prisma, [roleId])).size > 0)
     return failure(403, 'role_interdit', 'Ce rôle n’est plus attribuable automatiquement.');
   if (member.roles.includes(roleId)) {
     await deps.discord.removeMemberRole(deps.guildId, discordId, roleId, 'EL ZOBIUM · rôle en libre-service');

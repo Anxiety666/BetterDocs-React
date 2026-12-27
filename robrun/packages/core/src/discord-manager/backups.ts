@@ -200,12 +200,27 @@ export async function restoreSelective(
   if (chosen.some((o) => o.kind === 'channel') && !rights.ok)
     return failure(403, rights.code ?? 'droit_discord_manquant', rights.message ?? '');
   const target = (await load(ctx, p.backupId))!;
-  const safety = await createBackup(ctx, `Avant restauration ${ctx.deps.now().toISOString().slice(0, 16)}`, 'PRE_RESTORE');
-  if (!safety.ok) return safety;
+  const origin = await ctx.deps.prisma.structureBackup.findUnique({ where: { id: p.backupId }, select: { kind: true } });
+  if (origin?.kind === 'IMPORT' && !ctx.isOwner)
+    return failure(
+      403,
+      'import_reserve',
+      'Une sauvegarde importée ne peut être restaurée que par un administrateur principal (son contenu n’est pas signé).',
+    );
   const res = await runWrite(
     ctx,
     { area: 'RESTORE', action: 'apply', targetId: p.backupId.slice(0, 40), idempotencyKey: p.idempotencyKey },
     async () => {
+      // Sauvegarde de sécurité créée APRÈS les contrôles de `runWrite` (interrupteur, idempotence, plafond) : un appel refusé ou rejoué n'écrit rien.
+      const safety = await createBackup(ctx, `Avant restauration ${ctx.deps.now().toISOString().slice(0, 16)}`, 'PRE_RESTORE');
+      if (!safety.ok) throw new Error(safety.code);
+      const stale = await ctx.deps.prisma.structureBackup.findMany({
+        where: { kind: 'PRE_RESTORE' },
+        orderBy: { createdAt: 'desc' },
+        skip: 20,
+        select: { id: true },
+      });
+      if (stale.length > 0) await ctx.deps.prisma.structureBackup.deleteMany({ where: { id: { in: stale.map((x) => x.id) } } });
       const out: RestoreOutcome = { applied: [], failed: [], skipped: [], safetyBackupId: safety.backup.id };
       const reason = discordReason(ctx.actor, 'restauration de configuration');
       const d = ctx.deps.discord;
@@ -259,8 +274,19 @@ export async function restoreSelective(
             const overwrites: NonNullable<DiscordChannelWrite['permission_overwrites']> = [];
             let refused: string | null = null;
             for (const o of wanted.overwrites) {
+              if (o.type !== 'role') continue;
               const rid = idMap.get(o.id) ?? o.id;
-              if (!ctx.roles.some((r) => r.id === rid) && !idMap.has(o.id)) continue;
+              const target = ctx.roles.find((r) => r.id === rid);
+              if (!target && !idMap.has(o.id)) continue;
+              if (
+                target &&
+                target.id !== ctx.deps.guildId &&
+                !ctx.isOwner &&
+                (target.position >= ctx.roleActor.topPosition || ctx.settings.protectedRoleIds.includes(rid))
+              ) {
+                refused = `Surcharge du rôle « ${target.name} » : au-dessus de votre rôle ou protégé.`;
+                break;
+              }
               const c = checkOverwrite(ctx.actorGuildPerms, parseBits(o.allow), parseBits(o.deny));
               if (!c.ok) {
                 refused = c.message ?? 'Surcharge refusée.';
@@ -272,6 +298,12 @@ export async function restoreSelective(
               out.skipped.push({ opId: op.opId, reason: refused });
               continue;
             }
+            // Fusion, jamais de remplacement : on garde les surcharges existantes que la sauvegarde ne mentionne pas (membres, bot, rôles récents).
+            const current = ctx.channels.find((c) => c.id === op.id);
+            if (current)
+              for (const cur of current.overwrites)
+                if (!overwrites.some((x) => x.id === cur.id))
+                  overwrites.push({ id: cur.id, type: cur.type === 'member' ? 1 : 0, allow: cur.allow, deny: cur.deny });
             const type = wanted.type;
             const parent = wanted.parentId && ctx.channels.some((c) => c.id === wanted.parentId) ? wanted.parentId : null;
             if (op.action === 'create') {
@@ -311,8 +343,7 @@ export async function restoreSelective(
     },
   );
   if (!res.ok) return res;
-  if ('replay' in res && res.replay)
-    return { ok: true, applied: [], failed: [], skipped: [], safetyBackupId: safety.backup.id, replay: true };
+  if ('replay' in res && res.replay) return { ok: true, applied: [], failed: [], skipped: [], safetyBackupId: null, replay: true };
   return { ok: true, ...res.result };
 }
 
@@ -328,5 +359,10 @@ export async function exportBackup(ctx: ManagerContext, id: string): Promise<Man
 export async function importBackup(ctx: ManagerContext, raw: unknown, label: string): Promise<ManagerResult<{ backup: BackupSummary }>> {
   const parsed = parseImport(raw);
   if (!parsed.ok) return failure(422, parsed.code, parsed.message);
-  return createBackup(ctx, label, 'IMPORT', parsed.snapshot);
+  // Les surcharges de MEMBRE n'entrent jamais (identifiants personnels, comme à la capture) ; l'empreinte est recalculée sur ce qui est gardé.
+  const cleaned = {
+    ...parsed.snapshot,
+    channels: parsed.snapshot.channels.map((c) => ({ ...c, overwrites: c.overwrites.filter((o) => o.type === 'role') })),
+  };
+  return createBackup(ctx, label, 'IMPORT', cleaned);
 }

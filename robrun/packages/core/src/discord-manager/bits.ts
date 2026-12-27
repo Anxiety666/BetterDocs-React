@@ -44,10 +44,10 @@ export const DISCORD_BITS: readonly DiscordBit[] = [
   { name: 'MANAGE_NICKNAMES', bit: b(27), label: 'Gérer les pseudos', danger: 'sensible' },
   { name: 'MANAGE_ROLES', bit: b(28), label: 'Gérer les rôles', danger: 'critique' },
   { name: 'MANAGE_WEBHOOKS', bit: b(29), label: 'Gérer les webhooks', danger: 'sensible' },
-  { name: 'MANAGE_GUILD_EXPRESSIONS', bit: b(30), label: 'Gérer les émojis et autocollants', danger: 'normal' },
+  { name: 'MANAGE_GUILD_EXPRESSIONS', bit: b(30), label: 'Gérer les émojis et autocollants', danger: 'sensible' },
   { name: 'USE_APPLICATION_COMMANDS', bit: b(31), label: 'Utiliser les commandes d’application', danger: 'normal' },
   { name: 'REQUEST_TO_SPEAK', bit: b(32), label: 'Demander la parole (scène)', danger: 'normal' },
-  { name: 'MANAGE_EVENTS', bit: b(33), label: 'Gérer les évènements', danger: 'normal' },
+  { name: 'MANAGE_EVENTS', bit: b(33), label: 'Gérer les évènements', danger: 'sensible' },
   { name: 'MANAGE_THREADS', bit: b(34), label: 'Gérer les fils', danger: 'sensible' },
   { name: 'CREATE_PUBLIC_THREADS', bit: b(35), label: 'Créer des fils publics', danger: 'normal' },
   { name: 'CREATE_PRIVATE_THREADS', bit: b(36), label: 'Créer des fils privés', danger: 'normal' },
@@ -99,5 +99,8 @@ export function dangerOf(perms: bigint): Danger {
   const d = decodeBits(perms);
   if (d.some((x) => x.danger === 'critique')) return 'critique';
   if (d.some((x) => x.danger === 'sensible')) return 'sensible';
+  // Un bit que nous ne connaissons pas (ajouté par Discord depuis) est traité comme sensible : fermé par défaut.
+  const known = DISCORD_BITS.reduce((m, x) => m | x.bit, 0n);
+  if ((perms & ~known) !== 0n) return 'sensible';
   return 'normal';
 }

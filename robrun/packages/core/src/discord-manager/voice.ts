@@ -3,7 +3,7 @@ import { writeAudit } from '../audit';
 import { failure, type CenterDeps, type CenterFailure } from '../discord-center/context';
 import { escapeMarkdown } from '../events/embed';
 import { isSnowflake } from '../discord/snowflake';
-import { bitOf } from './bits';
+import { bitOf, hasBit, parseBits } from './bits';
 
 /** Salons vocaux temporaires (13.7.5). Le propriétaire agit par le bot (nom, limite, verrou, transfert, expulsion) : AUCUN droit Discord de gestion ne lui est donné. */
 export const voiceInputSchema = z
@@ -72,7 +72,22 @@ export async function saveVoiceConfig(
  * Un membre rejoint le salon déclencheur : un salon à son nom est créé (un seul actif par propriétaire) et il y est déplacé.
  * Le salon n'accorde au propriétaire qu'un accès de base ; @everyone garde le comportement de la catégorie.
  */
+const joining = new Map<string, Promise<unknown>>();
+
 export async function onTriggerJoin(
+  deps: CenterDeps,
+  member: { discordId: string; displayName: string },
+): Promise<{ ok: true; channelId: string; reused: boolean } | CenterFailure> {
+  // Une seule création à la fois par membre (rafale d'événements vocaux) : les suivantes attendent puis retrouvent le salon existant.
+  const prev = joining.get(member.discordId) ?? Promise.resolve();
+  const run = prev.then(() => joinOnce(deps, member));
+  const tail = run.catch(() => undefined);
+  joining.set(member.discordId, tail);
+  void tail.then(() => joining.get(member.discordId) === tail && joining.delete(member.discordId));
+  return run;
+}
+
+async function joinOnce(
   deps: CenterDeps,
   member: { discordId: string; displayName: string },
 ): Promise<{ ok: true; channelId: string; reused: boolean } | CenterFailure> {
@@ -155,6 +170,18 @@ export async function ownerAction(
   } else {
     if (!isSnowflake(a.targetDiscordId) || a.targetDiscordId === p.actorDiscordId || !p.inChannel.includes(a.targetDiscordId))
       return failure(422, 'cible_invalide', 'Cette personne n’est pas dans votre salon.');
+    // Jamais de déconnexion d'un membre de rang supérieur ou qui modère le vocal.
+    const [roles, target, owner] = await Promise.all([
+      deps.discord.getGuildRoles(deps.guildId),
+      deps.discord.getGuildMember(deps.guildId, a.targetDiscordId),
+      deps.discord.getGuildMember(deps.guildId, p.actorDiscordId),
+    ]);
+    const top = (m: { roles: string[] } | null) =>
+      Math.max(-1, ...(m?.roles ?? []).map((id) => roles.find((r) => r.id === id)?.position ?? -1));
+    const mask = (m: { roles: string[] } | null) =>
+      (m?.roles ?? []).reduce((acc, id) => acc | parseBits(roles.find((r) => r.id === id)?.permissions), 0n);
+    if (!target || top(target) > top(owner) || hasBit(mask(target), bitOf('MOVE_MEMBERS')) || hasBit(mask(target), bitOf('ADMINISTRATOR')))
+      return failure(403, 'cible_superieure', 'Vous ne pouvez pas déconnecter ce membre.');
     await deps.discord.moveMemberVoice(deps.guildId, a.targetDiscordId, null, reason);
   }
   return { ok: true };

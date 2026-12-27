@@ -4,6 +4,7 @@ import { failure, type CenterDeps, type CenterFailure } from '../discord-center/
 import { escapeMarkdown } from '../events/embed';
 import { isSnowflake } from '../discord/snowflake';
 import { isSelfAssignableRole } from './role-policy';
+import { blockedAutoRoles } from './self-roles';
 import { bump } from './stats';
 
 /** Centre de recrutement (13.7.5) : formulaire configurable, suivi, notes internes RÉSERVÉES aux responsables, décision et rôle d'acceptation. */
@@ -75,7 +76,11 @@ export async function saveRecruitmentConfig(
     return failure(422, 'salon_invalide', 'Le salon de notification n’existe pas ou n’est pas textuel.');
   if (input.acceptRoleId !== null) {
     const role = roles.find((r) => r.id === input.acceptRoleId);
-    if (!role || !isSelfAssignableRole(role, deps.guildId, await botTop(deps, roles)))
+    if (
+      !role ||
+      !isSelfAssignableRole(role, deps.guildId, await botTop(deps, roles)) ||
+      (await blockedAutoRoles(deps.prisma, [role.id])).size > 0
+    )
       return failure(422, 'role_interdit', 'Ce rôle ne peut pas être attribué automatiquement (sensible, géré ou au-dessus du bot).');
   }
   await deps.prisma.$transaction(async (tx) => {
@@ -250,20 +255,18 @@ export async function decideApplication(
   if (decision === 'REFUSED' && reason.length < 3) return failure(422, 'motif_requis', 'Indiquez un motif (visible du candidat).');
   const cfg = await getRecruitmentConfig(deps.prisma);
   let roleGranted = false;
+  let grantRoleId: string | null = null;
   if (decision === 'ACCEPTED' && cfg.acceptRoleId) {
     const roles = await deps.discord.getGuildRoles(deps.guildId);
     const role = roles.find((r) => r.id === cfg.acceptRoleId);
-    if (!role || !isSelfAssignableRole(role, deps.guildId, await botTop(deps, roles)))
+    if (
+      !role ||
+      !isSelfAssignableRole(role, deps.guildId, await botTop(deps, roles)) ||
+      (await blockedAutoRoles(deps.prisma, [role.id])).size > 0
+    )
       return failure(409, 'role_interdit', 'Le rôle d’acceptation n’est plus attribuable automatiquement : revoyez la configuration.');
     const member = await deps.discord.getGuildMember(deps.guildId, a.applicantDiscordId);
-    if (member && !member.roles.includes(role.id)) {
-      try {
-        await deps.discord.addMemberRole(deps.guildId, a.applicantDiscordId, role.id, `EL ZOBIUM · candidature n° ${a.number} acceptée`);
-        roleGranted = true;
-      } catch {
-        return failure(502, 'discord_refuse', 'Discord a refusé d’attribuer le rôle : la candidature n’a pas été modifiée.');
-      }
-    }
+    if (member && !member.roles.includes(role.id)) grantRoleId = role.id;
   }
   const now = deps.now();
   const r = await deps.prisma.$transaction(async (tx) => {
@@ -290,6 +293,15 @@ export async function decideApplication(
     return true;
   });
   if (!r) return failure(409, 'perime', 'Cette candidature a été modifiée entre-temps : rechargez-la.');
+  // Le rôle n'est donné QU'APRÈS la décision enregistrée (une décision concurrente « refusée » ne peut plus aboutir à un rôle accordé).
+  if (grantRoleId) {
+    try {
+      await deps.discord.addMemberRole(deps.guildId, a.applicantDiscordId, grantRoleId, `EL ZOBIUM · candidature n° ${a.number} acceptée`);
+      roleGranted = true;
+    } catch {
+      roleGranted = false; // la décision reste valable ; le responsable voit « rôle non attribué » et peut l'attribuer à la main
+    }
+  }
   let dmSent = false;
   if (decision !== 'HOLD') {
     const tpl = decision === 'ACCEPTED' ? cfg.acceptedTemplate : cfg.refusedTemplate;

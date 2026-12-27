@@ -4,6 +4,7 @@ import { failure, type CenterDeps, type CenterFailure } from '../discord-center/
 import { runWrite, type ManagerContext } from './context';
 import { DISCORD_BANNERS, bannerImage, type DiscordBanner } from '../discord/icon-thumb';
 import { isSelfAssignableRole } from './role-policy';
+import { blockedAutoRoles } from './self-roles';
 import { RECRUITMENT_BUTTON, getRecruitmentConfig } from './recruitment';
 import { TICKET_BUTTON } from './tickets';
 import { getWelcomeConfig, onboardingId, rulesComponents } from './welcome';
@@ -35,7 +36,7 @@ export async function buildPanel(
   const imageField = image ? { image } : {};
   if (input.kind === 'tickets') {
     const cats = await deps.prisma.ticketCategory.findMany({
-      where: { enabled: true },
+      where: { enabled: true, confidential: false },
       orderBy: [{ position: 'asc' }, { label: 'asc' }],
       take: 25,
     });
@@ -97,7 +98,9 @@ export async function buildPanel(
   const bot = await deps.discord.getBotUser();
   const botMember = bot ? await deps.discord.getGuildMember(deps.guildId, bot.id) : null;
   const botTop = Math.max(-1, ...(botMember?.roles ?? []).map((id) => roles.find((r) => r.id === id)?.position ?? -1));
+  const blockedSelf = await blockedAutoRoles(deps.prisma, cfg.selfRoleIds);
   const self = cfg.selfRoleIds
+    .filter((id) => !blockedSelf.has(id))
     .map((id) => roles.find((r) => r.id === id))
     .filter((r): r is NonNullable<typeof r> => !!r && isSelfAssignableRole(r, deps.guildId, botTop))
     .slice(0, 5);

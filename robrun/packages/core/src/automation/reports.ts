@@ -458,7 +458,8 @@ const communityTickets: Builder = async (env) => {
     ),
   );
   const open = await env.db.ticket.findMany({
-    where: { status: { not: 'CLOSED' } },
+    // Les catégories confidentielles ne sont jamais annoncées : l'audience du rapport (`discord.tickets.view`) n'est pas celle de leurs gestionnaires.
+    where: { status: { not: 'CLOSED' }, category: { confidential: false } },
     select: {
       number: true,
       priority: true,

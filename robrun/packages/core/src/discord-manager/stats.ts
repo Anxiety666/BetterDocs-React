@@ -114,7 +114,7 @@ export async function communityDashboard(
   };
   const [apps, ticketCounts, users, dbRoles, first, status] = await Promise.all([
     prisma.application.groupBy({ by: ['status'], _count: { _all: true } }),
-    prisma.ticket.groupBy({ by: ['status'], _count: { _all: true } }),
+    prisma.ticket.groupBy({ by: ['status'], where: { category: { confidential: false } }, _count: { _all: true } }),
     prisma.user.findMany({ where: { inGuild: true }, select: { roleIds: true }, take: 20_000 }),
     prisma.discordRole.findMany({ select: { id: true, name: true } }),
     prisma.communityStatDaily.findFirst({ orderBy: { day: 'asc' }, select: { day: true } }),
