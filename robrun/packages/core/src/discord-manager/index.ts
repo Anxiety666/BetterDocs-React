@@ -5,3 +5,8 @@ export * from './roles';
 export * from './structure';
 export * from './channels';
 export * from './backups';
+export * from './welcome';
+export * from './tickets';
+export * from './recruitment';
+export * from './voice';
+export * from './stats';
