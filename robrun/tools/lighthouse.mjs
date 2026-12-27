@@ -52,6 +52,8 @@ const SAMPLE = new Set([
   'atelier-identite',
   'atelier-collection',
   'admin-identite',
+  'admin-discord',
+  'admin-moderation',
 ]);
 
 const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
