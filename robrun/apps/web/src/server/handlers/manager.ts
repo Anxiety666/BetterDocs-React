@@ -464,7 +464,7 @@ const ACTIONS: Record<string, Action> = {
     method: 'GET',
     perms: P.bView,
     structure: true,
-    run: (_c, m) => withCtx(m, async (x) => ({ ok: true as const, history: await structureHistory(x) })),
+    run: (_c, m) => withCtx(m, (x) => structureHistory(x)),
   },
   'backups/compare': {
     method: 'GET',

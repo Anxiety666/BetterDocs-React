@@ -2684,7 +2684,8 @@ html[data-density='compact'] main .sec-title {
 
 @media (pointer: coarse) {
   .btn,
-  .input {
+  .input,
+  button.chip {
     min-height: 2.75rem;
   }
 }

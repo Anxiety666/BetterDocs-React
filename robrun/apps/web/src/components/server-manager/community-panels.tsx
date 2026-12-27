@@ -78,7 +78,7 @@ export function WelcomePanel({ csrf }: { csrf: string }) {
       <Async state={state}>
         {(d) =>
           cfg && (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
               <div className="space-y-3">
                 <div className="flex gap-2" role="tablist" aria-label="Message">
                   {(['welcome', 'leave'] as const).map((t) => (
@@ -777,7 +777,7 @@ export function RecruitmentPanel({ csrf, canReview, canManage }: { csrf: string;
         title="Centre de recrutement"
         hint="Candidatures déposées depuis Discord. Les réponses restent sur le site, jamais dans un salon."
       />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <div>
           <select className="input mb-2" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Statut">
             <option value="">Toutes</option>

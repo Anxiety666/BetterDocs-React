@@ -105,6 +105,13 @@ describe('garde des routes du SERVER MANAGER', () => {
     expect(z.backups).toBe(false);
     expect((await handleManagerOverview(env.deps, request('/x', o(none)))).status).toBe(403);
   });
+
+  it('l’historique des sauvegardes renvoie une liste à plat (régression : liste imbriquée qui faisait planter l’onglet)', async () => {
+    const r = await get(owner, ['backups', 'history']);
+    expect(r.status).toBe(200);
+    const body = await json<{ history: unknown }>(r);
+    expect(Array.isArray(body.history)).toBe(true);
+  });
 });
 
 describe('confidentialité du recrutement et des tickets', () => {

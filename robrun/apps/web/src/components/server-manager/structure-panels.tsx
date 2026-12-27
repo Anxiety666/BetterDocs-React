@@ -92,7 +92,7 @@ export function RolesPanel({ csrf, canManage }: { csrf: string; canManage: boole
       />
       <Async state={state}>
         {() => (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
             <div>
               <ul className="card divide-y divide-line p-0" aria-label="Rôles, du plus haut au plus bas">
                 {roles.length === 0 && (
@@ -444,13 +444,13 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
       draggable={canManageRows}
       onDragStart={() => setDrag(c.id)}
       onDragEnd={() => setDrag(null)}
-      className="flex items-center gap-2 px-3 py-2"
+      className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2"
     >
       <span aria-hidden="true" className="cursor-grab text-dim">
         ⠿
       </span>
       <GameIcon id={CHANNEL_KIND_ICON[c.kind] ?? CHANNEL_KIND_ICON.text!} size={28} />
-      <span className="min-w-0 flex-1 truncate">{c.name}</span>
+      <span className="min-w-[8rem] flex-1 truncate">{c.name}</span>
       {c.protected && <span className="chip">Protégé</span>}
       {c.configured && <span className="chip">Utilisé par le site</span>}
       <span className="flex items-center gap-1 text-xs text-dim">
@@ -458,14 +458,14 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
         {c.overwriteCount} règle(s)
       </span>
       {canManageRows && (
-        <>
+        <span className="ml-auto flex gap-2">
           <button type="button" className="btn !px-2 !py-1" onClick={() => void duplicate(c)}>
             Dupliquer
           </button>
           <button type="button" className="btn btn-danger !px-2 !py-1" onClick={() => void remove(c)}>
             Supprimer
           </button>
-        </>
+        </span>
       )}
     </li>
   );
@@ -479,7 +479,7 @@ export function ChannelsPanel({ csrf }: { csrf: string }) {
       />
       <Async state={state}>
         {(d) => (
-          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <div className="space-y-3">
               {!d.canManage && (
                 <p className="rounded-lg border border-dashed border-line p-3 text-sm text-dim">
