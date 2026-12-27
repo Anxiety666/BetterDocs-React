@@ -5,6 +5,7 @@ import {
   publishPanel,
   type PanelInput,
   addNote,
+  autoRolesAboveActor,
   changeTicket,
   channelInputSchema,
   communityDashboard,
@@ -63,6 +64,7 @@ import {
   updateRole,
   voiceInputSchema,
   welcomeInputSchema,
+  failure,
   type CenterFailure,
   type ManagerContext,
   type PermissionKey,
@@ -328,7 +330,14 @@ const ACTIONS: Record<string, Action> = {
     method: 'POST',
     perms: P.welcome,
     body: welcomeInputSchema,
-    run: (c) => saveWelcomeConfig(cd(c), actorOf(c.g), c.body as never),
+    run: (c, m) =>
+      withCtx(m, (x) => {
+        const b = c.body as { selfRoleIds: string[]; rulesRoleId: string | null };
+        const ids = [...b.selfRoleIds, ...(b.rulesRoleId ? [b.rulesRoleId] : [])];
+        if (autoRolesAboveActor(x, ids))
+          return failure(403, 'hierarchie', 'Vous ne pouvez choisir qu’un rôle situé sous votre propre rôle le plus haut.');
+        return saveWelcomeConfig(cd(c), actorOf(c.g), c.body as never);
+      }),
   },
   // ---------------------------------------------------------------------------------------------------- tickets
   'tickets/categories': {
@@ -390,7 +399,13 @@ const ACTIONS: Record<string, Action> = {
     method: 'POST',
     perms: P.rManage,
     body: recruitmentInputSchema,
-    run: (c) => saveRecruitmentConfig(cd(c), viewerOf(c), c.body as never),
+    run: (c, m) =>
+      withCtx(m, (x) => {
+        const id = (c.body as { acceptRoleId: string | null }).acceptRoleId;
+        if (id && autoRolesAboveActor(x, [id]))
+          return failure(403, 'hierarchie', 'Vous ne pouvez choisir qu’un rôle situé sous votre propre rôle le plus haut.');
+        return saveRecruitmentConfig(cd(c), viewerOf(c), c.body as never);
+      }),
   },
   'recruitment/list': { method: 'GET', perms: P.rView, run: (c) => listApplications(cd(c), { status: q(c, 'status') }) },
   'recruitment/stats': { method: 'GET', perms: P.rView, run: (c) => recruitmentStats(c.deps.prisma) },

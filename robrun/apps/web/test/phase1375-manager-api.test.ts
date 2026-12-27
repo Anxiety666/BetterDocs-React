@@ -150,3 +150,31 @@ describe('confidentialité du recrutement et des tickets', () => {
     expect(asOwner.tickets).toHaveLength(1);
   });
 });
+
+describe('auto-attribution de rôles : hiérarchie de l’acteur (revue de sécurité 13.7.5)', () => {
+  const recruitmentBody = (acceptRoleId: string | null) => ({
+    enabled: true,
+    questions: [{ id: 'motivation', label: 'Pourquoi nous rejoindre ?', required: true, maxLength: 200 }],
+    notifyChannelId: null,
+    acceptRoleId,
+    acceptedTemplate: 'Bienvenue {membre}',
+    refusedTemplate: 'Merci {membre}',
+  });
+
+  it('un gestionnaire ne peut pas choisir un rôle situé au-dessus du sien pour l’acceptation (403 hierarchie)', async () => {
+    const R_REC_MANAGE = '760000000000000017';
+    await role(R_REC_MANAGE, ['admin.access', 'discord.recruitment.manage']);
+    const high = '760000000000000018';
+    env.fake.addRole(high, 'Haut', 30);
+    await db().discordRole.create({ data: { id: high, name: 'Haut', position: 30 } });
+    const low = '760000000000000019';
+    env.fake.addRole(low, 'Bas', 5);
+    await db().discordRole.create({ data: { id: low, name: 'Bas', position: 5 } });
+    const mgr = (await member(env, 'recmgr', [R_REC_MANAGE])).session;
+    const refused = await post(mgr, ['recruitment', 'config-save'], recruitmentBody(high));
+    expect(refused.status).toBe(403);
+    expect((await json<{ erreur: string }>(refused)).erreur).toBe('hierarchie');
+    const accepted = await post(mgr, ['recruitment', 'config-save'], recruitmentBody(low));
+    expect(accepted.status).not.toBe(403);
+  });
+});
