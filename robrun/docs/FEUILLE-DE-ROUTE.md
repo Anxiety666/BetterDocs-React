@@ -53,3 +53,7 @@ Phase 13.8 **non commencée**. Préparée pour que vous testiez vous-même : `re
 ## Phase 13.7.1 — graphisme et armurerie (25/12/2026)
 
 46 armes illustrées (Mk1/Mk2/Mk3), 200 illustrations distinctes pour 495 objets, audit graphique des icônes, galeries avant/après. Suite chiffrée (non engagée) : `docs/RAPPORT-DEPENSES-13-7-1.md`. Phase 13.8 non commencée.
+
+## Phase 13.7.5 — DISCORD SERVER MANAGER (27/12/2026)
+
+Livré : rôles, salons, accueil/règlement, TICKET CENTER, recrutement, salons vocaux temporaires, statistiques agrégées, sauvegardes avec simulation et restauration sélective, interactions du bot, SMART AUTOMATION étendue (30). Graphisme : catalogue chiffré prêt, génération en attente d'autorisation (`docs/CATALOGUE-GRAPHIQUE-13-7-5.md`). Jamais testé sur un vrai Discord. Phase 13.8 non commencée.
