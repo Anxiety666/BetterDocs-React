@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { GameIcon } from '../ui/game-icon';
+import { COMMUNITY_MEDAL_ICON } from '@/lib/premium-art';
 import { useFeedback } from '../feedback';
 import { Async, PanelHead, RoleChips, useGuildLists, useLoad, useManagerApi } from './common';
 
@@ -29,7 +31,7 @@ interface Dash {
 }
 
 /** Courbe SVG accessible : titre + résumé texte + tableau masqué pour les lecteurs d'écran. */
-function Line({ title, points, unit }: { title: string; points: Pt[]; unit: string }) {
+function Line({ title, points, unit, medal }: { title: string; points: Pt[]; unit: string; medal?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const w = 480;
   const h = 120;
@@ -42,7 +44,10 @@ function Line({ title, points, unit }: { title: string; points: Pt[]; unit: stri
   return (
     <figure className="card p-3">
       <figcaption className="mb-1 flex items-baseline justify-between text-sm">
-        <span className="font-medium">{title}</span>
+        <span className="flex items-center gap-1.5 font-medium">
+          {medal && <GameIcon id={medal} size={28} />}
+          {title}
+        </span>
         <span className="tabular-nums text-dim">{shown ? `${shown.day} : ${shown.value} ${unit}` : `${total} ${unit}`}</span>
       </figcaption>
       <svg
@@ -81,11 +86,14 @@ function Line({ title, points, unit }: { title: string; points: Pt[]; unit: stri
   );
 }
 
-function Bars({ title, rows, unit }: { title: string; rows: { name: string; value: number }[]; unit: string }) {
+function Bars({ title, rows, unit, medal }: { title: string; rows: { name: string; value: number }[]; unit: string; medal?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
     <div className="card p-3">
-      <h3 className="mb-2 text-sm font-medium">{title}</h3>
+      <h3 className="mb-2 flex items-center gap-1.5 text-sm font-medium">
+        {medal && <GameIcon id={medal} size={28} />}
+        {title}
+      </h3>
       {rows.length === 0 ? (
         <p className="text-sm text-dim">Pas encore de donnée.</p>
       ) : (
@@ -133,16 +141,17 @@ export function StatsPanel({ csrf }: { csrf: string }) {
         {({ dashboard: d }) => (
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <Line title="Membres" points={d.growth} unit="membres" />
-              <Line title="Arrivées" points={d.joins} unit="arrivées" />
+              <Line title="Membres" points={d.growth} unit="membres" medal={COMMUNITY_MEDAL_ICON.fidelite} />
+              <Line title="Arrivées" points={d.joins} unit="arrivées" medal={COMMUNITY_MEDAL_ICON.arrivees} />
               <Line title="Départs" points={d.leaves} unit="départs" />
-              <Line title="Minutes en vocal" points={d.voiceMinutes} unit="min" />
+              <Line title="Minutes en vocal" points={d.voiceMinutes} unit="min" medal={COMMUNITY_MEDAL_ICON.vocal} />
               <Line title="Tickets ouverts" points={d.tickets.opened} unit="tickets" />
-              <Line title="Tickets fermés" points={d.tickets.closed} unit="tickets" />
+              <Line title="Tickets fermés" points={d.tickets.closed} unit="tickets" medal={COMMUNITY_MEDAL_ICON.entraide} />
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Bars
                 title="Salons les plus actifs"
+                medal={COMMUNITY_MEDAL_ICON.parole}
                 rows={d.channelActivity.map((c) => ({ name: `# ${c.name}`, value: c.messages }))}
                 unit="msg"
               />

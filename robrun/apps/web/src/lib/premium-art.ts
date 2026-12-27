@@ -78,7 +78,7 @@ export const TICKET_STATUS_ICON: Record<string, string> = {
 };
 /** Commandes du propriétaire d'un salon vocal temporaire (affichées dans l'aide du panneau vocal). */
 export const VOICE_ACTION_ICON = { verrou: 'vocal-verrou', limite: 'vocal-limite', transfert: 'vocal-transfert' } as const;
-/** Médailles de la communauté : statistiques d'accueil et de présence (catalogue ; usage dans les panneaux de statistiques). */
+/** Médailles de la communauté : cartes de statistiques AGRÉGÉES du SERVER MANAGER (jamais par membre ; batisseur non placée, voir docs/ETUDE-MEDAILLES-COMMUNAUTAIRES-13-7-5.md). */
 export const COMMUNITY_MEDAL_ICON = {
   arrivees: 'medaille-arrivees',
   fidelite: 'medaille-fidelite',
