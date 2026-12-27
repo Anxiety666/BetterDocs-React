@@ -285,3 +285,39 @@ describe('sauvegardes et restauration', () => {
     expect(await importBackup(await ctx(), extra, 'Extra')).toMatchObject({ ok: false });
   });
 });
+
+describe('revue de sécurité 13.7.5 — restaurations non autorisées', () => {
+  it('une sauvegarde importée ne peut être restaurée que par un administrateur principal', async () => {
+    const b = await createBackup(await ctx(), 'Source');
+    const exp = await exportBackup(await ctx(), b.ok ? b.backup.id : '');
+    if (!exp.ok) throw new Error('export');
+    const imp = await importBackup(await ctx(), JSON.parse(JSON.stringify(exp.envelope)), 'Importée');
+    const id = imp.ok ? imp.backup.id : '';
+    fake.roles.get(R_LOW)!.name = 'Autre nom';
+    const refused = await restoreSelective(await ctx(), { backupId: id, opIds: [`role:${R_LOW}`], idempotencyKey: key() });
+    expect(refused).toMatchObject({ ok: false, code: 'import_reserve' });
+    expect(fake.roles.get(R_LOW)?.name).toBe('Autre nom');
+    expect(await prisma.structureBackup.count({ where: { kind: 'PRE_RESTORE' } })).toBe(0);
+    const owner = await restoreSelective(await ctx({ isOwner: true }), { backupId: id, opIds: [`role:${R_LOW}`], idempotencyKey: key() });
+    expect(owner.ok).toBe(true);
+  });
+
+  it('un appel refusé (écritures fermées) ne crée aucune sauvegarde de sécurité', async () => {
+    const b = await createBackup(await ctx(), 'Base');
+    const id = b.ok ? b.backup.id : '';
+    fake.roles.get(R_LOW)!.name = 'Autre nom';
+    await prisma.managerSettings.update({ where: { id: 'manager' }, data: { writeEnabled: false } });
+    const c = await ctx({ write: false });
+    expect(await restoreSelective(c, { backupId: id, opIds: [`role:${R_LOW}`], idempotencyKey: key() })).toMatchObject({ ok: false });
+    expect(await prisma.structureBackup.count({ where: { kind: 'PRE_RESTORE' } })).toBe(0);
+    expect(fake.roles.get(R_LOW)?.name).toBe('Autre nom');
+  });
+
+  it('l’import retire les surcharges de membres', async () => {
+    const b = await createBackup(await ctx(), 'Source');
+    const exp = await exportBackup(await ctx(), b.ok ? b.backup.id : '');
+    if (!exp.ok) throw new Error('export');
+    const env = JSON.parse(JSON.stringify(exp.envelope)) as { snapshot: { channels: { overwrites: unknown[] }[] } };
+    expect(env.snapshot.channels.every((c) => c.overwrites.every((o) => (o as { type: string }).type === 'role'))).toBe(true);
+  });
+});

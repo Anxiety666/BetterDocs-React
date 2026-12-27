@@ -119,7 +119,7 @@ describe('revue de sécurité 13.7.5 — rôles attribués automatiquement', () 
     const role = await prisma.discordRole.upsert({
       where: { id: PLAIN },
       update: {},
-      create: { id: PLAIN, name: 'Éclaireur', position: 5, permissions: '0' } as never,
+      create: { id: PLAIN, name: 'Éclaireur', position: 5 },
     });
     expect((await saveWelcomeConfig(deps, viewerOf(), welcomeInput() as never)).ok).toBe(true);
     await prisma.rolePermission.create({ data: { roleId: role.id, permission: 'members.view' } });
@@ -136,7 +136,7 @@ describe('revue de sécurité 13.7.5 — rôles attribués automatiquement', () 
     await prisma.discordRole.upsert({
       where: { id: PLAIN },
       update: {},
-      create: { id: PLAIN, name: 'Éclaireur', position: 5, permissions: '0' } as never,
+      create: { id: PLAIN, name: 'Éclaireur', position: 5 },
     });
     await saveTicketCategory(deps, staff, category({ handlerRoleIds: [PLAIN], key: 'x' }));
     expect(await saveWelcomeConfig(deps, viewerOf(), welcomeInput() as never)).toMatchObject({ ok: false, code: 'role_interdit' });
