@@ -22,6 +22,7 @@ import {
 } from '@robrun/core';
 import { getPrisma } from '@robrun/db';
 import { FakeDiscord, GUILD_ID, OWNER_ID } from './fake-discord';
+import { seedManagerDemo } from './manager-demo-seed';
 
 export const PORT = Number(process.env.FAKE_DISCORD_PORT ?? 4010);
 const fake = new FakeDiscord();
@@ -466,6 +467,14 @@ async function init(): Promise<void> {
     await seedDemo(prisma);
     await seedEvents(prisma);
     seedDiscordCenterFake();
+    // SERVER MANAGER (13.7.5) : données fictives ; l'interrupteur d'écriture reste fermé (le site l'indique).
+    fake.addChannel('820000000000001020', 'Créer un salon', [], 2).parentId = '820000000000001000';
+    await seedManagerDemo(prisma, {
+      handlerRoleId: ROLES.lieutenant[0],
+      textChannelId: '820000000000001010',
+      voiceChannelId: '820000000000001020',
+      categoryId: '820000000000001000',
+    });
     // Centre Discord : lecture et envoi activés EN DÉMONSTRATION seulement (par défaut, tout est désactivé).
     await prisma.discordCenterSettings.upsert({
       where: { id: 'center' },
