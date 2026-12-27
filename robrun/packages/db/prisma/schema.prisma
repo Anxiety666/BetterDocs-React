@@ -2424,3 +2424,230 @@ model ModerationReport {
 
   @@index([status, createdAt])
 }
+
+// ================================================================================================================
+// Phase 13.7.5 — EL ZOBIUM DISCORD SERVER MANAGER (aucune conversation n'est jamais copiée ; identifiants et réglages seulement)
+// ================================================================================================================
+
+/// Réglages du SERVER MANAGER (une ligne). `writeEnabled` : interrupteur général des écritures sur Discord (désactivé par défaut).
+model ManagerSettings {
+  id                  String   @id @default("manager")
+  writeEnabled        Boolean  @default(false)
+  /// Rôles que seuls les administrateurs principaux peuvent modifier ou attribuer.
+  protectedRoleIds    String[] @default([])
+  protectedChannelIds String[] @default([])
+  /// Rétention des statistiques agrégées (jours, 7 à 730).
+  statsRetentionDays  Int      @default(90)
+  updatedBy           String?
+  updatedAt           DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Journal des écritures du SERVER MANAGER : identifiants et résultat seulement (jamais de nom, de texte ni de contenu).
+model ManagerAction {
+  id             String   @id @default(cuid())
+  /// ROLE, MEMBER_ROLE, CHANNEL, BACKUP, RESTORE, WELCOME, TICKET, RECRUITMENT, VOICE.
+  area           String
+  action         String
+  targetId       String?
+  actorUserId    String
+  /// PENDING, DONE ou FAILED.
+  status         String   @default("PENDING")
+  errorCode      String?
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([actorUserId, createdAt])
+  @@index([area, createdAt])
+}
+
+/// Instantané de la structure du serveur (rôles, catégories, salons, droits de salon). Aucun membre, aucun message, aucun secret.
+model StructureBackup {
+  id              String   @id @default(cuid())
+  label           String
+  /// MANUAL, AUTO, PRE_RESTORE ou IMPORT.
+  kind            String
+  digest          String
+  snapshot        Json
+  createdByUserId String?
+  createdAt       DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+/// Accueil et intégration (une ligne). Aucune mention collective, aucun rôle privilégié accordé par un bouton.
+model WelcomeConfig {
+  id               String   @id @default("welcome")
+  enabled          Boolean  @default(false)
+  welcomeChannelId String?
+  welcomeMessage   Json     @default("{}")
+  leaveEnabled     Boolean  @default(false)
+  leaveChannelId   String?
+  leaveMessage     Json     @default("{}")
+  rulesChannelId   String?
+  rulesText        String   @default("")
+  /// Rôle accordé à la validation du règlement (jamais un rôle sensible ni critique : revérifié à chaque attribution).
+  rulesRoleId      String?
+  rulesMessageId   String?
+  /// Parcours d'intégration : étapes ordonnées { id, title, text }.
+  steps            Json     @default("[]")
+  /// Rôles que les recrues peuvent se donner par menu (revérifiés à chaque clic).
+  selfRoleIds      String[] @default([])
+  updatedBy        String?
+  updatedAt        DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+/// Progression d'intégration d'un membre (identifiant Discord, étapes terminées : jamais de contenu).
+model OnboardingProgress {
+  discordId       String    @id
+  joinedAt        DateTime  @default(now()) @db.Timestamptz(3)
+  stepsDone       String[]  @default([])
+  rulesAcceptedAt DateTime? @db.Timestamptz(3)
+  completedAt     DateTime? @db.Timestamptz(3)
+  updatedAt       DateTime  @default(now()) @updatedAt @db.Timestamptz(3)
+
+  @@index([completedAt])
+}
+
+/// Catégorie de tickets (assistance, recrutement, signalement, demande administrative, problème financier, personnalisée).
+model TicketCategory {
+  id               String   @id @default(cuid())
+  key              String   @unique
+  label            String
+  description      String   @default("")
+  /// SUPPORT, RECRUITMENT, REPORT, ADMIN, FINANCE ou CUSTOM.
+  kind             String   @default("CUSTOM")
+  /// Rôles Discord qui traitent cette catégorie (jamais @everyone).
+  handlerRoleIds   String[] @default([])
+  parentChannelId  String?
+  /// Formulaire : questions { id, label, required, maxLength }.
+  questions        Json     @default("[]")
+  firstResponseMin Int      @default(240)
+  resolveMin       Int      @default(2880)
+  confidential     Boolean  @default(true)
+  enabled          Boolean  @default(true)
+  position         Int      @default(0)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+  tickets          Ticket[]
+}
+
+/// Ticket : métadonnées seulement. Les messages restent dans le salon Discord privé du ticket, jamais copiés.
+model Ticket {
+  id              String         @id @default(cuid())
+  number          Int            @unique @default(autoincrement())
+  categoryId      String
+  category        TicketCategory @relation(fields: [categoryId], references: [id])
+  openerDiscordId String
+  subject         String
+  answers         Json           @default("[]")
+  /// OPEN, IN_PROGRESS, WAITING ou CLOSED.
+  status          String         @default("OPEN")
+  /// LOW, NORMAL, HIGH ou URGENT.
+  priority        String         @default("NORMAL")
+  assigneeUserId  String?
+  channelId       String?        @unique
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  firstResponseAt DateTime?      @db.Timestamptz(3)
+  closedAt        DateTime?      @db.Timestamptz(3)
+  closeReason     String?
+  reopenedCount   Int            @default(0)
+  version         Int            @default(0)
+  events          TicketEvent[]
+
+  @@index([status, priority, createdAt])
+  @@index([categoryId, status])
+  @@index([openerDiscordId])
+}
+
+/// Historique d'un ticket, en ajout seul.
+model TicketEvent {
+  id             BigInt   @id @default(autoincrement())
+  ticketId       String
+  ticket         Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  kind           String
+  actorUserId    String?
+  actorDiscordId String?
+  detail         String?
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([ticketId, createdAt])
+}
+
+/// Formulaire de recrutement et notifications (une ligne).
+model RecruitmentConfig {
+  id               String   @id @default("recruitment")
+  enabled          Boolean  @default(false)
+  questions        Json     @default("[]")
+  notifyChannelId  String?
+  /// Rôle accordé à l'acceptation (jamais un rôle sensible ni critique : revérifié à l'application).
+  acceptRoleId     String?
+  acceptedTemplate String   @default("")
+  refusedTemplate  String   @default("")
+  updatedBy        String?
+  updatedAt        DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model Application {
+  id                 String            @id @default(cuid())
+  number             Int               @unique @default(autoincrement())
+  applicantDiscordId String
+  answers            Json              @default("[]")
+  /// NEW, HOLD, ACCEPTED ou REFUSED.
+  status             String            @default("NEW")
+  decidedByUserId    String?
+  decidedAt          DateTime?         @db.Timestamptz(3)
+  publicReason       String?
+  createdAt          DateTime          @default(now()) @db.Timestamptz(3)
+  version            Int               @default(0)
+  notes              ApplicationNote[]
+
+  @@index([status, createdAt])
+  @@index([applicantDiscordId])
+}
+
+/// Note interne : réservée à `discord.recruitment.review`, jamais exposée au candidat.
+model ApplicationNote {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  authorUserId  String?
+  text          String
+  createdAt     DateTime    @default(now()) @db.Timestamptz(3)
+
+  @@index([applicationId, createdAt])
+}
+
+/// Salons vocaux temporaires (une ligne).
+model TempVoiceConfig {
+  id               String   @id @default("voice")
+  enabled          Boolean  @default(false)
+  triggerChannelId String?
+  categoryId       String?
+  nameTemplate     String   @default("Salon de {pseudo}")
+  defaultLimit     Int      @default(0)
+  maxLimit         Int      @default(25)
+  deleteWhenEmpty  Boolean  @default(true)
+  emptyDelaySec    Int      @default(30)
+  updatedBy        String?
+  updatedAt        DateTime @default(now()) @updatedAt @db.Timestamptz(3)
+}
+
+model TempVoiceChannel {
+  channelId      String    @id
+  ownerDiscordId String
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+  emptySince     DateTime? @db.Timestamptz(3)
+
+  @@index([ownerDiscordId])
+}
+
+/// Compteurs communautaires AGRÉGÉS par jour (arrivées, départs, nombre de messages par salon, minutes vocales). Jamais de contenu ni d'auteur.
+model CommunityStatDaily {
+  day     DateTime @db.Date
+  metric  String
+  scopeId String   @default("guild")
+  value   Int      @default(0)
+
+  @@id([day, metric, scopeId])
+  @@index([metric, day])
+}

@@ -71,6 +71,12 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
     user ? db.discordCenterDraft.count({ where: { createdBy: user.id } }) : 0,
     user ? db.discordCenterPref.count({ where: { userId: user.id } }) : 0,
   ]);
+  const [smTickets, smApps, smOnboarding, smVoice] = await Promise.all([
+    db.ticket.count({ where: { openerDiscordId: discordId } }),
+    db.application.count({ where: { applicantDiscordId: discordId } }),
+    db.onboardingProgress.count({ where: { discordId } }),
+    db.tempVoiceChannel.count({ where: { ownerDiscordId: discordId } }),
+  ]);
   const identityRows = user ? await db.identityProfile.count({ where: { userId: user.id } }) : 0;
   const mentions: Record<string, number> = {};
   if (names.length > 0) {
@@ -133,6 +139,9 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Rappels privés mis en file par le membre (auteur retiré)': remindersQueuedByMe,
       'Centre Discord : sanctions et signalements visant le membre (identité et motif remplacés, historique conservé)':
         dccCases + dccReports,
+      'SERVER MANAGER : tickets et candidatures du membre (identité, sujet et réponses effacés ; statut et dates conservés)':
+        smTickets + smApps,
+      'SERVER MANAGER : salons vocaux temporaires dont le membre est propriétaire (propriétaire effacé)': smVoice,
     },
     deleted: {
       Sessions: sessions,
@@ -143,6 +152,7 @@ export async function simulateErasure(db: Db, discordId: string): Promise<Erasur
       'Progression, favoris et propositions de l’académie': academyRows,
       'Identité (apparence, devise, préférences)': identityRows,
       'Centre Discord : annonces programmées, brouillons, favoris': dccAnnouncements + dccDrafts + dccPrefs,
+      'SERVER MANAGER : progression d’intégration': smOnboarding,
     },
     mentions,
     publishedAnnouncementsToEdit: live,

@@ -516,6 +516,128 @@ export const PERMISSION_DEFINITIONS = [
     description: 'Ajouter ou désactiver des motifs de modération et traiter (classer) les signalements internes.',
     sensitive: true,
   },
+  {
+    key: 'discord.roles.view',
+    kind: 'view',
+    label: 'Consulter les rôles du serveur (SERVER MANAGER)',
+    description:
+      'Voir les rôles Discord, leurs droits effectifs, comparer deux rôles et prévisualiser une modification. Aucune écriture possible avec ce seul droit.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.roles.manage',
+    kind: 'admin',
+    label: 'Créer, modifier, dupliquer et supprimer des rôles Discord',
+    description:
+      'Gérer les rôles du serveur (nom, couleur, icône, position, droits) avec aperçu, hiérarchie stricte, anti-élévation et confirmation. Jamais le droit Administrateur. Exige « Gérer les rôles » sur Discord pour vous et pour le bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.roles.assign',
+    kind: 'update',
+    label: 'Attribuer ou retirer des rôles à des membres',
+    description:
+      'Ajouter ou retirer un rôle à un membre, dans la hiérarchie Discord, hors rôles protégés et critiques. Exige « Gérer les rôles » sur Discord pour vous et pour le bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.channels.manage',
+    kind: 'admin',
+    label: 'Gérer les catégories et salons Discord',
+    description:
+      'Créer, modifier, dupliquer, réordonner et supprimer catégories et salons (texte, vocal, forum), droits de salon, mode lent, sujets. Suppression avec aperçu et confirmation. Exige « Gérer les salons » sur Discord pour vous et pour le bot.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.welcome.manage',
+    kind: 'admin',
+    label: 'Gérer l’accueil et l’intégration des recrues',
+    description:
+      'Configurer messages de bienvenue et de départ, règlement, parcours d’intégration et menus de rôles autorisés ; suivre la progression des recrues.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.tickets.view',
+    kind: 'view',
+    label: 'Consulter les tickets',
+    description:
+      'Voir les tickets qui vous sont assignés ou de vos catégories ; la confidentialité reste stricte (jamais les tickets des autres catégories).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.tickets.handle',
+    kind: 'update',
+    label: 'Traiter des tickets',
+    description: 'Prendre en charge, répondre, changer le statut ou la priorité, fermer et rouvrir les tickets de vos catégories.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.tickets.manage',
+    kind: 'admin',
+    label: 'Configurer le centre de tickets',
+    description:
+      'Créer et modifier les catégories de tickets, leurs formulaires, rôles gestionnaires, délais et salons ; réattribuer n’importe quel ticket.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.recruitment.view',
+    kind: 'view',
+    label: 'Consulter les candidatures',
+    description: 'Voir les candidatures et leur suivi (sans les notes internes).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.recruitment.review',
+    kind: 'update',
+    label: 'Évaluer les candidatures',
+    description: 'Lire et écrire les notes internes réservées, accepter, refuser ou mettre en attente une candidature.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.recruitment.manage',
+    kind: 'admin',
+    label: 'Configurer le recrutement',
+    description: 'Modifier les formulaires de candidature, les notifications et le lien avec les rôles Discord et les profils.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.voice.manage',
+    kind: 'admin',
+    label: 'Configurer les salons vocaux temporaires',
+    description: 'Définir les salons déclencheurs, noms, capacités et règles de suppression des salons vocaux temporaires.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.stats.view',
+    kind: 'view',
+    label: 'Voir les statistiques communautaires',
+    description:
+      'Tableau de bord agrégé (croissance, activité par salon, vocal, tickets, candidatures). Aucun contenu de conversation n’est jamais conservé.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.backup.view',
+    kind: 'view',
+    label: 'Consulter les sauvegardes de structure Discord',
+    description: 'Voir l’historique des sauvegardes de configuration, les comparer et simuler une restauration (sans écriture).',
+    sensitive: true,
+  },
+  {
+    key: 'discord.backup.create',
+    kind: 'create',
+    label: 'Créer et exporter une sauvegarde de structure',
+    description:
+      'Enregistrer un instantané de la structure du serveur (rôles, salons, droits) et l’exporter ; importer un fichier vérifié.',
+    sensitive: true,
+  },
+  {
+    key: 'discord.backup.restore',
+    kind: 'admin',
+    label: 'Restaurer une configuration Discord',
+    description:
+      'Appliquer sélectivement une sauvegarde après simulation, avec confirmation renforcée. Ne supprime jamais rien et ne restaure jamais le droit Administrateur.',
+    sensitive: true,
+  },
 ] as const satisfies readonly PermissionDefinition[];
 
 export type PermissionKey = (typeof PERMISSION_DEFINITIONS)[number]['key'];

@@ -116,6 +116,41 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
     : null;
   // DISCORD CONTROL CENTER (13.7.4) : ce que le membre a écrit lui-même (annonces, brouillons, favoris) et les sanctions ou signalements
   // qui le VISENT ; jamais l'identité des modérateurs ni le contenu des conversations (rien n'est copié).
+  // SERVER MANAGER (13.7.5) : tickets ouverts, candidatures et intégration du membre ; jamais les notes internes ni les messages.
+  const [smTickets, smApplications, smOnboarding, smVoice] = await Promise.all([
+    db.ticket.findMany({
+      where: { openerDiscordId: discordId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        number: true,
+        subject: true,
+        answers: true,
+        status: true,
+        priority: true,
+        createdAt: true,
+        closedAt: true,
+        category: { select: { label: true } },
+      },
+    }),
+    db.application.findMany({
+      where: { applicantDiscordId: discordId },
+      orderBy: { createdAt: 'asc' },
+      select: {
+        number: true,
+        answers: true,
+        status: true,
+        publicReason: true,
+        createdAt: true,
+        decidedAt: true,
+        _count: { select: { notes: true } },
+      },
+    }),
+    db.onboardingProgress.findUnique({
+      where: { discordId },
+      select: { joinedAt: true, stepsDone: true, rulesAcceptedAt: true, completedAt: true },
+    }),
+    db.tempVoiceChannel.count({ where: { ownerDiscordId: discordId } }),
+  ]);
   const [dccAnnouncements, dccDrafts, dccPref, dccMessages, dccCasesAbout, dccReportsAbout, dccReportsBy] = user
     ? await Promise.all([
         db.discordScheduledAnnouncement.findMany({
@@ -325,6 +360,36 @@ export async function exportMemberData(db: Db, discordId: string, now: Date) {
         status: c.status,
         at: iso(c.createdAt),
       })),
+    },
+    discordServerManager: {
+      tickets: smTickets.map((t) => ({
+        number: t.number,
+        category: t.category.label,
+        subject: t.subject,
+        answers: t.answers,
+        status: t.status,
+        priority: t.priority,
+        openedAt: iso(t.createdAt),
+        closedAt: iso(t.closedAt),
+      })),
+      applications: smApplications.map((a) => ({
+        number: a.number,
+        answers: a.answers,
+        status: a.status,
+        publicReason: a.publicReason,
+        sentAt: iso(a.createdAt),
+        decidedAt: iso(a.decidedAt),
+        internalNotes: a._count.notes > 0 ? `${a._count.notes} note(s) interne(s) du recrutement : à demander à un responsable` : 'aucune',
+      })),
+      onboarding: smOnboarding
+        ? {
+            joinedAt: iso(smOnboarding.joinedAt),
+            stepsDone: smOnboarding.stepsDone,
+            rulesAcceptedAt: iso(smOnboarding.rulesAcceptedAt),
+            completedAt: iso(smOnboarding.completedAt),
+          }
+        : null,
+      temporaryVoiceChannelsOwned: smVoice,
     },
     discordControlCenter: {
       scheduledAnnouncements: dccAnnouncements.map((a) => ({
