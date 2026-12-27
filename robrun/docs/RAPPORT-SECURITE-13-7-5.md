@@ -25,3 +25,17 @@ Interrupteur d'écriture fermé par défaut ; clé d'idempotence hachée avec l'
 - Empreinte d'export = SHA-256 non clé (atténué par la réserve aux administrateurs principaux) ; pas de plafond de taille d'import (256 Ko non implémenté).
 - Statistiques : noms de salons privés visibles des détenteurs de `discord.stats.view`.
 - Rien n'a été validé avec un vrai Discord.
+
+## 4. Seconde revue indépendante (après la migration de durcissement `20270620090000`)
+
+Revue en lecture seule (agent `security-reviewer`), périmètre : cœur `discord-manager`, table `ACTIONS`, bot, 3 migrations. **Aucune exécution, faux Discord seulement.**
+
+**Confirmées**
+- *Moyenne — corrigée (commit « auto-attribution … hiérarchie »)* : l'accueil (`selfRoleIds`, `rulesRoleId`) et le recrutement (`acceptRoleId`) permettaient à un détenteur de `discord.welcome.manage` / `discord.recruitment.manage` de choisir un rôle « normal » situé au-dessus de lui ou déclaré protégé, puis de se le faire attribuer par le panneau. Correctif : refus 403 `hierarchie` à l'enregistrement hors administrateur principal (`autoRolesAboveActor`), et `blockedAutoRoles` relit désormais `protectedRoleIds` à CHAQUE attribution (onboarding, libre-service, acceptation). Test : `phase1375-manager-api`.
+- *Faible — non corrigée, documentée* : les statistiques par salon (`discord.stats.view`) et l'historique des modifications (`discord.backup.view`) peuvent révéler l'existence et le nom technique (`ticket-<catégorie>-<horodatage>`) de salons de tickets confidentiels. Aucun contenu n'est exposé.
+
+**Risques potentiels (à décider avant production)** : droits Discord de l'acteur évalués au niveau serveur et non par salon ; `discord.backup.restore` suffit à créer/modifier rôles et salons ; attribution de rôle par procuration comportement natif Discord ; `runWrite` : état `PENDING` bloquant après plantage et audit non écrit si l'audit échoue après l'écriture Discord ; idempotence sans lien clé ↔ charge utile (même acteur seulement) ; purge des statistiques inopérante avec le rôle facultatif `robrun_bot` (aucun DELETE) ; fonction `Ticket_open_limit` sans `search_path` fixé ; `tickets/get` renvoie les réponses du formulaire à tout détenteur de `tickets.view` d'une catégorie non confidentielle ; erreurs Discord des enregistrements de configuration = 500 au lieu de 503 ; un gestionnaire peut rendre visible une catégorie confidentielle.
+
+**Recommandations** : filtrer `take: 300` après la visibilité ; fermeture de ticket atomique (double clic) ; auditer les refus de hiérarchie ; réserver la suppression des sauvegardes `PRE_RESTORE` ; rang strict pour l'expulsion vocale ; délai de carence après refus de candidature ; réinitialiser `rulesMessageId` quand le salon change.
+
+**Vérifié sans anomalie** : 52 routes toutes gardées (`guardApi`, `mutate`, CSRF/origine, limiteur) ; toute écriture Discord par `runWrite` ; hiérarchie et anti-élévation des rôles ; sauvegardes/import (empreinte, serveur, aucune donnée de membre) ; confidentialité des tickets et notes ; les trois mécanismes de la migration de durcissement ; interactions du bot revérifiées à chaque clic ; absence de `dangerouslySetInnerHTML` ; SQL paramétré ; régressions des deux dernières corrections (`backups/history`, Accueil) : aucune.

@@ -54,6 +54,6 @@ Phase 13.8 **non commencée**. Préparée pour que vous testiez vous-même : `re
 
 46 armes illustrées (Mk1/Mk2/Mk3), 200 illustrations distinctes pour 495 objets, audit graphique des icônes, galeries avant/après. Suite chiffrée (non engagée) : `docs/RAPPORT-DEPENSES-13-7-1.md`. Phase 13.8 non commencée.
 
-## Phase 13.7.5 — DISCORD SERVER MANAGER (27/12/2026)
+## Phase 13.7.5 — DISCORD SERVER MANAGER (27/12/2026, clôturée)
 
-Livré : rôles, salons, accueil/règlement, TICKET CENTER, recrutement, salons vocaux temporaires, statistiques agrégées, sauvegardes avec simulation et restauration sélective, interactions du bot, SMART AUTOMATION étendue (30). Graphisme : catalogue chiffré prêt, génération en attente d'autorisation (`docs/CATALOGUE-GRAPHIQUE-13-7-5.md`). Jamais testé sur un vrai Discord. Phase 13.8 non commencée.
+Livré : rôles, salons, accueil/règlement, TICKET CENTER, recrutement, salons vocaux temporaires, statistiques agrégées, sauvegardes avec simulation et restauration sélective, interactions du bot, SMART AUTOMATION étendue (30), navigation croisée avec DISCORD CONTROL CENTER. Audit fonctionnel en navigateur (démo + faux Discord), 9 onglets, PC / iPhone SE / Pixel 7, 3 thèmes de couleur ; 42 icônes premium vérifiées en place, encoche de `salons-categorie` corrigée localement ; 5 des 6 médailles communautaires placées sur des statistiques agrégées (`batisseur` volontairement non placée, `docs/ETUDE-MEDAILLES-COMMUNAUTAIRES-13-7-5.md`). Revue de sécurité indépendante n° 2 (`docs/RAPPORT-SECURITE-13-7-5.md` §4) : 1 faille moyenne corrigée. Jamais testé sur un vrai Discord. **Phase 13.8 non commencée.**
