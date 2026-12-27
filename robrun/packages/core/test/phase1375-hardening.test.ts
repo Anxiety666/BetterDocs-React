@@ -108,13 +108,13 @@ describe('salons vocaux temporaires : unicité par propriétaire garantie par la
     // Le salon du « gagnant » est enregistré par un autre processus entre la lecture et l'écriture.
     const real = prisma.tempVoiceChannel.findFirst.bind(prisma.tempVoiceChannel);
     let first = true;
-    (prisma.tempVoiceChannel as { findFirst: unknown }).findFirst = ((args: never) => {
+    (prisma.tempVoiceChannel as { findFirst: unknown }).findFirst = (args: never) => {
       if (first) {
         first = false;
         return Promise.resolve(null);
       }
       return real(args);
-    });
+    };
     fake.addChannel('830000000000000210', 'Salon existant', [], 2);
     await prisma.tempVoiceChannel.create({ data: { channelId: '830000000000000210', ownerDiscordId: OWNER } });
     const before = fake.channels.size;

@@ -1,23 +1,23 @@
 {
- "model": "tongyi-mai/z-image-turbo",
- "jobs": [
-  {
-   "id": "recrutement-attente",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an application on hold: a brass hourglass with a dark steel frame and clear neutral glass, warm sand half run, hanging on a leather tag, matte aged metal, no green reflections, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-acceptee",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an accepted application: a matte dark gunmetal and brass round rubber stamp on a leather pad, a glowing green check mark engraved on the stamp face, matte brushed finish with no green reflections on the metal, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-refusee",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a refused application: a matte dark gunmetal and brass round rubber stamp on a leather pad, a red cross engraved on the stamp face, matte brushed finish with no green reflections on the metal, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  }
- ]
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "recrutement-attente",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an application on hold: a brass hourglass with a dark steel frame and clear neutral glass, warm sand half run, hanging on a leather tag, matte aged metal, no green reflections, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-acceptee",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an accepted application: a matte dark gunmetal and brass round rubber stamp on a leather pad, a glowing green check mark engraved on the stamp face, matte brushed finish with no green reflections on the metal, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-refusee",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a refused application: a matte dark gunmetal and brass round rubber stamp on a leather pad, a red cross engraved on the stamp face, matte brushed finish with no green reflections on the metal, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    }
+  ]
 }

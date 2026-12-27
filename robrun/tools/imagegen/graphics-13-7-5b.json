@@ -1,177 +1,177 @@
 {
- "model": "tongyi-mai/z-image-turbo",
- "jobs": [
-  {
-   "id": "roles-hierarchie",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a role hierarchy: three stacked riveted brass and steel rank plates of increasing size joined by a short chain, a small star on the top plate, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "roles-comparaison",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a permission comparison: a brass balance scale holding two small steel shields, one with a green gem and one with a red gem, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "roles-attribution",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a role assignment: a brass hand-stamp pressing a small steel rank badge onto a leather ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "salons-categorie",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a channel category: a steel filing drawer cabinet with brass handles, three drawers, slightly open, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "salons-texte",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a text channel: a riveted steel plaque with a brass hash sign engraved in relief, leather strap, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "salons-vocal",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a voice channel: a brass loudspeaker horn with steel rim and a violet gem lamp, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "salons-forum",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a forum channel: three overlapping leather notice cards pinned with brass pins on a small steel board, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "salons-surcharge",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a permission override: a steel shield with a brass lock and a small switch lever, split green and amber enamel, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-nouvelle",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a new application: a sealed leather envelope with a brass wax seal and a small teal flag, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-attente",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an application on hold: a brass hourglass with steel frame, sand half run, on a leather tag, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-acceptee",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an accepted application: a steel and brass round stamp with a glowing green check mark engraved, on a leather pad, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "recrutement-refusee",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a declined application: a steel and brass round stamp with an engraved red cross, on a leather pad, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "ticket-ouvert",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an open ticket: a leather clip card with a small green lamp lit and an open brass latch, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "ticket-encours",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a ticket in progress: a leather clip card with a brass gear and an amber lamp lit, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "ticket-clos",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a closed ticket: a leather clip card sealed with a brass padlock and a grey lamp, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "vocal-verrou",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a locked voice room: a brass padlock hanging on a small steel headset hook, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "vocal-limite",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a voice room user limit: a brass gauge dial with steel rim and a needle at three quarters, small headset silhouette, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "vocal-transfert",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of an ownership transfer: a heavy brass key passed between two steel gauntlet hands, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-arrivees",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for arrivals: a round steel and brass medal with an open gate relief, blue ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-fidelite",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for loyalty: a round steel and brass medal with an engraved anchor, green ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-entraide",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for mutual help: a round steel and brass medal with two clasped hands, teal ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-parole",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for conversation: a round steel and brass medal with an engraved speech bubble, amber ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-vocal",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for voice: a round steel and brass medal with a headset relief, violet ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "medaille-batisseur",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a community medal for builders: a round steel and brass medal with crossed hammer and trowel, red ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "etat-diff",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a configuration diff: a steel clipboard with two parallel brass columns of lines, one line highlighted amber, a small magnifier, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "etat-import-refuse",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a refused import: a steel strongbox with a red lamp and a brass bar crossing a document slot, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
-  },
-  {
-   "id": "fond-recrutement",
-   "groupe": "server-manager-13-7-5b",
-   "format": "scene",
-   "w": 1536,
-   "h": 864,
-   "sujet": "a fortress recruitment office with a wooden desk, stacked leather folders, a brass lamp, a pinned banner and a wall map, teal lamp, calm dark empty space on the left side"
-  },
-  {
-   "id": "fond-sauvegardes",
-   "groupe": "server-manager-13-7-5b",
-   "format": "scene",
-   "w": 1536,
-   "h": 864,
-   "sujet": "a fortress archive vault corridor with rows of steel safety deposit drawers, a heavy round vault door ajar, amber lamp and a green indicator light, calm dark empty space on the left side"
-  }
- ]
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "roles-hierarchie",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a role hierarchy: three stacked riveted brass and steel rank plates of increasing size joined by a short chain, a small star on the top plate, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "roles-comparaison",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a permission comparison: a brass balance scale holding two small steel shields, one with a green gem and one with a red gem, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "roles-attribution",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a role assignment: a brass hand-stamp pressing a small steel rank badge onto a leather ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "salons-categorie",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a channel category: a steel filing drawer cabinet with brass handles, three drawers, slightly open, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "salons-texte",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a text channel: a riveted steel plaque with a brass hash sign engraved in relief, leather strap, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "salons-vocal",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a voice channel: a brass loudspeaker horn with steel rim and a violet gem lamp, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "salons-forum",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a forum channel: three overlapping leather notice cards pinned with brass pins on a small steel board, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "salons-surcharge",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a permission override: a steel shield with a brass lock and a small switch lever, split green and amber enamel, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-nouvelle",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a new application: a sealed leather envelope with a brass wax seal and a small teal flag, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-attente",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an application on hold: a brass hourglass with steel frame, sand half run, on a leather tag, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-acceptee",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an accepted application: a steel and brass round stamp with a glowing green check mark engraved, on a leather pad, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "recrutement-refusee",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a declined application: a steel and brass round stamp with an engraved red cross, on a leather pad, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "ticket-ouvert",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an open ticket: a leather clip card with a small green lamp lit and an open brass latch, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "ticket-encours",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a ticket in progress: a leather clip card with a brass gear and an amber lamp lit, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "ticket-clos",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a closed ticket: a leather clip card sealed with a brass padlock and a grey lamp, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "vocal-verrou",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a locked voice room: a brass padlock hanging on a small steel headset hook, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "vocal-limite",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a voice room user limit: a brass gauge dial with steel rim and a needle at three quarters, small headset silhouette, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "vocal-transfert",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of an ownership transfer: a heavy brass key passed between two steel gauntlet hands, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-arrivees",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for arrivals: a round steel and brass medal with an open gate relief, blue ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-fidelite",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for loyalty: a round steel and brass medal with an engraved anchor, green ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-entraide",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for mutual help: a round steel and brass medal with two clasped hands, teal ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-parole",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for conversation: a round steel and brass medal with an engraved speech bubble, amber ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-vocal",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for voice: a round steel and brass medal with a headset relief, violet ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "medaille-batisseur",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a community medal for builders: a round steel and brass medal with crossed hammer and trowel, red ribbon, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "etat-diff",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a configuration diff: a steel clipboard with two parallel brass columns of lines, one line highlighted amber, a small magnifier, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "etat-import-refuse",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a refused import: a steel strongbox with a red lamp and a brass bar crossing a document slot, centered, front view, crisp clean edges, one single object, whole object fully visible, no floor reflection"
+    },
+    {
+      "id": "fond-recrutement",
+      "groupe": "server-manager-13-7-5b",
+      "format": "scene",
+      "w": 1536,
+      "h": 864,
+      "sujet": "a fortress recruitment office with a wooden desk, stacked leather folders, a brass lamp, a pinned banner and a wall map, teal lamp, calm dark empty space on the left side"
+    },
+    {
+      "id": "fond-sauvegardes",
+      "groupe": "server-manager-13-7-5b",
+      "format": "scene",
+      "w": 1536,
+      "h": 864,
+      "sujet": "a fortress archive vault corridor with rows of steel safety deposit drawers, a heavy round vault door ajar, amber lamp and a green indicator light, calm dark empty space on the left side"
+    }
+  ]
 }

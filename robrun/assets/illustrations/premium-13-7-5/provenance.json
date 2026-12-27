@@ -8,10 +8,7 @@
     "disc-recrutement": {
       "sha256Original": "6f9e28803190dc29eb7c360d13c8d0e291a7fa339017cc7afe86f9ea9aee8486",
       "seed": 41,
-      "taille": [
-        1536,
-        640
-      ],
+      "taille": [1536, 640],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/disc-recrutement.webp",
@@ -22,10 +19,7 @@
     "disc-reglement": {
       "sha256Original": "6a962176211635ba5c7127248bc8be52b16d55d7a96697e0bb0a63b976cb19af",
       "seed": 41,
-      "taille": [
-        1536,
-        640
-      ],
+      "taille": [1536, 640],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/disc-reglement.webp",
@@ -36,10 +30,7 @@
     "disc-tickets": {
       "sha256Original": "b70e95418608108ef45a92dd95a2608d32dfb919924547e01f7480023410013a",
       "seed": 41,
-      "taille": [
-        1536,
-        640
-      ],
+      "taille": [1536, 640],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/disc-tickets.webp",
@@ -50,10 +41,7 @@
     "disc-vocal": {
       "sha256Original": "4cedf6a86710aa8e21d8fa08af7ff4dcd78a7cba22a745b238808d4c9901b3bf",
       "seed": 41,
-      "taille": [
-        1536,
-        640
-      ],
+      "taille": [1536, 640],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/disc-vocal.webp",
@@ -64,10 +52,7 @@
     "emb-accueil": {
       "sha256Original": "63592b9f695979e22b441bfe40ed11740840c56e8360ecee88d868cb76477726",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "fb73decf36cf21615fc6be0601ce3a611faf707a1bab372b31c97252e4c6aba3",
@@ -87,10 +72,7 @@
     "emb-recrutement": {
       "sha256Original": "b1ded0d35ad2a3d233c6af16bbeb14560cc5e49955ce40de6606f1f45c2ff483",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "72f789e6c0be818768e99a57ce086f10b19e61634e66247218fcd9dd270961e7",
@@ -100,9 +82,7 @@
         "contrast32": 41.2,
         "semiTransparent": 0.026,
         "opaque": 0.588,
-        "issues": [
-          "résidu de fond 0.913%"
-        ],
+        "issues": ["résidu de fond 0.913%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -112,10 +92,7 @@
     "emb-sauvegardes": {
       "sha256Original": "1c60023219c4a5de5432e79a0fe566db9a0ea00bbcc788c53f8ff1f29820d611",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2d949344b78c4d6bf30604ea31693ac64a42d3ccc72495fd720eaf6f6d9ec022",
@@ -125,9 +102,7 @@
         "contrast32": 39.9,
         "semiTransparent": 0.026,
         "opaque": 0.582,
-        "issues": [
-          "résidu de fond 0.987%"
-        ],
+        "issues": ["résidu de fond 0.987%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -137,10 +112,7 @@
     "emb-serveur": {
       "sha256Original": "60f9ff14f951db7cf4c8572acd560e71706d8c6509427ed185ddc5ebd549cca8",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "b80cc771669b56d56e775aec9a69eec05c8911b8168ed1c58ba1ce7dab9a4cfa",
@@ -150,9 +122,7 @@
         "contrast32": 47.0,
         "semiTransparent": 0.029,
         "opaque": 0.589,
-        "issues": [
-          "résidu de fond 2.304%"
-        ],
+        "issues": ["résidu de fond 2.304%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -162,10 +132,7 @@
     "emb-statistiques": {
       "sha256Original": "86920ca4de155baba8313b0a7b8acbfde7a9f48218c2425aaddbd1e5a8727e93",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0820332f14137278975cbc7bfcf8e4c9d683b6515e3dd8f0da7291e661d74c42",
@@ -175,9 +142,7 @@
         "contrast32": 35.8,
         "semiTransparent": 0.026,
         "opaque": 0.589,
-        "issues": [
-          "résidu de fond 2.037%"
-        ],
+        "issues": ["résidu de fond 2.037%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -187,10 +152,7 @@
     "emb-tickets": {
       "sha256Original": "d012568022df290746f02dc8699aa32a4211022c2b7400210b6bb2c2e86e46c7",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f5a91fbd13e20c5bb31fe35a5d50e697abe70e8d2a12f89b8aacb91eb81999dd",
@@ -200,9 +162,7 @@
         "contrast32": 43.5,
         "semiTransparent": 0.027,
         "opaque": 0.567,
-        "issues": [
-          "résidu de fond 0.495%"
-        ],
+        "issues": ["résidu de fond 0.495%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -212,10 +172,7 @@
     "emb-vocal": {
       "sha256Original": "77b7aa46bbed8fd9487e6973e6fcb027400b84f782ca26da0819c3aff331ff94",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5f25fe18e7dbb0162de382d87d554f5711c63f77a913facd2ac1bf606148361c",
@@ -225,9 +182,7 @@
         "contrast32": 40.8,
         "semiTransparent": 0.028,
         "opaque": 0.583,
-        "issues": [
-          "résidu de fond 25.289%"
-        ],
+        "issues": ["résidu de fond 25.289%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -237,10 +192,7 @@
     "etat-ecritures-off": {
       "sha256Original": "b57037b129a5f148c1dc7e95d5cde44df4fea742cad210c3afced2ac154cd324",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ec269f9e247cb8008767b14f085735642cea90c01bf5a6e40dec009b19c8bb44",
@@ -250,10 +202,7 @@
         "contrast32": 47.1,
         "semiTransparent": 0.07,
         "opaque": 0.248,
-        "issues": [
-          "résidu de fond 2.488%",
-          "objet trop petit dans le cadre (26%)"
-        ],
+        "issues": ["résidu de fond 2.488%", "objet trop petit dans le cadre (26%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -263,10 +212,7 @@
     "etat-restauration": {
       "sha256Original": "506108840b42f20fa87a7562e5bfc26fce8d8dbb98e4728725144db33746e307",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "d7636311e7bc9e448250369ec6087c0e128c1e61f80c7086930a12beeb620284",
@@ -276,9 +222,7 @@
         "contrast32": 49.1,
         "semiTransparent": 0.053,
         "opaque": 0.332,
-        "issues": [
-          "résidu de fond 0.467%"
-        ],
+        "issues": ["résidu de fond 0.467%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -288,10 +232,7 @@
     "etat-sauvegarde-ok": {
       "sha256Original": "4cc63037dbdc406b184d8a980f9649bcc12e3736425fcd7f0287ae65695d0c0b",
       "seed": 47,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "4fa25b828c9398b8f1231e1ced91530ad6a2a69b245ef6ec8f90fad2f0c3cb23",
@@ -311,10 +252,7 @@
     "etat-simulation": {
       "sha256Original": "cb1053645968cd3d3d8a9ee1a6e77e815ab4ac58aaeb51bdf689a49b2d950681",
       "seed": 46,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "07206fa64b0c4d7990758eb2ac6a734b5a25803b7cf6ec6d471144f5ed54028a",
@@ -334,10 +272,7 @@
     "fond-accueil-serveur": {
       "sha256Original": "aba870ae901b3108d87730492e8761ae93d1a3ea8cbe985369a48dea35db0d95",
       "seed": 41,
-      "taille": [
-        1536,
-        864
-      ],
+      "taille": [1536, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-accueil-serveur.webp",
@@ -348,10 +283,7 @@
     "fond-serveur-manager": {
       "sha256Original": "a5dfe7f0e668bff83d6157a27e57a4f5d92fe0f9affb2c05becdf08893d88a89",
       "seed": 41,
-      "taille": [
-        1536,
-        864
-      ],
+      "taille": [1536, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-serveur-manager.webp",
@@ -362,10 +294,7 @@
     "fond-tickets": {
       "sha256Original": "5dcff294c51cba11f5b2eb8fa06fdab79a4bc7d598d3d27ca8700f0cfb04e246",
       "seed": 41,
-      "taille": [
-        1536,
-        864
-      ],
+      "taille": [1536, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-tickets.webp",
@@ -376,10 +305,7 @@
     "ticket-administratif": {
       "sha256Original": "1cd3d90d5f1c3376f4958764ecd24ce4519cb17a1e505d92500e694ee69e3bdb",
       "seed": 44,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "098f5e845e5187c9eb3c153c7ec071ce917f281bb5043ebf7346c2173b236515",
@@ -399,10 +325,7 @@
     "ticket-assistance": {
       "sha256Original": "014289c20569dc09386d28b3269df3eab73fa185a60d714dc63f2347103bb101",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8a939ee15de0042dfd75eb3aedf395553d9eda480d034cc1614b8214a7d6e987",
@@ -422,10 +345,7 @@
     "ticket-finance": {
       "sha256Original": "26fce57e2afe6f271adb485ab099d82b220404755663eaab24ab912c0d9527b6",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "feafc4861c338333408586f2a8b721a66be29669ddcaabab6f9e7a50f27250d8",
@@ -445,10 +365,7 @@
     "ticket-recrutement": {
       "sha256Original": "a04613db4eb2c108814f7f71f6ae3564e267293a71d0e8626823fb4aa7ba337b",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "6cd8e9f702fc602a64715932c43ef91eccb3c161e0c65264a258d9bb6fd42ffd",
@@ -468,10 +385,7 @@
     "ticket-signalement": {
       "sha256Original": "e8554b053a7f47b07ba0a4bf94ad7d811dbf42d9c8f24a3ec5a78fef3198d575",
       "seed": 42,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "82a2e8b1e80ffabfba49f27eed79604d00099662cd0eb83ea276da2954382ed1",
@@ -491,10 +405,7 @@
     "etat-diff": {
       "sha256Original": "fe7e568c761ab019d2900858f534aa6cba6d6b00a9db76be3391691daad76db6",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "8709289b33c5f828b494fe037ff238d3c45d9067ede48c62c4596d336ff328be",
@@ -514,10 +425,7 @@
     "etat-import-refuse": {
       "sha256Original": "4fc80974d06ffdcd657dc23a3b86084312cdf5abd2daa0400416a23e4b56a112",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "fa7b6b6d921e6b6433849704f357b393400e5c49592901c36f8369e224ed4435",
@@ -527,9 +435,7 @@
         "contrast32": 41.2,
         "semiTransparent": 0.033,
         "opaque": 0.537,
-        "issues": [
-          "résidu de fond 1.267%"
-        ],
+        "issues": ["résidu de fond 1.267%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -539,10 +445,7 @@
     "fond-recrutement": {
       "sha256Original": "4b2420e8a0c6d1a41b93fd83050a73876c6447b2932fbd3caf20b403a8cd24ec",
       "seed": 41,
-      "taille": [
-        1536,
-        864
-      ],
+      "taille": [1536, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-recrutement.webp",
@@ -553,10 +456,7 @@
     "fond-sauvegardes": {
       "sha256Original": "5a7638236e91b9d8cb911dd08a2ae0253d09ca74ce9a58684369aafca8e0111c",
       "seed": 41,
-      "taille": [
-        1536,
-        864
-      ],
+      "taille": [1536, 864],
       "revueHumaine": "retenue",
       "type": "scene",
       "webp": "scenes/fond-sauvegardes.webp",
@@ -567,10 +467,7 @@
     "medaille-arrivees": {
       "sha256Original": "4547f1989db34be2be828e31d6c7693d067d2a733c39010487a936878875d26e",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5c3881a36ff84ff91d9a945f893c9c758e5948ca312be013981f7978534c2f49",
@@ -580,9 +477,7 @@
         "contrast32": 31.5,
         "semiTransparent": 0.043,
         "opaque": 0.302,
-        "issues": [
-          "résidu de fond 0.495%"
-        ],
+        "issues": ["résidu de fond 0.495%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -592,10 +487,7 @@
     "medaille-batisseur": {
       "sha256Original": "f219f419e2d79fc1cc32934d47a74ccb7f156a113ff444c82eece5f128b22371",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "274109a8778e1a9757ae15fd9ca8eda35aea5d559c6b4fa8c5ec864902bd9b60",
@@ -605,10 +497,7 @@
         "contrast32": 34.4,
         "semiTransparent": 0.043,
         "opaque": 0.284,
-        "issues": [
-          "résidu de fond 1.236%",
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["résidu de fond 1.236%", "objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -618,10 +507,7 @@
     "medaille-entraide": {
       "sha256Original": "dbd8f2b50b327008971d52f9073b9d0a82164acf8acd9cd79f7ddabbea4347d2",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "845ebbf81534606663179a8e62ce272dcdaa93d0f61e5fd6d83eb9db2a991ccc",
@@ -641,10 +527,7 @@
     "medaille-fidelite": {
       "sha256Original": "543c7bcb55b9e09b8f552b9210e88e277975a35d2db4cf5bdc26683cbf130fd5",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "5913f2753a144032da303ecca6ad1d4bf8bb83f676bfac18e85bab4108447571",
@@ -664,10 +547,7 @@
     "medaille-parole": {
       "sha256Original": "5fe7f65da0dfe14aba1c99414dcdaacdef2ac39381d9f4c3a82189e1a8fc38e5",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "de56da307b710034175fb74f501c5fec0a32771c6232dacbefb8b96856cb1c8d",
@@ -687,10 +567,7 @@
     "medaille-vocal": {
       "sha256Original": "783e72b9ac15fca7d1463b9898cf3b797f74f093a9b0cc4d2bb435a514d51ef8",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "44e7ef00ba4104852ff98ffc2e082bb9110f87324b4c5b2759269e609cf8a609",
@@ -700,9 +577,7 @@
         "contrast32": 42.8,
         "semiTransparent": 0.046,
         "opaque": 0.466,
-        "issues": [
-          "résidu de fond 24.328%"
-        ],
+        "issues": ["résidu de fond 24.328%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -712,10 +587,7 @@
     "recrutement-acceptee": {
       "sha256Original": "47fa1d908dd57340ff46debcada3a7e31e5cadf0c37526ef55273d10a1d63891",
       "seed": 61,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "9a56872b7225d69acf878eecc976667346f4d380711a509c01125184a663d8cb",
@@ -725,9 +597,7 @@
         "contrast32": 47.3,
         "semiTransparent": 0.059,
         "opaque": 0.278,
-        "issues": [
-          "objet trop petit dans le cadre (29%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (29%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -737,10 +607,7 @@
     "recrutement-attente": {
       "sha256Original": "3ca2348e5093b56458eed422cfb3bed90d70088d22ca3135b5797778d2bad110",
       "seed": 61,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "31b8de1c14f92bc27ff244f185f65d3337f2a7c7feefd0538992ddc7bfd13f8b",
@@ -750,10 +617,7 @@
         "contrast32": 53.5,
         "semiTransparent": 0.134,
         "opaque": 0.239,
-        "issues": [
-          "objet trop petit dans le cadre (26%)",
-          "contour trop flou (13% semi-transparent)"
-        ],
+        "issues": ["objet trop petit dans le cadre (26%)", "contour trop flou (13% semi-transparent)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -763,10 +627,7 @@
     "recrutement-nouvelle": {
       "sha256Original": "e06eeb861c98f6b716b9c5cf156714e0239903c9cd2351ddeb27edf39556d586",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "71de7523ed7ee41932a8826fe6da133572f236f0d4341f0c790737190394f647",
@@ -776,9 +637,7 @@
         "contrast32": 43.9,
         "semiTransparent": 0.026,
         "opaque": 0.582,
-        "issues": [
-          "résidu de fond 1.079%"
-        ],
+        "issues": ["résidu de fond 1.079%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -788,10 +647,7 @@
     "recrutement-refusee": {
       "sha256Original": "8891212b79400808d35521e143f375d7980aed50ec32b45256f04840d3bcce3f",
       "seed": 61,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "0b19556e46798137a14eb575226a1a983b44d554cb8556e66d0c513077187ca0",
@@ -801,10 +657,7 @@
         "contrast32": 48.1,
         "semiTransparent": 0.062,
         "opaque": 0.266,
-        "issues": [
-          "résidu de fond 0.672%",
-          "objet trop petit dans le cadre (28%)"
-        ],
+        "issues": ["résidu de fond 0.672%", "objet trop petit dans le cadre (28%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -814,10 +667,7 @@
     "roles-attribution": {
       "sha256Original": "3b417807b31e7b405afce012bc8278dd640e09c9a13dcfb33d9aba29a5ee8251",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "6e56a20dd0c7debccd6a1bd8f6aaf0f85ac8038fb7fcabcca9419419af8cd834",
@@ -837,10 +687,7 @@
     "roles-comparaison": {
       "sha256Original": "786c4958751a3e0e31eed06849e2846287339f9bb39cfe90593fb6b28c327e0f",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "b19a5f78c44786ed8f994f0b37a8b6838278f6de1cd1f8474a6e0c122111d7a9",
@@ -850,11 +697,7 @@
         "contrast32": 37.5,
         "semiTransparent": 0.129,
         "opaque": 0.146,
-        "issues": [
-          "résidu de fond 1.989%",
-          "objet trop petit dans le cadre (16%)",
-          "contour trop flou (13% semi-transparent)"
-        ],
+        "issues": ["résidu de fond 1.989%", "objet trop petit dans le cadre (16%)", "contour trop flou (13% semi-transparent)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -864,10 +707,7 @@
     "roles-hierarchie": {
       "sha256Original": "bc60e71dc4a55a5f42ed8c527505977525e1c926fc81df0b28b7893c5c4fe65c",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f0196db91cb984e3315d633bc1e51d051762b9ff569ac5d6765e6f96232f8a7b",
@@ -877,10 +717,7 @@
         "contrast32": 38.1,
         "semiTransparent": 0.049,
         "opaque": 0.241,
-        "issues": [
-          "résidu de fond 1.461%",
-          "objet trop petit dans le cadre (25%)"
-        ],
+        "issues": ["résidu de fond 1.461%", "objet trop petit dans le cadre (25%)"],
         "ok": false
       },
       "ilotsSupprimes": 1,
@@ -890,10 +727,7 @@
     "salons-categorie": {
       "sha256Original": "b5e246ba8c963c9e93d779c26dff3b0fdc68e054253145ec177356c714fd37fd",
       "seed": 62,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "2e5421abb19e5d21c6fa95623f1e9658184e0d7831a52993c79c550a60422170",
@@ -913,10 +747,7 @@
     "salons-forum": {
       "sha256Original": "24ae0a3b6a682f8988fa6226bf5330f530b38fb5d44e3a954ab72dd45aeb9d21",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ef1de324fe28b3b896f35228bcf013989822fb933cfd2629f7031d931db7d01a",
@@ -926,9 +757,7 @@
         "contrast32": 40.1,
         "semiTransparent": 0.027,
         "opaque": 0.548,
-        "issues": [
-          "résidu de fond 0.405%"
-        ],
+        "issues": ["résidu de fond 0.405%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -938,10 +767,7 @@
     "salons-surcharge": {
       "sha256Original": "2dc364ab589340e94da46ba84a3343e418a02484ee76dcd97bea7e9e66837a21",
       "seed": 62,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "bfcb5729e83a3a57b684bbfc68556f53eeb925971f43c12eae5f7f1238034fcd",
@@ -951,9 +777,7 @@
         "contrast32": 47.1,
         "semiTransparent": 0.032,
         "opaque": 0.459,
-        "issues": [
-          "résidu de fond 0.513%"
-        ],
+        "issues": ["résidu de fond 0.513%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -963,10 +787,7 @@
     "salons-texte": {
       "sha256Original": "b544f22c8a5c58d1a32023a50b4324dfd55b907dc13dbc45593abbe056985257",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "f2f0dddf6c34b25c92db52605327dcc5ac6a99200766fe654126a3f28f6d8e2b",
@@ -976,9 +797,7 @@
         "contrast32": 42.6,
         "semiTransparent": 0.03,
         "opaque": 0.541,
-        "issues": [
-          "résidu de fond 1.029%"
-        ],
+        "issues": ["résidu de fond 1.029%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -988,10 +807,7 @@
     "salons-vocal": {
       "sha256Original": "b4ea32a96fff802bc446005a08b5191f0ceb85f237ef478a63beb3facf8f78f3",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "821131e15e4642c12fa03cc95cd1c10b417f34016644aea8f8cafbee30ba4b61",
@@ -1001,9 +817,7 @@
         "contrast32": 55.4,
         "semiTransparent": 0.03,
         "opaque": 0.531,
-        "issues": [
-          "résidu de fond 3.834%"
-        ],
+        "issues": ["résidu de fond 3.834%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1013,10 +827,7 @@
     "ticket-clos": {
       "sha256Original": "0db2e6876b06aa3a024a32566f032011251f7cf0c2d7926683a565b4a85fa19c",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "74a2d87ca1bf0bb73b2615e58c61dd0b616e52d3461f84399db7c636c05125f7",
@@ -1026,9 +837,7 @@
         "contrast32": 41.6,
         "semiTransparent": 0.029,
         "opaque": 0.454,
-        "issues": [
-          "résidu de fond 0.540%"
-        ],
+        "issues": ["résidu de fond 0.540%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1038,10 +847,7 @@
     "ticket-encours": {
       "sha256Original": "9f008fb447c5224151ebb0440c7c167e5fb8c2a2e4d1b19b34d10a2150e8bd9f",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "125155b8113d8783fc3004c1c22fa535c9a2c6611a14ca08901e30b1abbade15",
@@ -1051,9 +857,7 @@
         "contrast32": 46.3,
         "semiTransparent": 0.029,
         "opaque": 0.47,
-        "issues": [
-          "résidu de fond 0.741%"
-        ],
+        "issues": ["résidu de fond 0.741%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1063,10 +867,7 @@
     "ticket-ouvert": {
       "sha256Original": "5ffcfb28157505ae71fa6afb5192a42b157b58ee0b6310c44d49866ccadff023",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "ad8ed62c38200c02b643d0a444b3d639d8a0b057892cf6d64a881cb5a13ca048",
@@ -1086,10 +887,7 @@
     "vocal-limite": {
       "sha256Original": "a2f9ddf29db1bf365768cb47ec0cc708b2eca910e7188385ef039881bc9e991e",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "3aafec8c842211b61fc791afd37f72f43e76a08bcf17767b9da1b0a6fe057452",
@@ -1099,9 +897,7 @@
         "contrast32": 42.7,
         "semiTransparent": 0.038,
         "opaque": 0.443,
-        "issues": [
-          "résidu de fond 0.830%"
-        ],
+        "issues": ["résidu de fond 0.830%"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1111,10 +907,7 @@
     "vocal-transfert": {
       "sha256Original": "cb1b8c15ef9afe203129c48e27a5139bdda88764382b01ac2003dff4ee30108d",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "e7acb892173ca7411393dc8dc2dabdab1fe4e5de2115f0ef8605aa6dd7fbeae0",
@@ -1124,10 +917,7 @@
         "contrast32": 51.1,
         "semiTransparent": 0.081,
         "opaque": 0.147,
-        "issues": [
-          "résidu de fond 1.240%",
-          "objet trop petit dans le cadre (15%)"
-        ],
+        "issues": ["résidu de fond 1.240%", "objet trop petit dans le cadre (15%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,
@@ -1137,10 +927,7 @@
     "vocal-verrou": {
       "sha256Original": "9b241bb81ca8170fe2a5141510ed392663e878bdb615555d66206bb74e3969d0",
       "seed": 41,
-      "taille": [
-        1024,
-        1024
-      ],
+      "taille": [1024, 1024],
       "revueHumaine": "retenue",
       "type": "icone",
       "sha256Master": "05556c286731bd28b5e0017947c7157e216d34f8b4927262863fb9037c93c336",
@@ -1150,9 +937,7 @@
         "contrast32": 50.9,
         "semiTransparent": 0.071,
         "opaque": 0.23,
-        "issues": [
-          "objet trop petit dans le cadre (24%)"
-        ],
+        "issues": ["objet trop petit dans le cadre (24%)"],
         "ok": false
       },
       "ilotsSupprimes": 0,

@@ -14,11 +14,11 @@ describe('sensibilité des droits Discord (revue de sécurité 13.7.5)', () => {
     for (const name of ['MANAGE_GUILD_EXPRESSIONS', 'MANAGE_EVENTS']) {
       const bit = bitOf(name);
       expect(bit, name).toBeTruthy();
-      expect(dangerOf(bit as bigint), name).not.toBe('normal');
+      expect(dangerOf(bit), name).not.toBe('normal');
     }
   });
 
   it('Administrateur reste critique', () => {
-    expect(dangerOf(bitOf('ADMINISTRATOR') as bigint)).toBe('critique');
+    expect(dangerOf(bitOf('ADMINISTRATOR'))).toBe('critique');
   });
 });

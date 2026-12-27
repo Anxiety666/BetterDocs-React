@@ -1,17 +1,17 @@
 {
- "model": "tongyi-mai/z-image-turbo",
- "jobs": [
-  {
-   "id": "salons-categorie",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a channel category: a steel filing drawer cabinet with brass handles, three drawers, slightly open, centered, front view, crisp clean edges, one single object, whole object fully visible, , evenly lit, no cast shadow, no ground contact shadow, floating object"
-  },
-  {
-   "id": "salons-surcharge",
-   "groupe": "server-manager-13-7-5b",
-   "format": "icone",
-   "sujet": "an original premium icon of a permission override: a steel shield with a brass lock and a small switch lever, split green and amber enamel, centered, front view, crisp clean edges, one single object, whole object fully visible, , evenly lit, no cast shadow, no ground contact shadow, floating object"
-  }
- ]
+  "model": "tongyi-mai/z-image-turbo",
+  "jobs": [
+    {
+      "id": "salons-categorie",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a channel category: a steel filing drawer cabinet with brass handles, three drawers, slightly open, centered, front view, crisp clean edges, one single object, whole object fully visible, , evenly lit, no cast shadow, no ground contact shadow, floating object"
+    },
+    {
+      "id": "salons-surcharge",
+      "groupe": "server-manager-13-7-5b",
+      "format": "icone",
+      "sujet": "an original premium icon of a permission override: a steel shield with a brass lock and a small switch lever, split green and amber enamel, centered, front view, crisp clean edges, one single object, whole object fully visible, , evenly lit, no cast shadow, no ground contact shadow, floating object"
+    }
+  ]
 }
