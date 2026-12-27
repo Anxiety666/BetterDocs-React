@@ -61,3 +61,30 @@ Décision demandée : (1) autoriser la **priorité 1 en Quest** (plafond 0,35) ;
 Avant toute génération : liste, coûts, plafond validés ; `quest-plan` relancé ; `quest-one` seulement, jamais `run` payant ; code 4 si le solde payant baisse ;
 détourage local (`graphics-13-7-2-cut.py`), relecture de CHAQUE planche, provenance dans `assets/illustrations/premium-13-7-5/provenance.json`, test `phase1342-premium-art`,
 ajout aux `DISCORD_BANNERS` seulement une fois les images présentes. Les illustrations déjà réussies ne sont pas régénérées.
+
+## 7. Exécution du lot prioritaire 1 (autorisé le 27/12/2026, plafond 0,35 Quest)
+
+- **Réalisé** : 16 icônes (lot A ×7, 5 types de ticket du lot C, 4 états du lot G), 3 scènes (`fond-serveur-manager`, `fond-tickets`, `fond-accueil-serveur`) et 4 bannières Discord (`disc-tickets|recrutement|reglement|vocal`). 33 rendus Z-Image Turbo, **0,132 Quest dépensé** (solde Quest 0,5105 → 0,3785), **solde payant inchangé 0,18625**.
+- **Reprises** : 2 rendus supplémentaires pour `ticket-signalement` (graine 42) et 2 pour `ticket-administratif` (graines 43-44) ; `etat-simulation` (graine 46) et `etat-sauvegarde-ok` (graine 47) regénérés sur fond vert avec sujet précisé, car le détourage du premier jet laissait des fragments de sol (ombre portée verte).
+- **Détourage** : `tools/imagegen/graphics-13-7-5-cutg.py` (fond vert, composante reliée au bord, trous fermés évalués un à un, dévert limité à la frange, îlots détachés écartés). Défaut résiduel connu et accepté : fine ombre verte au pied de certains emblèmes (invisible dès 48 px).
+- **Conservé** : masters PNG (`assets/illustrations/premium-13-7-5/masters/`), originaux, planches de contrôle et WebP 32→512 (`apps/web/public/icons/`, scènes 1280 px dans `public/scenes/`, tous ≤ 125 Ko). Provenance : `assets/illustrations/premium-13-7-5/provenance.json`.
+- **Intégré** : onglets du SERVER MANAGER (emblèmes), type de ticket (liste et catégories), sauvegardes (état « sauvegarde ok », simulation, restauration), puce « lecture seule » (`etat-ecritures-off`), fond de page `/admin/serveur`, bannières par défaut des panneaux tickets / recrutement / règlement et du panneau de salon vocal (aucune image sans site https : message inchangé).
+
+## 8. Lots suivants (NON lancés ; autorisation requise)
+
+Reliquat Quest : **0,3785**. Estimations Z-Image Turbo, reprises comprises :
+
+| Lot | Contenu | Rendus | Coût Quest |
+| --- | --- | --- | --- |
+| B | Rôles et salons (8 icônes) | 20 | 0,084 |
+| D | Recrutement : nouvelle, attente, acceptée, refusée | 10 | 0,042 |
+| C2 | États de ticket : ouvert, en cours, clos | 8 | 0,034 |
+| E | Vocal temporaire : verrou, limite, transfert | 8 | 0,034 |
+| F | Médailles communautaires (6) | 15 | 0,063 |
+| G2 | États : diff, import refusé | 6 | 0,025 |
+| H2 | Scènes recrutement et sauvegardes | 6 | 0,056 |
+| | **Total** | **73** | **≈ 0,338** |
+
+Le tout tient dans le solde Quest actuel (marge ≈ 0,04). Plafond proposé : 0,36, arrêt si le solde Quest passe sous 0,02, jamais de `run` payant.
+
+**Faut-il ajouter 5 € ?** Toujours **non pour ces lots** : 5 € alimentent le solde payant, pas le Quest. Un gain de qualité significatif et réel serait de refaire les 7 emblèmes et les 3 scènes phares en FLUX.2 Pro (planches 2×2, 0,05625 pièce, soit ≈ 0,56 pour 10 planches de reprise) : le solde payant actuel (0,18625) couvre 3 planches ; 5 € couvriraient une centaine de planches. Recommandation : n'ajouter les 5 € que si, après relecture des emblèmes actuels, vous jugez leur finition insuffisante ; je ne recharge rien et ne dépense rien du solde payant sans votre accord explicite.
