@@ -3,6 +3,7 @@ import { writeAudit } from '../audit';
 import { failure, type CenterActor, type CenterDeps, type CenterFailure } from '../discord-center/context';
 import { isSnowflake } from '../discord/snowflake';
 import { bitOf } from './bits';
+import { bump } from './stats';
 
 /** EL ZOBIUM TICKET CENTER (13.7.5) : métadonnées en base ; les échanges restent dans un salon Discord privé, jamais copiés. */
 export const TICKET_KINDS = ['SUPPORT', 'RECRUITMENT', 'REPORT', 'ADMIN', 'FINANCE', 'CUSTOM'] as const;
@@ -208,6 +209,7 @@ export async function openTicket(
       await tx.ticketEvent.create({ data: { ticketId: t.id, kind: 'OPENED', actorDiscordId: opener.discordId } });
       return t;
     });
+    await bump(deps.prisma, 'tickets_opened', 'guild', now).catch(() => undefined);
     return { ok: true, ticketId: row.id, number: row.number, channelId };
   } catch {
     await deps.discord.deleteChannel(channelId, 'EL ZOBIUM · échec d’enregistrement du ticket').catch(() => undefined);
@@ -394,6 +396,7 @@ export async function changeTicket(
     return tx.ticket.findUniqueOrThrow({ where: { id: t.id }, include: { category: true } });
   });
   if (!updated) return failure(409, 'perime', 'Ce ticket a été modifié entre-temps : rechargez-le.');
+  if (change.kind === 'close') await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
   // Salon : à la fermeture le demandeur ne peut plus écrire ; à la réouverture il le peut de nouveau. Un échec Discord n'annule pas le statut.
   if (t.channelId && (change.kind === 'close' || change.kind === 'reopen')) {
     try {
@@ -450,6 +453,7 @@ export async function actFromChannel(
       data: { ticketId: t.id, kind: action === 'close' ? 'CLOSED' : 'CLAIMED', actorDiscordId: clicker.discordId },
     });
   });
+  if (action === 'close') await bump(deps.prisma, 'tickets_closed', 'guild', now).catch(() => undefined);
   if (action === 'close' && t.channelId)
     await deps.discord
       .setChannelOverwrite(

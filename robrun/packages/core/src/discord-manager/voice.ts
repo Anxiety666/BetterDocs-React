@@ -160,8 +160,9 @@ export async function ownerAction(
   return { ok: true };
 }
 
-/** Panneau de commandes envoyé dans le salon (boutons réservés au propriétaire, revérifiés à chaque clic). */
-export function voicePanelBody(ownerName: string) {
+/** Panneau de commandes envoyé dans le salon (boutons réservés au propriétaire, revérifiés à chaque clic ; le salon est dans l'identifiant). */
+export function voicePanelBody(ownerName: string, channelId: string) {
+  const id = (a: string) => `${VOICE_BUTTON}:${a}:${channelId}`;
   return {
     embeds: [
       {
@@ -175,10 +176,11 @@ export function voicePanelBody(ownerName: string) {
       {
         type: 1,
         components: [
-          { type: 2, style: 2, label: 'Verrouiller', custom_id: `${VOICE_BUTTON}:lock` },
-          { type: 2, style: 2, label: 'Déverrouiller', custom_id: `${VOICE_BUTTON}:unlock` },
-          { type: 2, style: 2, label: 'Limite…', custom_id: `${VOICE_BUTTON}:limit` },
-          { type: 2, style: 2, label: 'Renommer…', custom_id: `${VOICE_BUTTON}:rename` },
+          { type: 2, style: 2, label: 'Verrouiller', custom_id: id('lock') },
+          { type: 2, style: 2, label: 'Déverrouiller', custom_id: id('unlock') },
+          { type: 2, style: 2, label: 'Limite…', custom_id: id('limit') },
+          { type: 2, style: 2, label: 'Renommer…', custom_id: id('rename') },
+          { type: 2, style: 1, label: 'Gérer…', custom_id: id('manage') },
         ],
       },
     ],

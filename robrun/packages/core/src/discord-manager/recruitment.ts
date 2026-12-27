@@ -4,6 +4,7 @@ import { failure, type CenterDeps, type CenterFailure } from '../discord-center/
 import { escapeMarkdown } from '../events/embed';
 import { isSnowflake } from '../discord/snowflake';
 import { isSelfAssignableRole } from './role-policy';
+import { bump } from './stats';
 
 /** Centre de recrutement (13.7.5) : formulaire configurable, suivi, notes internes RÉSERVÉES aux responsables, décision et rôle d'acceptation. */
 export const APPLICATION_STATUSES = ['NEW', 'HOLD', 'ACCEPTED', 'REFUSED'] as const;
@@ -116,6 +117,7 @@ export async function submitApplication(
     return tx.application.create({ data: { applicantDiscordId: discordId, answers: out } });
   });
   if (!row) return failure(409, 'candidature_en_cours', 'Vous avez déjà une candidature en cours d’examen.');
+  await bump(deps.prisma, 'applications', 'guild', deps.now()).catch(() => undefined);
   return { ok: true, id: row.id, number: row.number };
 }
 

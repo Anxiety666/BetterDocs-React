@@ -1,6 +1,9 @@
 import 'server-only';
 import { z } from 'zod';
 import {
+  panelInputSchema,
+  publishPanel,
+  type PanelInput,
   addNote,
   changeTicket,
   channelInputSchema,
@@ -129,6 +132,17 @@ const P = {
   bRestore: ['discord.backup.restore'],
   settings: ['discord.settings.manage'],
 } as const satisfies Record<string, readonly PermissionKey[]>;
+
+const panelBody = panelInputSchema.omit({ kind: true });
+function panelAction(perms: readonly PermissionKey[], kind: PanelInput['kind']): Action {
+  return {
+    method: 'POST',
+    perms,
+    structure: true,
+    body: panelBody,
+    run: (c, m) => withCtx(m, (x) => publishPanel(x, { ...(c.body as Omit<PanelInput, 'kind'>), kind })),
+  };
+}
 
 const ACTIONS: Record<string, Action> = {
   // ------------------------------------------------------------------------------------------------------------ rôles
@@ -416,6 +430,10 @@ const ACTIONS: Record<string, Action> = {
     body: voiceInputSchema,
     run: (c) => saveVoiceConfig(cd(c), viewerOf(c), c.body as never),
   },
+  // ---------------------------------------------------------------------------------------------------- panneaux
+  'panels/tickets': panelAction(P.tManage, 'tickets'),
+  'panels/recruitment': panelAction(P.rManage, 'recruitment'),
+  'panels/rules': panelAction(P.welcome, 'rules'),
   // ---------------------------------------------------------------------------------------------------- statistiques
   'stats/dashboard': {
     method: 'GET',

@@ -4,6 +4,7 @@ import {
   actFromChannel,
   addNote,
   applicationNotifyBody,
+  buildPanel,
   bump,
   changeTicket,
   communityDashboard,
@@ -421,5 +422,26 @@ describe('statistiques agrégées', () => {
     await Promise.all(Array.from({ length: 25 }, () => bump(prisma, 'messages', TEXT_CH, NOW)));
     const row = await prisma.communityStatDaily.findFirstOrThrow({ where: { metric: 'messages', scopeId: TEXT_CH } });
     expect(row.value).toBe(25);
+  });
+});
+
+describe('panneaux publiés dans un salon', () => {
+  it('ticket : refuse sans catégorie, puis menu des seules catégories actives ; candidature : fermée = refus ; règlement : boutons à identifiants valides', async () => {
+    expect(await buildPanel(deps, { kind: 'tickets', banner: null })).toMatchObject({ ok: false, code: 'aucune_categorie' });
+    await saveTicketCategory(deps, staff, category());
+    await saveTicketCategory(deps, staff, category({ key: 'ferme', label: 'Fermée', enabled: false }));
+    const t = await buildPanel(deps, { kind: 'tickets', banner: null });
+    if (!t.ok) throw new Error(t.code);
+    const menu = JSON.stringify(t.body);
+    expect(menu).toContain('"aide"');
+    expect(menu).not.toContain('"ferme"');
+    expect(await buildPanel(deps, { kind: 'recruitment', banner: null })).toMatchObject({ ok: false, code: 'recrutement_ferme' });
+    expect(await buildPanel(deps, { kind: 'rules', banner: null })).toMatchObject({ ok: false, code: 'module_desactive' });
+    await saveWelcomeConfig(deps, { userId: staff.userId, discordId: staff.discordId, username: 'rec' }, welcomeInput());
+    const r = await buildPanel(deps, { kind: 'rules', banner: null });
+    if (!r.ok) throw new Error(r.code);
+    const ids = [...JSON.stringify(r.body).matchAll(/"custom_id":"([^"]+)"/g)].map((m) => m[1]!);
+    expect(ids.length).toBeGreaterThan(1);
+    for (const id of ids) expect(parseOnboardingId(id)).not.toBeNull();
   });
 });

@@ -11,3 +11,4 @@ export * from './recruitment';
 export * from './voice';
 export * from './stats';
 export * from './settings';
+export * from './panels';
