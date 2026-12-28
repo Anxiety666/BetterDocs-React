@@ -90,6 +90,8 @@ export async function publishCenterAnnouncement(env: Env, run: { runKey: string;
   let emojis: Awaited<ReturnType<DiscordClient['listGuildEmojis']>>;
   try {
     ctx = await loadChannelContext(env.discord, env.guildId);
+    const info = await env.discord.getGuildInfo(env.guildId);
+    ctx = { ...ctx, perm: { ...ctx.perm, ownerId: info?.ownerId ?? null } };
   } catch (error) {
     if (error instanceof DiscordUnavailableError) return { status: 'RETRY' };
     return fail('unknown');

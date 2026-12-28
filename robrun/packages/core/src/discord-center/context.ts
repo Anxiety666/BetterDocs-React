@@ -89,6 +89,8 @@ export interface GuildSnapshot {
   botId: string;
   botRoleIds: string[];
   emojis: GuildEmoji[];
+  /** Propriétaire du serveur (tous les droits sur Discord, même sans rôle Administrateur) ; `null` si inconnu. */
+  ownerId: string | null;
 }
 
 const cache = new WeakMap<DiscordClient, GuildSnapshot>();
@@ -101,12 +103,13 @@ export const SNAPSHOT_TTL_MS = 5_000;
 export async function loadSnapshot(deps: CenterDeps, opts: { fresh?: boolean } = {}): Promise<GuildSnapshot> {
   const hit = cache.get(deps.discord);
   if (!opts.fresh && hit && deps.now().getTime() - hit.at < SNAPSHOT_TTL_MS) return hit;
-  const [channels, threads, roles, bot, emojis] = await Promise.all([
+  const [channels, threads, roles, bot, emojis, info] = await Promise.all([
     deps.discord.listGuildChannelsAll(deps.guildId),
     deps.discord.listActiveThreads(deps.guildId),
     deps.discord.getGuildRoles(deps.guildId),
     deps.discord.getBotUser(),
     deps.discord.listGuildEmojis(deps.guildId),
+    deps.discord.getGuildInfo(deps.guildId),
   ]);
   if (!bot) throw new DiscordApiError(401, undefined, 'Jeton de bot refusé', 'GET /users/@me');
   const member = await deps.discord.getGuildMember(deps.guildId, bot.id);
@@ -118,6 +121,7 @@ export async function loadSnapshot(deps: CenterDeps, opts: { fresh?: boolean } =
     botId: bot.id,
     botRoleIds: member?.roles ?? [],
     emojis,
+    ownerId: info?.ownerId ?? null,
   };
   cache.set(deps.discord, snap);
   return snap;
@@ -265,7 +269,7 @@ export async function buildViewer(
     loadActorRoles(deps, actor.discordId),
   ]);
   if (!roles) return failure(403, 'membre_absent', 'Votre compte n’est pas membre du serveur Discord configuré : le module reste fermé.');
-  return { snapshot, settings, actorRoleIds: roles, permCtx: { guildId: deps.guildId, roles: snapshot.roles } };
+  return { snapshot, settings, actorRoleIds: roles, permCtx: { guildId: deps.guildId, roles: snapshot.roles, ownerId: snapshot.ownerId } };
 }
 
 /** Salons et fils que l'administrateur a le droit de voir sur Discord (catégories incluses si un enfant est visible). */

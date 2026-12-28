@@ -28,6 +28,8 @@ export interface PermissionContext {
   guildId: string;
   /** Rôles du serveur (y compris @everyone, dont l'identifiant est celui du serveur). */
   roles: readonly DiscordRoleData[];
+  /** Propriétaire du serveur : Discord lui accorde tous les droits, sans rôle Administrateur ni surcharge de salon. */
+  ownerId?: string | null;
 }
 
 /** Permissions effectives d'un membre dans un salon (`roleIds` : ses rôles hors @everyone). */
@@ -36,6 +38,7 @@ export function computeChannelPermissions(
   channel: Pick<DiscordChannelData, 'overwrites'>,
   member: { id?: string; roleIds: readonly string[] },
 ): bigint {
+  if (ctx.ownerId && member.id === ctx.ownerId) return ALL;
   const byId = new Map(ctx.roles.map((r) => [r.id, r]));
   let perms = big(byId.get(ctx.guildId)?.permissions);
   for (const id of member.roleIds) perms |= big(byId.get(id)?.permissions);
