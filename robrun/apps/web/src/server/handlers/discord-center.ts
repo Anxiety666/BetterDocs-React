@@ -3,6 +3,8 @@ import {
   centerLog,
   centerOverview,
   composeSchema,
+  explainInternalRefusal,
+  runCenterDiagnostic,
   pollSchema,
   type PollInput,
   deleteDraft,
@@ -56,7 +58,8 @@ export const centerDeps = (deps: Deps): CenterDeps => ({
 
 export function refuse(f: CenterFailure): Response {
   const headers: Record<string, string> = f.status === 503 ? { 'retry-after': '15' } : {};
-  return jsonResponse({ erreur: f.code, message: f.message, ...(f.extra ?? {}) }, f.status, headers);
+  const explain = explainInternalRefusal(f.code);
+  return jsonResponse({ erreur: f.code, message: f.message, ...(explain ? { explain } : {}), ...(f.extra ?? {}) }, f.status, headers);
 }
 
 export const idOk = (s: string) => /^\d{17,20}$/.test(s);
@@ -382,4 +385,26 @@ export async function handleCenterLog(deps: Deps, req: Request): Promise<Respons
   const g = await guardApi(deps, req, { required: ['admin.access', 'discord.audit.view'] });
   if (!g.ok) return g.response;
   return jsonResponse({ entries: await centerLog(centerDeps(deps), actorOf(g)) });
+}
+
+/**
+ * GET — diagnostic NON DESTRUCTIF (lectures seules : aucun message n'est envoyé). Réservé à `discord.settings.manage` ; la session est
+ * revérifiée en direct. Aucun jeton ni secret n'est renvoyé.
+ */
+export async function handleCenterDiagnostic(deps: Deps, req: Request): Promise<Response> {
+  const g = await guardApi(deps, req, {
+    required: ['admin.access', 'discord.channels.view', 'discord.settings.manage'],
+    fresh: true,
+    userLimit: { name: 'discord-diagnostic', limit: 12, windowMs: 60_000 },
+  });
+  if (!g.ok) return g.response;
+  const report = await runCenterDiagnostic(
+    centerDeps(deps),
+    actorOf(g),
+    { send: hasPerm(g, 'discord.messages.send') },
+    {
+      automationVisible: hasPerm(g, 'automation.view'),
+    },
+  );
+  return jsonResponse(report);
 }

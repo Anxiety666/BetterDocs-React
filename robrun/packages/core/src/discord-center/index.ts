@@ -8,3 +8,5 @@ export * from './realtime';
 export * from './service';
 export * from './schedule';
 export * from './moderation';
+export * from './explain';
+export * from './diagnostic';

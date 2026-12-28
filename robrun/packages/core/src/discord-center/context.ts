@@ -1,3 +1,4 @@
+import { explainDiscordRefusal } from './explain';
 import type { PrismaClient } from '@robrun/db';
 import { computeChannelPermissions, type PermissionContext } from '../announcements/discord-permissions';
 import { DiscordApiError, DiscordUnavailableError, type DiscordClient } from '../discord/client';
@@ -39,18 +40,24 @@ export const failure = (status: number, code: string, message: string, extra?: R
 /** Traduit une erreur Discord en refus explicite (jamais de message brut de l'API vers le navigateur). */
 export function discordFailure(error: unknown): CenterFailure {
   if (error instanceof DiscordApiError) {
-    if (error.status === 401) return failure(502, 'jeton_bot_refuse', 'Discord refuse le jeton du bot : vérifiez la configuration.');
+    const discordCode = error.discordCode ?? null;
+    const explain = explainDiscordRefusal(error.status, discordCode);
+    const extra = { discordCode, explain };
+    if (error.status === 401) return failure(502, 'jeton_bot_refuse', 'Discord refuse le jeton du bot : vérifiez la configuration.', extra);
     if (error.status === 403)
-      return failure(403, 'bot_sans_droit', 'Discord refuse l’action au bot dans ce salon (droit manquant ou accès retiré).', {
-        discordCode: error.discordCode ?? null,
-      });
-    if (error.status === 404) return failure(404, 'introuvable', 'Le salon ou le message n’existe plus sur Discord.');
+      return failure(403, 'bot_sans_droit', 'Discord refuse l’action au bot dans ce salon (droit manquant ou accès retiré).', extra);
+    if (error.status === 404) return failure(404, 'introuvable', 'Le salon ou le message n’existe plus sur Discord.', extra);
     if (error.status === 400)
-      return failure(422, 'refuse_par_discord', 'Discord a refusé le message (contenu invalide).', { fields: error.details.slice(0, 5) });
-    return failure(502, 'erreur_discord', `Discord a répondu ${error.status}.`);
+      return failure(422, 'refuse_par_discord', 'Discord a refusé le message (contenu invalide).', {
+        ...extra,
+        fields: error.details.slice(0, 5),
+      });
+    return failure(502, 'erreur_discord', `Discord a répondu ${error.status}.`, extra);
   }
   if (error instanceof DiscordUnavailableError)
-    return failure(503, 'discord_indisponible', 'Discord est injoignable ou limite le débit : réessayez dans un instant.');
+    return failure(503, 'discord_indisponible', 'Discord est injoignable ou limite le débit : réessayez dans un instant.', {
+      explain: explainDiscordRefusal(503, null),
+    });
   throw error;
 }
 
