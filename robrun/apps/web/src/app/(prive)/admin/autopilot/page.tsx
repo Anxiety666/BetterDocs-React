@@ -14,6 +14,7 @@ export default async function AutopilotPage() {
       ctx={ctx}
       current="/admin/autopilot"
       title="SMART AUTOPILOT"
+      pageIcon="emb-autopilot"
       subtitle="Analyse de votre serveur Discord, plan d’installation personnalisé, création des salons manquants et configuration de toutes les automatisations."
     >
       <AdminGuide

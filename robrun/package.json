@@ -46,6 +46,7 @@
     "recette": "node scripts/recette.mjs",
     "recette:guide": "tsx scripts/recette-guide.ts",
     "recette:permissions": "tsx scripts/recette-permissions.ts",
+    "autopilot:analyse": "tsx scripts/autopilot-analyse.ts",
     "recette:automatisations": "tsx scripts/recette-automatisations.ts",
     "recette:discord": "tsx scripts/recette-discord.ts",
     "command:demo": "tsx scripts/command-demo-seed.ts",

@@ -33,6 +33,7 @@ export const SCENE_PHOTOS: Readonly<Record<string, { tel: boolean }>> = {
   'fond-live-alerte': { tel: false },
   'fond-operations': { tel: true },
   'fond-progression-active': { tel: false },
+  'fond-autopilot': { tel: true },
   'fond-quartier-general': { tel: false },
   help: { tel: true },
   home: { tel: true },

@@ -6,6 +6,8 @@ import { api } from '@/lib/client-api';
 import { Icon } from '../icons';
 import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty, ErrorBox, Loading } from '../ui/states';
+import { GameIcon } from '../ui/game-icon';
+import { AUTOPILOT_ICON } from '@/lib/premium-art';
 
 /**
  * SMART AUTOPILOT : tableau de bord, plan d'installation personnalisé, aperçu des messages, application, sauvegardes et journal des
@@ -350,9 +352,12 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
                 checked={s.autonomy === level}
                 onChange={() => void post('réglage', 'settings', { autonomy: level }, 'Niveau d’autonomie enregistré.')}
               />
-              <span className="font-medium">
-                {s.autonomy === level ? '● ' : '○ '}
-                {dash.autonomy[level].label}
+              <span className="flex items-center gap-2 font-medium">
+                <GameIcon id={AUTOPILOT_ICON[level]} size={32} />
+                <span>
+                  {s.autonomy === level ? '● ' : '○ '}
+                  {dash.autonomy[level].label}
+                </span>
               </span>
               <span className="mt-1 block text-sm text-dim">{dash.autonomy[level].help}</span>
             </label>
@@ -437,7 +442,10 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
             </p>
           </fieldset>
           <div className={`tile p-3 ${s.emergencyStop ? 'outline outline-2 outline-signal' : ''}`}>
-            <p className="text-sm font-medium">Interrupteur d’urgence</p>
+            <p className="flex items-center gap-2 text-sm font-medium">
+              <GameIcon id={AUTOPILOT_ICON.emergency} size={28} />
+              Interrupteur d’urgence
+            </p>
             <p className="mt-1 text-sm text-dim">
               {s.emergencyStop
                 ? 'ACTIVÉ : le bot continue de constater mais ne prépare ni n’applique plus rien.'
