@@ -53,3 +53,4 @@ export * as identity from './identity/all';
 export * from './push/policy';
 export * from './discord-center';
 export * from './discord-manager';
+export * from './autopilot';

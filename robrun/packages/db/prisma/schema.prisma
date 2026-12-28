@@ -2652,3 +2652,48 @@ model CommunityStatDaily {
   @@id([day, metric, scopeId])
   @@index([metric, day])
 }
+
+/// Phase 13.7.7 — SMART AUTOPILOT : réglages (mode, autonomie, emplacements → salons, suspension). Une seule ligne.
+model AutopilotSettings {
+  id             String    @id @default("autopilot")
+  /// ESSENTIAL | BALANCED | COMPLETE.
+  mode           String    @default("BALANCED")
+  /// OFF (constats seulement) | PROPOSE (propositions) | SAFE (corrections non sensibles autorisées).
+  autonomy       String    @default("PROPOSE")
+  slotChannels   Json      @default("{}")
+  suspended      Boolean   @default(false)
+  lastAnalysisAt DateTime? @db.Timestamptz(3)
+  lastAppliedAt  DateTime? @db.Timestamptz(3)
+  updatedBy      String?
+  updatedAt      DateTime  @default(now()) @db.Timestamptz(3)
+}
+
+/// Sauvegarde de la configuration des automatisations (aucun secret, aucun contenu de membre).
+model AutopilotSnapshot {
+  id        String   @id @default(cuid())
+  label     String
+  /// MANUAL | PRE_APPLY | PRE_SUSPEND | PRE_RESTORE.
+  kind      String
+  data      Json
+  createdBy String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+}
+
+/// Journal des décisions et constats (ajout seul : déclencheur en base).
+model AutopilotDecision {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now()) @db.Timestamptz(3)
+  kind          String
+  automationKey String?
+  slot          String?
+  auto          Boolean  @default(false)
+  actor         String
+  summary       String
+  details       Json     @default("{}")
+  dedupeKey     String?
+
+  @@index([createdAt])
+  @@index([dedupeKey, createdAt])
+}
