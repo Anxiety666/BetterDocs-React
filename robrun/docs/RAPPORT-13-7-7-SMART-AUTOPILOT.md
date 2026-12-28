@@ -19,3 +19,13 @@ Aucun salon supprimé ni modifié ; jamais Administrateur (ni pour le bot ni en 
 - Les bannières/icônes réutilisent la bibliothèque existante ; aucune génération payante ni Quest n'a été lancée (aucune dépense).
 - La détection autonome tourne depuis le site (contrôle à la demande, mode « Corrections non sensibles ») : le bot n'a pas de droit d'écriture sur la configuration ; pas de boucle de surveillance dans le bot à ce stade.
 - Les identifiants de salons des sauvegardes/liaisons ne figurent pas dans le plan de changement de serveur (à ajouter si le serveur change).
+
+
+## Suite 13.7.7 — autonomie renforcée (commits f7c53f6, b623a9f, 115bdb5, 3e9423c, 612a5d9)
+
+- **Surveillance et autonomie** : trois niveaux `MONITOR | ASSIST | CONTROLLED`, interrupteur d'arrêt d'urgence, plafonds par heure/jour, types de corrections cochés, journal des constats dédoublonné. Le bot n'écrit que par le rôle PostgreSQL restreint `robrun_autopilot` (migration `20270702090000`, immuable).
+- **9 nouvelles automatisations** (catalogue 39, désactivées par défaut) et planification mensuelle.
+- **Plan personnalisable** : exclusion/inclusion, renommage, salon existant, regroupement (jamais d'élargissement du public), fréquences validées, aperçu des messages, volume prévu par salon et risque de spam ; tout revalidé côté serveur et inclus dans l'empreinte.
+- **Robustesse** (`phase1377e-robustness`, 8 tests) : verrou advisory global (deux installations simultanées = aucun doublon), panne Discord rapportée salon par salon, reprise sans doublon, perte de droit du bot, plan périmé, confidentialité des salons réservés.
+- **Graphisme** : réutilisation d'abord ; catalogue chiffré non lancé : `docs/CATALOGUE-GRAPHIQUE-13-7-7-AUTOPILOT.md`.
+- **Rien n'a été installé sur le vrai Discord.** Jamais testé avec un vrai Discord.
