@@ -457,6 +457,23 @@ async function verifier() {
     );
 }
 
+/** Diagnostic / envoi de test / nettoyage sur le serveur de TEST (fichier d'environnement de recette) : voir scripts/recette-discord.ts. */
+function discordTools(sub, extra) {
+  const file = path.join(ROOT, '.env.recette');
+  if (!fs.existsSync(file)) fail('Le fichier .env.recette est introuvable.', 'Lancez d\u2019abord l\u2019option 4 du menu : elle le crée.');
+  const e = parseEnvFile(file);
+  if (!e.DISCORD_BOT_TOKEN || !e.DISCORD_GUILD_ID) fail('DISCORD_BOT_TOKEN et DISCORD_GUILD_ID doivent être renseignés dans .env.recette.');
+  const env = {
+    ...process.env,
+    ...e,
+    DATABASE_URL: e.DATABASE_URL ?? DEFAULT_DB_URL,
+    NODE_ENV: 'development',
+    ...(sub === 'envoyer-test' ? { RECETTE_AUTORISE_ENVOI: 'OUI' } : {}),
+  };
+  const r = run('npx', ['tsx', 'scripts/recette-discord.ts', sub, ...extra], { env });
+  process.exitCode = r.status;
+}
+
 function openFile(rel, what) {
   const file = path.join(ROOT, rel);
   if (!fs.existsSync(file)) fail(`${what} introuvable (${rel}).`, 'Mettez à jour le projet (git pull).');
@@ -477,6 +494,9 @@ switch (command) {
   case 'verifier':
     await verifier();
     break;
+  case 'discord':
+    discordTools(args[1] ?? 'diagnostic', args.slice(2));
+    break;
   case 'bibliotheque':
     openFile('docs/bibliotheque-graphique-13-7/index.html', 'Bibliothèque graphique');
     break;
@@ -484,5 +504,7 @@ switch (command) {
     openFile('docs/recette/guide-interactif.html', 'Guide de test interactif');
     break;
   default:
-    say('Usage : node scripts/recette.mjs <demo|test|stop|verifier|bibliotheque|guide> [--sans-docker --db-url=…] [--sans-navigateur]');
+    say(
+      'Usage : node scripts/recette.mjs <demo|test|stop|verifier|bibliotheque|guide|discord diagnostic|discord envoyer-test <salon> --envoyer|discord nettoyer> [--sans-docker --db-url=…] [--sans-navigateur]',
+    );
 }

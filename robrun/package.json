@@ -47,6 +47,7 @@
     "recette:guide": "tsx scripts/recette-guide.ts",
     "recette:permissions": "tsx scripts/recette-permissions.ts",
     "recette:automatisations": "tsx scripts/recette-automatisations.ts",
+    "recette:discord": "tsx scripts/recette-discord.ts",
     "command:demo": "tsx scripts/command-demo-seed.ts",
     "command:perf": "tsx scripts/command-perf.ts",
     "progression:perf": "tsx scripts/progression-perf.ts",

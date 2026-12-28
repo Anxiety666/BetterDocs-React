@@ -15,12 +15,12 @@ let owner: LoginResult;
 let plain: LoginResult;
 const db = () => testPrisma();
 const o = (s: LoginResult, extra: Record<string, unknown> = {}) => ({ cookie: s.cookie!, csrf: s.csrf!, ...extra });
-type Report = {
+interface Report {
   healthy: boolean;
   checks: { id: string; status: string; detail: string; help?: { what: string; why: string; how: string } }[];
   channels: { id: string; canSend: boolean; reasons: string[] }[];
   recentErrors: { code: string }[];
-};
+}
 const diag = async (s: LoginResult) => {
   const r = await handleCenterDiagnostic(env.deps, request('/x', o(s)));
   return { status: r.status, text: await r.clone().text(), body: r.status === 200 ? ((await r.json()) as Report) : null };

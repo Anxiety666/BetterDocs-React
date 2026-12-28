@@ -166,6 +166,15 @@ const ERR: Record<string, string> = {
   confirmation_mention_collective: 'Mention collective : recopiez la phrase de confirmation.',
 };
 
+/** Message d'échec complet : cause, explication et marche à suivre quand le serveur les fournit (jamais de détail technique brut). */
+export function failureText(r: { code: string | null; message: string; body: unknown }): string {
+  const base = ERR[r.code ?? ''] ?? r.message;
+  const b = (r.body ?? {}) as { explain?: { what?: string; how?: string }; discordCode?: number | null };
+  if (!b.explain?.what) return base;
+  const code = typeof b.discordCode === 'number' ? ` (code Discord ${b.discordCode})` : '';
+  return `${b.explain.what}${code} ${b.explain.how ?? ''} Votre brouillon est conservé.`.trim();
+}
+
 /** Avatar Discord ; si l'image ne charge pas (hors ligne, CDN bloqué), repli sur l'initiale. */
 function MsgAvatar({ url, name }: { url: string; name: string }) {
   const [broken, setBroken] = useState(false);
@@ -363,7 +372,17 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   }, [ov]);
 
   if (!ov && !error) return <Loading label="Connexion à Discord…" />;
-  if (!ov) return <ErrorBox message={error ?? 'Indisponible'} onRetry={() => void load()} />;
+  if (!ov)
+    return (
+      <div className="flex flex-col gap-2">
+        <ErrorBox message={error ?? 'Indisponible'} onRetry={() => void load()} />
+        <p className="text-sm">
+          <a className="underline" href="/admin/discord/diagnostic">
+            Ouvrir le diagnostic : il explique la cause et la marche à suivre
+          </a>
+        </p>
+      </div>
+    );
   if (ov.disabled)
     return (
       <div className="card flex flex-col items-center gap-3 p-8 text-center">
@@ -372,7 +391,16 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         <p className="max-w-prose text-sm text-dim">
           Par défaut, rien n’est lu sur Discord. Activez la lecture dans les réglages pour consulter les salons à la demande.
         </p>
-        {ov.can.settings && <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />}
+        {ov.can.settings ? (
+          <>
+            <SettingsPanel ov={ov} csrf={csrfToken} onSaved={() => void load()} />
+            <a className="text-sm underline" href="/admin/discord/diagnostic">
+              Ouvrir le diagnostic du centre
+            </a>
+          </>
+        ) : (
+          <p className="text-xs text-dim">Seul un administrateur disposant de « Réglages du centre Discord » peut l’activer.</p>
+        )}
       </div>
     );
 
@@ -1048,18 +1076,40 @@ function Conversation({
           }}
         />
       ) : (
-        <p className="text-xs text-dim">
-          Écriture indisponible :{' '}
-          {!ov.settings.sendEnabled
-            ? 'envoi désactivé dans les réglages'
-            : !ov.can.send
-              ? 'permission manquante'
-              : 'le bot ne peut pas écrire dans ce salon'}
-          .
-        </p>
+        <div role="status" className="rounded-lg border border-dashed border-line p-3 text-xs text-dim">
+          <p className="font-medium text-[color:var(--fg,inherit)]">Écriture indisponible dans ce salon</p>
+          <ul className="mt-1 list-disc pl-5">
+            {writeBlockers(ov, channel).map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
+          {ov.can.settings && (
+            <a className="mt-2 inline-block underline" href="/admin/discord/diagnostic">
+              Ouvrir le diagnostic pour corriger
+            </a>
+          )}
+        </div>
       )}
     </div>
   );
+}
+
+/** Toutes les raisons pour lesquelles l'écriture est indisponible (jamais un bouton inutilisable sans explication). */
+function writeBlockers(ov: Overview, channel: Channel): string[] {
+  const r: string[] = [];
+  if (!ov.settings.sendEnabled)
+    r.push('l’envoi est désactivé dans les réglages du centre (il l’est par défaut) : un administrateur doit l’activer');
+  if (!ov.can.send) r.push('votre rôle n’a pas la permission du site « Discord : envoyer des messages »');
+  if (channel.blocked) r.push('ce salon est exclu du centre par les réglages');
+  if (channel.kind === 'thread' && (channel.archived || channel.locked))
+    r.push('le fil est archivé ou verrouillé : rouvrez-le sur Discord');
+  else {
+    if (!channel.access.bot.send)
+      r.push('le bot n’a pas « Voir le salon » et « Envoyer des messages » ici (règles du salon ou de sa catégorie)');
+    if (!channel.access.you.send)
+      r.push('vous n’avez pas le droit d’écrire dans ce salon sur Discord : le bot n’écrit jamais à votre place');
+  }
+  return r.length ? r : ['raison inconnue : relancez le diagnostic'];
 }
 
 function MessageRow({
@@ -1363,7 +1413,7 @@ function Composer({
     if (r.ok) setPreview(r.data as unknown as Preview);
     else {
       setPreview(null);
-      setMsg({ tone: 'bad', text: ERR[r.code ?? ''] ?? r.message });
+      setMsg({ tone: 'bad', text: failureText(r) });
     }
   }
 
@@ -1392,7 +1442,7 @@ function Composer({
     } else {
       key.current = r.status === 429 || r.status === 0 || r.status >= 500 ? key.current : newKey();
       if (r.status === 422) await doPreview();
-      setMsg({ tone: 'bad', text: ERR[r.code ?? ''] ?? r.message });
+      setMsg({ tone: 'bad', text: failureText(r) });
     }
   }
 

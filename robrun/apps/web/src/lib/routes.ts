@@ -389,6 +389,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/discord/diagnostic',
+    label: 'Diagnostic du centre Discord',
+    description:
+      'Vérifier sans rien envoyer pourquoi l’envoi depuis le site fonctionne ou non : jeton du bot, serveur, droits, intents, liaison avec le bot, automatisations, base de données et dernières erreurs, avec la marche à suivre pour chaque problème.',
+    requires: ['admin.access', 'discord.channels.view', 'discord.settings.manage'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Diagnostic Discord',
+    icon: 'cog',
+  },
+  {
     href: '/admin/serveur',
     label: 'DISCORD SERVER MANAGER',
     description:
