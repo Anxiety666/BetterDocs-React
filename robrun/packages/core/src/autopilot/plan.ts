@@ -8,6 +8,8 @@ import type { ChannelContext } from '../announcements/discord-sync';
 import { AUTOMATIONS, getAutomation, type AutomationDef } from '../automation/constants';
 import { automationTargetVerdictFor } from '../automation/audience';
 import { type AutomationConfigView, type Params } from '../automation/config';
+import { normalizeParams } from '../automation/config';
+import { previewOf } from '../automation/message';
 import { buildPreset, presetAdvice, recommendedStyle } from '../automation/presets';
 import { DEFAULT_SMART } from '../automation/smart';
 import { upcomingRuns } from '../automation/smart-ops';
@@ -22,6 +24,67 @@ import {
   type CategoryId,
   type SlotDef,
 } from './blueprint';
+
+/**
+ * Personnalisation du plan par l'administrateur. TOUT est revalidé ici : un choix invalide est ignoré (et signalé), jamais appliqué.
+ * Aucune personnalisation ne peut élargir un accès : une automatisation publique peut rejoindre un salon réservé, jamais l'inverse ;
+ * la confidentialité du salon retenu est revérifiée par le même contrôle que pour un salon proposé par le plan.
+ */
+export interface PlanCustomization {
+  /** Automatisations écartées (même si le mode les inclut). */
+  exclude: string[];
+  /** Automatisations ajoutées alors que le mode ne les inclut pas. */
+  include: string[];
+  /** Emplacement → nom du salon à créer. */
+  rename: Record<string, string>;
+  /** Emplacement → salon EXISTANT à utiliser (jamais modifié). */
+  bind: Record<string, string>;
+  /** Automatisation → emplacement d'accueil (regroupement de plusieurs automatisations dans un même salon). */
+  group: Record<string, string>;
+  /** Automatisation → réglages de fréquence (validés par le catalogue). */
+  params: Record<string, Params>;
+}
+export const NO_CUSTOM: PlanCustomization = { exclude: [], include: [], rename: {}, bind: {}, group: {}, params: {} };
+
+/** Peut-on placer cette automatisation dans cet emplacement sans élargir son public ? */
+export function groupAllowed(automationKey: string, slotId: string): boolean {
+  const slot = SLOTS.find((s) => s.id === slotId);
+  const def = getAutomation(automationKey);
+  if (!slot || !def || NEEDS_DECISION[automationKey]) return false;
+  return slot.access === 'perms' || def.audience.public === true;
+}
+
+/** Automatisations de chaque emplacement après regroupement (les regroupements invalides sont ignorés). */
+export function effectiveSlotAutomations(custom: PlanCustomization): Map<string, string[]> {
+  const out = new Map<string, string[]>(SLOTS.map((s) => [s.id, [...s.automations]]));
+  for (const [key, target] of Object.entries(custom.group)) {
+    if (!groupAllowed(key, target)) continue;
+    for (const [id, list] of out)
+      if (list.includes(key))
+        out.set(
+          id,
+          list.filter((k) => k !== key),
+        );
+    out.get(target)!.push(key);
+  }
+  return out;
+}
+
+export interface VolumeEstimate {
+  perChannel: {
+    slot: string;
+    name: string;
+    automations: string[];
+    /** Messages programmés par jour (quotidien, hebdomadaire, mensuel : valeur moyenne). */
+    scheduledPerDay: number;
+    /** Au plus par jour pour les vérifications à intervalle (seulement s'il y a quelque chose à signaler). */
+    alertsMaxPerDay: number;
+    risk: 'ok' | 'attention' | 'risque';
+  }[];
+  totalScheduledPerDay: number;
+  totalAlertsMaxPerDay: number;
+  warnings: string[];
+}
 
 export interface AutopilotPlanInput {
   mode: AutopilotMode;
@@ -39,6 +102,10 @@ export interface AutopilotPlanInput {
   holders: Record<string, string[]>;
   /** Emplacements que l'administrateur a cochés alors qu'ils ne portent aucune automatisation (facultatifs). */
   optionalSlots: string[];
+  /** Personnalisation (facultative). */
+  custom?: PlanCustomization;
+  /** Nom du site pour les aperçus. */
+  siteName?: string;
 }
 
 export type SlotAction = 'reuse' | 'create' | 'blocked' | 'optional' | 'unused';
@@ -84,6 +151,11 @@ export interface AutomationStep {
   color: number | null;
   delivery: 'full';
   next: { at: string; outcome: string }[];
+  /** Aperçu du message (valeurs fictives). */
+  preview: { title: string; description: string; fields: { name: string; value: string }[] } | null;
+  /** Messages programmés par jour (moyenne) ou, pour un intervalle, maximum par jour. */
+  perDay: number;
+  perDayKind: 'scheduled' | 'max';
 }
 export interface AutopilotContradiction {
   code: 'shared_channel_mixed' | 'same_channel_two_slots' | 'enabled_without_channel';
@@ -96,6 +168,8 @@ export interface Analysis {
   associations: { key: string; channelId: string; channelName: string | null; enabled: boolean }[];
   missing: string[];
   contradictions: AutopilotContradiction[];
+  /** Salons où le bot peut publier (pour choisir un salon existant dans l'assistant). */
+  channels: { id: string; name: string }[];
 }
 export interface InstallPlan {
   mode: AutopilotMode;
@@ -103,6 +177,9 @@ export interface InstallPlan {
   slots: SlotStep[];
   automations: AutomationStep[];
   analysis: Analysis;
+  volume: VolumeEstimate;
+  /** Choix de personnalisation ignorés (et pourquoi). */
+  ignored: string[];
   /** Empreinte du plan : l'application refuse un plan dont l'état du serveur a changé depuis l'aperçu. */
   hash: string;
   totals: {
@@ -200,12 +277,67 @@ function privacyOf(
   return { ok: true };
 }
 
+/** Publications par jour : moyenne pour une programmation fixe, MAXIMUM pour une vérification à intervalle (borné par l'anti-spam). */
+export function perDayOf(schedule: AutomationDef['schedule'], params: Params): number {
+  if (schedule === 'daily') return 1;
+  if (schedule === 'weekly') return 1 / 7;
+  if (schedule === 'monthly') return 1 / 30;
+  const every = Number(params.everyMinutes);
+  return Number.isFinite(every) && every >= 1 ? Math.min(240, 1440 / every) : 24;
+}
+
+/** Volume de publications prévu par salon, avec détection des risques de spam (calcul pur, rien n'est envoyé). */
+export function estimateVolume(slots: SlotStep[], automations: AutomationStep[]): VolumeEstimate {
+  const live = automations.filter((a) => (a.state === 'ready' || a.state === 'already') && a.slot);
+  const perChannel: VolumeEstimate['perChannel'] = [];
+  const warnings: string[] = [];
+  for (const s of slots) {
+    const mine = live.filter((a) => a.slot === s.slot);
+    if (mine.length === 0) continue;
+    const scheduled = mine.filter((a) => a.perDayKind === 'scheduled').reduce((t, a) => t + a.perDay, 0);
+    const alerts = mine.filter((a) => a.perDayKind === 'max').reduce((t, a) => t + a.perDay, 0);
+    const risk = scheduled > 6 || scheduled + alerts > 48 ? 'risque' : scheduled > 3 || alerts >= 24 ? 'attention' : 'ok';
+    if (risk !== 'ok')
+      warnings.push(
+        `Le salon « ${s.name} » peut recevoir jusqu’à ${Math.round(scheduled + alerts)} message(s) par jour : ${
+          risk === 'risque' ? 'risque de spam, répartissez les automatisations dans plusieurs salons ou écartez-en' : 'à surveiller'
+        }.`,
+      );
+    perChannel.push({
+      slot: s.slot,
+      name: s.name,
+      automations: mine.map((a) => a.key),
+      scheduledPerDay: Math.round(scheduled * 100) / 100,
+      alertsMaxPerDay: Math.round(alerts * 10) / 10,
+      risk,
+    });
+  }
+  const totalScheduledPerDay = Math.round(perChannel.reduce((t, c) => t + c.scheduledPerDay, 0) * 100) / 100;
+  const totalAlertsMaxPerDay = Math.round(perChannel.reduce((t, c) => t + c.alertsMaxPerDay, 0) * 10) / 10;
+  if (totalScheduledPerDay > 6)
+    warnings.push(
+      `Au total ${totalScheduledPerDay} messages programmés par jour en moyenne : le mode « Complet » n’impose pas de tout publier, écartez ce qui ne sert pas.`,
+    );
+  return { perChannel, totalScheduledPerDay, totalAlertsMaxPerDay, warnings };
+}
+
 export function buildPlan(input: AutopilotPlanInput): InstallPlan {
+  const custom = input.custom ?? NO_CUSTOM;
+  const ignored: string[] = [];
+  const eff = effectiveSlotAutomations(custom);
+  const labelOf = (k: string) => getAutomation(k)?.label ?? k;
+  for (const [k, target] of Object.entries(custom.group))
+    if (!groupAllowed(k, target))
+      ignored.push(
+        `Regroupement de « ${labelOf(k)} » ignoré : cet emplacement n’existe pas ou élargirait l’accès à des données réservées.`,
+      );
+  const isIncluded = (k: string): boolean =>
+    !custom.exclude.includes(k) && (modeIncludes(input.mode, AUTOMATION_PLAN[k]?.minMode ?? 'COMPLETE') || custom.include.includes(k));
   const defsOf = (slot: SlotDef): AutomationDef[] =>
-    slot.automations
+    (eff.get(slot.id) ?? [])
       .map((k) => getAutomation(k))
       .filter((d): d is AutomationDef => d !== undefined)
-      .filter((d) => modeIncludes(input.mode, AUTOMATION_PLAN[d.key]?.minMode ?? 'COMPLETE'));
+      .filter((d) => isIncluded(d.key));
 
   const slots: SlotStep[] = [];
   const slotOfAuto = new Map<string, SlotStep>();
@@ -242,7 +374,16 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       slots.push(step);
       continue;
     }
-    const cand = candidateFor(slot, input);
+    let cand = candidateFor(slot, input);
+    const chosenId = custom.bind[slot.id];
+    let explicit = false;
+    if (chosenId) {
+      const chosen = input.channels.filter(isPostable).find((c) => c.id === chosenId);
+      if (chosen) {
+        cand = { channel: chosen, via: 'salon choisi par vous' };
+        explicit = true;
+      } else ignored.push(`Salon choisi pour « ${slot.name} » introuvable ou non publiable : ignoré.`);
+    }
     let reuse: DiscordManagedChannel | null = null;
     if (cand) {
       if (cand.channel.type === 5 && slot.access !== 'public') {
@@ -264,6 +405,15 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
           step.channelId = cand.channel.id;
           step.reasons.push(
             `Le salon « ${cand.channel.name} » convient mais ${p.why}. Les droits d’un salon existant ne sont jamais modifiés automatiquement : accordez au bot « Voir le salon », « Envoyer des messages » et « Intégrer des liens » sur ce salon, puis relancez l’analyse.`,
+          );
+          slots.push(step);
+          for (const d of autos) slotOfAuto.set(d.key, step);
+          continue;
+        } else if (explicit) {
+          step.action = 'blocked';
+          step.channelId = cand.channel.id;
+          step.reasons.push(
+            `Le salon « ${cand.channel.name} » que vous avez choisi ne convient pas : ${p.why}. Rien n’est modifié ; choisissez un autre salon ou laissez le plan en créer un.`,
           );
           slots.push(step);
           for (const d of autos) slotOfAuto.set(d.key, step);
@@ -292,6 +442,9 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       step.viewerRoleIds = slot.access === 'perms' ? holders : [];
       let name = slot.name;
       if (step.rejected.length > 0) name = `${slot.name}-privé`;
+      const wanted = custom.rename[slot.id] ? normalize(custom.rename[slot.id]!).slice(0, 90) : '';
+      if (custom.rename[slot.id] && !wanted) ignored.push(`Nom proposé pour « ${slot.name} » invalide : nom d’origine conservé.`);
+      if (wanted) name = wanted;
       if (takenNames.has(name)) {
         // Un salon de ce nom existe déjà mais n'a pas pu être retenu : ne pas créer un homonyme.
         step.action = 'blocked';
@@ -322,7 +475,11 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
     const adv = presetAdvice(def.key);
     const step = slotOfAuto.get(def.key) ?? null;
     const existing = configuredAutomations(def, input.configs);
-    const included = modeIncludes(input.mode, entry?.minMode ?? 'COMPLETE');
+    const included = isIncluded(def.key);
+    const merged = { ...(preset?.params ?? {}), ...(custom.params[def.key] ?? {}) };
+    const checkedParams = normalizeParams(def, merged);
+    if (!checkedParams.ok) ignored.push(`Réglage « ${checkedParams.field} » de « ${def.label} » invalide : valeur recommandée conservée.`);
+    const effParams = checkedParams.ok ? checkedParams.params : (preset?.params ?? {});
     const base = {
       key: def.key,
       label: def.label,
@@ -333,7 +490,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       schedule: adv?.schedule ?? '',
       thresholds: adv?.thresholds ?? '',
       mention: adv?.mention ?? '',
-      params: preset?.params ?? {},
+      params: effParams,
       days: preset?.days ?? [],
       windowStart: preset?.windowStart ?? null,
       windowEnd: preset?.windowEnd ?? null,
@@ -342,6 +499,9 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       color: preset?.color ?? null,
       delivery: 'full' as const,
       next: [] as { at: string; outcome: string }[],
+      preview: previewOf(def.key, input.siteName ?? 'Site'),
+      perDay: perDayOf(def.schedule, effParams),
+      perDayKind: def.schedule === 'interval' ? 'max' : 'scheduled',
     };
     const reasons: string[] = [];
     let state: AutomationState;
@@ -350,7 +510,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       reasons.push(NEEDS_DECISION[def.key]!);
     } else if (!included) {
       state = 'excluded';
-      reasons.push('Hors du mode choisi.');
+      reasons.push(custom.exclude.includes(def.key) ? 'Écartée par vos soins : rien n’est configuré.' : 'Hors du mode choisi.');
     } else if (!step || step.action === 'blocked') {
       state = 'blocked';
       reasons.push(...(step?.reasons ?? ['Aucun emplacement prévu.']));
@@ -374,7 +534,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
         enabledSince: input.now,
         channelId: 'planned',
         roleIds: [],
-        params: preset?.params ?? {},
+        params: effParams,
         title: null,
         body: null,
         color: null,
@@ -399,6 +559,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
 
   const categoryList = [...categories.values()];
   const analysis = analyse(input);
+  const volume = estimateVolume(slots, automations);
   const totals = {
     createChannels: slots.filter((s) => s.action === 'create').length,
     createCategories: categoryList.filter((c) => c.reuseId === null).length,
@@ -414,12 +575,12 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
         mode: input.mode,
         c: categoryList.map((c) => [c.id, c.reuseId]),
         s: slots.map((s) => [s.slot, s.action, s.name, s.channelId, s.viewerRoleIds]),
-        a: automations.map((a) => [a.key, a.state]),
+        a: automations.map((a) => [a.key, a.state, a.slot, a.params]),
       }),
     )
     .digest('hex')
     .slice(0, 32);
-  return { mode: input.mode, categories: categoryList, slots, automations, analysis, hash, totals };
+  return { mode: input.mode, categories: categoryList, slots, automations, analysis, volume, ignored, hash, totals };
 }
 
 /** Constats sur l'existant : associations, éléments manquants, configurations contradictoires ou redondantes. */
@@ -462,6 +623,7 @@ export function analyse(input: AutopilotPlanInput): Analysis {
   return {
     guildChannelCount: input.channels.length,
     categories: input.channels.filter((c) => c.type === 4).map((c) => ({ id: c.id, name: c.name })),
+    channels: input.channels.filter(isPostable).map((c) => ({ id: c.id, name: c.name })),
     associations,
     missing,
     contradictions,

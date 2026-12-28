@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { InstallPlan, AutomationStep, SlotStep } from '@robrun/core/src/autopilot/plan';
+import type { InstallPlan, AutomationStep, SlotStep, PlanCustomization } from '@robrun/core/src/autopilot/plan';
 import { api } from '@/lib/client-api';
 import { Icon } from '../icons';
 import { DiscordEmbedPreview } from '../discord-embed-preview';
@@ -83,6 +83,7 @@ interface ApplyReport {
   skipped: string[];
 }
 
+const NO_CUSTOM: PlanCustomization = { exclude: [], include: [], rename: {}, bind: {}, group: {}, params: {} };
 const newKey = () => `k${crypto.randomUUID().replace(/-/g, '')}`.slice(0, 40);
 const dateFr = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(iso)) : '—';
@@ -124,6 +125,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
   const [mode, setMode] = useState<Mode>('BALANCED');
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [optional, setOptional] = useState<string[]>([]);
+  const [custom, setCustom] = useState<PlanCustomization>(NO_CUSTOM);
   const [activate, setActivate] = useState(true);
   const [report, setReport] = useState<ApplyReport | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -155,10 +157,10 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
     else done(r.data);
   }
 
-  const analyze = (m: Mode = mode, opt: string[] = optional) =>
+  const analyze = (m: Mode = mode, opt: string[] = optional, c: PlanCustomization = custom) =>
     run(
       'analyse',
-      () => api<Analysis>(`${BASE}/analyze`, csrf, { method: 'POST', json: { mode: m, optionalSlots: opt } }),
+      () => api<Analysis>(`${BASE}/analyze`, csrf, { method: 'POST', json: { mode: m, optionalSlots: opt, custom: c } }),
       (d) => {
         setAnalysis(d);
         setReport(null);
@@ -174,7 +176,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
       () =>
         api<{ report: ApplyReport }>(`${BASE}/apply`, csrf, {
           method: 'POST',
-          json: { mode, optionalSlots: optional, activate, planHash: analysis.plan.hash, idempotencyKey: newKey() },
+          json: { mode, optionalSlots: optional, custom, activate, planHash: analysis.plan.hash, idempotencyKey: newKey() },
         }),
       (d) => {
         setReport(d.report);
@@ -475,6 +477,15 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
           onApply={() => void apply()}
           onSelect={setSelected}
           selected={selectedStep}
+          custom={custom}
+          onCustom={(next) => {
+            setCustom(next);
+            void analyze(mode, optional, next);
+          }}
+          onReset={() => {
+            setCustom(NO_CUSTOM);
+            void analyze(mode, optional, NO_CUSTOM);
+          }}
         />
       )}
 
@@ -714,6 +725,9 @@ function PlanView({
   onApply,
   onSelect,
   selected,
+  custom,
+  onCustom,
+  onReset,
 }: {
   analysis: Analysis;
   optional: string[];
@@ -726,8 +740,19 @@ function PlanView({
   onApply: () => void;
   onSelect: (k: string | null) => void;
   selected: AutomationStep | null;
+  custom: PlanCustomization;
+  onCustom: (c: PlanCustomization) => void;
+  onReset: () => void;
 }) {
   const { plan } = analysis;
+  const customised =
+    custom.exclude.length +
+      custom.include.length +
+      Object.keys(custom.rename).length +
+      Object.keys(custom.bind).length +
+      Object.keys(custom.group).length +
+      Object.keys(custom.params).length >
+    0;
   const t = plan.totals;
   const total = Math.max(1, t.ready + t.already + t.blocked + t.decision);
   const done = t.ready + t.already;
@@ -757,6 +782,19 @@ function PlanView({
           </p>
         )}
       </div>
+
+      <VolumePanel plan={plan} customised={customised} onReset={onReset} busy={busy} />
+
+      {plan.ignored.length > 0 && (
+        <div role="status">
+          <h3 className="font-medium">Choix ignorés</h3>
+          <ul className="mt-1 list-disc pl-5 text-sm text-gold">
+            {plan.ignored.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {plan.analysis.contradictions.length > 0 && (
         <div>
@@ -797,6 +835,9 @@ function PlanView({
                         ▲ #{r.name} écarté : {r.why}
                       </p>
                     ))}
+                    {(s.action === 'create' || s.action === 'reuse' || s.action === 'blocked') && (
+                      <SlotControls step={s} channels={plan.analysis.channels} custom={custom} onCustom={onCustom} disabled={busy} />
+                    )}
                     {s.action === 'optional' && (
                       <label className="mt-2 flex items-center gap-2">
                         <input
@@ -819,9 +860,18 @@ function PlanView({
         <h3 className="font-medium">Automatisations</h3>
         <ul className="mt-2 divide-y divide-line">
           {plan.automations
-            .filter((step) => step.state !== 'excluded')
+            .filter((step) => step.state !== 'decision')
             .map((step) => (
               <li key={step.key} className="py-2 text-sm">
+                <label className="mb-1 flex items-center gap-2 text-dim">
+                  <input
+                    type="checkbox"
+                    checked={step.state !== 'excluded'}
+                    disabled={busy}
+                    onChange={(e) => onCustom(toggleAutomation(custom, step, e.target.checked))}
+                  />
+                  Inclure dans le plan
+                </label>
                 <button
                   className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
                   onClick={() => onSelect(selected?.key === step.key ? null : step.key)}
@@ -834,7 +884,16 @@ function PlanView({
                     {STATE_TEXT[step.state].label} · {step.frequency}
                   </span>
                 </button>
-                {selected?.key === step.key && <AutomationDetail step={step} canAdvanced={canAdvanced} />}
+                {selected?.key === step.key && (
+                  <AutomationDetail
+                    step={step}
+                    canAdvanced={canAdvanced}
+                    slots={plan.slots.filter((x) => x.action !== 'unused' && x.action !== 'optional')}
+                    custom={custom}
+                    onCustom={onCustom}
+                    disabled={busy}
+                  />
+                )}
               </li>
             ))}
         </ul>
@@ -853,7 +912,222 @@ function PlanView({
   );
 }
 
-function AutomationDetail({ step, canAdvanced }: { step: AutomationStep; canAdvanced: boolean }) {
+const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+const PARAM_LABEL: Record<string, string> = {
+  weekday: 'Jour',
+  time: 'Heure (Paris)',
+  monthday: 'Jour du mois (1 à 28)',
+  everyMinutes: 'Vérifier toutes les (minutes)',
+  top: 'Membres affichés',
+  periodDays: 'Période (jours)',
+  hours: 'Durée (heures)',
+};
+
+/** Coche/décoche une automatisation en tenant compte du mode : seul l'écart par rapport au mode est mémorisé. */
+function toggleAutomation(custom: PlanCustomization, step: AutomationStep, on: boolean): PlanCustomization {
+  const exclude = custom.exclude.filter((k) => k !== step.key);
+  const include = custom.include.filter((k) => k !== step.key);
+  if (on)
+    return {
+      ...custom,
+      exclude,
+      include: step.state === 'excluded' && !custom.exclude.includes(step.key) ? [...include, step.key] : include,
+    };
+  return { ...custom, include, exclude: [...exclude, step.key] };
+}
+
+function SlotControls({
+  step,
+  channels,
+  custom,
+  onCustom,
+  disabled,
+}: {
+  step: SlotStep;
+  channels: { id: string; name: string }[];
+  custom: PlanCustomization;
+  onCustom: (c: PlanCustomization) => void;
+  disabled: boolean;
+}) {
+  const [name, setName] = useState(custom.rename[step.slot] ?? '');
+  const bound = custom.bind[step.slot] ?? '';
+  const set = (patch: Partial<PlanCustomization>) => onCustom({ ...custom, ...patch });
+  return (
+    <div className="mt-2 grid gap-2 border-t border-line pt-2">
+      {step.action === 'create' && (
+        <label className="block">
+          <span className="text-dim">Nom du salon à créer</span>
+          <input
+            className="input mt-1 w-full"
+            value={name}
+            maxLength={60}
+            placeholder={step.name}
+            disabled={disabled}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => {
+              const rename = { ...custom.rename };
+              if (name.trim()) rename[step.slot] = name.trim();
+              else delete rename[step.slot];
+              if ((rename[step.slot] ?? '') !== (custom.rename[step.slot] ?? '')) set({ rename });
+            }}
+          />
+        </label>
+      )}
+      <label className="block">
+        <span className="text-dim">Utiliser un salon existant</span>
+        <select
+          className="input mt-1 w-full"
+          value={bound}
+          disabled={disabled}
+          onChange={(e) => {
+            const bind = { ...custom.bind };
+            if (e.target.value) bind[step.slot] = e.target.value;
+            else delete bind[step.slot];
+            set({ bind });
+          }}
+        >
+          <option value="">Selon le plan (réutiliser ou créer)</option>
+          {channels.map((c) => (
+            <option key={c.id} value={c.id}>
+              #{c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
+
+function VolumePanel({ plan, customised, onReset, busy }: { plan: InstallPlan; customised: boolean; onReset: () => void; busy: boolean }) {
+  const v = plan.volume;
+  const RISK: Record<string, string> = { ok: 'Calme', attention: 'À surveiller', risque: 'Risque de spam' };
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="font-medium">Volume de publications prévu</h3>
+        {customised && (
+          <button className="btn-quiet text-sm" disabled={busy} onClick={onReset}>
+            Réinitialiser mes choix
+          </button>
+        )}
+      </div>
+      <p className="mt-1 text-sm text-dim">
+        {v.totalScheduledPerDay} message(s) programmé(s) par jour en moyenne
+        {v.totalAlertsMaxPerDay > 0
+          ? `, plus au plus ${v.totalAlertsMaxPerDay} alerte(s) par jour (seulement s’il y a quelque chose à signaler)`
+          : ''}
+        .
+      </p>
+      {v.perChannel.length > 0 && (
+        <ul className="mt-2 grid gap-1 text-sm md:grid-cols-2">
+          {v.perChannel.map((c) => (
+            <li key={c.slot} className="flex items-center justify-between gap-2">
+              <span>#{c.name}</span>
+              <span className="text-dim">
+                {c.scheduledPerDay}/jour{c.alertsMaxPerDay > 0 ? ` + ≤ ${c.alertsMaxPerDay} alertes` : ''} ·{' '}
+                <span className={c.risk === 'ok' ? '' : 'text-gold'}>{RISK[c.risk]}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {v.warnings.length > 0 && (
+        <ul className="mt-2 list-disc pl-5 text-sm text-gold">
+          {v.warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function AutomationDetail({
+  step,
+  canAdvanced,
+  slots,
+  custom,
+  onCustom,
+  disabled,
+}: {
+  step: AutomationStep;
+  canAdvanced: boolean;
+  slots: SlotStep[];
+  custom: PlanCustomization;
+  onCustom: (c: PlanCustomization) => void;
+  disabled: boolean;
+}) {
+  const tunable = Object.keys(step.params).filter((k) => k in PARAM_LABEL);
+  const setParam = (name: string, value: string | number) =>
+    onCustom({ ...custom, params: { ...custom.params, [step.key]: { ...(custom.params[step.key] ?? {}), [name]: value } } });
+  return (
+    <div className="mt-2 space-y-3">
+      {step.state !== 'excluded' && (
+        <div className="grid gap-3 rounded-lg border border-line p-3 md:grid-cols-2">
+          <label className="block text-sm">
+            <span className="text-dim">Salon d’accueil (regrouper plusieurs automatisations dans un même salon)</span>
+            <select
+              className="input mt-1 w-full"
+              value={custom.group[step.key] ?? step.slot ?? ''}
+              disabled={disabled}
+              onChange={(e) => {
+                const group = { ...custom.group };
+                if (e.target.value && e.target.value !== step.slot) group[step.key] = e.target.value;
+                else delete group[step.key];
+                onCustom({ ...custom, group });
+              }}
+            >
+              {slots.map((x) => (
+                <option key={x.slot} value={x.slot}>
+                  {x.access === 'perms' ? '🔒 ' : '# '}
+                  {x.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {tunable.map((name) => (
+            <label key={name} className="block text-sm">
+              <span className="text-dim">{PARAM_LABEL[name]}</span>
+              {name === 'weekday' ? (
+                <select
+                  className="input mt-1 w-full"
+                  value={Number(step.params[name])}
+                  disabled={disabled}
+                  onChange={(e) => setParam(name, Number(e.target.value))}
+                >
+                  {WEEKDAYS.map((d, i) => (
+                    <option key={d} value={i + 1}>
+                      {d}
+                    </option>
+                  ))}
+                </select>
+              ) : name === 'time' ? (
+                <input
+                  className="input mt-1 w-full"
+                  type="time"
+                  value={String(step.params[name])}
+                  disabled={disabled}
+                  onChange={(e) => e.target.value && setParam(name, e.target.value)}
+                />
+              ) : (
+                <input
+                  className="input mt-1 w-full"
+                  type="number"
+                  value={Number(step.params[name])}
+                  disabled={disabled}
+                  onChange={(e) => Number.isFinite(e.target.valueAsNumber) && setParam(name, e.target.valueAsNumber)}
+                />
+              )}
+            </label>
+          ))}
+        </div>
+      )}
+      <AutomationInfo step={step} canAdvanced={canAdvanced} />
+    </div>
+  );
+}
+
+function AutomationInfo({ step, canAdvanced }: { step: AutomationStep; canAdvanced: boolean }) {
   return (
     <div className="mt-2 grid gap-4 rounded-lg border border-line p-3 lg:grid-cols-2">
       <dl className="space-y-1 text-sm">
@@ -888,8 +1162,9 @@ function AutomationDetail({ step, canAdvanced }: { step: AutomationStep; canAdva
           message={{
             embeds: [
               {
-                title: step.title ?? step.label,
-                description: step.body ?? undefined,
+                title: step.title ?? step.preview?.title ?? step.label,
+                description: step.body ?? step.preview?.description ?? undefined,
+                ...(step.preview?.fields.length ? { fields: step.preview.fields } : {}),
                 ...(step.color !== null ? { color: step.color } : {}),
               },
             ],

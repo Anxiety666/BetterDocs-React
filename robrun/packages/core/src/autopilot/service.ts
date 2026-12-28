@@ -24,7 +24,7 @@ import { checkChannelRights, checkOverwrite } from '../discord-manager/structure
 import { describeDiscordFailure } from '../discord/failure';
 import type { DiscordChannelWrite } from '../discord/types';
 import { AUTOMATION_PLAN, AUTOPILOT_MODES, SLOT_BY_ID, SLOTS, slotOfAutomation, type AutopilotMode } from './blueprint';
-import { buildPlan, type InstallPlan, type AutopilotPlanInput } from './plan';
+import { buildPlan, effectiveSlotAutomations, NO_CUSTOM, type InstallPlan, type AutopilotPlanInput, type PlanCustomization } from './plan';
 
 type Db = PrismaClient;
 export const AUTONOMY_LEVELS = ['MONITOR', 'ASSIST', 'CONTROLLED'] as const;
@@ -212,15 +212,16 @@ export async function saveAutopilotSettings(
 }
 
 // ------------------------------------------------------------------------------------------------------------------ analyse
-const unionPerms = (slotId: string, mode: AutopilotMode): string[] => {
+const unionPerms = (slotId: string, mode: AutopilotMode, custom: PlanCustomization): string[] => {
   const slot = SLOT_BY_ID.get(slotId);
   if (!slot) return [];
   const set = new Set<string>();
-  for (const key of slot.automations) {
+  for (const key of effectiveSlotAutomations(custom).get(slotId) ?? []) {
     const def = getAutomation(key);
     const entry = AUTOMATION_PLAN[key];
     if (!def || !entry) continue;
-    if (AUTOPILOT_MODES.indexOf(mode) < AUTOPILOT_MODES.indexOf(entry.minMode)) continue;
+    if (custom.exclude.includes(key)) continue;
+    if (AUTOPILOT_MODES.indexOf(mode) < AUTOPILOT_MODES.indexOf(entry.minMode) && !custom.include.includes(key)) continue;
     for (const p of def.audience.perms) set.add(p);
   }
   return [...set];
@@ -231,13 +232,15 @@ async function buildInput(
   chan: ChannelContext,
   mode: AutopilotMode,
   optionalSlots: string[],
+  custom: PlanCustomization = NO_CUSTOM,
 ): Promise<AutopilotPlanInput> {
   const prisma = ctx.deps.prisma;
+  const site = await prisma.siteSettings.findUnique({ where: { id: 'site' }, select: { displayName: true } });
   const [configs, settings] = await Promise.all([listAutomationConfigs(prisma), getAutopilotSettings(prisma)]);
   const existingRoles = new Set(ctx.roles.map((r) => r.id));
   const holders: Record<string, string[]> = {};
   for (const slot of SLOTS) {
-    const perms = slot.access === 'perms' ? unionPerms(slot.id, mode) : [];
+    const perms = slot.access === 'perms' ? unionPerms(slot.id, mode, custom) : [];
     holders[slot.id] = perms.length ? (await rolesHoldingAll(prisma, perms)).filter((id) => existingRoles.has(id)) : [];
   }
   return {
@@ -251,12 +254,15 @@ async function buildInput(
     bound: settings.slotChannels,
     holders,
     optionalSlots: optionalSlots.filter((s) => SLOT_BY_ID.has(s)),
+    custom,
+    siteName: site?.displayName ?? 'ROB RUN',
   };
 }
 
 export interface AnalyzeOptions {
   mode?: AutopilotMode;
   optionalSlots?: string[];
+  custom?: PlanCustomization;
 }
 
 /** Analyse EN DIRECT du serveur autorisé et plan d'installation (aucune écriture sur Discord ; seule la date d'analyse est enregistrée). */
@@ -277,7 +283,7 @@ export async function analyzeServer(
   }
   const settings = await getAutopilotSettings(deps.prisma);
   const mode = options.mode ?? settings.mode;
-  const input = await buildInput(loaded.ctx, chan, mode, options.optionalSlots ?? []);
+  const input = await buildInput(loaded.ctx, chan, mode, options.optionalSlots ?? [], options.custom ?? NO_CUSTOM);
   const plan = buildPlan(input);
   await deps.prisma.autopilotSettings.update({ where: { id: 'autopilot' }, data: { lastAnalysisAt: deps.now() } });
   return {
@@ -502,6 +508,8 @@ export interface AutopilotApplyOptions {
   planHash: string;
   idempotencyKey: string;
   canAdvanced: boolean;
+  /** Personnalisation montrée dans l'aperçu : elle fait partie de l'empreinte du plan. */
+  custom?: PlanCustomization;
 }
 
 export interface ApplyReport {
@@ -536,7 +544,7 @@ export async function applyPlan(
     const f = describeDiscordFailure(e);
     return failure(503, 'discord_indisponible', `${f.label} : ${f.what} ${f.how}`, { echec: f });
   }
-  const input = await buildInput(ctx, chan, options.mode, options.optionalSlots);
+  const input = await buildInput(ctx, chan, options.mode, options.optionalSlots, options.custom ?? NO_CUSTOM);
   const plan = buildPlan(input);
   if (plan.hash !== options.planHash)
     return failure(

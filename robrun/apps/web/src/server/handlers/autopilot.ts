@@ -22,6 +22,7 @@ import {
   type AutopilotSettingsPatch,
   type CenterFailure,
   type PermissionKey,
+  type PlanCustomization,
 } from '@robrun/core';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse } from '../guard';
@@ -41,7 +42,21 @@ const KEY = z
   .regex(/^[A-Za-z0-9_-]+$/);
 const MODE = z.enum(AUTOPILOT_MODES);
 const SLOTS = z.array(z.string().regex(/^[a-z0-9-]{1,40}$/)).max(30);
-const planBody = z.object({ mode: MODE.optional(), optionalSlots: SLOTS.optional() }).strict();
+const SLOT_ID = z.string().regex(/^[a-z0-9-]{1,40}$/);
+const AUTO_KEY = z.string().regex(/^[a-z0-9_]{1,60}$/);
+const few = <T extends z.ZodType>(v: T) => z.record(z.string().max(60), v).refine((o) => Object.keys(o).length <= 60);
+/** Personnalisation du plan : rien n'est cru sur parole, le cœur revalide chaque choix (regroupement, salon, nom, fréquence). */
+const customBody = z
+  .object({
+    exclude: z.array(AUTO_KEY).max(60).default([]),
+    include: z.array(AUTO_KEY).max(60).default([]),
+    rename: few(z.string().min(1).max(60)).default({}),
+    bind: few(z.string().regex(/^\d{15,25}$/)).default({}),
+    group: few(SLOT_ID).default({}),
+    params: few(z.record(z.string().max(40), z.union([z.string().max(20), z.number(), z.boolean()]))).default({}),
+  })
+  .strict();
+const planBody = z.object({ mode: MODE.optional(), optionalSlots: SLOTS.optional(), custom: customBody.optional() }).strict();
 
 type Out = CenterFailure | ({ ok: true } & Record<string, unknown>);
 const VIEW: readonly PermissionKey[] = ['automation.view', 'discord.channels.manage'];
@@ -119,6 +134,7 @@ const ACTIONS: Record<string, Action> = {
       .object({
         mode: MODE,
         optionalSlots: SLOTS.default([]),
+        custom: customBody.optional(),
         activate: z.boolean(),
         planHash: z.string().regex(/^[a-f0-9]{16,64}$/),
         idempotencyKey: KEY,
@@ -128,6 +144,7 @@ const ACTIONS: Record<string, Action> = {
       const v = bodyOf<{
         mode: (typeof AUTOPILOT_MODES)[number];
         optionalSlots: string[];
+        custom?: PlanCustomization;
         activate: boolean;
         planHash: string;
         idempotencyKey: string;
