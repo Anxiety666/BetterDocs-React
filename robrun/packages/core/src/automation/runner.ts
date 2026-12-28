@@ -70,6 +70,12 @@ export const MONTHLY_REPORT_KEYS: ReadonlySet<string> = new Set(['staff_report']
 
 /** 13.7 : bannière d'une automatisation (décoration seule) ; `undefined` = aucune. */
 export function bannerForAutomation(key: string): DiscordBanner | undefined {
+  // Phase 13.7.7 : bannières SMART AUTOPILOT (décoration seule).
+  if (key === 'tech_bot_report' || key === 'tech_bot') return 'etat-bot';
+  if (key === 'tech_sync' || key === 'tech_finance_failures') return 'alertes';
+  if (key === 'leaderboard_weekly' || key === 'leaderboard_monthly') return 'classements';
+  if (key === 'community_poll') return 'sondages';
+  if (key === 'community_tickets_summary' || key === 'community_recruitment_review' || key === 'clan_monthly_report') return 'bilans';
   if (key === 'goals_report') return 'objectif-atteint';
   if (key === 'top_contributors') return 'classement';
   if (!REPORT_BANNER_KEYS.has(key)) return undefined;

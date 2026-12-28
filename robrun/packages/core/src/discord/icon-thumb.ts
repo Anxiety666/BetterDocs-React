@@ -42,6 +42,12 @@ export const DISCORD_BANNERS = [
   'recrutement',
   'reglement',
   'vocal',
+  // Phase 13.7.7 : bannières SMART AUTOPILOT (`/scenes/disc-<nom>.webp`).
+  'etat-bot',
+  'alertes',
+  'bilans',
+  'classements',
+  'sondages',
 ] as const;
 /** Bannières de la phase 13.7 : préfixe de fichier `disc-` (les six historiques gardent `discord-`). */
 const BANNERS_137: ReadonlySet<string> = new Set([
@@ -58,6 +64,11 @@ const BANNERS_137: ReadonlySet<string> = new Set([
   'recrutement',
   'reglement',
   'vocal',
+  'etat-bot',
+  'alertes',
+  'bilans',
+  'classements',
+  'sondages',
 ]);
 export type DiscordBanner = (typeof DISCORD_BANNERS)[number];
 export function bannerImage(siteUrl: string | null | undefined, name: DiscordBanner): { url: string } | null {

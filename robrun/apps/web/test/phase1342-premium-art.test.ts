@@ -74,6 +74,16 @@ const prov1375 = Object.fromEntries(
     ).retenues,
   ).filter(([, e]) => e.type === 'icone'),
 );
+// 13.7.7 : 15 icônes SMART AUTOPILOT.
+const prov1377 = Object.fromEntries(
+  Object.entries(
+    (
+      JSON.parse(readFileSync(join(ROOT, 'assets/illustrations/premium-13-7-7/provenance.json'), 'utf8')) as {
+        retenues: Record<string, { sha256Original: string; revueHumaine: string; type: string }>;
+      }
+    ).retenues,
+  ).filter(([, e]) => e.type === 'icone'),
+);
 const provGNew = Object.keys(provG).filter((id) => !(id in provSite) && !(id in prov137));
 const provHNew = Object.keys(provH).filter(
   (id) => !(id in provG) && !(id in provSite) && !(id in prov137) && !(id in prov1361.retenues) && !(id in prov1342.retenues),
@@ -89,6 +99,7 @@ const provenance = {
     ...prov1373,
     ...prov1374,
     ...prov1375,
+    ...prov1377,
   },
   refusees: Object.fromEntries(Object.entries(prov1342.refusees ?? {}).filter(([id]) => !(id in prov1361.retenues))),
 };
@@ -109,6 +120,7 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
           Object.keys(prov1373),
           Object.keys(prov1374),
           Object.keys(prov1375),
+          Object.keys(prov1377),
         ),
     );
     for (const id of new Set(referencedIconIds())) {
@@ -145,7 +157,8 @@ describe('catalogue graphique centralisé (13.4.2)', () => {
             !(id in prov1361.retenues) &&
             !(id in prov1342.retenues),
         ).length +
-        Object.keys(prov1375).length -
+        Object.keys(prov1375).length +
+        Object.keys(prov1377).length -
         4,
     );
   });

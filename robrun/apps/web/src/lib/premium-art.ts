@@ -32,6 +32,25 @@ export const UNIVERSE_ICON: Record<UniverseId, string | null> = {
   admin: null,
 };
 
+/** SMART AUTOPILOT (13.7.7) : emblème, niveaux d'autonomie, étapes d'installation, états. Illustrations originales, jamais des images du jeu. */
+export const AUTOPILOT_ICON = {
+  emblem: 'emb-autopilot',
+  MONITOR: 'autopilot-surveillance',
+  ASSIST: 'autopilot-assistance',
+  CONTROLLED: 'autopilot-autonomie',
+  analyse: 'autopilot-etape-analyse',
+  plan: 'autopilot-etape-plan',
+  creation: 'autopilot-etape-creation',
+  activation: 'autopilot-etape-activation',
+  verification: 'autopilot-etape-verification',
+  sync: 'autopilot-etat-sync',
+  repair: 'autopilot-etat-reparation',
+  emergency: 'autopilot-etat-arret-urgence',
+  success: 'autopilot-etat-reussite',
+  error: 'autopilot-etat-erreur',
+  simulation: 'autopilot-etat-simulation',
+} as const;
+
 /** SERVER MANAGER (13.7.5) : emblème par zone, icône par type de ticket, états de sauvegarde. Illustrations originales. */
 export const MANAGER_ICON: Record<string, string> = {
   serveur: 'emb-serveur',
@@ -390,6 +409,7 @@ export function referencedIconIds(): string[] {
     ...LEVEL_RING_ICON,
     ...Object.values(GRADE_ICON),
     ...Object.values(MANAGER_ICON),
+    ...Object.values(AUTOPILOT_ICON),
     ...Object.values(TICKET_KIND_ICON),
     ...Object.values(MANAGER_STATE_ICON),
     ...Object.values(CHANNEL_KIND_ICON),

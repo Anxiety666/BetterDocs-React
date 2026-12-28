@@ -1,0 +1,151 @@
+{
+ "model": "tongyi-mai/z-image-turbo",
+ "jobs": [
+  {
+   "id": "emb-autopilot",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved compass rose over a small fortress tower and a gear, deep indigo and amber enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-surveillance",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved watchtower eye with radiating sight lines, teal enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-assistance",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved open hand holding a small lantern beside a checklist plate, amber enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-autonomie",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved clockwork gear train with a small shield lock at its centre, deep green enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etape-analyse",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved magnifying lens over a floor plan, slate blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etape-plan",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved rolled blueprint with a brass pin and ruler, slate blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etape-creation",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved hammer and chisel over a doorway frame, slate blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etape-activation",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved heavy lever switch pushed to the on position, slate blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etape-verification",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved shield with a checkmark and a brass seal, slate blue enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-sync",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with two engraved curved arrows forming a circle around a small server stack, teal enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-reparation",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved wrench crossed with a small hammer over a cracked plate, amber enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-arret-urgence",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved large round emergency stop button with a hazard ring, deep red enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-reussite",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved bold checkmark with a laurel ring, green enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-erreur",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved warning triangle with an exclamation bar, red and orange enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "autopilot-etat-simulation",
+   "groupe": "autopilot-13-7-7",
+   "format": "icone",
+   "sujet": "an original premium emblem: a round riveted steel and brass badge with an engraved hourglass above a dotted ghost outline of a building, violet enamel inlay, thin brass ring, centered, front view, crisp clean edges, one single object, whole object fully visible"
+  },
+  {
+   "id": "disc-etat-bot",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 640,
+   "sujet": "a dim fortress control room wall with a row of small status lamps and a brass gauge under a teal lamp, calm dark empty space on the left side"
+  },
+  {
+   "id": "disc-alertes",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 640,
+   "sujet": "a dim fortress wall with an amber warning beacon and a brass bell on a bracket, calm dark empty space on the left side"
+  },
+  {
+   "id": "disc-bilans",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 640,
+   "sujet": "a dim fortress war-room table with ledger books, a brass lamp and rolled reports, calm dark empty space on the left side"
+  },
+  {
+   "id": "disc-classements",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 640,
+   "sujet": "a dim fortress hall with a stepped wooden podium and brass lamps, calm dark empty space on the left side"
+  },
+  {
+   "id": "disc-sondages",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 640,
+   "sujet": "a dim fortress council room with a long table and a ballot box under an amber lamp, calm dark empty space on the left side"
+  },
+  {
+   "id": "fond-autopilot",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 1536,
+   "h": 864,
+   "sujet": "a dim fortress command bridge with a large brass-framed map table, glowing small lamps and a calm dark empty space on the left side"
+  },
+  {
+   "id": "fond-autopilot-tel",
+   "groupe": "autopilot-13-7-7",
+   "format": "scene",
+   "w": 864,
+   "h": 1536,
+   "sujet": "a dim fortress command bridge seen in portrait, brass-framed map table and amber lamp, calm dark empty space in the upper third"
+  }
+ ]
+}

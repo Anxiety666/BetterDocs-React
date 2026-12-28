@@ -7,7 +7,7 @@
  * modification d'un salon ou d'un rôle existant.
  */
 import { createHash } from 'node:crypto';
-import type { Prisma, PrismaClient } from '@robrun/db';
+import { Prisma, type PrismaClient } from '@robrun/db';
 import { writeAudit } from '../audit';
 import { readBotStatus } from '../bot-status/heartbeat';
 import { loadChannelContext, type ChannelContext } from '../announcements/discord-sync';
@@ -1119,8 +1119,40 @@ export interface WatchResult {
  * lecture, INSERT/UPDATE colonnes limitées de `AutopilotFinding`, journal ; une correction automatique passe EXCLUSIVEMENT par la
  * fonction SQL `robrun_autopilot_autofix` (niveau CONTROLLED, interrupteur d'urgence ouvert, types cochés, plafonds).
  */
+/**
+ * MANDAT de l'autonomie : les corrections automatiques ne valent que tant que le DERNIER administrateur ayant réglé l'autonomie
+ * (journal des décisions, ajout seul) est toujours membre du serveur ET détient encore `automation.manage` et
+ * `discord.channels.manage` (ou est administrateur principal). Sinon l'autorisation est considérée comme RÉVOQUÉE : plus aucune
+ * correction automatique (les corrections restent préparées, à valider par un humain).
+ */
+export interface AutonomyMandate {
+  valid: boolean;
+  holder: string | null;
+  reason: 'ok' | 'aucun_mandat' | 'membre_absent' | 'droits_retires';
+}
+export async function autonomyMandate(deps: Pick<CenterDeps, 'prisma'>, ownerDiscordIds: readonly string[] = []): Promise<AutonomyMandate> {
+  const last = await deps.prisma.autopilotDecision.findFirst({
+    where: { kind: 'autonomy', auto: false },
+    orderBy: { createdAt: 'desc' },
+    select: { actor: true },
+  });
+  const holder = last?.actor ?? null;
+  if (!holder) return { valid: false, holder: null, reason: 'aucun_mandat' };
+  const user = await deps.prisma.user.findUnique({ where: { discordId: holder }, select: { inGuild: true, roleIds: true } });
+  if (!user?.inGuild) return { valid: false, holder, reason: 'membre_absent' };
+  if (ownerDiscordIds.includes(holder)) return { valid: true, holder, reason: 'ok' };
+  const rows = await deps.prisma.rolePermission.findMany({
+    where: { roleId: { in: user.roleIds }, permission: { in: ['automation.manage', 'discord.channels.manage'] } },
+    select: { permission: true },
+  });
+  const held = new Set(rows.map((r) => r.permission));
+  return held.has('automation.manage') && held.has('discord.channels.manage')
+    ? { valid: true, holder, reason: 'ok' }
+    : { valid: false, holder, reason: 'droits_retires' };
+}
+
 export async function monitorOnce(
-  deps: Pick<CenterDeps, 'prisma' | 'discord' | 'guildId' | 'now'>,
+  deps: Pick<CenterDeps, 'prisma' | 'discord' | 'guildId' | 'now'> & { ownerDiscordIds?: readonly string[] },
   options: { force?: boolean } = {},
 ): Promise<WatchResult> {
   const now = deps.now();
@@ -1177,7 +1209,7 @@ export async function monitorOnce(
           message: i.message.slice(0, 300),
           detail: i.detail?.slice(0, 300) ?? null,
           fix: i.fix,
-          proposal: proposal ?? undefined,
+          proposal: proposal ?? Prisma.DbNull,
           status: proposal ? 'PREPARED' : 'OPEN',
           firstSeenAt: now,
           lastSeenAt: now,
@@ -1209,7 +1241,7 @@ export async function monitorOnce(
           message: i.message.slice(0, 300),
           detail: i.detail?.slice(0, 300) ?? null,
           fix: i.fix,
-          proposal: proposal ?? undefined,
+          proposal: proposal ?? Prisma.DbNull,
           status:
             existing.status === 'APPLIED' || existing.status === 'RESOLVED'
               ? proposal
@@ -1256,6 +1288,27 @@ export async function monitorOnce(
   // Corrections automatiques : uniquement par la fonction SQL bornée.
   let autoApplied = 0;
   const refused: Record<string, number> = {};
+  if (toApply.length > 0) {
+    const mandate = await autonomyMandate(deps, deps.ownerDiscordIds ?? []);
+    if (!mandate.valid) {
+      refused[`mandat_${mandate.reason}`] = toApply.length;
+      toApply.length = 0;
+      await logDecision(
+        deps.prisma,
+        {
+          kind: 'mandate',
+          auto: true,
+          actor: 'autopilot',
+          summary:
+            mandate.reason === 'aucun_mandat'
+              ? 'Corrections automatiques suspendues : aucun administrateur n’a autorisé l’autonomie.'
+              : `Corrections automatiques suspendues : l’autorisation de l’administrateur qui a réglé l’autonomie n’est plus valide (${mandate.reason === 'membre_absent' ? 'il a quitté le serveur' : 'droits retirés'}). Les corrections restent préparées pour validation.`,
+          dedupeKey: `mandate:${mandate.holder ?? 'none'}:${mandate.reason}`,
+        },
+        now,
+      );
+    }
+  }
   for (const id of toApply) {
     const rows = await deps.prisma.$queryRaw<
       { r: { applied: boolean; reason?: string } }[]

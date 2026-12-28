@@ -85,6 +85,7 @@ beforeEach(async () => {
   env = await setup({ ADMIN_DISCORD_USER_IDS: OWNER_ID });
   env.fake.addMember({ id: OWNER_ID, username: 'fondateur', roles: [] });
   await staffRole(ALL_PERMS);
+  await db().user.create({ data: { id: 'user-owner', discordId: OWNER_ID, username: 'fondateur', roleIds: [], inGuild: true } });
   // Le propriétaire du serveur détient tous les droits ; le bot a « Gérer les salons » et peut publier (jamais Administrateur).
   env.fake.guildOwnerId = OWNER_ID;
   env.fake.addRole(R_BOT, 'El Zobbot', 10, {
@@ -301,7 +302,7 @@ describe('maintenance autonome', () => {
     await lost();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'MONITOR' });
     const before = await enabledCount();
-    const w = await monitorOnce(deps(), { force: true });
+    const w = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(w.issues).toBeGreaterThan(0);
     expect(w.prepared).toBe(0);
     expect(await enabledCount()).toBe(before);
@@ -314,7 +315,7 @@ describe('maintenance autonome', () => {
     await lost();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST', autoKinds: ['disable', 'rebind'] });
     const before = await enabledCount();
-    const w = await monitorOnce(deps(), { force: true });
+    const w = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(w.prepared).toBeGreaterThan(0);
     expect(w.autoApplied).toBe(0);
     expect(await enabledCount()).toBe(before);
@@ -331,11 +332,11 @@ describe('maintenance autonome', () => {
     await lost();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED' });
     const channelsBefore = env.fake.channels.size;
-    const first = await monitorOnce(deps(), { force: true });
+    const first = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(first.autoApplied).toBe(0);
     expect((await cfgs()).get('tech_bot')!.enabled).toBe(true);
     await saveAutopilotSettings(deps(), ACTOR, { autoKinds: ['disable'] });
-    const run = await monitorOnce(deps(), { force: true });
+    const run = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(run.autoApplied).toBeGreaterThan(0);
     expect(env.fake.channels.size).toBe(channelsBefore);
     expect((await cfgs()).get('tech_bot')!.enabled).toBe(false);
@@ -349,14 +350,14 @@ describe('maintenance autonome', () => {
     await lost();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable', 'rebind'], emergencyStop: true });
     const before = await enabledCount();
-    const w = await monitorOnce(deps(), { force: true });
+    const w = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(w.issues).toBeGreaterThan(0);
     expect(w.prepared + w.autoApplied).toBe(0);
     expect(await enabledCount()).toBe(before);
     const f = await db().autopilotFinding.findFirstOrThrow();
     expect(await callFix(f.id)).toMatchObject({ applied: false, reason: 'arret_urgence' });
     await saveAutopilotSettings(deps(), ACTOR, { emergencyStop: false });
-    expect((await monitorOnce(deps(), { force: true })).autoApplied).toBeGreaterThan(0);
+    expect((await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true })).autoApplied).toBeGreaterThan(0);
   });
 
   it('PLAFONDS : au plus N corrections automatiques par heure, le reste attend la validation', async () => {
@@ -366,7 +367,7 @@ describe('maintenance autonome', () => {
       const ch = report!.channels.find((c) => c.slot === slot);
       if (ch?.id) env.fake.channels.delete(ch.id);
     }
-    const w = await monitorOnce(deps(), { force: true });
+    const w = await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(w.autoApplied).toBe(1);
     expect(await db().autopilotDecision.count({ where: { kind: 'autofix' } })).toBe(1);
   });
@@ -408,20 +409,20 @@ describe('maintenance autonome', () => {
   it('reprise après redémarrage du bot : retrouve les constats sans doublon, résout ceux qui ont disparu', async () => {
     const id = await lost();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST' });
-    await monitorOnce(deps(), { force: true });
+    await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     const n = await db().autopilotFinding.count();
-    await monitorOnce(deps(), { force: true });
+    await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(await db().autopilotFinding.count()).toBe(n);
     expect((await db().autopilotFinding.findFirstOrThrow({ where: { status: 'PREPARED' } })).occurrences).toBeGreaterThanOrEqual(2);
     env.fake.addChannel(id, 'etat-bot', [], 0);
-    await monitorOnce(deps(), { force: true });
+    await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect(await db().autopilotFinding.count({ where: { status: { in: ['OPEN', 'PREPARED'] }, code: 'channel_missing' } })).toBe(0);
     expect(await db().autopilotFinding.count({ where: { status: 'RESOLVED', code: 'channel_missing' } })).toBeGreaterThan(0);
   });
 
   it('respecte l’intervalle de surveillance et le réglage « surveillance désactivée »', async () => {
     await installed();
-    await monitorOnce(deps(), { force: true });
+    await monitorOnce({ ...deps(), ownerDiscordIds: [OWNER_ID] }, { force: true });
     expect((await monitorOnce(deps())).reason).toBe('trop_tot');
     await saveAutopilotSettings(deps(), ACTOR, { watchEnabled: false });
     expect((await monitorOnce(deps())).reason).toBe('desactive');

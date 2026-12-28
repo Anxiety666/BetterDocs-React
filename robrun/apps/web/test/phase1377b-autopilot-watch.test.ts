@@ -69,6 +69,7 @@ beforeEach(async () => {
   env = await setup({ ADMIN_DISCORD_USER_IDS: OWNER_ID });
   env.fake.addMember({ id: OWNER_ID, username: 'fondateur', roles: [] });
   await staffRole(ALL_PERMS);
+  await db().user.create({ data: { id: 'user-owner', discordId: OWNER_ID, username: 'fondateur', roleIds: [], inGuild: true } });
   // Le propriétaire du serveur détient tous les droits ; le bot a « Gérer les salons » et peut publier (jamais Administrateur).
   env.fake.guildOwnerId = OWNER_ID;
   env.fake.addRole(R_BOT, 'El Zobbot', 10, {
@@ -80,7 +81,7 @@ beforeEach(async () => {
 });
 
 const usingBotRole = Boolean(process.env.TEST_BOT_DATABASE_URL);
-const botDeps = () => ({ ...deps(), prisma: botPrisma() });
+const botDeps = () => ({ ...deps(), prisma: botPrisma(), ownerDiscordIds: [OWNER_ID] });
 const bot = () => botPrisma();
 const denied = async (sql: string) => {
   let message = '';
