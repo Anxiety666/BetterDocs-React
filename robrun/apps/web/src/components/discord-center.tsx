@@ -1354,8 +1354,13 @@ function Composer({
   const [phrase, setPhrase] = useState('');
   const [sensitive, setSensitive] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<{ tone: 'ok' | 'bad'; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'bad'; text: string; jump?: string; retry?: boolean } | null>(null);
   const key = useRef(newKey());
+  const previews = useMemo(
+    () => files.map((f) => ({ name: f.name, size: f.size, url: f.type.startsWith('image/') ? URL.createObjectURL(f) : null })),
+    [files],
+  );
+  useEffect(() => () => previews.forEach((p) => p.url && URL.revokeObjectURL(p.url)), [previews]);
   const area = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -1432,7 +1437,16 @@ function Composer({
         });
     setBusy(false);
     if (r.ok) {
-      setMsg({ tone: 'ok', text: editing ? 'Message modifié.' : 'Message envoyé sous l’identité d’El Zobbot.' });
+      const jump =
+        typeof (r.data as { outcome?: { jump?: unknown } }).outcome?.jump === 'string'
+          ? (r.data as { outcome: { jump: string } }).outcome.jump
+          : undefined;
+      const hhmm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      setMsg({
+        tone: 'ok',
+        text: `${editing ? 'Message modifié' : 'Reçu par Discord : message envoyé sous l’identité d’El Zobbot'} à ${hhmm}.`,
+        ...(jump && { jump }),
+      });
       key.current = newKey();
       setContent('');
       setEmbeds([]);
@@ -1444,9 +1458,10 @@ function Composer({
       setRoles([]);
       onSent();
     } else {
-      key.current = r.status === 429 || r.status === 0 || r.status >= 500 ? key.current : newKey();
+      const retryable = r.status === 429 || r.status === 0 || r.status >= 500;
+      key.current = retryable ? key.current : newKey();
       if (r.status === 422) await doPreview();
-      setMsg({ tone: 'bad', text: failureText(r) });
+      setMsg({ tone: 'bad', text: failureText(r), retry: retryable });
     }
   }
 
@@ -1646,7 +1661,34 @@ function Composer({
         )}
       </div>
       {files.length > 0 && (
-        <p className="text-xs text-dim">Pièces jointes : {files.map((f) => f.name).join(', ')} (types et poids vérifiés à l’envoi)</p>
+        <ul className="flex flex-wrap gap-2 text-xs text-dim" aria-label="Pièces jointes">
+          {previews.map((p, i) => (
+            <li key={`${p.name}-${i}`} className="flex items-center gap-2 rounded-lg border border-line p-1.5">
+              {p.url ? (
+                // eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) d'un fichier choisi par l'utilisateur
+                <img src={p.url} alt="" width={40} height={40} className="size-10 rounded object-cover" />
+              ) : (
+                <span aria-hidden="true" className="flex size-10 items-center justify-center rounded bg-white/5">
+                  ▤
+                </span>
+              )}
+              <span className="max-w-40 truncate">{p.name}</span>
+              <span>{Math.max(1, Math.round(p.size / 1024))} Ko</span>
+              <button
+                type="button"
+                className="btn-quiet !px-2 !py-1"
+                aria-label={`Retirer ${p.name}`}
+                onClick={() => {
+                  setFiles((fs) => fs.filter((_, j) => j !== i));
+                  setPreview(null);
+                }}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+          <li className="self-center">types et poids vérifiés à l’envoi</li>
+        </ul>
       )}
 
       {!editing && (
@@ -1727,6 +1769,22 @@ function Composer({
       {msg && (
         <p role="status" className={`text-sm ${msg.tone === 'ok' ? 'text-emerald-300' : 'text-signal'}`}>
           {msg.text}
+          {msg.jump && (
+            <>
+              {' '}
+              <a className="underline" href={msg.jump} target="_blank" rel="noreferrer noopener">
+                Voir sur Discord
+              </a>
+            </>
+          )}
+          {msg.retry && (
+            <>
+              {' '}
+              <button type="button" className="btn !py-1" disabled={busy} onClick={() => void doSend()}>
+                Réessayer l’envoi (sans doublon)
+              </button>
+            </>
+          )}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
