@@ -1,3 +1,4 @@
+import type { PrismaClient } from '@robrun/db';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
 import { failure, type CenterActor, type CenterDeps, type CenterFailure } from '../discord-center/context';
@@ -516,4 +517,16 @@ export async function ticketStats(deps: CenterDeps, viewer: TicketViewer) {
     overdue: by((t) => t.firstResponseOverdue || t.resolveOverdue),
     averageResolutionMinutes: avg,
   };
+}
+
+/**
+ * Identifiants des salons de tickets de catégories CONFIDENTIELLES (13.7.6) : à exclure des statistiques par salon et de
+ * l'historique des modifications, qui ne doivent révéler ni leur existence ni leur nom technique.
+ */
+export async function confidentialTicketChannelIds(prisma: PrismaClient): Promise<Set<string>> {
+  const rows = await prisma.ticket.findMany({
+    where: { channelId: { not: null }, category: { confidential: true } },
+    select: { channelId: true },
+  });
+  return new Set(rows.flatMap((r) => (r.channelId ? [r.channelId] : [])));
 }

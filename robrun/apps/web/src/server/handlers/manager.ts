@@ -9,6 +9,7 @@ import {
   changeTicket,
   channelInputSchema,
   communityDashboard,
+  confidentialTicketChannelIds,
   compareConfigs,
   compareTwoRoles,
   createBackup,
@@ -455,10 +456,11 @@ const ACTIONS: Record<string, Action> = {
     perms: P.stats,
     run: async (c) => {
       const channels = await c.deps.discord.listManagedChannels(c.deps.config.guildId).catch(() => []);
+      const hidden = await confidentialTicketChannelIds(c.deps.prisma);
       const d = await communityDashboard(c.deps.prisma, {
         days: Number(q(c, 'days')) || 30,
         now: c.deps.now(),
-        channelNames: new Map(channels.map((x) => [x.id, x.name])),
+        channelNames: new Map(channels.map((x) => [x.id, hidden.has(x.id) ? 'Salon confidentiel' : x.name])),
       });
       return { ok: true, dashboard: d };
     },

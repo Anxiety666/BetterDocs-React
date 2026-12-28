@@ -3,6 +3,7 @@ import { discordFailure, failure } from '../discord-center/context';
 import type { DiscordChannelWrite, DiscordRoleWrite } from '../discord/types';
 import { discordReason, runWrite, type ManagerContext, type ManagerResult } from './context';
 import { parseBits } from './bits';
+import { confidentialTicketChannelIds } from './tickets';
 import { checkRoleEdit } from './role-policy';
 import {
   captureSnapshot,
@@ -144,16 +145,19 @@ export async function structureHistory(ctx: ManagerContext, take = 100) {
     take: Math.min(Math.max(take, 1), 200),
     select: { id: true, action: true, actorName: true, targetType: true, targetId: true, createdAt: true },
   });
+  const hidden = await confidentialTicketChannelIds(ctx.deps.prisma);
   return {
     ok: true as const,
-    history: rows.map((r) => ({
-      id: r.id,
-      action: r.action,
-      actor: r.actorName,
-      targetType: r.targetType,
-      targetId: r.targetId,
-      at: r.createdAt.toISOString(),
-    })),
+    history: rows
+      .filter((r) => !(r.targetId && hidden.has(r.targetId)))
+      .map((r) => ({
+        id: r.id,
+        action: r.action,
+        actor: r.actorName,
+        targetType: r.targetType,
+        targetId: r.targetId,
+        at: r.createdAt.toISOString(),
+      })),
   };
 }
 
