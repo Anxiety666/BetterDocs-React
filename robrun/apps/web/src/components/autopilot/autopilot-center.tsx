@@ -283,7 +283,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         </h2>
         <div role="radiogroup" aria-labelledby="ap-mode" className="mt-3 grid gap-3 md:grid-cols-3">
           {MODE_ORDER.map((m) => (
-            <label key={m} className={`tile cursor-pointer p-3 ${mode === m ? 'ring' : ''}`}>
+            <label key={m} className={`tile cursor-pointer p-3 ${mode === m ? 'outline outline-2 outline-fg/70' : ''}`}>
               <input
                 type="radio"
                 name="ap-mode"
@@ -310,7 +310,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         </p>
         <div className="mt-2 grid gap-2 md:grid-cols-3">
           {(Object.keys(dash.autonomy) as Autonomy[]).map((level) => (
-            <label key={level} className={`tile cursor-pointer p-3 ${s.autonomy === level ? 'ring' : ''}`}>
+            <label key={level} className={`tile cursor-pointer p-3 ${s.autonomy === level ? 'outline outline-2 outline-fg/70' : ''}`}>
               <input
                 type="radio"
                 name="ap-autonomy"
