@@ -185,7 +185,7 @@ const buildPoll = (env: BuildEnv): BuildResult => {
     title: 'Sondage du clan',
     color: AUTOMATION_COLORS.info,
     siteName: env.siteName,
-    description: `${tpl.question}\n\nVotez avec le sondage ci-dessous (${hours} h). Les réponses sont anonymes pour le clan.`,
+    description: `${tpl.question}\n\nVotez avec le sondage ci-dessous (${hours} h). Les votes sont visibles par les membres du salon.`,
   });
   return send(
     {

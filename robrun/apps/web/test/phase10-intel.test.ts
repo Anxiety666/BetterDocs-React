@@ -645,7 +645,7 @@ describe('10 — automatisations « renseignements » : désactivées, ciblées,
       const holders = await rolesHoldingAll(db(), def.audience.perms);
       return automationTargetVerdictFor(ctx, def, { channelId: ch, roleIds: [] }, holders);
     };
-    const PUBLIC = ['game_opening_soon', 'game_server_opened', 'game_news', 'game_summary', 'game_daily_tip'];
+    const PUBLIC = ['game_opening_soon', 'game_server_opened', 'game_news', 'game_summary', 'game_daily_tip', 'community_poll'];
     const RESTRICTED = AUTOMATIONS.filter((d) => !PUBLIC.includes(keyOf(d))).map((d) => keyOf(d));
     expect(
       AUTOMATIONS.filter((d) => d.audience.public)
