@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { formatDate } from '@/lib/format';
@@ -93,6 +94,7 @@ interface Snapshot {
   variables: Record<string, string>;
   deliveryLabels: Record<'full' | 'anonymous', string>;
   available: boolean;
+  discord: DiscordLinkState;
   cards: Card[];
   channels: { id: string; name: string; botCanPost: boolean }[];
   suitable: Record<string, string[]>;
@@ -843,7 +845,11 @@ function AutomationCard({
                     ? 'Salon idéal : visible des seuls rôles rappelés.'
                     : 'Salon idéal : visible des seuls rôles autorisés à consulter ces informations. Le bot revérifie le salon à chaque envoi.'}
               </p>
-              {!snap.available && <p className="hint !text-gold">Discord injoignable : la liste des salons est incomplète.</p>}
+              {!snap.available && (
+                <p className="hint !text-gold">
+                  Liste des salons indisponible : la raison exacte et le bouton « Réessayer » sont affichés en haut de la page.
+                </p>
+              )}
             </div>
             {card.roles !== 'none' && (
               <fieldset>
@@ -1644,10 +1650,15 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'error'>('all');
   const [wizard, setWizard] = useState(false);
   const [models, setModels] = useState<{ items: ModelItem[]; styles: ModelStyle[] } | null>(null);
+  const [reading, setReading] = useState(false);
+  const [lastOk, setLastOk] = useState<string | null>(null);
   const load = useCallback(async () => {
+    setReading(true);
     const r = await api<Snapshot>('/api/admin/automation', csrfToken);
+    setReading(false);
     if (r.ok) {
       setError(null);
+      if (r.data.discord.ok) setLastOk(r.data.discord.syncedAt);
       setSnap(r.data);
       setVersion((v) => v + 1);
     } else setError(r.message);
@@ -1685,6 +1696,7 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const BOT = { connected: 'Connecté', disconnected: 'Déconnecté', unknown: 'Inconnu' } as const;
   return (
     <div className="space-y-6">
+      <DiscordLinkStatus state={snap.discord} onRetry={() => void load()} busy={reading} lastOk={lastOk} />
       <section aria-label="Tableau de bord" className="space-y-3">
         <div className="card grid grid-cols-3 divide-white/5 p-1 sm:grid-cols-6 sm:divide-x">
           <Tile label="Actives" value={activeCount} />

@@ -11,6 +11,8 @@ import {
   setAnnouncementChannelId,
   DiscordApiError,
   DiscordUnavailableError,
+  describeDiscordFailure,
+  type ChannelReadFailure,
   type ChannelContext,
   type DiscordPublishRequest,
   type PublishCheck,
@@ -55,18 +57,44 @@ export function refusalMessage(check: Extract<PublishCheck, { ok: false }>): str
 export type DiscordTarget =
   { ok: true; request: DiscordPublishRequest; channelName: string; warnings: string[] } | { ok: false; response: Response };
 
-/** Lit le contexte Discord (frais). Panne : 503, jamais une décision sans données. */
-export async function loadContextOr503(deps: Deps): Promise<{ ok: true; ctx: ChannelContext } | { ok: false; response: Response }> {
+export type ContextLoad =
+  | { ok: true; ctx: ChannelContext; syncedAt: string; skipped: number }
+  | { ok: false; response: Response; failure: ChannelReadFailure; syncedAt: null };
+
+/**
+ * Lit le contexte Discord (frais). Panne : 503 AVEC la raison exacte (famille, statut HTTP, code Discord, appel, que faire) : jamais
+ * un « injoignable » générique (13.7.6). Jamais de décision sans données. Même lecture pour tous les sélecteurs de salons du site.
+ */
+export async function loadContextOr503(deps: Deps): Promise<ContextLoad> {
   try {
-    return { ok: true, ctx: await loadChannelContext(deps.discord, deps.config.guildId) };
+    const ctx = await loadChannelContext(deps.discord, deps.config.guildId);
+    return { ok: true, ctx, syncedAt: deps.now().toISOString(), skipped: deps.discord.lastChannelListSkipped };
   } catch (error) {
-    if (error instanceof DiscordUnavailableError || error instanceof DiscordApiError)
+    if (error instanceof DiscordUnavailableError || error instanceof DiscordApiError) {
+      const failure = describeDiscordFailure(error);
       return {
         ok: false,
-        response: apiError(503, 'discord_indisponible', 'Discord est injoignable : impossible de vérifier le salon pour le moment.'),
+        failure,
+        syncedAt: null,
+        response: jsonResponse(
+          {
+            erreur: 'discord_indisponible',
+            message: `${failure.label} : ${failure.what} ${failure.how}`,
+            echec: failure,
+          },
+          503,
+        ),
       };
+    }
     throw error;
   }
+}
+
+/** État de lecture des salons pour l'interface (raison exacte, dernière synchronisation) : même forme pour tous les sélecteurs. */
+export function discordLinkState(loaded: ContextLoad, channelCount: number) {
+  return loaded.ok
+    ? { ok: true as const, syncedAt: loaded.syncedAt, skipped: loaded.skipped, channelCount }
+    : { ok: false as const, syncedAt: null, failure: loaded.failure, skipped: 0, channelCount: 0 };
 }
 
 /**
@@ -206,6 +234,7 @@ export async function handleGetAnnouncementDiscord(deps: Deps, req: Request): Pr
     canManage,
     channelId,
     available: loaded.ok,
+    discord: discordLinkState(loaded, loaded.ok ? loaded.ctx.channels.length : 0),
     channels: loaded.ok ? describeChannels(loaded.ctx) : [],
     botRequirements: ['Voir le salon', 'Envoyer des messages', 'Intégrer des liens'],
   });

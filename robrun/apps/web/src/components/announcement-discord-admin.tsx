@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
@@ -16,6 +17,7 @@ interface Snapshot {
   canManage: boolean;
   channelId: string | null;
   available: boolean;
+  discord: DiscordLinkState;
   channels: Channel[];
   botRequirements: string[];
 }
@@ -75,9 +77,7 @@ export function AnnouncementDiscordAdmin({ csrfToken }: { csrfToken: string }) {
       {!snap && !error && <Loading />}
       {snap && (
         <>
-          {!snap.available && (
-            <p className="hint !text-gold">Discord est injoignable : la liste des salons n&apos;a pas pu être chargée.</p>
-          )}
+          {!snap.available && <DiscordLinkStatus state={snap.discord} onRetry={() => void load()} />}
           <div>
             <label htmlFor="ann-channel" className="label">
               Salon de destination

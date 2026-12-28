@@ -116,6 +116,10 @@ export async function handleGetAutomation(deps: Deps, req: Request): Promise<Res
     canAdvanced: g.ctx.permissions.has('automation.advanced'),
     isOwner: g.ctx.isOwner,
     available: loaded.ok,
+    // 13.7.6 : jamais un « injoignable » générique : famille, statut, code Discord, appel, que faire ; date de la dernière lecture réussie.
+    discord: loaded.ok
+      ? { ok: true, syncedAt: loaded.syncedAt, skipped: loaded.skipped, channelCount: channels.length }
+      : { ok: false, syncedAt: null, failure: loaded.failure, skipped: 0, channelCount: 0 },
     cards,
     channels: channels.map((c) => ({ id: c.id, name: c.name, botCanPost: c.botCanPost })),
     suitable,

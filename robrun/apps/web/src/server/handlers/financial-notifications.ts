@@ -15,7 +15,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse } from '../guard';
-import { loadContextOr503, refusalMessage } from './announcement-discord';
+import { discordLinkState, loadContextOr503, refusalMessage } from './announcement-discord';
 import { readJson } from './http';
 
 const AREA = ['admin.access', 'settings.view'] as const;
@@ -40,6 +40,7 @@ export async function handleGetFinancialNotifications(deps: Deps, req: Request):
     canManage: g.ctx.permissions.has('settings.manage'),
     settings: await getFinancialNotificationSettings(deps.prisma),
     available: loaded.ok,
+    discord: discordLinkState(loaded, loaded.ok ? loaded.ctx.channels.length : 0),
     channels: loaded.ok ? await describeWithAudience(deps, loaded.ctx) : [],
     botRequirements: ['Voir le salon', 'Envoyer des messages', 'Intégrer des liens'],
     errorLabels: ERROR_LABELS,

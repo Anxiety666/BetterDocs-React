@@ -37,10 +37,16 @@ export class DiscordApiError extends Error {
  * Discord est injoignable ou inexploitable (réseau, délai dépassé, 5xx, limite de débit trop longue, réponse invalide).
  * Les appelants doivent TRAITER CETTE ERREUR COMME « NON VÉRIFIÉ » et ne jamais accorder de privilège.
  */
+export type DiscordUnavailableReason = 'network' | 'rate_limit' | 'server_error' | 'invalid_response' | 'unknown';
+
 export class DiscordUnavailableError extends Error {
   constructor(
     message: string,
     public override readonly cause?: unknown,
+    /** Cause précise (13.7.6) : jamais un « injoignable » générique. `status` = statut HTTP reçu, s'il y en a un. */
+    public readonly reason: DiscordUnavailableReason = 'unknown',
+    public readonly status?: number,
+    public readonly route?: string,
   ) {
     super(message);
     this.name = 'DiscordUnavailableError';
@@ -251,6 +257,9 @@ export class DiscordClient {
 
   // ---------------------------------------------------------------- salons et messages (annonces, phase 6)
 
+  /** Éléments écartés (forme inattendue) lors de la dernière lecture de la liste des salons : diagnostic seulement. */
+  lastChannelListSkipped = 0;
+
   /** Salons textuels (texte et annonces) avec leurs surcharges de permissions. Les autres types (vocal, forum, catégorie…) sont ignorés. */
   async listGuildTextChannels(guildId: string): Promise<DiscordChannelData[]> {
     this.assertSnowflake(guildId);
@@ -261,26 +270,41 @@ export class DiscordClient {
       auth: this.botAuth(),
     });
     if (!Array.isArray(data)) throw new DiscordUnavailableError('Liste de salons invalide');
+    // 13.7.6 : une entrée inattendue (type récent, surcharge étrangère, nom absent) ne fait PLUS échouer toute la liste :
+    // elle est écartée et comptée. Seule une réponse qui n'est pas un tableau reste une panne.
+    this.lastChannelListSkipped = 0;
     const out: DiscordChannelData[] = [];
     for (const raw of data) {
       const c = raw as Record<string, unknown> | null;
-      if (typeof c?.id !== 'string' || !isSnowflake(c.id) || typeof c.name !== 'string')
-        throw new DiscordUnavailableError('Salon invalide');
-      if (c.type !== 0 && c.type !== 5) continue;
-      const overwrites = Array.isArray(c.permission_overwrites) ? c.permission_overwrites : [];
+      if (!c || typeof c !== 'object' || (c.type !== 0 && c.type !== 5)) continue;
+      if (typeof c.id !== 'string' || !isSnowflake(c.id) || typeof c.name !== 'string') {
+        this.lastChannelListSkipped++;
+        continue;
+      }
+      const rawOverwrites = Array.isArray(c.permission_overwrites) ? c.permission_overwrites : [];
+      const bits = (v: unknown) => (typeof v === 'string' && /^\d{1,20}$/.test(v) ? v : '0');
+      const overwrites: DiscordChannelData['overwrites'] = [];
+      let sound = true;
+      for (const o of rawOverwrites) {
+        const w = o as Record<string, unknown> | null;
+        if (!w || typeof w.id !== 'string' || !isSnowflake(w.id) || (w.type !== 0 && w.type !== 1)) {
+          sound = false;
+          break;
+        }
+        overwrites.push({ id: w.id, type: w.type === 0 ? 'role' : 'member', allow: bits(w.allow), deny: bits(w.deny) });
+      }
+      // Sécurité : une surcharge illisible pourrait être un REFUS ; le salon est donc écarté (jamais présumé public), pas la liste entière.
+      if (!sound) {
+        this.lastChannelListSkipped++;
+        continue;
+      }
       out.push({
         id: c.id,
         name: c.name,
         type: c.type,
         position: Number(c.position) || 0,
         parentId: typeof c.parent_id === 'string' ? c.parent_id : null,
-        overwrites: overwrites.map((o) => {
-          const w = o as Record<string, unknown>;
-          if (typeof w.id !== 'string' || !isSnowflake(w.id) || (w.type !== 0 && w.type !== 1))
-            throw new DiscordUnavailableError('Surcharge de permission invalide');
-          const bits = (v: unknown) => (typeof v === 'string' && /^\d{1,20}$/.test(v) ? v : '0');
-          return { id: w.id, type: w.type === 0 ? ('role' as const) : ('member' as const), allow: bits(w.allow), deny: bits(w.deny) };
-        }),
+        overwrites,
       });
     }
     return out;
@@ -1027,7 +1051,13 @@ export class DiscordClient {
           await this.sleep(Math.min(250 * 2 ** attempt, 2_000));
           continue;
         }
-        throw new DiscordUnavailableError('Discord est injoignable', err);
+        throw new DiscordUnavailableError(
+          'Discord est injoignable',
+          err,
+          'network',
+          undefined,
+          `${spec.method} ${spec.path.split('?')[0]}`,
+        );
       }
 
       this.recordRateLimit(spec.bucketKey, response);
@@ -1038,7 +1068,13 @@ export class DiscordClient {
         if (body.global || response.headers.get('x-ratelimit-global')) this.globalReadyAt = this.now() + retryAfterMs;
         else this.bucketReadyAt.set(spec.bucketKey, this.now() + retryAfterMs);
         if (retryAfterMs > this.opts.maxWaitMs || attempt++ >= this.opts.maxRetries) {
-          throw new DiscordUnavailableError('Limite de requêtes Discord atteinte');
+          throw new DiscordUnavailableError(
+            'Limite de requêtes Discord atteinte',
+            undefined,
+            'rate_limit',
+            429,
+            `${spec.method} ${spec.path.split('?')[0]}`,
+          );
         }
         continue; // l'attente a lieu dans waitForBudget
       }
@@ -1048,7 +1084,13 @@ export class DiscordClient {
           await this.sleep(Math.min(250 * 2 ** attempt, 2_000));
           continue;
         }
-        throw new DiscordUnavailableError(`Discord a répondu ${response.status}`);
+        throw new DiscordUnavailableError(
+          `Discord a répondu ${response.status}`,
+          undefined,
+          'server_error',
+          response.status,
+          `${spec.method} ${spec.path.split('?')[0]}`,
+        );
       }
 
       if (response.ok) {
@@ -1056,7 +1098,13 @@ export class DiscordClient {
         try {
           return (await response.json()) as T;
         } catch (err) {
-          throw new DiscordUnavailableError('Réponse Discord illisible', err);
+          throw new DiscordUnavailableError(
+            'Réponse Discord illisible',
+            err,
+            'invalid_response',
+            response.status,
+            `${spec.method} ${spec.path.split('?')[0]}`,
+          );
         }
       }
 
@@ -1084,7 +1132,7 @@ export class DiscordClient {
     const readyAt = Math.max(this.globalReadyAt, this.bucketReadyAt.get(bucketKey) ?? 0);
     const wait = readyAt - this.now();
     if (wait <= 0) return;
-    if (wait > this.opts.maxWaitMs) throw new DiscordUnavailableError('Limite de requêtes Discord atteinte');
+    if (wait > this.opts.maxWaitMs) throw new DiscordUnavailableError('Limite de requêtes Discord atteinte', undefined, 'rate_limit', 429);
     await this.sleep(wait);
   }
 

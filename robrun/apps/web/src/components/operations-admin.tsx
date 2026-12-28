@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
 import { useFeedback } from './feedback';
@@ -17,6 +18,7 @@ interface Settings {
   channelId: string | null;
   reminderOffsets: number[];
   available: boolean;
+  discord: DiscordLinkState;
   channels: { id: string; name: string }[];
 }
 interface Draft {
@@ -447,7 +449,7 @@ function SettingsPanel({ csrf, onSaved }: { csrf: string; onSaved: (s: Settings)
   return (
     <div className="card space-y-4 p-5">
       <h2 className="text-base font-display font-medium">Réglages</h2>
-      {!s.available && <p className="hint !text-gold">Discord est injoignable : la liste des salons n’est pas disponible.</p>}
+      {!s.available && <DiscordLinkStatus state={s.discord} onRetry={() => window.location.reload()} />}
       <div>
         <label htmlFor="s-chan" className="label">
           Salon Discord des opérations

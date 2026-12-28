@@ -22,7 +22,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
-import { loadContextOr503 } from './announcement-discord';
+import { discordLinkState, loadContextOr503 } from './announcement-discord';
 import { readJson, validationError } from './http';
 
 /**
@@ -119,6 +119,7 @@ export async function handleGetDepartures(deps: Deps, req: Request): Promise<Res
     guildId: deps.config.guildId,
     offsets: REMINDER_OFFSETS.map((o) => ({ value: o, label: REMINDER_LABELS[o] })),
     available: loaded.ok,
+    discord: discordLinkState(loaded, loaded.ok ? loaded.ctx.channels.length : 0),
     channels: loaded.ok ? describeChannels(loaded.ctx) : [],
   });
 }

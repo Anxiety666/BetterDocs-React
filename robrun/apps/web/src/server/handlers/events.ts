@@ -28,7 +28,7 @@ import {
 import { z } from 'zod';
 import type { Deps } from '../deps';
 import { apiError, guardApi, jsonResponse, type AuthContext } from '../guard';
-import { loadContextOr503 } from './announcement-discord';
+import { discordLinkState, loadContextOr503 } from './announcement-discord';
 import { parseQuery, readJson, validationError } from './http';
 
 const ID = /^[a-z0-9]{20,32}$/;
@@ -428,6 +428,7 @@ export async function handleGetEventSettings(deps: Deps, req: Request): Promise<
     ...(await getEventSettings(deps.prisma)),
     offsets: REMINDER_OFFSETS,
     available: loaded.ok,
+    discord: discordLinkState(loaded, loaded.ok ? loaded.ctx.channels.length : 0),
     channels: loaded.ok ? describeChannels(loaded.ctx) : [],
   });
 }

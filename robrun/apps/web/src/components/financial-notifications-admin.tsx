@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { GameIcon } from '@/components/ui/game-icon';
 import { NOTIF_ICON } from '@/lib/premium-art';
 import { useCallback, useEffect, useState } from 'react';
@@ -32,6 +33,7 @@ interface Snapshot {
   canManage: boolean;
   settings: Settings;
   available: boolean;
+  discord: DiscordLinkState;
   channels: Channel[];
   botRequirements: string[];
 }
@@ -193,7 +195,7 @@ export function FinancialNotificationsAdmin({ csrfToken }: { csrfToken: string }
           {snap.botRequirements.join(', ')}. Une panne de Discord n’annule jamais une opération : l’envoi est réessayé plus tard.
         </p>
       </div>
-      {!snap.available && <p className="hint !text-gold">Discord est injoignable : la liste des salons n’a pas pu être chargée.</p>}
+      {!snap.available && <DiscordLinkStatus state={snap.discord} onRetry={() => void load()} />}
 
       {(['additions', 'withdrawals'] as const).map((k) => (
         <div key={k} className="space-y-2 rounded-lg border border-line p-4">

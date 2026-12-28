@@ -1,5 +1,6 @@
 'use client';
 
+import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { Field } from './ui/setting';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -41,6 +42,7 @@ interface Payload {
   settings: { channelId: string | null; reminderOffsets: number[] };
   offsets: { value: number; label: string }[];
   available: boolean;
+  discord: DiscordLinkState;
   channels: { id: string; name: string; botCanPost: boolean }[];
 }
 interface Form {
@@ -458,7 +460,7 @@ export function DeparturesAdmin({ csrfToken, roles }: { csrfToken: string; roles
                 </option>
               ))}
             </select>
-            {!data.available && <p className="hint">Discord est injoignable : la liste des salons n’est pas disponible.</p>}
+            {!data.available && <DiscordLinkStatus state={data.discord} onRetry={() => void load()} />}
           </Field>
           <fieldset className="rounded-lg border border-line bg-panel-2 p-3">
             <legend className="label px-1">Rappels avant le départ</legend>
