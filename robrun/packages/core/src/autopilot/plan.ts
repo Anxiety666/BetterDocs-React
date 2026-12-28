@@ -476,6 +476,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
     const step = slotOfAuto.get(def.key) ?? null;
     const existing = configuredAutomations(def, input.configs);
     const included = isIncluded(def.key);
+    const perDayKind: AutomationStep['perDayKind'] = def.schedule === 'interval' ? 'max' : 'scheduled';
     const merged = { ...(preset?.params ?? {}), ...(custom.params[def.key] ?? {}) };
     const checkedParams = normalizeParams(def, merged);
     if (!checkedParams.ok) ignored.push(`Réglage « ${checkedParams.field} » de « ${def.label} » invalide : valeur recommandée conservée.`);
@@ -501,7 +502,7 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       next: [] as { at: string; outcome: string }[],
       preview: previewOf(def.key, input.siteName ?? 'Site'),
       perDay: perDayOf(def.schedule, effParams),
-      perDayKind: def.schedule === 'interval' ? 'max' : 'scheduled',
+      perDayKind,
     };
     const reasons: string[] = [];
     let state: AutomationState;
