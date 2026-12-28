@@ -294,6 +294,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
     if (r.ok) {
       setOv(r.data);
       setFavorites(r.data.prefs.favorites);
+      for (const [k, v] of Object.entries(r.data.prefs.lastRead)) if (!lastReadRef.current.has(k)) lastReadRef.current.set(k, v);
       setLastRead((m) => ({ ...r.data.prefs.lastRead, ...m }));
       setError(null);
       setConnected(true);
@@ -307,11 +308,14 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
     void load();
   }, [load]);
 
+  const lastReadRef = useRef(new Map<string, string>());
   const channel = ov?.channels.find((c) => c.id === sel) ?? null;
 
   const markRead = useCallback(
     (channelId: string, messageId: string | null) => {
       if (!messageId) return;
+      if (!newer(messageId, lastReadRef.current.get(channelId))) return;
+      lastReadRef.current.set(channelId, messageId);
       setLastRead((m) => (newer(messageId, m[channelId]) ? { ...m, [channelId]: messageId } : m));
       void api(`/api/admin/discord/prefs`, csrfToken, { method: 'PUT', json: { op: 'read', channelId, messageId } });
     },
