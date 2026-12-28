@@ -400,6 +400,17 @@ export const ROUTES = [
     icon: 'cog',
   },
   {
+    href: '/admin/autopilot',
+    label: 'SMART AUTOPILOT',
+    description:
+      'Analyser le serveur Discord, proposer un plan d’installation personnalisé, créer les salons manquants et configurer toutes les automatisations en quelques clics, avec sauvegarde et restauration.',
+    requires: ['admin.access', 'automation.view', 'discord.channels.manage'],
+    section: 'admin',
+    group: 'admin-site',
+    navLabel: 'Autopilot',
+    icon: 'bot',
+  },
+  {
     href: '/admin/serveur',
     label: 'DISCORD SERVER MANAGER',
     description:

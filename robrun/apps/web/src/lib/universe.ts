@@ -37,7 +37,7 @@ export const UNIVERSES: Record<UniverseId, Universe> = {
 
 /** Univers d'une page, d'après son adresse. */
 export function universeOf(href: string): UniverseId {
-  if (href.startsWith('/admin/discord') || href.startsWith('/admin/serveur')) return 'discord';
+  if (href.startsWith('/admin/discord') || href.startsWith('/admin/serveur') || href.startsWith('/admin/autopilot')) return 'discord';
   if (href.startsWith('/admin')) return 'admin';
   if (href.startsWith('/progression')) return 'progress';
   if (href.startsWith('/commandement')) return 'command';

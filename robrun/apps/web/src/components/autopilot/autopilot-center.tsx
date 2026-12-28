@@ -1,0 +1,744 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { InstallPlan, AutomationStep, SlotStep } from '@robrun/core/src/autopilot/plan';
+import { api } from '@/lib/client-api';
+import { Icon } from '../icons';
+import { DiscordEmbedPreview } from '../discord-embed-preview';
+import { Empty, ErrorBox, Loading } from '../ui/states';
+
+/**
+ * SMART AUTOPILOT : tableau de bord, plan d'installation personnalisé, aperçu des messages, application, sauvegardes et journal des
+ * décisions. Aucune règle ici : tout est calculé et revérifié par le cœur (`@robrun/core`, types importés SANS code serveur).
+ */
+const BASE = '/api/admin/autopilot';
+type Mode = 'ESSENTIAL' | 'BALANCED' | 'COMPLETE';
+type Autonomy = 'OFF' | 'PROPOSE' | 'SAFE';
+
+interface Row {
+  key: string;
+  label: string;
+  group: string;
+  slot: string | null;
+  state: string;
+  enabled: boolean;
+  channelId: string | null;
+  next: string | null;
+  failures: number;
+  autoStopped: boolean;
+}
+interface Dash {
+  settings: { mode: Mode; autonomy: Autonomy; suspended: boolean; lastAnalysisAt: string | null; lastAppliedAt: string | null };
+  rows: Row[];
+  decisions: { id: string; kind: string; summary: string; auto: boolean; actor: string; at: string }[];
+  snapshots: { id: string; label: string; kind: string; at: string }[];
+  bot: { state: string; reason: string | null; lastHeartbeatAt: string | null };
+  totals: { active: number; inactive: number; attention: number };
+  autonomy: Record<Autonomy, { label: string; help: string }>;
+}
+interface Issue {
+  code: string;
+  severity: 'critical' | 'warning' | 'info';
+  automationKey?: string;
+  message: string;
+  fix?: string;
+}
+interface Analysis {
+  plan: InstallPlan;
+  writeEnabled: boolean;
+}
+interface ApplyReport {
+  createdCategories: { name: string }[];
+  channels: { name: string; action: string; ok: boolean; message: string }[];
+  automations: { key?: string; label?: string; ok?: boolean; message: string }[];
+  skipped: string[];
+}
+
+const newKey = () => `k${crypto.randomUUID().replace(/-/g, '')}`.slice(0, 40);
+const dateFr = (iso: string | null) =>
+  iso ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Paris' }).format(new Date(iso)) : '—';
+const MODE_ORDER: Mode[] = ['ESSENTIAL', 'BALANCED', 'COMPLETE'];
+const MODE_TEXT: Record<Mode, { label: string; help: string }> = {
+  ESSENTIAL: { label: 'Essentiel', help: 'Seulement les notifications importantes. Peu de salons, aucun bruit.' },
+  BALANCED: { label: 'Équilibré', help: 'Recommandé pour le clan : l’utile sans saturer les salons.' },
+  COMPLETE: { label: 'Complet', help: 'Toutes les fonctions utiles compatibles avec votre serveur.' },
+};
+const STATE_TEXT: Record<AutomationStep['state'], { mark: string; label: string }> = {
+  ready: { mark: '●', label: 'Prête' },
+  already: { mark: '✓', label: 'Déjà configurée' },
+  blocked: { mark: '▲', label: 'Bloquée' },
+  decision: { mark: '?', label: 'Votre décision' },
+  excluded: { mark: '○', label: 'Hors de ce mode' },
+};
+const ACTION_TEXT: Record<SlotStep['action'], string> = {
+  reuse: 'Salon existant réutilisé',
+  create: 'Salon à créer',
+  blocked: 'Bloqué',
+  optional: 'Facultatif',
+  unused: 'Inutile',
+};
+const CATEGORY_TITLE: Record<string, string> = {
+  info: 'INFORMATIONS',
+  operations: 'OPÉRATIONS',
+  progression: 'PROGRESSION',
+  communaute: 'COMMUNAUTÉ',
+  gestion: 'GESTION DU CLAN',
+  technique: 'TECHNIQUE — ACCÈS RESTREINT',
+};
+
+export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string; canManage: boolean; canAdvanced: boolean }) {
+  const [dash, setDash] = useState<Dash | null>(null);
+  const [issues, setIssues] = useState<Issue[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ tone: 'ok' | 'warn'; text: string } | null>(null);
+  const [mode, setMode] = useState<Mode>('BALANCED');
+  const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [optional, setOptional] = useState<string[]>([]);
+  const [activate, setActivate] = useState(true);
+  const [report, setReport] = useState<ApplyReport | null>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [confirmSuspend, setConfirmSuspend] = useState(false);
+
+  const loadDash = useCallback(async () => {
+    const r = await api<Dash>(`${BASE}/dashboard`, csrf);
+    if (!r.ok) {
+      setError(r.message);
+      return;
+    }
+    setError(null);
+    setDash(r.data);
+    setMode(r.data.settings.mode);
+    const i = await api<{ issues: Issue[] }>(`${BASE}/issues`, csrf);
+    if (i.ok) setIssues(i.data.issues);
+  }, [csrf]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chargement au montage
+    void loadDash();
+  }, [loadDash]);
+
+  async function run<T>(name: string, fn: () => Promise<{ ok: true; data: T } | { ok: false; message: string }>, done: (d: T) => void) {
+    setBusy(name);
+    setNotice(null);
+    const r = await fn();
+    setBusy(null);
+    if (!r.ok) setNotice({ tone: 'warn', text: r.message });
+    else done(r.data);
+  }
+
+  const analyze = (m: Mode = mode, opt: string[] = optional) =>
+    run(
+      'analyse',
+      () => api<Analysis>(`${BASE}/analyze`, csrf, { method: 'POST', json: { mode: m, optionalSlots: opt } }),
+      (d) => {
+        setAnalysis(d);
+        setReport(null);
+        setNotice({ tone: 'ok', text: 'Analyse terminée : rien n’a été modifié sur Discord.' });
+        void loadDash();
+      },
+    );
+
+  const apply = () => {
+    if (!analysis) return;
+    return run(
+      'installation',
+      () =>
+        api<{ report: ApplyReport }>(`${BASE}/apply`, csrf, {
+          method: 'POST',
+          json: { mode, optionalSlots: optional, activate, planHash: analysis.plan.hash, idempotencyKey: newKey() },
+        }),
+      (d) => {
+        setReport(d.report);
+        setAnalysis(null);
+        setNotice({ tone: 'ok', text: 'Installation appliquée. Une sauvegarde de la configuration précédente a été conservée.' });
+        void loadDash();
+      },
+    );
+  };
+
+  const post = (name: string, path: string, json: unknown, okText: string) =>
+    run(
+      name,
+      () => api<Record<string, unknown>>(`${BASE}/${path}`, csrf, { method: 'POST', json }),
+      () => {
+        setNotice({ tone: 'ok', text: okText });
+        void loadDash();
+      },
+    );
+
+  const selectedStep = useMemo(() => analysis?.plan.automations.find((step) => step.key === selected) ?? null, [analysis, selected]);
+
+  if (error && !dash) return <ErrorBox message={error} onRetry={() => void loadDash()} />;
+  if (!dash) return <Loading />;
+  const s = dash.settings;
+
+  return (
+    <div className="space-y-6">
+      <section aria-labelledby="ap-state" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <h2 id="ap-state" className="sr-only">
+          État général
+        </h2>
+        <StatusCard label="Automatisations actives" value={dash.totals.active} hint={`${dash.totals.inactive} inactive(s)`} tone="ok" />
+        <StatusCard
+          label="À surveiller"
+          value={dash.totals.attention + issues.filter((i) => i.severity !== 'info').length}
+          hint={issues.length ? `${issues.length} constat(s)` : 'Aucun problème détecté'}
+          tone={issues.some((i) => i.severity === 'critical') ? 'bad' : dash.totals.attention ? 'warn' : 'ok'}
+        />
+        <StatusCard
+          label="Bot El Zobbot"
+          value={dash.bot.state === 'connected' ? 'Connecté' : dash.bot.state === 'disconnected' ? 'Hors ligne' : 'Inconnu'}
+          hint={dash.bot.lastHeartbeatAt ? `Signal : ${dateFr(dash.bot.lastHeartbeatAt)}` : (dash.bot.reason ?? 'Aucun signal reçu')}
+          tone={dash.bot.state === 'connected' ? 'ok' : 'warn'}
+        />
+        <StatusCard
+          label="Dernière installation"
+          value={s.lastAppliedAt ? dateFr(s.lastAppliedAt) : 'Jamais'}
+          hint={s.suspended ? 'Automatisations SUSPENDUES' : `Analyse : ${dateFr(s.lastAnalysisAt)}`}
+          tone={s.suspended ? 'warn' : 'ok'}
+        />
+      </section>
+
+      {notice && (
+        <div role="status" className={`card p-3 text-sm ${notice.tone === 'ok' ? 'text-ok' : 'text-gold'}`}>
+          {notice.text}
+        </div>
+      )}
+
+      <section aria-labelledby="ap-actions" className="card p-4">
+        <h2 id="ap-actions" className="font-display text-lg font-medium">
+          Actions
+        </h2>
+        <p className="mt-0.5 text-sm text-dim">Rien n’est écrit sur Discord avant votre validation de l’aperçu complet.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button className="btn" disabled={busy !== null} onClick={() => void analyze()}>
+            <Icon name="search" className="size-4" /> Analyser mon serveur
+          </button>
+          <button className="btn" disabled={busy !== null} onClick={() => void analyze()}>
+            <Icon name="cog" className="size-4" /> Configurer les automatisations
+          </button>
+          <button className="btn" disabled={busy !== null} onClick={() => void analyze()}>
+            <Icon name="plus" className="size-4" /> Créer les salons manquants
+          </button>
+          <button className="btn" disabled={busy !== null} onClick={() => void analyze()}>
+            <Icon name="eye" className="size-4" /> Simuler l’installation complète
+          </button>
+          <button className="btn btn-primary" disabled={busy !== null || !canManage || !analysis} onClick={() => void apply()}>
+            <Icon name="check" className="size-4" /> Appliquer le plan sélectionné
+          </button>
+          <button
+            className="btn"
+            disabled={busy !== null || !canManage}
+            onClick={() => void post('réparation', 'repair', {}, 'Associations vérifiées et réparées quand c’était possible.')}
+          >
+            <Icon name="refresh" className="size-4" /> Réparer les associations manquantes
+          </button>
+          <button
+            className="btn"
+            disabled={busy !== null || !canManage}
+            onClick={() => document.getElementById('ap-snapshots')?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            <Icon name="history" className="size-4" /> Restaurer une configuration précédente
+          </button>
+          <button className="btn" disabled={busy !== null || !canManage} onClick={() => setConfirmSuspend(true)}>
+            <Icon name="lock" className="size-4" /> Suspendre toutes les automatisations
+          </button>
+        </div>
+        {!canManage && (
+          <p className="mt-2 text-sm text-dim">Votre rôle permet de consulter, pas d’appliquer (droits « automation.manage »).</p>
+        )}
+        {confirmSuspend && (
+          <div role="alertdialog" aria-label="Confirmer la suspension" className="mt-3 rounded-lg border border-line p-3 text-sm">
+            <p>
+              Toutes les automatisations seront désactivées. Une sauvegarde est créée d’abord : vous pourrez tout rétablir depuis «
+              Configurations précédentes ».
+            </p>
+            <div className="mt-2 flex gap-2">
+              <button
+                className="btn btn-primary"
+                disabled={busy !== null}
+                onClick={() => {
+                  setConfirmSuspend(false);
+                  void post('suspension', 'suspend', { confirm: true }, 'Toutes les automatisations sont suspendues.');
+                }}
+              >
+                Suspendre
+              </button>
+              <button className="btn" onClick={() => setConfirmSuspend(false)}>
+                Annuler
+              </button>
+            </div>
+          </div>
+        )}
+        {busy && (
+          <p role="status" className="mt-3 text-sm text-dim">
+            <span className="inline-block animate-pulse">●</span> Opération en cours ({busy})…
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="ap-mode" className="card p-4">
+        <h2 id="ap-mode" className="font-display text-lg font-medium">
+          Mode d’installation
+        </h2>
+        <div role="radiogroup" aria-labelledby="ap-mode" className="mt-3 grid gap-3 md:grid-cols-3">
+          {MODE_ORDER.map((m) => (
+            <label key={m} className={`tile cursor-pointer p-3 ${mode === m ? 'ring' : ''}`}>
+              <input
+                type="radio"
+                name="ap-mode"
+                className="sr-only"
+                checked={mode === m}
+                onChange={() => {
+                  setMode(m);
+                  setAnalysis(null);
+                  if (canManage) void api(`${BASE}/settings`, csrf, { method: 'POST', json: { mode: m } });
+                }}
+              />
+              <span className="font-medium">
+                {mode === m ? '● ' : '○ '}
+                {MODE_TEXT[m].label}
+                {m === 'BALANCED' && <span className="chip ml-2">Recommandé</span>}
+              </span>
+              <span className="mt-1 block text-sm text-dim">{MODE_TEXT[m].help}</span>
+            </label>
+          ))}
+        </div>
+        <h3 className="mt-5 font-medium">Autonomie du bot</h3>
+        <p className="text-sm text-dim">
+          Jusqu’où El Zobbot peut-il corriger seul ? Il ne supprime jamais un salon et ne touche jamais aux droits sensibles.
+        </p>
+        <div className="mt-2 grid gap-2 md:grid-cols-3">
+          {(Object.keys(dash.autonomy) as Autonomy[]).map((level) => (
+            <label key={level} className={`tile cursor-pointer p-3 ${s.autonomy === level ? 'ring' : ''}`}>
+              <input
+                type="radio"
+                name="ap-autonomy"
+                className="sr-only"
+                disabled={!canManage}
+                checked={s.autonomy === level}
+                onChange={() => void post('réglage', 'settings', { autonomy: level }, 'Politique d’autonomie enregistrée.')}
+              />
+              <span className="font-medium">
+                {s.autonomy === level ? '● ' : '○ '}
+                {dash.autonomy[level].label}
+              </span>
+              <span className="mt-1 block text-sm text-dim">{dash.autonomy[level].help}</span>
+            </label>
+          ))}
+        </div>
+      </section>
+
+      {analysis && (
+        <PlanView
+          analysis={analysis}
+          optional={optional}
+          onOptional={(next) => {
+            setOptional(next);
+            void analyze(mode, next);
+          }}
+          activate={activate}
+          onActivate={setActivate}
+          canManage={canManage}
+          canAdvanced={canAdvanced}
+          busy={busy !== null}
+          onApply={() => void apply()}
+          onSelect={setSelected}
+          selected={selectedStep}
+        />
+      )}
+
+      {report && (
+        <section aria-labelledby="ap-report" className="card p-4" role="status">
+          <h2 id="ap-report" className="font-display text-lg font-medium">
+            <span className="mr-2 inline-block animate-[pulse_1.2s_ease-out_1]" aria-hidden="true">
+              ✓
+            </span>
+            Installation terminée
+          </h2>
+          <ul className="mt-2 space-y-1 text-sm">
+            {report.createdCategories.map((c) => (
+              <li key={c.name}>Catégorie créée : {c.name}</li>
+            ))}
+            {report.channels.map((c) => (
+              <li key={`${c.name}-${c.action}`} className={c.ok ? '' : 'text-gold'}>
+                {c.ok ? '✓' : '▲'} #{c.name} — {c.message}
+              </li>
+            ))}
+            {report.automations.map((r, i) => (
+              <li key={`${r.key ?? i}`} className={r.ok === false ? 'text-gold' : ''}>
+                {r.ok === false ? '▲' : '✓'} {r.label ?? r.key} — {r.message}
+              </li>
+            ))}
+            {report.skipped.map((t) => (
+              <li key={t} className="text-gold">
+                ▲ {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section aria-labelledby="ap-issues" className="card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="ap-issues" className="font-display text-lg font-medium">
+            Problèmes détectés et recommandations
+          </h2>
+          <button
+            className="btn"
+            disabled={busy !== null || !canManage}
+            onClick={() => void post('contrôle', 'check', {}, 'Contrôle effectué et journalisé.')}
+          >
+            <Icon name="refresh" className="size-4" /> Contrôler maintenant
+          </button>
+        </div>
+        {issues.length === 0 ? (
+          <p className="mt-2 text-sm text-dim">Aucun problème détecté sur les automatisations configurées.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {issues.map((i, n) => (
+              <li key={`${i.code}-${i.automationKey ?? n}`} className="tile p-3 text-sm">
+                <span className={i.severity === 'critical' ? 'text-signal' : i.severity === 'warning' ? 'text-gold' : 'text-dim'}>
+                  {i.severity === 'critical' ? '● Critique' : i.severity === 'warning' ? '◐ Attention' : '○ Info'}
+                </span>{' '}
+                — {i.message}
+                {i.fix && <span className="mt-1 block text-dim">Correction proposée : {i.fix}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="ap-rows" className="card p-4">
+        <h2 id="ap-rows" className="font-display text-lg font-medium">
+          Automatisations ({dash.rows.length})
+        </h2>
+        <div className="mt-3 overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">État, salon associé et prochaine publication de chaque automatisation</caption>
+            <thead className="text-dim">
+              <tr>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Automatisation
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  État
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Salon
+                </th>
+                <th scope="col" className="py-2 pr-3 font-medium">
+                  Prochaine
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {dash.rows.map((r) => (
+                <tr key={r.key} className="border-t border-line">
+                  <th scope="row" className="py-2 pr-3 font-normal">
+                    {r.label}
+                  </th>
+                  <td className="py-2 pr-3">
+                    {r.autoStopped ? '▲ Arrêtée (échecs)' : r.enabled ? '● Active' : '○ Inactive'}
+                    {r.failures > 0 && <span className="text-gold"> · {r.failures} échec(s)</span>}
+                  </td>
+                  <td className="py-2 pr-3 text-dim">{r.channelId ? 'Associé' : 'Aucun salon'}</td>
+                  <td className="py-2 pr-3 text-dim">{r.next ? dateFr(r.next) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="ap-snapshots" aria-labelledby="ap-snap-h" className="card p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="ap-snap-h" className="font-display text-lg font-medium">
+            Configurations précédentes
+          </h2>
+          <button
+            className="btn"
+            disabled={busy !== null || !canManage}
+            onClick={() =>
+              void post(
+                'sauvegarde',
+                'snapshot/create',
+                { label: `Sauvegarde manuelle du ${dateFr(new Date().toISOString())}` },
+                'Sauvegarde créée.',
+              )
+            }
+          >
+            Sauvegarder maintenant
+          </button>
+        </div>
+        {dash.snapshots.length === 0 ? (
+          <Empty>Aucune sauvegarde : la première est créée automatiquement avant toute installation.</Empty>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {dash.snapshots.map((x) => (
+              <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                <span>
+                  {x.label} <span className="text-dim">· {dateFr(x.at)}</span>
+                </span>
+                <button
+                  className="btn"
+                  disabled={busy !== null || !canManage}
+                  onClick={() =>
+                    void post(
+                      'restauration',
+                      'snapshot/restore',
+                      { snapshotId: x.id, confirm: true },
+                      'Configuration restaurée (rien n’est activé si la confidentialité du salon n’est plus conforme).',
+                    )
+                  }
+                >
+                  Restaurer
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section aria-labelledby="ap-journal" className="card p-4">
+        <h2 id="ap-journal" className="font-display text-lg font-medium">
+          Journal des décisions
+        </h2>
+        {dash.decisions.length === 0 ? (
+          <p className="mt-2 text-sm text-dim">Aucune décision enregistrée pour l’instant.</p>
+        ) : (
+          <ul className="mt-3 space-y-1 text-sm">
+            {dash.decisions.map((d) => (
+              <li key={d.id}>
+                <span className="text-dim">{dateFr(d.at)}</span> · {d.auto ? 'Autopilot' : d.actor} — {d.summary}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function StatusCard({ label, value, hint, tone }: { label: string; value: string | number; hint: string; tone: 'ok' | 'warn' | 'bad' }) {
+  const mark = tone === 'ok' ? '●' : tone === 'warn' ? '◐' : '▲';
+  return (
+    <div className="tile p-4">
+      <p className="text-sm text-dim">{label}</p>
+      <p className="stat-num mt-1 text-2xl">
+        <span aria-hidden="true" className={`mr-2 text-base ${tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-gold' : 'text-signal'}`}>
+          {mark}
+        </span>
+        {value}
+      </p>
+      <p className="mt-1 text-sm text-dim">{hint}</p>
+    </div>
+  );
+}
+
+function PlanView({
+  analysis,
+  optional,
+  onOptional,
+  activate,
+  onActivate,
+  canManage,
+  canAdvanced,
+  busy,
+  onApply,
+  onSelect,
+  selected,
+}: {
+  analysis: Analysis;
+  optional: string[];
+  onOptional: (v: string[]) => void;
+  activate: boolean;
+  onActivate: (v: boolean) => void;
+  canManage: boolean;
+  canAdvanced: boolean;
+  busy: boolean;
+  onApply: () => void;
+  onSelect: (k: string | null) => void;
+  selected: AutomationStep | null;
+}) {
+  const { plan } = analysis;
+  const t = plan.totals;
+  const total = Math.max(1, t.ready + t.already + t.blocked + t.decision);
+  const done = t.ready + t.already;
+  return (
+    <section aria-labelledby="ap-plan" className="card space-y-5 p-4">
+      <div>
+        <h2 id="ap-plan" className="font-display text-lg font-medium">
+          Plan d’installation personnalisé
+        </h2>
+        <p className="mt-0.5 text-sm text-dim">
+          Aperçu complet : rien n’est créé tant que vous n’avez pas cliqué sur « Appliquer ». Les salons existants ne sont jamais modifiés
+          ni supprimés.
+        </p>
+        <div className="mt-3" role="img" aria-label={`${done} automatisations sur ${total} prêtes ou déjà configurées`}>
+          <div className="h-2 overflow-hidden rounded-full bg-line">
+            <div className="h-full bg-ok transition-[width]" style={{ width: `${Math.round((done / total) * 100)}%` }} />
+          </div>
+          <p className="mt-1 text-sm text-dim">
+            {done} / {total} prêtes · {t.createChannels} salon(s) et {t.createCategories} catégorie(s) à créer · {t.reused} salon(s)
+            réutilisé(s) · {t.blocked} bloquée(s) · {t.decision} à décider
+          </p>
+        </div>
+        {!analysis.writeEnabled && (
+          <p className="mt-2 rounded-lg border border-line p-2 text-sm text-gold">
+            ▲ L’interrupteur d’écriture du SERVER MANAGER est fermé : l’installation ne pourra pas créer de salons tant qu’il n’est pas
+            activé (page Serveur Discord → Réglages).
+          </p>
+        )}
+      </div>
+
+      {plan.analysis.contradictions.length > 0 && (
+        <div>
+          <h3 className="font-medium">Contradictions détectées</h3>
+          <ul className="mt-1 list-disc pl-5 text-sm text-gold">
+            {plan.analysis.contradictions.map((c) => (
+              <li key={c.code + c.automations.join()}>{c.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {plan.categories.map((cat) => {
+          const slots = plan.slots.filter((s) => s.category === cat.id && s.action !== 'unused');
+          if (slots.length === 0) return null;
+          return (
+            <div key={cat.id}>
+              <h3 className="font-display font-medium">
+                {CATEGORY_TITLE[cat.id] ?? cat.name}{' '}
+                <span className="text-sm font-normal text-dim">{cat.reuseId ? '· catégorie existante' : '· à créer'}</span>
+              </h3>
+              <ul className="mt-2 grid gap-2 md:grid-cols-2">
+                {slots.map((s) => (
+                  <li key={s.slot} className="tile p-3 text-sm">
+                    <p className="font-medium">
+                      {s.access === 'perms' ? '🔒 ' : '# '}
+                      {s.name} <span className="chip ml-1">{ACTION_TEXT[s.action]}</span>
+                    </p>
+                    {s.automations.length > 0 && <p className="mt-1 text-dim">{s.automations.length} automatisation(s)</p>}
+                    {s.reasons.map((r) => (
+                      <p key={r} className="mt-1 text-dim">
+                        {r}
+                      </p>
+                    ))}
+                    {s.rejected.map((r) => (
+                      <p key={r.id} className="mt-1 text-gold">
+                        ▲ #{r.name} écarté : {r.why}
+                      </p>
+                    ))}
+                    {s.action === 'optional' && (
+                      <label className="mt-2 flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={optional.includes(s.slot)}
+                          onChange={(e) => onOptional(e.target.checked ? [...optional, s.slot] : optional.filter((x) => x !== s.slot))}
+                        />
+                        Créer ce salon (aucune automatisation ne l’alimente)
+                      </label>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+
+      <div>
+        <h3 className="font-medium">Automatisations</h3>
+        <ul className="mt-2 divide-y divide-line">
+          {plan.automations
+            .filter((step) => step.state !== 'excluded')
+            .map((step) => (
+              <li key={step.key} className="py-2 text-sm">
+                <button
+                  className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
+                  onClick={() => onSelect(selected?.key === step.key ? null : step.key)}
+                  aria-expanded={selected?.key === step.key}
+                >
+                  <span>
+                    <span aria-hidden="true">{STATE_TEXT[step.state].mark}</span> {step.label}
+                  </span>
+                  <span className="text-dim">
+                    {STATE_TEXT[step.state].label} · {step.frequency}
+                  </span>
+                </button>
+                {selected?.key === step.key && <AutomationDetail step={step} canAdvanced={canAdvanced} />}
+              </li>
+            ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={activate} onChange={(e) => onActivate(e.target.checked)} />
+          Activer les automatisations prêtes (sinon elles sont enregistrées désactivées)
+        </label>
+        <button className="btn btn-primary" disabled={busy || !canManage} onClick={onApply}>
+          <Icon name="check" className="size-4" /> Appliquer ce plan
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function AutomationDetail({ step, canAdvanced }: { step: AutomationStep; canAdvanced: boolean }) {
+  return (
+    <div className="mt-2 grid gap-4 rounded-lg border border-line p-3 lg:grid-cols-2">
+      <dl className="space-y-1 text-sm">
+        <Row k="Pourquoi" v={step.why} />
+        <Row k="Fréquence" v={step.frequency} />
+        <Row k="Horaire" v={step.schedule} />
+        <Row k="Seuils" v={step.thresholds} />
+        <Row k="Mentions" v={step.mention} />
+        <Row k="Anti-spam" v={step.antiSpam} />
+        {step.reasons.map((r) => (
+          <Row key={r} k="Remarque" v={r} />
+        ))}
+        {step.next.length > 0 && (
+          <Row
+            k="Prochaines exécutions"
+            v={step.next
+              .slice(0, 3)
+              .map((n) => dateFr(n.at))
+              .join(' · ')}
+          />
+        )}
+        {!canAdvanced && (
+          <p className="text-dim">Les textes et horaires recommandés ne seront appliqués qu’avec le droit « automation.advanced ».</p>
+        )}
+      </dl>
+      <div>
+        <p className="mb-1 text-sm text-dim">Aperçu (valeurs fictives)</p>
+        <DiscordEmbedPreview
+          botName="El Zobbot"
+          banner={null}
+          thumbnail={null}
+          message={{
+            embeds: [
+              {
+                title: step.title ?? step.label,
+                description: step.body ?? undefined,
+                ...(step.color !== null ? { color: step.color } : {}),
+              },
+            ],
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div>
+      <dt className="inline text-dim">{k} : </dt>
+      <dd className="inline">{v}</dd>
+    </div>
+  );
+}
