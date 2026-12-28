@@ -448,7 +448,7 @@ describe('panneaux publiés dans un salon', () => {
   });
 
   it('aperçu avant/après des panneaux (écrit un fichier seulement si ZOBBOT_PREVIEW_DUMP=1)', async () => {
-    if (process.env['ZOBBOT_PREVIEW_DUMP'] !== '1') return;
+    if (process.env.ZOBBOT_PREVIEW_DUMP !== '1') return;
     await saveTicketCategory(deps, staff, category());
     await saveWelcomeConfig(deps, { userId: staff.userId, discordId: staff.discordId, username: 'rec' }, welcomeInput());
     const questions = [{ id: 'motivation', label: 'Pourquoi nous rejoindre ?', required: true, maxLength: 300 }];
