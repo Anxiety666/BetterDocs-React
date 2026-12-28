@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { AUTOMATIONS, buildSampleMessage } from '../src';
 
-/** Revue systématique des 30 automatisations : horaires, fréquences, seuils, bornes et aperçus (phase 12.8). */
+/** Revue systématique des 39 automatisations : horaires, fréquences, seuils, bornes et aperçus (phase 12.8). */
 describe('phase 12.8 — audit des automatisations', () => {
-  it('le catalogue compte 30 automatisations aux clés uniques', () => {
-    expect(AUTOMATIONS).toHaveLength(30);
-    expect(new Set(AUTOMATIONS.map((a) => a.key)).size).toBe(30);
+  it('le catalogue compte 39 automatisations (30 + 9 ajouts SMART AUTOPILOT 13.7.7) aux clés uniques', () => {
+    expect(AUTOMATIONS).toHaveLength(39);
+    expect(new Set(AUTOMATIONS.map((a) => a.key)).size).toBe(39);
   });
 
   it.each(AUTOMATIONS.map((a) => [a.key, a] as const))('%s : paramètres par défaut cohérents', (_key, a) => {
@@ -37,7 +37,9 @@ describe('phase 12.8 — audit des automatisations', () => {
     if (every && typeof every.default === 'number' && a.key !== 'game_opening_soon')
       expect(a.graceMinutes).toBeGreaterThanOrEqual(every.default);
     // Un envoi quotidien ou hebdomadaire ne doit pas être rattrapé le lendemain.
-    if (a.schedule !== 'interval') expect(a.graceMinutes).toBeLessThanOrEqual(360);
+    // Les envois mensuels (13.7.7) tolèrent 12 h : jamais rattrapés le lendemain.
+    if (a.schedule === 'monthly') expect(a.graceMinutes).toBeLessThanOrEqual(720);
+    else if (a.schedule !== 'interval') expect(a.graceMinutes).toBeLessThanOrEqual(360);
   });
 
   it.each(AUTOMATIONS.map((a) => [a.key, a] as const))('%s : l’aperçu respecte les limites Discord et ne mentionne personne', (_key, a) => {
