@@ -1,4 +1,5 @@
 import { DiscordApiError, DiscordUnavailableError } from '../discord/client';
+import { describeDiscordFailure } from '../discord/failure';
 import { readBotStatus } from '../bot-status/heartbeat';
 import { DP, has } from './perms';
 import { explainDiscordRefusal, explainInternalRefusal, type Explanation } from './explain';
@@ -43,7 +44,13 @@ export interface DiagnosticReport {
   notVerifiable: string[];
 }
 
-const ok = (id: string, group: DiagnosticCheck['group'], label: string, detail: string): DiagnosticCheck => ({ id, group, label, status: 'ok', detail });
+const ok = (id: string, group: DiagnosticCheck['group'], label: string, detail: string): DiagnosticCheck => ({
+  id,
+  group,
+  label,
+  status: 'ok',
+  detail,
+});
 const bad = (
   id: string,
   group: DiagnosticCheck['group'],
@@ -185,8 +192,58 @@ export async function runCenterDiagnostic(
       try {
         snap = await loadSnapshot(deps, { fresh: true });
       } catch (e) {
-        const f = e instanceof DiscordApiError ? explainDiscordRefusal(e.status, e.discordCode ?? null) : explainDiscordRefusal(null, null);
-        checks.push(bad('snapshot', 'bot', 'Lecture des salons, rôles et émojis', 'fail', 'échec de lecture', f));
+        const d = describeDiscordFailure(e);
+        checks.push(
+          bad(
+            'snapshot',
+            'bot',
+            'Lecture des salons, rôles et émojis',
+            'fail',
+            `${d.label} : ${d.route ?? 'appel inconnu'}${d.status ? ` · HTTP ${d.status}` : ''}`,
+            {
+              what: d.what,
+              why: `${d.why} (${d.detail})`,
+              how: d.how,
+            },
+          ),
+        );
+      }
+      // Même lecture que SMART AUTOMATION, annonces, opérations et notifications (liste des salons texte) : l'écart éventuel est visible ici.
+      try {
+        const list = await deps.discord.listGuildTextChannels(deps.guildId);
+        const skipped = deps.discord.lastChannelListSkipped;
+        checks.push(
+          skipped > 0
+            ? bad(
+                'channels-list',
+                'bot',
+                'Liste des salons des automatisations',
+                'warn',
+                `${list.length} salon(s) lisible(s), ${skipped} écarté(s)`,
+                {
+                  what: 'Certains éléments renvoyés par Discord sont illisibles pour le site.',
+                  why: 'Ils sont écartés par prudence (un salon dont les règles d’accès sont illisibles n’est jamais proposé).',
+                  how: 'Transmettez ce diagnostic : les autres salons restent utilisables.',
+                },
+              )
+            : ok('channels-list', 'bot', 'Liste des salons des automatisations', `${list.length} salon(s) texte lisible(s)`),
+        );
+      } catch (e) {
+        const d = describeDiscordFailure(e);
+        checks.push(
+          bad(
+            'channels-list',
+            'bot',
+            'Liste des salons des automatisations',
+            'fail',
+            `${d.label} : ${d.route ?? 'appel inconnu'}${d.status ? ` · HTTP ${d.status}` : ''}`,
+            {
+              what: d.what,
+              why: `${d.why} (${d.detail})`,
+              how: d.how,
+            },
+          ),
+        );
       }
     }
   } catch (e) {
