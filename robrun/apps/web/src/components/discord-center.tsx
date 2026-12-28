@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import { ErrorBox, Loading } from './ui/states';
 import { GameIcon } from './ui/game-icon';
 import { SyncBadge } from './ui/discord-signals';
+import { EmojiPicker } from './discord-emoji-picker';
 import { Lightbox, MemberCard, PinsPanel, PollPreview, ReactionPicker, SchedulePanel } from './discord-center-tools';
 
 // ----------------------------------------------------------------------------------------------------------------- types (API)
@@ -1532,29 +1533,12 @@ function Composer({
         }}
       />
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Émojis">
-        {EMOJIS.map((e) => (
+        <EmojiPicker emojis={ov.emojis} onPick={insert} />
+        {EMOJIS.slice(0, 8).map((e) => (
           <button key={e} type="button" className="btn-quiet !px-2 !py-1" onClick={() => insert(e)} aria-label={`Insérer ${e}`}>
             {e}
           </button>
         ))}
-        {ov.emojis.length > 0 && (
-          <select
-            className="input !w-auto"
-            aria-label="Émoji du serveur"
-            value=""
-            onChange={(e) => {
-              const x = ov.emojis.find((m) => m.id === e.target.value);
-              if (x) insert(`<${x.animated ? 'a' : ''}:${x.name}:${x.id}>`);
-            }}
-          >
-            <option value="">Émoji du serveur…</option>
-            {ov.emojis.map((x) => (
-              <option key={x.id} value={x.id}>
-                :{x.name}:
-              </option>
-            ))}
-          </select>
-        )}
       </div>
 
       {embeds.map((e, i) => (
