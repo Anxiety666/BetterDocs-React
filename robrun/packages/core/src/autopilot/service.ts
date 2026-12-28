@@ -1309,7 +1309,13 @@ export async function monitorOnce(
       );
     }
   }
+  let mandateChecks = 0;
   for (const id of toApply) {
+    // Le mandat est revérifié avant CHAQUE correction (fenêtre de révocation minimale).
+    if (mandateChecks++ > 0 && !(await autonomyMandate(deps, deps.ownerDiscordIds ?? [])).valid) {
+      refused.mandat_revoque_en_cours = (refused.mandat_revoque_en_cours ?? 0) + 1;
+      break;
+    }
     const rows = await deps.prisma.$queryRaw<
       { r: { applied: boolean; reason?: string } }[]
     >`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;

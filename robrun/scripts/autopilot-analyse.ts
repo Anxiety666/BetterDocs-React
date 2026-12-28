@@ -17,6 +17,21 @@ const stop = (m: string): never => {
   process.exit(1);
 };
 
+/** Retire les caractères de contrôle et de direction (noms de salon ou de rôle venant de Discord). */
+const clean = (t: string): string =>
+  [...t]
+    .filter((ch) => {
+      const c = ch.codePointAt(0)!;
+      return !(
+        c < 32 ||
+        (c >= 0x7f && c <= 0x9f) ||
+        (c >= 0x200b && c <= 0x200f) ||
+        (c >= 0x202a && c <= 0x202e) ||
+        (c >= 0x2066 && c <= 0x2069)
+      );
+    })
+    .join('');
+
 export function renderReport(plan: InstallPlan, guild: { channels: number; roles: number }): string {
   const L: string[] = [];
   L.push('# Analyse SMART AUTOPILOT (lecture seule)', '');
@@ -41,7 +56,9 @@ export function renderReport(plan: InstallPlan, guild: { channels: number; roles
     '',
     'Limite : sans base de données, les rôles autorisés des salons réservés et les automatisations déjà configurées sont inconnus.',
   );
-  return L.join('\n');
+  return L.flatMap((l) => l.split('\n'))
+    .map(clean)
+    .join('\n');
 }
 
 async function main(): Promise<void> {
@@ -51,8 +68,11 @@ async function main(): Promise<void> {
   if (botToken.length < 30) stop('DISCORD_BOT_TOKEN est absent.');
   const mode = (arg('mode') ?? 'BALANCED') as AutopilotMode;
   if (!(AUTOPILOT_MODES as readonly string[]).includes(mode)) stop(`mode inconnu (${AUTOPILOT_MODES.join(', ')}).`);
+  const apiBase = process.env.DISCORD_API_BASE_URL ?? 'https://discord.com/api/v10';
+  if (!/^https:\/\/discord\.com\/api(\/v\d+)?\/?$/u.test(apiBase))
+    stop('DISCORD_API_BASE_URL doit être https://discord.com/api : le jeton ne sera jamais envoyé ailleurs.');
   const discord = new DiscordClient({
-    apiBase: process.env.DISCORD_API_BASE_URL ?? 'https://discord.com/api/v10',
+    apiBase,
     botToken,
     maxWaitMs: 30_000,
     timeoutMs: 15_000,
