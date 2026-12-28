@@ -260,7 +260,12 @@ function SimulationPanel({ sim }: { sim: Simulation }) {
 /** Dernier résultat de « Exécuter maintenant » par automatisation : conservé quand la liste se recharge après l'exécution. */
 const lastRunResults = new Map<string, { ok: boolean; text: string }>();
 
-const SCHEDULE_LABEL = { daily: 'Chaque jour', weekly: 'Chaque semaine', monthly: 'Chaque mois', interval: 'À intervalle régulier' } as const;
+const SCHEDULE_LABEL = {
+  daily: 'Chaque jour',
+  weekly: 'Chaque semaine',
+  monthly: 'Chaque mois',
+  interval: 'À intervalle régulier',
+} as const;
 
 /** Valeur d'un réglage telle que l'on veut la lire (pas la valeur technique). */
 function paramText(spec: ParamSpec, v: ParamValue | undefined): string {
