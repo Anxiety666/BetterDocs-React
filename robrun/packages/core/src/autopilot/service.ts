@@ -528,7 +528,26 @@ const slotKey = (idem: string, part: string) => createHash('sha256').update(`${i
  * surcharges incluses à la création) → association des automatisations dont le salon est conforme (revérifié) → liaisons mémorisées.
  * Une seconde application retrouve les salons déjà liés : aucun doublon. Aucun salon n'est supprimé ni modifié.
  */
+/**
+ * Applique le plan sous un verrou advisory global : deux installations simultanées sont sérialisées, la seconde recalcule
+ * alors le plan sur l'état réel (empreinte différente → 409 `plan_modifie`) et ne crée donc aucun doublon.
+ */
 export async function applyPlan(
+  deps: CenterDeps,
+  actor: CenterActor,
+  isOwner: boolean,
+  options: AutopilotApplyOptions,
+): Promise<{ ok: true; report: ApplyReport } | CenterFailure> {
+  return deps.prisma.$transaction(
+    async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'autopilot:apply'}))`;
+      return applyPlanLocked(deps, actor, isOwner, options);
+    },
+    { timeout: 180_000, maxWait: 60_000 },
+  );
+}
+
+async function applyPlanLocked(
   deps: CenterDeps,
   actor: CenterActor,
   isOwner: boolean,
@@ -587,16 +606,28 @@ export async function applyPlan(
   const topActor = ctx.roleActor.topPosition;
   const everyone = deps.guildId;
   const bound: Record<string, string> = { ...settings.slotChannels };
+  let outage: string | null = null;
   const refresh = async () => (await deps.discord.listManagedChannels(deps.guildId)).slice();
 
   // 1. Catégories manquantes (une seule par nom).
   const categoryIds = new Map<string, string>();
   for (const c of plan.categories) if (c.reuseId) categoryIds.set(c.id, c.reuseId);
   for (const c of plan.categories.filter((x) => !x.reuseId && toCreate.some((s) => s.category === x.id))) {
+    if (outage) {
+      report.skipped.push(`Catégorie « ${c.name} » : non créée (${outage}).`);
+      continue;
+    }
     const key = slotKey(options.idempotencyKey, `cat:${c.id}`);
-    const res = await runWrite(ctx, { area: 'CHANNEL', action: 'autopilot_category', idempotencyKey: key }, () =>
-      deps.discord.createChannel(deps.guildId, { name: c.name, type: 4 }, discordReason(actor, 'SMART AUTOPILOT — catégorie')),
-    );
+    let res: Awaited<ReturnType<typeof runWrite<{ id: string }>>>;
+    try {
+      res = await runWrite(ctx, { area: 'CHANNEL', action: 'autopilot_category', idempotencyKey: key }, () =>
+        deps.discord.createChannel(deps.guildId, { name: c.name, type: 4 }, discordReason(actor, 'SMART AUTOPILOT — catégorie')),
+      );
+    } catch (e) {
+      outage = describeDiscordFailure(e).label;
+      report.skipped.push(`Catégorie « ${c.name} » : ${outage}.`);
+      continue;
+    }
     if (!res.ok) {
       report.skipped.push(`Catégorie « ${c.name} » : ${res.message}`);
       continue;
@@ -624,6 +655,10 @@ export async function applyPlan(
       continue;
     }
     if (s.action !== 'create') continue;
+    if (outage) {
+      report.channels.push({ slot: s.slot, name: s.name, id: null, action: 'create', ok: false, message: `Non créé (${outage}).` });
+      continue;
+    }
     const slot = SLOT_BY_ID.get(s.slot)!;
     const body: DiscordChannelWrite = {
       name: s.name.toLowerCase().replace(/\s+/g, '-').slice(0, 100),
@@ -661,9 +696,16 @@ export async function applyPlan(
     }
     body.permission_overwrites = overwrites;
     const key = slotKey(options.idempotencyKey, `slot:${s.slot}`);
-    const res = await runWrite(ctx, { area: 'CHANNEL', action: 'autopilot_create', idempotencyKey: key }, () =>
-      deps.discord.createChannel(deps.guildId, body, discordReason(actor, 'SMART AUTOPILOT — création de salon')),
-    );
+    let res: Awaited<ReturnType<typeof runWrite<{ id: string }>>>;
+    try {
+      res = await runWrite(ctx, { area: 'CHANNEL', action: 'autopilot_create', idempotencyKey: key }, () =>
+        deps.discord.createChannel(deps.guildId, body, discordReason(actor, 'SMART AUTOPILOT — création de salon')),
+      );
+    } catch (e) {
+      outage = describeDiscordFailure(e).label;
+      report.channels.push({ slot: s.slot, name: s.name, id: null, action: 'create', ok: false, message: `${outage}.` });
+      continue;
+    }
     if (!res.ok) {
       report.channels.push({ slot: s.slot, name: s.name, id: null, action: 'create', ok: false, message: res.message });
       continue;
