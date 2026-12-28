@@ -12,6 +12,7 @@ import { buildEmbedMessage, AUTOMATION_COLORS, safe } from './message';
 import { MS } from './schedule';
 import type { DiscordMessageBody } from '../discord/types';
 import { GAME_BUILDERS } from './game-reports';
+import { EXTRA_BUILDERS } from './extra-reports';
 
 /**
  * Constructeurs de messages : LECTURE SEULE. Chaque constructeur relit les données réelles AU MOMENT de l'envoi (jamais de copie
@@ -862,6 +863,7 @@ export const BUILDERS: Record<string, Builder> = {
   events_low_participation: eventsLowParticipation,
   events_attendance_summary: eventsAttendanceSummary,
   ...GAME_BUILDERS,
+  ...EXTRA_BUILDERS,
   game_providers: technical('game_providers'),
   tech_bot: technical('tech_bot'),
   tech_sync: technical('tech_sync'),

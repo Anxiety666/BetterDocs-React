@@ -3,8 +3,10 @@
  * Toutes sont DÉSACTIVÉES par défaut ; chaque paramètre a une valeur par défaut prudente et des bornes strictes.
  * Aucune automatisation n'écrit de donnée financière, ne modifie un rôle ni ne sanctionne quiconque : elles LISENT et PUBLIENT.
  */
+import { EXTRA_AUTOMATIONS } from './catalogue-extra';
+
 export type AutomationGroup = 'finance' | 'members' | 'events' | 'game' | 'tech';
-export type ScheduleKind = 'daily' | 'weekly' | 'interval';
+export type ScheduleKind = 'daily' | 'weekly' | 'monthly' | 'interval';
 export type ParamType = 'time' | 'weekday' | 'int' | 'amount' | 'bool' | 'select';
 
 export interface ParamSpec {
@@ -613,6 +615,7 @@ export const AUTOMATIONS: readonly AutomationDef[] = [
       },
     ],
   },
+  ...EXTRA_AUTOMATIONS,
 ];
 
 export const AUTOMATION_KEYS: readonly string[] = AUTOMATIONS.map((def) => def.key);

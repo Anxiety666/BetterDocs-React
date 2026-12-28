@@ -128,7 +128,7 @@ describe('plan directeur : complétude et réglages recommandés', () => {
     const [e, b, c] = [await ready('ESSENTIAL'), await ready('BALANCED'), await ready('COMPLETE')];
     expect(e.length).toBeGreaterThan(0);
     expect(e.every((k) => b.includes(k))).toBe(true);
-    expect(b.every((k) => c.includes(k))).toBe(true);
+    expect(b.filter((k) => !c.includes(k))).toEqual([]);
     expect(c.length).toBeGreaterThan(b.length);
     expect(b.length).toBeGreaterThan(e.length);
   });

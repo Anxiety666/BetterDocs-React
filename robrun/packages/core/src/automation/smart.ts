@@ -239,6 +239,7 @@ type SmartLike = Pick<SmartView, 'conditionMode' | 'conditions' | 'quietStart' |
 const SCHEDULE_TEXT: Record<AutomationDef['schedule'], string> = {
   daily: 'chaque jour',
   weekly: 'chaque semaine',
+  monthly: 'chaque mois',
   interval: 'à intervalle régulier',
 };
 

@@ -140,6 +140,65 @@ const SAMPLE_LINES: Record<string, { color: number; description?: string; fields
     color: AUTOMATION_COLORS.alert,
     description: 'Tickets en retard ou urgents : n° 12, n° 15. Ce signalement n’est envoyé qu’une fois par ticket.',
   },
+  clan_monthly_report: {
+    color: AUTOMATION_COLORS.info,
+    description: 'Nombres agrégés du mois écoulé. Aucun nom, aucun message, aucun montant.',
+    fields: [
+      ['Arrivées / départs', '24 / 9'],
+      ['Opérations tenues', '12'],
+      ['Présences validées', '88'],
+      ['Tickets ouverts', '14'],
+      ['Candidatures reçues', '7'],
+    ],
+  },
+  leaderboard_weekly: {
+    color: AUTOMATION_COLORS.good,
+    description: '**1.** Joueur A — 420 points\n**2.** Joueur B — 380 points\n**3.** Joueur C — 310 points',
+  },
+  leaderboard_monthly: {
+    color: AUTOMATION_COLORS.good,
+    description: '**1.** Joueur A — 1 650 points\n**2.** Joueur B — 1 420 points\n**3.** Joueur C — 1 210 points',
+  },
+  collective_goals_summary: {
+    color: AUTOMATION_COLORS.info,
+    description: '• **Mille opérations ensemble** — 640 / 1 000 (64 %)\n• **Dix recrues intégrées** — 7 / 10 (70 %)',
+  },
+  availability_collection: {
+    color: AUTOMATION_COLORS.info,
+    description: '18 membre(s) sur 42 ont déjà indiqué leurs disponibilités. C’est facultatif.',
+  },
+  community_poll: {
+    color: AUTOMATION_COLORS.info,
+    description: 'Quelle activité privilégier cette semaine ?\n\nVotez avec le sondage ci-dessous (72 h).',
+  },
+  tech_bot_report: {
+    color: AUTOMATION_COLORS.good,
+    fields: [
+      ['État actuel', 'Connecté'],
+      ['Messages envoyés', '96'],
+      ['Échecs', '1'],
+      ['Incidents techniques', '0'],
+    ],
+  },
+  community_recruitment_review: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Reçues', '6'],
+      ['Acceptées', '3'],
+      ['Refusées', '1'],
+      ['En attente', '2'],
+      ['Délai moyen de réponse', '18 h'],
+    ],
+  },
+  community_tickets_summary: {
+    color: AUTOMATION_COLORS.info,
+    fields: [
+      ['Ouverts', '9'],
+      ['Clôturés', '8'],
+      ['En cours', '3'],
+      ['Première réponse (moyenne)', '42 min'],
+    ],
+  },
   community_welcome: {
     color: AUTOMATION_COLORS.info,
     fields: [

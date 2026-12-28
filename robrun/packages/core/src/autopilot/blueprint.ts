@@ -91,6 +91,16 @@ export const SLOTS: SlotDef[] = [
     modules: [{ label: 'Opérations', path: '/admin/operations' }],
   },
   {
+    id: 'disponibilites',
+    category: 'operations',
+    name: 'disponibilités',
+    hints: ['disponibilite', 'disponibilites', 'dispo', 'availability'],
+    topic:
+      'Invitation à déclarer ses disponibilités (compte agrégé, aucun détail individuel). Réservé aux rôles qui répondent aux opérations.',
+    access: 'perms',
+    automations: ['availability_collection'],
+  },
+  {
     id: 'departs',
     category: 'operations',
     name: 'départs-collectifs',
@@ -118,6 +128,24 @@ export const SLOTS: SlotDef[] = [
     access: 'public',
     automations: [],
     modules: [{ label: 'Notifications de progression', path: '/admin/progression' }],
+  },
+  {
+    id: 'classements',
+    category: 'progression',
+    name: 'classements-et-objectifs',
+    hints: ['classements', 'palmares', 'objectifs'],
+    topic: 'Classements d’expérience publique et objectifs collectifs. Réservé aux rôles qui consultent les profils.',
+    access: 'perms',
+    automations: ['leaderboard_weekly', 'leaderboard_monthly', 'collective_goals_summary'],
+  },
+  {
+    id: 'sondages',
+    category: 'communaute',
+    name: 'sondages',
+    hints: ['sondage', 'sondages', 'votes', 'poll'],
+    topic: 'Sondages du clan (gabarits neutres, aucune donnée du clan).',
+    access: 'public',
+    automations: ['community_poll'],
   },
   {
     id: 'bienvenue',
@@ -184,6 +212,9 @@ export const SLOTS: SlotDef[] = [
       'recruits_followup',
       'community_welcome',
       'community_onboarding',
+      'clan_monthly_report',
+      'community_tickets_summary',
+      'community_recruitment_review',
     ],
   },
   {
@@ -202,7 +233,7 @@ export const SLOTS: SlotDef[] = [
     hints: ['etat-du-bot', 'etat-bot', 'bot-status', 'monitoring', 'sante'],
     topic: 'État du bot, de la synchronisation et des sources de données.',
     access: 'perms',
-    automations: ['tech_bot', 'tech_sync', 'game_providers'],
+    automations: ['tech_bot', 'tech_sync', 'game_providers', 'tech_bot_report'],
   },
   {
     id: 'alertes-techniques',
@@ -294,6 +325,51 @@ export const AUTOMATION_PLAN: Record<string, AutomationPlanEntry> = {
     minMode: 'ESSENTIAL',
     why: 'Les tickets en attente doivent être vus ; regroupés en un message horaire au plus.',
     antiSpam: 'Au plus un message par heure.',
+  },
+  clan_monthly_report: {
+    minMode: 'COMPLETE',
+    why: 'Bilan mensuel agrégé pour l’état-major : utile en complément du bilan hebdomadaire.',
+    antiSpam: 'Un message par mois.',
+  },
+  leaderboard_weekly: {
+    minMode: 'COMPLETE',
+    why: 'Classement festif d’expérience publique ; ne remplace aucun bilan.',
+    antiSpam: 'Un message par semaine.',
+  },
+  leaderboard_monthly: {
+    minMode: 'COMPLETE',
+    why: 'Palmarès mensuel ; à choisir à la place du classement hebdomadaire si le salon est calme.',
+    antiSpam: 'Un message par mois.',
+  },
+  collective_goals_summary: {
+    minMode: 'COMPLETE',
+    why: 'Point sur les objectifs collectifs non financiers.',
+    antiSpam: 'Un message par semaine, seulement s’il y a des objectifs.',
+  },
+  availability_collection: {
+    minMode: 'COMPLETE',
+    why: 'Invitation facultative à déclarer ses disponibilités ; compte seulement, aucun détail.',
+    antiSpam: 'Un message par semaine.',
+  },
+  community_poll: {
+    minMode: 'COMPLETE',
+    why: 'Sondage natif à thème fixe, utile seulement si le clan aime voter.',
+    antiSpam: 'Un sondage par semaine au plus.',
+  },
+  tech_bot_report: {
+    minMode: 'BALANCED',
+    why: 'Bilan hebdomadaire du fonctionnement du bot, en nombres.',
+    antiSpam: 'Un message par semaine.',
+  },
+  community_recruitment_review: {
+    minMode: 'BALANCED',
+    why: 'Bilan hebdomadaire du recrutement (nombres, aucun candidat).',
+    antiSpam: 'Un message par semaine.',
+  },
+  community_tickets_summary: {
+    minMode: 'BALANCED',
+    why: 'Synthèse hebdomadaire agrégée, catégories confidentielles exclues.',
+    antiSpam: 'Un message par semaine.',
   },
   community_welcome: { minMode: 'BALANCED', why: 'Récapitulatif hebdomadaire des arrivées.', antiSpam: 'Un message par semaine.' },
   community_onboarding: {

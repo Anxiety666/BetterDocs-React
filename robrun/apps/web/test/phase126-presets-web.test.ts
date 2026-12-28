@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { AUTOMATIONS, presetPatch, recommendedStyle, withSiteButton } from '@robrun/core';
+import { AUTOMATIONS, resetLocalRateLimits, presetPatch, recommendedStyle, withSiteButton } from '@robrun/core';
 import { handleGetAutomationPresets, handlePutAutomation } from '@/server/handlers/automation';
 import { testPrisma } from '../../../test-support/db';
 import { OWNER_ID, login, request, setup, type Env, type LoginResult } from './helpers';
@@ -69,7 +69,13 @@ describe('12.6 — catalogue des modèles', () => {
 
 describe('12.6 — application d’un modèle par la route d’écriture existante', () => {
   it('chaque modèle recommandé est accepté pour les 27 automatisations, sans rien activer', async () => {
+    let written = 0;
     for (const def of AUTOMATIONS) {
+      // Le plafond d'écriture (30 par minute) est une protection réelle : on repart d'une fenêtre vide tous les 20 envois.
+      if (written++ % 20 === 0) {
+        resetLocalRateLimits();
+        await db().rateLimitBucket.deleteMany({});
+      }
       const patch = presetPatch(def.key, recommendedStyle(def));
       expect(patch, def.key).not.toBeNull();
       const res = await put(def.key, patch);
