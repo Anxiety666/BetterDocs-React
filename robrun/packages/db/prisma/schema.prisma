@@ -2658,14 +2658,50 @@ model AutopilotSettings {
   id             String    @id @default("autopilot")
   /// ESSENTIAL | BALANCED | COMPLETE.
   mode           String    @default("BALANCED")
-  /// OFF (constats seulement) | PROPOSE (propositions) | SAFE (corrections non sensibles autorisées).
-  autonomy       String    @default("PROPOSE")
+  /// MONITOR (surveillance) | ASSIST (corrections préparées, validation humaine) | CONTROLLED (corrections non destructives autorisées).
+  autonomy       String    @default("ASSIST")
   slotChannels   Json      @default("{}")
   suspended      Boolean   @default(false)
   lastAnalysisAt DateTime? @db.Timestamptz(3)
   lastAppliedAt  DateTime? @db.Timestamptz(3)
   updatedBy      String?
   updatedAt      DateTime  @default(now()) @db.Timestamptz(3)
+  /// Interrupteur d'urgence : plus aucune correction automatique, plus de préparation.
+  emergencyStop    Boolean   @default(false)
+  emergencyBy      String?
+  emergencyAt      DateTime? @db.Timestamptz(3)
+  watchEnabled     Boolean   @default(true)
+  watchIntervalMin Int       @default(10)
+  maxAutoPerHour   Int       @default(3)
+  maxAutoPerDay    Int       @default(10)
+  /// Corrections automatiques explicitement autorisées : `rebind`, `disable`.
+  autoKinds        String[]  @default([])
+  lastWatchAt      DateTime? @db.Timestamptz(3)
+}
+
+/// Constats persistants du bot (dédoublonnés) et correction PRÉPARÉE ; jamais exécutée par la table elle-même.
+model AutopilotFinding {
+  id            String    @id @default(cuid())
+  dedupeKey     String    @unique
+  code          String
+  severity      String
+  automationKey String?
+  slot          String?
+  message       String
+  detail        String?
+  /// rebind | disable
+  fix           String?
+  proposal      Json?
+  /// OPEN | PREPARED | APPLIED | DISMISSED | RESOLVED.
+  status        String    @default("OPEN")
+  occurrences   Int       @default(1)
+  firstSeenAt   DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt    DateTime  @default(now()) @db.Timestamptz(3)
+  resolvedAt    DateTime? @db.Timestamptz(3)
+  appliedAt     DateTime? @db.Timestamptz(3)
+  decidedBy     String?
+
+  @@index([status, lastSeenAt])
 }
 
 /// Sauvegarde de la configuration des automatisations (aucun secret, aucun contenu de membre).

@@ -7,7 +7,6 @@ import {
   SLOTS,
   analyzeServer,
   applyPlan,
-  detectAutopilotIssues,
   getAutopilotSettings,
   listAutomationConfigs,
   listSnapshots,
@@ -16,6 +15,8 @@ import {
   recommendedStyle,
   restoreSnapshot,
   runMaintenance,
+  monitorOnce,
+  applyFinding,
   saveAutopilotSettings,
   suspendAll,
   unplannedAutomations,
@@ -268,7 +269,7 @@ describe('sauvegarde, suspension, restauration', () => {
   });
 
   it('le journal des décisions est en ajout seul (modification et suppression refusées par la base)', async () => {
-    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'SAFE' });
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED' });
     const row = await db().autopilotDecision.findFirstOrThrow();
     await expect(db().autopilotDecision.update({ where: { id: row.id }, data: { summary: 'x' } })).rejects.toThrow();
     await expect(db().autopilotDecision.delete({ where: { id: row.id } })).rejects.toThrow();
@@ -283,32 +284,147 @@ describe('maintenance autonome', () => {
     return r.ok ? r.report : null;
   }
 
-  it('détecte un salon supprimé ; en mode « Proposer » aucune correction n’est appliquée', async () => {
+  const lost = async (slot = 'etat-bot') => {
     const report = await installed();
-    const victim = report!.channels.find((c) => c.slot === 'etat-bot')!;
+    const victim = report!.channels.find((c) => c.slot === slot)!;
     env.fake.channels.delete(victim.id!);
-    const det = await detectAutopilotIssues(deps());
-    expect(det.issues.some((i) => i.code === 'channel_missing')).toBe(true);
-    const before = (await listAutomationConfigs(db())).filter((c) => c.enabled).length;
-    const run = await runMaintenance(deps(), { force: true });
-    expect(run.repaired).toEqual([]);
-    expect((await listAutomationConfigs(db())).filter((c) => c.enabled).length).toBe(before);
+    return victim.id!;
+  };
+  const cfgs = async () => new Map((await listAutomationConfigs(db())).map(({ key, enabled, channelId }) => [key, { enabled, channelId }]));
+  const enabledCount = async () => [...(await cfgs()).values()].filter((c) => c.enabled).length;
+  const callFix = async (id: string) => {
+    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    return rows[0]!.r;
+  };
+
+  it('SURVEILLANCE : détecte et recommande, ne prépare ni ne corrige rien', async () => {
+    await lost();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'MONITOR' });
+    const before = await enabledCount();
+    const w = await monitorOnce(deps(), { force: true });
+    expect(w.issues).toBeGreaterThan(0);
+    expect(w.prepared).toBe(0);
+    expect(await enabledCount()).toBe(before);
+    const f = await db().autopilotFinding.findMany();
+    expect(f.length).toBeGreaterThan(0);
+    expect(f.every((x) => x.status === 'OPEN' && x.proposal === null)).toBe(true);
   });
 
-  it('en mode « Corrections non sensibles », désactive ce dont le salon a disparu, sans rien créer ni supprimer', async () => {
-    const report = await installed();
-    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'SAFE' });
-    const victim = report!.channels.find((c) => c.slot === 'etat-bot')!;
-    env.fake.channels.delete(victim.id!);
+  it('ASSISTANCE : la correction est préparée (vérifiée en direct), appliquée seulement après validation humaine', async () => {
+    await lost();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST', autoKinds: ['disable', 'rebind'] });
+    const before = await enabledCount();
+    const w = await monitorOnce(deps(), { force: true });
+    expect(w.prepared).toBeGreaterThan(0);
+    expect(w.autoApplied).toBe(0);
+    expect(await enabledCount()).toBe(before);
+    const prepared = await db().autopilotFinding.findFirstOrThrow({ where: { status: 'PREPARED', automationKey: 'tech_bot' } });
+    const r = await applyFinding(deps(), ACTOR, prepared.id);
+    expect(r.ok).toBe(true);
+    expect((await cfgs()).get('tech_bot')!.enabled).toBe(false);
+    expect((await db().autopilotFinding.findUniqueOrThrow({ where: { id: prepared.id } })).status).toBe('APPLIED');
+    const again = await applyFinding(deps(), ACTOR, prepared.id);
+    expect(again.ok).toBe(false);
+  });
+
+  it('AUTONOMIE CONTRÔLÉE : sans type de correction coché rien n’est appliqué ; une fois coché, désactive sans rien créer ni supprimer', async () => {
+    await lost();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED' });
     const channelsBefore = env.fake.channels.size;
-    const run = await runMaintenance(deps(), { force: true });
-    expect(run.repaired.length).toBeGreaterThan(0);
+    const first = await monitorOnce(deps(), { force: true });
+    expect(first.autoApplied).toBe(0);
+    expect((await cfgs()).get('tech_bot')!.enabled).toBe(true);
+    await saveAutopilotSettings(deps(), ACTOR, { autoKinds: ['disable'] });
+    const run = await monitorOnce(deps(), { force: true });
+    expect(run.autoApplied).toBeGreaterThan(0);
     expect(env.fake.channels.size).toBe(channelsBefore);
-    const botCfg = (await listAutomationConfigs(db())).find((c) => c.key === 'tech_bot')!;
-    expect(botCfg.enabled).toBe(false);
-    const d = await db().autopilotDecision.findMany({ where: { kind: 'repair' } });
+    expect((await cfgs()).get('tech_bot')!.enabled).toBe(false);
+    const d = await db().autopilotDecision.findMany({ where: { kind: 'autofix' } });
     expect(d.length).toBeGreaterThan(0);
     expect(d.every((x) => x.auto)).toBe(true);
+    expect(await db().auditLog.count({ where: { action: 'autopilot.autofix' } })).toBeGreaterThan(0);
+  });
+
+  it('INTERRUPTEUR D’URGENCE : plus aucune préparation ni correction, la détection continue', async () => {
+    await lost();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable', 'rebind'], emergencyStop: true });
+    const before = await enabledCount();
+    const w = await monitorOnce(deps(), { force: true });
+    expect(w.issues).toBeGreaterThan(0);
+    expect(w.prepared + w.autoApplied).toBe(0);
+    expect(await enabledCount()).toBe(before);
+    const f = await db().autopilotFinding.findFirstOrThrow();
+    expect(await callFix(f.id)).toMatchObject({ applied: false, reason: 'arret_urgence' });
+    await saveAutopilotSettings(deps(), ACTOR, { emergencyStop: false });
+    expect((await monitorOnce(deps(), { force: true })).autoApplied).toBeGreaterThan(0);
+  });
+
+  it('PLAFONDS : au plus N corrections automatiques par heure, le reste attend la validation', async () => {
+    const report = await installed();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable'], maxAutoPerHour: 1 });
+    for (const slot of ['etat-bot', 'incidents']) {
+      const ch = report!.channels.find((c) => c.slot === slot);
+      if (ch?.id) env.fake.channels.delete(ch.id);
+    }
+    const w = await monitorOnce(deps(), { force: true });
+    expect(w.autoApplied).toBe(1);
+    expect(await db().autopilotDecision.count({ where: { kind: 'autofix' } })).toBe(1);
+  });
+
+  it('la base refuse une correction hors périmètre (salon forgé, type non coché)', async () => {
+    await installed();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['rebind'] });
+    const forged = await db().autopilotFinding.create({
+      data: {
+        dedupeKey: 'test:forge',
+        code: 'channel_missing',
+        severity: 'critical',
+        automationKey: 'tech_bot',
+        slot: 'etat-bot',
+        message: 'x',
+        fix: 'rebind',
+        proposal: { kind: 'rebind', channelId: '123456789012345678', verifiedAt: new Date().toISOString() },
+        status: 'PREPARED',
+      },
+    });
+    expect((await callFix(forged.id)).applied).toBe(false);
+    expect((await cfgs()).get('tech_bot')!.channelId).not.toBe('123456789012345678');
+    const notAllowed = await db().autopilotFinding.create({
+      data: {
+        dedupeKey: 'test:dis',
+        code: 'channel_missing',
+        severity: 'critical',
+        automationKey: 'tech_bot',
+        message: 'x',
+        fix: 'disable',
+        proposal: { kind: 'disable' },
+        status: 'PREPARED',
+      },
+    });
+    expect(await callFix(notAllowed.id)).toMatchObject({ applied: false, reason: 'correction_non_autorisee' });
+    expect((await cfgs()).get('tech_bot')!.enabled).toBe(true);
+  });
+
+  it('reprise après redémarrage du bot : retrouve les constats sans doublon, résout ceux qui ont disparu', async () => {
+    const id = await lost();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST' });
+    await monitorOnce(deps(), { force: true });
+    const n = await db().autopilotFinding.count();
+    await monitorOnce(deps(), { force: true });
+    expect(await db().autopilotFinding.count()).toBe(n);
+    expect((await db().autopilotFinding.findFirstOrThrow({ where: { status: 'PREPARED' } })).occurrences).toBeGreaterThanOrEqual(2);
+    env.fake.addChannel(id, 'etat-bot', [], 0);
+    await monitorOnce(deps(), { force: true });
+    expect(await db().autopilotFinding.count({ where: { status: { in: ['OPEN', 'PREPARED'] }, code: 'channel_missing' } })).toBe(0);
+    expect(await db().autopilotFinding.count({ where: { status: 'RESOLVED', code: 'channel_missing' } })).toBeGreaterThan(0);
+  });
+
+  it('respecte l’intervalle de surveillance et le réglage « surveillance désactivée »', async () => {
+    await installed();
+    await monitorOnce(deps(), { force: true });
+    expect((await monitorOnce(deps())).reason).toBe('trop_tot');
+    await saveAutopilotSettings(deps(), ACTOR, { watchEnabled: false });
+    expect((await monitorOnce(deps())).reason).toBe('desactive');
   });
 
   it('le journal des constats est dédoublonné (même constat une seule fois par tranche de 6 h)', async () => {
@@ -322,11 +438,12 @@ describe('maintenance autonome', () => {
 
   it('Discord injoignable : constat explicite, aucune « correction » hasardeuse', async () => {
     await installed();
-    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'SAFE' });
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable', 'rebind'] });
     env.fake.down = true;
     const run = await runMaintenance(deps(), { force: true });
     expect(run.detection?.issues.some((i) => i.code === 'discord_unreachable')).toBe(true);
     expect(run.repaired).toEqual([]);
+    expect(await db().autopilotDecision.count({ where: { kind: 'autofix' } })).toBe(0);
     expect((await listAutomationConfigs(db())).filter((c) => c.enabled).length).toBeGreaterThan(0);
   });
 });

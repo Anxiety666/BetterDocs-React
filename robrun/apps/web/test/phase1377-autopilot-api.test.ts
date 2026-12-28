@@ -63,17 +63,17 @@ describe('garde des routes SMART AUTOPILOT', () => {
       [['apply'], { mode: 'BALANCED', optionalSlots: [], activate: true, planHash: 'a'.repeat(32), idempotencyKey: key() }],
       [['suspend'], { confirm: true }],
       [['repair'], {}],
-      [['settings'], { autonomy: 'SAFE' }],
+      [['settings'], { autonomy: 'CONTROLLED' }],
       [['snapshot', 'create'], { label: 'essai manuel' }],
     ] as const)
       expect((await post(viewer, [...path], body)).status, path.join('/')).toBe(403);
   });
 
   it('les écritures exigent CSRF, même origine et un corps strictement valide', async () => {
-    expect((await post(manager, ['settings'], { autonomy: 'SAFE' }, { csrf: 'faux' })).status).toBe(403);
-    expect((await post(manager, ['settings'], { autonomy: 'SAFE' }, { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await post(manager, ['settings'], { autonomy: 'CONTROLLED' }, { csrf: 'faux' })).status).toBe(403);
+    expect((await post(manager, ['settings'], { autonomy: 'CONTROLLED' }, { origin: 'https://evil.example' })).status).toBe(403);
     expect((await post(manager, ['settings'], { autonomy: 'TOUT' })).status).toBe(400);
-    expect((await post(manager, ['settings'], { autonomy: 'SAFE', extra: 1 })).status).toBe(400);
+    expect((await post(manager, ['settings'], { autonomy: 'CONTROLLED', extra: 1 })).status).toBe(400);
     expect((await post(manager, ['suspend'], { confirm: false })).status).toBe(400);
     expect((await post(manager, ['apply'], { mode: 'BALANCED', activate: true, planHash: 'zz', idempotencyKey: 'court' })).status).toBe(
       400,
@@ -81,9 +81,9 @@ describe('garde des routes SMART AUTOPILOT', () => {
   });
 
   it('un gestionnaire enregistre le mode et l’autonomie (audités) ; la valeur est relue par le tableau de bord', async () => {
-    expect((await post(manager, ['settings'], { mode: 'COMPLETE', autonomy: 'SAFE' })).status).toBe(200);
+    expect((await post(manager, ['settings'], { mode: 'COMPLETE', autonomy: 'CONTROLLED' })).status).toBe(200);
     const d = await json<{ settings: { mode: string; autonomy: string } }>(await get(viewer, ['dashboard']));
-    expect(d.settings).toMatchObject({ mode: 'COMPLETE', autonomy: 'SAFE' });
+    expect(d.settings).toMatchObject({ mode: 'COMPLETE', autonomy: 'CONTROLLED' });
   });
 
   it('chaîne complète : analyse → écriture fermée refusée → ouverte → application → seconde application sans doublon', async () => {

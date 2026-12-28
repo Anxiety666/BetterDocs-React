@@ -13,7 +13,8 @@ import { Empty, ErrorBox, Loading } from '../ui/states';
  */
 const BASE = '/api/admin/autopilot';
 type Mode = 'ESSENTIAL' | 'BALANCED' | 'COMPLETE';
-type Autonomy = 'OFF' | 'PROPOSE' | 'SAFE';
+type Autonomy = 'MONITOR' | 'ASSIST' | 'CONTROLLED';
+type AutoKind = 'rebind' | 'disable';
 
 interface Row {
   key: string;
@@ -27,8 +28,36 @@ interface Row {
   failures: number;
   autoStopped: boolean;
 }
+interface Finding {
+  id: string;
+  code: string;
+  severity: 'critical' | 'warning' | 'info';
+  automationKey: string | null;
+  message: string;
+  fix: AutoKind | null;
+  status: 'OPEN' | 'PREPARED' | 'APPLIED' | 'DISMISSED' | 'RESOLVED';
+  prepared: boolean;
+  occurrences: number;
+  lastSeenAt: string;
+}
 interface Dash {
-  settings: { mode: Mode; autonomy: Autonomy; suspended: boolean; lastAnalysisAt: string | null; lastAppliedAt: string | null };
+  settings: {
+    mode: Mode;
+    autonomy: Autonomy;
+    suspended: boolean;
+    lastAnalysisAt: string | null;
+    lastAppliedAt: string | null;
+    emergencyStop: boolean;
+    emergencyAt: string | null;
+    watchEnabled: boolean;
+    watchIntervalMin: number;
+    maxAutoPerHour: number;
+    maxAutoPerDay: number;
+    autoKinds: AutoKind[];
+    lastWatchAt: string | null;
+  };
+  findings: Finding[];
+  autoKindLabels: Record<AutoKind, string>;
   rows: Row[];
   decisions: { id: string; kind: string; summary: string; auto: boolean; actor: string; at: string }[];
   snapshots: { id: string; label: string; kind: string; at: string }[];
@@ -306,7 +335,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         </div>
         <h3 className="mt-5 font-medium">Autonomie du bot</h3>
         <p className="text-sm text-dim">
-          Jusqu’où El Zobbot peut-il corriger seul ? Il ne supprime jamais un salon et ne touche jamais aux droits sensibles.
+          Trois niveaux. Le bot surveille en permanence ; il ne supprime jamais un salon et ne touche jamais aux droits sensibles.
         </p>
         <div className="mt-2 grid gap-2 md:grid-cols-3">
           {(Object.keys(dash.autonomy) as Autonomy[]).map((level) => (
@@ -317,7 +346,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
                 className="sr-only"
                 disabled={!canManage}
                 checked={s.autonomy === level}
-                onChange={() => void post('réglage', 'settings', { autonomy: level }, 'Politique d’autonomie enregistrée.')}
+                onChange={() => void post('réglage', 'settings', { autonomy: level }, 'Niveau d’autonomie enregistré.')}
               />
               <span className="font-medium">
                 {s.autonomy === level ? '● ' : '○ '}
@@ -326,6 +355,107 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
               <span className="mt-1 block text-sm text-dim">{dash.autonomy[level].help}</span>
             </label>
           ))}
+        </div>
+        {s.autonomy === 'CONTROLLED' && (
+          <fieldset className="tile mt-3 p-3" disabled={!canManage}>
+            <legend className="px-1 text-sm font-medium">Corrections que le bot a le droit d’appliquer seul</legend>
+            {(Object.keys(dash.autoKindLabels) as AutoKind[]).map((kind) => (
+              <label key={kind} className="mt-1 flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={s.autoKinds.includes(kind)}
+                  onChange={(e) =>
+                    void post(
+                      'réglage',
+                      'settings',
+                      { autoKinds: e.target.checked ? [...s.autoKinds, kind] : s.autoKinds.filter((k) => k !== kind) },
+                      'Corrections autorisées enregistrées.',
+                    )
+                  }
+                />
+                {dash.autoKindLabels[kind]}
+              </label>
+            ))}
+            {s.autoKinds.length === 0 && <p className="mt-1 text-sm text-dim">Aucune case cochée : le bot prépare mais n’applique rien.</p>}
+          </fieldset>
+        )}
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <fieldset className="tile p-3" disabled={!canManage}>
+            <legend className="px-1 text-sm font-medium">Limites d’exécution</legend>
+            <label className="mt-1 flex items-center justify-between gap-2 text-sm">
+              Corrections automatiques par heure
+              <input
+                type="number"
+                min={0}
+                max={20}
+                className="input w-20"
+                defaultValue={s.maxAutoPerHour}
+                onBlur={(e) => void post('réglage', 'settings', { maxAutoPerHour: Number(e.target.value) }, 'Plafond horaire enregistré.')}
+              />
+            </label>
+            <label className="mt-1 flex items-center justify-between gap-2 text-sm">
+              Corrections automatiques par jour
+              <input
+                type="number"
+                min={0}
+                max={100}
+                className="input w-20"
+                defaultValue={s.maxAutoPerDay}
+                onBlur={(e) => void post('réglage', 'settings', { maxAutoPerDay: Number(e.target.value) }, 'Plafond quotidien enregistré.')}
+              />
+            </label>
+            <label className="mt-1 flex items-center justify-between gap-2 text-sm">
+              Surveillance toutes les (minutes)
+              <input
+                type="number"
+                min={5}
+                max={240}
+                className="input w-20"
+                defaultValue={s.watchIntervalMin}
+                onBlur={(e) => void post('réglage', 'settings', { watchIntervalMin: Number(e.target.value) }, 'Fréquence enregistrée.')}
+              />
+            </label>
+            <label className="mt-1 flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={s.watchEnabled}
+                onChange={(e) =>
+                  void post(
+                    'réglage',
+                    'settings',
+                    { watchEnabled: e.target.checked },
+                    e.target.checked ? 'Surveillance activée.' : 'Surveillance désactivée.',
+                  )
+                }
+              />
+              Surveillance permanente par le bot
+            </label>
+            <p className="mt-1 text-xs text-dim">
+              Dernier passage du bot : {s.lastWatchAt ? new Date(s.lastWatchAt).toLocaleString('fr-FR') : 'jamais'}
+            </p>
+          </fieldset>
+          <div className={`tile p-3 ${s.emergencyStop ? 'outline outline-2 outline-signal' : ''}`}>
+            <p className="text-sm font-medium">Interrupteur d’urgence</p>
+            <p className="mt-1 text-sm text-dim">
+              {s.emergencyStop
+                ? 'ACTIVÉ : le bot continue de constater mais ne prépare ni n’applique plus rien.'
+                : 'Arrête immédiatement toute action automatique (la détection continue). Réversible.'}
+            </p>
+            <button
+              className={s.emergencyStop ? 'btn mt-2' : 'btn-danger mt-2'}
+              disabled={busy !== null || !canManage}
+              onClick={() =>
+                void post(
+                  'urgence',
+                  'settings',
+                  { emergencyStop: !s.emergencyStop },
+                  s.emergencyStop ? 'Interrupteur d’urgence levé.' : 'Interrupteur d’urgence activé : plus aucune action automatique.',
+                )
+              }
+            >
+              {s.emergencyStop ? 'Lever l’interrupteur d’urgence' : 'Arrêt d’urgence'}
+            </button>
+          </div>
         </div>
       </section>
 
@@ -392,6 +522,42 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
             <Icon name="refresh" className="size-4" /> Contrôler maintenant
           </button>
         </div>
+        {dash.findings.length > 0 && (
+          <ul className="mt-3 space-y-2" aria-label="Constats du bot à traiter">
+            {dash.findings.map((f) => (
+              <li key={f.id} className="tile p-3 text-sm">
+                <span className={f.severity === 'critical' ? 'text-signal' : f.severity === 'warning' ? 'text-gold' : 'text-dim'}>
+                  {f.severity === 'critical' ? '● Critique' : f.severity === 'warning' ? '◐ Attention' : '○ Info'}
+                </span>{' '}
+                — {f.message}
+                <span className="block text-xs text-dim">
+                  Vu {f.occurrences} fois, dernier passage {new Date(f.lastSeenAt).toLocaleString('fr-FR')}
+                  {f.prepared && f.fix ? ` — correction préparée par le bot : ${dash.autoKindLabels[f.fix]}` : ''}
+                </span>
+                {canManage && (
+                  <span className="mt-2 flex flex-wrap gap-2">
+                    {f.prepared && (
+                      <button
+                        className="btn"
+                        disabled={busy !== null || s.emergencyStop}
+                        onClick={() => void post('correction', 'findings/apply', { id: f.id }, 'Correction appliquée.')}
+                      >
+                        Valider la correction
+                      </button>
+                    )}
+                    <button
+                      className="btn-quiet"
+                      disabled={busy !== null}
+                      onClick={() => void post('constat', 'findings/dismiss', { id: f.id }, 'Constat écarté.')}
+                    >
+                      Écarter
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {issues.length === 0 ? (
           <p className="mt-2 text-sm text-dim">Aucun problème détecté sur les automatisations configurées.</p>
         ) : (

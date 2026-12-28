@@ -1,6 +1,7 @@
 import { createBackoff } from '@robrun/core';
 import {
   detectTechnicalIncidents,
+  monitorOnce,
   planAutomationRuns,
   processAutomationRuns,
   purgeAutomationHistory,
@@ -69,6 +70,15 @@ export function startAutomationLoop(p: {
       const { processed } = await processAutomationRuns(env);
       if (processed > 0) p.logger.info('Automatisations traitées', { processed });
       await detectTechnicalIncidents(p.prisma, new Date());
+      // SMART AUTOPILOT : surveillance permanente dans CE processus (aucun second moteur). Son échec n'arrête pas les automatisations ;
+      // le passage s'espace lui-même (réglage `watchIntervalMin`) et n'utilise que les droits PostgreSQL limités du bot.
+      try {
+        const w = await monitorOnce(env);
+        if (w.ran && (w.issues > 0 || w.autoApplied > 0))
+          p.logger.info('Surveillance SMART AUTOPILOT', { issues: w.issues, prepared: w.prepared, autoApplied: w.autoApplied });
+      } catch (error) {
+        p.logger.warn('Surveillance SMART AUTOPILOT échouée', { error });
+      }
       if (Date.now() - lastPurge > 6 * 3_600_000) {
         lastPurge = Date.now();
         const purged = await purgeAutomationHistory(p.prisma, new Date());

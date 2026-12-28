@@ -2,6 +2,11 @@ import 'server-only';
 import { z } from 'zod';
 import {
   AUTONOMY_LABELS,
+  AUTO_KINDS,
+  AUTO_KIND_LABELS,
+  applyFinding,
+  dismissFinding,
+  listFindings,
   AUTOPILOT_MODES,
   MODE_LABELS,
   analyzeServer,
@@ -14,6 +19,7 @@ import {
   saveAutopilotSettings,
   suspendAll,
   createSnapshot,
+  type AutopilotSettingsPatch,
   type CenterFailure,
   type PermissionKey,
 } from '@robrun/core';
@@ -60,7 +66,13 @@ const ACTIONS: Record<string, Action> = {
   dashboard: {
     method: 'GET',
     perms: VIEW,
-    run: async (c) => ({ ok: true, ...(await getDashboard(cd(c))), modes: MODE_LABELS, autonomy: AUTONOMY_LABELS }),
+    run: async (c) => ({
+      ok: true,
+      ...(await getDashboard(cd(c))),
+      modes: MODE_LABELS,
+      autonomy: AUTONOMY_LABELS,
+      autoKindLabels: AUTO_KIND_LABELS,
+    }),
   },
   /** Contrôle de santé (journalise les constats, corrige seulement en mode « Corrections non sensibles »). */
   check: {
@@ -68,9 +80,26 @@ const ACTIONS: Record<string, Action> = {
     perms: MANAGE,
     body: z.object({}).strict(),
     run: async (c) => {
-      const r = await runMaintenance(cd(c));
+      const r = await runMaintenance(cd(c), { force: true });
       return { ok: true, ran: r.ran, issues: r.detection?.issues ?? [], repaired: r.repaired };
     },
+  },
+  findings: {
+    method: 'GET',
+    perms: VIEW,
+    run: async (c) => ({ ok: true, findings: await listFindings(c.deps.prisma, { all: true }) }),
+  },
+  'findings/apply': {
+    method: 'POST',
+    perms: MANAGE,
+    body: z.object({ id: z.string().min(10).max(40) }).strict(),
+    run: (c) => applyFinding(cd(c), actorOf(c.g), bodyOf<{ id: string }>(c).id),
+  },
+  'findings/dismiss': {
+    method: 'POST',
+    perms: MANAGE,
+    body: z.object({ id: z.string().min(10).max(40) }).strict(),
+    run: (c) => dismissFinding(cd(c), actorOf(c.g), bodyOf<{ id: string }>(c).id),
   },
   issues: {
     method: 'GET',
@@ -136,13 +165,19 @@ const ACTIONS: Record<string, Action> = {
   settings: {
     method: 'POST',
     perms: MANAGE,
-    body: z.object({ mode: MODE.optional(), autonomy: z.enum(['OFF', 'PROPOSE', 'SAFE']).optional() }).strict(),
-    run: (c) =>
-      saveAutopilotSettings(
-        cd(c),
-        actorOf(c.g),
-        bodyOf<{ mode?: (typeof AUTOPILOT_MODES)[number]; autonomy?: 'OFF' | 'PROPOSE' | 'SAFE' }>(c),
-      ),
+    body: z
+      .object({
+        mode: MODE.optional(),
+        autonomy: z.enum(['MONITOR', 'ASSIST', 'CONTROLLED']).optional(),
+        emergencyStop: z.boolean().optional(),
+        watchEnabled: z.boolean().optional(),
+        watchIntervalMin: z.number().int().min(5).max(240).optional(),
+        maxAutoPerHour: z.number().int().min(0).max(20).optional(),
+        maxAutoPerDay: z.number().int().min(0).max(100).optional(),
+        autoKinds: z.array(z.enum(AUTO_KINDS)).max(2).optional(),
+      })
+      .strict(),
+    run: (c) => saveAutopilotSettings(cd(c), actorOf(c.g), bodyOf<AutopilotSettingsPatch>(c)),
   },
 };
 

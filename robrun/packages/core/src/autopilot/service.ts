@@ -27,18 +27,27 @@ import { AUTOMATION_PLAN, AUTOPILOT_MODES, SLOT_BY_ID, SLOTS, slotOfAutomation, 
 import { buildPlan, type InstallPlan, type AutopilotPlanInput } from './plan';
 
 type Db = PrismaClient;
-export const AUTONOMY_LEVELS = ['OFF', 'PROPOSE', 'SAFE'] as const;
+export const AUTONOMY_LEVELS = ['MONITOR', 'ASSIST', 'CONTROLLED'] as const;
 export type Autonomy = (typeof AUTONOMY_LEVELS)[number];
 export const AUTONOMY_LABELS: Record<Autonomy, { label: string; help: string }> = {
-  OFF: { label: 'Constats seulement', help: 'Les problèmes sont détectés et journalisés ; rien n’est proposé ni corrigé.' },
-  PROPOSE: {
-    label: 'Proposer',
-    help: 'Les problèmes sont détectés et chaque correction est proposée avec son explication ; rien n’est corrigé sans vous.',
+  MONITOR: {
+    label: 'Surveillance',
+    help: 'Le bot détecte et journalise les problèmes et formule des recommandations ; il ne prépare ni ne corrige rien.',
   },
-  SAFE: {
-    label: 'Corrections non sensibles',
-    help: 'Corrige seul ce qui est sans risque et réversible : rattacher une automatisation à son salon d’origine, ou la désactiver quand son salon a disparu. Ne crée, ne supprime et ne modifie jamais un salon ni un droit.',
+  ASSIST: {
+    label: 'Assistance',
+    help: 'Le bot prépare automatiquement la correction (vérifiée en direct) ; vous la validez d’un clic depuis cette page.',
   },
+  CONTROLLED: {
+    label: 'Autonomie contrôlée',
+    help: 'Le bot applique seul les seules corrections non destructives que vous avez explicitement cochées (rattacher une automatisation à son salon d’origine, ou la désactiver), dans la limite des plafonds. Il ne crée, ne supprime et ne modifie jamais un salon ni un droit.',
+  },
+};
+export const AUTO_KINDS = ['rebind', 'disable'] as const;
+export type AutoKind = (typeof AUTO_KINDS)[number];
+export const AUTO_KIND_LABELS: Record<AutoKind, string> = {
+  rebind: 'Rattacher une automatisation au salon d’origine mémorisé',
+  disable: 'Désactiver une automatisation dont le salon a disparu',
 };
 
 export interface AutopilotSettingsView {
@@ -48,10 +57,19 @@ export interface AutopilotSettingsView {
   suspended: boolean;
   lastAnalysisAt: string | null;
   lastAppliedAt: string | null;
+  emergencyStop: boolean;
+  emergencyBy: string | null;
+  emergencyAt: string | null;
+  watchEnabled: boolean;
+  watchIntervalMin: number;
+  maxAutoPerHour: number;
+  maxAutoPerDay: number;
+  autoKinds: AutoKind[];
+  lastWatchAt: string | null;
 }
 
 const asMode = (v: string): AutopilotMode => ((AUTOPILOT_MODES as readonly string[]).includes(v) ? (v as AutopilotMode) : 'BALANCED');
-const asAutonomy = (v: string): Autonomy => ((AUTONOMY_LEVELS as readonly string[]).includes(v) ? (v as Autonomy) : 'PROPOSE');
+const asAutonomy = (v: string): Autonomy => ((AUTONOMY_LEVELS as readonly string[]).includes(v) ? (v as Autonomy) : 'ASSIST');
 
 export async function getAutopilotSettings(prisma: Pick<Db, 'autopilotSettings'>): Promise<AutopilotSettingsView> {
   const row = await prisma.autopilotSettings.findUnique({ where: { id: 'autopilot' } });
@@ -60,11 +78,20 @@ export async function getAutopilotSettings(prisma: Pick<Db, 'autopilotSettings'>
   for (const [k, v] of Object.entries(raw)) if (SLOT_BY_ID.has(k) && typeof v === 'string' && /^\d{17,20}$/.test(v)) slotChannels[k] = v;
   return {
     mode: asMode(row?.mode ?? 'BALANCED'),
-    autonomy: asAutonomy(row?.autonomy ?? 'PROPOSE'),
+    autonomy: asAutonomy(row?.autonomy ?? 'ASSIST'),
     slotChannels,
     suspended: row?.suspended === true,
     lastAnalysisAt: row?.lastAnalysisAt?.toISOString() ?? null,
     lastAppliedAt: row?.lastAppliedAt?.toISOString() ?? null,
+    emergencyStop: row?.emergencyStop === true,
+    emergencyBy: row?.emergencyBy ?? null,
+    emergencyAt: row?.emergencyAt?.toISOString() ?? null,
+    watchEnabled: row?.watchEnabled !== false,
+    watchIntervalMin: row?.watchIntervalMin ?? 10,
+    maxAutoPerHour: row?.maxAutoPerHour ?? 3,
+    maxAutoPerDay: row?.maxAutoPerDay ?? 10,
+    autoKinds: (row?.autoKinds ?? []).filter((k): k is AutoKind => (AUTO_KINDS as readonly string[]).includes(k)),
+    lastWatchAt: row?.lastWatchAt?.toISOString() ?? null,
   };
 }
 
@@ -120,20 +147,47 @@ export async function listDecisions(prisma: Pick<Db, 'autopilotDecision'>, limit
 }
 
 // ---------------------------------------------------------------------------------------------------------- réglages (mode, autonomie)
+export interface AutopilotSettingsPatch {
+  mode?: AutopilotMode;
+  autonomy?: Autonomy;
+  emergencyStop?: boolean;
+  watchEnabled?: boolean;
+  watchIntervalMin?: number;
+  maxAutoPerHour?: number;
+  maxAutoPerDay?: number;
+  autoKinds?: AutoKind[];
+}
+
 export async function saveAutopilotSettings(
   deps: CenterDeps,
   actor: CenterActor,
-  patch: { mode?: AutopilotMode; autonomy?: Autonomy },
+  patch: AutopilotSettingsPatch,
 ): Promise<{ ok: true; settings: AutopilotSettingsView } | CenterFailure> {
-  const data: { mode?: string; autonomy?: string; updatedBy: string } = { updatedBy: actor.discordId };
+  const bounded = (v: number | undefined, lo: number, hi: number) =>
+    v === undefined ? undefined : Math.min(hi, Math.max(lo, Math.trunc(v)));
+  const before = await getAutopilotSettings(deps.prisma);
+  const now = deps.now();
+  const data: Prisma.AutopilotSettingsUpdateInput = { updatedBy: actor.discordId };
   if (patch.mode) data.mode = patch.mode;
   if (patch.autonomy) data.autonomy = patch.autonomy;
-  const before = await getAutopilotSettings(deps.prisma);
+  if (patch.watchEnabled !== undefined) data.watchEnabled = patch.watchEnabled;
+  const interval = bounded(patch.watchIntervalMin, 5, 240);
+  if (interval !== undefined) data.watchIntervalMin = interval;
+  const perHour = bounded(patch.maxAutoPerHour, 0, 20);
+  if (perHour !== undefined) data.maxAutoPerHour = perHour;
+  const perDay = bounded(patch.maxAutoPerDay, 0, 100);
+  if (perDay !== undefined) data.maxAutoPerDay = perDay;
+  if (patch.autoKinds) data.autoKinds = { set: [...new Set(patch.autoKinds.filter((k) => (AUTO_KINDS as readonly string[]).includes(k)))] };
+  if (patch.emergencyStop !== undefined) {
+    data.emergencyStop = patch.emergencyStop;
+    data.emergencyBy = patch.emergencyStop ? actor.discordId : null;
+    data.emergencyAt = patch.emergencyStop ? now : null;
+  }
   await deps.prisma.$transaction(async (tx) => {
     await tx.autopilotSettings.update({ where: { id: 'autopilot' }, data });
     await writeAudit(tx, {
       category: 'SYSTEM',
-      action: 'autopilot.settings',
+      action: patch.emergencyStop === undefined ? 'autopilot.settings' : `autopilot.emergency_${patch.emergencyStop ? 'stop' : 'resume'}`,
       actorDiscordId: actor.discordId,
       actorName: actor.username,
       ip: actor.ip ?? null,
@@ -142,14 +196,18 @@ export async function saveAutopilotSettings(
       details: { fields: Object.keys(patch) },
     });
   });
-  if (patch.mode && patch.mode !== before.mode)
-    await logDecision(deps.prisma, { kind: 'mode', actor: actor.discordId, summary: `Mode ${before.mode} → ${patch.mode}.` }, deps.now());
+  const log = (kind: string, summary: string) => logDecision(deps.prisma, { kind, actor: actor.discordId, summary }, now);
+  if (patch.mode && patch.mode !== before.mode) await log('mode', `Mode ${before.mode} → ${patch.mode}.`);
   if (patch.autonomy && patch.autonomy !== before.autonomy)
-    await logDecision(
-      deps.prisma,
-      { kind: 'autonomy', actor: actor.discordId, summary: `Autonomie ${before.autonomy} → ${patch.autonomy}.` },
-      deps.now(),
+    await log('autonomy', `Autonomie ${AUTONOMY_LABELS[before.autonomy].label} → ${AUTONOMY_LABELS[patch.autonomy].label}.`);
+  if (patch.emergencyStop !== undefined && patch.emergencyStop !== before.emergencyStop)
+    await log(
+      'emergency',
+      patch.emergencyStop ? 'INTERRUPTEUR D’URGENCE ACTIVÉ : plus aucune action automatique.' : 'Interrupteur d’urgence levé.',
     );
+  if (patch.autoKinds)
+    await log('autonomy', `Corrections automatiques autorisées : ${patch.autoKinds.length ? patch.autoKinds.join(', ') : 'aucune'}.`);
+  if (perHour !== undefined || perDay !== undefined) await log('autonomy', 'Plafonds d’exécution automatique modifiés.');
   return { ok: true, settings: await getAutopilotSettings(deps.prisma) };
 }
 
@@ -688,6 +746,8 @@ export type AutopilotIssueCode =
   | 'roles_required_missing'
   | 'repeated_failures'
   | 'channel_overloaded'
+  | 'missed_publication'
+  | 'slot_channel_gone'
   | 'bot_offline'
   | 'association_missing';
 export interface AutopilotIssue {
@@ -821,6 +881,32 @@ export async function detectAutopilotIssues(deps: Pick<CenterDeps, 'prisma' | 'd
         detail: sup.autoStop?.advice ?? undefined,
       });
   }
+  // Publications manquées (occurrence passée sans envoi) dans les dernières 24 h.
+  const missed = await deps.prisma.automationRun.groupBy({
+    by: ['automationKey'],
+    where: { lastError: 'missed', scheduledFor: { gte: new Date(deps.now().getTime() - 24 * 3_600_000) } },
+    _count: { _all: true },
+  });
+  for (const m of missed)
+    issues.push({
+      code: 'missed_publication',
+      severity: 'warning',
+      automationKey: m.automationKey,
+      message: `${m._count._all} publication(s) manquée(s) ces dernières 24 h (bot arrêté ou Discord injoignable à l’heure prévue).`,
+      fix: null,
+    });
+  // Données obsolètes : un emplacement mémorisé dont le salon n'existe plus (aucune automatisation concernée : information).
+  if (chan)
+    for (const [slotId, channelId] of Object.entries(settings.slotChannels))
+      if (!chan.channels.some((x) => x.id === channelId))
+        issues.push({
+          code: 'slot_channel_gone',
+          severity: 'info',
+          automationKey: null,
+          message: `Le salon mémorisé pour « ${SLOT_BY_ID.get(slotId)?.name ?? slotId} » n’existe plus : une nouvelle installation le recréera.`,
+          fix: null,
+          detail: slotId,
+        });
   for (const [channelId, n] of perChannel)
     if (n >= 8)
       issues.push({
@@ -832,6 +918,55 @@ export async function detectAutopilotIssues(deps: Pick<CenterDeps, 'prisma' | 'd
         detail: channelId,
       });
   return { issues, channelCount: chan?.channels.length ?? null };
+}
+
+const issueKey = (i: Pick<AutopilotIssue, 'code' | 'automationKey' | 'detail'>): string =>
+  `${i.code}:${i.automationKey ?? (i.code === 'slot_channel_gone' || i.code === 'channel_overloaded' ? i.detail : null) ?? '-'}`;
+
+/** Applique UNE correction non destructive depuis le site (validation humaine ou « Réparer »). */
+async function applyIssueFix(
+  deps: CenterDeps,
+  chan: ChannelContext,
+  settings: AutopilotSettingsView,
+  issue: AutopilotIssue,
+  who: CenterActor,
+  options: { auto: boolean; allowDisable: boolean },
+): Promise<StepReport | null> {
+  if (!issue.automationKey || !issue.fix) return null;
+  const def = getAutomation(issue.automationKey);
+  if (!def) return null;
+  const slot = slotOfAutomation(issue.automationKey);
+  const target = slot ? settings.slotChannels[slot.id] : undefined;
+  let done: StepReport | null = null;
+  if (issue.fix === 'rebind' && target) {
+    const v = await automationTargetVerdict(deps.prisma, chan, def, { channelId: target, roleIds: [] });
+    if (v.ok) {
+      const r = await saveAutomationConfig(deps.prisma, actorLite(who), issue.automationKey, { channelId: target }, deps.now());
+      done = { key: issue.automationKey, ok: r.ok, message: r.ok ? 'Rattachée au salon prévu.' : `Refusé : ${r.code}` };
+    } else done = { key: issue.automationKey, ok: false, message: `Salon prévu non conforme (${v.code}) : non rattachée.` };
+  }
+  if (!done && issue.fix === 'disable' && options.allowDisable) {
+    const r = await saveAutomationConfig(deps.prisma, actorLite(who), issue.automationKey, { enabled: false }, deps.now());
+    done = {
+      key: issue.automationKey,
+      ok: r.ok,
+      message: r.ok ? 'Désactivée : son salon est introuvable (réversible).' : `Refusé : ${r.code}`,
+    };
+  }
+  if (done)
+    await logDecision(
+      deps.prisma,
+      {
+        kind: 'repair',
+        automationKey: issue.automationKey,
+        slot: slot?.id ?? null,
+        auto: options.auto,
+        actor: who.discordId,
+        summary: `${issue.message} → ${done.message}`,
+      },
+      deps.now(),
+    );
+  return done;
 }
 
 /** Rattache les automatisations à leur salon mémorisé (ou les désactive si leur salon a disparu). `auto` : décision prise sans administrateur. */
@@ -847,94 +982,306 @@ export async function repairAssociations(
   if (!chan) return out;
   const who: CenterActor = actor ?? { userId: 'autopilot', discordId: 'autopilot', username: 'SMART AUTOPILOT' };
   for (const issue of detection.issues) {
-    if (!issue.automationKey || !issue.fix) continue;
-    const def = getAutomation(issue.automationKey);
-    if (!def) continue;
-    const slot = slotOfAutomation(issue.automationKey);
-    const target = slot ? settings.slotChannels[slot.id] : undefined;
-    let done: StepReport | null = null;
-    if (issue.fix === 'rebind' && target) {
-      const v = await automationTargetVerdict(deps.prisma, chan, def, { channelId: target, roleIds: [] });
-      if (v.ok) {
-        const r = await saveAutomationConfig(deps.prisma, actorLite(who), issue.automationKey, { channelId: target }, deps.now());
-        done = { key: issue.automationKey, ok: r.ok, message: r.ok ? 'Rattachée au salon prévu.' : `Refusé : ${r.code}` };
-      } else done = { key: issue.automationKey, ok: false, message: `Salon prévu non conforme (${v.code}) : non rattachée.` };
-    }
-    if (!done && issue.fix === 'disable' && options.allowDisable) {
-      const r = await saveAutomationConfig(deps.prisma, actorLite(who), issue.automationKey, { enabled: false }, deps.now());
-      done = {
-        key: issue.automationKey,
-        ok: r.ok,
-        message: r.ok ? 'Désactivée : son salon est introuvable (réversible).' : `Refusé : ${r.code}`,
-      };
-    }
+    const done = await applyIssueFix(deps, chan, settings, issue, who, options);
     if (done) {
       out.push(done);
-      await logDecision(
-        deps.prisma,
-        {
-          kind: 'repair',
-          automationKey: issue.automationKey,
-          slot: slot?.id ?? null,
-          auto: options.auto,
-          actor: who.discordId,
-          summary: `${issue.message} → ${done.message}`,
-        },
-        deps.now(),
-      );
+      await markFindingApplied(deps, issueKey(issue), who.discordId, done.ok);
     }
   }
   return out;
 }
 
-const MAINTENANCE_MIN_INTERVAL_MS = 5 * 60_000;
+async function markFindingApplied(deps: CenterDeps, dedupeKey: string, by: string, ok: boolean): Promise<void> {
+  if (!ok) return;
+  await deps.prisma.autopilotFinding.updateMany({
+    where: { dedupeKey, status: { in: ['OPEN', 'PREPARED'] } },
+    data: { status: 'APPLIED', appliedAt: deps.now(), decidedBy: by },
+  });
+}
 
-/** Détection + journal (dédoublonné) + corrections non sensibles si l'autonomie `SAFE` est choisie. Espacée de 5 minutes au moins. */
+// ------------------------------------------------------------------------------------------------- surveillance permanente (bot)
+export interface FindingView {
+  id: string;
+  code: string;
+  severity: AutopilotIssueSeverity;
+  automationKey: string | null;
+  slot: string | null;
+  message: string;
+  detail: string | null;
+  fix: AutoKind | null;
+  status: 'OPEN' | 'PREPARED' | 'APPLIED' | 'DISMISSED' | 'RESOLVED';
+  prepared: boolean;
+  occurrences: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+}
+
+const asFinding = (r: {
+  id: string;
+  code: string;
+  severity: string;
+  automationKey: string | null;
+  slot: string | null;
+  message: string;
+  detail: string | null;
+  fix: string | null;
+  status: string;
+  proposal: Prisma.JsonValue | null;
+  occurrences: number;
+  firstSeenAt: Date;
+  lastSeenAt: Date;
+}): FindingView => ({
+  id: r.id,
+  code: r.code,
+  severity: r.severity as AutopilotIssueSeverity,
+  automationKey: r.automationKey,
+  slot: r.slot,
+  message: r.message,
+  detail: r.detail,
+  fix: (AUTO_KINDS as readonly string[]).includes(r.fix ?? '') ? (r.fix as AutoKind) : null,
+  status: r.status as FindingView['status'],
+  prepared: r.status === 'PREPARED' && r.proposal !== null,
+  occurrences: r.occurrences,
+  firstSeenAt: r.firstSeenAt.toISOString(),
+  lastSeenAt: r.lastSeenAt.toISOString(),
+});
+
+export async function listFindings(prisma: Pick<Db, 'autopilotFinding'>, options: { all?: boolean } = {}): Promise<FindingView[]> {
+  const rows = await prisma.autopilotFinding.findMany({
+    where: options.all ? {} : { status: { in: ['OPEN', 'PREPARED'] } },
+    orderBy: [{ lastSeenAt: 'desc' }],
+    take: 100,
+  });
+  return rows.map(asFinding);
+}
+
+export interface WatchResult {
+  ran: boolean;
+  reason?: 'desactive' | 'trop_tot';
+  issues: number;
+  prepared: number;
+  autoApplied: number;
+  refused: Record<string, number>;
+}
+
+/**
+ * UN passage de surveillance (appelé par la boucle du bot, jamais par un second moteur). N'utilise que les droits du rôle du bot :
+ * lecture, INSERT/UPDATE colonnes limitées de `AutopilotFinding`, journal ; une correction automatique passe EXCLUSIVEMENT par la
+ * fonction SQL `robrun_autopilot_autofix` (niveau CONTROLLED, interrupteur d'urgence ouvert, types cochés, plafonds).
+ */
+export async function monitorOnce(
+  deps: Pick<CenterDeps, 'prisma' | 'discord' | 'guildId' | 'now'>,
+  options: { force?: boolean } = {},
+): Promise<WatchResult> {
+  const now = deps.now();
+  const empty: WatchResult = { ran: false, issues: 0, prepared: 0, autoApplied: 0, refused: {} };
+  const settings = await getAutopilotSettings(deps.prisma);
+  if (!settings.watchEnabled && !options.force) return { ...empty, reason: 'desactive' };
+  if (
+    !options.force &&
+    settings.lastWatchAt &&
+    now.getTime() - new Date(settings.lastWatchAt).getTime() < settings.watchIntervalMin * 60_000
+  )
+    return { ...empty, reason: 'trop_tot' };
+  await deps.prisma.autopilotSettings.update({ where: { id: 'autopilot' }, data: { lastWatchAt: now } });
+
+  const detection = await detectAutopilotIssues(deps);
+  const chan = detection.channelCount === null ? null : await tryChannelContext(deps);
+  const canPrepare = !settings.emergencyStop && !settings.suspended && settings.autonomy !== 'MONITOR';
+  const seen = new Set<string>();
+  let prepared = 0;
+  const toApply: string[] = [];
+  for (const i of detection.issues) {
+    const key = issueKey(i);
+    seen.add(key);
+    const slot = i.automationKey ? slotOfAutomation(i.automationKey) : null;
+    // Proposition vérifiée EN DIRECT par le bot (le salon mémorisé existe et reste conforme) : jamais une supposition.
+    let proposal: Prisma.InputJsonValue | null = null;
+    let fix: AutoKind | null = null;
+    if (canPrepare && i.fix && i.automationKey && chan) {
+      const def = getAutomation(i.automationKey);
+      if (i.fix === 'disable') {
+        proposal = { kind: 'disable', verifiedAt: now.toISOString() };
+        fix = 'disable';
+      } else if (def && slot) {
+        const target = settings.slotChannels[slot.id];
+        if (target && chan.channels.some((c) => c.id === target)) {
+          const v = await automationTargetVerdict(deps.prisma, chan, def, { channelId: target, roleIds: [] });
+          if (v.ok) {
+            proposal = { kind: 'rebind', channelId: target, verifiedAt: now.toISOString() };
+            fix = 'rebind';
+          }
+        }
+      }
+    }
+    const existing = await deps.prisma.autopilotFinding.findUnique({ where: { dedupeKey: key } });
+    let id: string;
+    if (!existing) {
+      const created = await deps.prisma.autopilotFinding.create({
+        data: {
+          dedupeKey: key,
+          code: i.code,
+          severity: i.severity,
+          automationKey: i.automationKey,
+          slot: slot?.id ?? null,
+          message: i.message.slice(0, 300),
+          detail: i.detail?.slice(0, 300) ?? null,
+          fix: i.fix,
+          proposal: proposal ?? undefined,
+          status: proposal ? 'PREPARED' : 'OPEN',
+          firstSeenAt: now,
+          lastSeenAt: now,
+        },
+        select: { id: true },
+      });
+      id = created.id;
+      await logDecision(
+        deps.prisma,
+        {
+          kind: 'issue',
+          automationKey: i.automationKey,
+          slot: slot?.id ?? null,
+          auto: true,
+          actor: 'autopilot',
+          summary: i.message,
+          dedupeKey: key,
+        },
+        now,
+      );
+    } else {
+      id = existing.id;
+      // Un constat écarté par un administrateur ne se rouvre pas ; un constat résolu qui revient se rouvre.
+      if (existing.status === 'DISMISSED') continue;
+      await deps.prisma.autopilotFinding.update({
+        where: { id },
+        data: {
+          severity: i.severity,
+          message: i.message.slice(0, 300),
+          detail: i.detail?.slice(0, 300) ?? null,
+          fix: i.fix,
+          proposal: proposal ?? undefined,
+          status:
+            existing.status === 'APPLIED' || existing.status === 'RESOLVED'
+              ? proposal
+                ? 'PREPARED'
+                : 'OPEN'
+              : proposal
+                ? 'PREPARED'
+                : 'OPEN',
+          occurrences: { increment: 1 },
+          lastSeenAt: now,
+          resolvedAt: null,
+        },
+      });
+    }
+    if (proposal) {
+      prepared += 1;
+      if (fix && settings.autonomy === 'CONTROLLED' && settings.autoKinds.includes(fix)) toApply.push(id);
+      if (existing?.status !== 'PREPARED')
+        await logDecision(
+          deps.prisma,
+          {
+            kind: 'prepared',
+            automationKey: i.automationKey,
+            slot: slot?.id ?? null,
+            auto: true,
+            actor: 'autopilot',
+            summary: `Correction préparée (${fix}) : ${i.message}`,
+            dedupeKey: `prep:${key}`,
+          },
+          now,
+        );
+    }
+  }
+  // Ce qui n'est plus constaté est résolu (jamais supprimé : l'historique reste).
+  const stale = await deps.prisma.autopilotFinding.findMany({
+    where: { status: { in: ['OPEN', 'PREPARED'] }, dedupeKey: { notIn: [...seen] } },
+    select: { id: true },
+  });
+  if (stale.length && detection.channelCount !== null)
+    await deps.prisma.autopilotFinding.updateMany({
+      where: { id: { in: stale.map((s) => s.id) } },
+      data: { status: 'RESOLVED', resolvedAt: now },
+    });
+  // Corrections automatiques : uniquement par la fonction SQL bornée.
+  let autoApplied = 0;
+  const refused: Record<string, number> = {};
+  for (const id of toApply) {
+    const rows = await deps.prisma.$queryRaw<
+      { r: { applied: boolean; reason?: string } }[]
+    >`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    const r = rows[0]?.r;
+    if (r?.applied) autoApplied += 1;
+    else {
+      const why = r?.reason ?? 'inconnu';
+      refused[why] = (refused[why] ?? 0) + 1;
+      if (why === 'limite_atteinte') break;
+    }
+  }
+  await logDecision(
+    deps.prisma,
+    {
+      kind: 'maintenance',
+      auto: true,
+      actor: 'autopilot',
+      summary: `Surveillance : ${detection.issues.length} constat(s), ${prepared} correction(s) préparée(s), ${autoApplied} appliquée(s) automatiquement.`,
+      details: { refused },
+      dedupeKey: `watch:${detection.issues.length}:${prepared}:${autoApplied}`,
+    },
+    now,
+  );
+  return { ran: true, issues: detection.issues.length, prepared, autoApplied, refused };
+}
+
+/** Compatibilité : contrôle forcé depuis le site (« Contrôler maintenant »). Même code que la boucle du bot. */
 export async function runMaintenance(
   deps: CenterDeps,
   options: { force?: boolean } = {},
 ): Promise<{ ran: boolean; detection: AutopilotDetection | null; repaired: StepReport[] }> {
-  const settings = await getAutopilotSettings(deps.prisma);
-  const last = await deps.prisma.autopilotDecision.findFirst({
-    where: { kind: 'maintenance' },
-    orderBy: { createdAt: 'desc' },
-    select: { createdAt: true },
-  });
-  if (!options.force && last && deps.now().getTime() - last.createdAt.getTime() < MAINTENANCE_MIN_INTERVAL_MS)
-    return { ran: false, detection: null, repaired: [] };
+  const result = await monitorOnce(deps, { force: options.force === true });
+  if (!result.ran) return { ran: false, detection: null, repaired: [] };
   const detection = await detectAutopilotIssues(deps);
-  await deps.prisma.autopilotDecision.create({
-    data: {
-      kind: 'maintenance',
-      actor: 'autopilot',
-      auto: true,
-      summary: `Contrôle : ${detection.issues.length} constat(s).`,
-      details: {},
-      createdAt: deps.now(),
-    },
+  return { ran: true, detection, repaired: [] };
+}
+
+/** Validation humaine d'une correction préparée (niveau ASSISTANCE) : revérifie EN DIRECT puis applique par le service habituel. */
+export async function applyFinding(
+  deps: CenterDeps,
+  actor: CenterActor,
+  id: string,
+): Promise<{ ok: true; report: StepReport } | CenterFailure> {
+  const row = await deps.prisma.autopilotFinding.findUnique({ where: { id } });
+  if (!row || !['OPEN', 'PREPARED'].includes(row.status)) return failure(404, 'constat_introuvable', 'Constat introuvable ou déjà traité.');
+  const settings = await getAutopilotSettings(deps.prisma);
+  if (settings.suspended) return failure(409, 'suspendu', 'SMART AUTOPILOT est suspendu.');
+  if (settings.emergencyStop) return failure(409, 'arret_urgence', 'L’interrupteur d’urgence est activé.');
+  const chan = await tryChannelContext(deps);
+  if (!chan) return failure(503, 'discord_injoignable', 'Discord est injoignable : correction non appliquée.');
+  const detection = await detectAutopilotIssues(deps);
+  const issue = detection.issues.find((i) => issueKey(i) === row.dedupeKey);
+  if (!issue?.fix) {
+    await deps.prisma.autopilotFinding.update({ where: { id }, data: { status: 'RESOLVED', resolvedAt: deps.now() } });
+    return failure(409, 'constat_perime', 'Le problème n’existe plus : rien à corriger.');
+  }
+  const report = await applyIssueFix(deps, chan, settings, issue, actor, { auto: false, allowDisable: true });
+  if (!report) return failure(422, 'correction_impossible', 'Aucune correction sûre n’est possible.');
+  await markFindingApplied(deps, row.dedupeKey, actor.discordId, report.ok);
+  return { ok: true, report };
+}
+
+export async function dismissFinding(deps: CenterDeps, actor: CenterActor, id: string): Promise<{ ok: true } | CenterFailure> {
+  const r = await deps.prisma.autopilotFinding.updateMany({
+    where: { id, status: { in: ['OPEN', 'PREPARED'] } },
+    data: { status: 'DISMISSED', decidedBy: actor.discordId },
   });
-  for (const i of detection.issues)
-    await logDecision(
-      deps.prisma,
-      {
-        kind: 'issue',
-        automationKey: i.automationKey,
-        auto: true,
-        actor: 'autopilot',
-        summary: i.message,
-        dedupeKey: `${i.code}:${i.automationKey ?? '-'}`,
-      },
-      deps.now(),
-    );
-  let repaired: StepReport[] = [];
-  if (settings.autonomy === 'SAFE' && !settings.suspended && detection.issues.some((i) => i.fix))
-    repaired = await repairAssociations(deps, null, { auto: true, allowDisable: true });
-  return { ran: true, detection, repaired };
+  if (r.count === 0) return failure(404, 'constat_introuvable', 'Constat introuvable ou déjà traité.');
+  await logDecision(deps.prisma, { kind: 'dismiss', actor: actor.discordId, summary: 'Constat écarté par un administrateur.' }, deps.now());
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------------------------------------------------------- tableau de bord
 export async function getDashboard(deps: CenterDeps) {
-  const [settings, supervision, runs, decisions, snapshots, bot, configs] = await Promise.all([
+  const [settings, supervision, runs, decisions, snapshots, bot, configs, findings] = await Promise.all([
     getAutopilotSettings(deps.prisma),
     superviseAutomations(deps.prisma, deps.now()),
     listAutomationRuns(deps.prisma, { page: 1 }).catch(() => null),
@@ -942,6 +1289,7 @@ export async function getDashboard(deps: CenterDeps) {
     listSnapshots(deps.prisma),
     readBotStatus(deps.prisma),
     listAutomationConfigs(deps.prisma),
+    listFindings(deps.prisma),
   ]);
   const cfgByKey = new Map(configs.map((c) => [c.key, c]));
   const rows = AUTOMATIONS.map((def) => {
@@ -967,6 +1315,7 @@ export async function getDashboard(deps: CenterDeps) {
     rows,
     runs: runs ? { items: (runs as { items?: unknown[] }).items?.slice(0, 15) ?? [] } : { items: [] },
     decisions,
+    findings,
     snapshots,
     bot: { state: bot.state, reason: bot.reason, lastHeartbeatAt: bot.lastHeartbeatAt },
     totals: {
