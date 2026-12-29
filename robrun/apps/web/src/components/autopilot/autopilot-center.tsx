@@ -9,6 +9,8 @@ import { Empty, ErrorBox, Loading } from '../ui/states';
 import { GameIcon } from '../ui/game-icon';
 import { AUTOPILOT_ICON } from '@/lib/premium-art';
 import { AutopilotJourney } from './autopilot-journey';
+import { defaultWaves, GoLiveChecklist, OperationsReportPanel, WavePicker } from './autopilot-golive';
+import type { WaveSummary } from '@robrun/core/src/autopilot/waves';
 
 /**
  * SMART AUTOPILOT : tableau de bord, plan d'installation personnalisé, aperçu des messages, application, sauvegardes et journal des
@@ -78,6 +80,7 @@ interface Issue {
 interface Analysis {
   plan: InstallPlan;
   writeEnabled: boolean;
+  waves?: WaveSummary[];
 }
 interface ApplyReport {
   createdCategories: { name: string }[];
@@ -135,6 +138,8 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
   const [confirmSuspend, setConfirmSuspend] = useState(false);
   const [validatedHash, setValidatedHash] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
+  const [waves, setWaves] = useState<string[] | null>(null);
+  const [reportVerdict, setReportVerdict] = useState<'ok' | 'attention' | 'probleme' | null>(null);
 
   const loadDash = useCallback(async () => {
     const r = await api<Dash>(`${BASE}/dashboard`, csrf);
@@ -168,6 +173,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
       () => api<Analysis>(`${BASE}/analyze`, csrf, { method: 'POST', json: { mode: m, optionalSlots: opt, custom: c } }),
       (d) => {
         setAnalysis(d);
+        setWaves((prev) => (prev !== null && d.waves?.length ? prev : defaultWaves(d.waves)));
         setReport(null);
         setNotice({ tone: 'ok', text: 'Analyse terminée : rien n’a été modifié sur Discord.' });
         void loadDash();
@@ -181,7 +187,15 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
       () =>
         api<{ report: ApplyReport }>(`${BASE}/apply`, csrf, {
           method: 'POST',
-          json: { mode, optionalSlots: optional, custom, activate, planHash: analysis.plan.hash, idempotencyKey: newKey() },
+          json: {
+            mode,
+            optionalSlots: optional,
+            custom,
+            activate,
+            ...(activate && waves ? { waves } : {}),
+            planHash: analysis.plan.hash,
+            idempotencyKey: newKey(),
+          },
         }),
       (d) => {
         setReport(d.report);
@@ -267,6 +281,21 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
           })
         }
         onWatch={() => void post('réglage', 'settings', { watchEnabled: true }, 'Surveillance activée.')}
+      />
+
+      <OperationsReportPanel csrf={csrf} onLoaded={setReportVerdict} />
+
+      <GoLiveChecklist
+        auto={{
+          botConnected: dash.bot.state === 'connected',
+          analysed: s.lastAnalysisAt !== null,
+          installed: s.lastAppliedAt !== null,
+          watchEnabled: s.watchEnabled,
+          noPermissionIssue: !issues.some((i) =>
+            ['bot_cannot_post', 'audience_not_allowed', 'roles_required_missing', 'channel_missing'].includes(i.code),
+          ),
+          reportVerdict,
+        }}
       />
 
       <section aria-labelledby="ap-actions" className="card p-4">
@@ -510,6 +539,8 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
           }}
           activate={activate}
           onActivate={setActivate}
+          waves={waves}
+          onWaves={setWaves}
           canManage={canManage}
           canAdvanced={canAdvanced}
           busy={busy !== null}
@@ -758,6 +789,8 @@ function PlanView({
   onOptional,
   activate,
   onActivate,
+  waves,
+  onWaves,
   canManage,
   canAdvanced,
   busy,
@@ -773,6 +806,8 @@ function PlanView({
   onOptional: (v: string[]) => void;
   activate: boolean;
   onActivate: (v: boolean) => void;
+  waves: string[] | null;
+  onWaves: (v: string[] | null) => void;
   canManage: boolean;
   canAdvanced: boolean;
   busy: boolean;
@@ -937,6 +972,10 @@ function PlanView({
             ))}
         </ul>
       </div>
+
+      {activate && analysis.waves && analysis.waves.length > 0 && (
+        <WavePicker waves={analysis.waves} selected={waves} onChange={onWaves} disabled={busy} />
+      )}
 
       <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
         <label className="flex items-center gap-2 text-sm">

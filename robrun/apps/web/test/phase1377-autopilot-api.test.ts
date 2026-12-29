@@ -128,3 +128,60 @@ describe('garde des routes SMART AUTOPILOT', () => {
     expect(text).not.toMatch(/token|secret|password/i);
   });
 });
+
+describe('installation progressive et rapport de fonctionnement (API)', () => {
+  it('l’analyse propose les vagues ; une vague inconnue est refusée (400) ; le rapport est en lecture seule pour un lecteur', async () => {
+    const a = await json<{ waves: { id: string; ready: string[] }[] }>(await post(viewer, ['analyze'], { mode: 'COMPLETE' }));
+    expect(Array.isArray(a.waves)).toBe(true);
+    expect(a.waves.length).toBeGreaterThan(2);
+    const bad = await post(manager, ['apply'], {
+      mode: 'COMPLETE',
+      optionalSlots: [],
+      activate: true,
+      waves: ['inconnue'],
+      planHash: 'a'.repeat(32),
+      idempotencyKey: key(),
+    });
+    expect(bad.status).toBe(400);
+    const r = await get(viewer, ['report']);
+    expect(r.status).toBe(200);
+    const body = await json<{ report: { verdict: string; active: number }; text: string }>(r);
+    expect(body.report.active).toBe(0);
+    expect(body.text).toContain('Rapport de fonctionnement');
+    expect((await get(none, ['report'])).status).toBe(403);
+    expect((await post(viewer, ['report'], {})).status).toBe(405);
+  });
+
+  it('un administrateur active la première vague seulement ; les suivantes attendent leur tour', async () => {
+    await db().managerSettings.upsert({
+      where: { id: 'manager' },
+      update: { writeEnabled: true },
+      create: { id: 'manager', writeEnabled: true },
+    });
+    const a = await json<{ plan: { hash: string }; waves: { id: string; ready: string[] }[] }>(
+      await post(owner, ['analyze'], { mode: 'COMPLETE' }),
+    );
+    const first = a.waves.find((w) => w.ready.length > 0)!;
+    const ok = await post(owner, ['apply'], {
+      mode: 'COMPLETE',
+      optionalSlots: [],
+      activate: true,
+      waves: [first.id],
+      planHash: a.plan.hash,
+      idempotencyKey: key(),
+    });
+    expect(ok.status).toBe(200);
+    const dash = await json<{ rows: { key: string; enabled: boolean; slot: string | null }[] }>(await get(viewer, ['dashboard']));
+    const enabled = dash.rows.filter((r) => r.enabled);
+    expect(enabled.length).toBeGreaterThan(0);
+    expect(enabled.length).toBeLessThanOrEqual(first.ready.length);
+    const again = await json<{ waves: { id: string; deferred: string[]; active: string[] }[] }>(
+      await post(owner, ['analyze'], { mode: 'COMPLETE' }),
+    );
+    expect(again.waves.find((w) => w.id === first.id)!.active.length).toBeGreaterThan(0);
+    expect(again.waves.some((w) => w.id !== first.id && w.deferred.length > 0)).toBe(true);
+    const rep = await json<{ report: { active: number; verdict: string } }>(await get(viewer, ['report']));
+    expect(rep.report.active).toBe(enabled.length);
+    expect(rep.report.verdict).not.toBe('ok'); // aucune publication encore
+  });
+});
