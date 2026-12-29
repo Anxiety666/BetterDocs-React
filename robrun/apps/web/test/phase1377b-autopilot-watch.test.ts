@@ -159,7 +159,7 @@ describe('surveillance du bot sous ses droits PostgreSQL limités', () => {
       const call = async () => {
         const rows = await bot().$queryRaw<
           { r: { applied: boolean; reason?: string } }[]
-        >`SELECT public."robrun_autopilot_autofix"(${f.id}) AS r`;
+        >`SELECT public."robrun_autopilot_autofix"(${f.id}, ARRAY[${OWNER_ID}]::text[]) AS r`;
         return rows[0]!.r;
       };
       expect(await call()).toMatchObject({ applied: false, reason: 'niveau_insuffisant' });
@@ -188,7 +188,9 @@ describe('surveillance du bot sous ses droits PostgreSQL limités', () => {
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable'], maxAutoPerHour: 1, maxAutoPerDay: 5 });
     const results = await Promise.all(
       findings.map(async (f) => {
-        const rows = await bot().$queryRaw<{ r: { applied: boolean } }[]>`SELECT public."robrun_autopilot_autofix"(${f.id}) AS r`;
+        const rows = await bot().$queryRaw<
+          { r: { applied: boolean } }[]
+        >`SELECT public."robrun_autopilot_autofix"(${f.id}, ARRAY[${OWNER_ID}]::text[]) AS r`;
         return rows[0]!.r.applied;
       }),
     );

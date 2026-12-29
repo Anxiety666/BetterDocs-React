@@ -1318,7 +1318,7 @@ export async function monitorOnce(
     }
     const rows = await deps.prisma.$queryRaw<
       { r: { applied: boolean; reason?: string } }[]
-    >`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    >`SELECT public."robrun_autopilot_autofix"(${id}, ${[...(deps.ownerDiscordIds ?? [])]}::text[]) AS r`;
     const r = rows[0]?.r;
     if (r?.applied) autoApplied += 1;
     else {

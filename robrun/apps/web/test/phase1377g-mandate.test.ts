@@ -76,7 +76,9 @@ async function adminUser(perms: string[], inGuild = true) {
 }
 const BOTH = ['automation.manage', 'discord.channels.manage'];
 const autofixCall = async (id: string) => {
-  const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+  const rows = await db().$queryRaw<
+    { r: { applied: boolean; reason?: string } }[]
+  >`SELECT public."robrun_autopilot_autofix"(${id}, ARRAY[${OWNER_ID}]::text[]) AS r`;
   return rows[0]!.r;
 };
 
@@ -148,6 +150,11 @@ describe('mandat de l’autonomie (autorisation permanente)', () => {
 
 describe('fonction SQL de correction : propositions incomplètes, NULL et concurrence', () => {
   async function preparedFinding() {
+    await db().user.upsert({
+      where: { discordId: OWNER_ID },
+      update: { inGuild: true },
+      create: { id: 'user-owner', discordId: OWNER_ID, username: 'fondateur', roleIds: [], inGuild: true },
+    });
     await brokenInstall();
     await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST', autoKinds: ['disable'] });
     await monitorOnce(mdeps(), { force: true });
@@ -218,6 +225,45 @@ describe('fonction SQL de correction : propositions incomplètes, NULL et concur
     const [a, b] = await Promise.all([autofixCall(f.id), autofixCall(f.id)]);
     expect([a.applied, b.applied].filter(Boolean)).toHaveLength(1);
     expect(await db().autopilotDecision.count({ where: { kind: 'autofix', auto: true } })).toBe(1);
+  });
+
+  const callNoOwners = async (id: string) => {
+    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    return rows[0]!.r;
+  };
+
+  it('mandat contrôlé EN BASE : titulaire parti, droits retirés ou liste des administrateurs principaux absente = refus', async () => {
+    const f = await preparedFinding();
+    // Administrateur principal non transmis et sans rôle : refus en SQL.
+    expect(await callNoOwners(f.id)).toMatchObject({ applied: false, reason: 'mandat_invalide' });
+    // Transmis, mais parti du serveur : refus.
+    await db().user.update({ where: { discordId: OWNER_ID }, data: { inGuild: false } });
+    expect(await autofixCall(f.id)).toMatchObject({ applied: false, reason: 'mandat_invalide' });
+    await db().user.update({ where: { discordId: OWNER_ID }, data: { inGuild: true } });
+    // Revenu : la correction a lieu une seule fois.
+    expect((await autofixCall(f.id)).applied).toBe(true);
+  });
+
+  it('titulaire par rôles : retirer UNE des deux permissions révoque immédiatement la correction suivante', async () => {
+    await db().discordRole.create({ data: { id: R_ADMIN, name: 'Admin', position: 20 } });
+    await db().rolePermission.createMany({ data: BOTH.map((permission) => ({ roleId: R_ADMIN, permission })) });
+    await db().user.create({ data: { id: 'user-admin', discordId: ADMIN_ID, username: 'admin', roleIds: [R_ADMIN], inGuild: true } });
+    const f = await preparedFinding();
+    await db().autopilotDecision.create({
+      data: { kind: 'autonomy', auto: false, actor: ADMIN_ID, summary: 'autonomie réglée par un administrateur' },
+    });
+    await db().rolePermission.delete({ where: { roleId_permission: { roleId: R_ADMIN, permission: 'discord.channels.manage' } } });
+    expect(await callNoOwners(f.id)).toMatchObject({ applied: false, reason: 'mandat_invalide' });
+    await db().rolePermission.create({ data: { roleId: R_ADMIN, permission: 'discord.channels.manage' } });
+    expect((await callNoOwners(f.id)).applied).toBe(true);
+  });
+
+  it('arrêt d’urgence et suspension : refus en base, sans écriture', async () => {
+    const f = await preparedFinding();
+    await saveAutopilotSettings(deps(), ACTOR, { emergencyStop: true });
+    expect(await autofixCall(f.id)).toMatchObject({ applied: false, reason: 'arret_urgence' });
+    await saveAutopilotSettings(deps(), ACTOR, { emergencyStop: false });
+    expect((await db().automationConfig.findUniqueOrThrow({ where: { key: 'tech_bot' } })).enabled).toBe(true);
   });
 });
 

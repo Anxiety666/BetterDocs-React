@@ -294,7 +294,9 @@ describe('maintenance autonome', () => {
   const cfgs = async () => new Map((await listAutomationConfigs(db())).map(({ key, enabled, channelId }) => [key, { enabled, channelId }]));
   const enabledCount = async () => [...(await cfgs()).values()].filter((c) => c.enabled).length;
   const callFix = async (id: string) => {
-    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    const rows = await db().$queryRaw<
+      { r: { applied: boolean; reason?: string } }[]
+    >`SELECT public."robrun_autopilot_autofix"(${id}, ARRAY[${OWNER_ID}]::text[]) AS r`;
     return rows[0]!.r;
   };
 
