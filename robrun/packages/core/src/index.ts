@@ -23,6 +23,7 @@ export * from './command';
 export * from './departures';
 export * from './strategy';
 export * from './version';
+export * from './build-info';
 export * from './contributions';
 export * from './templates';
 export * from './finance-roles';

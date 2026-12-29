@@ -1,4 +1,4 @@
-import { HEARTBEAT_INTERVAL_MS, ROBRUN_VERSION, recordBotStopped, recordHeartbeat, type Logger } from '@robrun/core';
+import { HEARTBEAT_INTERVAL_MS, buildLabel, recordBotStopped, recordHeartbeat, type Logger } from '@robrun/core';
 import type { PrismaClient } from '@robrun/db';
 
 /**
@@ -14,7 +14,7 @@ export function startHeartbeat(p: { prisma: PrismaClient; logger: Logger; isConn
     await ready; // le dernier signal du démarrage précédent doit avoir été lu avant d'être écrasé
     if (stopped) return;
     try {
-      await recordHeartbeat(p.prisma, { version: ROBRUN_VERSION, startedAt, gatewayConnected: p.isConnected() });
+      await recordHeartbeat(p.prisma, { version: buildLabel(), startedAt, gatewayConnected: p.isConnected() });
     } catch (error) {
       p.logger.warn('Signal de vie non enregistré (base injoignable ?) — le site affichera un état inconnu', { error });
     }

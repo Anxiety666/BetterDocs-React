@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Met à jour VOTRE installation Windows existante (même .env, même base) vers le dernier commit validé, avec sauvegarde
   préalable, migrations sécurisées, redémarrage du site et du bot, vérification automatique et retour arrière possible.
@@ -53,6 +53,7 @@ function Stop-Erreur([string]$Probleme, [string]$Action) {
   if ($Action) { Write-Host "            -> $Action" -ForegroundColor Red }
   Write-Host ''
   Write-Host '  Aucune donnée n''a été supprimée. Pour revenir à la version précédente : .\scripts\revenir-version.ps1' -ForegroundColor Red
+  Write-Host '  Pour demander de l''aide : npm run diagnostic (crée un rapport ANONYMISÉ dans le dossier diagnostics, sans mot de passe ni jeton).' -ForegroundColor Red
   exit 1
 }
 

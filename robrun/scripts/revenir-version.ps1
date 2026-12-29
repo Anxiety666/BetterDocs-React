@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Revient à la version installée AVANT la dernière mise à jour (code seulement ; vos données ne sont pas touchées).
 
@@ -11,7 +11,7 @@
   Commit ou étiquette précis (défaut : celui mémorisé par mettre-a-jour.ps1).
 #>
 [CmdletBinding()]
-param([string]$Version = '')
+param([string]$Version = '', [switch]$Forcer)
 
 $ErrorActionPreference = 'Continue'
 Set-StrictMode -Version 2.0
@@ -25,6 +25,7 @@ function Write-Attention([string]$Texte) { Write-Host "  [ATTENTION] $Texte" -Fo
 function Stop-Erreur([string]$Probleme, [string]$Action) {
   Write-Host "  [ERREUR]  $Probleme" -ForegroundColor Red
   if ($Action) { Write-Host "            -> $Action" -ForegroundColor Red }
+  Write-Host '            -> Pour demander de l''aide : npm run diagnostic (rapport anonymisé).' -ForegroundColor Red
   exit 1
 }
 
@@ -41,6 +42,21 @@ $sha = (& git rev-parse --verify "$Version^{commit}" 2>$null)
 if ($LASTEXITCODE -ne 0 -or -not $sha) { Stop-Erreur "Version « $Version » introuvable." 'Vérifiez le commit ou l''étiquette (git tag).' }
 $sha = $sha.Trim()
 Write-Ok "Retour vers $($sha.Substring(0, 7))"
+
+Write-Etape '1b  Compatibilité avec la base de données actuelle'
+$verdict = & npm run --silent maj:verifier-retour -- $sha 2>&1
+$codeVerdict = $LASTEXITCODE
+$verdict | ForEach-Object { Write-Host "  $_" }
+if ($codeVerdict -eq 3) {
+  if (-not $Forcer) {
+    Stop-Erreur 'Remettre seulement l''ancien code ne suffit pas : la base de données contient des changements que cette ancienne version ne supporte pas.' 'Gardez la version actuelle, ou restaurez une sauvegarde vers une base VIDE distincte (docs\SAUVEGARDES-ET-RESTAURATION.md). Pour passer outre à vos risques : -Forcer.'
+  }
+  Write-Attention 'Compatibilité refusée mais -Forcer demandé : l''ancienne version peut mal fonctionner.'
+} elseif ($codeVerdict -eq 2) {
+  Write-Attention 'Compatible avec réserves : certaines fonctions récentes seront inactives avec l''ancienne version.'
+} elseif ($codeVerdict -ne 0) {
+  Stop-Erreur 'Le contrôle de compatibilité n''a pas pu se terminer.' 'Relancez, ou utilisez -Forcer si vous savez ce que vous faites.'
+} else { Write-Ok 'Schéma de base compatible avec cette version.' }
 
 Write-Etape '2/4  Code et dépendances'
 & git checkout --detach $sha 2>&1 | Out-Null

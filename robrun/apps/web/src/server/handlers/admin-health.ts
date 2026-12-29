@@ -1,12 +1,11 @@
 import 'server-only';
-import { collectHealth } from '@robrun/core';
+import { collectHealth, currentCommit } from '@robrun/core';
 import type { Deps } from '../deps';
 import { guardApi, jsonResponse } from '../guard';
 
 /** Commit déployé (variable fournie par l'hébergeur, jamais un secret). */
 export function deployedCommit(): string | null {
-  const v = process.env.RAILWAY_GIT_COMMIT_SHA ?? process.env.GIT_COMMIT_SHA ?? '';
-  return /^[0-9a-f]{7,40}$/i.test(v) ? v : null;
+  return currentCommit();
 }
 
 /** GET /api/admin/health — centre de supervision (lecture seule). `/api/health` public reste `{status:'ok'}`. */

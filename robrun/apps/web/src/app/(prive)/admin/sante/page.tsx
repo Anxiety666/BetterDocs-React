@@ -120,7 +120,8 @@ export default async function HealthPage() {
             </div>
             <div>
               <dt className="inline text-dim">Bot : </dt>
-              <dd className="inline">{report.version.bot ?? 'inconnue'}</dd>
+              <dd className="inline">{report.version.bot ? report.version.bot.split('+')[0] : 'inconnue'}</dd>
+              {report.version.bot?.includes('+') && <dd className="inline font-mono text-xs"> ({report.version.bot.split('+')[1]})</dd>}
             </div>
             <div>
               <dt className="inline text-dim">Dernière sauvegarde réussie : </dt>

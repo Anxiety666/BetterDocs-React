@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@robrun/db';
 import { readBotStatus, sanitizeErrorMessage, type BotStatus } from '../bot-status';
+import { sameBuild } from '../build-info';
 import { ROBRUN_VERSION } from '../version';
 
 /**
@@ -268,13 +269,13 @@ export function evaluateHealth(i: HealthInputs): HealthReport {
   // Version
   const version = { web: ROBRUN_VERSION, bot: i.bot.version, commit: i.commit };
   checks.push(
-    i.bot.version && i.bot.version !== ROBRUN_VERSION
+    i.bot.version && !sameBuild(i.commit, i.bot.version)
       ? {
           id: 'version',
           label: 'Version déployée',
           status: 'warn',
           summary: `Site ${ROBRUN_VERSION}${i.commit ? ` (${i.commit.slice(0, 7)})` : ''} et bot ${i.bot.version} : versions différentes.`,
-          advice: 'Un des deux services n’a pas été redéployé : redéployez l’autre pour qu’ils soient alignés.',
+          advice: 'Un des deux services n’a pas été redéployé ou redémarré après la mise à jour : redémarrez (ou redéployez) l’autre pour qu’ils soient alignés.',
         }
       : {
           id: 'version',

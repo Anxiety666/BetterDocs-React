@@ -39,6 +39,8 @@
     "wiki:embed": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-embed.ts",
     "wiki:import": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/wiki-import.ts",
     "assistant:benchmark": "node node_modules/tsx/dist/cli.mjs scripts/assistant-benchmark.ts",
+    "diagnostic": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/diagnostic.ts",
+    "maj:verifier-retour": "node node_modules/tsx/dist/cli.mjs scripts/verifier-retour.ts",
     "doctor": "node --env-file-if-exists=.env node_modules/tsx/dist/cli.mjs scripts/doctor.ts",
     "progression:simuler": "tsx scripts/progression-simulate.ts",
     "progression:catalogue": "tsx scripts/progression-catalogue.ts",

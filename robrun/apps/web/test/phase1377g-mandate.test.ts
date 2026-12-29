@@ -228,7 +228,7 @@ describe('fonction SQL de correction : propositions incomplètes, NULL et concur
   });
 
   const callNoOwners = async (id: string) => {
-    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}) AS r`;
+    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}, ARRAY[]::text[]) AS r`;
     return rows[0]!.r;
   };
 
@@ -282,5 +282,14 @@ describe('plan périmé', () => {
     });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.code).toBe('plan_modifie');
+  });
+});
+
+describe('compatibilité du retour en arrière', () => {
+  it('l’ancienne signature à un argument refuse proprement et n’écrit rien', async () => {
+    const rows = await db().$queryRaw<
+      { r: { applied: boolean; reason?: string } }[]
+    >`SELECT public."robrun_autopilot_autofix"('inconnu') AS r`;
+    expect(rows[0]!.r).toEqual({ applied: false, reason: 'version_incompatible' });
   });
 });
