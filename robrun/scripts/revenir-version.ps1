@@ -51,7 +51,21 @@ if ($codeVerdict -eq 3) {
   if (-not $Forcer) {
     Stop-Erreur 'Remettre seulement l''ancien code ne suffit pas : la base de données contient des changements que cette ancienne version ne supporte pas.' 'Gardez la version actuelle, ou restaurez une sauvegarde vers une base VIDE distincte (docs\SAUVEGARDES-ET-RESTAURATION.md). Pour passer outre à vos risques : -Forcer.'
   }
-  Write-Attention 'Compatibilité refusée mais -Forcer demandé : l''ancienne version peut mal fonctionner.'
+  Write-Host ''
+  Write-Host '  ################################################################################' -ForegroundColor Red
+  Write-Host '  #  ATTENTION - RETOUR FORCÉ : cette ancienne version est INCOMPATIBLE avec votre base.' -ForegroundColor Red
+  Write-Host '  #  Elle peut planter, refuser des actions ou écrire des données incohérentes.' -ForegroundColor Red
+  Write-Host '  #  Aucune donnée n''est supprimée par ce script, mais les écritures faites ensuite par' -ForegroundColor Red
+  Write-Host '  #  l''ancien code peuvent être difficiles à réparer. Dernier recours uniquement.' -ForegroundColor Red
+  Write-Host '  ################################################################################' -ForegroundColor Red
+  $phrase = "FORCER LE RETOUR $($sha.Substring(0, 7))"
+  if (-not [Environment]::UserInteractive) { Stop-Erreur 'Le retour forcé exige une confirmation tapée à la main (session non interactive).' 'Relancez dans un terminal ouvert par vous.' }
+  $saisie = Read-Host "  Pour confirmer, tapez exactement : $phrase"
+  if ($saisie -cne $phrase) { Stop-Erreur 'Confirmation différente : le retour forcé est annulé, rien n''a été modifié.' '' }
+  # Filet de sécurité : une sauvegarde fraîche est obligatoire avant de forcer.
+  & npm run --silent backup
+  if ($LASTEXITCODE -ne 0) { Stop-Erreur 'Aucune sauvegarde fraîche n''a pu être créée : le retour forcé est annulé par sécurité.' 'Renseignez BACKUP_ENCRYPTION_KEY dans le fichier de configuration et démarrez la base, puis relancez.' }
+  Write-Ok 'Sauvegarde de sécurité créée avant le retour forcé.'
 } elseif ($codeVerdict -eq 2) {
   Write-Attention 'Compatible avec réserves : certaines fonctions récentes seront inactives avec l''ancienne version.'
 } elseif ($codeVerdict -ne 0) {

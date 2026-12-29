@@ -13,6 +13,11 @@ import {
   applyPlan,
   detectAutopilotIssues,
   getDashboard,
+  getDeferredAutomations,
+  getOperationsReport,
+  listAutomationConfigs,
+  reportToText,
+  summarizeWaves,
   repairAssociations,
   restoreSnapshot,
   runMaintenance,
@@ -20,6 +25,7 @@ import {
   suspendAll,
   createSnapshot,
   type AutopilotSettingsPatch,
+  type CategoryId,
   type CenterFailure,
   type PermissionKey,
   type PlanCustomization,
@@ -121,11 +127,25 @@ const ACTIONS: Record<string, Action> = {
     perms: VIEW,
     run: async (c) => ({ ok: true, ...(await detectAutopilotIssues(cd(c))) }),
   },
+  report: {
+    method: 'GET',
+    perms: VIEW,
+    run: async (c) => {
+      const report = await getOperationsReport(cd(c));
+      return { ok: true, report, text: reportToText(report) };
+    },
+  },
   analyze: {
     method: 'POST',
     perms: VIEW,
     body: planBody,
-    run: (c) => analyzeServer(cd(c), actorOf(c.g), c.g.ctx.isOwner, bodyOf<z.infer<typeof planBody>>(c)),
+    run: async (c) => {
+      const r = await analyzeServer(cd(c), actorOf(c.g), c.g.ctx.isOwner, bodyOf<z.infer<typeof planBody>>(c));
+      // Installation progressive : résumé des vagues (lecture seule, calculé sur le plan montré).
+      if (!r.ok) return r;
+      const [deferred, configs] = await Promise.all([getDeferredAutomations(c.deps.prisma), listAutomationConfigs(c.deps.prisma)]);
+      return { ...r, waves: summarizeWaves(r.plan, { deferred, enabled: configs.filter((x) => x.enabled).map((x) => x.key) }) };
+    },
   },
   apply: {
     method: 'POST',
@@ -136,6 +156,10 @@ const ACTIONS: Record<string, Action> = {
         optionalSlots: SLOTS.default([]),
         custom: customBody.optional(),
         activate: z.boolean(),
+        waves: z
+          .array(z.enum(['technique', 'info', 'operations', 'progression', 'communaute', 'gestion']))
+          .max(6)
+          .optional(),
         planHash: z.string().regex(/^[a-f0-9]{16,64}$/),
         idempotencyKey: KEY,
       })
@@ -146,6 +170,7 @@ const ACTIONS: Record<string, Action> = {
         optionalSlots: string[];
         custom?: PlanCustomization;
         activate: boolean;
+        waves?: CategoryId[];
         planHash: string;
         idempotencyKey: string;
       }>(c);

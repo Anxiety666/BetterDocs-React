@@ -23,7 +23,8 @@ import { discordReason, loadManagerContext, runWrite, type ManagerContext } from
 import { checkChannelRights, checkOverwrite } from '../discord-manager/structure';
 import { describeDiscordFailure } from '../discord/failure';
 import type { DiscordChannelWrite } from '../discord/types';
-import { AUTOMATION_PLAN, AUTOPILOT_MODES, SLOT_BY_ID, SLOTS, slotOfAutomation, type AutopilotMode } from './blueprint';
+import { AUTOMATION_PLAN, AUTOPILOT_MODES, SLOT_BY_ID, SLOTS, slotOfAutomation, type AutopilotMode, type CategoryId } from './blueprint';
+import { activatedByWaves } from './waves';
 import { buildPlan, effectiveSlotAutomations, NO_CUSTOM, type InstallPlan, type AutopilotPlanInput, type PlanCustomization } from './plan';
 
 type Db = PrismaClient;
@@ -498,12 +499,28 @@ const BITS = () => ({
   history: bitOf('READ_MESSAGE_HISTORY'),
 });
 
+/** Automatisations enregistrées désactivées par la dernière application progressive, en attente de leur vague. */
+export async function getDeferredAutomations(prisma: Pick<Db, 'autopilotDecision'>): Promise<string[]> {
+  const row = await prisma.autopilotDecision.findFirst({
+    where: { kind: 'apply' },
+    orderBy: { createdAt: 'desc' },
+    select: { details: true },
+  });
+  const d = (row?.details as { deferred?: unknown } | null)?.deferred;
+  return Array.isArray(d) ? d.filter((x): x is string => typeof x === 'string' && getAutomation(x) !== undefined) : [];
+}
+
 export interface AutopilotApplyOptions {
   mode: AutopilotMode;
   /** Emplacements facultatifs cochés (aucune automatisation). */
   optionalSlots: string[];
   /** Activer les automatisations prêtes (sinon elles sont enregistrées désactivées). */
   activate: boolean;
+  /**
+   * Installation progressive : si présent, SEULES les automatisations dont le salon relève de ces vagues (catégories) sont activées ;
+   * les autres sont enregistrées désactivées, prêtes pour une vague ultérieure. Absent = toutes les prêtes (comportement historique).
+   */
+  waves?: CategoryId[];
   /** Empreinte du plan montré à l'administrateur : refus si le serveur a changé depuis. */
   planHash: string;
   idempotencyKey: string;
@@ -731,8 +748,24 @@ async function applyPlanLocked(
 
   // 4. Automatisations : contexte relu APRÈS création, confidentialité revérifiée avant toute activation.
   const fresh = await tryChannelContext(deps);
+  // Installation progressive : automatisations enregistrées DÉSACTIVÉES par une application précédente, en attente de leur vague.
+  const previouslyDeferred = new Set(await getDeferredAutomations(deps.prisma));
+  const currentConfigs = new Map((await listAutomationConfigs(deps.prisma)).map((c) => [c.key, c]));
+  const deferred = new Set<string>();
+  for (const key of previouslyDeferred) if (currentConfigs.get(key)?.enabled === false) deferred.add(key);
   for (const a of plan.automations) {
+    if (a.state === 'already' && deferred.has(a.key) && options.activate && options.waves && activatedByWaves(a.key, options.waves)) {
+      const cfg = currentConfigs.get(a.key);
+      // Réglages conservés tels quels : seul l'état « activée » change, après revérification du salon et de l'audience.
+      report.automations.push(
+        await saveVerified(deps, actor, fresh, a.key, { channelId: cfg?.channelId ?? null, roleIds: cfg?.roleIds ?? [] }, true),
+      );
+      const now = (await listAutomationConfigs(deps.prisma)).find((c) => c.key === a.key);
+      if (now?.enabled) deferred.delete(a.key);
+      continue;
+    }
     if (a.state !== 'ready' || !a.slot) continue;
+    if (options.activate && options.waves && !activatedByWaves(a.key, options.waves)) deferred.add(a.key);
     const channelId = bound[a.slot];
     if (!channelId) {
       report.automations.push({ key: a.key, ok: false, message: 'Salon non disponible : non configurée.' });
@@ -753,7 +786,9 @@ async function applyPlanLocked(
           }
         : {}),
     };
-    report.automations.push(await saveVerified(deps, actor, fresh, a.key, patch, options.activate));
+    report.automations.push(
+      await saveVerified(deps, actor, fresh, a.key, patch, options.activate && activatedByWaves(a.key, options.waves)),
+    );
   }
 
   await logDecision(
@@ -763,8 +798,10 @@ async function applyPlanLocked(
       actor: actor.discordId,
       summary: `Plan appliqué (${options.mode}) : ${report.channels.filter((c) => c.action === 'create' && c.ok).length} salon(s) créé(s), ${
         report.automations.filter((a) => a.ok).length
-      } automatisation(s) configurée(s)${options.activate ? ', activation demandée' : ''}.`,
-      details: { hash: plan.hash, snapshot: snapshot.id },
+      } automatisation(s) configurée(s)${
+        options.activate ? (options.waves ? `, activation demandée (vagues : ${options.waves.join(', ')})` : ', activation demandée') : ''
+      }.`,
+      details: { hash: plan.hash, snapshot: snapshot.id, deferred: [...deferred].sort() },
     },
     deps.now(),
   );
@@ -777,7 +814,7 @@ async function applyPlanLocked(
         actorName: actor.username.slice(0, 100),
         targetType: 'autopilot',
         targetId: 'autopilot',
-        details: { mode: options.mode, activate: options.activate },
+        details: { mode: options.mode, activate: options.activate, ...(options.waves ? { waves: options.waves } : {}) },
         ip: actor.ip ?? null,
       },
     })

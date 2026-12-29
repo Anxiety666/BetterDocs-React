@@ -19,7 +19,7 @@
   Commit précis à installer (défaut : la pointe de la branche).
 
 .PARAMETER VerifierSeulement
-  Contrôles et sauvegarde uniquement ; rien n'est récupéré, migré ni redémarré.
+  Contrôles en LECTURE SEULE : aucune sauvegarde, aucun fichier, aucune version, aucune migration, aucun redémarrage.
 
 .PARAMETER SansRedemarrage
   Met à jour le code et la base mais ne touche pas aux fenêtres site/bot.
@@ -90,6 +90,31 @@ $brancheAvant = (& git rev-parse --abbrev-ref HEAD).Trim()
 Write-Info "Version actuelle : $($avant.Substring(0, 7)) (branche $brancheAvant)"
 
 # ---------------------------------------------------------------------------------------------------------------------
+# -VerifierSeulement : LECTURE SEULE. Aucune sauvegarde créée, aucun dossier, aucune étiquette Git, aucun git fetch/checkout,
+# aucune installation, aucune migration, aucun redémarrage. Tout ce qui écrit se trouve APRÈS ce bloc (un test le vérifie).
+if ($VerifierSeulement) {
+  Write-Etape 'Contrôle en lecture seule (-VerifierSeulement)'
+  if ($cleSauvegarde) { Write-Ok 'Clé de sauvegarde chiffrée renseignée : la vraie mise à jour créera une sauvegarde vérifiée.' }
+  elseif (Test-Commande 'docker') { Write-Ok 'Docker présent : la vraie mise à jour créera une copie PostgreSQL directe (non chiffrée).' }
+  else { Write-Attention 'Ni clé de sauvegarde (BACKUP_ENCRYPTION_KEY) ni Docker : la vraie mise à jour s''arrêterait faute de sauvegarde possible.' }
+
+  $distant = (& git ls-remote origin "refs/heads/$Branche" 2>$null)
+  if ($LASTEXITCODE -eq 0 -and $distant) {
+    $shaDistant = ($distant -split '\s+')[0]
+    if ($shaDistant -eq $avant) { Write-Ok 'Vous avez déjà la dernière version validée.' }
+    else { Write-Info "Une version plus récente existe : $($shaDistant.Substring(0, 7)) (vous avez $($avant.Substring(0, 7)))." }
+  } else { Write-Attention 'Impossible de lire la version distante (connexion Internet ?) : rien n''a été modifié.' }
+
+  & npm run --silent db:migrate:status *> $null
+  if ($LASTEXITCODE -eq 0) { Write-Ok 'Base de données : aucune migration en attente.' }
+  else { Write-Info 'Base de données : des migrations sont en attente (ou la base est injoignable) ; elles seraient appliquées après sauvegarde.' }
+
+  Write-Host ''
+  Write-Ok 'Contrôle terminé : RIEN n''a été modifié (ni fichier, ni base, ni version, ni processus).'
+  exit 0
+}
+
+# ---------------------------------------------------------------------------------------------------------------------
 Write-Etape '2/8  Sauvegarde préalable des données'
 New-Item -ItemType Directory -Force -Path $DossierJournal | Out-Null
 $horodatage = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -114,12 +139,6 @@ if (-not $sauvegardeOk -and (Test-Commande 'docker')) {
 }
 if (-not $sauvegardeOk) {
   Stop-Erreur 'Aucune sauvegarde n''a pu être créée : la mise à jour est annulée par sécurité.' 'Démarrez la base (Docker Desktop), ou renseignez BACKUP_ENCRYPTION_KEY (32 caractères ou plus) dans .env, puis relancez.'
-}
-
-if ($VerifierSeulement) {
-  Write-Host ''
-  Write-Ok 'Contrôles et sauvegarde terminés (-VerifierSeulement) : rien d''autre n''a été fait.'
-  exit 0
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
