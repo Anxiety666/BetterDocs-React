@@ -42,6 +42,7 @@ const SAMPLE = new Set([
   'progression-accomplissements',
   'progression-defis',
   'admin-automatisation',
+  'admin-autopilot',
   'commandement',
   'commandement-preparation',
   'commandement-calendrier',

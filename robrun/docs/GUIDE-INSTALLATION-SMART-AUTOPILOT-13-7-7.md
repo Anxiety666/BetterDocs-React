@@ -1,0 +1,43 @@
+# Installer SMART AUTOPILOT sur votre vrai serveur Discord
+
+**Rien n'a jamais été installé ni testé sur un vrai Discord par l'agent.** Cette procédure est à suivre par vous, étape par étape, et **chaque étape d'écriture exige votre accord explicite**. Les étapes 1 à 3 sont en lecture seule.
+
+## 0. Prérequis
+- Site et bot déployés (Docker Compose, VPS ou Railway : `docs/GUIDE-RAILWAY.md`), migrations appliquées (`npm run db:migrate:safe` fait une sauvegarde avant).
+- Vous êtes administrateur principal (`ADMIN_DISCORD_USER_IDS`), membre du serveur, ou détenez `automation.manage` + `discord.channels.manage` (+ `automation.advanced` pour les textes).
+- Le bot El Zobbot est invité **sans le droit Administrateur**. Droits utiles : Gérer les salons (seulement pour créer des salons), Voir les salons, Envoyer des messages, Intégrer des liens, Lire l'historique. Pour les salons réservés, le bot doit lui-même voir le salon qu'il crée.
+- Sauvegarde récente : `npm run backup` (voir `docs/SAUVEGARDES-ET-RESTAURATION.md`).
+
+## 1. Analyse en lecture seule (sur votre ordinateur, avant tout)
+Suivez `docs/GUIDE-ANALYSE-LECTURE-SEULE-13-7-7.md` : `npm run autopilot:analyse -- --mode=BALANCED --sortie=analyse-serveur.md`. Le rapport indique, sans rien écrire : salons réutilisés, catégories et salons qui seraient créés, automatisations par salon, fréquences, volume quotidien. **Envoyez-moi ce rapport (ou lisez-le vous-même) : c'est la base du plan personnalisé.**
+
+## 2. Lire et personnaliser le plan
+- Ouvrez `/admin/autopilot` → « Analyser mon serveur ». Choisissez le mode : Essentiel, Équilibré (recommandé) ou Complet.
+- Personnalisez : exclure une automatisation, renommer un salon, utiliser un salon existant, regrouper des salons (jamais en élargissant l'accès), ajuster les fréquences. Chaque aperçu de message est affiché avec des valeurs fictives (catalogue complet : `docs/CATALOGUE-AUTOMATIONS-13-7-7.md`).
+- Vérifiez le volume quotidien estimé et les avertissements de spam. Les automatisations « à décider » (rappels nominatifs) ne s'activent jamais seules.
+- Le plan est **recalculé en direct** à l'application : si le serveur a changé entre-temps, l'application est refusée (409) et vous revoyez l'aperçu.
+
+## 3. Rien n'est écrit tant que vous n'ouvrez pas l'interrupteur
+Dans `/admin/serveur` (SERVER MANAGER), l'**interrupteur d'écriture** est fermé par défaut. Ne l'ouvrez qu'au moment d'appliquer, et refermez-le ensuite.
+
+## 4. Appliquer
+1. Interrupteur d'écriture ouvert.
+2. `/admin/autopilot` → « Appliquer le plan sélectionné » → confirmez. Une **sauvegarde de configuration** est créée automatiquement avant toute modification.
+3. Résultat : salons créés (un par un, journalisés), automatisations enregistrées. Elles sont **activées seulement** si le salon respecte la confidentialité exigée ; sinon elles restent désactivées avec la raison affichée.
+4. Garanties : aucun salon existant supprimé ni modifié ; jamais de droit Administrateur ; jamais de mention collective ; seconde installation = 0 doublon.
+
+## 5. Contrôles juste après
+- Dans Discord : salons réservés invisibles pour `@everyone`, bot présent dans chaque salon.
+- Sur le site : `/admin/autopilot` (état, prochaines publications), `/admin/automatisation` (aperçu et « Tester » = valeurs fictives sans mention).
+- Premier envoi réel : utilisez « Exécuter maintenant » sur une seule automatisation de bilan, dans un salon réservé, et vérifiez le message.
+
+## 6. Autonomie (facultative, désactivée par défaut)
+Niveaux : **Surveillance** (détecte et journalise), **Assistance** (prépare, vous validez), **Autonomie contrôlée** (applique seulement rattacher/désactiver, types cochés, plafonds par heure/jour). Elle n'est valide que tant que l'administrateur qui l'a réglée reste membre et conserve ses droits (mandat) ; **Arrêt d'urgence** = bouton dans `/admin/autopilot`. Ne l'activez qu'après une première semaine de fonctionnement observé.
+
+## 7. Annuler / revenir en arrière
+- « Suspendre toutes les automatisations » (désactive tout, réversible).
+- « Restaurer une configuration précédente » (simulation, sélection, phrase de confirmation, sauvegarde de sécurité ; ne supprime jamais de salon).
+- Les salons créés ne sont jamais supprimés par l'outil : supprimez-les vous-même dans Discord si besoin.
+
+## 8. En cas de problème
+`/admin/sante`, `docs/GUIDE-DIAGNOSTIC-DISCORD-13-7-6.md`, journal des décisions dans `/admin/autopilot`.

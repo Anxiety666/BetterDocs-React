@@ -598,7 +598,7 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         <h2 id="ap-rows" className="font-display text-lg font-medium">
           Automatisations ({dash.rows.length})
         </h2>
-        <div className="mt-3 overflow-x-auto">
+        <div className="mt-3 overflow-x-auto" role="region" aria-label="Tableau des automatisations (défilement horizontal)" tabIndex={0}>
           <table className="w-full text-left text-sm">
             <caption className="sr-only">État, salon associé et prochaine publication de chaque automatisation</caption>
             <thead className="text-dim">
