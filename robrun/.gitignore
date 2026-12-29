@@ -59,3 +59,7 @@ assets/illustrations/premium-13-7-7/controle/
 assets/illustrations/premium-13-7-7/originaux/
 assets/illustrations/imagegen/graphics-13-7-7/**/*.png
 assets/illustrations/imagegen/graphics-13-7-7/*.png
+
+# Phase 13.7.6/13.7.7 : archives de livraison (fournies en téléchargement, jamais commitées)
+docs/EL-ZOBIUM-13-7-6-LIVRAISON.zip
+docs/EL-ZOBIUM-13-7-7-LIVRAISON.zip
