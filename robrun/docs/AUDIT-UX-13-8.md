@@ -44,3 +44,10 @@ Statut : **audit et propositions seulement. Aucune refonte n'est appliquée** ; 
 ## 5. Garanties
 
 Aucune fonctionnalité n'est supprimée sans votre accord ; permissions, gardes serveur et journaux inchangés ; aucune dépense ; aucune action sur votre Discord.
+
+## Complément d'audit (lot 2) — Pixel 7, rôle membre, performance
+
+- **Pixel 7** (accueil, classement, Server Manager, Autopilot, rôle membre « Ombre » et propriétaire) : le contenu se replie correctement en une colonne ; deux défauts constatés et corrigés : (1) la barre du bas d'un membre n'a que 3 entrées (Accueil, Opérations, Menu) et elles restaient collées à gauche d'une grille de 5 colonnes → la grille s'adapte désormais au nombre d'entrées (les entrées affichées restent calculées d'après les droits) ; (2) les onglets du Server Manager étaient coupés sans indication (« T… ») → rail défilant avec dégradé de bord.
+- **Rôles** : les rôles propriétaire et membre ont été parcourus en navigateur ; les rôles officier, administrateur et recrue n'ont pas été repris page par page dans cette passe (leurs droits sont couverts par les tests de permissions et `docs/MATRICE-PERMISSIONS-RECETTE.md`, mesurée en direct en 13.7).
+- **Performance** : aucune mesure « avant refonte » dédiée n'a pu être refaite dans cette session (Lighthouse production = un traitement lourd à la fois) ; les références existantes restent celles de `docs/PERFORMANCE-RECETTE.md` ; une mesure comparative avant/après sera faite à la validation finale du lot E, et présentée comme mesure locale (jamais celle de Railway).
+- **Redondances relevées** : cartes d'état de l'Autopilot et parcours guidé (l'étape suivante passe désormais en premier) ; deux libellés pour le même concept (« vague »/« groupe » : unifié) ; rangée d'émojis rapides doublonnant le sélecteur d'émojis (masquée sur téléphone).

@@ -102,7 +102,7 @@ export function MobileNav({ tabs, children }: { tabs: TabItem[]; children: React
         aria-label="Navigation rapide"
         className="tabbar fixed inset-x-0 bottom-0 z-50 border-t border-white/5 bg-ink/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
+        <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
           {tabs.map((t) => {
             const active = !open && isActive(t);
             return (
