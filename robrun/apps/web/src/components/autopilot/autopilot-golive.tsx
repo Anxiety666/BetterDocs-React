@@ -82,7 +82,7 @@ export function WavePicker({
                       {w.held.length > 0 && <span className="text-gold">▲ {w.held.length} bloquée(s) ou à décider</span>}
                       <span>
                         ≈ {w.scheduledPerDay} message(s)/jour
-                        {w.alertsMaxPerDay > 0 ? `, jusqu’à ${w.alertsMaxPerDay} alerte(s)/jour` : ''}
+                        {w.alertsMaxPerDay > 0 ? ', + alertes seulement en cas de problème (10 par heure et par salon au plus)' : ''}
                       </span>
                       <span>Observer environ {w.observeHours} h ensuite</span>
                     </span>

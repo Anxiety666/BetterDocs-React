@@ -45,3 +45,11 @@ Niveaux : **Surveillance** (détecte et journalise), **Assistance** (prépare, v
 ## Parcours guidé (page Administration → SMART AUTOPILOT)
 
 Le haut de la page propose huit étapes, du diagnostic à la surveillance permanente : 1 Diagnostic (bot connecté ?), 2 Analyse du serveur (lecture seule), 3 Recommandations (39 automatisations évaluées), 4 Aperçu des salons et publications, 5 Validation du plan (case « J'ai relu le plan »), 6 Installation, 7 Vérification du fonctionnement (« Contrôler maintenant »), 8 Surveillance permanente. L'étape à faire est mise en évidence avec son bouton ; aucun fichier de configuration à modifier. Rien n'est écrit sur Discord avant l'installation, et l'interrupteur général des écritures du SERVER MANAGER reste fermé tant que vous ne l'ouvrez pas.
+
+## Installation progressive par vagues
+
+À l'étape d'installation, choisissez **« Par vagues »** (recommandé) : les salons et réglages sont préparés en une seule fois, mais seules les automatisations des vagues cochées sont ACTIVÉES. Les autres restent configurées et désactivées, et s'activent plus tard par un nouveau clic (aucun salon recréé, aucun réglage écrasé). Six vagues : Technique (24 h d'observation), Informations du jeu (48 h), Opérations (48 h), Progression (48 h), Communauté (72 h), Gestion et finances (72 h). Chaque vague affiche son volume attendu (messages programmés par jour ; les alertes ne partent qu'en cas de problème, 10 par heure et par salon au plus). « Tout d'un coup » reste possible. Checklist complète : `docs/CHECKLIST-MISE-EN-SERVICE-REELLE.md` (version interactive dans la page).
+
+## Rapport de fonctionnement après installation
+
+Bouton « Générer le rapport » (lecture seule, `GET /api/admin/autopilot/report`, 7 jours par défaut, 30 au plus) : verdict (tout fonctionne / à surveiller / problème), première publication de chaque automatisation, erreurs regroupées par code, problèmes de permissions (bot qui ne peut pas publier, audience non autorisée, rôles manquants, salon disparu, Discord injoignable), corrections autonomes appliquées, constats ouverts et prochaines étapes. Une version texte copiable ne contient ni identifiant Discord ni secret.

@@ -13,7 +13,7 @@
 7. Arrête **uniquement** les processus Node lancés depuis ce dossier, puis relance site et bot dans deux fenêtres.
 8. Vérification automatique : `/api/health`, migrations en attente, `npm run doctor`.
 
-Options : `-VerifierSeulement` (contrôles + sauvegarde), `-SansRedemarrage`, `-Commit <sha>`, `-Branche <nom>`.
+Options : `-VerifierSeulement` (LECTURE SEULE : contrôles, aucune sauvegarde, aucun fichier, aucun changement de version), `-SansRedemarrage`, `-Commit <sha>`, `-Branche <nom>`.
 
 ## Revenir en arrière
 
@@ -33,7 +33,7 @@ Ces scripts n'ont **jamais été exécutés sur un vrai Windows** (l'environneme
 
 - « compatible » : migrations additives, l'ancienne version les ignore ;
 - « compatible avec réserves » : certaines fonctions récentes seront inactives (ex. corrections automatiques de SMART AUTOPILOT : l'ancienne version reçoit un refus propre) ;
-- « INCOMPATIBLE » : le retour est refusé. Gardez la version actuelle, ou restaurez une sauvegarde **vers une base vide distincte** (`docs/SAUVEGARDES-ET-RESTAURATION.md`). `-Forcer` existe mais n'est pas recommandé.
+- « INCOMPATIBLE » : le retour est refusé. Gardez la version actuelle, ou restaurez une sauvegarde **vers une base vide distincte** (`docs/SAUVEGARDES-ET-RESTAURATION.md`). `-Forcer` existe mais n'est pas recommandé : il affiche un avertissement rouge, exige un terminal interactif, vous fait taper exactement `FORCER LE RETOUR <7 premiers caractères du commit>` puis crée une sauvegarde fraîche (abandon si elle échoue) avant tout changement.
 
 ## En cas de problème
 

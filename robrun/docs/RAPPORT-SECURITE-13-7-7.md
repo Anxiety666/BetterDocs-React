@@ -33,3 +33,10 @@ Points vérifiés sans anomalie : mode fermé si acteur vide ou `ownerDiscordIds
 - **Révocation immédiate** : couverte à deux niveaux (revérification avant chaque correction du lot dans `monitorOnce`, puis revérification en base). Tests (`phase1377g-mandate`, sous `robrun_app`/`robrun_bot` restreints) : titulaire parti du serveur, retrait d'UNE des deux permissions, liste d'administrateurs absente, arrêt d'urgence, deux corrections simultanées (une seule appliquée, plafond respecté).
 - **Retour arrière** : migration `20270706090000_phase1377m_autofix_legacy_refusal` — la signature (text) de l'ancien code répond `version_incompatible` (aucune écriture) au lieu d'une erreur ; `npm run maj:verifier-retour` classe toutes les migrations que l'ancien code ne connaît pas (additive / réserve / INCOMPATIBLE) et `revenir-version.ps1` refuse si le schéma est incompatible (`-Forcer` pour passer outre). Limite : la classification est une analyse de texte SQL, à relire en cas de doute.
 - **Diagnostic** : `npm run diagnostic` écrit un rapport masqué (identifiants de base, jetons, identifiants Discord, e-mails, dossiers personnels) ; les variables d'environnement ne sont listées que par NOM.
+
+## Mise en service progressive (vagues, rapport, scripts)
+
+- Vagues : l'activation est un choix explicite et auditée ; une automatisation hors vague est enregistrée DÉSACTIVÉE (`deferred` dans la décision d'application) ; une vague suivante ne recrée rien et conserve les réglages. Valeur `waves` validée (6 catégories connues, 422/400 sinon).
+- Rapport : lecture seule (`automation.view` + `discord.channels.manage`), aucune donnée de membre ni identifiant Discord dans la version texte.
+- `-VerifierSeulement` : aucune écriture (test statique des commandes interdites avant l'étape 2). `-Forcer` du retour arrière : phrase exacte, terminal interactif obligatoire, sauvegarde fraîche obligatoire.
+- Limite : scripts PowerShell jamais exécutés sur un vrai Windows (tests de texte seulement).
