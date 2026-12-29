@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DiscordClient, createLogger, readBotStatus } from '@robrun/core';
+import { DiscordClient, buildLabel, createLogger, readBotStatus } from '@robrun/core';
 import { startHeartbeat } from '../src/heartbeat';
 import { startReconcileLoop } from '../src/reconcile-loop';
 import { resetDb, testPrisma } from '../../../test-support/db';
@@ -15,7 +15,7 @@ describe('signal de vie du bot', () => {
     let connected = false;
     const hb = startHeartbeat({ prisma, logger, isConnected: () => connected });
     await hb.beat();
-    expect(await readBotStatus(prisma)).toMatchObject({ state: 'disconnected', reason: 'gateway_down', version: '0.2.0' });
+    expect(await readBotStatus(prisma)).toMatchObject({ state: 'disconnected', reason: 'gateway_down', version: buildLabel() });
     connected = true;
     await hb.beat();
     expect(await readBotStatus(prisma)).toMatchObject({ state: 'connected', reason: 'ok' });
