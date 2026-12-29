@@ -184,10 +184,10 @@ describe('qualité des 39 automatisations', () => {
 });
 
 describe('rapport de fonctionnement après installation', () => {
-  it('sans automatisation active, il le dit et propose la première vague', async () => {
+  it('sans automatisation active, il le dit et propose le premier groupe', async () => {
     const r = await getOperationsReport(deps());
     expect(r.active).toBe(0);
-    expect(r.nextSteps.join(' ')).toMatch(/première vague/);
+    expect(r.nextSteps.join(' ')).toMatch(/premier groupe/);
   });
 
   it('distingue publication, attente et échec ; les erreurs sont des codes ; aucun identifiant ni jeton dans le texte', async () => {

@@ -150,7 +150,7 @@ export async function getOperationsReport(
         : 'ok';
 
   const nextSteps: string[] = [];
-  if (rows.length === 0) nextSteps.push('Aucune automatisation n’est active : activez une première vague (étape 6 du parcours).');
+  if (rows.length === 0) nextSteps.push('Aucune automatisation n’est active : activez un premier groupe (étape 6 du parcours).');
   if (detection.channelCount === null) nextSteps.push('Discord est injoignable : vérifiez le bot (Administration → Santé) avant tout.');
   if (permissions.length > 0)
     nextSteps.push('Corrigez les permissions listées (droits du bot sur le salon, salon réservé) : le rapport se met à jour tout seul.');
@@ -165,7 +165,7 @@ export async function getOperationsReport(
   if (!settings.watchEnabled)
     nextSteps.push('Activez la surveillance permanente pour que les problèmes soient détectés sans que vous regardiez ce rapport.');
   if (verdict === 'ok' && rows.length > 0)
-    nextSteps.push('Tout fonctionne : après la durée d’observation conseillée, activez la vague suivante.');
+    nextSteps.push('Tout fonctionne : après la durée d’observation conseillée, activez le groupe suivant.');
 
   const headline =
     verdict === 'ok'

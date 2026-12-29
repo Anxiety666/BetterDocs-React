@@ -356,6 +356,12 @@ h3 {
   --u: #7c8cf0;
 }
 /* DISCORD CONTROL CENTER (13.7.3) : colonnes, messages et sélection de salon. */
+.dcc-more > summary::-webkit-details-marker {
+  display: none;
+}
+.dcc-more[open] > summary {
+  background: color-mix(in srgb, var(--u, #7c8cf0) 14%, transparent);
+}
 /* 13.8 : espace de messagerie. Sur grand écran, les colonnes occupent la hauteur de la fenêtre et défilent seules ;
    le compositeur reste en bas de la conversation. Sur téléphone, comportement inchangé (une colonne à la fois). */
 @media (min-width: 1024px) {
@@ -366,6 +372,13 @@ h3 {
   .dcc-scroll {
     overflow-y: auto;
     min-height: 0;
+  }
+  .dcc-feed {
+    display: flex;
+    flex-direction: column;
+  }
+  .dcc-feed > li:first-child {
+    margin-top: auto;
   }
   .dcc-conv {
     min-height: 0;

@@ -33,7 +33,7 @@ export function WavePicker({
       <legend className="px-1 text-sm font-medium">Activation des automatisations</legend>
       <p className="text-sm text-dim">
         Les salons et les réglages sont préparés en une fois ; seule l’<strong>activation</strong> peut être étalée pour ne pas saturer
-        votre serveur de notifications. Chaque vague est un clic de votre part, rien ne s’active tout seul.
+        votre serveur de notifications. Chaque groupe est un clic de votre part, rien ne s’active tout seul.
       </p>
       <div role="radiogroup" aria-label="Façon d’activer" className="grid gap-2 sm:grid-cols-2">
         <label className={`tile cursor-pointer p-3 text-sm ${progressive ? 'outline outline-2 outline-fg/70' : ''}`}>
@@ -45,7 +45,7 @@ export function WavePicker({
             onChange={() => onChange(first ? [first] : [])}
           />
           <span className="font-medium">
-            {progressive ? '● ' : '○ '}Par vagues <span className="chip ml-1">Recommandé</span>
+            {progressive ? '● ' : '○ '}Par groupes <span className="chip ml-1">Recommandé</span>
           </span>
           <span className="mt-1 block text-dim">Une catégorie à la fois, avec le volume attendu et un temps d’observation conseillé.</span>
         </label>
@@ -72,7 +72,7 @@ export function WavePicker({
                   />
                   <span className="min-w-0 text-sm">
                     <span className="font-medium">
-                      Vague {i + 1} — {w.label}
+                      Groupe {i + 1} — {w.label}
                     </span>
                     <span className="mt-0.5 block text-dim">{w.why}</span>
                     <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-dim">
@@ -354,7 +354,7 @@ const SECTIONS: { id: string; title: string; items: Item[] }[] = [
         label: 'J’ai relu les salons et les aperçus des publications avant de valider',
         hint: 'Étapes 3 à 5 : rien n’est écrit tant que vous n’avez pas cliqué sur « Installer ».',
       },
-      { id: 'installe', label: 'La première vague est installée', hint: 'Étape 6, vague par vague.', auto: (a) => a.installed },
+      { id: 'installe', label: 'Le premier groupe est installé', hint: 'Étape 6, groupe par groupe.', auto: (a) => a.installed },
       {
         id: 'salons',
         label: 'J’ai ouvert Discord et vérifié que les salons créés sont bien réservés (ou publics) comme prévu',
@@ -392,8 +392,8 @@ const SECTIONS: { id: string; title: string; items: Item[] }[] = [
       },
       {
         id: 'vague',
-        label: 'J’ai attendu la durée d’observation avant d’activer la vague suivante',
-        hint: 'Environ 24 à 72 h selon la vague : le temps de voir si le rythme convient au clan.',
+        label: 'J’ai attendu la durée d’observation avant d’activer le groupe suivant',
+        hint: 'Environ 24 à 72 h selon le groupe : le temps de voir si le rythme convient au clan.',
       },
     ],
   },
@@ -551,7 +551,7 @@ const RECIPE: { id: string; title: string; steps: Step[] }[] = [
       {
         id: 'a3',
         label: 'Créer UN salon manquant après validation',
-        how: 'Ouvrez d’abord l’interrupteur d’écriture du gestionnaire, validez le plan, installez la vague 1 seulement. Contrôlez dans Discord.',
+        how: 'Ouvrez d’abord l’interrupteur d’écriture du gestionnaire, validez le plan, installez le premier groupe seulement. Contrôlez dans Discord.',
         link: { href: '/admin/serveur', label: 'Gestionnaire de serveur' },
       },
       {

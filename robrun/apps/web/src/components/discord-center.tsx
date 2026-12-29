@@ -1021,9 +1021,9 @@ function Conversation({
         </h2>
         {channel.archived && <Tag tone="warn">archivé</Tag>}
         <input
-          className="input ml-auto max-w-56"
+          className="input ml-auto w-full sm:max-w-56"
           type="search"
-          placeholder="Rechercher parmi les messages chargés"
+          placeholder="Rechercher"
           aria-label="Rechercher parmi les messages chargés"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -1284,34 +1284,49 @@ function MessageRow({
             ))}
           </p>
         )}
-        <p className="mt-1 flex flex-wrap gap-3 text-xs text-dim">
-          <button type="button" className="underline" onClick={onReply}>
+        <div className="dcc-actions mt-1 flex flex-wrap items-center gap-1 text-xs text-dim">
+          <button type="button" className="btn-quiet !min-h-8 !px-2 !py-1" onClick={onReply}>
             Répondre
           </button>
           {canReact && (
-            <button type="button" className="underline" aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
+            <button type="button" className="btn-quiet !min-h-8 !px-2 !py-1" aria-expanded={picker} onClick={() => setPicker((v) => !v)}>
               Réagir
             </button>
           )}
-          {canPin && (
-            <button type="button" className="underline" onClick={() => void pin()}>
-              Épingler
-            </button>
-          )}
-          <a className="underline" href={m.jump} target="_blank" rel="noopener noreferrer">
-            Ouvrir dans Discord
-          </a>
-          {mine && canEdit && (
-            <button type="button" className="underline" onClick={onEdit}>
-              Modifier
-            </button>
-          )}
-          {mine && canDelete && (
-            <button type="button" className="underline" disabled={busy} onClick={() => void remove()}>
-              Supprimer
-            </button>
-          )}
-        </p>
+          <details className="dcc-more relative">
+            <summary className="btn-quiet !min-h-8 cursor-pointer list-none !px-2 !py-1" aria-label="Autres actions sur ce message">
+              ⋯
+            </summary>
+            <ul className="absolute left-0 z-20 mt-1 min-w-48 space-y-0.5 rounded-lg border border-line bg-panel p-1 shadow-lg">
+              {canPin && (
+                <li>
+                  <button type="button" className="dcc-chan w-full" onClick={() => void pin()}>
+                    Épingler
+                  </button>
+                </li>
+              )}
+              <li>
+                <a className="dcc-chan w-full" href={m.jump} target="_blank" rel="noopener noreferrer">
+                  Ouvrir dans Discord
+                </a>
+              </li>
+              {mine && canEdit && (
+                <li>
+                  <button type="button" className="dcc-chan w-full" onClick={onEdit}>
+                    Modifier
+                  </button>
+                </li>
+              )}
+              {mine && canDelete && (
+                <li>
+                  <button type="button" className="dcc-chan w-full text-signal" disabled={busy} onClick={() => void remove()}>
+                    Supprimer
+                  </button>
+                </li>
+              )}
+            </ul>
+          </details>
+        </div>
         {picker && (
           <ReactionPicker
             csrf={csrf}
@@ -1531,6 +1546,15 @@ function Composer({
         e.preventDefault();
         // Même contrôle que le sélecteur de fichiers ; le serveur revérifie type, signature et taille.
         setFiles(Array.from(e.dataTransfer.files).slice(0, ov.limits.files));
+        setPreview(null);
+      }}
+      onPaste={(e) => {
+        // Coller une image (capture d'écran) l'ajoute comme pièce jointe ; mêmes limites et mêmes contrôles serveur que le glisser-déposer.
+        if (editing || !ov.can.attach || !channel.access.bot.attach) return;
+        const pasted = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith('image/'));
+        if (pasted.length === 0) return;
+        e.preventDefault();
+        setFiles((fs) => [...fs, ...pasted].slice(0, ov.limits.files));
         setPreview(null);
       }}
       onSubmit={(e) => {
