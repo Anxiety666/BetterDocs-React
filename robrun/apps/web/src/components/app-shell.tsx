@@ -19,6 +19,7 @@ import { loadPublicSettings } from '@/server/site';
 import { PrefsSeed } from './identity/prefs-seed';
 import { GuideButton, WelcomeGuide, type GuideStep } from './welcome-guide';
 import { NavBadge } from './nav-badge';
+import { NavSection } from './nav-section';
 import { QuickNavButton, QuickNavDialog, QuickNavIconButton, type QuickNavItem } from './quick-nav';
 
 function LogoutForm({ csrf }: { csrf: string }) {
@@ -38,56 +39,90 @@ function NavLinks({ routes, current, skip = [] }: { routes: RouteDef[]; current:
     if (items.length === 0) return null;
     return (
       <div key={g.id} data-u={universeOf(items[0]!.href)}>
-        <p className="nav-cat mb-2 mt-1 group-data-[collapsed=true]/shell:lg:sr-only">{g.title}</p>
-        <ul className="space-y-1">
-          {items.map((r) => {
-            const active = r.href === current;
-            const label = r.navLabel ?? r.label;
-            return (
-              <li key={r.href} data-u={universeOf(r.href)}>
-                <Link
-                  href={r.href}
-                  aria-current={active ? 'page' : undefined}
-                  title={r.description}
-                  className={`nav-link ${active ? 'nav-link-on' : ''}`}
-                >
-                  <span className="nav-ico" aria-hidden="true">
-                    <Icon name={r.icon} className="size-[18px]" />
-                  </span>
-                  <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
-                  {r.href === '/notifications' && <NavBadge />}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <NavSection
+          id={g.id}
+          title={g.title}
+          hasCurrent={items.some((r) => r.href === current)}
+          defaultOpen={g.admin === true || (!current.startsWith('/admin') && (g.id === 'home' || g.id === 'explore'))}
+        >
+          <ul className="space-y-1">
+            {items.map((r) => {
+              const active = r.href === current;
+              const label = r.navLabel ?? r.label;
+              return (
+                <li key={r.href} data-u={universeOf(r.href)}>
+                  <Link
+                    href={r.href}
+                    aria-current={active ? 'page' : undefined}
+                    title={r.description}
+                    className={`nav-link ${active ? 'nav-link-on' : ''}`}
+                  >
+                    <span className="nav-ico" aria-hidden="true">
+                      <Icon name={r.icon} className="size-[18px]" />
+                    </span>
+                    <span className="group-data-[collapsed=true]/shell:lg:sr-only">{label}</span>
+                    {r.href === '/notifications' && <NavBadge />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </NavSection>
       </div>
     );
   };
   const adminGroups = NAV_GROUPS.filter((g) => g.admin && navItems(routes, g.id).length > 0);
   return (
     <nav aria-label="Navigation principale" className="space-y-6">
-      {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
-      {adminGroups.length > 0 && (
-        <details open={current.startsWith('/admin')} className="nav-admin group/adm mt-6" data-u="admin">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[0.9375rem] font-medium text-dim hover:text-fg [&::-webkit-details-marker]:hidden">
-            <span className="flex items-center gap-3">
-              <span className="nav-ico" aria-hidden="true">
-                <Icon name="shield" className="size-[18px]" />
-              </span>
-              <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>
-            </span>
-            <Icon
-              name="plus"
-              className="size-4 transition-transform group-open/adm:rotate-45 group-data-[collapsed=true]/shell:lg:hidden"
-            />
-          </summary>
-          <div className="mt-2 space-y-5 pb-2">{adminGroups.map(render)}</div>
-        </details>
+      {current.startsWith('/admin') ? (
+        <>
+          {adminGroups.length > 0 && (
+            <details open={current.startsWith('/admin')} className="nav-admin group/adm mt-6" data-u="admin">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[0.9375rem] font-medium text-dim hover:text-fg [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-3">
+                  <span className="nav-ico" aria-hidden="true">
+                    <Icon name="shield" className="size-[18px]" />
+                  </span>
+                  <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>
+                </span>
+                <Icon
+                  name="plus"
+                  className="size-4 transition-transform group-open/adm:rotate-45 group-data-[collapsed=true]/shell:lg:hidden"
+                />
+              </summary>
+              <div className="mt-2 space-y-5 pb-2">{adminGroups.map(render)}</div>
+            </details>
+          )}
+          {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
+        </>
+      ) : (
+        <>
+          {NAV_GROUPS.filter((g) => !g.admin && !skip.includes(g.id)).map(render)}
+          {adminGroups.length > 0 && (
+            <details open={current.startsWith('/admin')} className="nav-admin group/adm mt-6" data-u="admin">
+              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[0.9375rem] font-medium text-dim hover:text-fg [&::-webkit-details-marker]:hidden">
+                <span className="flex items-center gap-3">
+                  <span className="nav-ico" aria-hidden="true">
+                    <Icon name="shield" className="size-[18px]" />
+                  </span>
+                  <span className="group-data-[collapsed=true]/shell:lg:sr-only">Administration</span>
+                </span>
+                <Icon
+                  name="plus"
+                  className="size-4 transition-transform group-open/adm:rotate-45 group-data-[collapsed=true]/shell:lg:hidden"
+                />
+              </summary>
+              <div className="mt-2 space-y-5 pb-2">{adminGroups.map(render)}</div>
+            </details>
+          )}
+        </>
       )}
     </nav>
   );
 }
+
+/** Libellés courts du pied de menu (jamais tronqués). */
+const ACCOUNT_SHORT: Record<string, string> = { '/profil': 'Profil', '/profil/atelier': 'Atelier', '/aide': 'Aide' };
 
 /** Compte et aide : toujours visibles au pied de la barre latérale (jamais cachés par le défilement). */
 function AccountLinks({ routes, current }: { routes: RouteDef[]; current: string }) {
@@ -101,12 +136,14 @@ function AccountLinks({ routes, current }: { routes: RouteDef[]; current: string
             href={r.href}
             aria-current={r.href === current ? 'page' : undefined}
             title={r.description}
-            className={`flex min-h-9 items-center justify-center gap-2 rounded-xl px-2 text-sm font-medium transition-colors duration-150 ${
+            className={`flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[0.6875rem] font-medium leading-tight transition-colors duration-150 ${
               r.href === current ? 'u-soft text-fg' : 'text-dim hover:bg-white/5 hover:text-fg'
             }`}
           >
             <Icon name={r.icon} className="size-[18px] shrink-0" />
-            <span className="truncate group-data-[collapsed=true]/shell:lg:sr-only">{r.navLabel ?? r.label}</span>
+            <span className="text-center group-data-[collapsed=true]/shell:lg:sr-only">
+              {ACCOUNT_SHORT[r.href] ?? r.navLabel ?? r.label}
+            </span>
           </Link>
         </li>
       ))}

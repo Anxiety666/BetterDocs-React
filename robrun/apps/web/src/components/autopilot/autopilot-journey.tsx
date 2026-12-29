@@ -75,7 +75,7 @@ export function AutopilotJourney(p: JourneyProps) {
           <li
             key={s.id}
             aria-current={s.status === 'current' ? 'step' : undefined}
-            className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${s.status === 'current' ? 'border-gold' : 'border-line'}`}
+            className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-2 ${s.status === 'current' ? 'border-gold bg-gold/5' : s.status === 'todo' ? 'border-line opacity-60' : 'border-line'}`}
           >
             <span
               aria-hidden="true"

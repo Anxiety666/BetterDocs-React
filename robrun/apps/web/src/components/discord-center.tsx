@@ -283,6 +283,24 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   const [lastRead, setLastRead] = useState<Record<string, string>>({});
   const [lastIds, setLastIds] = useState<Record<string, string>>({});
   const [switcher, setSwitcher] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(true);
+  useEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique du navigateur au montage
+      if (localStorage.getItem('robrun.dcc.panel') === '0') setPanelOpen(false);
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
+  const togglePanel = () =>
+    setPanelOpen((o) => {
+      try {
+        localStorage.setItem('robrun.dcc.panel', o ? '0' : '1');
+      } catch {
+        /* sans importance */
+      }
+      return !o;
+    });
   const bus = useRef<Set<(ev: CenterEvt | 'resync') => void>>(new Set());
   const live = useCenterStream(!!ov && !ov.disabled, bus);
   const selRef = useRef<string | null>(null);
@@ -479,10 +497,12 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
   );
 
   return (
-    <div className="dcc space-y-4" data-u="discord">
-      <div className="grid gap-4 lg:grid-cols-[17rem_minmax(0,1fr)_19rem]">
+    <div className="dcc" data-u="discord">
+      <div
+        className={`dcc-grid grid gap-4 ${panelOpen ? 'lg:grid-cols-[16rem_minmax(0,1fr)_19rem]' : 'lg:grid-cols-[16rem_minmax(0,1fr)]'}`}
+      >
         {/* Navigation */}
-        <nav aria-label="Salons du serveur" className={`dcc-col ${view === 'channels' ? '' : 'hidden lg:block'}`}>
+        <nav aria-label="Salons du serveur" className={`dcc-col dcc-scroll ${view === 'channels' ? '' : 'hidden lg:block'}`}>
           <header className="mb-3 flex items-center gap-2">
             <GameIcon id="emb-discord-centre" size={32} />
             <div className="min-w-0 flex-1">
@@ -497,6 +517,16 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
             </div>
             <button type="button" className="btn-quiet !p-2" onClick={() => void load()} aria-label="Resynchroniser les salons">
               ↻
+            </button>
+            <button
+              type="button"
+              className="btn-quiet hidden !p-2 lg:inline-flex"
+              aria-expanded={panelOpen}
+              aria-label={panelOpen ? 'Masquer le panneau latéral' : 'Afficher le panneau latéral (mentions, épinglés, atelier)'}
+              title={panelOpen ? 'Masquer le panneau' : 'Afficher le panneau (mentions, épinglés, atelier…)'}
+              onClick={togglePanel}
+            >
+              {panelOpen ? '▕▐' : '▐▕'}
             </button>
           </header>
           <label className="sr-only" htmlFor="dcc-filter">
@@ -555,7 +585,7 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         </nav>
 
         {/* Conversation */}
-        <section aria-label="Conversation" className={`dcc-col min-w-0 ${view === 'chat' ? '' : 'hidden lg:block'}`}>
+        <section aria-label="Conversation" className={`dcc-col dcc-conv min-w-0 ${view === 'chat' ? '' : 'hidden lg:flex'}`}>
           <div className="mb-2 flex items-center gap-2 lg:hidden">
             <button type="button" className="btn-quiet" onClick={() => setView('channels')}>
               ← Salons
@@ -594,7 +624,10 @@ export function DiscordCenter({ csrfToken }: { csrfToken: string }) {
         </section>
 
         {/* Détails */}
-        <aside aria-label="Détails du salon" className={`dcc-col ${view === 'details' ? '' : 'hidden lg:block'}`}>
+        <aside
+          aria-label="Détails du salon"
+          className={`dcc-col dcc-scroll ${view === 'details' ? '' : 'hidden'} ${panelOpen ? 'lg:block' : 'lg:hidden'}`}
+        >
           <div className="mb-2 flex items-center gap-2 lg:hidden">
             <button type="button" className="btn-quiet" onClick={() => setView('chat')}>
               ← Conversation
@@ -981,7 +1014,7 @@ function Conversation({
   if (!ov.can.read) return <p className="text-sm text-dim">La lecture des messages demande la permission « Lire les messages ».</p>;
 
   return (
-    <div className="flex min-h-[28rem] flex-col gap-3">
+    <div className="flex min-h-[28rem] flex-col gap-3 lg:h-full lg:min-h-0">
       <header className="flex flex-wrap items-center gap-2">
         <h2 className="text-base font-medium">
           {KIND_MARK[channel.kind]} {channel.name}
@@ -1005,7 +1038,12 @@ function Conversation({
       {err && <ErrorBox message={err} onRetry={() => void initial()} />}
       {!msgs && !err && <Loading label="Lecture du salon…" />}
       {msgs && (
-        <ol ref={listRef} className="dcc-feed max-h-[60vh] space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label="Messages">
+        <ol
+          ref={listRef}
+          className="dcc-feed max-h-[60vh] space-y-3 overflow-y-auto pr-1 lg:max-h-none lg:min-h-0 lg:flex-1"
+          aria-live="polite"
+          aria-label="Messages"
+        >
           {hasMore && !q && (
             <li>
               <button type="button" className="btn-quiet w-full" onClick={() => void older()}>
@@ -1534,11 +1572,14 @@ function Composer({
       />
       <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Émojis">
         <EmojiPicker emojis={ov.emojis} onPick={insert} />
-        {EMOJIS.slice(0, 8).map((e) => (
-          <button key={e} type="button" className="btn-quiet !px-2 !py-1" onClick={() => insert(e)} aria-label={`Insérer ${e}`}>
-            {e}
-          </button>
-        ))}
+        {/* Raccourcis d'émojis : sur téléphone, le sélecteur suffit (le compositeur reste compact). */}
+        <span className="hidden flex-wrap items-center gap-1 sm:flex">
+          {EMOJIS.slice(0, 8).map((e) => (
+            <button key={e} type="button" className="btn-quiet !px-2 !py-1" onClick={() => insert(e)} aria-label={`Insérer ${e}`}>
+              {e}
+            </button>
+          ))}
+        </span>
       </div>
 
       {embeds.map((e, i) => (

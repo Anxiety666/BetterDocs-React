@@ -225,31 +225,6 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
 
   return (
     <div className="space-y-6">
-      <section aria-labelledby="ap-state" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <h2 id="ap-state" className="sr-only">
-          État général
-        </h2>
-        <StatusCard label="Automatisations actives" value={dash.totals.active} hint={`${dash.totals.inactive} inactive(s)`} tone="ok" />
-        <StatusCard
-          label="À surveiller"
-          value={dash.totals.attention + issues.filter((i) => i.severity !== 'info').length}
-          hint={issues.length ? `${issues.length} constat(s)` : 'Aucun problème détecté'}
-          tone={issues.some((i) => i.severity === 'critical') ? 'bad' : dash.totals.attention ? 'warn' : 'ok'}
-        />
-        <StatusCard
-          label="Bot El Zobbot"
-          value={dash.bot.state === 'connected' ? 'Connecté' : dash.bot.state === 'disconnected' ? 'Hors ligne' : 'Inconnu'}
-          hint={dash.bot.lastHeartbeatAt ? `Signal : ${dateFr(dash.bot.lastHeartbeatAt)}` : (dash.bot.reason ?? 'Aucun signal reçu')}
-          tone={dash.bot.state === 'connected' ? 'ok' : 'warn'}
-        />
-        <StatusCard
-          label="Dernière installation"
-          value={s.lastAppliedAt ? dateFr(s.lastAppliedAt) : 'Jamais'}
-          hint={s.suspended ? 'Automatisations SUSPENDUES' : `Analyse : ${dateFr(s.lastAnalysisAt)}`}
-          tone={s.suspended ? 'warn' : 'ok'}
-        />
-      </section>
-
       {notice && (
         <div role="status" className={`card p-3 text-sm ${notice.tone === 'ok' ? 'text-ok' : 'text-gold'}`}>
           {notice.text}
@@ -282,6 +257,31 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         }
         onWatch={() => void post('réglage', 'settings', { watchEnabled: true }, 'Surveillance activée.')}
       />
+
+      <section aria-labelledby="ap-state" className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        <h2 id="ap-state" className="sr-only">
+          État général
+        </h2>
+        <StatusCard label="Automatisations actives" value={dash.totals.active} hint={`${dash.totals.inactive} inactive(s)`} tone="ok" />
+        <StatusCard
+          label="À surveiller"
+          value={dash.totals.attention + issues.filter((i) => i.severity !== 'info').length}
+          hint={issues.length ? `${issues.length} constat(s)` : 'Aucun problème détecté'}
+          tone={issues.some((i) => i.severity === 'critical') ? 'bad' : dash.totals.attention ? 'warn' : 'ok'}
+        />
+        <StatusCard
+          label="Bot El Zobbot"
+          value={dash.bot.state === 'connected' ? 'Connecté' : dash.bot.state === 'disconnected' ? 'Hors ligne' : 'Inconnu'}
+          hint={dash.bot.lastHeartbeatAt ? `Signal : ${dateFr(dash.bot.lastHeartbeatAt)}` : (dash.bot.reason ?? 'Aucun signal reçu')}
+          tone={dash.bot.state === 'connected' ? 'ok' : 'warn'}
+        />
+        <StatusCard
+          label="Dernière installation"
+          value={s.lastAppliedAt ? dateFr(s.lastAppliedAt) : 'Jamais'}
+          hint={s.suspended ? 'Automatisations SUSPENDUES' : `Analyse : ${dateFr(s.lastAnalysisAt)}`}
+          tone={s.suspended ? 'warn' : 'ok'}
+        />
+      </section>
 
       <OperationsReportPanel csrf={csrf} onLoaded={setReportVerdict} />
 
@@ -772,15 +772,15 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
 function StatusCard({ label, value, hint, tone }: { label: string; value: string | number; hint: string; tone: 'ok' | 'warn' | 'bad' }) {
   const mark = tone === 'ok' ? '●' : tone === 'warn' ? '◐' : '▲';
   return (
-    <div className="tile p-4">
-      <p className="text-sm text-dim">{label}</p>
-      <p className="stat-num mt-1 text-2xl">
+    <div className="tile p-3 sm:p-4">
+      <p className="text-xs text-dim sm:text-sm">{label}</p>
+      <p className="stat-num mt-1 text-xl sm:text-2xl">
         <span aria-hidden="true" className={`mr-2 text-base ${tone === 'ok' ? 'text-ok' : tone === 'warn' ? 'text-gold' : 'text-signal'}`}>
           {mark}
         </span>
         {value}
       </p>
-      <p className="mt-1 text-sm text-dim">{hint}</p>
+      <p className="mt-1 text-xs text-dim sm:text-sm">{hint}</p>
     </div>
   );
 }

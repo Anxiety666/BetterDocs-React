@@ -34,12 +34,12 @@ export default async function AccessDenied({ searchParams }: { searchParams: Pro
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             {ctx ? (
               <>
-                <Link href="/" className="btn">
+                <Link href="/" className="btn btn-primary">
                   Retour à mes pages
                 </Link>
                 <form method="post" action="/api/auth/logout">
                   <input type="hidden" name="csrf" value={ctx.csrfToken} />
-                  <button type="submit" className="btn btn-primary">
+                  <button type="submit" className="btn btn-quiet">
                     <Icon name="logout" className="size-4" /> Se déconnecter
                   </button>
                 </form>

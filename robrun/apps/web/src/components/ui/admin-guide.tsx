@@ -34,11 +34,16 @@ export function AdminGuide({ purpose, effect, safety, actions }: AdminGuideProps
   );
   return (
     <aside aria-label="Aide sur cette page" className="mb-5 space-y-3" data-u="admin">
-      <details className="card px-4 py-1 md:hidden">
-        <summary className="py-3 cursor-pointer select-none text-sm font-medium">À quoi sert cette page ?</summary>
-        <div className="mt-2">{body}</div>
+      {/* Replié partout : l'essentiel (l'action) passe en premier ; l'explication reste à un clic. */}
+      <details className="group/guide rounded-xl bg-white/[0.03] px-4">
+        <summary className="flex min-h-11 cursor-pointer select-none list-none items-center gap-2 text-sm text-dim hover:text-fg [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="inline-block transition-transform duration-150 group-open/guide:rotate-90">
+            ›
+          </span>
+          À quoi sert cette page ?
+        </summary>
+        <div className="pb-3 pt-1">{body}</div>
       </details>
-      <div className="card hidden p-4 md:block">{body}</div>
       {actions && actions.length > 0 && (
         <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Actions courantes">
           {actions.map((a) => (

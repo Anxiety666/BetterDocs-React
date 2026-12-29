@@ -1,0 +1,76 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maquettes 13.8 — trois directions (statiques, aucune donnée réelle)</title>
+<style>
+:root{--bg:#0d0d10;--s1:#15151a;--s2:#1c1c23;--line:rgba(255,255,255,.08);--fg:#ece9e4;--dim:#9a968f;--acc:#d9603b;--acc2:#b8742f;--ok:#4fae7c}
+*{box-sizing:border-box}body{margin:0;background:#08080a;color:var(--fg);font:15px/1.5 system-ui,sans-serif}
+h1{font-size:1.4rem;margin:24px;font-weight:500}h2{font-size:1.1rem;font-weight:500;margin:0 0 4px}
+.wrap{display:grid;gap:32px;padding:0 24px 48px;max-width:1500px;margin:auto}
+.note{color:var(--dim);font-size:.9rem;margin:0 0 12px}
+.frame{border:1px solid var(--line);border-radius:14px;background:var(--bg);overflow:hidden}
+.row{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) 330px;align-items:start}
+@media(max-width:900px){.row{grid-template-columns:1fr}}
+/* 1 : menu */
+.m1{display:grid;grid-template-columns:240px 1fr;height:520px}
+.side{background:var(--s1);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.brand{font-weight:600;letter-spacing:.04em;margin-bottom:8px}.brand b{color:var(--acc)}
+.search{border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--dim);font-size:.85rem;display:flex;justify-content:space-between}
+.space{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);padding:3px;border-radius:10px;margin:8px 0}
+.space span{text-align:center;padding:6px 0;border-radius:8px;font-size:.8rem;color:var(--dim)}.space .on{background:var(--s2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.cat{font-size:.75rem;color:var(--dim);margin:10px 4px 2px;display:flex;justify-content:space-between}
+.lk{padding:7px 10px;border-radius:8px;font-size:.9rem;color:#cfcac3;height:36px;display:flex;align-items:center;gap:10px}
+.lk i{width:16px;height:16px;border-radius:4px;background:var(--s2);display:inline-block}.lk.on{background:var(--s2);box-shadow:inset 2px 0 0 var(--acc);color:#fff}
+.main{padding:20px}.crumb{color:var(--dim);font-size:.8rem}.main h3{margin:6px 0 14px;font-weight:500;font-size:1.3rem}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.btn{display:inline-block;background:var(--acc);color:#140a06;border-radius:10px;padding:8px 14px;font-weight:600;font-size:.9rem}.btn.q{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:400}
+.phone{width:330px;height:640px;position:relative;border:1px solid var(--line);border-radius:26px;background:var(--bg);overflow:hidden;margin:auto}
+.bar{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--s1);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);align-items:center;text-align:center;font-size:.7rem;color:var(--dim)}
+.bar div i{display:block;width:20px;height:20px;border-radius:6px;background:var(--s2);margin:0 auto 3px}.bar .on{color:var(--fg)}.bar .on i{background:var(--acc)}
+.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line)}
+/* 2 : messagerie */
+.m2{display:grid;grid-template-columns:220px 1fr 0;height:560px}
+.chans{background:var(--s1);border-right:1px solid var(--line);padding:12px;font-size:.88rem;overflow:hidden}
+.chans .h{color:var(--dim);font-size:.72rem;margin:12px 4px 4px}.ch{padding:6px 8px;border-radius:7px;display:flex;justify-content:space-between;color:#cfcac3}.ch.on{background:var(--s2);color:#fff}.ch u{text-decoration:none;background:var(--acc);color:#140a06;border-radius:9px;padding:0 6px;font-size:.72rem}
+.conv{display:flex;flex-direction:column;min-width:0}.ch-h{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.msgs{flex:1;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.msg{display:flex;gap:10px}.av{width:34px;height:34px;border-radius:50%;background:var(--s2);flex:none}.msg p{margin:0}.msg small{color:var(--dim)}
+.quote{border-left:2px solid var(--acc2);padding-left:8px;color:var(--dim);font-size:.82rem;margin-bottom:2px}
+.comp{margin:12px;border:1px solid var(--line);border-radius:12px;background:var(--s1);padding:10px 12px}.comp .tools{display:flex;gap:8px;margin-top:8px;color:var(--dim);font-size:.8rem;align-items:center}.comp .tools .btn{margin-left:auto;padding:6px 14px}
+.drop{border:1px dashed var(--acc2);border-radius:10px;padding:6px 10px;font-size:.78rem;color:var(--acc2);margin-top:8px}
+/* 3 : autopilot */
+.m3{padding:20px;max-width:760px;margin:auto}
+.hero3{border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:16px;padding:20px;background:linear-gradient(180deg,rgba(217,96,59,.08),transparent)}
+.hero3 small{color:var(--acc)}.hero3 h3{margin:4px 0 6px;font-size:1.3rem;font-weight:500}
+.steps{display:flex;gap:6px;margin:16px 0}.steps span{flex:1;height:4px;border-radius:2px;background:var(--s2)}.steps .d{background:var(--ok)}.steps .c{background:var(--acc)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.stat{background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.82rem;color:var(--dim)}.stat b{display:block;font-size:1.3rem;color:var(--fg);font-weight:500}
+.auto{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}.pill{font-size:.75rem;border-radius:9px;padding:1px 8px;border:1px solid var(--line);color:var(--dim)}.pill.ok{color:var(--ok);border-color:rgba(79,174,124,.4)}
+</style></head><body>
+<h1>EL ZOBIUM · Refonte 13.8 — trois maquettes statiques <span style="color:var(--dim);font-size:.9rem">(données fictives, rien n’est relié au site ni à Discord)</span></h1>
+<div class="wrap">
+
+<section><h2>Maquette 1 — Menu latéral compact et barre mobile stable</h2>
+<p class="note">Sélecteur d’espace Joueur / Clan / Admin en haut du menu ; catégories repliables avec mémoire ; page courante marquée par un filet cuivre ; barre mobile à 5 entrées fixes, jamais réordonnée selon les droits (le reste dans « Menu »).</p>
+<div class="row"><div class="frame m1"><aside class="side"><div class="brand">ROB <b>RUN</b></div><div class="search"><span>Aller à une page</span><span>Ctrl K</span></div>
+<div class="space"><span class="on">Joueur</span><span>Clan</span><span>Admin</span></div>
+<div class="cat"><span>Explorer</span><span>⌄</span></div><div class="lk"><i></i>Encyclopédie</div><div class="lk on"><i></i>STRATEGY</div><div class="lk"><i></i>Académie</div>
+<div class="cat"><span>Préparer</span><span>›</span></div><div class="cat"><span>Favoris</span><span>⌄</span></div><div class="lk"><i></i>En partie</div></aside>
+<div class="main"><div class="crumb">Joueur › Explorer</div><h3>STRATEGY</h3><div class="card">Comparateur d’armes — une seule action principale ci-dessous.</div><span class="btn">Comparer deux armes</span> <span class="btn q">Voir les outils</span></div></div>
+<div class="phone"><div class="top"><b>STRATEGY</b><span>⌕</span></div><div style="padding:14px"><div class="card">Comparateur d’armes</div><span class="btn">Comparer</span></div>
+<div class="bar"><div class="on"><i></i>Accueil</div><div><i></i>Explorer</div><div><i></i>Préparer</div><div><i></i>Clan</div><div><i></i>Menu</div></div></div></div></section>
+
+<section><h2>Maquette 2 — Discord Control Center en messagerie</h2>
+<p class="note">Salons à gauche (non lus visibles), conversation au centre, compositeur toujours collé en bas, panneau de droite repliable (mentions, épinglés, atelier, journal…). Réponse = citation lisible ; glisser-déposer et coller d’image avec aperçu ; actions secondaires dans un menu contextuel. Sur téléphone : liste → conversation, retour par une flèche.</p>
+<div class="row"><div class="frame m2"><div class="chans"><b>Serveur de test</b><div class="h">FAVORIS</div><div class="ch on"># état-major <u>2</u></div><div class="h">OPÉRATIONS</div><div class="ch"># briefing</div><div class="ch"># salon-calme</div></div>
+<div class="conv"><div class="ch-h"><b># état-major</b><span style="color:var(--dim);font-size:.8rem">● Direct · panneau ▐</span></div>
+<div class="msgs"><div class="msg"><div class="av"></div><div><p><b>El Zobbot</b> <small>21:02</small></p><p>Briefing de ce soir à 21 h.</p></div></div>
+<div class="msg"><div class="av"></div><div><div class="quote">El Zobbot · Briefing de ce soir…</div><p><b>Ombre</b> <small>21:05</small></p><p>Reçu, je serai là.</p></div></div></div>
+<div class="comp"><div style="color:var(--dim)">Écrire dans # état-major… (coller une image ou la déposer ici)</div><div class="drop">▣ capture.png · 240 Ko — prête à l’envoi · retirer</div><div class="tools"><span>☺ Émojis</span><span>＋ Embed</span><span>@ Mentions</span><span class="btn">Envoyer</span></div></div></div><div></div></div>
+<div class="phone"><div class="top"><span>‹ Salons</span><b># état-major</b><span>⋯</span></div><div style="padding:14px"><div class="msg"><div class="av"></div><div><p><b>Ombre</b></p><p>Reçu.</p></div></div></div>
+<div class="comp" style="position:absolute;left:0;right:0;bottom:0;margin:8px"><div style="color:var(--dim)">Écrire…</div><div class="tools"><span>☺</span><span>＋</span><span class="btn">Envoyer</span></div></div></div></div></section>
+
+<section><h2>Maquette 3 — Autopilot : « étape suivante » au centre</h2>
+<p class="note">Une carte principale dit quoi faire maintenant, avec un seul bouton. Le reste (état, liste des automatisations, réglages avancés) est dessous. Vocabulaire simple : « Analyser mon serveur », « Installer par groupes », « Vérifier ».</p>
+<div class="frame"><div class="m3"><div class="hero3"><small>Étape 2 sur 6 · rien n’est écrit sur Discord avant votre validation</small><h3>Voir ce que je vous recommande</h3><p style="color:var(--dim);margin:0 0 12px">Votre serveur a été analysé. 12 automatisations sont recommandées ; 3 salons seraient créés.</p><span class="btn">Relire mon plan</span> <span class="btn q">Personnaliser</span>
+<div class="steps"><span class="d"></span><span class="c"></span><span></span><span></span><span></span><span></span></div></div>
+<div class="grid3"><div class="stat">Actives<b>0</b></div><div class="stat">À surveiller<b>0</b></div><div class="stat">Bot<b style="color:var(--ok)">Connecté</b></div></div>
+<div style="margin-top:16px"><div class="auto"><span>Rapports financiers</span><span class="pill">Suspendue</span></div><div class="auto"><span>Accueil des nouveaux</span><span class="pill ok">Active</span></div><div class="auto"><span>Opérations du soir</span><span class="pill">Recommandée</span></div></div></div></div></section>
+</div></body></html>

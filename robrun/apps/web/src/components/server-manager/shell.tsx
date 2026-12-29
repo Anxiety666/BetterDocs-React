@@ -1,5 +1,6 @@
 'use client';
 
+import { ScrollRail } from '@/components/ui/scroll-rail';
 import Link from 'next/link';
 import { useState } from 'react';
 import { FeedbackProvider } from '../feedback';
@@ -72,7 +73,7 @@ export function ServerManager({ csrf }: { csrf: string }) {
                   </Link>
                 )}
               </div>
-              <nav aria-label="Zones du SERVER MANAGER" className="flex gap-2 overflow-x-auto pb-1">
+              <ScrollRail label="Zones du SERVER MANAGER" className="flex gap-2 pb-1">
                 {tabs.map((t) => (
                   <button
                     key={t.id}
@@ -84,7 +85,7 @@ export function ServerManager({ csrf }: { csrf: string }) {
                     <GameIcon id={t.emblem} size={20} /> {t.label}
                   </button>
                 ))}
-              </nav>
+              </ScrollRail>
               {!current && <p className="text-sm text-dim">Aucune zone ne vous est accessible.</p>}
               {current && TAB_SCENE[current.id] && (
                 <div
