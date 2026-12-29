@@ -175,4 +175,23 @@ describe('surveillance du bot sous ses droits PostgreSQL limités', () => {
       expect((await call()).applied).toBe(false);
     },
   );
+
+  it.runIf(usingBotRole)('deux corrections simultanées ne dépassent jamais le plafond horaire (verrou advisory)', async () => {
+    await brokenInstall();
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'ASSIST', autoKinds: ['disable'] });
+    await monitorOnce(botDeps(), { force: true });
+    const findings = await db().autopilotFinding.findMany({
+      where: { status: 'PREPARED', automationKey: { not: null }, proposal: { path: ['kind'], equals: 'disable' } },
+      take: 4,
+    });
+    expect(findings.length).toBeGreaterThanOrEqual(2);
+    await saveAutopilotSettings(deps(), ACTOR, { autonomy: 'CONTROLLED', autoKinds: ['disable'], maxAutoPerHour: 1, maxAutoPerDay: 5 });
+    const results = await Promise.all(
+      findings.map(async (f) => {
+        const rows = await bot().$queryRaw<{ r: { applied: boolean } }[]>`SELECT public."robrun_autopilot_autofix"(${f.id}) AS r`;
+        return rows[0]!.r.applied;
+      }),
+    );
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
 });

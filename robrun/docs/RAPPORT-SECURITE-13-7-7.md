@@ -20,3 +20,9 @@ Deux revues indépendantes en lecture seule (sous-agent `security-reviewer`). Ja
 Recommandations traitées : `DISCORD_API_BASE_URL` limité à `https://discord.com/api` (le jeton ne part jamais ailleurs) ; caractères de contrôle/bidi retirés du rapport d'analyse. Non traités : test « chaque méthode de la liste blanche émet un GET », `applied:false` quand la configuration visée n'existe pas (`v_n = 0`), déduplication 6 h de la décision `mandate`.
 
 Points vérifiés sans anomalie : mode fermé si acteur vide ou `ownerDiscordIds` absent ; la liste blanche de lecture ne permet aucune écriture via l'API du client ; bannières = décoration pure (https, nom en liste blanche, jamais d'écrasement d'une image).
+
+## Mise en service (suite) : risques corrigés
+
+- **Plafonds non atomiques** (risque 5) : corrigé par la migration additive `20270704090000_phase1377k_autofix_concurrency` : verrou advisory transactionnel dans `robrun_autopilot_autofix` (corrections sérialisées, réglages relus après le verrou). Test sous le vrai rôle `robrun_bot` : deux corrections simultanées avec plafond 1 → une seule appliquée.
+- **`applied` sans changement** : la fonction répond désormais `applied:false`, raison `deja_conforme`, sans consommer le plafond.
+- **Restent ouverts (non bloquants pour une mise en service en mode MONITOR/ASSIST)** : mandat non appliqué côté SQL ; rôles lus du cache `User.roleIds` par le bot ; correspondance emplacement ↔ automatisation non contrôlée par la fonction SQL ; audit hors transaction pour suspension/instantané/écartement. Recommandation : rester en `MONITOR` ou `ASSIST` tant que la validation sur Discord réel n'est pas faite.
