@@ -228,7 +228,9 @@ describe('fonction SQL de correction : propositions incomplètes, NULL et concur
   });
 
   const callNoOwners = async (id: string) => {
-    const rows = await db().$queryRaw<{ r: { applied: boolean; reason?: string } }[]>`SELECT public."robrun_autopilot_autofix"(${id}, ARRAY[]::text[]) AS r`;
+    const rows = await db().$queryRaw<
+      { r: { applied: boolean; reason?: string } }[]
+    >`SELECT public."robrun_autopilot_autofix"(${id}, ARRAY[]::text[]) AS r`;
     return rows[0]!.r;
   };
 

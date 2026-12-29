@@ -275,7 +275,8 @@ export function evaluateHealth(i: HealthInputs): HealthReport {
           label: 'Version déployée',
           status: 'warn',
           summary: `Site ${ROBRUN_VERSION}${i.commit ? ` (${i.commit.slice(0, 7)})` : ''} et bot ${i.bot.version} : versions différentes.`,
-          advice: 'Un des deux services n’a pas été redéployé ou redémarré après la mise à jour : redémarrez (ou redéployez) l’autre pour qu’ils soient alignés.',
+          advice:
+            'Un des deux services n’a pas été redéployé ou redémarré après la mise à jour : redémarrez (ou redéployez) l’autre pour qu’ils soient alignés.',
         }
       : {
           id: 'version',
