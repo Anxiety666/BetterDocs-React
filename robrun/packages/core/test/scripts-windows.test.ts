@@ -82,3 +82,18 @@ describe('encodage des scripts PowerShell', () => {
     },
   );
 });
+
+describe('lanceurs à double-clic (.cmd)', () => {
+  const racine = join(__dirname, '../../..');
+  it('verifier-avant-mise-a-jour.cmd lance le script en lecture seule, sans autre option modifiante', () => {
+    const c = readFileSync(join(racine, 'verifier-avant-mise-a-jour.cmd'), 'utf8');
+    expect(c).toContain('mettre-a-jour.ps1" -VerifierSeulement');
+    expect(c).not.toMatch(/-Forcer|-Commit|-Branche/);
+  });
+  it('mettre-a-jour.cmd et revenir-version.cmd n’activent jamais -Forcer d’eux-mêmes', () => {
+    for (const nom of ['mettre-a-jour.cmd', 'revenir-version.cmd']) {
+      expect(readFileSync(join(racine, nom), 'utf8')).not.toMatch(/-Forcer(?!\s*$)/m);
+      expect(readFileSync(join(racine, nom), 'utf8')).not.toContain(' -Forcer ');
+    }
+  });
+});

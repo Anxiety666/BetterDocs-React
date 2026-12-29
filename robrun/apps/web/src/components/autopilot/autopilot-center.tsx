@@ -9,7 +9,7 @@ import { Empty, ErrorBox, Loading } from '../ui/states';
 import { GameIcon } from '../ui/game-icon';
 import { AUTOPILOT_ICON } from '@/lib/premium-art';
 import { AutopilotJourney } from './autopilot-journey';
-import { defaultWaves, GoLiveChecklist, OperationsReportPanel, WavePicker } from './autopilot-golive';
+import { defaultWaves, GoLiveChecklist, OperationsReportPanel, RealRecipe, WavePicker } from './autopilot-golive';
 import type { WaveSummary } from '@robrun/core/src/autopilot/waves';
 
 /**
@@ -297,6 +297,8 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
           reportVerdict,
         }}
       />
+
+      <RealRecipe />
 
       <section aria-labelledby="ap-actions" className="card p-4">
         <h2 id="ap-actions" className="font-display text-lg font-medium">
@@ -1231,6 +1233,18 @@ function AutomationInfo({ step, canAdvanced }: { step: AutomationStep; canAdvanc
         {!canAdvanced && (
           <p className="text-dim">Les textes et horaires recommandés ne seront appliqués qu’avec le droit « automation.advanced ».</p>
         )}
+        <p className="pt-1 text-dim">
+          Après l’installation, vous pouvez modifier le message, la couleur, l’illustration, les jours et la destination de cette
+          automatisation dans{' '}
+          <a className="underline" href="/admin/automatisation">
+            Automatisation
+          </a>{' '}
+          (carte de l’automatisation) ou dans l’
+          <a className="underline" href="/admin/automatisation/studio">
+            atelier de messages
+          </a>
+          , sans toucher à aucun fichier.
+        </p>
       </dl>
       <div>
         <p className="mb-1 text-sm text-dim">Aperçu (valeurs fictives)</p>

@@ -253,6 +253,22 @@ describe('13.7.3 — envoi sous l’identité du bot', () => {
     const posted = env.fake.messagesIn(CH_PUB).find((m) => m.content === 'Bienvenue');
     expect(posted?.replyTo).toBe(ref);
   });
+  it('envoi direct d’un message ordinaire avec émoji personnalisé du serveur, sans aperçu préalable ; émoji inconnu refusé', async () => {
+    env.fake.emojis.push({ id: '830000000000000002', name: 'bravo', animated: false, available: true, roles: [] });
+    const ok = await send(all, CH_PUB, { compose: { content: 'Bravo à tous <:bravo:830000000000000002> 🔥' } });
+    expect(ok.status).toBe(201);
+    expect(env.fake.messagesIn(CH_PUB).some((m) => (m.content ?? '').includes('<:bravo:830000000000000002>'))).toBe(true);
+    const bad = await send(all, CH_PUB, { compose: { content: 'Intrus <:fantome:830000000000009999>' } });
+    expect(bad.status).toBe(422);
+    expect((await bodyOf<{ erreur: string }>(bad)).erreur).toBe('emoji_non_autorise');
+  });
+  it('envoi direct d’un embed valide (aucun aperçu requis)', async () => {
+    const r = await send(all, CH_PUB, { compose: { embeds: [{ title: 'Annonce du jour', description: 'Rendez-vous ce soir.' }] } });
+    expect(r.status).toBe(201);
+    expect(env.fake.messagesIn(CH_PUB).some((m) => (m.embeds[0] as { title?: string } | undefined)?.title === 'Annonce du jour')).toBe(
+      true,
+    );
+  });
   it('mentions : @everyone et @here refusés sans déclaration puis sans confirmation', async () => {
     const r1 = await send(all, CH_PUB, { compose: { content: 'Salut @everyone' } });
     expect(r1.status).toBe(422);

@@ -1773,9 +1773,14 @@ function Composer({
       )}
       <div className="flex flex-wrap gap-2">
         <button type="submit" className="btn" disabled={busy || (!content.trim() && embeds.length === 0 && files.length === 0)}>
-          Prévisualiser
+          Prévisualiser (facultatif)
         </button>
-        <button type="button" className="btn btn-primary" disabled={busy || !preview || (need && !ready)} onClick={() => void doSend()}>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy || (!content.trim() && embeds.length === 0 && files.length === 0 && !editing) || (need && !ready)}
+          onClick={() => void doSend()}
+        >
           {busy ? 'Envoi…' : editing ? 'Enregistrer la modification' : 'Envoyer comme El Zobbot'}
         </button>
       </div>

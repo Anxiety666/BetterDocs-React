@@ -525,3 +525,192 @@ export function GoLiveChecklist({ auto }: { auto: ChecklistAuto }) {
     </section>
   );
 }
+
+// ------------------------------------------------------------------------------------------------------------ recette réelle guidée
+interface Step {
+  id: string;
+  label: string;
+  how: string;
+  link?: { href: string; label: string };
+}
+const RECIPE: { id: string; title: string; steps: Step[] }[] = [
+  {
+    id: 'analyse',
+    title: '1. SMART AUTOPILOT',
+    steps: [
+      {
+        id: 'a1',
+        label: 'Analyser mon serveur',
+        how: 'Bouton « Analyser mon serveur » ci-dessus : rien n’est écrit sur Discord. Les salons et catégories déjà présents doivent être reconnus.',
+      },
+      {
+        id: 'a2',
+        label: 'Relire les salons proposés',
+        how: 'Vérifiez que les salons existants sont réutilisés et que seuls les manquants sont proposés à la création.',
+      },
+      {
+        id: 'a3',
+        label: 'Créer UN salon manquant après validation',
+        how: 'Ouvrez d’abord l’interrupteur d’écriture du gestionnaire, validez le plan, installez la vague 1 seulement. Contrôlez dans Discord.',
+        link: { href: '/admin/serveur', label: 'Gestionnaire de serveur' },
+      },
+      {
+        id: 'a4',
+        label: 'Suspendre toutes les automatisations puis restaurer',
+        how: 'Bouton « Suspendre toutes les automatisations », puis restaurez la configuration précédente depuis la liste des sauvegardes.',
+      },
+      {
+        id: 'a5',
+        label: 'Arrêt d’urgence : l’activer puis le lever',
+        how: 'Dans « Interrupteur d’urgence » : le bot cesse toute action automatique, la détection continue.',
+      },
+    ],
+  },
+  {
+    id: 'auto',
+    title: '2. Automatisations',
+    steps: [
+      {
+        id: 'b1',
+        label: 'Tester une carte (valeurs fictives)',
+        how: 'Le bouton « Tester » n’utilise que des valeurs fictives, sans mention.',
+        link: { href: '/admin/automatisation', label: 'Automatisation' },
+      },
+      {
+        id: 'b2',
+        label: 'Modifier un message, une couleur et un horaire',
+        how: 'Dans la carte (réglages avancés) ou l’atelier de messages ; l’aperçu doit refléter le changement.',
+        link: { href: '/admin/automatisation/studio', label: 'Atelier de messages' },
+      },
+      {
+        id: 'b3',
+        label: 'Exécuter maintenant UNE automatisation',
+        how: 'Dans un salon de test réservé : le message réel arrive, la programmation n’est pas modifiée.',
+      },
+      { id: 'b4', label: 'Lire le rapport de fonctionnement', how: 'Le rapport doit citer cette première publication et aucune erreur.' },
+    ],
+  },
+  {
+    id: 'center',
+    title: '3. Discord Control Center',
+    steps: [
+      {
+        id: 'c1',
+        label: 'Envoyer un message texte ordinaire (sans aperçu)',
+        how: 'Choisissez un salon de test, écrivez, cliquez « Envoyer comme El Zobbot » : aucun aperçu n’est obligatoire.',
+        link: { href: '/admin/discord', label: 'Discord Control Center' },
+      },
+      { id: 'c2', label: 'Répondre à un message', how: 'Bouton « Répondre » sur un message : la réponse est liée au message d’origine.' },
+      { id: 'c3', label: 'Envoyer une image', how: 'Glissez une image PNG/JPEG/WebP (≤ 8 Mo) dans le compositeur, puis envoyez.' },
+      {
+        id: 'c4',
+        label: 'Utiliser un émoji personnalisé du serveur',
+        how: 'Sélecteur d’émojis du compositeur : l’émoji s’affiche dans Discord (s’il n’est pas réservé à un rôle).',
+      },
+      {
+        id: 'c5',
+        label: 'Créer et envoyer un embed',
+        how: 'Ajoutez un embed (titre, description, couleur), vérifiez l’aperçu facultatif puis envoyez.',
+      },
+      {
+        id: 'c6',
+        label: 'Modifier puis supprimer MON message',
+        how: 'Seuls les messages d’El Zobbot sont modifiables ; la suppression demande une confirmation.',
+      },
+    ],
+  },
+  {
+    id: 'bot',
+    title: '4. Bot et sécurité',
+    steps: [
+      { id: 'd1', label: '/aide dans Discord', how: 'La liste de commandes doit correspondre à vos droits.' },
+      {
+        id: 'd2',
+        label: 'Un compte sans droit ne voit pas l’administration',
+        how: 'Avec un compte membre ordinaire : /admin/autopilot et /admin/discord répondent « accès refusé ».',
+      },
+      {
+        id: 'd3',
+        label: 'Page Santé verte',
+        how: 'Site et bot à la même version, aucune alerte critique.',
+        link: { href: '/admin/sante', label: 'Santé' },
+      },
+    ],
+  },
+];
+const RECIPE_STORE = 'robrun.recette.v1';
+
+export function RealRecipe() {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(RECIPE_STORE);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- lecture unique du navigateur au montage
+      if (raw) setDone(JSON.parse(raw) as Record<string, boolean>);
+    } catch {
+      /* stockage indisponible */
+    }
+    setReady(true);
+  }, []);
+  const toggle = (id: string, v: boolean) => {
+    const next = { ...done, [id]: v };
+    setDone(next);
+    try {
+      localStorage.setItem(RECIPE_STORE, JSON.stringify(next));
+    } catch {
+      /* ignoré */
+    }
+  };
+  const all = RECIPE.flatMap((g) => g.steps);
+  const n = all.filter((x) => done[x.id]).length;
+  return (
+    <section aria-labelledby="ap-recipe" className="card space-y-4 p-4">
+      <div>
+        <h2 id="ap-recipe" className="font-display text-lg font-medium">
+          Recette réelle guidée
+        </h2>
+        <p className="text-sm text-dim">
+          Chaque fonctionnalité à vérifier une fois sur votre vrai serveur, dans l’ordre, <strong>dans un salon de test</strong>. Aucun code
+          à modifier ; vos coches restent dans ce navigateur. {ready ? n : '…'} / {all.length} vérifiées.
+        </p>
+      </div>
+      {RECIPE.map((g) => (
+        <fieldset key={g.id} className="space-y-1">
+          <legend className="font-medium">{g.title}</legend>
+          {g.steps.map((st) => (
+            <div key={st.id} className="flex items-start gap-3 py-1.5">
+              <input
+                id={`rc-${st.id}`}
+                type="checkbox"
+                className="mt-1 size-5 shrink-0"
+                checked={done[st.id] === true}
+                onChange={(e) => toggle(st.id, e.target.checked)}
+              />
+              <div className="min-w-0 text-sm">
+                <label htmlFor={`rc-${st.id}`} className="cursor-pointer font-medium">
+                  {st.label}
+                </label>
+                <p className="text-xs text-dim">
+                  {st.how}
+                  {st.link && (
+                    <>
+                      {' '}
+                      <a className="underline" href={st.link.href}>
+                        {st.link.label}
+                      </a>
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          ))}
+        </fieldset>
+      ))}
+      <p className="text-xs text-dim">
+        Un point qui échoue : notez le message exact affiché par le site et copiez le rapport de fonctionnement ; rien n’est à modifier dans
+        le code.
+      </p>
+    </section>
+  );
+}
