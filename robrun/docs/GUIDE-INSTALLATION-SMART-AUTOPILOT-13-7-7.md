@@ -41,3 +41,7 @@ Niveaux : **Surveillance** (détecte et journalise), **Assistance** (prépare, v
 
 ## 8. En cas de problème
 `/admin/sante`, `docs/GUIDE-DIAGNOSTIC-DISCORD-13-7-6.md`, journal des décisions dans `/admin/autopilot`.
+
+## Parcours guidé (page Administration → SMART AUTOPILOT)
+
+Le haut de la page propose huit étapes, du diagnostic à la surveillance permanente : 1 Diagnostic (bot connecté ?), 2 Analyse du serveur (lecture seule), 3 Recommandations (39 automatisations évaluées), 4 Aperçu des salons et publications, 5 Validation du plan (case « J'ai relu le plan »), 6 Installation, 7 Vérification du fonctionnement (« Contrôler maintenant »), 8 Surveillance permanente. L'étape à faire est mise en évidence avec son bouton ; aucun fichier de configuration à modifier. Rien n'est écrit sur Discord avant l'installation, et l'interrupteur général des écritures du SERVER MANAGER reste fermé tant que vous ne l'ouvrez pas.

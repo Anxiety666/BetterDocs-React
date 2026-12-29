@@ -45,7 +45,7 @@ describe('compatibilité du retour en arrière', () => {
   });
   it('les commentaires SQL sont ignorés ; remplacer une fonction ou retirer des droits = avertissement', () => {
     expect(classifyMigrationSql('-- DROP TABLE "X" (ancienne version)\nSELECT 1;')).toEqual({ blocking: [], warnings: [] });
-    const v = classifyMigrationSql('DROP FUNCTION f(text); REVOKE ALL ON FUNCTION f FROM PUBLIC;');
+    const v = classifyMigrationSql('DROP FUNCTION f(text); REVOKE ALL ON TABLE t FROM robrun_app;');
     expect(v.blocking).toEqual([]);
     expect(v.warnings.length).toBe(2);
   });

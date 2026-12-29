@@ -8,6 +8,7 @@ import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { GameIcon } from '../ui/game-icon';
 import { AUTOPILOT_ICON } from '@/lib/premium-art';
+import { AutopilotJourney } from './autopilot-journey';
 
 /**
  * SMART AUTOPILOT : tableau de bord, plan d'installation personnalisé, aperçu des messages, application, sauvegardes et journal des
@@ -132,6 +133,8 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
   const [report, setReport] = useState<ApplyReport | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [confirmSuspend, setConfirmSuspend] = useState(false);
+  const [validatedHash, setValidatedHash] = useState<string | null>(null);
+  const [verified, setVerified] = useState(false);
 
   const loadDash = useCallback(async () => {
     const r = await api<Dash>(`${BASE}/dashboard`, csrf);
@@ -189,12 +192,13 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
     );
   };
 
-  const post = (name: string, path: string, json: unknown, okText: string) =>
+  const post = (name: string, path: string, json: unknown, okText: string, after?: () => void) =>
     run(
       name,
       () => api<Record<string, unknown>>(`${BASE}/${path}`, csrf, { method: 'POST', json }),
       () => {
         setNotice({ tone: 'ok', text: okText });
+        after?.();
         void loadDash();
       },
     );
@@ -237,6 +241,33 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
           {notice.text}
         </div>
       )}
+
+      <AutopilotJourney
+        input={{
+          botConnected: dash.bot.state === 'connected',
+          openIssues: issues.filter((i) => i.severity !== 'info').length,
+          analysed: analysis !== null,
+          everAnalysed: s.lastAnalysisAt !== null,
+          automationsInPlan: analysis?.plan.automations.length ?? 0,
+          planValidated: analysis !== null && validatedHash === analysis.plan.hash,
+          installed: report !== null || s.lastAppliedAt !== null,
+          suspended: s.suspended,
+          watchEnabled: s.watchEnabled,
+          verified,
+        }}
+        canManage={canManage}
+        busy={busy !== null}
+        planValidated={analysis !== null && validatedHash === analysis.plan.hash}
+        onAnalyze={() => void analyze()}
+        onValidate={(v) => setValidatedHash(v && analysis ? analysis.plan.hash : null)}
+        onApply={() => void apply()}
+        onVerify={() =>
+          void post('contrôle', 'check', {}, 'Contrôle effectué et journalisé.', () => {
+            setVerified(true);
+          })
+        }
+        onWatch={() => void post('réglage', 'settings', { watchEnabled: true }, 'Surveillance activée.')}
+      />
 
       <section aria-labelledby="ap-actions" className="card p-4">
         <h2 id="ap-actions" className="font-display text-lg font-medium">

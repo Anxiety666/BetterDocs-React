@@ -26,3 +26,15 @@ Si votre site tourne sur Railway, pas de script : le déploiement suit la branch
 ## Limites honnêtes
 
 Ces scripts n'ont **jamais été exécutés sur un vrai Windows** (l'environnement de développement n'a pas PowerShell). Lancez d'abord `.\scripts\mettre-a-jour.ps1 -VerifierSeulement` : il ne change rien. Si une étape échoue, le script s'arrête avec l'action à faire.
+
+## Retour en arrière : compatibilité avec la base de données
+
+`revenir-version.cmd` contrôle d'abord que la base (déjà migrée) reste compatible avec l'ancienne version (`npm run maj:verifier-retour -- <version>`) :
+
+- « compatible » : migrations additives, l'ancienne version les ignore ;
+- « compatible avec réserves » : certaines fonctions récentes seront inactives (ex. corrections automatiques de SMART AUTOPILOT : l'ancienne version reçoit un refus propre) ;
+- « INCOMPATIBLE » : le retour est refusé. Gardez la version actuelle, ou restaurez une sauvegarde **vers une base vide distincte** (`docs/SAUVEGARDES-ET-RESTAURATION.md`). `-Forcer` existe mais n'est pas recommandé.
+
+## En cas de problème
+
+Lancez `npm run diagnostic` : un rapport **anonymisé** est écrit dans le dossier `diagnostics` (versions, état Git, migrations, noms des variables renseignées, fin des journaux de mise à jour). Relisez-le avant de l'envoyer. La version du site et celle du bot (avec le commit) sont affichées dans **Administration → Santé** ; une alerte apparaît si le bot n'a pas été redémarré après la mise à jour.
