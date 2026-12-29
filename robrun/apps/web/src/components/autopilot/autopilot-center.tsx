@@ -1144,6 +1144,7 @@ function AutomationInfo({ step, canAdvanced }: { step: AutomationStep; canAdvanc
         <Row k="Horaire" v={step.schedule} />
         <Row k="Seuils" v={step.thresholds} />
         <Row k="Mentions" v={step.mention} />
+        <Row k="Confidentialité" v={step.confidentiality} />
         <Row k="Anti-spam" v={step.antiSpam} />
         {step.reasons.map((r) => (
           <Row key={r} k="Remarque" v={r} />

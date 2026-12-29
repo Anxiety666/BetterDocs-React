@@ -137,6 +137,8 @@ export interface AutomationStep {
   reasons: string[];
   why: string;
   antiSpam: string;
+  /** Confidentialité : qui peut lire le salon cible. */
+  confidentiality: string;
   frequency: string;
   schedule: string;
   thresholds: string;
@@ -487,6 +489,10 @@ export function buildPlan(input: AutopilotPlanInput): InstallPlan {
       slot: step?.slot ?? null,
       why: entry?.why ?? '',
       antiSpam: entry?.antiSpam ?? '',
+      confidentiality:
+        def.audience.public === true
+          ? 'Données publiques : publiable dans un salon ouvert ou d’annonces.'
+          : 'Données du clan : salon réservé aux rôles autorisés (revérifié à chaque envoi).',
       frequency: adv?.frequency ?? '',
       schedule: adv?.schedule ?? '',
       thresholds: adv?.thresholds ?? '',

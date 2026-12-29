@@ -80,6 +80,7 @@ describe('catalogue des automatisations SMART AUTOPILOT', () => {
       expect(a.frequency.length).toBeGreaterThan(0);
       expect(a.schedule.length).toBeGreaterThan(0);
       expect(a.why.length).toBeGreaterThan(0);
+      expect(a.confidentiality.length).toBeGreaterThan(0);
     }
     const file = process.env.AUTOPILOT_CATALOGUE_DUMP;
     if (file) writeFileSync(file, out.join('\n'));
