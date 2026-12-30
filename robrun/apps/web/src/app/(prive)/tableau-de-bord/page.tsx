@@ -18,6 +18,8 @@ import { DashboardNews, type DashboardAlert } from '@/components/dashboard-news'
 import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashboard-home';
 import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard, UniverseWalk } from '@/components/dashboard-hq';
 import { MyShortcuts } from '@/components/my-shortcuts';
+import { DashboardPriorities } from '@/components/dashboard-priorities';
+import { homeProfile, staffActions } from '@/lib/home-profile';
 import { ProgressGlance } from '@/components/progression/progress-glance';
 import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
@@ -203,10 +205,24 @@ export default async function DashboardPage() {
     .slice(0, 6)
     .map(toShortcut);
 
+  const profile = homeProfile(ctx.permissions);
+  // Santé visible seulement avec les droits qui ouvrent les pages cibles des alertes ; sans alerte : « tout fonctionne ».
+  const healthVisible =
+    ctx.permissions.has('admin.access') && (ctx.permissions.has('settings.view') || ctx.permissions.has('automation.view'));
+  const priorities =
+    profile === 'staff' ? (
+      <DashboardPriorities
+        health={healthVisible ? (alerts.length === 0 ? 'ok' : 'attention') : null}
+        alertCount={alerts.length}
+        actions={staffActions(ctx.permissions)}
+      />
+    ) : null;
+
   return (
     <AppShell
       ctx={ctx}
       current="/tableau-de-bord"
+
       title={`Bonjour ${name}`}
       hero={
         <DashboardHero
@@ -224,6 +240,7 @@ export default async function DashboardPage() {
       }
     >
       <div className="space-y-10">
+        {priorities}
         <MyShortcuts
           userId={ctx.user.id}
           routes={visibleRoutes(ctx.permissions).map((r) => ({ href: r.href, label: r.navLabel ?? r.label }))}
