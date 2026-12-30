@@ -4,6 +4,7 @@ import { useState } from 'react';
 // Import ciblé : le module de contraste est pur (aucune dépendance serveur) et reste la source de vérité du contrôle serveur.
 import { MIN_ACCENT_CONTRAST, SITE_BACKGROUND, contrastRatio, isHexColor } from '@robrun/core/src/settings/contrast';
 import { api } from '@/lib/client-api';
+import { useUnsavedGuard } from '@/lib/use-unsaved-guard';
 import { formatDate } from '@/lib/format';
 import { themeVars } from '@/lib/site-theme';
 import { useFeedback } from './feedback';
@@ -64,6 +65,7 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
   const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const dirty = (Object.keys(form) as (keyof typeof form)[]).some((k) => form[k] !== saved[k]);
+  useUnsavedGuard(dirty);
   const colorOk = isHexColor(form.primaryColor);
   const ratio = colorOk ? contrastRatio(form.primaryColor, SITE_BACKGROUND) : 0;
   const contrastOk = ratio >= MIN_ACCENT_CONTRAST;
@@ -94,6 +96,7 @@ export function SettingsForm({ initial, canManage, csrfToken }: { initial: Setti
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setErrors({});
     const patch = Object.fromEntries(

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { api } from '@/lib/client-api';
+import { useUnsavedGuard } from '@/lib/use-unsaved-guard';
 import { useFeedback } from './feedback';
 import { Icon } from './icons';
 
@@ -19,9 +20,11 @@ export function ProfileEditor({ csrfToken, initial }: Props) {
   const [busy, setBusy] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const dirty = pseudo !== saved.pseudo || bio !== saved.bio;
+  useUnsavedGuard(dirty);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setFieldErrors({});
     const r = await api<{ profile: { robPseudo: string | null; bio: string | null } }>('/api/profile', csrfToken, {

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
+import { UNSAVED_MESSAGE } from '@/lib/use-unsaved-guard';
 import { formatDate } from '@/lib/format';
 import { IMPORTANCE_LABEL, IMPORTANCE_STYLE } from './announcement-card';
 import { useFeedback } from './feedback';
@@ -209,8 +210,16 @@ function Editor({
   useEffect(() => ref.current?.showModal(), []);
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
+  const [initial] = useState(() => JSON.stringify(d));
+  const dirty = JSON.stringify(d) !== initial;
+  const askClose = () => {
+    if (dirty && !window.confirm(UNSAVED_MESSAGE)) return;
+    ref.current?.close();
+  };
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return; // protection contre le double envoi
     setBusy(true);
     setErrors({});
     const common = {
@@ -284,6 +293,9 @@ function Editor({
       ref={ref}
       aria-labelledby="ann-edit-titre"
       onClose={onClose}
+      onCancel={(e) => {
+        if (dirty && !window.confirm(UNSAVED_MESSAGE)) e.preventDefault();
+      }}
       className="card m-auto max-h-[92vh] w-[min(44rem,calc(100vw-1.5rem))] overflow-y-auto !bg-panel p-0 text-fg backdrop:bg-black/70"
     >
       <form onSubmit={(e) => void save(e)} className="space-y-5 p-6" noValidate>
@@ -291,7 +303,7 @@ function Editor({
           <h2 id="ann-edit-titre" className="text-lg font-display font-medium">
             {d.id ? "Modifier l'annonce" : 'Nouvelle annonce'}
           </h2>
-          <button type="button" className="btn !p-2" aria-label="Fermer" onClick={() => ref.current?.close()}>
+          <button type="button" className="btn !p-2" aria-label="Fermer" onClick={askClose}>
             <Icon name="close" className="size-4" />
           </button>
         </div>
@@ -460,7 +472,7 @@ function Editor({
           </div>
         </fieldset>
         <div className="flex justify-end gap-3">
-          <button type="button" className="btn" onClick={() => ref.current?.close()}>
+          <button type="button" className="btn" onClick={askClose}>
             Annuler
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy}>

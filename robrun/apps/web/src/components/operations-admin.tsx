@@ -3,6 +3,7 @@
 import { DiscordLinkStatus, type DiscordLinkState } from './ui/discord-link-status';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/client-api';
+import { UNSAVED_MESSAGE } from '@/lib/use-unsaved-guard';
 import { useFeedback } from './feedback';
 import { Field } from './ui/setting';
 import { Hint } from './hint';
@@ -101,8 +102,16 @@ function Editor({
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
+  const [initial] = useState(() => JSON.stringify(d));
+  const dirty = JSON.stringify(d) !== initial;
+  const askClose = () => {
+    if (dirty && !window.confirm(UNSAVED_MESSAGE)) return;
+    ref.current?.close();
+  };
+
   async function save(e: React.FormEvent) {
     e.preventDefault();
+    if (busy) return; // protection contre le double envoi
     setBusy(true);
     setErrors({});
     setFormError(null);
@@ -156,6 +165,9 @@ function Editor({
       ref={ref}
       aria-labelledby="op-edit"
       onClose={onClose}
+      onCancel={(e) => {
+        if (dirty && !window.confirm(UNSAVED_MESSAGE)) e.preventDefault();
+      }}
       className="card m-auto max-h-[92vh] w-[min(44rem,calc(100vw-1.5rem))] overflow-y-auto !bg-panel p-0 text-fg backdrop:bg-black/70"
     >
       <form onSubmit={(e) => void save(e)} className="space-y-5 p-6" noValidate>
@@ -163,7 +175,7 @@ function Editor({
           <h2 id="op-edit" className="text-lg font-display font-medium">
             {d.id ? 'Modifier l’opération' : 'Nouvelle opération'}
           </h2>
-          <button type="button" className="btn !p-2" aria-label="Fermer" onClick={() => ref.current?.close()}>
+          <button type="button" className="btn !p-2" aria-label="Fermer" onClick={askClose}>
             <Icon name="close" className="size-4" />
           </button>
         </div>
@@ -365,7 +377,7 @@ function Editor({
           </label>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" className="btn" onClick={() => ref.current?.close()}>
+          <button type="button" className="btn" onClick={askClose}>
             Annuler
           </button>
           <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>
