@@ -611,3 +611,19 @@ export function visibleRoutes(perms: ReadonlySet<PermissionKey>): RouteDef[] {
 export function firstAccessibleRoute(perms: ReadonlySet<PermissionKey>): string | null {
   return visibleRoutes(perms).find((r) => r.href !== '/aide')?.href ?? null; // l'aide seule n'est pas une destination
 }
+
+/**
+ * Page « parente » d'une route imbriquée (ex. `/admin/automatisation/studio` → `/admin/automatisation`, `/admin/permissions` → `/admin`),
+ * pour le lien de retour. `null` pour une page de premier niveau. Ne regarde que la table des routes : aucun droit n'est supposé ici
+ * (l'appelant vérifie que la page parente est visible pour le membre).
+ */
+export function parentRoute(href: string): RouteDef | null {
+  const parts = href.split('/').filter(Boolean);
+  while (parts.length > 1) {
+    parts.pop();
+    const candidate = `/${parts.join('/')}`;
+    const found = ROUTES.find((r) => r.href === candidate);
+    if (found) return found;
+  }
+  return null;
+}

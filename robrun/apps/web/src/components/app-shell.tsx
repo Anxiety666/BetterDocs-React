@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { LogoutFormShell } from './logout-form';
 import type { ReactNode } from 'react';
 import type { AuthContext } from '@/server/guard';
-import { NAV_GROUPS, navItems, visibleRoutes, type RouteDef } from '@/lib/routes';
+import { NAV_GROUPS, navItems, parentRoute, visibleRoutes, type RouteDef } from '@/lib/routes';
 import { UNIVERSES, headerVariantOf, sceneOf, universeOf } from '@/lib/universe';
 import { PageHero, type HeaderVariant } from './ui/hero';
 import { MobileNav, type TabItem } from './mobile-nav';
@@ -254,6 +254,12 @@ export async function AppShell({
   const site = await loadPublicSettings();
   const gameImages = await loadGameImages();
   const universe = universeOf(current);
+  // Retour vers la page parente (pages imbriquées), seulement si le membre peut l'ouvrir : jamais de lien inutilisable.
+  const parent = parentRoute(current);
+  const defaultBack =
+    parent && visibleRoutes(ctx.permissions).some((r) => r.href === parent.href)
+      ? { href: parent.href, label: parent.navLabel ?? parent.label }
+      : undefined;
   const has = (h: string) => routes.some((r) => r.href === h);
   const candidates: (TabItem | null)[] = [
     has('/tableau-de-bord') ? { href: '/tableau-de-bord', label: 'Accueil', icon: 'dashboard' } : null,
@@ -348,6 +354,14 @@ export async function AppShell({
           tabIndex={-1}
           className="mx-auto w-full max-w-6xl overflow-x-clip px-4 pb-28 pt-4 outline-none sm:px-8 lg:pb-12 lg:pt-8"
         >
+          {!back && defaultBack && (
+            <Link
+              href={defaultBack.href}
+              className="mb-1 inline-flex min-h-11 items-center gap-1.5 text-sm text-dim hover:text-fg lg:min-h-9"
+            >
+              <span aria-hidden="true">←</span> {defaultBack.label}
+            </Link>
+          )}
           <div className="mb-3 sm:mb-8">
             {hero ?? (
               <PageHero

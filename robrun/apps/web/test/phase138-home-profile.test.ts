@@ -40,3 +40,13 @@ describe('13.8 — accueil par profil', () => {
     expect(staffActions(new Set<PermissionKey>(PERMISSION_KEYS), 4).length).toBeLessThanOrEqual(4);
   });
 });
+
+describe('13.8 — retour vers la page parente', () => {
+  it('une page imbriquée a pour parent la route la plus proche ; une page de premier niveau n’en a pas', async () => {
+    const { parentRoute } = await import('@/lib/routes');
+    expect(parentRoute('/admin/permissions')?.href).toBe('/admin');
+    expect(parentRoute('/admin/automatisation/studio')?.href).toBe('/admin/automatisation');
+    expect(parentRoute('/tableau-de-bord')).toBeNull();
+    expect(parentRoute('/admin')).toBeNull();
+  });
+});
