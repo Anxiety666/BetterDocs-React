@@ -134,3 +134,44 @@ export function journeySteps(i: JourneyInput): JourneyStep[] {
     return { n: s.n, id: s.id, title: s.title, status, hint: s.hint };
   });
 }
+
+export interface Glance {
+  /** Ce que l'autopilote sait faire (toujours le même texte, jamais une promesse sur un résultat). */
+  can: string;
+  /** Ce qu'il recommande maintenant (une phrase) ou `null` quand rien n'est à recommander. */
+  recommends: string | null;
+  /** Étapes déjà terminées, par titre. */
+  done: string[];
+  /** Ce qui attend l'accord de l'administrateur avant toute écriture sur Discord, ou `null`. */
+  needsApproval: string | null;
+  /** Ce qui ne fonctionne pas, une phrase par problème. */
+  broken: string[];
+  /** Prochaine action à faire, ou `null` quand tout est en place. */
+  next: { title: string; hint: string } | null;
+}
+
+/**
+ * « En clair » : le même état que le parcours, regroupé en six rubriques compréhensibles sans vocabulaire technique.
+ * Pure et déduite de `journeySteps` : aucune écriture, aucune donnée supplémentaire.
+ */
+export function glance(i: JourneyInput): Glance {
+  const steps = journeySteps(i);
+  const current = steps.find((s) => s.status === 'current') ?? null;
+  const broken = steps.filter((s) => s.status === 'warn').map((s) => s.hint);
+  if (i.installed && i.openIssues > 0) broken.push(`${i.openIssues} point(s) à traiter dans « Constats ».`);
+  const awaiting = current && (current.id === 'validation' || current.id === 'installation');
+  return {
+    can: 'Analyser votre serveur sans rien modifier, créer les salons manquants, relier et activer des messages automatiques, puis surveiller. Jamais de suppression ni de modification d’un salon existant.',
+    recommends: i.analysed
+      ? `${i.automationsInPlan} messages automatiques adaptés à votre serveur : relisez le plan avant d’installer.`
+      : null,
+    done: steps.filter((s) => s.status === 'done').map((s) => s.title),
+    needsApproval: awaiting
+      ? current.id === 'validation'
+        ? 'Rien n’est écrit sur Discord tant que vous n’avez pas relu et validé le plan.'
+        : 'Prêt à installer : cela crée des salons et active des messages sur Discord, seulement si vous le demandez.'
+      : null,
+    broken,
+    next: current ? { title: current.title, hint: current.hint } : null,
+  };
+}

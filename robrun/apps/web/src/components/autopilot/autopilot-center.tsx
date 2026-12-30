@@ -8,7 +8,7 @@ import { DiscordEmbedPreview } from '../discord-embed-preview';
 import { Empty, ErrorBox, Loading } from '../ui/states';
 import { GameIcon } from '../ui/game-icon';
 import { AUTOPILOT_ICON } from '@/lib/premium-art';
-import { AutopilotJourney } from './autopilot-journey';
+import { AutopilotGlance, AutopilotJourney } from './autopilot-journey';
 import { defaultWaves, GoLiveChecklist, OperationsReportPanel, RealRecipe, WavePicker } from './autopilot-golive';
 import type { WaveSummary } from '@robrun/core/src/autopilot/waves';
 
@@ -222,6 +222,18 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
   if (error && !dash) return <ErrorBox message={error} onRetry={() => void loadDash()} />;
   if (!dash) return <Loading />;
   const s = dash.settings;
+  const journeyInput = {
+    botConnected: dash.bot.state === 'connected',
+    openIssues: issues.filter((i) => i.severity !== 'info').length,
+    analysed: analysis !== null,
+    everAnalysed: s.lastAnalysisAt !== null,
+    automationsInPlan: analysis?.plan.automations.length ?? 0,
+    planValidated: analysis !== null && validatedHash === analysis.plan.hash,
+    installed: report !== null || s.lastAppliedAt !== null,
+    suspended: s.suspended,
+    watchEnabled: s.watchEnabled,
+    verified,
+  };
 
   return (
     <div className="space-y-6">
@@ -231,19 +243,10 @@ export function AutopilotCenter({ csrf, canManage, canAdvanced }: { csrf: string
         </div>
       )}
 
+      <AutopilotGlance input={journeyInput} />
+
       <AutopilotJourney
-        input={{
-          botConnected: dash.bot.state === 'connected',
-          openIssues: issues.filter((i) => i.severity !== 'info').length,
-          analysed: analysis !== null,
-          everAnalysed: s.lastAnalysisAt !== null,
-          automationsInPlan: analysis?.plan.automations.length ?? 0,
-          planValidated: analysis !== null && validatedHash === analysis.plan.hash,
-          installed: report !== null || s.lastAppliedAt !== null,
-          suspended: s.suspended,
-          watchEnabled: s.watchEnabled,
-          verified,
-        }}
+        input={journeyInput}
         canManage={canManage}
         busy={busy !== null}
         planValidated={analysis !== null && validatedHash === analysis.plan.hash}

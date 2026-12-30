@@ -1,6 +1,6 @@
 'use client';
 
-import { journeySteps, type JourneyInput, type JourneyStep } from '@/lib/autopilot-journey';
+import { glance, journeySteps, type JourneyInput, type JourneyStep } from '@/lib/autopilot-journey';
 import { Icon } from '../icons';
 
 export interface JourneyProps {
@@ -16,6 +16,45 @@ export interface JourneyProps {
 }
 
 const MARK: Record<JourneyStep['status'], string> = { done: '✓', current: '→', warn: '!', todo: '' };
+
+/** « En clair » : six rubriques courtes (peut faire, recommande, déjà fait, accord, ne fonctionne pas, prochaine action). */
+export function AutopilotGlance({ input }: { input: JourneyInput }) {
+  const g = glance(input);
+  const rows: [string, React.ReactNode][] = [
+    ['Peut faire', g.can],
+    ['Recommande', g.recommends ?? 'Lancez l’analyse pour obtenir des recommandations adaptées à votre serveur.'],
+    ['Déjà fait', g.done.length > 0 ? g.done.join(', ') : 'Rien pour l’instant.'],
+    ['Votre accord', g.needsApproval ?? 'Rien n’attend votre accord.'],
+    [
+      'Ne fonctionne pas',
+      g.broken.length > 0 ? (
+        <ul className="list-disc pl-5">
+          {g.broken.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+      ) : (
+        'Rien à signaler.'
+      ),
+    ],
+    ['Prochaine action', g.next ? `${g.next.title} — ${g.next.hint}` : 'Tout est en place.'],
+  ];
+  return (
+    <section className="card p-4 sm:p-5" aria-labelledby="ap-clair">
+      <h2 id="ap-clair" className="sec-title">
+        En clair
+      </h2>
+      <dl className="mt-3 divide-y divide-line text-sm">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid gap-1 py-2 sm:grid-cols-[11rem_1fr] sm:gap-4">
+            <dt className={label === 'Prochaine action' ? 'font-medium text-gold' : 'text-dim'}>{label}</dt>
+            <dd className={label === 'Ne fonctionne pas' && g.broken.length > 0 ? 'text-gold' : ''}>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
 
 /** Parcours en huit étapes : tout se fait depuis le site, aucun fichier de configuration à modifier. */
 export function AutopilotJourney(p: JourneyProps) {
