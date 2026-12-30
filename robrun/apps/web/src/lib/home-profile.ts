@@ -1,11 +1,29 @@
 import type { PermissionKey } from '@robrun/core';
 import { visibleRoutes } from './routes';
 
-export type HomeProfile = 'member' | 'staff';
+export type HomeProfile = 'member' | 'officer' | 'staff';
 
-/** Profil d'accueil d'après les droits (jamais d'après un nom de rôle) : les responsables ont l'accès à l'administration. */
+/**
+ * Profil d'accueil d'après les droits (jamais d'après un nom de rôle) : « staff » = accès à l'administration ;
+ * « officer » = organise des opérations sans accès à l'administration ; sinon « member » (membres et recrues).
+ */
 export function homeProfile(perms: ReadonlySet<PermissionKey>): HomeProfile {
-  return perms.has('admin.access') ? 'staff' : 'member';
+  if (perms.has('admin.access')) return 'staff';
+  return perms.has('events.update') || perms.has('events.create') ? 'officer' : 'member';
+}
+
+/** Actions fréquentes des officiers (pages du clan que leurs droits leur ouvrent déjà). */
+const OFFICER_ACTIONS: { href: string; label: string; hint: string }[] = [
+  { href: '/commandement', label: 'Préparer les opérations', hint: 'Plans, escouades et briefings' },
+  { href: '/operations', label: 'Opérations à venir', hint: 'Rendez-vous et réponses' },
+  { href: '/membres', label: 'Retrouver un membre', hint: 'Rôle, pseudo et profil' },
+  { href: '/finances', label: 'Finances du clan', hint: 'Ce qui a été rapporté et dépensé' },
+  { href: '/classement', label: 'Classement', hint: 'Qui rapporte le plus au clan' },
+];
+
+export function officerActions(perms: ReadonlySet<PermissionKey>, max = 4) {
+  const ok = new Set(visibleRoutes(perms).map((r) => r.href));
+  return OFFICER_ACTIONS.filter((a) => ok.has(a.href)).slice(0, max);
 }
 
 /** Actions fréquentes proposées aux responsables : seulement des pages que leurs droits leur ouvrent déjà. */

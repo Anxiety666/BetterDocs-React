@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PERMISSION_KEYS, type PermissionKey } from '@robrun/core';
-import { homeProfile, staffActions } from '@/lib/home-profile';
+import { homeProfile, officerActions, staffActions } from '@/lib/home-profile';
 import { visibleRoutes } from '@/lib/routes';
 
 const set = (...p: PermissionKey[]) => new Set<PermissionKey>(p);
@@ -24,6 +24,16 @@ describe('13.8 — accueil par profil', () => {
     const few = set('dashboard.view', 'admin.access', 'announcements.view');
     const ok = new Set(visibleRoutes(few).map((r) => r.href));
     for (const a of staffActions(few, 20)) expect(ok.has(a.href), a.href).toBe(true);
+  });
+
+  it('un officier (organise des opérations, sans accès à l’administration) a son propre profil, limité à ses droits', () => {
+    const perms = set('dashboard.view', 'events.view', 'events.update', 'members.view');
+    expect(homeProfile(perms)).toBe('officer');
+    const ok = new Set(visibleRoutes(perms).map((r) => r.href));
+    const actions = officerActions(perms, 20);
+    expect(actions.length).toBeGreaterThan(0);
+    for (const a of actions) expect(ok.has(a.href), a.href).toBe(true);
+    expect(actions.some((a) => a.href === '/finances')).toBe(false);
   });
 
   it('le nombre d’actions est borné', () => {

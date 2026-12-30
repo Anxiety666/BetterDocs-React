@@ -11,10 +11,12 @@ export interface PriorityAction {
  * et les quelques actions courantes autorisées. Les actions sont choisies côté serveur d'après les droits ACTUELS.
  */
 export function DashboardPriorities({
+  title,
   health,
   alertCount,
   actions,
 }: {
+  title: string;
   /** `null` = l'état de santé n'est pas visible avec les droits de ce membre. */
   health: 'ok' | 'attention' | null;
   alertCount: number;
@@ -24,7 +26,7 @@ export function DashboardPriorities({
   return (
     <section aria-labelledby="dh-prio" className="space-y-3" data-u="admin">
       <h2 id="dh-prio" className="sec-title">
-        Priorités
+        {title}
       </h2>
       {health !== null && (
         <p className={`flex items-center gap-2 text-sm ${health === 'ok' ? 'text-ok' : 'text-gold'}`}>

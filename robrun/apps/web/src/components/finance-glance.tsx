@@ -36,25 +36,19 @@ export function FinanceGlance({ csrfToken }: { csrfToken: string }) {
           Le bilan complet
         </Link>
       </div>
-      <dl className="grid grid-cols-3 gap-3">
-        <div>
-          <dt className="text-xs text-dim">Rapporté</dt>
-          <dd className="mt-1 text-lg font-semibold sm:text-xl">
-            <Amount value={d.summary.earned} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-dim">Dépensé</dt>
-          <dd className="mt-1 text-lg font-semibold sm:text-xl">
-            <Amount value={d.summary.spent} />
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs text-dim">Net</dt>
-          <dd className="mt-1 text-lg font-semibold sm:text-xl">
-            <NetAmount value={d.summary.net} />
-          </dd>
-        </div>
+      <dl className="divide-y divide-line text-sm">
+        {(
+          [
+            ['Rapporté', <Amount key="e" value={d.summary.earned} />],
+            ['Dépensé', <Amount key="s" value={d.summary.spent} />],
+            ['Net', <NetAmount key="n" value={d.summary.net} />],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="flex items-baseline justify-between gap-3 py-2">
+            <dt className="text-dim">{label}</dt>
+            <dd className="text-lg font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
       </dl>
       <p className="text-xs text-muted">Argent virtuel du jeu, d’après les transactions saisies : ce n’est pas la caisse du clan.</p>
     </section>

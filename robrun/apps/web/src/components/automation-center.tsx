@@ -136,6 +136,7 @@ interface Preview {
   fingerprint: string;
 }
 
+const FILTERS_KEY = 'robrun.auto.filters.v1';
 const WEEKDAYS = ['', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const STATUS = { PENDING: 'En attente', SENT: 'Envoyée', SKIPPED: 'Ignorée', FAILED: 'En échec' } as const;
 const PERIOD = { WEEK: 'Semaine', MONTH: 'Mois', SESSION: 'Session de jeu' } as const;
@@ -1654,6 +1655,28 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
   const [category, setCategory] = useState<string>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'inactive' | 'error'>('all');
   const [wizard, setWizard] = useState(false);
+  // Filtres mémorisés dans ce navigateur (jamais envoyés au serveur) : on retrouve sa vue en revenant sur la page.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(FILTERS_KEY);
+      const f = raw ? (JSON.parse(raw) as { category?: unknown; status?: unknown }) : null;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (typeof f?.category === 'string' && /^[a-z_]{1,32}$/.test(f.category)) setCategory(f.category);
+      if (f?.status === 'active' || f?.status === 'inactive' || f?.status === 'error') setStatusFilter(f.status);
+    } catch {
+      /* stockage indisponible : pas de mémoire des filtres */
+    }
+    setRestored(true);
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      window.localStorage.setItem(FILTERS_KEY, JSON.stringify({ category, status: statusFilter }));
+    } catch {
+      /* ignoré */
+    }
+  }, [restored, category, statusFilter]);
   const [models, setModels] = useState<{ items: ModelItem[]; styles: ModelStyle[] } | null>(null);
   const [reading, setReading] = useState(false);
   const [lastOk, setLastOk] = useState<string | null>(null);
@@ -1837,7 +1860,20 @@ export function AutomationCenter({ csrfToken }: { csrfToken: string }) {
           </div>
         </dl>
         {visible.length === 0 ? (
-          <p className="text-sm text-dim">Aucune automatisation ne correspond à ces filtres.</p>
+          <p className="text-sm text-dim">
+            Aucune automatisation ne correspond à ces filtres.{' '}
+            <button
+              type="button"
+              className="underline underline-offset-4 hover:text-signal"
+              onClick={() => {
+                setQuery('');
+                setCategory('all');
+                setStatusFilter('all');
+              }}
+            >
+              Réinitialiser les filtres
+            </button>
+          </p>
         ) : (
           CATEGORIES.map((cat) => {
             const cards = visible.filter((c) => categoryOf(c) === cat.id);

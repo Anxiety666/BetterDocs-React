@@ -19,7 +19,7 @@ import { DashboardHero, type NextEvent, type Shortcut } from '@/components/dashb
 import { AcademyCard, AssistantCard, DiscoverRow, QuickLinks, TipCard, UniverseWalk } from '@/components/dashboard-hq';
 import { MyShortcuts } from '@/components/my-shortcuts';
 import { DashboardPriorities } from '@/components/dashboard-priorities';
-import { homeProfile, staffActions } from '@/lib/home-profile';
+import { homeProfile, officerActions, staffActions } from '@/lib/home-profile';
 import { ProgressGlance } from '@/components/progression/progress-glance';
 import { FinanceGlance } from '@/components/finance-glance';
 import { DashboardView } from '@/components/dashboard-view';
@@ -212,10 +212,13 @@ export default async function DashboardPage() {
   const priorities =
     profile === 'staff' ? (
       <DashboardPriorities
+        title="Priorités"
         health={healthVisible ? (alerts.length === 0 ? 'ok' : 'attention') : null}
         alertCount={alerts.length}
         actions={staffActions(ctx.permissions)}
       />
+    ) : profile === 'officer' ? (
+      <DashboardPriorities title="Pour le clan" health={null} alertCount={0} actions={officerActions(ctx.permissions)} />
     ) : null;
 
   return (
@@ -260,7 +263,9 @@ export default async function DashboardPage() {
         )}
         <UniverseWalk available={routes.map((r) => r.href)} favorites={favoriteUniverses} />
         {(canWiki || prog !== null || ctx.permissions.has('contributions.view')) && (
-          <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr]">
+          <div
+            className={`grid gap-4 ${[academy, prog, canWiki, ctx.permissions.has('contributions.view')].filter(Boolean).length >= 3 ? 'lg:grid-cols-[1.5fr_1fr_1fr]' : 'lg:grid-cols-[1.5fr_1fr]'}`}
+          >
             {academy && <AcademyCard overview={academy} />}
             {prog && <ProgressGlance o={prog} />}
             {canWiki && <AssistantCard />}
